@@ -88,6 +88,8 @@ data class WorkEventEntity(
     val description: String,
     val relatedMessageId: String? = null,
     val metadata: String? = null,
+    /** 重複登録を防ぐためのスナップショット（JSON）。取得できない場合は null。 */
+    val dedupKey: String? = null,
 )
 
 /** 作業セッション：1 つの作業単位。 */
@@ -119,6 +121,8 @@ data class WorkStateEntity(
     val currentStatus: String? = null,
     val latestResult: String? = null,
     val updatedAt: Long,
+    /** 中断理由（取得できない場合は null / "不明"）。 */
+    val pauseReason: String? = null,
 )
 
 /** 判断履歴：AI が行った判断とその時刻。 */
@@ -1015,7 +1019,8 @@ abstract class AppDatabase : RoomDatabase() {
                         recordTimestamp INTEGER NOT NULL,
                         description TEXT NOT NULL,
                         relatedMessageId TEXT,
-                        metadata TEXT
+                        metadata TEXT,
+                        dedupKey TEXT
                     )
                 """.trimIndent())
                 db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_events_sessionId ON work_events(sessionId)")
@@ -1048,6 +1053,8 @@ abstract class AppDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
                 db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_states_updatedAt ON work_states(updatedAt)")
+                db.query("CREATE INDEX IF NOT EXISTS idx_work_states_pauseReason ON work_states(pauseReason)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_states_pauseReason ON work_states(pauseReason)")
 
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS judgments (
