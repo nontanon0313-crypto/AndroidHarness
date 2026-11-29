@@ -14,5 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "AndroidHarness"
 include(":app")
-include(":signature-probe")
 if (providers.gradleProperty("distribution").orNull == "play") include(":local_gpu")
