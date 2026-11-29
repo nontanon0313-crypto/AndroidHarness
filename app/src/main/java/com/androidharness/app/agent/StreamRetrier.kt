@@ -1,4 +1,5 @@
 package com.androidharness.app.agent
+import com.androidharness.app.agent.events.AgentEvent
 
 import com.androidharness.app.llm.ProviderConfig
 import com.androidharness.app.llm.RequestOptions
@@ -43,6 +44,134 @@ internal fun stalledMessage(silentMs: Long): String =
     "Stream stalled - no data received for ${StreamRetrier.formatStall(silentMs)} (timed out)"
 
 /**
+ * Thrown by [repetitionGuard] when the model starts emitting the same text
+ * block repeatedly (classic generation loop). Treated as a terminal failure
+ * for the attempt so the caller can surface a clear error instead of letting
+ * the UI fill with the same paragraph forever.
+ */
+internal class StreamRepetitionException(
+    val repeatedUnit: String,
+    val repeatCount: Int,
+) : IOException(repetitionMessage(repeatedUnit, repeatCount))
+
+internal fun repetitionMessage(unit: String, count: Int): String {
+    val preview = unit.take(80).replace("\n", " ").trim()
+    val suffix = if (unit.length > 80) "…" else ""
+    return "Stream repetition detected - the same block (≈${unit.length} chars) was emitted $count times in a row: \"$preview$suffix\""
+}
+
+/**
+ * Detects pathological text repetition inside a single generation stream.
+ * Content-agnostic: no keyword / sentence denylist.
+ *
+ * Two complementary checks (either one triggers):
+ *
+ * 1. **Consecutive exact repeats**  
+ *    A suffix of length ≥ [minUnitLen] appears contiguously ≥ [maxRepeats] times.
+ *    Catches classic "AAAA…" loops.
+ *
+ * 2. **High-frequency reappearance of a long window**  
+ *    The most recent window of length [windowLen] also occurs ≥ [maxWindowHits]
+ *    times inside the recent buffer (non-overlapping scan).  
+ *    Catches "slightly rephrased but same paragraph over and over" loops
+ *    that the strict consecutive check can miss.
+ *
+ * Short units are ignored so normal prose, lists, and code that reuse short
+ * patterns do not false-positive. Buffer is bounded to keep cost linear.
+ */
+internal class OutputRepetitionDetector(
+    private val minUnitLen: Int = 48,
+    private val maxRepeats: Int = 3,
+    private val windowLen: Int = 96,
+    private val maxWindowHits: Int = 4,
+    private val maxBufferChars: Int = 12_288,
+) {
+    private val buffer = StringBuilder()
+
+    /** Feed newly emitted text. Returns true when a loop has been detected. */
+    fun feed(text: String): Boolean {
+        if (text.isEmpty()) return false
+        buffer.append(text)
+        if (buffer.length > maxBufferChars) {
+            buffer.delete(0, buffer.length - maxBufferChars)
+        }
+        return detectConsecutive() || detectFrequentWindow()
+    }
+
+    fun reset() {
+        buffer.clear()
+    }
+
+    /** Classic consecutive exact-block repetition. */
+    private fun detectConsecutive(): Boolean {
+        val s = buffer
+        val len = s.length
+        if (len < minUnitLen * maxRepeats) return false
+
+        var unitLen = minOf(minUnitLen * 4, len / maxRepeats)
+        while (unitLen >= minUnitLen) {
+            if (len < unitLen * maxRepeats) {
+                unitLen = unitLen / 2
+                continue
+            }
+            val unitStart = len - unitLen
+            var count = 1
+            var pos = unitStart
+            while (pos >= unitLen) {
+                val prevStart = pos - unitLen
+                if (!regionEquals(s, prevStart, unitStart, unitLen)) break
+                count++
+                pos = prevStart
+                if (count >= maxRepeats) return true
+            }
+            unitLen = if (unitLen > minUnitLen * 2) unitLen / 2 else unitLen - 6
+        }
+        return false
+    }
+
+    /**
+     * Non-consecutive but dense reappearance of the latest window.
+     * Catches loops that insert small variations between near-identical blocks.
+     */
+    private fun detectFrequentWindow(): Boolean {
+        val s = buffer
+        val len = s.length
+        if (len < windowLen * maxWindowHits) return false
+
+        val windowStart = len - windowLen
+        var hits = 1
+        var pos = windowStart - windowLen
+        // Non-overlapping backward scan; stop early once threshold is reached.
+        while (pos >= 0) {
+            if (regionEquals(s, pos, windowStart, windowLen)) {
+                hits++
+                if (hits >= maxWindowHits) return true
+                pos -= windowLen
+            } else {
+                // Small step to tolerate minor insertions/deletions between repeats.
+                pos -= windowLen / 4
+            }
+        }
+        return false
+    }
+
+    private fun regionEquals(s: CharSequence, a: Int, b: Int, n: Int): Boolean {
+        var i = 0
+        while (i < n) {
+            if (s[a + i] != s[b + i]) return false
+            i++
+        }
+        return true
+    }
+
+    /** For diagnostics / exception message. */
+    fun lastUnit(approxLen: Int = 128): String {
+        val s = buffer.toString()
+        return s.takeLast(approxLen.coerceAtMost(s.length))
+    }
+}
+
+/**
  * Fails a silent stream instead of hanging forever: the SSE client's read
  * timeout is infinite by design, so a dead gateway that keeps the socket open
  * would stall a request indefinitely. Any event or any line on the wire
@@ -80,6 +209,79 @@ internal fun <T> Flow<T>.stallGuard(timeoutMs: Long = StreamRetrier.DEFAULT_STAL
     }
 }
 
+/**
+ * Aborts a stream that has started repeating the same long text block.
+ * Uses [OutputRepetitionDetector]; see its docs for the detection rules.
+ *
+ * Text is extracted generically so the guard stays independent of the exact
+ * sealed hierarchy of [StreamEvent] (deltas, batches, tool payloads, …).
+ * Local notices (ThinkingConfigured / ProviderChanged / Retrying) are ignored.
+ *
+ * The exception is terminal for the attempt (same policy as a non-retryable
+ * failure): re-emitting the loop would only duplicate UI content.
+ */
+internal fun Flow<StreamEvent>.repetitionGuard(
+    minUnitLen: Int = 64,
+    maxRepeats: Int = 3,
+): Flow<StreamEvent> {
+    val upstream = this
+    return channelFlow {
+        val detector = OutputRepetitionDetector(minUnitLen = minUnitLen, maxRepeats = maxRepeats)
+        upstream.collect { event ->
+            if (!event.isLocalNotice()) {
+                val text = event.extractEmittedText()
+                if (text != null && detector.feed(text)) {
+                    val unit = detector.lastUnit()
+                    throw StreamRepetitionException(unit, maxRepeats)
+                }
+            }
+            send(event)
+        }
+    }
+}
+
+/**
+ * Best-effort extraction of user-visible text from a stream event.
+ * Handles Batch recursively and falls back to common property names
+ * (text / content / delta / message) so the guard works even when new
+ * event subtypes are added without updating this file.
+ */
+private fun StreamEvent.extractEmittedText(): String? {
+    return when (this) {
+        is StreamEvent.Batch -> {
+            val parts = events.mapNotNull { it.extractEmittedText() }
+            if (parts.isEmpty()) null else parts.joinToString("")
+        }
+        else -> textFromCommonProperties(this)
+    }
+}
+
+private fun textFromCommonProperties(event: Any): String? {
+    val names = arrayOf("text", "content", "delta", "message", "outputText", "value")
+    for (name in names) {
+        try {
+            val field = event.javaClass.getDeclaredField(name)
+            field.isAccessible = true
+            val v = field.get(event)
+            when (v) {
+                is String -> if (v.isNotEmpty()) return v
+                is CharSequence -> if (v.isNotEmpty()) return v.toString()
+            }
+        } catch (_: Exception) {
+            // field missing or inaccessible — try next name
+        }
+    }
+    // Some payloads nest the text one level deeper (e.g. data class with a "delta" object).
+    try {
+        val deltaField = event.javaClass.getDeclaredField("delta")
+        deltaField.isAccessible = true
+        val nested = deltaField.get(event) ?: return null
+        return textFromCommonProperties(nested)
+    } catch (_: Exception) {
+        return null
+    }
+}
+
 /** Events this client emits itself, before the provider has sent anything. */
 private fun StreamEvent.isLocalNotice(): Boolean = when (this) {
     is StreamEvent.ThinkingConfigured, is StreamEvent.ProviderChanged, is StreamEvent.Retrying -> true
@@ -100,6 +302,29 @@ private fun StreamEvent.isLocalNotice(): Boolean = when (this) {
  * ([StreamEvent.Failure]) and thrown exceptions are classified identically.
  */
 internal object StreamRetrier {
+
+    /** 429/quota を表すメッセージかどうかを語境界で判定する。 */
+    private val RATE_LIMIT_MESSAGE = Regex(
+        """(?ix)(\b429\b|rate\s+limit|too\s+many\s+requests|quota\s+exceeded|insufficient\s+quota|resource\s+exhausted)"""
+    )
+
+    /** コンテキスト上限・トークン上限はレート制限ではないため除外する。 */
+    private val CONTEXT_LIMIT_MESSAGE = Regex(
+        """(?ix)(context\s+(length|window|limit)|maximum\s+(context|tokens)|too\s+(long|large)|token\s+limit|prompt\s+too\s+long)"""
+    )
+
+    /**
+     * 429 以外のエラーをレート制限と誤判定しないためのメッセージ判定。
+     *
+     * コンテキスト上限（context length / max tokens）は "limit" を含むため先に除外し、
+     * 残りは語境界で "rate limit" / "429" / "too many requests" 等だけを拾う。
+     * internal: 単体テストから直接検証できるようにする。
+     */
+    internal fun isRateLimitMessage(failure: String?): Boolean {
+        val text = failure?.lowercase() ?: return false
+        if (CONTEXT_LIMIT_MESSAGE.containsMatchIn(text)) return false
+        return RATE_LIMIT_MESSAGE.containsMatchIn(text)
+    }
 
     /** Error text used when the stream stalled and [stallGuard] cut it off. */
     const val STALLED_STREAM_MESSAGE = "Stream stalled - no data received for 90s (timed out)"
@@ -137,6 +362,10 @@ internal object StreamRetrier {
     fun isStallFailure(reason: String?): Boolean =
         reason != null && (reason.contains("stalled - no data received", ignoreCase = true) ||
             reason.contains("Generation stalled", ignoreCase = true))
+
+    /** True when the stream was aborted by [repetitionGuard] (model generation loop). */
+    fun isRepetitionFailure(reason: String?): Boolean =
+        reason != null && reason.contains("Stream repetition detected", ignoreCase = true)
 
     /** How long a reasoning model may stay fully silent before its first event. */
     const val REASONING_FIRST_OUTPUT_MS = 300_000L
@@ -223,38 +452,81 @@ internal object StreamRetrier {
         allowRetries: Boolean = true,
         retryStalls: Boolean = true,
         onTerminalFailure: (recoverable: Boolean) -> Unit = {},
+        /** Fires when a terminal failure is a rate limit (429/quota). For measurement only. */
+        onRateLimitHit: suspend (retryAfterSeconds: Long?) -> Unit = {},
+        /**
+         * Fires before every actual [streamFor] invocation — i.e. once per
+         * real API request, including retries. Use this to count API calls
+         * rather than [StreamRetrier.run] invocations, which represent
+         * logical requests that may be retried.
+         */
+        onApiCall: suspend (attempt: Int) -> Unit = {},
+        /**
+         * Fires after each attempt finishes, with the real outcome of that
+         * attempt: success, or failure with whether it was a rate limit.
+         * attempt is 1-based and matches the value passed to [onApiCall].
+         */
+        onApiResult: suspend (attempt: Int, success: Boolean, rateLimit: Boolean, retryAfterSeconds: Long?) -> Unit = { _, _, _, _ -> },
     ): String? {
         var attempt = 0
         while (true) {
             kotlin.coroutines.coroutineContext[TaskBudget]?.check()
             onAttemptStart()
+            onApiCall(attempt + 1)
             var failure: String? = null
             var failureCode: Int? = null
             var retryAllowed = true
             var cause: Throwable? = null
+            var retryAfterSeconds: Long? = null
             try {
-                streamFor().stallGuard(stallTimeoutMs, firstOutputTimeoutMs).takeWhile { event ->
-                    when (event) {
-                        is StreamEvent.Failure -> {
-                            failure = event.message
-                            failureCode = event.code
-                            retryAllowed = event.retryable != false
+                streamFor()
+                    .stallGuard(stallTimeoutMs, firstOutputTimeoutMs)
+                    .repetitionGuard()
+                    .takeWhile { event ->
+                        when (event) {
+                            is StreamEvent.Failure -> {
+                                failure = event.message
+                                failureCode = event.code
+                                retryAllowed = event.retryable != false
+                                retryAfterSeconds = event.retryAfterSeconds
+                            }
+                            else -> handleEvent(event)
                         }
-                        else -> handleEvent(event)
-                    }
-                    event !is StreamEvent.Failure
-                }.collect { }
+                        event !is StreamEvent.Failure
+                    }.collect { }
             } catch (stall: StreamStalledException) {
                 // stallGuard: a silent gateway kept the socket open, treat
                 // like any transient failure so retries can kick in.
                 failure = stalledMessage(stall.silentMs)
                 if (!retryStalls) retryAllowed = false
+            } catch (rep: StreamRepetitionException) {
+                // Model entered a generation loop. Treat as terminal for this
+                // attempt: output was already produced, so retrying would only
+                // duplicate the repeated block in the UI.
+                failure = rep.message
+                retryAllowed = false
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
                 cause = e
                 failure = e.message ?: e.javaClass.simpleName
+                if (e is com.androidharness.app.llm.ApiException) {
+                    retryAfterSeconds = e.retryAfterSeconds
+                }
             }
+
+            // 429 の判定は HTTP ステータスを第一とし、メッセージは語境界で絞る。
+            // "429" の単なる部分一致（例: 行番号やサイズ）や、コンテキスト上限
+            // （context length / max tokens）をレート制限と誤判定しない。
+            val isRateLimit = failureCode == 429 || isRateLimitMessage(failure)
+            // 429 検知時に常に rate limit hit を記録する。
+            // リトライ可能・不可能にかかわらず、このリクエスト実行単位で429が発生した事実を記録する。
+            // onRateLimitHit は重複防止ロジック（同一 hitId の再記録を防ぐ）を内包するため、
+            // 複数回の429 発生时も安全に呼び出せる。
+            if (isRateLimit && failure != null) onRateLimitHit(retryAfterSeconds)
+
+            // 実際の結果を試行ごとに記録する。attempt は onApiCall と同じ 1 始まりの番号。
+            onApiResult(attempt + 1, failure == null, isRateLimit, retryAfterSeconds)
 
             val retryable = allowRetries && retryAllowed && failure != null &&
                 attempt < RetryPolicy.MAX_RETRIES &&
@@ -267,7 +539,8 @@ internal object StreamRetrier {
 
             attempt++
             val delayMs = RetryPolicy.delayMs(attempt)
-            emitEvent(AgentEvent.Retrying(attempt, delayMs, retryReason(failure)))
+            val failureMsg = failure ?: ""
+            emitEvent(AgentEvent.Retrying(attempt, delayMs, retryReason(failureMsg)))
             sleep(delayMs)
         }
     }
