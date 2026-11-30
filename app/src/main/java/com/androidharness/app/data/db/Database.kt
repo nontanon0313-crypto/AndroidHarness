@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Fts4
 import androidx.room.FtsOptions
 import androidx.room.Index
@@ -75,6 +76,9 @@ data class MessageEntity(
     indices = [
         Index("sessionId"),
         Index("eventTimestamp"),
+        // dedupKey の一意性は DB 制約で保証する。SELECT→INSERT の非原子性を
+        // アプリ側だけでは防げないため、UNIQUE インデックスを併用する。
+        Index(value = ["dedupKey"], unique = true),
     ],
 )
 data class WorkEventEntity(
@@ -141,6 +145,212 @@ data class JudgmentEntity(
     val judgmentAt: Long,
     /** システム記録日時（UTC エポックミリ秒）。 */
     val recordTimestamp: Long,
+)
+
+/** 作業タスク：マスタープランおよびフェーズ/項目単位の進捗管理。Work Timeline に統合。 */
+@Entity(
+    tableName = "work_tasks",
+    indices = [
+        Index("parentId"),
+        Index("sessionId"),
+        Index("progressState"),
+        Index("phase"),
+        Index("updatedAt"),
+    ],
+    foreignKeys = [
+        ForeignKey(
+            entity = WorkTaskEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["parentId"],
+            onDelete = ForeignKey.CASCADE,
+        )
+    ],
+)
+data class WorkTaskEntity(
+    @PrimaryKey val id: String,
+    /** 親タスク ID。null の場合はルート（マスタープラン）。 */
+    val parentId: String? = null,
+    /** このタスクが紐付くチャット/作業セッション ID。null なら再開時に新セッションを作成。 */
+    val sessionId: String? = null,
+    /** フェーズ番号（1-8）。null 可。 */
+    val phase: Int? = null,
+    val title: String,
+    /** タスクの目的。 */
+    val purpose: String? = null,
+    /** 完了条件。 */
+    val completionCondition: String? = null,
+    /** 検証方法。 */
+    val verificationMethod: String? = null,
+    /**
+     * 進捗状態。
+     * 未着手 / 進行中 / 完了 / 中断 / 失敗 のいずれか。
+     */
+    val progressState: String,
+    /** 依存するタスク ID のカンマ区切りリスト（例: "id1,id2"）。 */
+    val dependsOn: String? = null,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val completedAt: Long? = null,
+    /** API制限等で待機が必要な場合の再試行可能時刻（UTC エポックミリ秒）。null なら即時再試行可。 */
+    val retryAfter: Long? = null,
+    /**
+     * 自律再開の通算再試行回数。プロセス再起動でリセットされないよう DB に保持する。
+     * 上限到達時は TASK_STATE_FAILED へ遷移する。
+     */
+    val retryCount: Int = 0,
+    /**
+     * 実行中マーカー（"running" または null）。同一タスクの二重再開を防ぐため、
+     * startRun の前に立てる。プロセス終了時は resetStaleRunning で解除する。
+     */
+    val runState: String? = null,
+)
+
+/** 障害記録：クラッシュ、例外、タイムアウト、API エラー、ビルド失敗を構造化して保存する。API キー等の秘密情報は保存しない。 */
+@Entity(
+    tableName = "error_records",
+    indices = [
+        Index("occurredAt"),
+        Index("taskId"),
+        Index("sessionId"),
+        Index("errorClass"),
+        Index(value = ["dedupKey"], unique = true),
+    ],
+)
+data class ErrorRecordEntity(
+    @PrimaryKey val id: String,
+    /** 障害発生時刻（UTC エポックミリ秒）。取得できない場合は recordAt と同じ。 */
+    val occurredAt: Long,
+    /** DB 記録日時（UTC エポックミリ秒）。 */
+    val recordAt: Long,
+    /** 関連する作業タスク ID（特定できない場合は null）。 */
+    val taskId: String? = null,
+    /** 関連チャットセッション ID（特定できない場合は null）。 */
+    val sessionId: String? = null,
+    /** 障害が発生した処理段階：BUILD / RUN / TURN / TOOL / API / ENV / UNKNOWN。 */
+    val stage: String,
+    /** 関連プロバイダ（秘密情報は含まない）。 */
+    val provider: String? = null,
+    /** 関連モデル。 */
+    val model: String? = null,
+    /** エラー分類：BUILD_FAILED / CRASH / EXCEPTION / TIMEOUT / API_ERROR / RATE_LIMIT / NETWORK_ERROR / CONTEXT_LIMIT / UNKNOWN。 */
+    val errorClass: String,
+    /** プロセス終了コード。取得できない場合は null。 */
+    val exitCode: Int? = null,
+    /** 秘密情報を除去したメッセージ。 */
+    val message: String,
+    /** 秘密情報を除去したスタックトレース。 */
+    val stackTrace: String? = null,
+    /** ログへの参照（ファイルパスや logcat フィルタ）。ログの中身は保存しない。 */
+    val logRef: String? = null,
+    /** 重複記録防止キー。 */
+    val dedupKey: String? = null,
+    /** 解決日時。 */
+    val resolvedAt: Long? = null,
+    /** 解決方法（auto_retried / user_action_required / suppressed / unresolved 等）。 */
+    val resolution: String? = null,
+)
+
+/**
+ * 個別のコマンド・ツール実行の状態と終了結果。
+ * WorkTask（作業全体）の下に、複数の TaskExecution が紐付く。
+ * 実行状態と終了結果を分離し、exitCode=null（未取得）と exitCode=0（成功）を明確に区別する。
+ */
+@Entity(
+    tableName = "task_executions",
+    indices = [
+        Index("workTaskId"),
+        Index("commandFingerprint"),
+        Index("executionState"),
+        Index("updatedAt"),
+    ],
+    foreignKeys = [
+        ForeignKey(
+            entity = WorkTaskEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["workTaskId"],
+            onDelete = ForeignKey.CASCADE,
+        )
+    ],
+)
+data class TaskExecutionEntity(
+    @PrimaryKey val id: String,
+    /** 親となる作業タスク ID。 */
+    val workTaskId: String,
+    /** コマンド・ツール・引数・作業ディレクトリなど、実行操作の同一性を表すフィンガープリント。 */
+    val commandFingerprint: String,
+    /** 対象ファイル・ソース変更状態・作業条件など、実行時点の作業環境の同一性を表すフィンガープリント。 */
+    val workContextFingerprint: String,
+    /** 実行状態：NOT_STARTED / RUNNING / FINISHED / FAILED / EXIT_UNKNOWN / PROCESS_UNKNOWN / BLOCKED */
+    val executionState: String,
+    /** プロセス終了コード。取得できない場合は null。null と 0 は明確に区別する。 */
+    val exitCode: Int? = null,
+    /** 終了コードの取得元：ACTUAL（実際に取得）/ DEFAULT（デフォルト値）/ UNKNOWN（不明） */
+    val exitCodeSource: String = "UNKNOWN",
+    /** プロセス開始時刻（UTC エポックミリ秒）。 */
+    val startedAt: Long? = null,
+    /** 最終出力時刻（UTC エポックミリ秒）。 */
+    val lastOutputAt: Long? = null,
+    /** プロセス終了時刻（UTC エポックミリ秒）。 */
+    val finishedAt: Long? = null,
+    /** 開始からの経過時間（ミリ秒）。最新の計測情報から算出。 */
+    val elapsedTimeMs: Long = 0,
+    /** 最終出力からの無出力時間（ミリ秒）。最新の計測情報から算出。 */
+    val silentDurationMs: Long = 0,
+    /** タイムアウト時刻（UTC エポックミリ秒）。 */
+    val timeoutAtMs: Long? = null,
+    /** 直近の実行結果（要約）。 */
+    val lastResult: String? = null,
+    /** 直近の失敗理由。 */
+    val lastFailureReason: String? = null,
+    /** 再試行の根拠。AIが生成し、Harnessが検証する。 */
+    val retryReason: String? = null,
+    /** 次に実行すべき処理。 */
+    val nextAction: String? = null,
+    /** 実行をブロックしている理由。null の場合はブロックされていない。 */
+    val blockedReason: String? = null,
+    /** この TaskExecution に対する実行回数。 */
+    val executionCount: Int = 0,
+    /** 通算再試行回数。 */
+    val retryCount: Int = 0,
+    /** 最終更新日時（UTC エポックミリ秒）。 */
+    val updatedAt: Long,
+)
+
+/**
+ * 個別実行の履歴（開始、出力、終了、失敗、再試行、ブロックなど）。
+ * TaskExecution に紐付く時系列イベント。
+ */
+@Entity(
+    tableName = "execution_events",
+    indices = [
+        Index("taskExecutionId"),
+        Index("eventTimestamp"),
+    ],
+    foreignKeys = [
+        ForeignKey(
+            entity = TaskExecutionEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["taskExecutionId"],
+            onDelete = ForeignKey.CASCADE,
+        )
+    ],
+)
+data class ExecutionEventEntity(
+    @PrimaryKey val id: String,
+    /** 関連する TaskExecution ID。 */
+    val taskExecutionId: String,
+    /** イベントタイプ：START / OUTPUT / END / FAILURE / RETRY / BLOCK */
+    val eventType: String,
+    /** イベント発生日時（UTC エポックミリ秒）。 */
+    val eventTimestamp: Long,
+    /** 単調増加時計からの経過ミリ秒（アプリ起動基準）。 */
+    val monotonicElapsedMs: Long = 0,
+    /** イベントの詳細（要約）。 */
+    val detail: String? = null,
+    /** 出力への参照（ファイルパス等、中身は保存しない）。 */
+    val outputRef: String? = null,
+    /** DB 記録日時（UTC エポックミリ秒）。 */
+    val createdAt: Long,
 )
 
 @Entity(tableName = "chat_answer_versions", indices = [Index("sessionId")])
@@ -918,6 +1128,25 @@ interface HarnessDao {
     @Query("SELECT * FROM work_events WHERE eventTimestamp >= :fromTs AND eventTimestamp <= :toTs ORDER BY eventTimestamp ASC")
     suspend fun getWorkEventsByTimeRange(fromTs: Long, toTs: Long): List<WorkEventEntity>
 
+    @Query("SELECT * FROM work_events WHERE dedupKey = :dedupKey LIMIT 1")
+    suspend fun getWorkEventByDedupKey(dedupKey: String): WorkEventEntity?
+
+    @Query("SELECT * FROM work_events WHERE eventType = :eventType ORDER BY eventTimestamp ASC")
+    suspend fun getWorkEventsByType(eventType: String): List<WorkEventEntity>
+
+    /**
+     * 同一 eventTimestamp の行を rowid 順に確定させるため、rowid もソートキーに含める。
+     * 同一ミリ秒に hit/clear が記録されても「最後の 1 件」が一意に定まる。
+     */
+    @Query("SELECT * FROM work_events WHERE eventType = :eventType ORDER BY eventTimestamp ASC, rowid ASC")
+    suspend fun getWorkEventsByTypeOrdered(eventType: String): List<WorkEventEntity>
+
+    @Query("SELECT * FROM work_events WHERE eventType = 'api_request' AND eventTimestamp >= :fromTs AND eventTimestamp <= :toTs ORDER BY eventTimestamp ASC")
+    suspend fun getApiRequestEvents(fromTs: Long, toTs: Long): List<WorkEventEntity>
+
+    @Query("SELECT COUNT(*) FROM work_events WHERE eventType = 'api_request' AND eventTimestamp >= :fromTs AND eventTimestamp <= :toTs")
+    suspend fun countApiRequestEvents(fromTs: Long, toTs: Long): Int
+
     // === Work Sessions ===
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWorkSession(session: WorkSessionEntity)
@@ -927,6 +1156,9 @@ interface HarnessDao {
 
     @Query("SELECT * FROM work_sessions WHERE chatSessionId = :chatSessionId ORDER BY startedAt DESC")
     suspend fun getWorkSessionsByChat(chatSessionId: String): List<WorkSessionEntity>
+
+    @Query("SELECT * FROM work_sessions WHERE status != 'finished' AND (chatSessionId = :chatSessionId OR :chatSessionId IS NULL) ORDER BY startedAt DESC")
+    suspend fun getUnfinishedSessions(chatSessionId: String?): List<WorkSessionEntity>
 
     // === Work States ===
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -959,6 +1191,228 @@ interface HarnessDao {
     """)
     suspend fun getTimelineByTimeRange(fromTs: Long, toTs: Long): List<TimelineEntry>
 
+    // === Work Tasks ===
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWorkTask(task: WorkTaskEntity)
+
+    @Query("SELECT * FROM work_tasks WHERE id = :id")
+    suspend fun getWorkTask(id: String): WorkTaskEntity?
+
+    @Query("SELECT * FROM work_tasks WHERE parentId = :parentId ORDER BY createdAt ASC")
+    suspend fun getWorkTasks(parentId: String?): List<WorkTaskEntity>
+
+    @Query("SELECT * FROM work_tasks ORDER BY phase NULLS LAST, createdAt ASC")
+    suspend fun getAllWorkTasks(): List<WorkTaskEntity>
+
+    @Query("SELECT * FROM work_tasks WHERE progressState != '完了' ORDER BY phase NULLS LAST, createdAt ASC")
+    suspend fun getUnfinishedWorkTasks(): List<WorkTaskEntity>
+
+    @Query("SELECT * FROM work_tasks WHERE phase = :phase ORDER BY createdAt ASC")
+    suspend fun getWorkTasksByPhase(phase: Int): List<WorkTaskEntity>
+
+    @Query("UPDATE work_tasks SET progressState = :progressState, updatedAt = :now, completedAt = :completedAt WHERE id = :id")
+    suspend fun updateWorkTaskProgress(id: String, progressState: String, now: Long, completedAt: Long?)
+
+    @Query("UPDATE work_tasks SET sessionId = :sessionId, updatedAt = :now WHERE id = :id")
+    suspend fun associateWorkTaskSession(id: String, sessionId: String, now: Long)
+
+    /** 原子的に実行権を取得する。更新行数が 0 なら既に実行中/完了済み。 */
+    @Query("UPDATE work_tasks SET progressState = '進行中', updatedAt = :now WHERE id = :id AND progressState IN ('未着手','中断') AND (retryAfter IS NULL OR retryAfter <= :now)")
+    suspend fun claimWorkTask(id: String, now: Long): Int
+
+    /** 再試行可能時刻を設定する（API制限等の待機用）。 */
+    @Query("UPDATE work_tasks SET retryAfter = :retryAfter, updatedAt = :now WHERE id = :id")
+    suspend fun setWorkTaskRetryAfter(id: String, retryAfter: Long, now: Long)
+
+    /** プロセス終了後の "進行中" タスクを "中断" に戻す（復旧用）。 */
+    @Query("UPDATE work_tasks SET progressState = '中断', updatedAt = :now WHERE progressState = '進行中'")
+    suspend fun resetStaleInProgress(now: Long)
+
+    /**
+     * プロセス終了で残った実行中マーカーを解除する（復旧用）。
+     * 実行中状態は永続的な二重再開防止にのみ使うため、起動時に必ず落とす。
+     */
+    @Query("UPDATE work_tasks SET runState = NULL, updatedAt = :now WHERE runState = 'running'")
+    suspend fun resetStaleRunning(now: Long)
+
+    /** 実行中マーカーを立てる。既に running のタスクは 0 行 = 二重実行を防ぐ。 */
+    @Query("UPDATE work_tasks SET runState = 'running', updatedAt = :now WHERE id = :id AND (runState IS NULL OR runState != 'running')")
+    suspend fun markWorkTaskRunning(id: String, now: Long): Int
+
+    /** 実行中マーカーを解除する。 */
+    @Query("UPDATE work_tasks SET runState = NULL, updatedAt = :now WHERE id = :id")
+    suspend fun clearWorkTaskRunning(id: String, now: Long)
+
+    /** 通算再試行回数を DB に保存する（プロセス再起動を跨いで上限を維持する）。 */
+    @Query("UPDATE work_tasks SET retryCount = :retryCount, updatedAt = :now WHERE id = :id")
+    suspend fun setWorkTaskRetryCount(id: String, retryCount: Int, now: Long)
+
+    /**
+     * 実行中（RUNNING）の TaskExecution 全てを EXIT_UNKNOWN にリセットする。
+     * アプリ再起動時に、プロセスが生きていない可能性がある RUNNING 状態を結果未確定とする。
+     */
+    @Query("UPDATE task_executions SET executionState = 'EXIT_UNKNOWN', updatedAt = :now WHERE executionState = 'RUNNING'")
+    suspend fun resetStaleTaskExecutions(now: Long)
+
+    // === Task Execution ===
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTaskExecution(execution: TaskExecutionEntity)
+
+    @Query("SELECT * FROM task_executions WHERE id = :id")
+    suspend fun getTaskExecution(id: String): TaskExecutionEntity?
+
+    @Query("SELECT * FROM task_executions WHERE workTaskId = :workTaskId ORDER BY updatedAt DESC")
+    suspend fun getTaskExecutionsByWorkTask(workTaskId: String): List<TaskExecutionEntity>
+
+    @Query("SELECT * FROM task_executions WHERE commandFingerprint = :commandFingerprint ORDER BY updatedAt DESC")
+    suspend fun getTaskExecutionsByFingerprint(commandFingerprint: String): List<TaskExecutionEntity>
+
+    @Query("""
+        SELECT * FROM task_executions
+        WHERE workTaskId = :workTaskId AND executionState = 'RUNNING'
+        ORDER BY updatedAt DESC LIMIT 1
+    """)
+    suspend fun getRunningTaskExecutionByWorkTask(workTaskId: String): TaskExecutionEntity?
+
+    @Query("""
+        SELECT * FROM task_executions
+        WHERE commandFingerprint = :commandFingerprint AND workContextFingerprint = :workContextFingerprint
+        ORDER BY updatedAt DESC LIMIT 1
+    """)
+    suspend fun getLatestTaskExecutionByFingerprintAndContext(
+        commandFingerprint: String,
+        workContextFingerprint: String,
+    ): TaskExecutionEntity?
+
+    @Query("""
+        SELECT * FROM task_executions
+        WHERE commandFingerprint = :commandFingerprint
+        ORDER BY updatedAt DESC LIMIT 1
+    """)
+    suspend fun getLatestTaskExecutionByFingerprint(commandFingerprint: String): TaskExecutionEntity?
+
+    @Query("""
+        UPDATE task_executions
+        SET executionState = :executionState,
+            exitCode = :exitCode,
+            exitCodeSource = :exitCodeSource,
+            startedAt = :startedAt,
+            lastOutputAt = :lastOutputAt,
+            finishedAt = :finishedAt,
+            elapsedTimeMs = :elapsedTimeMs,
+            silentDurationMs = :silentDurationMs,
+            timeoutAtMs = :timeoutAtMs,
+            lastResult = :lastResult,
+            lastFailureReason = :lastFailureReason,
+            retryReason = :retryReason,
+            nextAction = :nextAction,
+            blockedReason = :blockedReason,
+            executionCount = :executionCount,
+            retryCount = :retryCount,
+            updatedAt = :updatedAt
+        WHERE id = :id
+    """)
+    suspend fun updateTaskExecution(
+        id: String,
+        executionState: String,
+        exitCode: Int?,
+        exitCodeSource: String,
+        startedAt: Long?,
+        lastOutputAt: Long?,
+        finishedAt: Long?,
+        elapsedTimeMs: Long,
+        silentDurationMs: Long,
+        timeoutAtMs: Long?,
+        lastResult: String?,
+        lastFailureReason: String?,
+        retryReason: String?,
+        nextAction: String?,
+        blockedReason: String?,
+        executionCount: Int,
+        retryCount: Int,
+        updatedAt: Long,
+    )
+
+    @Query("DELETE FROM task_executions WHERE workTaskId = :workTaskId")
+    suspend fun deleteTaskExecutionsByWorkTask(workTaskId: String)
+
+    // === Execution Event ===
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertExecutionEvent(event: ExecutionEventEntity)
+
+    @Query("SELECT * FROM execution_events WHERE taskExecutionId = :taskExecutionId ORDER BY eventTimestamp ASC")
+    suspend fun getExecutionEvents(taskExecutionId: String): List<ExecutionEventEntity>
+
+    @Query("DELETE FROM execution_events WHERE taskExecutionId = :taskExecutionId")
+    suspend fun deleteExecutionEventsByTaskExecution(taskExecutionId: String)
+
+    // === 障害記録 ===
+    /**
+     * 保持件数 [keep] を超えた古い行を削除する（新しい行を残す）。
+     *
+     * 「新しい keep 件」の集合を NOT IN で指定し、それ以外を削除する。
+     * 以前は IN で「新しい keep 件」を削除していたため、 newest が消えて
+     * 古い行だけが残る逆転が起きていた（診断・集計が古い値で固定される）。
+     */
+    @Query(
+        """
+        DELETE FROM work_events
+        WHERE eventType = :eventType
+          AND rowid NOT IN (
+            SELECT rowid FROM work_events
+            WHERE eventType = :eventType
+            ORDER BY eventTimestamp DESC, rowid DESC
+            LIMIT :keep
+          )
+        """
+    )
+    suspend fun pruneWorkEventsByType(eventType: String, keep: Int)
+
+    // === 障害記録 ===
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertErrorRecord(record: ErrorRecordEntity)
+
+    @Query("SELECT * FROM error_records ORDER BY occurredAt DESC LIMIT :limit")
+    suspend fun getErrorRecords(limit: Int): List<ErrorRecordEntity>
+
+    @Query("SELECT * FROM error_records WHERE taskId = :taskId ORDER BY occurredAt DESC")
+    suspend fun getErrorRecordsByTask(taskId: String): List<ErrorRecordEntity>
+
+    @Query("SELECT * FROM error_records WHERE resolvedAt IS NULL ORDER BY occurredAt DESC LIMIT :limit")
+    suspend fun getUnresolvedErrorRecords(limit: Int): List<ErrorRecordEntity>
+
+    /**
+     * 同一タスク・同一分類の未解決障害を新しい順に [limit] 件まで取得する。
+     * 回路遮断器の「同一原因の連続失敗」判定に使う（解決済みは連鎖を切る）。
+     */
+    @Query("""
+        SELECT * FROM error_records
+        WHERE taskId = :taskId AND errorClass = :errorClass AND resolvedAt IS NULL
+        ORDER BY occurredAt DESC
+        LIMIT :limit
+    """)
+    suspend fun getUnresolvedByTaskAndClass(taskId: String, errorClass: String, limit: Int): List<ErrorRecordEntity>
+
+    @Query("UPDATE error_records SET resolvedAt = :resolvedAt, resolution = :resolution WHERE id = :id")
+    suspend fun markErrorRecordResolved(id: String, resolvedAt: Long, resolution: String)
+
+    @Query("""
+        SELECT errorClass, COUNT(*) AS cnt FROM error_records
+        WHERE occurredAt >= :fromTs AND occurredAt <= :toTs
+        GROUP BY errorClass
+    """)
+    suspend fun errorClassCounts(fromTs: Long, toTs: Long): List<ErrorClassCount>
+
+    /** 保持期限を過ぎた解決済み記録を物理削除する（24 時間継続運用の肥大化防止）。 */
+    @Query("DELETE FROM error_records WHERE resolvedAt IS NOT NULL AND occurredAt < :olderThan")
+    suspend fun pruneResolvedErrorRecordsOlderThan(olderThan: Long)
+
+    data class ErrorClassCount(val errorClass: String, val cnt: Int)
+
     data class TimelineEntry(
         val kind: String,
         val id: String,
@@ -989,8 +1443,12 @@ interface HarnessDao {
         WorkSessionEntity::class,
         WorkStateEntity::class,
         JudgmentEntity::class,
+        WorkTaskEntity::class,
+        ErrorRecordEntity::class,
+        TaskExecutionEntity::class,
+        ExecutionEventEntity::class,
     ],
-    version = 28,
+    version = 33,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -1023,8 +1481,8 @@ abstract class AppDatabase : RoomDatabase() {
                         dedupKey TEXT
                     )
                 """.trimIndent())
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_events_sessionId ON work_events(sessionId)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_events_eventTimestamp ON work_events(eventTimestamp)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_events_sessionId ON work_events(sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_events_eventTimestamp ON work_events(eventTimestamp)")
 
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS work_sessions (
@@ -1038,9 +1496,9 @@ abstract class AppDatabase : RoomDatabase() {
                         description TEXT
                     )
                 """.trimIndent())
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_sessions_startedAt ON work_sessions(startedAt)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_sessions_finishedAt ON work_sessions(finishedAt)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_sessions_chatSessionId ON work_sessions(chatSessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_sessions_startedAt ON work_sessions(startedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_sessions_finishedAt ON work_sessions(finishedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_sessions_chatSessionId ON work_sessions(chatSessionId)")
 
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS work_states (
@@ -1049,12 +1507,11 @@ abstract class AppDatabase : RoomDatabase() {
                         lastJudgment TEXT,
                         currentStatus TEXT,
                         latestResult TEXT,
-                        updatedAt INTEGER NOT NULL
+                        updatedAt INTEGER NOT NULL,
+                        pauseReason TEXT
                     )
                 """.trimIndent())
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_states_updatedAt ON work_states(updatedAt)")
-                db.query("CREATE INDEX IF NOT EXISTS idx_work_states_pauseReason ON work_states(pauseReason)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_work_states_pauseReason ON work_states(pauseReason)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_states_updatedAt ON work_states(updatedAt)")
 
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS judgments (
@@ -1065,8 +1522,192 @@ abstract class AppDatabase : RoomDatabase() {
                         recordTimestamp INTEGER NOT NULL
                     )
                 """.trimIndent())
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_judgments_sessionId ON judgments(sessionId)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_judgments_judgmentAt ON judgments(judgmentAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_judgments_sessionId ON judgments(sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_judgments_judgmentAt ON judgments(judgmentAt)")
+            }
+        }
+        /**
+         * v30: dedupKey の UNIQUE インデックスと work_tasks の再試行/実行中カラム。
+         *
+         * 既存の重複行は dedupKey ごとに最小 rowid の 1 行だけ残して整理してから
+         * UNIQUE インデックスを作る。dedupKey が NULL の行は SQLite の UNIQUE では
+         * 重複とみなされないため、そのまま保持される。
+         */
+        val MIGRATION_29_30 = object : androidx.room.migration.Migration(29, 30) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // 既存重複の整理（最小 rowid を残す）
+                db.execSQL(
+                    "DELETE FROM work_events WHERE dedupKey IS NOT NULL AND rowid NOT IN (" +
+                        "SELECT MIN(rowid) FROM work_events WHERE dedupKey IS NOT NULL GROUP BY dedupKey)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_work_events_dedupKey " +
+                        "ON work_events(dedupKey)"
+                )
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN retryCount INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN runState TEXT")
+                // インデックス名を Room が期待する `index_<table>_<column>` に正規化する。
+                // 以前のマイグレーションは `idx_*` を作っていたため、そのままでは
+                // マイグレーション後のスキーマ検証（TableInfo のインデックス名比較）に
+                // 失敗し、起動時に "Room cannot verify the data integrity" で落ちる。
+                // 旧名を削除してから正しい名前で作成する（既存データは変更しない）。
+                db.execSQL("DROP INDEX IF EXISTS idx_work_events_sessionId")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_events_eventTimestamp")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_sessions_startedAt")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_sessions_finishedAt")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_sessions_chatSessionId")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_states_updatedAt")
+                db.execSQL("DROP INDEX IF EXISTS idx_judgments_sessionId")
+                db.execSQL("DROP INDEX IF EXISTS idx_judgments_judgmentAt")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_tasks_parentId")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_tasks_progressState")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_tasks_phase")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_tasks_updatedAt")
+                db.execSQL("DROP INDEX IF EXISTS idx_work_tasks_sessionId")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_events_sessionId ON work_events(sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_events_eventTimestamp ON work_events(eventTimestamp)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_sessions_startedAt ON work_sessions(startedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_sessions_finishedAt ON work_sessions(finishedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_sessions_chatSessionId ON work_sessions(chatSessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_states_updatedAt ON work_states(updatedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_judgments_sessionId ON judgments(sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_judgments_judgmentAt ON judgments(judgmentAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_parentId ON work_tasks(parentId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_progressState ON work_tasks(progressState)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_phase ON work_tasks(phase)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_updatedAt ON work_tasks(updatedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_sessionId ON work_tasks(sessionId)")
+            }
+        }
+
+        val MIGRATION_28_29 = object : androidx.room.migration.Migration(28, 29) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS work_tasks (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        parentId TEXT,
+                        sessionId TEXT,
+                        phase INTEGER,
+                        title TEXT NOT NULL,
+                        purpose TEXT,
+                        completionCondition TEXT,
+                        verificationMethod TEXT,
+                        progressState TEXT NOT NULL,
+                        dependsOn TEXT,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        completedAt INTEGER,
+                        retryAfter INTEGER,
+                        FOREIGN KEY (parentId) REFERENCES work_tasks(id) ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                // バージョン28以前でwork_tasksが既に存在する環境では上記CREATE TABLE IF NOT EXISTSはスキップされる。
+                // sessionId列は、本開発時のライブDBに対し事前ALTER TABLEで追加済み。新規インストール時は
+                // エンティティ定義（sessionId付き）からテーブルが作成されるため、ここでは重複列エラーを
+                // 避けるためALTER TABLEは発行しない。
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_parentId ON work_tasks(parentId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_progressState ON work_tasks(progressState)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_phase ON work_tasks(phase)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_updatedAt ON work_tasks(updatedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_sessionId ON work_tasks(sessionId)")
+            }
+        }
+        /**
+         * v31: 障害記録テーブル error_records。既存テーブルに変更を加えず、純粋に追加する。
+         * dedupKey は Room のスキーマ検証に合わせて `index_<table>_<column>` 形式で作成する。
+         */
+        val MIGRATION_30_31 = object : androidx.room.migration.Migration(30, 31) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS error_records (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        occurredAt INTEGER NOT NULL,
+                        recordAt INTEGER NOT NULL,
+                        taskId TEXT,
+                        sessionId TEXT,
+                        stage TEXT NOT NULL,
+                        provider TEXT,
+                        model TEXT,
+                        errorClass TEXT NOT NULL,
+                        exitCode INTEGER,
+                        message TEXT NOT NULL,
+                        stackTrace TEXT,
+                        logRef TEXT,
+                        dedupKey TEXT UNIQUE,
+                        resolvedAt INTEGER,
+                        resolution TEXT
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_error_records_occurredAt ON error_records(occurredAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_error_records_taskId ON error_records(taskId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_error_records_sessionId ON error_records(sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_error_records_errorClass ON error_records(errorClass)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_error_records_dedupKey ON error_records(dedupKey)")
+            }
+        }
+        /**
+         * v32: タスク実行状態・実行履歴テーブル (task_executions, execution_events)。
+         * WorkTask（作業全体）とは別に、個別のコマンド・ツール実行の状態と履歴を管理する。
+         * 既存テーブルへの変更は行わず、純粋にテーブルを追加する。
+         */
+        val MIGRATION_31_32 = object : androidx.room.migration.Migration(31, 32) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS task_executions (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        workTaskId TEXT NOT NULL,
+                        commandFingerprint TEXT NOT NULL,
+                        workContextFingerprint TEXT NOT NULL,
+                        executionState TEXT NOT NULL DEFAULT 'NOT_STARTED',
+                        exitCode INTEGER,
+                        exitCodeSource TEXT NOT NULL DEFAULT 'UNKNOWN',
+                        startedAt INTEGER,
+                        lastOutputAt INTEGER,
+                        finishedAt INTEGER,
+                        elapsedTimeMs INTEGER NOT NULL DEFAULT 0,
+                        silentDurationMs INTEGER NOT NULL DEFAULT 0,
+                        timeoutAtMs INTEGER,
+                        lastResult TEXT,
+                        lastFailureReason TEXT,
+                        retryReason TEXT,
+                        nextAction TEXT,
+                        blockedReason TEXT,
+                        executionCount INTEGER NOT NULL DEFAULT 0,
+                        retryCount INTEGER NOT NULL DEFAULT 0,
+                        updatedAt INTEGER NOT NULL,
+                        FOREIGN KEY (workTaskId) REFERENCES work_tasks(id) ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_task_executions_workTaskId ON task_executions(workTaskId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_task_executions_commandFingerprint ON task_executions(commandFingerprint)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_task_executions_executionState ON task_executions(executionState)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_task_executions_updatedAt ON task_executions(updatedAt)")
+
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS execution_events (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        taskExecutionId TEXT NOT NULL,
+                        eventType TEXT NOT NULL,
+                        eventTimestamp INTEGER NOT NULL,
+                        monotonicElapsedMs INTEGER NOT NULL DEFAULT 0,
+                        detail TEXT,
+                        outputRef TEXT,
+                        createdAt INTEGER NOT NULL,
+                        FOREIGN KEY (taskExecutionId) REFERENCES task_executions(id) ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_execution_events_taskExecutionId ON execution_events(taskExecutionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_execution_events_eventTimestamp ON execution_events(eventTimestamp)")
+            }
+        }
+        /**
+         * v33: schema version bump only.
+         * task_executions / execution_events は MIGRATION_31_32 で作成済み。
+         * 追加の DDL が必要になった場合はここに追記する。
+         */
+        val MIGRATION_32_33 = object : androidx.room.migration.Migration(32, 33) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // no-op: version alignment for AppDatabase version = 33
             }
         }
         val MIGRATION_25_26 = object : androidx.room.migration.Migration(25, 26) {
