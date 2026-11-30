@@ -1,5 +1,7 @@
 package com.androidharness.app.ui.settings
 
+import com.androidharness.app.agent.SessionMetrics
+
 enum class DiagnosticState(val label: String) {
     READY("Ready"), ISSUE("Needs attention"), OFF("Off"), NOT_CHECKED("Not checked"), CHECKING("Checking…"), INSTALLED("Installed"), REACHABLE("Catalog reachable"),
 }
@@ -35,7 +37,9 @@ fun shizukuDiagnostic(granted: Boolean, ready: Boolean, binding: Boolean, failed
 
 /** Export a whitelist of states, never configuration, names, paths or raw errors. */
 fun diagnosticReport(version: String, androidApi: Int, states: Map<DiagnosticArea, DiagnosticState>,
-    providerCount: Int, enabledToolCount: Int): String = buildString {
+    providerCount: Int, enabledToolCount: Int,
+    metrics: SessionMetrics? = null
+): String = buildString {
     appendLine("AndroidHarness troubleshooting")
     // Only a build version's conventional characters may enter the export.
     appendLine("App: ${version.filter { it.isLetterOrDigit() || it in ".-+" }.take(40)}")
@@ -45,5 +49,23 @@ fun diagnosticReport(version: String, androidApi: Int, states: Map<DiagnosticAre
     appendLine("Saved providers: $providerCount")
     appendLine("Enabled MCP servers: $enabledToolCount")
     appendLine("Catalog access does not confirm model generation or remaining quota.")
+
+    if (metrics != null) {
+        appendLine("")
+        appendLine("AI usage metrics:")
+        appendLine("Provider call attempts: ${metrics.apiCallCount} (provider call attempts, not actual HTTP request count)")
+        appendLine("Input tokens: ${metrics.totalInputTokens}")
+        appendLine("Output tokens: ${metrics.totalOutputTokens}")
+        appendLine("Cached input tokens: ${metrics.totalCachedInputTokens}")
+        appendLine("Cache write tokens: ${metrics.totalCacheWriteTokens}")
+        appendLine("Retries: ${metrics.retryCount}")
+        appendLine("Source breakdown: ${metrics.sourceToApiCalls.entries.joinToString { "${it.key}=${it.value}" }}")
+        appendLine("Session breakdown: ${metrics.sessionIdToApiCalls.entries.joinToString { "${it.key}=${it.value}" }}")
+        appendLine("Turn breakdown: ${metrics.turnIdToApiCalls.entries.joinToString { "${it.key}=${it.value}" }}")
+        if (metrics.pendingOverflowCount > 0) {
+            appendLine("Warning: ${metrics.lostRequestCount} requests lost token data due to pendingUsage limit.")
+        }
+    }
+
     append("Credentials, endpoints, names, file paths, chats and raw logs are excluded.")
 }

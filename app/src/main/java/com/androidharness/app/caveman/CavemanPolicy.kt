@@ -1,5 +1,7 @@
 package com.androidharness.app.caveman
 
+import com.androidharness.app.core.LanguagePolicy
+
 import com.androidharness.app.skills.SkillStore
 
 @kotlinx.serialization.Serializable
@@ -60,8 +62,7 @@ object CavemanPolicy {
         "Language: prose in classical Chinese (文言), technical identifiers verbatim. " +
             "If the user asks for another language, follow the user."
     } else {
-        "Language: follow an explicit request from the user or project; otherwise keep the " +
-            "user's dominant language. Compress the style, not the language."
+        LanguagePolicy.JAPANESE_RULE
     }
 
     /** The two ends of the range, so the delta between levels is unambiguous. */

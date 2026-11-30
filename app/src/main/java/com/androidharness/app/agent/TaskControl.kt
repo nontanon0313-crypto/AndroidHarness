@@ -64,9 +64,28 @@ data class TaskRecord(
     val autoContinueAttempts: Int = 0,
     /** Null follows the app setting; a non-blank value is sent when this chat resumes, manually or automatically. */
     val resumePrompt: String? = null,
+    /**
+     * 生成途中の応答状態のスナップショット（JSON）。
+     * プロセス終了後も保存済み状態から再開できるよう、中断・失敗直前に LiveRunState の主要フィールドを保存する。
+     * ファイルパスやチャット本文は含めるが、API キー等の秘密情報は含めない。
+     */
+    val interruptedState: String? = null,
 ) {
     val resumable: Boolean get() = status == "running" || status == "paused" || status == "interrupted"
 }
+
+/** 実行中タスクの中断時点状態。TaskRecord.interruptedState に JSON として保存される。 */
+@Serializable
+data class InterruptedState(
+    val streamingText: String? = null,
+    val streamingThinking: String? = null,
+    val liveMessageId: String? = null,
+    val lastCommittedId: String? = null,
+    val turnId: String? = null,
+    val pendingApprovalId: String? = null,
+    val pendingQuestionId: String? = null,
+    val pendingEnvironmentId: String? = null,
+)
 
 /** Private app storage, atomic replacement, no credentials. Writes finish before actions proceed. */
 class TaskControlStore(private val directory: File) {

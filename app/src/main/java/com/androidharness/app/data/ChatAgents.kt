@@ -1,6 +1,7 @@
 package com.androidharness.app.data
 
 import com.androidharness.app.agent.ThinkingLevel
+import com.androidharness.app.core.LanguagePolicy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -111,6 +112,7 @@ object ChatAgentPolicy {
         }
         append(if (profile.sharedHistory) "History access includes this agent and ordinary Chat/Code conversations.\n"
             else "History access is restricted to conversations with this same agent.\n")
+        append("\n").append(LanguagePolicy.JAPANESE_RULE)
     }
 }
 

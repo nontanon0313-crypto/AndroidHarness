@@ -169,6 +169,20 @@ You need JDK 17 and the Android SDK.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### Termux / arm64（端末上ビルド）の注意
+
+Android arm64 環境では、Gradle が取得する通常の AAPT2（x86-64）が動作せず、`processDebugResources` で `AAPT2 daemon startup failed` になることがあります。
+
+この場合は `gradle.properties` に以下を設定し、arm64 版 AAPT2 を直接指定してください。
+
+```
+android.aapt2FromMavenOverride=/data/user/0/com.androidharness.app/files/linux/bin/aapt2
+```
+
+標準ビルド手順と検証スクリプトは [`docs/development/ANDROID_TERMUX_BUILD.md`](docs/development/ANDROID_TERMUX_BUILD.md) と [`scripts/build-debug-apk-termux.sh`](scripts/build-debug-apk-termux.sh) にあります。
+
+「`AAPT2 daemon startup failed`」が発生した場合は、環境が不可能と結論づける前に、まず上記ドキュメントと現在の AAPT2 設定を確認してください。
+
 Run the unit tests:
 
 ```bash

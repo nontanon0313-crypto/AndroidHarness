@@ -1,6 +1,6 @@
 package com.androidharness.app.ui.chat
 
-import com.androidharness.app.agent.AgentEvent
+import com.androidharness.app.agent.events.AgentEvent
 import com.androidharness.app.agent.SideEvent
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.Role

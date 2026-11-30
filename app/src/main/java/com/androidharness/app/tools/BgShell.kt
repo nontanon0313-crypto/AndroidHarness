@@ -117,6 +117,7 @@ class BgListTool(
                 val uptime = ((e.finishedAt ?: System.currentTimeMillis()) - e.startedAt) / 1000
                 sb.append("[${e.id}] ")
                     .append(if (e.termination == "unverified") "status unknown (reconnect ${e.source.lowercase()})"
+                        else if (e.termination == "unknown") "exited, exit code unavailable"
                         else if (alive) "running" else "${e.termination ?: "exited"} (exit ${e.exitCode?.toString() ?: "unknown"})")
                     .append(" (${uptime}s, via ").append(e.source.lowercase()).append(")")
                     .append(if (e.startedAt < store.bootAt) " [prev app session]" else "")

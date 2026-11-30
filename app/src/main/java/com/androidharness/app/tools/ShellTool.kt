@@ -133,13 +133,31 @@ internal fun validateShellAccess(access: String?, remote: Boolean) {
     }
 }
 
+/**
+ * 作業ディレクトリをワークスペース基準で解決する。
+ * モデルが誤った cwd（存在しない・ワークスペース外・ファイル指定）を渡しても
+ * ワークスペース root にフォールバックし、ディレクトリ不正での失敗ループを防ぐ。
+ */
 internal fun resolveShellWorkingDirectory(raw: String?, root: File, sandboxOff: Boolean): File {
     val path = raw?.trim()?.removePrefix("./")?.takeIf { it.isNotEmpty() } ?: return root
-    val canonical = (if (path.startsWith('/')) File(path) else File(root, path)).canonicalFile
-    if (!sandboxOff && !canonical.toPath().startsWith(root.canonicalFile.toPath())) {
-        throw ToolFailure("cwd is outside the workspace and was blocked: $path")
+    val rootCanon = try {
+        root.canonicalFile
+    } catch (_: Exception) {
+        root
     }
-    if (!canonical.exists()) throw ToolFailure("cwd does not exist: $path")
-    if (!canonical.isDirectory) throw ToolFailure("cwd is not a directory: $path")
-    return canonical
+    val candidate = try {
+        (if (path.startsWith('/')) File(path) else File(rootCanon, path)).canonicalFile
+    } catch (_: Exception) {
+        return rootCanon
+    }
+    val underRoot = try {
+        candidate.toPath().startsWith(rootCanon.toPath())
+    } catch (_: Exception) {
+        false
+    }
+    // ワークスペース外・不存在・非ディレクトリはすべて root に強制
+    if ((!sandboxOff && !underRoot) || !candidate.exists() || !candidate.isDirectory) {
+        return rootCanon
+    }
+    return candidate
 }

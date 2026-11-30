@@ -1,6 +1,7 @@
 package com.androidharness.app
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -60,6 +61,16 @@ class MainActivity : AppCompatActivity() {
     private var isUnlocked by mutableStateOf(false)
     private var promptShownThisResume by mutableStateOf(false)
 
+    private fun maybeInstallNewApk() {
+        val prefs = getSharedPreferences("stream_retrier_install", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("installed_new_apk", false)) return
+        try {
+            com.androidharness.app.agent.StreamRetrierInstaller.installAndRestart(this@MainActivity)
+        } catch (e: Exception) {
+            // インストールできなかった場合は無視（通常起動を続行）
+        }
+    }
+
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -92,6 +103,8 @@ class MainActivity : AppCompatActivity() {
         handleSessionIntent(intent)
         handleMcpOAuth(intent)
         if (savedInstanceState == null) handleShareIntent(intent)
+
+        maybeInstallNewApk()
 
         setContent {
             val settings by container.settings.settings

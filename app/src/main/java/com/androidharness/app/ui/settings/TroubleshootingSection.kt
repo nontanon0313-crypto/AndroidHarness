@@ -25,6 +25,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androidharness.app.AppContainer
 import com.androidharness.app.BuildConfig
 import com.androidharness.app.R
+import com.androidharness.app.agent.RequestMetricsAccumulator
+import com.androidharness.app.agent.SessionMetrics
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.env.EnvState
 import com.androidharness.app.data.env.ShizukuState
@@ -129,7 +131,8 @@ internal fun TroubleshootingSection(container: AppContainer, onOpen: (SettingsPa
         DiagnosticArea.WORKSPACE to folder, DiagnosticArea.LINUX to linuxState, DiagnosticArea.SHIZUKU to shizukuState,
         DiagnosticArea.SSH to sshState, DiagnosticArea.MCP to mcpState,
         DiagnosticArea.NOTIFICATIONS to if (notifications) DiagnosticState.READY else DiagnosticState.OFF)
-    val report = diagnosticReport(BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT, states, providers.size, enabledServers.size)
+    val metricsSnapshot = container.metrics.snapshot()
+    val report = diagnosticReport(BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT, states, providers.size, enabledServers.size, metricsSnapshot)
     LaunchedEffect(report) { copied = false }
     Text(stringResource(R.string.settings_troubleshooting_intro),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -222,6 +225,52 @@ internal fun TroubleshootingSection(container: AppContainer, onOpen: (SettingsPa
             }
         }
     }
+
+    val metricsCardSnapshot = container.metrics.snapshot()
+    val metricsCardState = if (metricsCardSnapshot.pendingOverflowCount > 0) DiagnosticState.ISSUE else DiagnosticState.READY
+
+    DiagnosticCard(
+        title = "AI 計測値",
+        state = metricsCardState,
+        detail = "API呼び出し試行回数: ${metricsCardSnapshot.apiCallCount}, 入力トークン: ${metricsCardSnapshot.totalInputTokens}, 出力トークン: ${metricsCardSnapshot.totalOutputTokens}",
+        extraDetails = {
+            Column(Modifier.fillMaxWidth()) {
+                Text("キャッシュ入力: ${metricsCardSnapshot.totalCachedInputTokens}, キャッシュ書き込み: ${metricsCardSnapshot.totalCacheWriteTokens}, 再試行: ${metricsCardSnapshot.retryCount}", style = MaterialTheme.typography.bodySmall)
+                if (metricsCardSnapshot.pendingOverflowCount > 0) {
+                    Text("注意: pendingUsage 上限到達により ${metricsCardSnapshot.lostRequestCount} 件のリクエストでトークン集計が欠落しました。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+                val sources = metricsCardSnapshot.sourceToApiCalls.entries.joinToString { "${it.key}=${it.value}" }
+                Text("ソース別呼び出し回数: $sources", style = MaterialTheme.typography.bodySmall)
+                val sessions = metricsCardSnapshot.sessionIdToApiCalls.entries.take(5).joinToString { "${it.key}=${it.value}" }
+                val moreSessions = if (metricsCardSnapshot.sessionIdToApiCalls.size > 5) "…(${metricsCardSnapshot.sessionIdToApiCalls.size} セッション)" else ""
+                Text("セッション別呼び出し回数: $sessions$moreSessions", style = MaterialTheme.typography.bodySmall)
+                val turns = metricsCardSnapshot.turnIdToApiCalls.entries.take(5).joinToString { "${it.key}=${it.value}" }
+                val moreTurns = if (metricsCardSnapshot.turnIdToApiCalls.size > 5) "…(${metricsCardSnapshot.turnIdToApiCalls.size} ターン)" else ""
+                Text("ターン別呼び出し回数: $turns$moreTurns", style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        actions = {
+            TextButton(onClick = {
+                val text = buildString {
+                    appendLine("AI 計測値")
+                    appendLine("API呼び出し試行回数: ${metricsCardSnapshot.apiCallCount} (プロバイダ呼び出し試行回数。実際のHTTP通信回数ではありません)")
+                    appendLine("入力トークン数: ${metricsCardSnapshot.totalInputTokens}")
+                    appendLine("出力トークン数: ${metricsCardSnapshot.totalOutputTokens}")
+                    appendLine("キャッシュ入力トークン数: ${metricsCardSnapshot.totalCachedInputTokens}")
+                    appendLine("キャッシュ書き込みトークン数: ${metricsCardSnapshot.totalCacheWriteTokens}")
+                    appendLine("再試行回数: ${metricsCardSnapshot.retryCount}")
+                    appendLine("ソース別: ${metricsCardSnapshot.sourceToApiCalls.entries.joinToString { "${it.key}=${it.value}" }}")
+                    appendLine("セッション別: ${metricsCardSnapshot.sessionIdToApiCalls.entries.joinToString { "${it.key}=${it.value}" }}")
+                    appendLine("ターン別: ${metricsCardSnapshot.turnIdToApiCalls.entries.joinToString { "${it.key}=${it.value}" }}")
+                    if (metricsCardSnapshot.pendingOverflowCount > 0) {
+                        appendLine("欠落: ${metricsCardSnapshot.lostRequestCount} 件のリクエストでトークン集計が欠落 (pendingUsage 上限到達)")
+                    }
+                }
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("AI 計測値", text))
+                copied = true
+            }) { Text(stringResource(R.string.settings_root_copy_report)) }
+        }
+    )
 }
 
 @Composable

@@ -980,6 +980,19 @@ fun AppNav(container: AppContainer) {
                             finally { creatingProjectChat = false }
                         }
                     },
+                    onRecordBuildFailure = { exitCode, command ->
+                        scope.launch {
+                            runCatching {
+                                container.errorRecordRepository.recordBuildFailure(
+                                    exitCode = exitCode ?: -1,
+                                    message = "ビルド/テストコマンドが失敗しました: $command",
+                                    sessionId = buildSessionId,
+                                    logRef = "build-test:$command",
+                                    dedupKey = "build-failure|${buildSessionId.orEmpty()}|$command",
+                                )
+                            }
+                        }
+                    },
                 )
             }
             // Restore back stacks saved by builds that included the removed page.

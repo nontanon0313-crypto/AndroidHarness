@@ -135,6 +135,7 @@ fun BuildTestScreen(
     onOpenFile: (String, Int) -> Unit,
     onOpenTerminal: () -> Unit,
     onFixWithAgent: (String) -> Unit,
+    onRecordBuildFailure: (exitCode: Int?, command: String) -> Unit = { _, _ -> },
     sessionId: String? = null,
     projectId: String? = null,
 ) {
@@ -458,11 +459,15 @@ fun BuildTestScreen(
                             )
                             Button(
                                 onClick = {
+                                    val exit = terminalState.lastExitCode
+                                    val command = activeCommand!!.command
+                                    // ビルド失敗を構造化して記録する（秘密情報は除去される）。
+                                    onRecordBuildFailure(exit, command)
                                     onFixWithAgent(
                                         buildFixPrompt(
                                             workspace = workspace?.displayPath.orEmpty(),
-                                            command = activeCommand!!.command,
-                                            exitCode = terminalState.lastExitCode,
+                                            command = command,
+                                            exitCode = exit,
                                             lines = terminalState.lines,
                                         ),
                                     )

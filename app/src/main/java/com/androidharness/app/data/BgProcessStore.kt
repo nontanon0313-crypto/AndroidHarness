@@ -31,10 +31,17 @@ data class BgProcessEntry(
     val finishedAt: Long? = null,
     val termination: String? = null,
     val ownerSessionId: String? = null,
+    /** Work Timeline の TaskExecution ID と紐付ける（BgProcessStore と Work Timeline の関連付け用）。 */
+    val taskExecutionId: String? = null,
 )
 
 /** Exit status a shell reports for a process ended by SIGKILL (128 + 9). */
 private const val SIGKILL_EXIT = 137
+
+/** Termination was confirmed but the exit code could not be obtained. */
+private const val TERMINATION_UNKNOWN = "unknown"
+/** Liveness could not be verified at all (process may still be running). */
+private const val TERMINATION_UNVERIFIED = "unverified"
 
 /**
  * Registry of detached background shell processes (dev servers, watchers…),
@@ -100,7 +107,8 @@ class BgProcessStore(
             withContext(Dispatchers.IO) {
                 runCatching {
                     val tmp = File(storeFile.parentFile, storeFile.name + ".tmp")
-                    tmp.writeText(json.encodeToString(entries.values.sortedBy { it.id }))
+                    val snapshot: List<BgProcessEntry> = entries.values.sortedBy { it.id }
+                    tmp.writeText(json.encodeToString(snapshot))
                     tmp.renameTo(storeFile)
                 }
             }
@@ -114,9 +122,9 @@ class BgProcessStore(
      * app death) when Shizuku is connected; otherwise an app-child process.
      * May throw when the app tier can't reach [cwd]; callers report that.
      */
-    suspend fun start(command: String, cwd: File, sessionId: String? = null): Started = storageLock.withLock { startLocked(command, cwd, sessionId) }
+    suspend fun start(command: String, cwd: File, sessionId: String? = null, taskExecutionId: String? = null): Started = storageLock.withLock { startLocked(command, cwd, sessionId, taskExecutionId) }
 
-    private suspend fun startLocked(command: String, cwd: File, sessionId: String?): Started {
+    private suspend fun startLocked(command: String, cwd: File, sessionId: String?, taskExecutionId: String?): Started {
         val id = nextId.getAndIncrement()
         val bgDir = File(cwd, ".harness/bg").apply { mkdirs() }
         val logName = "$id-$bootToken.log"
@@ -127,7 +135,7 @@ class BgProcessStore(
         val monitoredCommand = backgroundCommand(command, exitFile.absolutePath)
 
         deviceAccess?.let { access ->
-            return startWithAccess(access, id, command, monitoredCommand, cwd, logFile, exitFile, sessionId)
+            return startWithAccess(access, id, command, monitoredCommand, cwd, logFile, exitFile, sessionId, taskExecutionId)
         }
 
         if (shizuku.isGranted()) {
@@ -153,7 +161,7 @@ class BgProcessStore(
                 val entry = BgProcessEntry(
                     id = id, command = command, cwd = cwd.absolutePath,
                     logPath = logFile.absolutePath, pid = pid, source = "SHIZUKU", exitCodePath = exitFile.absolutePath,
-                    startedAt = System.currentTimeMillis(), ownerSessionId = sessionId,
+                    startedAt = System.currentTimeMillis(), ownerSessionId = sessionId, taskExecutionId = taskExecutionId,
                 )
                 entries[id] = entry
                 persist()
@@ -171,7 +179,7 @@ class BgProcessStore(
         val entry = BgProcessEntry(
             id = id, command = command, cwd = cwd.absolutePath,
             logPath = logFile.absolutePath, pid = -1, source = "APP", exitCodePath = exitFile.absolutePath,
-            startedAt = System.currentTimeMillis(), ownerSessionId = sessionId,
+            startedAt = System.currentTimeMillis(), ownerSessionId = sessionId, taskExecutionId = taskExecutionId,
         )
         entries[id] = entry
         persist()
@@ -181,7 +189,7 @@ class BgProcessStore(
     /** Active jobs plus the latest 100 terminal records, persisted across app restarts. */
     private suspend fun startWithAccess(
         access: com.androidharness.app.data.env.DeviceAccessManager,
-        id: Int, command: String, monitored: String, cwd: File, log: File, exit: File, sessionId: String?,
+        id: Int, command: String, monitored: String, cwd: File, log: File, exit: File, sessionId: String?, taskExecutionId: String?,
     ): Started {
         val result = access.execute(
             appWorkspace = access.pinsAppUser(cwd),
@@ -216,7 +224,7 @@ class BgProcessStore(
         check(result.exitCode == 0) { result.rawStderr.ifBlank { result.note ?: "Could not start the selected background backend." } }
         val source = when (result.tier) { com.androidharness.app.data.env.ExecutionTier.ROOT -> "ROOT"; com.androidharness.app.data.env.ExecutionTier.PRIVILEGED -> "SHIZUKU"; else -> "APP" }
         val entry = BgProcessEntry(id, command, cwd.path, log.path, result.rawOutput.toIntOrNull() ?: -1,
-            source, System.currentTimeMillis(), exit.path, ownerSessionId = sessionId)
+            source, System.currentTimeMillis(), exit.path, ownerSessionId = sessionId, taskExecutionId = taskExecutionId)
         entries[id] = entry
         persist()
         return Started(entry, source == "SHIZUKU")
@@ -253,13 +261,17 @@ class BgProcessStore(
                 else -> appProcesses[e.id]?.isAlive == true
             }
             if (observed == null) {
+                // 生存・終了のどちらも確認できない。終了扱いにしない。
                 check(allowUnverified) { "Cannot verify a ${e.source.lowercase()} background process. Reconnect it before cleaning storage." }
-                out += e.copy(termination = "unverified") to true
+                out += e.copy(termination = TERMINATION_UNVERIFIED) to true
             } else if (observed) {
                 out += e to true
             } else {
-                val code = recordedExit ?: appProcesses[e.id]?.let { runCatching { it.exitValue() }.getOrNull() }
-                val finished = e.copy(exitCode = code, finishedAt = System.currentTimeMillis(), termination = "exited")
+                // 終了を確認した。終了コードを取得できれば exited、取得できなければ unknown。
+                val code = recordedExit
+                    ?: appProcesses[e.id]?.let { runCatching { it.exitValue() }.getOrNull() }
+                val termination = if (code != null) "exited" else TERMINATION_UNKNOWN
+                val finished = e.copy(exitCode = code, finishedAt = System.currentTimeMillis(), termination = termination)
                 entries[e.id] = finished
                 appProcesses.remove(e.id)
                 out += finished to false
