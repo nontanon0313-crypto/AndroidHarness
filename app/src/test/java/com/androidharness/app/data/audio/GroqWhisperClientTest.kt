@@ -62,7 +62,7 @@ class GroqWhisperClientTest {
         val server = ServerSocket(0)
         val accepted = CompletableFuture<Socket>()
         val worker = kotlin.concurrent.thread(isDaemon = true) {
-            try { server.accept().use { socket -> accepted.complete(socket); socket.getInputStream().readBytes() } }
+            try { server.accept().use { socket -> socket.soTimeout = 2000; accepted.complete(socket); socket.getInputStream().readBytes() } }
             catch (_: Exception) { }
         }
         val client = OkHttpClient.Builder().addInterceptor { chain ->
@@ -85,12 +85,13 @@ class GroqWhisperClientTest {
         val worker = kotlin.concurrent.thread(isDaemon = true) {
             try {
                 server.accept().use { socket ->
+                    socket.soTimeout = 2000
                     socket.getOutputStream().apply {
                         write("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\nContent-Type: application/json\r\n\r\n{\"text\":\"".toByteArray())
                         flush()
                     }
                     sentHeaders.complete(socket)
-                    socket.getInputStream().readBytes()
+                    try { socket.getInputStream().readBytes() } catch (_: Exception) { }
                     closedByClient.complete(Unit)
                 }
             } catch (_: Exception) { }
