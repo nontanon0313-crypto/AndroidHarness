@@ -65,3 +65,31 @@ id_ed25519
 # --- Backend dependencies / local logs ---
 node_modules/
 *.log
+
+# --- AndroidHarness local build/temp artifacts (do not commit) ---
+.gradle-home/
+.gradle/
+.tmp/
+.tmp*/
+*.bak*
+*.zip
+*.current
+.staged_files.txt
+.harness-scratch/
+.tmpdir_scratch_fix/
+.grok_fix_tmp/
+
+# --- Grok fix temporary source trees ---
+src/
+AgentEvent.kt
+OutputLoopDetector.kt
+GROK_FIX_REQUEST.md
+APPLY_COMPILE_FIX.sh
+android-harness-*.zip
+harness_fix_subset.zip
+androidharness_taskguard_fix.zip
+
+# --- Backup/current working files ---
+*.bak.phase2a_stuck
+*.bak.2026*
+*.current
