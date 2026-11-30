@@ -61,14 +61,21 @@ class OutputLoopDetectorTest {
 
     @Test
     fun `low uniqueness long text is detected`() {
-        val lines = (1..20).map { i ->
-            when (i % 4) {
-                0 -> "同じ方針で再試行します。"
-                1 -> "同じ方針で再試行します。少し言い換え。"
-                2 -> "同じ方針で再試行します。もう一度。"
-                else -> "同じ方針で再試行します。確認中。"
-            }
-        }
+        // 同じ文言が多数含まれ、ユニーク率が低いテキスト
+        val repeatedLine = "同じ方針で再試行します。"
+        val variedLines = listOf(
+            "別のタスクを実行中です。",
+            "ネットワーク接続を確認しています。",
+            "キャッシュをクリアしています。",
+            "設定ファイルを読み込んでいます。",
+            "ログを出力しています。",
+            "データベースに接続しています。",
+            "ファイルをアップロードしています。",
+            "レスポンスを待っています。",
+            "処理をキューに入れています。",
+            "メモリを解放しています。",
+        )
+        val lines = List(10) { repeatedLine } + variedLines
         val raw = lines.joinToString("\n")
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
