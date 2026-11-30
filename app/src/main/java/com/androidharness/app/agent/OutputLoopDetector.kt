@@ -2,16 +2,18 @@ package com.androidharness.app.agent
 
 /**
  * Detects model output loops where the same (or cycling) content is emitted
- * over and over.
+ * over and over. Designed so that *any* message pattern that floods the
+ * stream is stopped, not only a few hard-coded phrases.
  *
  * Covered patterns:
  * 1. Identical line spam ("進捗：…\n" × N)
  * 2. Exact trailing block of any length (no step gaps)
  * 3. Whitespace-normalized trailing block
- * 4. Alternating cycles (A B A B…, A B C A B C…)
+ * 4. Alternating / longer cycles (A B A B…, A B C … up to period 8)
  * 5. Near-duplicate lines (same after light normalization / shared long prefix)
  * 6. Short-unit runs (micro-stutter, same 4–11 char fragment × many)
- * 7. High density of one line in the recent window (not only strict trailing)
+ * 7. High density of one line (or shared prefix) in the recent window
+ * 8. Low uniqueness ratio on long text (few distinct lines dominate)
  *
  * Not covered (handled elsewhere):
  * - Same tool-call rounds → ProgressTrack / TaskExecutionGuard
@@ -33,11 +35,16 @@ object OutputLoopDetector {
     private const val LINE_REPEAT_THRESHOLD = 3
     private const val BLOCK_REPEAT_THRESHOLD = 3
     private const val SHORT_RUN_THRESHOLD = 8
-    private const val CYCLE_PERIODS = 3 // check periods 2..CYCLE_PERIODS
-    private const val CYCLE_MIN_REPEATS = 3 // period must complete this many times
-    private const val DENSITY_WINDOW = 12
-    private const val DENSITY_THRESHOLD = 6
+    /** Check cycle periods 2..CYCLE_PERIODS (was 3; longer cycles were missed). */
+    private const val CYCLE_PERIODS = 8
+    /** Period must complete this many times at the end of the stream. */
+    private const val CYCLE_MIN_REPEATS = 2
+    private const val DENSITY_WINDOW = 20
+    private const val DENSITY_THRESHOLD = 5
     private const val NEAR_DUP_PREFIX = 12
+    /** For long outputs, if unique significant lines are fewer than this fraction → loop. */
+    private const val UNIQUENESS_MIN_LINES = 15
+    private const val UNIQUENESS_RATIO = 0.35
 
     fun inspect(raw: String): Result {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
@@ -51,6 +58,7 @@ object OutputLoopDetector {
         phraseSpam(raw)?.let { return it }
         exactTrailingBlock(raw)?.let { return it }
         normalizedTrailingBlock(raw)?.let { return it }
+        uniquenessRatio(raw)?.let { return it }
 
         return Result(false)
     }
@@ -177,6 +185,32 @@ object OutputLoopDetector {
             return Result(true, count, last.length + 1, "near-dup-line x$count: ${last.take(60)}")
         }
         return null
+    }
+
+    /**
+     * Long text dominated by a small set of lines (or near-duplicates).
+     * Catches arbitrary cycling instruction spam that is neither a short
+     * trailing block nor a dense single line (e.g. 5–8 distinct status
+     * sentences repeating for dozens of lines).
+     */
+    private fun uniquenessRatio(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < UNIQUENESS_MIN_LINES) return null
+        // Group by normalized form so minor whitespace / punctuation variance does not inflate uniqueness.
+        val groups = lines.groupBy { normalize(it) }
+        val unique = groups.size
+        val ratio = unique.toDouble() / lines.size
+        if (ratio > UNIQUENESS_RATIO) return null
+        // Prefer the most frequent line as the "unit" for strip().
+        val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null
+        if (key.length < MIN_LINE_LEN) return null
+        val unitLen = (key.length + 1).coerceAtLeast(MIN_UNIT)
+        return Result(
+            true,
+            hits.size,
+            unitLen,
+            "low-uniqueness unique=$unique/${lines.size} ratio=${"%.2f".format(ratio)} top=${key.take(50)}",
+        )
     }
 
     // --- block patterns ---

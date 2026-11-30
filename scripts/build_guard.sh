@@ -358,6 +358,360 @@ check_git_diff_allowed() {
   info "Git 差分チェック OK: 変更ファイルは許可リスト内のみ。"
 }
 
+# ============================ ワークフロー・アーティファクト自動確認 ============================
+
+has_gh() {
+  command -v gh >/dev/null 2>&1
+}
+
+# 指定したコミットSHAに対する、nightly.yml ワークフローの実行一覧を取得
+list_workflow_runs_for_sha() {
+  local sha="$1"
+  if ! has_gh; then
+    die "gh コマンドが見つかりません。GitHub CLI をインストールしてください。"
+  fi
+  gh run list --repo nontanon0313-crypto/AndroidHarness --branch main \
+    --json databaseId,name,status,conclusion,headSha,workflowName,createdAt,url \
+    --jq ".[] | select(.headSha==\"${sha}\" and .workflowName==\"Debug build\")"
+}
+
+# 指定したワークフロー実行の現在ステータスを取得
+get_workflow_status() {
+  local run_id="$1"
+  if ! has_gh; then
+    die "gh コマンドが見つかりません。"
+  fi
+  local result
+  result="$(gh run view "${run_id}" --repo nontanon0313-crypto/AndroidHarness \
+    --json databaseId,status,conclusion,headSha,url 2>/dev/null)" || result='{}'
+  echo "$result"
+}
+
+# workflow_dispatch で nightly.yml を手動起動（push トリガー対象外変更時の代替）
+start_workflow_dispatch() {
+  if ! has_gh; then
+    die "gh コマンドが見つかりません。"
+  fi
+  gh workflow run nightly.yml --repo nontanon0313-crypto/AndroidHarness --ref main 2>&1
+}
+
+# 指定したワークフロー実行の完了を待機（最大 wait_minutes 分）
+wait_for_workflow() {
+  local run_id="$1"
+  local wait_minutes="${2:-30}"
+  local elapsed=0
+  local interval=30
+  while [[ "$elapsed" -lt "$((wait_minutes * 60))" ]]; do
+    local status_json
+    status_json="$(get_workflow_status "$run_id")"
+    local status conclusion
+    status="$(echo "$status_json" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('status',''))" 2>/dev/null || echo '')"
+    conclusion="$(echo "$status_json" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('conclusion',''))" 2>/dev/null || echo '')"
+    info "ワークフロー実行 ${run_id}: status=${status} conclusion=${conclusion}"
+    if [[ "$status" == "completed" ]]; then
+      if [[ "$conclusion" == "success" ]]; then
+        info "ワークフロー実行 ${run_id} が成功しました。"
+        return 0
+      else
+        die "ワークフロー実行 ${run_id} が失敗しました（conclusion=${conclusion}）。代替操作は実行しません。"
+      fi
+    fi
+    sleep "$interval"
+    elapsed=$((elapsed + interval))
+  done
+  die "ワークフロー実行 ${run_id} の完了を待機中にタイムアウトしました（${wait_minutes}分）。"
+}
+
+# 指定したコミットSHAに対して、既に成功済みのワークフロー実行が存在するか確認
+has_successful_run_for_sha() {
+  local sha="$1"
+  local runs
+  runs="$(list_workflow_runs_for_sha "$sha")"
+  if [[ -z "$runs" || "$runs" == "[]" || "$runs" == "{}" ]]; then
+    return 1
+  fi
+  echo "$runs" | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+if isinstance(data, dict):
+    data = [data]
+for r in data:
+    if r.get('status') == 'completed' and r.get('conclusion') == 'success':
+        print(r.get('databaseId'))
+        sys.exit(0)
+sys.exit(1)
+" 2>/dev/null
+}
+
+# 指定したワークフロー実行のアーティファクト一覧を取得
+list_artifacts() {
+  local run_id="$1"
+  if ! has_gh; then
+    die "gh コマンドが見つかりません。"
+  fi
+  local result
+  result="$(gh api -H "Accept: application/vnd.github+json" \
+    "/repos/nontanon0313-crypto/AndroidHarness/actions/runs/${run_id}/artifacts" 2>/dev/null)" || result='{}'
+  echo "$result"
+}
+
+# 成果物を検証：対象コミットSHAと一致し、存在し、サイズが 0 ではないか
+verify_artifact_for_commit() {
+  local run_id="$1"
+  local expected_sha="$2"
+  local artifacts
+  artifacts="$(list_artifacts "$run_id")"
+  local total_count name size head_sha
+  total_count="$(echo "$artifacts" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('total_count',0))" 2>/dev/null || echo 0)
+  if [[ "$total_count" -eq 0 ]]; then
+    die "ワークフロー実行 ${run_id} にアーティファクトがありません。"
+  fi
+  # 最初のアーティファクトを検証
+  name="$(echo "$artifacts" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['artifacts'][0]['name'])" 2>/dev/null || echo '')"
+  size="$(echo "$artifacts" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['artifacts'][0]['size_in_bytes'])" 2>/dev/null || echo 0)
+  head_sha="$(echo "$artifacts" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['artifacts'][0]['workflow_run']['head_sha'])" 2>/dev/null || echo '')"
+  if [[ -z "$name" ]]; then
+    die "アーティファクト名を取得できません。"
+  fi
+  if [[ "$size" -le 0 ]]; then
+    die "アーティファクトサイズが 0 です: ${name}"
+  fi
+  # アーティファクト名に含まれる shortSHA が対象コミットの先頭7文字と一致
+  local short_sha="${expected_sha:0:7}"
+  if [[ "$name" != *"-${short_sha}-"* ]]; then
+    die "アーティファクト名 '${name}' に対象コミット短SHA '${short_sha}' が含まれていません。"
+  fi
+  # ワークフロー実行の head_sha が対象コミットと一致
+  if [[ "$head_sha" != "$expected_sha" ]]; then
+    die "アーティファクトのワークフロー実行SHA '${head_sha}' が対象コミット '${expected_sha}' と一致しません。"
+  fi
+  info "成果物検証 OK: ${name} (サイズ=${size} bytes, head_sha=${head_sha})"
+  echo "$name"
+}
+
+# ============================ 自律実行 ============================
+
+# 現在のステージ状態に基づき、自動的に次の工程を進める
+cmd_auto_run() {
+  verify_repo_root
+  verify_branch
+  verify_remote
+  refresh_head_sha
+
+  local current_stage
+  current_stage="$(json_get currentStage)"
+  [[ -z "$current_stage" || "$current_stage" == "null" ]] && current_stage=1
+
+  info "自律実行を開始します。現在ステージ: ${current_stage}"
+
+  local stage
+  for stage in $(seq "$current_stage" 12); do
+    local st
+    st="$(stage_status "$stage")"
+    info "ステージ ${stage}: 状態=${st}"
+
+    if [[ "$st" == "completed" ]]; then
+      info "ステージ ${stage} は既に完了済みのためスキップします。"
+      continue
+    fi
+
+    if [[ "$st" == "in_progress" ]]; then
+      # 実行中のステージは再開。ただし前ステージが完了していることが前提。
+      if [[ "$stage" -gt 1 ]]; then
+        local prev
+        prev="$(stage_status $((stage - 1)))"
+        if [[ "$prev" != "completed" ]]; then
+          die "ステージ ${stage} は実行中ですが、前ステージ ${((stage - 1))} が未完了です。再開できません。"
+        fi
+      fi
+      info "ステージ ${stage} を再開します。"
+    fi
+
+    # 開始条件チェック：前ステージが完了しているか
+    if [[ "$stage" -gt 1 ]]; then
+      local prev
+      prev="$(stage_status $((stage - 1)))"
+      if [[ "$prev" != "completed" ]]; then
+        die "前ステージ ${((stage - 1))} が未完了のため、ステージ ${stage} を開始できません。"
+      fi
+    fi
+
+    case "$stage" in
+      1)
+        stage_start 1
+        stage_complete 1
+        ;;
+      2)
+        stage_start 2
+        # 対象ファイルの存在確認（BUILD_PROCEDURE.md と scripts/build_guard.sh）
+        check_path_exists "BUILD_PROCEDURE.md"
+        check_path_exists "scripts/build_guard.sh"
+        stage_complete 2
+        ;;
+      3)
+        stage_start 3
+        # 修正対象ファイルが存在することを確認（新規作成または変更済み）
+        check_path_exists "BUILD_PROCEDURE.md"
+        check_path_exists "scripts/build_guard.sh"
+        stage_complete 3
+        ;;
+      4)
+        stage_start 4
+        stage_complete 4
+        ;;
+      5)
+        stage_start 5
+        check_git_diff_allowed
+        stage_complete 5
+        ;;
+      6)
+        stage_start 6
+        # コミット対象ファイルを stage し、コミットする。
+        # 必ず REPO_ROOT 上で相対パスのみを git add する（絶対パスは .gitignore 照合や
+        # index 更新で予期せぬファイルを巻き込み、メッセージループ障害の原因になる）。
+        local has_changes=false
+        (
+          cd "$REPO_ROOT" || die "リポジトリルートに移動できません: ${REPO_ROOT}"
+          local changed_files
+          changed_files="$(git diff --name-only HEAD 2>/dev/null || true)"
+          if [[ -n "$changed_files" ]]; then
+            while IFS= read -r f; do
+              [[ -z "$f" ]] && continue
+              if is_allowed "$f"; then
+                git add -- "$f"
+                has_changes=true
+              else
+                die "許可リスト外のファイルが変更されています: ${f}"
+              fi
+            done <<< "$changed_files"
+          fi
+          # untracked / 許可リスト内ファイルも相対パスで明示的に追加
+          for p in "${ALLOWED_PATHS[@]}"; do
+            if [[ -f "$p" ]]; then
+              git add -- "$p"
+              has_changes=true
+            fi
+          done
+          if [[ "$has_changes" == "true" ]]; then
+            git commit -m "docs: add CI build procedure and build guard script
+
+- Add BUILD_PROCEDURE.md: standardized 12-stage build and GitHub Actions
+  integration procedure
+- Add scripts/build_guard.sh: repo root verification, allow-list path
+  checks, stage state management, and duplicate-run prevention"
+            local new_sha
+            new_sha="$(git rev-parse HEAD)"
+            json_set "commitSha" "$new_sha"
+            info "コミット完了: ${new_sha}"
+          else
+            info "コミット対象の変更はありません。"
+          fi
+        )
+        stage_complete 6
+        ;;
+      7)
+        stage_start 7
+        (cd "$REPO_ROOT" && git push origin main)
+        info "Push 完了: origin/main"
+        stage_complete 7
+        ;;
+      8)
+        stage_start 8
+        local head_sha
+        head_sha="$(json_get headSha)"
+        # 同一コミットに対して既に成功済みのワークフローがあれば重複起動しない
+        if has_successful_run_for_sha "$head_sha"; then
+          info "コミット ${head_sha} に対して成功済みのワークフローが既に存在するため、起動をスキップします。"
+        else
+          # 実行中または未完了のワークフローがあればそれを確認、なければ workflow_dispatch で起動
+          local runs
+          runs="$(list_workflow_runs_for_sha "$head_sha")"
+          local existing_run_id
+          existing_run_id="$(echo "$runs" | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+if isinstance(data, dict):
+    data = [data]
+for r in data:
+    if r.get('status') != 'completed':
+        print(r.get('databaseId'))
+        sys.exit(0)
+sys.exit(1)
+" 2>/dev/null || echo '')"
+          if [[ -n "$existing_run_id" && "$existing_run_id" != "None" ]]; then
+            info "コミット ${head_sha} に対して実行中のワークフロー ${existing_run_id} が存在します。"
+          else
+            info "コミット ${head_sha} に対してワークフローが起動していないため、workflow_dispatch で起動します。"
+            start_workflow_dispatch
+          fi
+        fi
+        stage_complete 8
+        ;;
+      9)
+        stage_start 9
+        local head_sha run_id
+        head_sha="$(json_get headSha)"
+        run_id="$(json_get workflowRunId)"
+        if [[ -z "$run_id" || "$run_id" == "null" ]]; then
+          # ワークフロー実行IDが記録されていれば取得、なければ同一SHAの最新実行を探す
+          run_id="$(echo "$(list_workflow_runs_for_sha "$head_sha")" | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+if isinstance(data, dict):
+    data = [data]
+# 完了済みのもの、なければ最新のものを返す
+for r in data:
+    if r.get('status') == 'completed':
+        print(r.get('databaseId'))
+        sys.exit(0)
+if data:
+    print(data[0].get('databaseId'))
+sys.exit(1)
+" 2>/dev/null || echo '')"
+          json_set "workflowRunId" "$run_id"
+        fi
+        wait_for_workflow "$run_id" 30
+        # workflowUrl を更新
+        local url
+        url="$(echo "$(get_workflow_status "$run_id")" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('url',''))" 2>/dev/null || echo '')"
+        if [[ -n "$url" && "$url" != "None" ]]; then
+          json_set "workflowUrl" "$url"
+        fi
+        stage_complete 9
+        ;;
+      10)
+        stage_start 10
+        local head_sha run_id artifact_name
+        head_sha="$(json_get headSha)"
+        run_id="$(json_get workflowRunId)"
+        artifact_name="$(verify_artifact_for_commit "$run_id" "$head_sha")"
+        json_set "artifactName" "$artifact_name"
+        stage_complete 10
+        ;;
+      11)
+        stage_start 11
+        # 工程 10 でコミットSHAと成果物の対応を既に確認済み
+        local head_sha artifact_name
+        head_sha="$(json_get headSha)"
+        artifact_name="$(json_get artifactName)"
+        local short_sha="${head_sha:0:7}"
+        if [[ "$artifact_name" != *"-${short_sha}-"* ]]; then
+          die "アーティファクト名 '${artifact_name}' に対象コミット短SHA '${short_sha}' が含まれていません。"
+        fi
+        info "対象コミットと成果物の対応確認 OK: ${head_sha} -> ${artifact_name}"
+        stage_complete 11
+        ;;
+      12)
+        stage_start 12
+        info "全工程が完了しました。ビルド手順の自律実行が正常に終了しました。"
+        stage_complete 12
+        ;;
+    esac
+  done
+
+  info "自律実行が完了しました。最終ステージ: 12"
+}
+
 # ============================ コマンド処理 ============================
 
 cmd_init() {
@@ -432,6 +786,7 @@ main() {
     stage-reset) cmd_stage_reset "${1:-}" ;;
     status) cmd_status ;;
     diff-check) cmd_diff_check ;;
+    auto-run) cmd_auto_run ;;
     *) usage; die "不明なコマンド: ${cmd}" ;;
   esac
 }

@@ -627,7 +627,20 @@ class AgentEngine(
                 }
                 val visible = fileBlocks?.feed(delta) ?: delta
                 text.append(visible)
-                // Robust loop detection (line + every unit length + whitespace-normalized).
+                // Hard cap: any single-round answer longer than this is treated as a runaway
+                // loop even if pattern detectors miss it (prevents UI/log flood for any message).
+                val maxAnswerChars = 24_000
+                if (text.length > maxAnswerChars && !textRepetitionLocked) {
+                    textRepetitionLocked = true
+                    text.setLength(maxAnswerChars)
+                    android.util.Log.w(
+                        "STREAM_TRACE",
+                        "answerText_hard_cap sid=$sessionId turn=$turnId textLen=${text.length}",
+                    )
+                    streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, text.length.toLong())
+                    emit(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
+                }
+                // Robust loop detection (line + cycle + density + uniqueness + blocks).
                 if (text.length >= 40 && !textRepetitionLocked) {
                     val loop = OutputLoopDetector.inspect(text.toString())
                     if (loop.detected) {
@@ -670,6 +683,14 @@ class AgentEngine(
                     lastTokenNs = now
                 }
                 thinking.append(delta)
+                val maxThinkingChars = 16_000
+                if (thinking.length > maxThinkingChars && !thinkingRepetitionLocked) {
+                    thinkingRepetitionLocked = true
+                    thinking.setLength(maxThinkingChars)
+                    android.util.Log.w("STREAM_TRACE", "thinking_hard_cap sid=$sessionId turn=$turnId len=${thinking.length}")
+                    emit(AgentEvent.Notice("Thinking text exceeded $maxThinkingChars chars; further thinking dropped (possible output loop)."))
+                    return
+                }
                 if (thinking.length >= 40) {
                     val loop = OutputLoopDetector.inspect(thinking.toString())
                     if (loop.detected) {
