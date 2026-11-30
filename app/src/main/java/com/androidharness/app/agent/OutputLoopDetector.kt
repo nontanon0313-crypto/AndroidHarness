@@ -1,0 +1,336 @@
+package com.androidharness.app.agent
+
+/**
+ * Detects model output loops where the same (or cycling) content is emitted
+ * over and over.
+ *
+ * Covered patterns:
+ * 1. Identical line spam ("進捗：…\n" × N)
+ * 2. Exact trailing block of any length (no step gaps)
+ * 3. Whitespace-normalized trailing block
+ * 4. Alternating cycles (A B A B…, A B C A B C…)
+ * 5. Near-duplicate lines (same after light normalization / shared long prefix)
+ * 6. Short-unit runs (micro-stutter, same 4–11 char fragment × many)
+ * 7. High density of one line in the recent window (not only strict trailing)
+ *
+ * Not covered (handled elsewhere):
+ * - Same tool-call rounds → ProgressTrack / TaskExecutionGuard
+ * - Full-document regenerate prefixes → RunManager.isDuplicateStream
+ */
+object OutputLoopDetector {
+
+    data class Result(
+        val detected: Boolean,
+        val repeatCount: Int = 1,
+        val unitLength: Int = 0,
+        val reason: String = "",
+    )
+
+    private const val MIN_UNIT = 12
+    private const val MIN_SHORT_UNIT = 4
+    private const val MAX_UNIT = 500
+    private const val MIN_LINE_LEN = 6
+    private const val LINE_REPEAT_THRESHOLD = 3
+    private const val BLOCK_REPEAT_THRESHOLD = 3
+    private const val SHORT_RUN_THRESHOLD = 8
+    private const val CYCLE_PERIODS = 3 // check periods 2..CYCLE_PERIODS
+    private const val CYCLE_MIN_REPEATS = 3 // period must complete this many times
+    private const val DENSITY_WINDOW = 12
+    private const val DENSITY_THRESHOLD = 6
+    private const val NEAR_DUP_PREFIX = 12
+
+    fun inspect(raw: String): Result {
+        if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
+
+        lineRepeat(raw)?.let { return it }
+        lineCycle(raw)?.let { return it }
+        lineDensity(raw)?.let { return it }
+        prefixDensity(raw)?.let { return it }
+        nearDuplicateLines(raw)?.let { return it }
+        shortUnitRun(raw)?.let { return it }
+        phraseSpam(raw)?.let { return it }
+        exactTrailingBlock(raw)?.let { return it }
+        normalizedTrailingBlock(raw)?.let { return it }
+
+        return Result(false)
+    }
+
+    fun strip(raw: String, maxRepeats: Int = 2): String {
+        val r = inspect(raw)
+        if (!r.detected || r.unitLength <= 0 || r.repeatCount <= maxRepeats) return raw
+        val drop = r.unitLength * (r.repeatCount - maxRepeats)
+        return raw.substring(0, (raw.length - drop).coerceAtLeast(0))
+    }
+
+    // --- line patterns ---
+
+    private fun significantLines(raw: String): List<String> =
+        raw.split('\n').map { it.trimEnd() }.filter { it.isNotBlank() }
+
+    private fun lineRepeat(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < LINE_REPEAT_THRESHOLD) return null
+        val last = lines.last()
+        if (last.length < MIN_LINE_LEN) return null
+        var count = 1
+        for (i in lines.size - 2 downTo 0) {
+            if (sameLine(lines[i], last)) count++ else break
+        }
+        if (count >= LINE_REPEAT_THRESHOLD) {
+            return Result(true, count, last.length + 1, "line-repeat x$count: ${last.take(60)}")
+        }
+        return null
+    }
+
+    /** A B A B A B… or A B C A B C… at the end of the line list. */
+    private fun lineCycle(raw: String): Result? {
+        val lines = significantLines(raw)
+        for (period in 2..CYCLE_PERIODS) {
+            val need = period * CYCLE_MIN_REPEATS
+            if (lines.size < need) continue
+            val tail = lines.takeLast(need)
+            val pattern = tail.take(period)
+            if (pattern.any { it.length < MIN_LINE_LEN }) continue
+            // pattern itself must not be all identical (that is lineRepeat)
+            if (pattern.distinct().size < 2) continue
+            var ok = true
+            for (rep in 1 until CYCLE_MIN_REPEATS) {
+                val slice = tail.subList(rep * period, (rep + 1) * period)
+                if (slice.indices.any { !sameLine(slice[it], pattern[it]) }) {
+                    ok = false
+                    break
+                }
+            }
+            if (ok) {
+                val unitLen = pattern.sumOf { it.length + 1 }
+                return Result(
+                    true,
+                    CYCLE_MIN_REPEATS,
+                    unitLen,
+                    "line-cycle p=$period x$CYCLE_MIN_REPEATS: ${pattern.joinToString(" | ") { it.take(40) }}",
+                )
+            }
+        }
+        return null
+    }
+
+    /** Same line appears ≥ DENSITY_THRESHOLD times in the last DENSITY_WINDOW significant lines. */
+    private fun lineDensity(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < DENSITY_THRESHOLD) return null
+        val window = lines.takeLast(minOf(DENSITY_WINDOW, lines.size))
+        val groups = window.groupBy { normalize(it) }
+        val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null
+        if (key.length < MIN_LINE_LEN) return null
+        if (hits.size >= DENSITY_THRESHOLD) {
+            return Result(
+                true,
+                hits.size,
+                key.length + 1,
+                "line-density ${hits.size}/${window.size}: ${key.take(60)}",
+            )
+        }
+        return null
+    }
+
+    /**
+     * Trailing lines that are near-duplicates: equal after normalize, or share a
+     * long common prefix (model tweaking the same status sentence).
+     */
+
+    /**
+     * Many trailing lines share the same long prefix (status text with a changing tail).
+     * Catches "進捗：テスト実行中（…）" variants that near-dup misses when the last line diverges.
+     */
+    private fun prefixDensity(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < DENSITY_THRESHOLD) return null
+        val window = lines.takeLast(minOf(DENSITY_WINDOW, lines.size))
+        val norms = window.map { normalize(it) }.filter { it.length >= 8 }
+        if (norms.size < DENSITY_THRESHOLD) return null
+        // Try several prefix lengths so JP status stems ("進捗：テスト実行中（") are not split.
+        for (prefixLen in listOf(8, 10, 12, 16, 20, 24)) {
+            val groups = norms.filter { it.length >= prefixLen }.groupBy { it.take(prefixLen) }
+            val best = groups.maxByOrNull { it.value.size } ?: continue
+            if (best.value.size >= DENSITY_THRESHOLD) {
+                return Result(
+                    true,
+                    best.value.size,
+                    prefixLen + 1,
+                    "prefix-density ${best.value.size}/${window.size} p=$prefixLen: ${best.key.take(60)}",
+                )
+            }
+        }
+        return null
+    }
+
+    private fun nearDuplicateLines(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < LINE_REPEAT_THRESHOLD) return null
+        val last = lines.last()
+        if (last.length < NEAR_DUP_PREFIX) return null
+        var count = 1
+        for (i in lines.size - 2 downTo 0) {
+            if (nearSame(lines[i], last)) count++ else break
+        }
+        if (count >= LINE_REPEAT_THRESHOLD) {
+            return Result(true, count, last.length + 1, "near-dup-line x$count: ${last.take(60)}")
+        }
+        return null
+    }
+
+    // --- block patterns ---
+
+    private fun shortUnitRun(raw: String): Result? {
+        // Micro-stutter: "進捗進捗進捗…" or "...." with unit 4–11
+        val maxUnit = minOf(raw.length / SHORT_RUN_THRESHOLD, MIN_UNIT - 1)
+        if (maxUnit < MIN_SHORT_UNIT) return null
+        var bestCount = 1
+        var bestLen = 0
+        for (unitLen in MIN_SHORT_UNIT..maxUnit) {
+            if (raw.length < unitLen * SHORT_RUN_THRESHOLD) continue
+            val unit = raw.substring(raw.length - unitLen)
+            if (unit.isBlank()) continue
+            var count = 1
+            var pos = raw.length - unitLen
+            while (pos >= unitLen) {
+                if (raw.substring(pos - unitLen, pos) != unit) break
+                count++
+                pos -= unitLen
+            }
+            if (count > bestCount) {
+                bestCount = count
+                bestLen = unitLen
+            }
+        }
+        return if (bestCount >= SHORT_RUN_THRESHOLD && bestLen > 0) {
+            Result(true, bestCount, bestLen, "short-run x$bestCount len=$bestLen")
+        } else null
+    }
+
+
+    /**
+     * Token/phrase spam common in agent thrashing:
+     * "Call tool. Execute. Go. OK." repeated, or the same 1–3 word command many times
+     * in the recent window (not necessarily one trailing block).
+     */
+    private fun phraseSpam(raw: String): Result? {
+        val norm = normalize(raw)
+        if (norm.length < 40) return null
+        // Split on spaces and light punctuation
+        val tokens = norm
+            .split(Regex("""[\s.,;:!?()\[\]{}']+"""))
+            .map { it.trim() }
+            .filter { it.length >= 2 }
+        if (tokens.size < 12) return null
+        val window = tokens.takeLast(minOf(40, tokens.size))
+        val groups = window.groupBy { it.lowercase() }
+        val (tok, hits) = groups.maxByOrNull { it.value.size } ?: return null
+        // Same token ≥ 8 times in last 40 tokens
+        if (hits.size >= 8 && tok.length >= 2) {
+            return Result(true, hits.size, tok.length, "phrase-spam x${hits.size}: $tok")
+        }
+        // Bigrams: "call tool" / "execute now" style
+        if (window.size >= 16) {
+            val bigrams = (0 until window.size - 1).map { "${window[it].lowercase()} ${window[it + 1].lowercase()}" }
+            val bg = bigrams.groupBy { it }.maxByOrNull { it.value.size } ?: return null
+            if (bg.value.size >= 6 && bg.key.length >= 5) {
+                return Result(true, bg.value.size, bg.key.length, "bigram-spam x${bg.value.size}: ${bg.key}")
+            }
+        }
+        return null
+    }
+
+    private fun exactTrailingBlock(raw: String): Result? {
+        val maxUnit = minOf(raw.length / BLOCK_REPEAT_THRESHOLD, MAX_UNIT)
+        var bestCount = 1
+        var bestLen = 0
+        var unitLen = MIN_UNIT
+        while (unitLen <= maxUnit) {
+            if (raw.length < unitLen * BLOCK_REPEAT_THRESHOLD) break
+            val unit = raw.substring(raw.length - unitLen)
+            if (unit.isBlank()) {
+                unitLen += step(unitLen)
+                continue
+            }
+            var count = 1
+            var pos = raw.length - unitLen
+            while (pos >= unitLen) {
+                if (raw.substring(pos - unitLen, pos) != unit) break
+                count++
+                pos -= unitLen
+            }
+            if (count > bestCount) {
+                bestCount = count
+                bestLen = unitLen
+            }
+            unitLen += step(unitLen)
+        }
+        return if (bestCount >= BLOCK_REPEAT_THRESHOLD && bestLen > 0) {
+            Result(true, bestCount, bestLen, "exact-block x$bestCount len=$bestLen")
+        } else null
+    }
+
+    private fun normalizedTrailingBlock(raw: String): Result? {
+        val norm = normalize(raw)
+        if (norm.length < MIN_UNIT * BLOCK_REPEAT_THRESHOLD) return null
+        val maxUnit = minOf(norm.length / BLOCK_REPEAT_THRESHOLD, MAX_UNIT)
+        var unitLen = MIN_UNIT
+        while (unitLen <= maxUnit) {
+            if (norm.length < unitLen * BLOCK_REPEAT_THRESHOLD) break
+            val unit = norm.substring(norm.length - unitLen)
+            if (unit.isBlank()) {
+                unitLen += step(unitLen)
+                continue
+            }
+            var count = 1
+            var pos = norm.length - unitLen
+            while (pos >= unitLen) {
+                if (norm.substring(pos - unitLen, pos) != unit) break
+                count++
+                pos -= unitLen
+            }
+            if (count >= BLOCK_REPEAT_THRESHOLD) {
+                val rawUnit = ((unitLen.toDouble() / norm.length) * raw.length)
+                    .toInt()
+                    .coerceIn(MIN_UNIT, raw.length / 2)
+                return Result(true, count, rawUnit, "norm-block x$count len~$rawUnit")
+            }
+            unitLen += step(unitLen)
+        }
+        return null
+    }
+
+    // --- helpers ---
+
+    private fun step(unitLen: Int): Int = when {
+        unitLen < 80 -> 1
+        unitLen < 160 -> 2
+        else -> 4
+    }
+
+    private fun normalize(s: String): String =
+        s.replace(Regex("""\s+"""), " ").trim()
+
+    private fun sameLine(a: String, b: String): Boolean =
+        a == b || normalize(a) == normalize(b)
+
+    private fun nearSame(a: String, b: String): Boolean {
+        if (sameLine(a, b)) return true
+        val na = normalize(a)
+        val nb = normalize(b)
+        if (na.length < NEAR_DUP_PREFIX || nb.length < NEAR_DUP_PREFIX) return false
+        // Shared long prefix: model is regenerating the same status with a small tail change
+        val n = minOf(na.length, nb.length, NEAR_DUP_PREFIX + 16)
+        var shared = 0
+        while (shared < n && na[shared] == nb[shared]) shared++
+        if (shared >= NEAR_DUP_PREFIX) return true
+        // One is almost a prefix of the other
+        if (na.startsWith(nb) || nb.startsWith(na)) {
+            val longer = maxOf(na.length, nb.length)
+            val shorter = minOf(na.length, nb.length)
+            if (shorter >= NEAR_DUP_PREFIX && longer - shorter <= 12) return true
+        }
+        return false
+    }
+}
