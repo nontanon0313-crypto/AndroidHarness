@@ -80,7 +80,7 @@ class StreamRetrierTest {
         assertEquals(false, recoverable)
     }
 
-    private val noopEmit: suspend (AgentEvent.Retrying) -> Unit = {}
+    private val noopEmit: suspend (AgentEvent) -> Unit = {}
 
     @Test
     fun `clean stream returns null and forwards all events`() = runBlocking {
@@ -121,7 +121,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
-            emitEvent = { retries += it },
+            emitEvent = { if (it is AgentEvent.Retrying) retries += it },
             sleep = { slept += it },
         )
         assertEquals(null, result)
@@ -146,7 +146,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
-            emitEvent = { retries += it },
+            emitEvent = { if (it is AgentEvent.Retrying) retries += it },
             sleep = { error("no retry expected") },
         )
         assertEquals("Invalid API key provided", result)
@@ -168,7 +168,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
-            emitEvent = { retries += it },
+            emitEvent = { if (it is AgentEvent.Retrying) retries += it },
             sleep = {},
         )
         assertEquals(RetryPolicy.MAX_RETRIES, retries.size)
@@ -271,7 +271,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
-            emitEvent = { retries += it },
+            emitEvent = { if (it is AgentEvent.Retrying) retries += it },
             sleep = {},
             stallTimeoutMs = 150,
         )
@@ -311,7 +311,7 @@ class StreamRetrierTest {
                 }
             },
             onAttemptStart = {}, hasOutput = { seen.isNotEmpty() }, handleEvent = { seen += it },
-            retryReason = { it }, emitEvent = { error("keep-alives must not stall: ${it.reason}") },
+            retryReason = { it }, emitEvent = { if (it is AgentEvent.Retrying) error("keep-alives must not stall: ${it.reason}") },
             sleep = {}, stallTimeoutMs = 150,
         )
         assertEquals(null, result)
@@ -328,7 +328,7 @@ class StreamRetrierTest {
         }.stallGuard(150)
         val result = StreamRetrier.run(
             streamFor = { inner }, onAttemptStart = {}, hasOutput = { seen.isNotEmpty() }, handleEvent = { seen += it },
-            retryReason = { it }, emitEvent = { error("outer guard must see inner activity: ${it.reason}") },
+            retryReason = { it }, emitEvent = { if (it is AgentEvent.Retrying) error("outer guard must see inner activity: ${it.reason}") },
             sleep = {}, stallTimeoutMs = 150,
         )
         assertEquals(null, result)
