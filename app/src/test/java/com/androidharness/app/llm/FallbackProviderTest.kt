@@ -34,7 +34,8 @@ class FallbackProviderTest {
     }
     private fun router(block: suspend (ProviderConfig, String, RequestOptions) -> List<StreamEvent>,
         resolve: suspend (FallbackTarget) -> ProviderConfig? = { target -> listOf(a, b, c).firstOrNull { it.id == target.providerId }?.copy(model = target.model) },
-        sleep: suspend (Long) -> Unit = {}, key: suspend (ProviderConfig) -> String = { "key-${it.id}" }) = FallbackProvider({ raw(block) }, resolve, key, sleep = sleep)
+        sleep: suspend (Long) -> Unit = {}, key: suspend (ProviderConfig) -> String = { "key-${it.id}" },
+    ) = FallbackProvider({ raw(block) }, resolve, key, sleep = sleep)
 
     private suspend fun events(router: LlmProvider, config: ProviderConfig = a) =
         router.streamChat(config, "initial-key", "system", history, emptyList(), RequestOptions()).toList()
@@ -133,7 +134,8 @@ class FallbackProviderTest {
             hasOutput = { false },
             handleEvent = { emitted += it },
             retryReason = { it },
-            sleep = {})
+            sleep = {},
+        )
         assertEquals(3, requests); assertNotNull(failure)
         assertEquals(2, emitted.filterIsInstance<StreamEvent.ProviderChanged>().size)
     }
@@ -141,7 +143,7 @@ class FallbackProviderTest {
     @Test fun `cancelled requests and failed collectors never advance`() = runBlocking(FallbackRun { policy }) {
         var requests = 0
         try { events(router({ _, _, _ -> requests++; throw CancellationException("Stopped") })); fail() } catch (_: CancellationException) {}
-        assertEquals(1, requests),
+        assertEquals(1, requests)
         requests = 0
         val provider = router({ _, _, _ -> requests++; listOf(StreamEvent.TextDelta("hello")) })
         try { provider.streamChat(a, "key", "system", history, emptyList(), RequestOptions()).collect { throw IllegalStateException("Storage failed") }; fail() }

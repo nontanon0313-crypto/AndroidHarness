@@ -21,7 +21,8 @@ import org.junit.Test
 class OpenAiCompatStreamTest {
     private val config = ProviderConfig(
         "kilo", "Kilo Auto Free", ProviderType.OPENAI_COMPAT,
-        "https://api.kilo.ai/api/gateway", "kilo-auto/free")
+        "https://api.kilo.ai/api/gateway", "kilo-auto/free",
+    )
     private val partialCall = """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"broken","function":{"name":"write_file","arguments":"{\"path\":\"providers.py\""}}]}}]}"""
     private val completeCall = """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"complete","function":{"name":"write_file","arguments":"{\"path\":\"ok.txt\",\"content\":\"ok\"}"}}]},"finish_reason":"tool_calls"}]}"""
 
@@ -45,7 +46,8 @@ class OpenAiCompatStreamTest {
 
     private fun stream(provider: OpenAiCompatProvider) = provider.streamChat(
         config, "", "Help with coding.", listOf(ChatMessage(role = Role.USER, text = "Write a file.")),
-        emptyList(), RequestOptions()).filter { it !is StreamEvent.ThinkingConfigured && it !is StreamEvent.ResponseState }
+        emptyList(), RequestOptions(),
+    ).filter { it !is StreamEvent.ThinkingConfigured && it !is StreamEvent.ResponseState }
 
     @Test fun `done sentinel completes text without a finish reason`() = runBlocking {
         val events = stream(provider(listOf("""{"choices":[{"delta":{"content":"complete summary"}}]}"""))).toList()
@@ -56,7 +58,8 @@ class OpenAiCompatStreamTest {
     fun `continued conversation accepts object tool arguments from a compat gateway`() = runBlocking {
         val provider = provider(listOf(
             """{"choices":[{"delta":{"content":null,"tool_calls":[{"index":0,"id":"next","function":{"name":"write_file","arguments":{"path":"next.txt","content":"continued"}}}]}}]}""",
-            """{"choices":[{"delta":{},"finish_reason":"tool_calls"}]}"""))
+            """{"choices":[{"delta":{},"finish_reason":"tool_calls"}]}""",
+        ))
         val events = provider.streamChat(
             ProviderConfig("llm7", "LLM7", ProviderType.OPENAI_COMPAT, "https://api.llm7.io/v1", "test-model"),
             "", "Help with coding.",
@@ -64,7 +67,9 @@ class OpenAiCompatStreamTest {
                 ChatMessage(role = Role.USER, text = "Write two files."),
                 ChatMessage(role = Role.ASSISTANT, toolCalls = listOf(ToolCallData("previous", "list_dir", "{}"))),
                 ChatMessage(role = Role.TOOL, toolCallId = "previous", text = "Directory is empty."),
-                ChatMessage(role = Role.USER, text = "Continue")), emptyList(), RequestOptions()).toList()
+                ChatMessage(role = Role.USER, text = "Continue"),
+            ), emptyList(), RequestOptions(),
+        ).toList()
 
         val call = events.filterIsInstance<StreamEvent.ToolCallReady>().single().call
         assertEquals("next", call.id)
@@ -79,7 +84,8 @@ class OpenAiCompatStreamTest {
         val events = stream(provider(listOf(
             partialCall,
             """{"choices":[{"delta":{"tool_calls":[{"index":1,"id":"bad","function":{"name":"write_file","arguments":[]}}]}}]}""",
-            completeCall))).toList()
+            completeCall,
+        ))).toList()
 
         assertTrue(events.filterNot { it is StreamEvent.ToolCallDelta }.single() is StreamEvent.Failure)
         assertFalse(events.any { it is StreamEvent.ToolCallReady || it is StreamEvent.ToolCallBatch })
@@ -90,7 +96,8 @@ class OpenAiCompatStreamTest {
         val events = stream(provider(listOf(
             partialCall,
             """{"error":{"code":502,"message":"JSON error injected into SSE stream"}}""",
-            completeCall))).toList()
+            completeCall,
+        ))).toList()
 
         assertEquals(1, events.count { it !is StreamEvent.ToolCallDelta })
         assertTrue(events.filterNot { it is StreamEvent.ToolCallDelta }.single() is StreamEvent.Failure)
@@ -101,7 +108,8 @@ class OpenAiCompatStreamTest {
     fun `error finish reason without error body discards partial tool call`() = runBlocking {
         val events = stream(provider(listOf(
             partialCall,
-            """{"choices":[{"delta":{},"finish_reason":"error"}]}"""))).toList()
+            """{"choices":[{"delta":{},"finish_reason":"error"}]}""",
+        ))).toList()
 
         assertEquals(1, events.count { it !is StreamEvent.ToolCallDelta })
         assertTrue(events.filterNot { it is StreamEvent.ToolCallDelta }.single() is StreamEvent.Failure)
@@ -111,7 +119,8 @@ class OpenAiCompatStreamTest {
     fun `transient injected error retries and only delivers the complete tool call`() = runBlocking {
         val provider = provider(
             listOf(partialCall, """{"error":{"code":502,"message":"JSON error injected into SSE stream"}}"""),
-            listOf(completeCall))
+            listOf(completeCall),
+        )
         val events = mutableListOf<StreamEvent>()
         var retries = 0
         val result = StreamRetrier.run(
@@ -120,8 +129,8 @@ class OpenAiCompatStreamTest {
             hasOutput = { events.any { it is StreamEvent.ToolCallReady || it is StreamEvent.ToolCallBatch } },
             handleEvent = { events += it },
             retryReason = { it },
-            
-            sleep = {})
+            sleep = {},
+        )
 
         assertEquals(null, result)
         assertEquals(1, retries)
@@ -134,11 +143,13 @@ class OpenAiCompatStreamTest {
     fun `generic gateway 503 retries using error code`() = runBlocking {
         val provider = provider(
             listOf("""{"error":{"code":503,"message":"Service unavailable"}}"""),
-            listOf("""{"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}"""))
+            listOf("""{"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}"""),
+        )
         var retries = 0
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { false },
-            handleEvent = {}, retryReason = { it }, sleep = {})
+            handleEvent = {}, retryReason = { it }, sleep = {},
+        )
         assertEquals(null, result)
         assertEquals(1, retries)
     }
@@ -148,7 +159,8 @@ class OpenAiCompatStreamTest {
         val provider = provider(listOf("""{"error":{"code":400,"message":"Invalid request, try again"}}"""))
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { false },
-            handleEvent = {}, retryReason = { it }, sleep = {})
+            handleEvent = {}, retryReason = { it }, sleep = {},
+        )
         assertEquals("Invalid request, try again", result)
     }
 
@@ -156,11 +168,13 @@ class OpenAiCompatStreamTest {
     fun `legacy injected error without code still retries`() = runBlocking {
         val provider = provider(
             listOf(partialCall, """{"error":"JSON error injected into SSE stream"}"""),
-            listOf(completeCall))
+            listOf(completeCall),
+        )
         var retries = 0
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { false },
-            handleEvent = {}, retryReason = { it }, sleep = {})
+            handleEvent = {}, retryReason = { it }, sleep = {},
+        )
         assertEquals(null, result)
         assertEquals(1, retries)
     }
@@ -170,11 +184,13 @@ class OpenAiCompatStreamTest {
         val provider = provider(listOf(
             """{"choices":[{"delta":{"reasoning_content":"Let me check."}}]}""",
             partialCall,
-            """{"error":{"code":502,"message":"JSON error injected into SSE stream"}}"""))
+            """{"error":{"code":502,"message":"JSON error injected into SSE stream"}}""",
+        ))
         val events = mutableListOf<StreamEvent>()
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { events.isNotEmpty() },
-            handleEvent = { events += it }, retryReason = { it }, sleep = {})
+            handleEvent = { events += it }, retryReason = { it }, sleep = {},
+        )
         assertEquals("JSON error injected into SSE stream", result)
         assertEquals(listOf(StreamEvent.ThinkingDelta("Let me check.")), events.filterNot { it is StreamEvent.ToolCallDelta })
 
@@ -184,7 +200,8 @@ class OpenAiCompatStreamTest {
         val events = stream(provider(listOf(
             """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"draft","function":{"name":"write_file","arguments":"{\"path\":\"a.kt\",\"content\":\"one\\n"}}]}}]}""",
             """{"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"two\\n\"}"}}]}}]}""",
-            """{"choices":[{"delta":{},"finish_reason":"tool_calls"}]}"""))).toList()
+            """{"choices":[{"delta":{},"finish_reason":"tool_calls"}]}""",
+        ))).toList()
         val progress = events.filterIsInstance<StreamEvent.ToolCallDelta>()
         assertEquals(2, progress.size)
         assertEquals("draft", progress.first().id)
@@ -195,7 +212,8 @@ class OpenAiCompatStreamTest {
     @Test
     fun `null error field permits a successful tool response`() = runBlocking {
         val events = stream(provider(listOf(
-            """{"error":null,"choices":[{"delta":{"tool_calls":[{"index":0,"id":"ok","function":{"name":"list_dir","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}"""))).toList()
+            """{"error":null,"choices":[{"delta":{"tool_calls":[{"index":0,"id":"ok","function":{"name":"list_dir","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}""",
+        ))).toList()
         assertEquals("ok", events.filterIsInstance<StreamEvent.ToolCallReady>().single().call.id)
         assertEquals(StreamEvent.Done("tool_calls"), events.last())
     }
@@ -204,7 +222,8 @@ class OpenAiCompatStreamTest {
     fun `choice error discards fragments and preserves string status code`() = runBlocking {
         val events = stream(provider(listOf(
             partialCall,
-            """{"choices":[{"delta":{},"finish_reason":"error","error":{"code":"429","message":"Too many requests"}}]}"""))).toList()
+            """{"choices":[{"delta":{},"finish_reason":"error","error":{"code":"429","message":"Too many requests"}}]}""",
+        ))).toList()
         assertEquals(listOf(StreamEvent.Failure("Too many requests", 429)), events.filterNot { it is StreamEvent.ToolCallDelta })
         assertFalse(events.any { it is StreamEvent.ToolCallReady || it is StreamEvent.ToolCallBatch })
     }

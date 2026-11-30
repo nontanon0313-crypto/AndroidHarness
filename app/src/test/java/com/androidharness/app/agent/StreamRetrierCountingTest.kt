@@ -26,9 +26,9 @@ class StreamRetrierCountingTest {
             hasOutput = { true },
             handleEvent = {},
             retryReason = { it },
-            
             onTerminalFailure = {},
-            onApiCall = { apiCalls.incrementAndGet() })
+            onApiCall = { apiCalls.incrementAndGet() },
+        )
 
         assertNull(failure)
         assertEquals(1, streamForCalls.get())
@@ -50,10 +50,10 @@ class StreamRetrierCountingTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
-            
             sleep = { }, // テスト中は実際のバックオフを待たない
             onTerminalFailure = {},
-            onApiCall = { apiCalls.incrementAndGet() })
+            onApiCall = { apiCalls.incrementAndGet() },
+        )
 
         assertNull(failure)
         assertEquals(2, streamForCalls.get()) // 初回 1 回 + 再試行 1 回の実際発行回数
@@ -74,10 +74,10 @@ class StreamRetrierCountingTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
-            
             sleep = { },
             onTerminalFailure = {},
-            onApiCall = { apiCalls.incrementAndGet() })
+            onApiCall = { apiCalls.incrementAndGet() },
+        )
 
         assertNotNull(failure)
         // 初回 1 回 + RetryPolicy.MAX_RETRIES (3) 回の再試行 = 4 回発行
@@ -98,9 +98,9 @@ class StreamRetrierCountingTest {
             hasOutput = { true },
             handleEvent = {},
             retryReason = { it },
-            
             onTerminalFailure = {},
-            onApiCall = { apiCalls.incrementAndGet() })
+            onApiCall = { apiCalls.incrementAndGet() },
+        )
 
         assertNull(failure)
         assertEquals(1, apiCalls.get())
