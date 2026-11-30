@@ -26,7 +26,8 @@ class StreamRetrierTest {
         val result = StreamRetrier.run(
             streamFor = { requests++; flowOf(StreamEvent.Failure("Usage limit reached", 429,
                 "subscription_sharing_usage_limit_exceeded", retryable = false)) },
-            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it }, onTerminalFailure = { recoverable = it },
+            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = { error("Must not retry exhausted accounts") }, onTerminalFailure = { recoverable = it },
         )
         assertEquals("Usage limit reached", result)
         assertEquals(1, requests)
@@ -39,7 +40,7 @@ class StreamRetrierTest {
         val result = StreamRetrier.run(
             streamFor = { flowOf(StreamEvent.TextDelta("partial progress"), StreamEvent.Failure("gateway failure", 502)) },
             onAttemptStart = {}, hasOutput = { hasOutput }, handleEvent = { hasOutput = true },
-            retryReason = { it },
+            retryReason = { it }, emitEvent = { error("Do not replay streamed output") },
             onTerminalFailure = { recoverable = it },
         )
         assertEquals("gateway failure", result)
@@ -51,6 +52,7 @@ class StreamRetrierTest {
         StreamRetrier.run(
             streamFor = { flowOf(StreamEvent.Failure("temporarily overloaded", 401)) },
             onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = { error("Permanent failure must not retry") },
             onTerminalFailure = { recoverable = it },
         )
         assertEquals(false, recoverable)
@@ -61,7 +63,8 @@ class StreamRetrierTest {
         var requests = 0
         StreamRetrier.run(
             streamFor = { requests++; throw IOException("disconnected") },
-            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it }, sleep = {}, onTerminalFailure = { recoverable = it },
+            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = {}, sleep = {}, onTerminalFailure = { recoverable = it },
         )
         assertEquals(RetryPolicy.MAX_RETRIES + 1, requests)
         assertEquals(true, recoverable)
@@ -71,7 +74,8 @@ class StreamRetrierTest {
         var recoverable: Boolean? = null
         StreamRetrier.run(
             streamFor = { flowOf(StreamEvent.Failure("timed out")) },
-            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it }, allowRetries = false, onTerminalFailure = { recoverable = it },
+            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = {}, allowRetries = false, onTerminalFailure = { recoverable = it },
         )
         assertEquals(false, recoverable)
     }
@@ -92,7 +96,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = { seen += it },
             retryReason = { it },
-            
+            emitEvent = noopEmit,
         )
         assertEquals(null, result)
         // Failure must NOT reach handleEvent; Done must.
@@ -117,6 +121,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = { retries += it },
             sleep = { slept += it },
         )
         assertEquals(null, result)
@@ -141,6 +146,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = { retries += it },
             sleep = { error("no retry expected") },
         )
         assertEquals("Invalid API key provided", result)
@@ -162,6 +168,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = { retries += it },
             sleep = {},
         )
         assertEquals(RetryPolicy.MAX_RETRIES, retries.size)
@@ -182,6 +189,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = { error("no retry expected") },
             sleep = { error("no retry expected") },
         )
         assertTrue(result!!.contains("400"))
@@ -201,6 +209,7 @@ class StreamRetrierTest {
             hasOutput = { deltasSeen.isNotEmpty() },
             handleEvent = { if (it is StreamEvent.TextDelta) deltasSeen += it.text },
             retryReason = { it },
+            emitEvent = { error("no retry after output was streamed") },
             sleep = { error("no retry after output was streamed") },
         )
         assertEquals("overloaded", result)
@@ -227,6 +236,7 @@ class StreamRetrierTest {
             hasOutput = { lastText.isNotEmpty() },
             handleEvent = { if (it is StreamEvent.TextDelta) lastText = it.text },
             retryReason = { it },
+            emitEvent = {},
             sleep = {},
         )
         assertEquals(null, result)
@@ -240,6 +250,7 @@ class StreamRetrierTest {
         val result = StreamRetrier.run(
             streamFor = { attempts++; flowOf(StreamEvent.Failure("timed out")) },
             onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = { error("Local requests must not restart themselves") },
             allowRetries = false,
         )
         assertEquals(1, attempts)
@@ -260,6 +271,7 @@ class StreamRetrierTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = { retries += it },
             sleep = {},
             stallTimeoutMs = 150,
         )
@@ -280,7 +292,7 @@ class StreamRetrierTest {
                 }
             },
             onAttemptStart = {}, hasOutput = { false }, handleEvent = { seen += it },
-            retryReason = { it },
+            retryReason = { it }, emitEvent = { error("400 must not retry") },
             sleep = {}, stallTimeoutMs = 150,
         )
         assertEquals("Invalid request", result)
@@ -299,7 +311,7 @@ class StreamRetrierTest {
                 }
             },
             onAttemptStart = {}, hasOutput = { seen.isNotEmpty() }, handleEvent = { seen += it },
-            retryReason = { it },
+            retryReason = { it }, emitEvent = { error("keep-alives must not stall: ${it.reason}") },
             sleep = {}, stallTimeoutMs = 150,
         )
         assertEquals(null, result)
@@ -316,7 +328,7 @@ class StreamRetrierTest {
         }.stallGuard(150)
         val result = StreamRetrier.run(
             streamFor = { inner }, onAttemptStart = {}, hasOutput = { seen.isNotEmpty() }, handleEvent = { seen += it },
-            retryReason = { it },
+            retryReason = { it }, emitEvent = { error("outer guard must see inner activity: ${it.reason}") },
             sleep = {}, stallTimeoutMs = 150,
         )
         assertEquals(null, result)
@@ -328,7 +340,7 @@ class StreamRetrierTest {
         val quietStart = StreamRetrier.run(
             streamFor = { flow { delay(300); emit(StreamEvent.TextDelta("thought")) } },
             onAttemptStart = {}, hasOutput = { false }, handleEvent = {},
-            retryReason = { it },
+            retryReason = { it }, emitEvent = { error("first output window ignored") },
             sleep = {}, stallTimeoutMs = 150, firstOutputTimeoutMs = 1_000,
         )
         assertEquals(null, quietStart)
@@ -336,7 +348,7 @@ class StreamRetrierTest {
         val quietMiddle = StreamRetrier.run(
             streamFor = { flow { emit(StreamEvent.TextDelta("a")); delay(400); emit(StreamEvent.TextDelta("b")) } },
             onAttemptStart = {}, hasOutput = { true }, handleEvent = {},
-            retryReason = { it },
+            retryReason = { it }, emitEvent = { error("output already shown, no retry") },
             sleep = {}, stallTimeoutMs = 150, firstOutputTimeoutMs = 1_000,
         )
         assertEquals("Stream stalled - no data received for 0s (timed out)", quietMiddle)
@@ -362,7 +374,7 @@ class StreamRetrierTest {
                 }
             },
             onAttemptStart = {}, hasOutput = { seen.isNotEmpty() }, handleEvent = { seen += it },
-            retryReason = { it },
+            retryReason = { it }, emitEvent = { error("a local notice must not shorten the reasoning window") },
             sleep = {}, stallTimeoutMs = 150, firstOutputTimeoutMs = 1_000,
         )
         assertEquals(null, result)
@@ -398,6 +410,7 @@ class StreamRetrierTest {
         val result = StreamRetrier.run(
             streamFor = { builds++; flow<StreamEvent> { awaitCancellation() } },
             onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = { error("A resend would restart the server's prompt processing") },
             sleep = {}, stallTimeoutMs = 150, retryStalls = false,
         )
         assertEquals("Stream stalled - no data received for 0s (timed out)", result)

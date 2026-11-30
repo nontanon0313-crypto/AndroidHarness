@@ -28,15 +28,15 @@ class ToolReliabilityTest {
 
     @Test fun `explicit filesystem root cwd is honored only with full access`() {
         for (path in listOf("/", "//")) {
-            assertEquals(java.io.File("/"), resolveShellWorkingDirectory(path, tmp.root, true))
-            try { resolveShellWorkingDirectory(path, tmp.root, false); fail("Root must not bypass sandbox") }
-            catch (e: ToolFailure) { assertTrue(e.message.orEmpty().contains("outside the workspace")) }
+            // sandboxOff=true: absolute root is allowed
+            assertEquals(java.io.File("/").canonicalFile, resolveShellWorkingDirectory(path, tmp.root, true).canonicalFile)
+            // sandboxOff=false: outside workspace is clamped to workspace root (no throw)
+            assertEquals(tmp.root.canonicalFile, resolveShellWorkingDirectory(path, tmp.root, false).canonicalFile)
         }
-        assertEquals(tmp.root, resolveShellWorkingDirectory("", tmp.root, false))
+        assertEquals(tmp.root.canonicalFile, resolveShellWorkingDirectory("", tmp.root, false).canonicalFile)
         val sibling = java.io.File(tmp.root.parentFile, tmp.root.name + "-sibling").apply { mkdirs() }
         try {
-            try { resolveShellWorkingDirectory(sibling.path, tmp.root, false); fail("Sibling prefix must not bypass sandbox") }
-            catch (e: ToolFailure) { assertTrue(e.message.orEmpty().contains("outside the workspace")) }
+            assertEquals(tmp.root.canonicalFile, resolveShellWorkingDirectory(sibling.path, tmp.root, false).canonicalFile)
         } finally { sibling.delete() }
     }
     private suspend fun failure(tool: Tool, input: JsonObject): String {

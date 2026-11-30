@@ -129,6 +129,7 @@ class OpenAiCompatStreamTest {
             hasOutput = { events.any { it is StreamEvent.ToolCallReady || it is StreamEvent.ToolCallBatch } },
             handleEvent = { events += it },
             retryReason = { it },
+            emitEvent = { retries++ },
             sleep = {},
         )
 
@@ -148,7 +149,7 @@ class OpenAiCompatStreamTest {
         var retries = 0
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { false },
-            handleEvent = {}, retryReason = { it }, sleep = {},
+            handleEvent = {}, retryReason = { it }, emitEvent = { retries++ }, sleep = {},
         )
         assertEquals(null, result)
         assertEquals(1, retries)
@@ -159,7 +160,8 @@ class OpenAiCompatStreamTest {
         val provider = provider(listOf("""{"error":{"code":400,"message":"Invalid request, try again"}}"""))
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { false },
-            handleEvent = {}, retryReason = { it }, sleep = {},
+            handleEvent = {}, retryReason = { it },
+            emitEvent = { error("400 must not retry") }, sleep = {},
         )
         assertEquals("Invalid request, try again", result)
     }
@@ -173,7 +175,7 @@ class OpenAiCompatStreamTest {
         var retries = 0
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { false },
-            handleEvent = {}, retryReason = { it }, sleep = {},
+            handleEvent = {}, retryReason = { it }, emitEvent = { retries++ }, sleep = {},
         )
         assertEquals(null, result)
         assertEquals(1, retries)
@@ -189,7 +191,8 @@ class OpenAiCompatStreamTest {
         val events = mutableListOf<StreamEvent>()
         val result = StreamRetrier.run(
             streamFor = { stream(provider) }, onAttemptStart = {}, hasOutput = { events.isNotEmpty() },
-            handleEvent = { events += it }, retryReason = { it }, sleep = {},
+            handleEvent = { events += it }, retryReason = { it },
+            emitEvent = { error("Visible output must not be duplicated") }, sleep = {},
         )
         assertEquals("JSON error injected into SSE stream", result)
         assertEquals(listOf(StreamEvent.ThinkingDelta("Let me check.")), events.filterNot { it is StreamEvent.ToolCallDelta })

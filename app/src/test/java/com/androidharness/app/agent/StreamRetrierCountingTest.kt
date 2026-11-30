@@ -26,6 +26,7 @@ class StreamRetrierCountingTest {
             hasOutput = { true },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = {},
             onTerminalFailure = {},
             onApiCall = { apiCalls.incrementAndGet() },
         )
@@ -50,6 +51,7 @@ class StreamRetrierCountingTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = {},
             sleep = { }, // テスト中は実際のバックオフを待たない
             onTerminalFailure = {},
             onApiCall = { apiCalls.incrementAndGet() },
@@ -74,6 +76,7 @@ class StreamRetrierCountingTest {
             hasOutput = { false },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = {},
             sleep = { },
             onTerminalFailure = {},
             onApiCall = { apiCalls.incrementAndGet() },
@@ -91,13 +94,14 @@ class StreamRetrierCountingTest {
 
         val failure = StreamRetrier.run(
             streamFor = {
-                apiCalls.incrementAndGet()
+                // 呼び出し回数は onApiCall だけで数える（streamFor では二重計上しない）
                 flowOf(StreamEvent.TextDelta("x"), StreamEvent.Done("stop"))
             },
             onAttemptStart = {},
             hasOutput = { true },
             handleEvent = {},
             retryReason = { it },
+            emitEvent = {},
             onTerminalFailure = {},
             onApiCall = { apiCalls.incrementAndGet() },
         )

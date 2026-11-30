@@ -128,14 +128,8 @@ class FallbackProviderTest {
     @Test fun `zero retries and exhausted chain do not trigger outer retries`() = runBlocking(FallbackRun { policy.copy(retries = 0) }) {
         var requests = 0; val emitted = mutableListOf<StreamEvent>()
         val provider = router({ _, _, _ -> requests++; listOf(temporary) })
-        val failure = StreamRetrier.run(
-            streamFor = { provider.streamChat(a, "key", "system", history, emptyList(), RequestOptions()) },
-            onAttemptStart = {},
-            hasOutput = { false },
-            handleEvent = { emitted += it },
-            retryReason = { it },
-            sleep = {},
-        )
+        val failure = StreamRetrier.run({ provider.streamChat(a, "key", "system", history, emptyList(), RequestOptions()) }, {}, { false },
+            { emitted += it }, { it }, { fail("Unexpected outer retry") }, sleep = {})
         assertEquals(3, requests); assertNotNull(failure)
         assertEquals(2, emitted.filterIsInstance<StreamEvent.ProviderChanged>().size)
     }

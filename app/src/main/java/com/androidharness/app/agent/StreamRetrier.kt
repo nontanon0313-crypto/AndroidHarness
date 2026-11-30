@@ -443,6 +443,7 @@ internal object StreamRetrier {
         hasOutput: () -> Boolean,
         handleEvent: suspend (StreamEvent) -> Unit,
         retryReason: (String) -> String,
+        emitEvent: suspend (com.androidharness.app.agent.events.AgentEvent) -> Unit = {},
         sleep: suspend (Long) -> Unit = { delay(it) },
         stallTimeoutMs: Long = DEFAULT_STALL_TIMEOUT_MS,
         firstOutputTimeoutMs: Long = stallTimeoutMs,
@@ -537,6 +538,13 @@ internal object StreamRetrier {
             attempt++
             val delayMs = RetryPolicy.delayMs(attempt)
             val failureMsg = failure ?: ""
+            emitEvent(
+                com.androidharness.app.agent.events.AgentEvent.Retrying(
+                    attempt = attempt,
+                    delayMs = delayMs,
+                    reason = retryReason(failureMsg),
+                )
+            )
             sleep(delayMs)
         }
     }
