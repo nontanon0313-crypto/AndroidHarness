@@ -637,7 +637,7 @@ class AgentEngine(
                         "STREAM_TRACE",
                         "answerText_hard_cap sid=$sessionId turn=$turnId textLen=${text.length}",
                     )
-                    streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, 0, 0, text.length.toInt())
+                    streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, seq, 0)
                     emit(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
                 }
                 // Robust loop detection (line + cycle + density + uniqueness + blocks).
