@@ -23,7 +23,7 @@ class OpenAiCompatParsingTest {
 
     @Before
     fun setUp() {
-        provider = OpenAiCompatProvider(OkHttpClient(), Json { ignoreUnknownKeys = true }),
+        provider = OpenAiCompatProvider(OkHttpClient(), Json { ignoreUnknownKeys = true })
         acc = LinkedHashMap()
         indexToId.clear()
     }

@@ -218,7 +218,7 @@ class FallbackProviderTest {
         val requests = mutableListOf<String>()
         withContext(FallbackRun(a) { live }) {
             val result = events(router({ cfg, _, _ -> requests += cfg.id; listOf(quota) }, key = { cfg ->
-                if (cfg.id == b.id && ++backupKeys == 2), live = live.copy(enabled = false)
+                if (cfg.id == b.id && ++backupKeys == 2) live = live.copy(enabled = false)
                 "key-${cfg.id}"
             }))
             assertEquals(listOf("a"), requests)

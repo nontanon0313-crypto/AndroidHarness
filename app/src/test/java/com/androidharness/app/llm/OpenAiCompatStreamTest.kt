@@ -120,6 +120,7 @@ class OpenAiCompatStreamTest {
             hasOutput = { events.any { it is StreamEvent.ToolCallReady || it is StreamEvent.ToolCallBatch } },
             handleEvent = { events += it },
             retryReason = { it },
+            
             sleep = {})
 
         assertEquals(null, result)
