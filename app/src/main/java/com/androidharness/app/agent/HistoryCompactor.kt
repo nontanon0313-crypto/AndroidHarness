@@ -22,6 +22,9 @@ internal object HistoryCompactor {
         sessionId: String,
         progress: suspend (String) -> Unit = {},
         event: suspend (StreamEvent, ProviderConfig) -> Unit = { _, _ -> },
+        /** オプション。指定するとコンパクション内のモデル呼び出しも記録する。 */
+        metrics: RequestMetricsAccumulator? = null,
+        turnId: String = "",
         stallTimeoutMs: Long = StreamRetrier.DEFAULT_STALL_TIMEOUT_MS,
     ): String = withContext(Dispatchers.IO) {
         val outputTokens = minOf(1_500, maxContextTokens / 8)
@@ -36,6 +39,8 @@ internal object HistoryCompactor {
             var finishReason: String? = null
             var done = false
             var failureCode: Int? = null
+            var currentAttempt = 0
+            var currentCompactRequestId = ""
             val managedFallback = coroutineContext[FallbackRun]?.policy()?.enabled == true
             val options = RequestOptions(maxOutputTokens = outputTokens, thinking = ThinkingLevel.OFF, cacheKey = sessionId)
             val stallWindow = if (managedFallback) maxOf(stallTimeoutMs, 600_000) + 10_000 else stallTimeoutMs
@@ -56,13 +61,50 @@ internal object HistoryCompactor {
                         is StreamEvent.Done -> { finishReason = e.finishReason; done = true }
                         is StreamEvent.ProviderChanged -> cfg = e.config
                         is StreamEvent.ToolCallReady, is StreamEvent.ToolCallBatch -> error("The model returned tool calls instead of a summary.")
+                        is StreamEvent.Usage -> metrics?.update(currentCompactRequestId) { it ->
+                            it.copy(
+                                inputTokens = e.inputTokens,
+                                outputTokens = e.outputTokens,
+                                cachedInputTokens = e.cachedInputTokens,
+                                cacheWriteTokens = e.cacheWriteTokens,
+                                cacheReported = e.cacheReported,
+                                reasoningTokens = e.reasoningTokens,
+                                success = true,
+                            )
+                        }
+                        is StreamEvent.Done -> metrics?.update(currentCompactRequestId) { it ->
+                            it.copy(finishReason = e.finishReason, success = true)
+                        }
                         else -> Unit
                     }
                     check(text.length <= 12_000) { "The summary was too large. Choose another model and retry /compact." }
                     event(e, cfg)
                 },
                 retryReason = { it },
-                emitEvent = { progress("Retrying summary · attempt ${it.attempt}") },
+                onApiCall = { attempt ->
+                    currentAttempt = attempt
+                    currentCompactRequestId = java.util.UUID.randomUUID().toString()
+                    metrics?.record(RequestMetrics(
+                        source = "compact",
+                        provider = cfg.name,
+                        model = cfg.model,
+                        inputTokens = 0,
+                        outputTokens = 0,
+                        cachedInputTokens = 0,
+                        cacheWriteTokens = 0,
+                        cacheReported = false,
+                        reasoningTokens = null,
+                        toolCallCount = 0,
+                        toolExecutedCount = 0,
+                        attempt = attempt,
+                        success = false,
+                        finishReason = null,
+                        retryable = attempt > 1,
+                        sessionId = sessionId,
+                        turnId = turnId,
+                        requestId = currentCompactRequestId,
+                    ))
+                },
                 stallTimeoutMs = stallWindow,
                 firstOutputTimeoutMs = StreamRetrier.firstOutputWindow(stallWindow, options, cfg),
                 allowRetries = !managedFallback,

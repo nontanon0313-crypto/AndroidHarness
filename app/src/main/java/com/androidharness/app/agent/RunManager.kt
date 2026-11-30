@@ -5,6 +5,7 @@ import com.androidharness.app.AgentService
 import com.androidharness.app.PendingPrompt
 import com.androidharness.app.RuntimeNotifier
 import com.androidharness.app.RunResultNotification
+import com.androidharness.app.agent.events.AgentEvent
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ImageRef
 import com.androidharness.app.core.Role
@@ -65,6 +66,8 @@ class RunManager(
     private val settings: com.androidharness.app.data.SettingsRepository,
     private val todoStore: TodoStore,
     private val providers: com.androidharness.app.data.ProviderRepository,
+    /** 作業タイムライン記録用。HarnessApp から注入される。 */
+    private val workTimelineRepository: com.androidharness.app.data.WorkTimelineRepository? = null,
     /** MCP servers; tools are attached per run. Null in tests without MCP. */
     private val mcp: com.androidharness.app.tools.mcp.McpManager? = null,
     private val repoMap: com.androidharness.app.repomap.RepoMapCache? = null,
@@ -113,6 +116,11 @@ class RunManager(
         val estimate: ContextEstimate? = null,
         /** While a compaction is in flight ("Context near 90K, summarizing…"). */
         val compactionNote: String? = null,
+        /**
+         * When true, the UI should not show live streaming text/thinking
+         * (e.g. while tools run); the final committed message is still shown.
+         */
+        val suppressStreaming: Boolean = false,
     )
 
     /** Pending streamed deltas, published to the UI at frame cadence by the flusher. */
@@ -448,12 +456,14 @@ class RunManager(
         allowModelFallback: Boolean = true,
         /** Research depth for this run only, instead of the saved setting (Chat's "Dig deeper"). */
         searchDepthOverride: com.androidharness.app.data.SearchDepth? = null,
+        /** Work Timeline の作業タスク ID。自律再開などから渡す。 */
+        taskId: String? = null,
     ): String = kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
         startRunLocked(sessionId, text, imageRefs, config, apiKey, permissionMode, mode,
             maxOutputTokens, maxContextTokens, thinking, maxIterations, workspaceOverride,
             notifyOnFinish, resume, queuedPromptId, replacementMessageId,
             onlyIfIdle = onlyIfIdle, automationRunId = automationRunId, allowModelFallback = allowModelFallback,
-            searchDepthOverride = searchDepthOverride)
+            searchDepthOverride = searchDepthOverride, taskId = taskId)
     } }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -480,6 +490,7 @@ class RunManager(
         allowModelFallback: Boolean = true,
         subagentContinuation: Boolean = false,
         searchDepthOverride: com.androidharness.app.data.SearchDepth? = null,
+        taskId: String? = null,
     ): String {
         check(canRun()) { context.getString(com.androidharness.app.R.string.background_run_blocked) }
         val sid = sessionId ?: sessions.createSession(
@@ -678,6 +689,7 @@ class RunManager(
                 engine.run(
                     sessionId = sid,
                     turnId = turnId,
+                    taskId = taskId,
                     config = runConfig,
                     apiKey = apiKey,
                     history = history,
@@ -1068,6 +1080,13 @@ class RunManager(
             is AgentEvent.Notice -> {
                 val noticeId = sessions.addMessage(sessionId, ChatMessage(role = Role.SYSTEM, text = event.text, turnId = turnId))
                 compactionSnapshots[sessionId]?.let { snapshot -> compactionSnapshots[sessionId] = snapshot.copy(messageIds = snapshot.messageIds + noticeId) }
+            }
+
+            is AgentEvent.RateLimited -> {
+                val seconds = (event.retryAfterMs / 1000.0).let { if (it < 1) "<1" else "%.0f".format(it) }
+                live.update {
+                    it.copy(retryStatus = "Rate limited · retry in ${seconds}s", codeDrafts = emptyMap())
+                }
             }
 
             is AgentEvent.Retrying -> {

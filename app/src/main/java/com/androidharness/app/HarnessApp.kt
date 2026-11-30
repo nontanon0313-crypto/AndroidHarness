@@ -7,9 +7,11 @@ import androidx.compose.foundation.ComposeFoundationFlags
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.room.Room
 import com.androidharness.app.agent.AgentEngine
+import com.androidharness.app.agent.TaskExecutionGuard
 import com.androidharness.app.agent.TodoStore
 import com.androidharness.app.data.ChatBackupManager
 import com.androidharness.app.data.CheckpointStore
+import com.androidharness.app.data.ErrorRecordRepository
 import com.androidharness.app.data.ImageStore
 import com.androidharness.app.data.KeyStoreManager
 import com.androidharness.app.data.ProviderRepository
@@ -57,6 +59,53 @@ class HarnessApp : Application() {
         memoryScope.launch { container.settings.ensureRumbleCombo() }
         // A force stop clears every alarm without telling the app, so set them again on each start.
         memoryScope.launch { runCatching { container.reminders.rescheduleAll() } }
+        // 基本ルール（絶対条件・判断基準）の永続保存：アプリ起動時にWork Timelineに登録し、
+        // チャットをまたいでも失われないようにする。
+        memoryScope.launch {
+            container.workTimeline.insertBasicRule(
+                id = "basic-rule-001",
+                title = "出力ループの禁止",
+                content = "同じコマンド・同じ操作を繰り返さない。結果未確定のまま再実行しない。ループ検知により同一失敗の連続実行を停止する。",
+                phase = 1,
+            )
+            container.workTimeline.insertBasicRule(
+                id = "basic-rule-002",
+                title = "コンテキストの永続化",
+                content = "作業状態・タスク進捗をWork Timelineに保存し、チャットをまたいでも失われないようにする。",
+                phase = 1,
+            )
+            container.workTimeline.insertBasicRule(
+                id = "basic-rule-003",
+                title = "依存関係の尊重",
+                content = "依存するタスクがすべて完了するまで、後続タスクを実行しない。",
+                phase = 1,
+            )
+            container.workTimeline.insertBasicRule(
+                id = "basic-rule-004",
+                title = "エラーの記録と再発防止",
+                content = "失敗したタスクの原因を記録し、再発防止ルールを保存する。同じ失敗の繰り返しを防ぐ。",
+                phase = 1,
+            )
+            container.workTimeline.insertBasicRule(
+                id = "basic-rule-005",
+                title = "完了条件の明確化",
+                content = "各タスクに完了条件と検証方法を定義し、未検証の完了宣言をしない。",
+                phase = 1,
+            )
+        }
+        // 未完了タスクの自律再開：アプリ起動時（およびバックグラウンド復帰）に
+        // 依存が完了した未完了タスクを検出してAI作業を再開する。
+        container.workResumptionManager.onAppStart()
+        runCatching {
+            androidx.work.WorkManager.getInstance(this)
+                .enqueueUniqueWork(
+                    com.androidharness.app.automation.ResumptionWorker.WORK_NAME,
+                    androidx.work.ExistingWorkPolicy.REPLACE,
+                    androidx.work.OneTimeWorkRequest.Builder(
+                        com.androidharness.app.automation.ResumptionWorker::class.java
+                    ).build()
+                )
+        }
     }
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
@@ -199,9 +248,10 @@ class AppContainer(val appContext: Context) {
 
     private val db = Room.databaseBuilder(appContext, AppDatabase::class.java, "harness.db")
         .addMigrations(
-            AppDatabase.MIGRATION_26_27, AppDatabase.MIGRATION_27_28, AppDatabase.MIGRATION_25_26, AppDatabase.MIGRATION_24_25, AppDatabase.MIGRATION_23_24, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_20_21, AppDatabase.MIGRATION_19_20, AppDatabase.MIGRATION_18_19, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6,
+            AppDatabase.MIGRATION_26_27, AppDatabase.MIGRATION_27_28, AppDatabase.MIGRATION_28_29, AppDatabase.MIGRATION_29_30, AppDatabase.MIGRATION_25_26, AppDatabase.MIGRATION_24_25, AppDatabase.MIGRATION_23_24, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_20_21, AppDatabase.MIGRATION_19_20, AppDatabase.MIGRATION_18_19, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6,
             AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8,
             AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12, AppDatabase.MIGRATION_12_13, AppDatabase.MIGRATION_13_14, AppDatabase.MIGRATION_14_15, AppDatabase.MIGRATION_15_16, AppDatabase.MIGRATION_16_17, AppDatabase.MIGRATION_17_18,
+            AppDatabase.MIGRATION_30_31, AppDatabase.MIGRATION_31_32, AppDatabase.MIGRATION_32_33,
         )
         .addCallback(AppDatabase.OVERSIZED_ROW_SANITIZER)
         // Only kicks in when no migration path exists (pre-v4 databases);
@@ -211,6 +261,8 @@ class AppContainer(val appContext: Context) {
     val images = ImageStore(appContext)
     val sessions = SessionRepository(db, images)
     val workTimeline = WorkTimelineRepository(db.dao())
+    /** 障害記録・回路遮断器。クラッシュ・例外・タイムアウト・API エラー・ビルド失敗を構造化して保存する。 */
+    val errorRecordRepository = ErrorRecordRepository(db.dao())
     val memory = com.androidharness.app.data.MemoryRepository(db, settings)
     val chatModels = com.androidharness.app.data.ChatModelRepository(settings, providers, sessions)
     suspend fun startChatAgent(profile: com.androidharness.app.data.ChatAgentProfile): String {
@@ -404,7 +456,11 @@ class AppContainer(val appContext: Context) {
                 },
         )
 
+    val metrics = com.androidharness.app.agent.RequestMetricsAccumulator()
+
     val engine: AgentEngine = AgentEngine(
+        metrics = metrics,
+        appPrivateRoot = workspace.appPrivateRoot,
         providerFactory = { routedProvider() },
         registry = registry,
         checkpointer = checkpoints,
@@ -448,6 +504,7 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.tools.ReminderTools.all({ reminders }, { clockAlarms }),
         remindersEnabled = { settings.settings.first().chatRemindersEnabled },
         workTimelineRepository = workTimeline,
+        taskExecutionGuard = TaskExecutionGuard(workTimeline, backgroundProcesses),
     )
     val runManager = com.androidharness.app.agent.RunManager(
         context = appContext,
@@ -459,6 +516,7 @@ class AppContainer(val appContext: Context) {
         settings = settings,
         todoStore = todoStore,
         providers = providers,
+        workTimelineRepository = workTimeline,
         mcp = mcp,
         repoMap = repoMap,
         chatModels = chatModels,
@@ -466,6 +524,8 @@ class AppContainer(val appContext: Context) {
     )
     val githubRepositories = com.androidharness.app.github.GitHubWorkspaces(this)
     val automation = com.androidharness.app.automation.AutomationManager(this)
+    /** 未完了タスクの自律再開をトリガーするマネージャー。 */
+    val workResumptionManager = com.androidharness.app.agent.WorkResumptionManager.fromContainer(this)
     val reminders = com.androidharness.app.reminders.ReminderManager(appContext)
     val clockAlarms = com.androidharness.app.reminders.ClockAlarms(appContext)
     val projectDeletion = com.androidharness.app.workspace.ProjectDeletion(this)
@@ -496,7 +556,13 @@ class AppContainer(val appContext: Context) {
                 runCatching { backgroundProcesses.killAll() }
                 AgentService.stop(appContext)
             }
-        }, onAvailable = { telegram.restoreIfEnabled() })
+        }, onAvailable = {
+            telegram.restoreIfEnabled()
+            // アプリ復帰時にも未完了作業の再開を試みる。
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+                runCatching { workResumptionManager.trigger() }
+            }
+        })
         // models.dev thinking-capability catalog: serve the cached copy
         // synchronously, then refresh in the background (daily cadence).
         com.androidharness.app.llm.ModelsDev.load(appContext)

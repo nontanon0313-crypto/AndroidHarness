@@ -1,5 +1,6 @@
 package com.androidharness.app.agent
 
+import com.androidharness.app.agent.events.AgentEvent
 import com.androidharness.app.core.ToolCallData
 import com.androidharness.app.tools.SecretRedactor
 import com.androidharness.app.tools.ToolResult

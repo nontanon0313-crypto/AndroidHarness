@@ -667,7 +667,15 @@ class ChatViewModel(
             var streamingThinking = live.streamingThinking
             var streamingMessageId = live.liveMessageId
             var committed = false
-            if (streamingText == null && streamingThinking == null) {
+            // Suppress live streaming text/thinking while the agent is working;
+            // the final committed message is still shown once the run ends.
+            if (live.suppressStreaming) {
+                streamingText = null
+                streamingThinking = null
+                streamingMessageId = null
+                committed = false
+                heldStream = null
+            } else if (streamingText == null && streamingThinking == null) {
                 val hold = heldStream ?: run {
                     // Only hold the stream that was actually just committed,
                     // matches by id so a stale commit id from an earlier
