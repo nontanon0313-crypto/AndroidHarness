@@ -34,8 +34,7 @@ class FallbackProviderTest {
     }
     private fun router(block: suspend (ProviderConfig, String, RequestOptions) -> List<StreamEvent>,
         resolve: suspend (FallbackTarget) -> ProviderConfig? = { target -> listOf(a, b, c).firstOrNull { it.id == target.providerId }?.copy(model = target.model) },
-        sleep: suspend (Long) -> Unit = {}, key: suspend (ProviderConfig) -> String = { "key-${it.id}" },
-    ) = FallbackProvider({ raw(block) }, resolve, key, sleep = sleep)
+        sleep: suspend (Long) -> Unit = {}, key: suspend (ProviderConfig) -> String = { "key-${it.id}" }) = FallbackProvider({ raw(block) }, resolve, key, sleep = sleep)
 
     private suspend fun events(router: LlmProvider, config: ProviderConfig = a) =
         router.streamChat(config, "initial-key", "system", history, emptyList(), RequestOptions()).toList()
@@ -128,8 +127,13 @@ class FallbackProviderTest {
     @Test fun `zero retries and exhausted chain do not trigger outer retries`() = runBlocking(FallbackRun { policy.copy(retries = 0) }) {
         var requests = 0; val emitted = mutableListOf<StreamEvent>()
         val provider = router({ _, _, _ -> requests++; listOf(temporary) })
-        val failure = StreamRetrier.run({ provider.streamChat(a, "key", "system", history, emptyList(), RequestOptions()) }, {}, { false },
-            { emitted += it }, { it }, { fail("Unexpected outer retry") }, sleep = {})
+        val failure = StreamRetrier.run(
+            streamFor = { provider.streamChat(a, "key", "system", history, emptyList(), RequestOptions()) },
+            onAttemptStart = {},
+            hasOutput = { false },
+            handleEvent = { emitted += it },
+            retryReason = { it },
+            sleep = {})
         assertEquals(3, requests); assertNotNull(failure)
         assertEquals(2, emitted.filterIsInstance<StreamEvent.ProviderChanged>().size)
     }
@@ -137,7 +141,7 @@ class FallbackProviderTest {
     @Test fun `cancelled requests and failed collectors never advance`() = runBlocking(FallbackRun { policy }) {
         var requests = 0
         try { events(router({ _, _, _ -> requests++; throw CancellationException("Stopped") })); fail() } catch (_: CancellationException) {}
-        assertEquals(1, requests)
+        assertEquals(1, requests),
         requests = 0
         val provider = router({ _, _, _ -> requests++; listOf(StreamEvent.TextDelta("hello")) })
         try { provider.streamChat(a, "key", "system", history, emptyList(), RequestOptions()).collect { throw IllegalStateException("Storage failed") }; fail() }
@@ -214,7 +218,7 @@ class FallbackProviderTest {
         val requests = mutableListOf<String>()
         withContext(FallbackRun(a) { live }) {
             val result = events(router({ cfg, _, _ -> requests += cfg.id; listOf(quota) }, key = { cfg ->
-                if (cfg.id == b.id && ++backupKeys == 2) live = live.copy(enabled = false)
+                if (cfg.id == b.id && ++backupKeys == 2), live = live.copy(enabled = false)
                 "key-${cfg.id}"
             }))
             assertEquals(listOf("a"), requests)

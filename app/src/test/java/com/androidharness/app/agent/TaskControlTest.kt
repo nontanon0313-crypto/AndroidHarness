@@ -151,7 +151,7 @@ class TaskControlTest {
         try {
             withContext(TaskBudget(TaskLimits(tokens = 1), 1, 0.0, 0)) {
                 StreamRetrier.run(streamFor = { called = true; flowOf() }, onAttemptStart = {},
-                    hasOutput = { false }, handleEvent = {}, retryReason = { it }, emitEvent = {})
+                    hasOutput = { false }, handleEvent = {}, retryReason = { it })
             }
             fail("Expected pause")
         } catch (_: TaskPaused) { }

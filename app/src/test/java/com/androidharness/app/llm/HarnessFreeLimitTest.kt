@@ -57,8 +57,7 @@ class HarnessFreeLimitTest {
         var recoverable = true
         val result = StreamRetrier.run(
             streamFor = { stream("""{"error":{"code":"PROMOTION_MODEL_LIMIT_REACHED","message":"Come back later"}}""", requests = { requests++ }) },
-            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
-            emitEvent = { fail("A known exhausted quota must not start a retry countdown") }, sleep = {},
+            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it }, sleep = {},
             onTerminalFailure = { recoverable = it })
         assertEquals(1, requests)
         assertFalse(recoverable)
