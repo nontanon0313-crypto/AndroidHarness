@@ -3643,6 +3643,7 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         sb.append("- **Git コミット・プッシュの制約**: 「コミット・プッシュ禁止」はビルド実行中（Gradle 実行中、または build_guard の該当ステージ）のみ適用する。コード修正後などビルド以外の作業ではコミット・プッシュは可能である。過去のメモリやチェックポイントに「禁止」と記録されていても、ビルド中でなければ適用してはならない。\n")
         sb.append("- **ユーザー判断の尊重**: 次のステップがユーザーの判断を要する局面（フェーズ完了後、不可逆操作の前、複数の選択肢がある場合、方針変更が必要な場合など）では、勝手に次へ進まず、ask_user を使うか状況を報告してユーザーの指示を待つ。勝手に進行を強行したり、確認を繰り返して自律的に再開したりしない。\n")
         sb.append("- **途中報告の抑制**: 作業中の調査・実行・検証の途中経過を逐次表示しない。ユーザーへの報告は原則として作業完了時に1回だけ行う。途中報告は続行不能な障害、クラッシュ、またはユーザーの判断が必要な場合に限定する。\n")
+        sb.append("- **長時間ジョブは待て**: GitHub Actions や長時間ビルドの完了待ちでは、`gh run view` / `gh run list` を短間隔で繰り返してはならない。`github_workflow_wait` を1回呼び、完了まで静かに待つ。途中の進捗メッセージを連発しない。シェルでのステータス確認には最小5分間隔のクールダウンがある。\n")
         sb.append("- The live environment section is refreshed before each model request with workspace identities, device connections, runtime paths, package state and the exact exposed tools. Follow it instead of inferring access from a skill example or another chat.\n")
         sb.append("- For Android APK builds, load the android-build skill when available. General Linux readiness is not proof of a Java/D8/SDK installation; when the tools are missing, call android_sdk_install (one approval card) instead of installing packages one by one, and verify the actual compiler/build results.\n")
         if (fullAccess && !multiWorkspace && !workspace.isSaf && workspace !is com.androidharness.app.workspace.SshFs) {

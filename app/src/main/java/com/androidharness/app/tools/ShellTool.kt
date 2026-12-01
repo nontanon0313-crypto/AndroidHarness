@@ -45,6 +45,11 @@ class ShellTool(
         withContext(Dispatchers.IO) {
             val rawCommand = args["command"]?.jsonPrimitive?.content
                 ?: throw ToolFailure("Missing required argument: command")
+            // 長時間ジョブのステータス連打を拒否（トークン枯渇・同一メッセージ再発の防止）
+            val pollGate = com.androidharness.app.agent.StatusPollGate.check(ctx.sessionId, rawCommand)
+            if (!pollGate.allowed) {
+                return@withContext ToolResult(false, pollGate.reason ?: "Status poll cooldown active")
+            }
             val remote = ctx.workspace as? com.androidharness.app.workspace.SshFs
             validateShellAccess(args["access"]?.jsonPrimitive?.content, remote != null)
             val root = remote?.root?.let { File(it) } ?: ctx.workspace.shellRoot
@@ -117,7 +122,10 @@ class ShellTool(
             if (out.isNotEmpty()) sb.append("stdout (JSON string): ").append(kotlinx.serialization.json.JsonPrimitive(out.truncated())).append('\n')
             if (err.isNotEmpty()) sb.append("stderr (JSON string): ").append(kotlinx.serialization.json.JsonPrimitive(err.truncated())).append('\n')
             if (out.isEmpty() && err.isEmpty()) sb.append("(no output)")
-            ToolResult(ok = !res.timedOut && res.exitCode == 0 && !hasSymlinkError, output = sb.toString().trimEnd())
+            val output = sb.toString().trimEnd()
+            // 実行中のステータス確認だった場合はクールダウンを記録する
+            com.androidharness.app.agent.StatusPollGate.record(ctx.sessionId, rawCommand, output)
+            ToolResult(ok = !res.timedOut && res.exitCode == 0 && !hasSymlinkError, output = output)
         }
 
     private fun String.truncated(): String =
