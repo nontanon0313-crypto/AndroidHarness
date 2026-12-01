@@ -69,7 +69,12 @@ class GitHubWorkflowWaitTool(
                 val viewCmd =
                     "gh run view ${runId.shellQuote()} --repo ${repo.shellQuote()} " +
                         "--json databaseId,status,conclusion,headSha,url,name,displayTitle 2>/dev/null"
-                val res = router.run(viewCmd, File(root), (pollSec + 30) * 1000, 32_000)
+                val res = router.run(
+                    command = viewCmd,
+                    cwd = File(root),
+                    timeoutMs = (pollSec + 30) * 1000,
+                    maxOutput = 32_000,
+                )
                 val json = res.rawOutput.trim().ifEmpty { res.rawStderr.trim() }
                 val status = jsonField(json, "status")
                 val conclusion = jsonField(json, "conclusion")
