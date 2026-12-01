@@ -186,6 +186,41 @@ refresh_head_sha() {
   info "HEAD 更新: ${sha}"
 }
 
+# 作業開始時の安全確認：未コミット変更・未追跡ファイル・前回の工程状態を確認
+verify_working_state() {
+  verify_repo_root
+  verify_branch
+  verify_remote
+  refresh_head_sha
+
+  local changed untracked prev_stage
+  changed="$(cd "$REPO_ROOT" && git diff --name-only HEAD 2>/dev/null || true)"
+  untracked="$(cd "$REPO_ROOT" && git ls-files --others --exclude-standard 2>/dev/null || true)"
+  prev_stage="$(json_get currentStage)"
+
+  if [[ -n "$changed" ]]; then
+    info "未コミット変更が存在します:"
+    while IFS= read -r f; do
+      [[ -z "$f" ]] && continue
+      info "  変更: ${f}"
+    done <<< "$changed"
+  fi
+
+  if [[ -n "$untracked" ]]; then
+    info "未追跡ファイルが存在します:"
+    while IFS= read -r f; do
+      [[ -z "$f" ]] && continue
+      info "  未追跡: ${f}"
+    done <<< "$untracked"
+  fi
+
+  if [[ -n "$prev_stage" && "$prev_stage" != "null" && "$prev_stage" != "1" ]]; then
+    info "前回の工程状態: ステージ ${prev_stage} まで完了済み"
+  fi
+
+  info "作業開始時の安全確認が完了しました"
+}
+
 # ============================ パス照合 ============================
 
 # 相対パスを絶対パスに変換し、リポジトリルート内か確認
@@ -345,16 +380,27 @@ show_status() {
 
 check_git_diff_allowed() {
   verify_repo_root
-  local changed
+  local changed staged untracked
+
+  # ワークツリーの変更（ステージ済み・未ステージ済み）
   changed="$(cd "$REPO_ROOT" && git diff --name-only HEAD 2>/dev/null || true)"
-  if [[ -n "$changed" ]]; then
+  # ステージ済みの変更
+  staged="$(cd "$REPO_ROOT" && git diff --cached --name-only 2>/dev/null || true)"
+  # 未追跡ファイル
+  untracked="$(cd "$REPO_ROOT" && git ls-files --others --exclude-standard 2>/dev/null || true)"
+
+  local all_changed
+  all_changed="$(printf '%s\n%s\n%s' "$changed" "$staged" "$untracked" | grep -v '^$' || true)"
+
+  if [[ -n "$all_changed" ]]; then
     while IFS= read -r f; do
       [[ -z "$f" ]] && continue
       if ! is_allowed "$f"; then
         die "許可リスト外のファイルが変更されています: ${f}"
       fi
-    done <<< "$changed"
+    done <<< "$all_changed"
   fi
+
   info "Git 差分チェック OK: 変更ファイルは許可リスト内のみ。"
 }
 
@@ -413,12 +459,46 @@ wait_for_workflow() {
         info "ワークフロー実行 ${run_id} が成功しました。"
         return 0
       else
+        # 失敗時の状態を保存
+        python3 - "$STATE_FILE" "$run_id" "$conclusion" "$status" <<'PY' 2>/dev/null || true
+import json, sys, datetime
+path, run_id, conclusion, status = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+try:
+    with open(path) as f:
+        data = json.load(f)
+    data["workflowConclusion"] = conclusion
+    data["workflowStatus"] = status
+    data["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(path, "w") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print("ワークフロー実行失敗/キャンセル状態を保存しました")
+except Exception as e:
+    print(f"状態保存エラー: {e}")
+PY
         die "ワークフロー実行 ${run_id} が失敗しました（conclusion=${conclusion}）。代替操作は実行しません。"
       fi
     fi
     sleep "$interval"
     elapsed=$((elapsed + interval))
   done
+  # タイムアウト時の状態を保存
+  python3 - "$STATE_FILE" "$run_id" "timeout" "timeout" <<'PY' 2>/dev/null || true
+import json, sys, datetime
+path, run_id, conclusion, status = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+try:
+    with open(path) as f:
+        data = json.load(f)
+    data["workflowConclusion"] = conclusion
+    data["workflowStatus"] = status
+    data["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(path, "w") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print("ワークフロー実行タイムアウト状態を保存しました")
+except Exception as e:
+    print(f"状態保存エラー: {e}")
+PY
   die "ワークフロー実行 ${run_id} の完了を待機中にタイムアウトしました（${wait_minutes}分）。"
 }
 
@@ -485,6 +565,13 @@ verify_artifact_for_commit() {
   if [[ "$head_sha" != "$expected_sha" ]]; then
     die "アーティファクトのワークフロー実行SHA '${head_sha}' が対象コミット '${expected_sha}' と一致しません。"
   fi
+  # SHA-256ダイジェストを記録
+  local digest
+  digest="$(echo "$artifacts" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['artifacts'][0].get('digest',''))" 2>/dev/null || echo '')"
+  if [[ -n "$digest" && "$digest" != "None" ]]; then
+    info "成果物SHA-256: ${digest}"
+    json_set "artifactDigest" "$digest" 2>/dev/null || true
+  fi
   info "成果物検証 OK: ${name} (サイズ=${size} bytes, head_sha=${head_sha})"
   echo "$name"
 }
@@ -493,10 +580,7 @@ verify_artifact_for_commit() {
 
 # 現在のステージ状態に基づき、自動的に次の工程を進める
 cmd_auto_run() {
-  verify_repo_root
-  verify_branch
-  verify_remote
-  refresh_head_sha
+  verify_working_state
 
   local current_stage
   current_stage="$(json_get currentStage)"
@@ -603,6 +687,24 @@ cmd_auto_run() {
             new_sha="$(git rev-parse HEAD)"
             json_set "commitSha" "$new_sha"
             info "コミット完了: ${new_sha}"
+
+            # コミット後の差分確認：コミット対象ファイルと作業ツリーの状態を確認
+            local committed_files
+            committed_files="$(cd "$REPO_ROOT" && git diff --name-only HEAD~1 HEAD 2>/dev/null || true)"
+            info "コミット対象ファイル:"
+            while IFS= read -r f; do
+              [[ -z "$f" ]] && continue
+              info "  コミット: ${f}"
+            done <<< "$committed_files"
+
+            # 作業ツリーに未コミット変更がないか確認
+            local remaining
+            remaining="$(cd "$REPO_ROOT" && git diff --name-only HEAD 2>/dev/null || true)"
+            if [[ -n "$remaining" ]]; then
+              die "コミット後に未コミットの変更が残っています。コミット内容を確認してください。"
+            fi
+
+            info "コミット後の作業ツリーはクリーンです。"
           else
             info "コミット対象の変更はありません。"
           fi
@@ -611,8 +713,27 @@ cmd_auto_run() {
         ;;
       7)
         stage_start 7
-        (cd "$REPO_ROOT" && git push origin main)
+        # プッシュ前のリモート最新状態を確認
+        (cd "$REPO_ROOT" && git fetch origin 2>/dev/null || true)
+        local local_sha remote_sha
+        local_sha="$(cd "$REPO_ROOT" && git rev-parse HEAD 2>/dev/null)"
+        remote_sha="$(cd "$REPO_ROOT" && git rev-parse origin/main 2>/dev/null || echo "")"
+
+        if [[ -n "$remote_sha" && "$local_sha" != "$remote_sha" ]]; then
+          die "ローカルとリモートの履歴が分岐しています。ローカル=${local_sha} origin/main=${remote_sha}。Force Pushや履歴書き換えは行いません。"
+        fi
+
+        git push origin main
         info "Push 完了: origin/main"
+
+        # Push後のリモートHEAD確認
+        local remote_head_after
+        remote_head_after="$(cd "$REPO_ROOT" && git rev-parse origin/main 2>/dev/null || true)"
+        if [[ "$remote_head_after" != "$local_sha" ]]; then
+          die "Push後のorigin/mainがコミットSHAと一致しません。リモート=${remote_head_after} 期待=${local_sha}"
+        fi
+        info "リモートHEAD確認 OK: ${remote_head_after}"
+
         stage_complete 7
         ;;
       8)
@@ -704,6 +825,11 @@ sys.exit(1)
       12)
         stage_start 12
         info "全工程が完了しました。ビルド手順の自律実行が正常に終了しました。"
+
+        # 次タスクへの移行：完了済み工程を重複実行しないよう、状態を保持
+        info "完了済み工程: ステージ 1-12 すべて completed"
+        info "次タスクへの移行：ビルド自動化手順は正常に完了しました。"
+
         stage_complete 12
         ;;
     esac

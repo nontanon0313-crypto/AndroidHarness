@@ -50,6 +50,8 @@ git rev-parse --abbrev-ref HEAD
 git rev-parse HEAD
 git remote -v
 git status --short --branch
+git diff --name-only HEAD
+git ls-files --others --exclude-standard
 ```
 
 **許可される操作**: `git` によるリポジトリ状態確認のみ。ファイル作成・変更・削除は禁止。
@@ -59,10 +61,11 @@ git status --short --branch
 - `git rev-parse --abbrev-ref HEAD` が `main` を返す
 - `git remote -v` に `origin` が含まれる
 - `git status` が実行可能
+- 未コミット変更・未追跡ファイルが存在する場合、その旨を記録する（勝手に初期化・破棄しない）
 
-**エラー時の停止条件**: 上記いずれかが失敗した場合、直ちに停止し、別のリポジトリへの切り替えは行わない。
+**エラー時の停止条件**: 上記いずれかが失敗した場合、直ちに停止し、別のリポジトリへの切り替えは行わない。未コミット変更がある場合、勝手にコミットや破棄は行わず、状況を記録して停止する。
 
-**再開条件**: リポジトリパスとブランチが再確認できた時点で再開。
+**再開条件**: リポジトリパスとブランチが再確認できた時点で再開。前回の工程状態が `.harness/build_state.json` に保存されている場合、その状態から安全に再開する。
 
 ---
 
@@ -111,6 +114,12 @@ realpath --relative-to="$REPO_ROOT" "$TARGET"
 - APK の手動インストール
 - ビルド設定の本質的な変更（AGP バージョン、NDK バージョン等の不必要な変更）
 
+**実行内容**:
+- 対象ファイルの変更
+- 変更理由の記録（なぜこの変更が必要か）
+- 期待する動作の記録（修正によって何が解決するか）
+- 既存機能への影響確認（他の機能を壊していないか）
+
 **成功判定**: 対象ファイルが期待通りに変更され、コンパイルエラーがない。
 
 **エラー時の停止条件**: 修正が意図と異なる場合、または許可リスト外の変更を検出したら直ちに停止。
@@ -124,10 +133,14 @@ realpath --relative-to="$REPO_ROOT" "$TARGET"
 **実行内容**:
 - 対象ファイルの構文チェック（Kotlin ファイルの場合は `kotlinc` または Gradle コンパイルタスク）
 - ロジックが期待通りであることの目視確認
+- 修正理由と期待動作が達成されているかの確認
+- 既存機能に影響を与えていないかの確認
 
 **注意**: Harness 自身に Gradle ビルドを実行させない（制約 4）。ローカルでのコンパイルチェックは軽量な構文チェックに留め、CI 成功の代わりとしない。
 
-**成功判定**: 対象ファイルの修正が意図通りである。
+**成功判定**: 対象ファイルの修正が意図通りであり、既存機能に影響を与えていない。
+
+**エラー時の停止条件**: 修正が意図と異なる場合、または既存機能に影響が出た場合は直ちに停止。
 
 ---
 
@@ -138,12 +151,13 @@ realpath --relative-to="$REPO_ROOT" "$TARGET"
 **実行コマンド**:
 ```sh
 cd /storage/emulated/0/Android/data/com.androidharness.app/files/workspace
-git diff --stat
-git diff
+git diff --name-only HEAD          # ワークツリーの変更（ステージ済み・未ステージ済み）
+git diff --cached --name-only     # ステージ済みの変更
+git ls-files --others --exclude-standard  # 未追跡ファイル
 git status --short
 ```
 
-**成功判定**: `git diff --stat` で対象ファイルのみが変更済みであり、予期しないファイルが含まれていない。
+**成功判定**: `git diff --name-only HEAD`、`git diff --cached --name-only`、`git ls-files --others --exclude-standard` のいずれかに許可リスト外のファイルが含まれていない。
 
 **エラー時の停止条件**: 許可リスト外のファイルが変更されている場合、直ちに停止しコミットしない。
 
@@ -160,9 +174,12 @@ git add <対象ファイルの相対パス>
 git commit -m "fix: <変更内容の概要>"
 git log --oneline -3
 git status --short --branch
+git diff --name-only HEAD~1 HEAD  # コミット対象ファイルの確認
 ```
 
-**成功判定**: `git log -1` で HEAD が新規コミットに進み、`git status` で変更がない（クリーン）。
+**成功判定**: `git log -1` で HEAD が新規コミットに進み、`git status` で変更がない（クリーン）。コミット対象ファイルが期待通りである。
+
+**エラー時の停止条件**: コミット後に未コミットの変更が残っている場合、またはコミット対象ファイルが意図と異なる場合、直ちに停止。
 
 **禁止操作**: 対象ブランチ・対象コミット・変更差分を確認せずにコミットすること。
 
@@ -175,13 +192,16 @@ git status --short --branch
 **実行コマンド**:
 ```sh
 cd /storage/emulated/0/Android/data/com.androidharness.app/files/workspace
+git fetch origin  # リモート最新状態を取得
+git rev-parse HEAD          # ローカル HEAD
+git rev-parse origin/main   # リモート HEAD
 git push origin main
-git log --oneline -3 origin/main
+git rev-parse origin/main   # Push 後のリモート HEAD 確認
 ```
 
-**成功判定**: `git push origin main` が成功し、`origin/main` が最新コミットを反映する。
+**成功判定**: `git push origin main` が成功し、`origin/main` が最新コミットを反映する。Push 後のリモート HEAD がコミットSHAと一致する。
 
-**禁止操作**: `git push --force` などの履歴書き換え。
+**禁止操作**: `git push --force` などの履歴書き換え。ローカルとリモートの履歴が分岐している場合、勝手に Force Push や履歴書き換えを行わない。
 
 ---
 
@@ -192,8 +212,11 @@ git log --oneline -3 origin/main
 **実行内容**:
 - GitHub Actions の `nightly.yml` が push をトリガーしていることの確認
 - ワークフロー実行 ID と実行 URL の記録
+- 対象コミット SHA に対して既に成功済みのワークフローが存在する場合、重複起動しない
 
-**成功判定**: `nightly.yml` がトリガーされ、実行中または完了している。
+**成功判定**: `nightly.yml` がトリガーされ、実行中または完了。対象コミット SHA に対して対象のワークフロー実行が特定できる。
+
+**エラー時の停止条件**: ワークフローがトリガーされない、または対象コミット SHA と実行されるワークフローの SHA が一致しない場合、直ちに停止する。
 
 ---
 
@@ -204,10 +227,11 @@ git log --oneline -3 origin/main
 **実行内容**:
 - ワークフローのステータスが `success` になるまで待機（最大 60 分）
 - 各ステップ（Checkout, JDK 21 セットアップ, Gradle セットアップ, NDK インストール, ユニットテスト, デバッグ APK ビルド, アーティファクトアップロード）が成功
+- ワークフローの実行 ID、ステータス、結論、実行 URL の記録
 
 **成功判定**: ワークフロー全体が `success` で完了。
 
-**エラー時の停止条件**: ワークフローが `failure` または `cancelled` の場合、直ちに停止し、勝手な代替操作を実行しない。
+**エラー時の停止条件**: ワークフローが `failure` または `cancelled` または `timeout` の場合、直ちに停止し、勝手な代替操作を実行しない。失敗時のエラー情報を状態ファイルに保存する。
 
 ---
 
@@ -218,8 +242,9 @@ git log --oneline -3 origin/main
 **実行内容**:
 - GitHub Actions の「Artifacts」から `dist/*` をダウンロード
 - `AndroidHarness-<YYYYMMDD-HHMM>-<shortSHA>-debug.apk` が存在することの確認
+- APK サイズが 0 バイトではないことの確認
 
-**成功判定**: アーティファクトがダウンロード可能で、APK ファイルが存在する。
+**成功判定**: アーティファクトがダウンロード可能で、APK ファイルが存在し、サイズが 0 バイトではない。
 
 ---
 
@@ -230,6 +255,7 @@ git log --oneline -3 origin/main
 **実行内容**:
 - アーティファクト名に含まれる `shortSHA` が、対象コミットの短い SHA と一致することの確認
 - ワークフロー実行のコミット SHA が、プッシュしたコミット SHA と一致することの確認
+- 可能であれば APK の SHA-256 ダイジェストを記録する
 
 **成功判定**: 成果物が対象コミットから生成されたことを確認。
 
@@ -239,12 +265,19 @@ git log --oneline -3 origin/main
 
 **開始条件**: 工程 11 完了。
 
-**出力内容**:
-- 各工程の完了可否
-- 対象コミット SHA
-- ワークフロー実行 ID・URL
-- アーティファクト名・ダウンロードパス
-- 検証結果のサマリー
+**実行内容**:
+- 各工程の完了可否の記録
+- 対象コミット SHA の記録
+- ワークフロー実行 ID・URL の記録
+- アーティファクト名・ダウンロードパス・SHA-256 の記録
+- 検証結果のサマリーの記録
+- 次タスクへの移行
+
+**成功判定**: 各工程の完了可否、対象コミット SHA、ワークフロー実行 ID、アーティファクト名、検証結果のサマリーが記録され、次タスクへ移行できる。
+
+**エラー時の停止条件**: 各工程の完了が確認できない場合、次タスクへ移行せず停止する。
+
+**再開条件**: コンテキスト中断後は、工程状態ファイル（`.harness/build_state.json`）を参照して安全に再開する。完了済み工程は重複実行しない。
 
 ## 許可リスト（操作対象パス）
 
