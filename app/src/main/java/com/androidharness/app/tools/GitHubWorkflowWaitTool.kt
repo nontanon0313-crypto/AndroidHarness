@@ -71,7 +71,7 @@ class GitHubWorkflowWaitTool(
                         "--json databaseId,status,conclusion,headSha,url,name,displayTitle 2>/dev/null"
                 val res = router.run(
                     command = viewCmd,
-                    cwd = File(root),
+                    cwd = root,
                     timeoutMs = (pollSec + 30) * 1000,
                     maxOutput = 32_000,
                 )
