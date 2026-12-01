@@ -337,6 +337,10 @@ class GitCommitTool(
 
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult =
         withContext(Dispatchers.IO) {
+            val gate = com.androidharness.app.agent.BuildProcedureGate.check(ctx.workspace, "commit")
+            if (!gate.allowed) {
+                return@withContext ToolResult(false, gate.reason ?: "git_commit blocked by build procedure gate")
+            }
             val message = args["message"]?.jsonPrimitive?.content
                 ?: throw ToolFailure("Missing required argument: message")
             val commitCommand = gitCommitCmd(message)
@@ -555,6 +559,10 @@ class GitPushTool(
 
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult =
         withContext(Dispatchers.IO) {
+            val gate = com.androidharness.app.agent.BuildProcedureGate.check(ctx.workspace, "push")
+            if (!gate.allowed) {
+                return@withContext ToolResult(false, gate.reason ?: "git_push blocked by build procedure gate")
+            }
             val remote = args["remote"]?.jsonPrimitive?.content
             val branchArg = args["branch"]?.jsonPrimitive?.content?.trim().orEmpty()
             var branch = branchArg

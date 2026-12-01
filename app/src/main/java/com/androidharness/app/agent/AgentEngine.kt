@@ -398,12 +398,21 @@ class AgentEngine(
         var sameJudgmentRounds = 0
         /** 方針変更を既に指示したか（2回目以降は停止へ）。 */
         var strategyChangeRequested = false
+        /**
+         * ユーザー判断が必須の局面。true の間は ask_user 以外のツールを公開しない。
+         * 同じ判断の繰り返し（pivot）検知時に立て、ユーザー応答または ask_user 成功で下ろす。
+         */
+        var forceAskUser = false
         /** 無進捗ループ検出の上限。この回数連続で進捗がないと実行を停止する。 */
         val maxNoProgressRounds = 3
         /** 同じ判断のまま結果が変わらない場合の上限（方針変更1回を含めてこの回数で中止）。 */
         val maxSameJudgmentRounds = 3
         suspend fun takeSteering(): Boolean {
             val messages = steering?.take().orEmpty()
+            if (messages.isNotEmpty()) {
+                // ユーザーからの入力があった時点で判断強制を解除する。
+                forceAskUser = false
+            }
             for (message in messages) {
                 working += Steering.forModel(message)
                 emit(AgentEvent.UserMessageInjected(message))
@@ -490,6 +499,11 @@ class AgentEngine(
                 turnImages, working, systemPrompt, roundsWithoutTodoUpdate, fileBlocksDeclined)
             var roundRegistry = round.registry
             var tools = round.tools
+            // ユーザー判断強制中は ask_user のみ公開（モデルが無視しても他ツールが存在しない）。
+            if (forceAskUser) {
+                tools = tools.filter { it.name == "ask_user" }
+                roundRegistry = roundRegistry.restrictedTo(setOf("ask_user"))
+            }
             var requestSystemPrompt = round.systemPrompt
             val bufferKey = round.bufferKey
             val textWrites = round.textWrites
@@ -1098,6 +1112,7 @@ class AgentEngine(
                     noProgressRounds = noProgressRounds,
                     sameJudgmentRounds = sameJudgmentRounds,
                     strategyChangeRequested = strategyChangeRequested,
+                    forceAskUser = forceAskUser,
                     lastRoundToolSignatures = lastRoundToolSignatures,
                     lastRoundToolOutputs = lastRoundToolOutputs,
                     lastRoundToolNames = lastRoundToolNames,
@@ -1118,6 +1133,7 @@ class AgentEngine(
                     noProgressRounds = outcome.noProgressRounds
                     sameJudgmentRounds = outcome.sameJudgmentRounds
                     strategyChangeRequested = outcome.strategyChangeRequested
+                    forceAskUser = outcome.forceAskUser
                     lastRoundToolSignatures = outcome.lastRoundToolSignatures
                     lastRoundToolOutputs = outcome.lastRoundToolOutputs
                     lastRoundToolNames = outcome.lastRoundToolNames
@@ -1961,6 +1977,8 @@ class AgentEngine(
         var noProgressRounds: Int = 0,
         var sameJudgmentRounds: Int = 0,
         var strategyChangeRequested: Boolean = false,
+        /** pivot 検知後、ユーザー判断を強制する。ask_user 以外のツールを閉じる。 */
+        var forceAskUser: Boolean = false,
         var lastRoundToolSignatures: Set<String> = emptySet(),
         var lastRoundToolOutputs: Map<String, String> = emptyMap(),
         var lastRoundToolNames: Set<String> = emptySet(),
@@ -2028,23 +2046,27 @@ class AgentEngine(
                         append(currentOutcome.take(200))
                     }
                     append(" 人手での確認または別方針の指示が必要です。")
+                    append(" 自律再開は禁止です。ユーザーの判断を仰いでください（ask_user）。")
                 }
             } else if (!track.strategyChangeRequested && track.sameJudgmentRounds >= 2) {
                 track.strategyChangeRequested = true
+                track.forceAskUser = true
+                // 強制: 方針変更が必要な局面では、作業継続ではなくユーザー判断を先に取る。
                 pivotMessage = buildString {
-                    append("SYSTEM: 直前と同じ判断・同じ調査を繰り返しています。")
-                    append("同じ仮説の再確認は禁止です。次のいずれか、まだ試していない手段だけを1つ実行してください: ")
-                    append("(1) 別ファイル・別レイヤを見る (2) エラーメッセージの別解釈で修正する ")
-                    append("(3) 最小再現に切り出す (4) 変更を戻して別アプローチにする。")
-                    append("どれも不可なら、ツールを呼ばず「解決不能」と理由を書いて終了してください。")
+                    append("SYSTEM: 直前と同じ判断・同じ調査を繰り返しています。同じ仮説の再確認は禁止です。")
+                    append("これ以上ツールで作業を続けてはいけません。")
+                    append("次のアクションは ask_user のみです。状況と選択肢を提示し、ユーザーの判断を仰いでください。")
+                    append("ask_user 以外のツール呼び出しは禁止します。")
                 }
-                pivotNotice = "同じ判断の繰り返しを検知したため、方針変更を要求しました。"
+                pivotNotice = "同じ判断の繰り返しを検知したため、ユーザー判断（ask_user）を強制します。"
             }
         } else {
             track.noProgressRounds = 0
             track.sameJudgmentRounds = 0
             if (currentOutcome.isNotEmpty() && currentOutcome != track.lastOutcomeFingerprint) {
                 track.strategyChangeRequested = false
+                // 進捗が出たので判断強制を解除（ユーザーが既に答えた／方針が変わった）
+                track.forceAskUser = false
             }
         }
         track.lastRoundToolSignatures = currentSignatures
@@ -2066,6 +2088,7 @@ class AgentEngine(
             val noProgressRounds: Int,
             val sameJudgmentRounds: Int,
             val strategyChangeRequested: Boolean,
+            val forceAskUser: Boolean,
             val lastRoundToolSignatures: Set<String>,
             val lastRoundToolOutputs: Map<String, String>,
             val lastRoundToolNames: Set<String>,
@@ -2151,6 +2174,8 @@ class AgentEngine(
         progress.pivotMessage?.let { pivot ->
             working += ChatMessage(role = Role.USER, text = pivot)
             progress.pivotNotice?.let { emit(AgentEvent.Notice(it)) }
+            // 次ラウンドは ask_user のみ公開する（モデルが無視してもツールが無い）。
+            // forceAskUser は run ループ側のフラグで、Continue 経由で運ぶ。
         }
 
         // Commit tool messages in the model's original call order.
@@ -2191,6 +2216,7 @@ class AgentEngine(
             noProgressRounds = progressTrack.noProgressRounds,
             sameJudgmentRounds = progressTrack.sameJudgmentRounds,
             strategyChangeRequested = progressTrack.strategyChangeRequested,
+            forceAskUser = progressTrack.forceAskUser,
             lastRoundToolSignatures = progressTrack.lastRoundToolSignatures,
             lastRoundToolOutputs = progressTrack.lastRoundToolOutputs,
             lastRoundToolNames = progressTrack.lastRoundToolNames,
@@ -3612,6 +3638,11 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         sb.append("- 新しいタスクの開始時や再開時にも、このルールを必ず引き継ぐ。\n")
         sb.append("- 過去の会話や英語のツール出力に引きずられて英語に切り替えない。\n")
         sb.append("- ユーザーが明示的に別言語を指定した場合のみ、その指定を優先する。\n")
+        sb.append("\n# 行動制約（絶対ルール・再発防止）\n")
+        sb.append("- **大量メッセージの繰り返し禁止**: 同じ内容・ほぼ同じ内容のメッセージを繰り返し出力してはならない。進捗確認・状況報告・同じ指示の再掲をループさせない。いかなる状況でも大量のメッセージを繰り返し出力することは禁止する。OutputLoopDetector が検知した場合、ストリームは打ち切られる。\n")
+        sb.append("- **Git コミット・プッシュの制約**: 「コミット・プッシュ禁止」はビルド実行中（Gradle 実行中、または build_guard の該当ステージ）のみ適用する。コード修正後などビルド以外の作業ではコミット・プッシュは可能である。過去のメモリやチェックポイントに「禁止」と記録されていても、ビルド中でなければ適用してはならない。\n")
+        sb.append("- **ユーザー判断の尊重**: 次のステップがユーザーの判断を要する局面（フェーズ完了後、不可逆操作の前、複数の選択肢がある場合、方針変更が必要な場合など）では、勝手に次へ進まず、ask_user を使うか状況を報告してユーザーの指示を待つ。勝手に進行を強行したり、確認を繰り返して自律的に再開したりしない。\n")
+        sb.append("- **途中報告の抑制**: 作業中の調査・実行・検証の途中経過を逐次表示しない。ユーザーへの報告は原則として作業完了時に1回だけ行う。途中報告は続行不能な障害、クラッシュ、またはユーザーの判断が必要な場合に限定する。\n")
         sb.append("- The live environment section is refreshed before each model request with workspace identities, device connections, runtime paths, package state and the exact exposed tools. Follow it instead of inferring access from a skill example or another chat.\n")
         sb.append("- For Android APK builds, load the android-build skill when available. General Linux readiness is not proof of a Java/D8/SDK installation; when the tools are missing, call android_sdk_install (one approval card) instead of installing packages one by one, and verify the actual compiler/build results.\n")
         if (fullAccess && !multiWorkspace && !workspace.isSaf && workspace !is com.androidharness.app.workspace.SshFs) {
@@ -3698,10 +3729,12 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         }
 
         // === 出力方針（画面への逐次表示を抑制）===
+        // 上記「行動制約（絶対ルール・再発防止）」セクションでシステムプロンプトに注入済み。
         // 作業中の調査・実行・検証の途中経過をユーザー画面に逐次表示しない。
         // エラーやユーザーの判断が必要な情報はこの限りではない。
         // ユーザーへの報告は原則として作業完了時に 1 回だけ行う。
-        // 途中報告は、続行不能な障害、クラッシュ、またはユーザーの判断が必要な場合に限定する。
+        // 途中報告は続行不能な障害、クラッシュ、またはユーザーの判断が必要な場合に限定する。
+        // 大量メッセージ繰り返し・コミット/プッシュ制約の誤適用・ユーザー判断無視を防止する。
 
         return sb.toString()
     }
