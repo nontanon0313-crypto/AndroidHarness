@@ -104,7 +104,7 @@ class HarnessApp : Application() {
                 purpose = "Android Harness アプリを自律思考AIエージェント化するための全フェーズ計画と進捗管理",
                 completionCondition = "フェーズ1〜8の全子タスクが完了し、検証済みであること",
                 verificationMethod = "WorkTimelineRepository.getUnfinishedWorkTasks() が空リストを返すこと",
-                progressState = "未着手",
+                progressState = "進行中",
                 dependsOn = null,
                 sessionId = null,
             )
