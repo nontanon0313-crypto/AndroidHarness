@@ -120,6 +120,18 @@ class HarnessApp : Application() {
                 dependsOn = null,
                 sessionId = null,
             )
+            container.workTimeline.insertWorkTask(
+                id = "de5cab45640941e6b18d7cd5db9a669c",
+                parentId = "24ede8920430421295c2f6d20fde6c40",
+                phase = 1,
+                title = "長期タスクの保存",
+                purpose = "長期実行タスクの状態と進行状況をDBに保存し、チャットをまたいでも再開可能にする",
+                completionCondition = "長期タスク管理用のテーブルおよびRepositoryメソッドが実装され、DBに保存されていること",
+                verificationMethod = "DBスキーマに長期タスク関連テーブルが存在し、WorkTimelineRepositoryでCRUD可能であること",
+                progressState = "未着手",
+                dependsOn = "2ae2b13074634a6395b9a853d50db757",
+                sessionId = null,
+            )
         }
         // 未完了タスクの自律再開：アプリ起動時（およびバックグラウンド復帰）に
         // 依存が完了した未完了タスクを検出してAI作業を再開する。
