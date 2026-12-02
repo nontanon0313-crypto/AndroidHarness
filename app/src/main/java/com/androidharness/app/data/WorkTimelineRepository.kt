@@ -284,6 +284,42 @@ class WorkTimelineRepository(private val dao: HarnessDao) {
     }
 
     /**
+     * 指定チャットセッションの作業コンテキストを復元する。
+     * 過去の作業タイムライン（WorkTimeline）に加え、マスタープランの進捗状況
+     * （未完了タスク一覧）を統合したテキストを返す。
+     * 新しいチャットで作業を再開する際に、AgentEngine のシステムプロンプトに
+     * 注入してコンテキストを復元するために使用する。
+     */
+    suspend fun restoreContext(chatSessionId: String): String {
+        val sb = StringBuilder()
+        val timeline = getTimelineTextCached(chatSessionId)
+        if (timeline.isNotEmpty()) {
+            sb.append(timeline)
+        }
+
+        // マスタープラン進捗状況を追加
+        val masterPlanId = "24ede8920430421295c2f6d20fde6c40"
+        val masterPlan = getWorkTask(masterPlanId)
+        if (masterPlan != null) {
+            sb.append("\n\n# マスタープラン進捗状況\n")
+            sb.append("親タスク: ").append(masterPlan.title).append("（状態: ").append(masterPlan.progressState).append("）\n")
+            val unfinished = getUnfinishedWorkTasks()
+                .filter { it.parentId == masterPlanId }
+            if (unfinished.isNotEmpty()) {
+                sb.append("未完了子タスク（").append(unfinished.size).append("件）:\n")
+                unfinished.forEach { task ->
+                    sb.append("- ").append(task.title).append("（フェーズ: ").append(task.phase ?: "未設定").append(", 状態: ").append(task.progressState).append("）\n")
+                }
+                sb.append("次のアクション: 未完了タスクのうち、依存が完了したものから順に実行してください。\n")
+            } else {
+                sb.append("未完了子タスクはありません。マスタープランが完了しています。\n")
+            }
+        }
+
+        return sb.toString().trimEnd()
+    }
+
+    /**
      * 作業タイムラインのテキストをDBから取得してフォーマットする。
      * DBクエリが発生するが、getTimelineTextCached() のみがこのメソッドを呼び出す。
      */

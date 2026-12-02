@@ -3757,35 +3757,34 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
             }
         }
 
-        // === 作業タイムライン情報（AI へのコンテキスト注入）===
-        // sessionId が null の場合や WorkTimelineRepository が未設定の場合はスキップ。
-        // キャッシュ付きで取得し、同一セッションの更新が発生しない場合はDBクエリを省略する。
+        // === 作業コンテキスト復元（AI への再開コンテキスト注入）===
+        // チャットをまたいでも失われないよう、DB（work_tasks / work_events / judgments 等）から
+        // 過去の作業タイムラインとマスタープラン進捗状況を統合して取得し、
+        // システムプロンプトに注入する。これにより、AI は起動時に未完了タスクを
+        // 認識し、次のアクションを決定できる。
         if (sessionId != null) {
-            val timelineText = workTimelineRepository.getTimelineTextCached(sessionId)
-            if (timelineText.isNotEmpty()) {
-                sb.append(timelineText)
+            val contextText = workTimelineRepository.restoreContext(sessionId)
+            if (contextText.isNotEmpty()) {
+                sb.append(contextText)
             }
-        }
-
-        // === マスタープラン未完了タスク情報（AI への再開コンテキスト注入）===
-        // チャットをまたいでも失われないよう、DB（work_tasks テーブル）から
-        // マスタープラン親タスクと未完了子タスクの状態を取得し、システムプロンプトに注入する。
-        // これにより、AI は起動時に未完了タスクを認識し、次のアクションを決定できる。
-        val masterPlanId = "24ede8920430421295c2f6d20fde6c40"
-        val masterPlan = workTimelineRepository.getWorkTask(masterPlanId)
-        if (masterPlan != null) {
-            sb.append("\n\n# マスタープラン進捗状況\n")
-            sb.append("親タスク: ").append(masterPlan.title).append("（状態: ").append(masterPlan.progressState).append("）\n")
-            val unfinished = workTimelineRepository.getUnfinishedWorkTasks()
-                .filter { it.parentId == masterPlanId }
-            if (unfinished.isNotEmpty()) {
-                sb.append("未完了子タスク（").append(unfinished.size).append("件）:\n")
-                unfinished.forEach { task ->
-                    sb.append("- ").append(task.title).append("（フェーズ: ").append(task.phase ?: "未設定").append(", 状態: ").append(task.progressState).append("）\n")
+        } else {
+            // sessionId が null の場合でもマスタープラン進捗状況は注入する。
+            val masterPlanId = "24ede8920430421295c2f6d20fde6c40"
+            val masterPlan = workTimelineRepository.getWorkTask(masterPlanId)
+            if (masterPlan != null) {
+                sb.append("\n\n# マスタープラン進捗状況\n")
+                sb.append("親タスク: ").append(masterPlan.title).append("（状態: ").append(masterPlan.progressState).append("）\n")
+                val unfinished = workTimelineRepository.getUnfinishedWorkTasks()
+                    .filter { it.parentId == masterPlanId }
+                if (unfinished.isNotEmpty()) {
+                    sb.append("未完了子タスク（").append(unfinished.size).append("件）:\n")
+                    unfinished.forEach { task ->
+                        sb.append("- ").append(task.title).append("（フェーズ: ").append(task.phase ?: "未設定").append(", 状態: ").append(task.progressState).append("）\n")
+                    }
+                    sb.append("次のアクション: 未完了タスクのうち、依存が完了したものから順に実行してください。\n")
+                } else {
+                    sb.append("未完了子タスクはありません。マスタープランが完了しています。\n")
                 }
-                sb.append("次のアクション: 未完了タスクのうち、依存が完了したものから順に実行してください。\n")
-            } else {
-                sb.append("未完了子タスクはありません。マスタープランが完了しています。\n")
             }
         }
 
