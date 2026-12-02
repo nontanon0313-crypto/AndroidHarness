@@ -47,15 +47,29 @@ object OutputLoopDetector {
     private const val CYCLE_PERIODS = 8
     /** Period must complete this many times at the end of the stream. */
     private const val CYCLE_MIN_REPEATS = 2
-    private const val DENSITY_WINDOW = 20
-    private const val DENSITY_THRESHOLD = 5
+    /** Was 20/5: planning spam of ~2–4 variants needs a tighter window to fire early. */
+    private const val DENSITY_WINDOW = 12
+    private const val DENSITY_THRESHOLD = 4
     private const val NEAR_DUP_PREFIX = 12
-    /** For long outputs, if unique significant lines are fewer than this fraction → loop. */
-    private const val UNIQUENESS_MIN_LINES = 15
-    private const val UNIQUENESS_RATIO = 0.35
+    /**
+     * Was 15/0.35: "I'll check size" loops reach dozens of lines but detection waited too long;
+     * already-emitted UI text could not be retracted. Fire earlier.
+     */
+    private const val UNIQUENESS_MIN_LINES = 8
+    private const val UNIQUENESS_RATIO = 0.40
     /** Section/paragraph repeat: min section size and min repeats. */
     private const val SECTION_MIN_CHARS = 80
     private const val SECTION_MIN_REPEATS = 3
+    /**
+     * 「確認します」「実行します」など意図表明だけの行が直近に密集しているとループ。
+     * ツールを呼ばずに同じ宣言を連発する障害（du -sh / AppContainer 探索の無限宣言）向け。
+     */
+    private const val PLANNING_WINDOW = 16
+    private const val PLANNING_MIN_HITS = 6
+
+    private val PLANNING_LINE = Regex(
+        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機)(します|する|中|を続け|します。)|を実行します|du\s+-sh|grep\s+で|を検索します""",
+    )
 
     fun inspect(raw: String): Result {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
@@ -67,12 +81,49 @@ object OutputLoopDetector {
         nearDuplicateLines(raw)?.let { return it }
         shortUnitRun(raw)?.let { return it }
         phraseSpam(raw)?.let { return it }
+        planningPhraseSpam(raw)?.let { return it }
         sectionRepeat(raw)?.let { return it }
         exactTrailingBlock(raw)?.let { return it }
         normalizedTrailingBlock(raw)?.let { return it }
         uniquenessRatio(raw)?.let { return it }
 
         return Result(false)
+    }
+
+    /**
+     * Intent-only spam: the model keeps announcing the same next action
+     * ("サイズを確認します" / "`du -sh …` を実行します") without progressing.
+     * Distinct lines can be 3–5 variants so uniqueness alone is slow; this
+     * counts planning-shaped lines in a short trailing window.
+     */
+    private fun planningPhraseSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < PLANNING_MIN_HITS) return null
+        val window = lines.takeLast(minOf(PLANNING_WINDOW, lines.size))
+        val hits = window.filter { PLANNING_LINE.containsMatchIn(it) }
+        if (hits.size < PLANNING_MIN_HITS) return null
+        // Require low diversity among planning hits (same announcement family).
+        val keys = hits.map { planningKey(it) }.filter { it.isNotEmpty() }
+        if (keys.isEmpty()) return null
+        val top = keys.groupBy { it }.maxOf { it.value.size }
+        if (top < 3 && keys.distinct().size > 5) return null
+        val unitLen = hits.last().length + 1
+        return Result(
+            true,
+            hits.size,
+            unitLen.coerceAtLeast(MIN_UNIT),
+            "planning-spam hits=${hits.size}/${window.size} variants=${keys.distinct().size}",
+        )
+    }
+
+    /** Collapse near-identical planning lines for diversity check. */
+    private fun planningKey(line: String): String {
+        val n = normalize(line)
+            .lowercase()
+            .replace(Regex("""`[^`]+`"""), "`cmd`")
+            .replace(Regex("""\d+"""), "N")
+            .replace(Regex("""\s+"""), "")
+        return n.take(48)
     }
 
     /**

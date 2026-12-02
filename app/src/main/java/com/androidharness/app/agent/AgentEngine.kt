@@ -620,6 +620,8 @@ class AgentEngine(
             // Once trailing text repetition is detected, further Text emissions this
             // round are dropped so a looping model cannot flood the UI.
             var textRepetitionLocked = false
+            // ループ検知後はツール実行も打ち切り、同じ宣言ラウンドを続けない。
+            var outputLoopAbort = false
             // Argument fragments seen per call; one fragment for a whole write means the server buffered it.
             val argumentFragments = HashMap<String, Int>()
 
@@ -701,6 +703,8 @@ class AgentEngine(
                     val loop = OutputLoopDetector.inspect(text.toString())
                     if (loop.detected) {
                         textRepetitionLocked = true
+                        outputLoopAbort = true
+                        forceAskUser = true
                         val stripped = OutputLoopDetector.strip(text.toString(), maxRepeats = 2)
                         text.setLength(0)
                         text.append(stripped)
@@ -709,7 +713,10 @@ class AgentEngine(
                             "answerText_loop_detected sid=$sessionId turn=$turnId reason=${loop.reason} textLen=${text.length}",
                         )
                         streamTraceLogger?.trace("answerText_loop_detected", sessionId, turnId, loop.unitLength.toLong(), text.length)
-                        emit(AgentEvent.Notice("Output loop detected (${loop.reason}). Further repeated stream dropped for this round."))
+                        emit(AgentEvent.DraftDiscarded)
+                        emit(AgentEvent.Notice(
+                            "Output loop detected (${loop.reason}). Repeated stream dropped; tool calls for this round are cancelled.",
+                        ))
                     }
                 }
                 if (textRepetitionLocked) {
@@ -751,11 +758,13 @@ class AgentEngine(
                     val loop = OutputLoopDetector.inspect(thinking.toString())
                     if (loop.detected) {
                         thinkingRepetitionLocked = true
+                        outputLoopAbort = true
+                        forceAskUser = true
                         val stripped = OutputLoopDetector.strip(thinking.toString(), maxRepeats = 2)
                         thinking.setLength(0)
                         thinking.append(stripped)
                         android.util.Log.w("STREAM_TRACE", "thinking_loop_detected sid=$sessionId turn=$turnId reason=${loop.reason}")
-                        emit(AgentEvent.Notice("Thinking output loop detected (${loop.reason}). Further repeated thinking dropped."))
+                        emit(AgentEvent.Notice("Thinking output loop detected (${loop.reason}). Further repeated thinking dropped; round will abort."))
                         return
                     }
                 }
@@ -1120,6 +1129,13 @@ class AgentEngine(
                     emit(AgentEvent.Finished(emptyAnswerReason(text.toString(), thinking.toString(), lastFinishReason, reasoningTokens)))
                     break
                 }
+            }
+
+            // 出力ループ検知済みならツールを実行せず終了する（同じ「確認します」ラウンドの継続を防ぐ）。
+            if (outputLoopAbort) {
+                forceAskUser = true
+                emit(AgentEvent.Finished("output_loop_aborted"))
+                break
             }
 
             val results = LinkedHashMap<String, ToolResult>()

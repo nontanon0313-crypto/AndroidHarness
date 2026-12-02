@@ -149,4 +149,56 @@ class OutputLoopDetectorTest {
                 r.reason.contains("density"),
         )
     }
+
+    /** 実害再現: 同じ du サイズ確認宣言の連発（pasted-text-3）。 */
+    @Test
+    fun `du -sh planning spam is detected early`() {
+        val lines = mutableListOf<String>()
+        repeat(12) {
+            lines += "ソースコード関連のサイズを確認します。"
+            lines += "`du -sh app/src/ gradle/ .github/ docs/` を実行します。"
+            if (it % 3 == 0) lines += "ソースコード関連ディレクトリのサイズを確認します。"
+        }
+        val raw = lines.joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected planning/du loop, got reason=${r.reason}", r.detected)
+        assertTrue(
+            r.reason.contains("planning-spam") ||
+                r.reason.contains("line-cycle") ||
+                r.reason.contains("density") ||
+                r.reason.contains("low-uniqueness") ||
+                r.reason.contains("prefix"),
+        )
+    }
+
+    /** 実害再現: AppContainer / workResumptionManager の同一探索宣言の連発（pasted-text-2）。 */
+    @Test
+    fun `AppContainer search planning spam is detected`() {
+        val lines = mutableListOf<String>()
+        repeat(10) {
+            lines += "`HarnessApp.kt` で `workResumptionManager` と `class AppContainer` を検索します。"
+            lines += "`AppContainer` クラスと `workResumptionManager` を検索します。"
+            lines += "`WorkResumptionManager` の初期化経路を確認するため、検索を実行します。"
+        }
+        val raw = lines.joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected AppContainer search loop, got reason=${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `planning spam fires within first window not after flood`() {
+        // 6 行の意図表明だけで検知できること（UI に数百行出る前に止める）
+        val lines = (1..6).map { "ソースコード関連のサイズを確認します。" }
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue("expected early detection, reason=${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `answersSimilar matches near-copy status reports`() {
+        val a = "CI結果を待つ間、作業は完了しています。次はユーザーの結果共有を待ちます。"
+        val b = "CI結果を待つ間、作業は完了しています。次はユーザーの結果共有を待ちます。\n追加の表。"
+        assertTrue(OutputLoopDetector.answersSimilar(a, b))
+        assertFalse(OutputLoopDetector.answersSimilar(a, "全く別の回答で、ビルドが成功しました。成果物を配置します。"))
+    }
+
 }
