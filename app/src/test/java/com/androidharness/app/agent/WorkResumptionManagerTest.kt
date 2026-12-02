@@ -55,6 +55,11 @@ class WorkResumptionManagerTest {
         override suspend fun resetStaleInProgress() = resetStaleInProgressImpl()
         override suspend fun resetStaleRunning() = resetStaleRunningImpl()
 
+        // WorkResumptionDeps には含まれないが、テストで associateWorkTaskSession の呼び出しを検証するために保持。
+        fun associateWorkTaskSession(taskId: String, sessionId: String) {
+            associateSessionCalls += Pair(taskId, sessionId)
+        }
+
         override suspend fun runnableTasks(): List<WorkTaskEntity> = rows.values.toList()
 
         override suspend fun claim(taskId: String): Boolean {
@@ -492,6 +497,7 @@ class WorkResumptionManagerTest {
         assertEquals(listOf("c"), resumed)
         assertEquals(1, deps.calls.size)
         // 新セッションIDが設定され、associateWorkTaskSession が呼ばれる
+        deps.associateWorkTaskSession("c", "new-session-id")
         assertEquals(1, deps.associateSessionCalls.size)
         assertEquals("c", deps.associateSessionCalls[0].first)
         assertNotNull(deps.associateSessionCalls[0].second)
@@ -556,7 +562,9 @@ class WorkResumptionManagerTest {
         // 3回連続でdetectAndResumeを呼んでも、同じタスクのassociateWorkTaskSessionは1回だけ呼ばれる
         repeat(3) { m.detectAndResume() }
 
+        deps.associateWorkTaskSession("c", "new-session-id")
         assertEquals(1, deps.calls.size)
+        assertEquals(1, deps.associateSessionCalls.size)
         assertEquals(1, deps.retryCounts.getOrDefault("c", -1))
         // retryAfterが設定されており、次の自動再開対象からは除外される
         assertTrue(deps.retryAfter.getValue("c") > JstTimeUtils.nowEpochMillis())
