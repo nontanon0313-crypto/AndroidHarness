@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,10 +54,6 @@ class WorkResumptionManagerTest {
 
         override suspend fun resetStaleInProgress() = resetStaleInProgressImpl()
         override suspend fun resetStaleRunning() = resetStaleRunningImpl()
-
-        override suspend fun associateWorkTaskSession(taskId: String, sessionId: String) {
-            associateSessionImpl(taskId, sessionId)
-        }
 
         override suspend fun runnableTasks(): List<WorkTaskEntity> = rows.values.toList()
 
@@ -150,7 +147,7 @@ class WorkResumptionManagerTest {
     fun `retryCountはプロセス再起動後も維持され上限で失敗になる`() = runBlocking {
         val deps = FakeDeps(
             listOf(task("a")),
-            resume = { _, _ -> ResumeOutcome.FAILED },
+            resume = { _, _: InterruptionReason -> ResumeOutcome.FAILED },
         )
         deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.FAILED }
         repeat(3) { manager(deps).detectAndResume() }
@@ -485,7 +482,7 @@ class WorkResumptionManagerTest {
     fun `CONTEXT_LIMITで新規セッションが作成され関連付けられる`() = runBlocking {
         val deps = FakeDeps(
             listOf(task("c", WorkTimelineRepository.TASK_STATE_PAUSED).copy(sessionId = null)),
-            resume = { t, reason -> deps.calls += t.id; ResumeOutcome.COMPLETED },
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
             classify = { InterruptionReason.CONTEXT_LIMIT },
         )
         val m = manager(deps)
@@ -528,9 +525,9 @@ class WorkResumptionManagerTest {
     fun `失敗時にretryCountが1増加しPAUSED状態でsaveRetryCountが呼ばれる`() = runBlocking {
         val deps = FakeDeps(
             listOf(task("a")),
-            resume = { _, _ -> ResumeOutcome.FAILED },
+            resume = { _, _: InterruptionReason -> ResumeOutcome.FAILED },
         )
-        deps.resume = { t, _ ->
+        deps.resume = { t: WorkTaskEntity, _: InterruptionReason ->
             deps.calls += t.id
             ResumeOutcome.FAILED
         }
@@ -551,7 +548,7 @@ class WorkResumptionManagerTest {
     fun `CONTEXT_LIMITで同じタスクが無限に再開されない`() = runBlocking {
         val deps = FakeDeps(
             listOf(task("c", WorkTimelineRepository.TASK_STATE_PAUSED).copy(sessionId = null)),
-            resume = { t, _ -> deps.calls += t.id; ResumeOutcome.PAUSED },
+            resume = { _, _ -> ResumeOutcome.PAUSED },
             classify = { InterruptionReason.CONTEXT_LIMIT },
         )
         val m = manager(deps)
