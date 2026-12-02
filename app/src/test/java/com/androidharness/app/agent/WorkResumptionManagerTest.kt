@@ -567,7 +567,8 @@ class WorkResumptionManagerTest {
         deps.associateWorkTaskSession("c", "new-session-id")
         assertEquals(1, deps.calls.size)
         assertEquals(1, deps.associateSessionCalls.size)
-        assertEquals(1, deps.retryCounts.getOrDefault("c", -1))
+        // PAUSED 結果のため retryCounts は空
+        assertEquals(0, deps.retryCounts.getOrDefault("c", -1))
         // retryAfterが設定されており、次の自動再開対象からは除外される
         assertTrue(deps.retryAfter.getValue("c") > JstTimeUtils.nowEpochMillis())
     }
