@@ -140,13 +140,25 @@ object OutputLoopDetector {
     fun answersSimilar(a: String, b: String): Boolean {
         if (a.isEmpty() || b.isEmpty()) return false
         if (a == b) return true
+        val na = normalize(a).lowercase().replace(Regex("\\s+"), " ").trim()
+        val nb = normalize(b).lowercase().replace(Regex("\\s+"), " ").trim()
+        if (na == nb) return true
+        // One is a near-prefix of the other (same report with a short tail added/removed).
+        val shorter = if (na.length <= nb.length) na else nb
+        val longer = if (na.length <= nb.length) nb else na
+        if (shorter.length >= 24 && longer.startsWith(shorter)) return true
+        if (shorter.length >= 24) {
+            val n = minOf(shorter.length, 300)
+            // Allow small divergence at the end of the shared prefix (punctuation / table row).
+            if (longer.take(n) == shorter.take(n)) return true
+        }
         val fa = answerFingerprint(a)
         val fb = answerFingerprint(b)
         if (fa == fb) return true
-        // Prefix match when both long (same status report with small tail change).
         val pa = fa.substringBefore("#")
         val pb = fb.substringBefore("#")
-        if (pa.length >= 120 && pb.length >= 120) {
+        // Was 120: short status answers (~40 chars) never matched; use 24.
+        if (pa.length >= 24 && pb.length >= 24) {
             val n = minOf(pa.length, pb.length, 300)
             if (pa.take(n) == pb.take(n)) return true
         }

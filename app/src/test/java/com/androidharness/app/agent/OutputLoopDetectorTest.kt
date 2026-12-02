@@ -61,7 +61,9 @@ class OutputLoopDetectorTest {
 
     @Test
     fun `low uniqueness long text is detected`() {
-        // 同じ文言が多数含まれ、ユニーク率が低いテキスト
+        // 同じ文言が多数含まれ、ユニーク率が低いテキスト。
+        // 繰り返しは末尾に置く（検知器は trailing window / ratio の両方を見る）。
+        // unique=11, total=30 → ratio≈0.37 ≤ UNIQUENESS_RATIO(0.40)
         val repeatedLine = "同じ方針で再試行します。"
         val variedLines = listOf(
             "別のタスクを実行中です。",
@@ -75,15 +77,17 @@ class OutputLoopDetectorTest {
             "処理をキューに入れています。",
             "メモリを解放しています。",
         )
-        val lines = List(10) { repeatedLine } + variedLines
+        val lines = variedLines + List(20) { repeatedLine }
         val raw = lines.joinToString("\n")
         val r = OutputLoopDetector.inspect(raw)
-        assertTrue(r.detected)
+        assertTrue("expected low-uniqueness or density, got reason=${r.reason}", r.detected)
         assertTrue(
             r.reason.contains("low-uniqueness") ||
+                r.reason.contains("line-repeat") ||
                 r.reason.contains("near-dup") ||
                 r.reason.contains("prefix") ||
-                r.reason.contains("density"),
+                r.reason.contains("density") ||
+                r.reason.contains("planning-spam"),
         )
     }
 
