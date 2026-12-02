@@ -14,10 +14,13 @@ package com.androidharness.app.agent
  * 6. Short-unit runs (micro-stutter, same 4–11 char fragment × many)
  * 7. High density of one line (or shared prefix) in the recent window
  * 8. Low uniqueness ratio on long text (few distinct lines dominate)
+ * 9. Large section / paragraph repeat (status reports, markdown blocks >500 chars)
+ * 10. Whole-message near-duplicate against a previous answer fingerprint (cross-round; AgentEngine)
  *
  * Not covered (handled elsewhere):
  * - Same tool-call rounds → ProgressTrack / TaskExecutionGuard
  * - Full-document regenerate prefixes → RunManager.isDuplicateStream
+ * - Cross-round similar answers → AgentEngine AnswerRepeatGuard
  */
 object OutputLoopDetector {
 
@@ -30,7 +33,12 @@ object OutputLoopDetector {
 
     private const val MIN_UNIT = 12
     private const val MIN_SHORT_UNIT = 4
-    private const val MAX_UNIT = 500
+    /**
+     * Upper bound for trailing-block unit search.
+     * Was 500: long CI/status reports (1–3KB) repeated 3+ times were invisible to
+     * exactTrailingBlock / normalizedTrailingBlock — a root cause of recurring floods.
+     */
+    private const val MAX_UNIT = 8_000
     private const val MIN_LINE_LEN = 6
     private const val LINE_REPEAT_THRESHOLD = 3
     private const val BLOCK_REPEAT_THRESHOLD = 3
@@ -45,6 +53,9 @@ object OutputLoopDetector {
     /** For long outputs, if unique significant lines are fewer than this fraction → loop. */
     private const val UNIQUENESS_MIN_LINES = 15
     private const val UNIQUENESS_RATIO = 0.35
+    /** Section/paragraph repeat: min section size and min repeats. */
+    private const val SECTION_MIN_CHARS = 80
+    private const val SECTION_MIN_REPEATS = 3
 
     fun inspect(raw: String): Result {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
@@ -56,11 +67,39 @@ object OutputLoopDetector {
         nearDuplicateLines(raw)?.let { return it }
         shortUnitRun(raw)?.let { return it }
         phraseSpam(raw)?.let { return it }
+        sectionRepeat(raw)?.let { return it }
         exactTrailingBlock(raw)?.let { return it }
         normalizedTrailingBlock(raw)?.let { return it }
         uniquenessRatio(raw)?.let { return it }
 
         return Result(false)
+    }
+
+    /**
+     * Fingerprint for cross-round answer comparison (AgentEngine).
+     * Whitespace-collapsed, lowercased, truncated so minor table formatting does not evade match.
+     */
+    fun answerFingerprint(text: String): String {
+        val n = normalize(text).lowercase().replace(Regex("\\s+"), " ").trim()
+        if (n.length < 40) return n
+        // Head + length keeps distinct long answers apart while matching near-copies.
+        return n.take(400) + "#" + n.length
+    }
+
+    fun answersSimilar(a: String, b: String): Boolean {
+        if (a.isEmpty() || b.isEmpty()) return false
+        if (a == b) return true
+        val fa = answerFingerprint(a)
+        val fb = answerFingerprint(b)
+        if (fa == fb) return true
+        // Prefix match when both long (same status report with small tail change).
+        val pa = fa.substringBefore("#")
+        val pb = fb.substringBefore("#")
+        if (pa.length >= 120 && pb.length >= 120) {
+            val n = minOf(pa.length, pb.length, 300)
+            if (pa.take(n) == pb.take(n)) return true
+        }
+        return false
     }
 
     fun strip(raw: String, maxRepeats: Int = 2): String {
@@ -275,6 +314,30 @@ object OutputLoopDetector {
         return null
     }
 
+    /**
+     * Repeated markdown/status sections separated by blank lines or `---`.
+     * Catches the "paste the same CI status report N times" failure mode where
+     * each section is larger than the old MAX_UNIT (500) and line-uniqueness
+     * alone was too late or too weak after strip().
+     */
+    private fun sectionRepeat(raw: String): Result? {
+        val sections = raw
+            .split(Regex("""\n{2,}|(\n---+\n)"""))
+            .map { it.trim() }
+            .filter { it.length >= SECTION_MIN_CHARS }
+        if (sections.size < SECTION_MIN_REPEATS) return null
+        val groups = sections.groupBy { normalize(it).take(240) }
+        val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null
+        if (hits.size < SECTION_MIN_REPEATS) return null
+        val unitLen = hits.first().length.coerceAtLeast(SECTION_MIN_CHARS)
+        return Result(
+            true,
+            hits.size,
+            unitLen,
+            "section-repeat x${hits.size} len~$unitLen key=${key.take(50)}",
+        )
+    }
+
     private fun exactTrailingBlock(raw: String): Result? {
         val maxUnit = minOf(raw.length / BLOCK_REPEAT_THRESHOLD, MAX_UNIT)
         var bestCount = 1
@@ -340,7 +403,9 @@ object OutputLoopDetector {
     private fun step(unitLen: Int): Int = when {
         unitLen < 80 -> 1
         unitLen < 160 -> 2
-        else -> 4
+        unitLen < 500 -> 4
+        unitLen < 2000 -> 16
+        else -> 64  // large status blocks; keep search tractable with MAX_UNIT=8000
     }
 
     private fun normalize(s: String): String =

@@ -403,6 +403,7 @@ class AgentEngine(
          * 同じ判断の繰り返し（pivot）検知時に立て、ユーザー応答または ask_user 成功で下ろす。
          */
         var forceAskUser = false
+
         /** 無進捗ループ検出の上限。この回数連続で進捗がないと実行を停止する。 */
         val maxNoProgressRounds = 3
         /** 同じ判断のまま結果が変わらない場合の上限（方針変更1回を含めてこの回数で中止）。 */
@@ -568,6 +569,47 @@ class AgentEngine(
             var requestStartedNs = System.nanoTime()
             var firstTokenNs = 0L
             var lastTokenNs = 0L
+
+            /**
+             * Nudge.NONE 分岐におけるアシスタント回答のコミットと、
+             * ラウンドをまたぐ同一ステータス報告の抑制を行う。
+             *
+             * @return true なら重複によりループを終了（呼び出し側で break すること）。
+             */
+            suspend fun handleNudgeNone(
+                text: StringBuilder,
+                calls: List<ToolCallData>,
+                working: MutableList<ChatMessage>,
+            ): Boolean {
+                val answerText = text.toString()
+                if (calls.isEmpty() && answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working)) {
+                    // ラウンドをまたぐ同一ステータス報告の連発を検知。
+                    // 1ストリーム内の OutputLoopDetector では「各ラウンド1通」の繰り返しを止められない。
+                    forceAskUser = true
+                    emit(AgentEvent.Notice(
+                        "同一内容の回答の繰り返しを検知しました。追加のステータス報告は停止します。" +
+                            "長時間待ちは github_workflow_wait を1回使うか、ユーザー指示を待ってください。",
+                    ))
+                    // 重複本文はコミットせず、短い停止メッセージだけを残す
+                    working += ChatMessage(
+                        role = Role.ASSISTANT,
+                        text = "同じ報告の繰り返しを停止しました。CI/長時間ジョブの完了待ちでは追加の進捗報告を行いません。" +
+                            "完了後に結果を共有するか、次の指示をください。",
+                    )
+                    publishSide()
+                    emit(AgentEvent.AssistantCommitted(working.last()))
+                    emit(AgentEvent.Finished("repeated_status_answer_suppressed"))
+                    return true
+                }
+
+                val assistant = assistantMessage(conversation.isChat, text, calls, working, thinking, thinkingTiming, outputTokens,
+                    requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting, suppliedMemories, config.model, responseState)
+                working += assistant
+                publishSide()
+                emit(AgentEvent.AssistantCommitted(assistant))
+                return false
+            }
+
             val codeTracker = LiveCodeTracker()
             emit(AgentEvent.CodeDraftsCleared)
             val fileBlocks = if (textWrites) FileBlockStream("text-file-$turnId-$iterations") else null
@@ -1025,11 +1067,7 @@ class AgentEngine(
                     working += nudgeRequest(nudge, searchDepth, scopedSearch?.budget())
                 }
                 Nudge.NONE -> if (text.isNotBlank() || calls.isNotEmpty()) {
-                    val assistant = assistantMessage(conversation.isChat, text, calls, working, thinking, thinkingTiming, outputTokens,
-                        requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting, suppliedMemories, config.model, responseState)
-                    working += assistant
-                    publishSide()
-                    emit(AgentEvent.AssistantCommitted(assistant))
+                    if (handleNudgeNone(text, calls, working)) break
                 }
             }
 
@@ -3904,4 +3942,35 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         return MessageDigest.getInstance("SHA-256").digest(normalized.toByteArray())
             .joinToString("") { "%02x".format(it) }
     }
+
+    /**
+     * ラウンドをまたぐ同一ステータス報告の連発を検知し、重複なら本文をコミットせず停止する。
+     * 1ストリーム内の OutputLoopDetector では「各ラウンド1通」の繰り返しを止められないため、
+     * ラウンド間の回答本文を比較してガードする。
+     *
+     * @return true なら呼び出し側で break してラウンドを終了（重複を抑制）。false なら通常通りコミット進行。
+     */
+    /**
+     * ラウンドをまたぐ同一ステータス報告の連発を検知する。
+     * 1ストリーム内の OutputLoopDetector では「各ラウンド1通」の繰り返しを止められないため、
+     * ラウンド間の回答本文を比較してガードする。
+     *
+     * @return true なら重複と判定（呼び出し側で停止処理を行う）。false なら通常通り進行。
+     */
+    private fun isRepeatedStatusAnswer(
+        answerText: String,
+        calls: List<ToolCallData>,
+        working: List<ChatMessage>,
+    ): Boolean {
+        if (calls.isNotEmpty() || answerText.isBlank()) return false
+        val prior = working.asReversed().firstOrNull { it.role == Role.ASSISTANT && it.text.isNotBlank() }?.text
+        return prior != null && OutputLoopDetector.answersSimilar(prior, answerText)
+    }
+
+    /**
+     * Nudge.NONE 分岐におけるアシスタント回答のコミットと、
+     * ラウンドをまたぐ同一ステータス報告の抑制を行う。
+     *
+     * @return true なら重複によりループを終了（呼び出し側で break すること）。
+     */
 }
