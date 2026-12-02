@@ -487,10 +487,10 @@ class WorkResumptionManagerTest {
     fun `CONTEXT_LIMITで新規セッションが作成され関連付けられる`() = runBlocking {
         val deps = FakeDeps(
             listOf(task("c", WorkTimelineRepository.TASK_STATE_PAUSED).copy(sessionId = null)),
-            resume = { _, _ -> ResumeOutcome.COMPLETED },
+            resume = { _, _ -> ResumeOutcome.PAUSED },
             classify = { InterruptionReason.CONTEXT_LIMIT },
         )
-        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.PAUSED }
         val m = manager(deps)
 
         val resumed = m.detectAndResume()
