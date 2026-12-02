@@ -490,7 +490,7 @@ class WorkResumptionManagerTest {
             resume = { _, _ -> ResumeOutcome.PAUSED },
             classify = { InterruptionReason.CONTEXT_LIMIT },
         )
-        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.PAUSED }
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
         val m = manager(deps)
 
         val resumed = m.detectAndResume()
