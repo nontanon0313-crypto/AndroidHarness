@@ -93,6 +93,34 @@ class HarnessApp : Application() {
                 phase = 1,
             )
         }
+        // マスタープラン親タスクとフェーズ1子タスクをWork Timelineに登録。
+        // チャットをまたいでも失われないよう、DB（work_tasks テーブル）に保持する。
+        memoryScope.launch {
+            container.workTimeline.insertWorkTask(
+                id = "24ede8920430421295c2f6d20fde6c40",
+                parentId = null,
+                phase = null,
+                title = "Android Harness 自律思考AIエージェント化 マスタープラン",
+                purpose = "Android Harness アプリを自律思考AIエージェント化するための全フェーズ計画と進捗管理",
+                completionCondition = "フェーズ1〜8の全子タスクが完了し、検証済みであること",
+                verificationMethod = "WorkTimelineRepository.getUnfinishedWorkTasks() が空リストを返すこと",
+                progressState = "未着手",
+                dependsOn = null,
+                sessionId = null,
+            )
+            container.workTimeline.insertWorkTask(
+                id = "2ae2b13074634a6395b9a853d50db757",
+                parentId = "24ede8920430421295c2f6d20fde6c40",
+                phase = 1,
+                title = "基本ルールの永続保存",
+                purpose = "Work Timeline に絶対条件・判断基準となる5件の基本ルールを保存し、チャットをまたいでも失われないようにする",
+                completionCondition = "基本ルール5件が work_tasks テーブルに parentId=マスタープランID で登録済みであること",
+                verificationMethod = "WorkTimelineRepository.getBasicRules() で5件取得できること",
+                progressState = "完了",
+                dependsOn = null,
+                sessionId = null,
+            )
+        }
         // 未完了タスクの自律再開：アプリ起動時（およびバックグラウンド復帰）に
         // 依存が完了した未完了タスクを検出してAI作業を再開する。
         container.workResumptionManager.onAppStart()
