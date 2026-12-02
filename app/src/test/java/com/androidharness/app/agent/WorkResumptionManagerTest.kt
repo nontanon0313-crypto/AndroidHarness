@@ -558,6 +558,7 @@ class WorkResumptionManagerTest {
             resume = { _, _ -> ResumeOutcome.PAUSED },
             classify = { InterruptionReason.CONTEXT_LIMIT },
         )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.PAUSED }
         val m = manager(deps)
 
         // 3回連続でdetectAndResumeを呼んでも、同じタスクのassociateWorkTaskSessionは1回だけ呼ばれる
