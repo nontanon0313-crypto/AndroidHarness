@@ -1249,7 +1249,7 @@ class AgentEngine(
                 sessionId = sessionId,
                 result = com.androidharness.app.data.WorkTimelineRepository.apiRequestResult(success, rateLimit),
                 retryAfterSeconds = retryAfterSeconds,
-                requestId = attemptRequestIds[attempt] ?: currentRequestId,
+                requestId = attemptRequestIds[attempt] ?: currentRequestId ?: "",
                 apiKeyFingerprint = repo.apiKeyFingerprint(apiKey),
             )
         }
@@ -1271,7 +1271,7 @@ class AgentEngine(
                 model = config.model,
                 sessionId = sessionId,
                 result = "attempt",
-                requestId = currentRequestId,
+                requestId = currentRequestId ?: "",
                 apiKeyFingerprint = repo.apiKeyFingerprint(apiKey),
             )
         }
@@ -1293,7 +1293,7 @@ class AgentEngine(
             retryable = attempt > 1,
             sessionId = sessionId,
             turnId = turnId,
-            requestId = currentRequestId,
+            requestId = currentRequestId ?: "",
         ))
     }
 
