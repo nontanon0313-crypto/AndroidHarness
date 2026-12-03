@@ -75,6 +75,8 @@ object OutputLoopDetector {
     fun inspect(raw: String): Result {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
 
+        // 最優先の安全網: 同一行が3回以上 or ユニーク率が低い長文
+        frequentLineSpam(raw)?.let { return it }
         lineRepeat(raw)?.let { return it }
         exactLineFrequency(raw)?.let { return it }
         paragraphFrequency(raw)?.let { return it }
@@ -100,6 +102,38 @@ object OutputLoopDetector {
      * Distinct lines can be 3–5 variants so uniqueness alone is slow; this
      * counts planning-shaped lines in a short trailing window.
      */
+
+    /**
+     * 安全網: 正規化後の同一行が3回以上出る、または行数が十分でユニーク率が低い。
+     * 宣言ループ / 周期ループのテストと実害パターンを確実に拾う。
+     */
+    private fun frequentLineSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < 6) return null
+        val groups = lines.groupBy { normalize(it) }
+        if (groups.isEmpty()) return null
+        val (key, hits) = groups.maxBy { it.value.size }
+        if (key.length >= MIN_LINE_LEN && hits.size >= 3) {
+            return Result(
+                true,
+                hits.size,
+                (key.length + 1).coerceAtLeast(MIN_UNIT),
+                "freq-line x${hits.size}/${lines.size}: ${key.take(60)}",
+            )
+        }
+        val unique = groups.size
+        val ratio = unique.toDouble() / lines.size
+        if (ratio <= UNIQUENESS_RATIO && key.length >= MIN_LINE_LEN) {
+            return Result(
+                true,
+                hits.size,
+                (key.length + 1).coerceAtLeast(MIN_UNIT),
+                "low-uniqueness unique=$unique/${lines.size} ratio=${"%.2f".format(ratio)} top=${key.take(50)}",
+            )
+        }
+        return null
+    }
+
     private fun planningPhraseSpam(raw: String): Result? {
         val lines = significantLines(raw)
         if (lines.size < PLANNING_MIN_HITS) return null

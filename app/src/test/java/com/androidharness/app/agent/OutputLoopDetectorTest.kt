@@ -31,7 +31,8 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("line-cycle") ||
+            r.reason.contains("freq-line") ||
+                r.reason.contains("line-cycle") ||
                 r.reason.contains("density") ||
                 r.reason.contains("low-uniqueness") ||
                 r.reason.contains("prefix"),
@@ -52,10 +53,12 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected loop for longer cycle, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("line-cycle") ||
+            r.reason.contains("freq-line") ||
+                r.reason.contains("line-cycle") ||
                 r.reason.contains("low-uniqueness") ||
                 r.reason.contains("prefix-density") ||
                 r.reason.contains("density") ||
+                r.reason.contains("freq-line") ||
                 r.reason.contains("planning-spam") ||
                 r.reason.contains("line-repeat") ||
                 r.reason.contains("near-dup"),
@@ -170,7 +173,9 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected planning/du loop, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("planning-spam") ||
+            r.reason.contains("freq-line") ||
+                r.reason.contains("planning-spam") ||
+                r.reason.contains("freq-line") ||
                 r.reason.contains("line-cycle") ||
                 r.reason.contains("density") ||
                 r.reason.contains("low-uniqueness") ||
