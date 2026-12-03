@@ -969,79 +969,27 @@ class AgentEngine(
                 retryStalls = !StreamRetrier.selfHosted(config),
                 onTerminalFailure = { recoverableFailure = it },
                 onRateLimitHit = { retryAfterSeconds ->
-                    // 429 検知時に rate limit hit を記録する。
-                    // リトライ可能・不可能にかかわらず、このリクエスト実行単位で429が発生した事実を記録する。
-                    // 同一リクエスト実行単位内の複数回 429 を1件に収めるため、
-                    // requestRound() の各試行で共有される pendingRateLimitHitId を利用する。
-                    // 最初の 429 で hitId を生成し、同一 hitId で recordRateLimitHitDedupSafe を呼び出す。
-                    // これにより同一 hitId の重複記録が防止され、複数回 429 でも1件に収まる。
-                    // 記録失敗は実行を停止しない（runCatching でuard）。
-                    runCatching {
-                        val hitId = pendingRateLimitHitId ?: java.util.UUID.randomUUID().toString().also {
-                            pendingRateLimitHitId = it
-                            pendingRateLimitProvider = config.name
-                            pendingRateLimitModel = config.model
-                            pendingRateLimitKeyId = workTimelineRepository.apiKeyFingerprint(apiKey)
-                        }
-                        workTimelineRepository.recordRateLimitHitDedupSafe(
-                            provider = config.name,
-                            model = config.model,
-                            sessionId = sessionId,
-                            error = "rate limit (429/quota)",
-                            retryAfterSeconds = retryAfterSeconds,
-                            hitId = hitId,
-                            apiKeyFingerprint = pendingRateLimitKeyId,
-                        )
-                    }
+                    val r = noteRateLimitHit(
+                        workTimelineRepository, config, sessionId, apiKey, retryAfterSeconds,
+                        pendingRateLimitHitId, pendingRateLimitProvider, pendingRateLimitModel, pendingRateLimitKeyId,
+                    )
+                    pendingRateLimitHitId = r.hitId
+                    pendingRateLimitProvider = r.provider
+                    pendingRateLimitModel = r.model
+                    pendingRateLimitKeyId = r.keyId
                 },
                 onApiResult = { attempt, success, rateLimit, retryAfterSeconds ->
-                    // 実際の結果（成功 / 429 失敗 / その他失敗）を試行ごとに記録する。
-                    runCatching {
-                        workTimelineRepository.recordApiRequest(
-                            provider = config.name,
-                            model = config.model,
-                            sessionId = sessionId,
-                            result = com.androidharness.app.data.WorkTimelineRepository.apiRequestResult(success, rateLimit),
-                            retryAfterSeconds = retryAfterSeconds,
-                            requestId = attemptRequestIds[attempt] ?: currentRequestId,
-                            apiKeyFingerprint = workTimelineRepository.apiKeyFingerprint(apiKey),
-                        )
-                    }
+                    noteApiResult(
+                        workTimelineRepository, config, sessionId, apiKey,
+                        attempt, success, rateLimit, retryAfterSeconds,
+                        attemptRequestIds, currentRequestId,
+                    )
                 },
                 onApiCall = { attempt ->
-                    // APIリクエストごとの実際の送信時刻を記録（方式判定用）。
-                    // currentRequestId は同一API送信の記録処理の再実行でも同じ値が使われるため、
-                    // dedupKey による重複記録防止が正確に機能する。
-                    runCatching {
-                        workTimelineRepository.recordApiRequest(
-                            provider = config.name,
-                            model = config.model,
-                            sessionId = sessionId,
-                            result = "attempt",
-                            requestId = currentRequestId,
-                            apiKeyFingerprint = workTimelineRepository.apiKeyFingerprint(apiKey),
-                        )
-                    }
-                    metrics?.record(RequestMetrics(
-                        source = "main",
-                        provider = config.name,
-                        model = config.model,
-                        inputTokens = 0,
-                        outputTokens = 0,
-                        cachedInputTokens = 0,
-                        cacheWriteTokens = 0,
-                        cacheReported = false,
-                        reasoningTokens = null,
-                        toolCallCount = 0,
-                        toolExecutedCount = 0,
-                        attempt = attempt,
-                        success = false,
-                        finishReason = null,
-                        retryable = attempt > 1,
-                        sessionId = sessionId,
-                        turnId = turnId,
-                        requestId = currentRequestId,
-                    ))
+                    noteApiCall(
+                        workTimelineRepository, config, sessionId, turnId, apiKey, metrics,
+                        attempt, currentRequestId,
+                    )
                 },
             )
             var failure = requestRound(allowRetries = !localChat && !managedFallback)
@@ -1239,6 +1187,116 @@ class AgentEngine(
 
     // The helpers below hold parts of the run loop. That loop compiles to one coroutine
     // method close to the JVM's 64 KB limit, so its logic lives here instead of inline.
+
+    private data class RateLimitNote(
+        val hitId: String?,
+        val provider: String?,
+        val model: String?,
+        val keyId: String?,
+    )
+
+    private suspend fun noteRateLimitHit(
+        repo: com.androidharness.app.data.WorkTimelineRepository,
+        config: ProviderConfig,
+        sessionId: String,
+        apiKey: String,
+        retryAfterSeconds: Long?,
+        pendingHitId: String?,
+        pendingProvider: String?,
+        pendingModel: String?,
+        pendingKeyId: String?,
+    ): RateLimitNote {
+        var hitId = pendingHitId
+        var provider = pendingProvider
+        var model = pendingModel
+        var keyId = pendingKeyId
+        runCatching {
+            if (hitId == null) {
+                hitId = java.util.UUID.randomUUID().toString()
+                provider = config.name
+                model = config.model
+                keyId = repo.apiKeyFingerprint(apiKey)
+            }
+            repo.recordRateLimitHitDedupSafe(
+                provider = config.name,
+                model = config.model,
+                sessionId = sessionId,
+                error = "rate limit (429/quota)",
+                retryAfterSeconds = retryAfterSeconds,
+                hitId = hitId,
+                apiKeyFingerprint = keyId,
+            )
+        }
+        return RateLimitNote(hitId, provider, model, keyId)
+    }
+
+    private suspend fun noteApiResult(
+        repo: com.androidharness.app.data.WorkTimelineRepository,
+        config: ProviderConfig,
+        sessionId: String,
+        apiKey: String,
+        attempt: Int,
+        success: Boolean,
+        rateLimit: Boolean,
+        retryAfterSeconds: Long?,
+        attemptRequestIds: Map<Int, String>,
+        currentRequestId: String?,
+    ) {
+        runCatching {
+            repo.recordApiRequest(
+                provider = config.name,
+                model = config.model,
+                sessionId = sessionId,
+                result = com.androidharness.app.data.WorkTimelineRepository.apiRequestResult(success, rateLimit),
+                retryAfterSeconds = retryAfterSeconds,
+                requestId = attemptRequestIds[attempt] ?: currentRequestId,
+                apiKeyFingerprint = repo.apiKeyFingerprint(apiKey),
+            )
+        }
+    }
+
+    private suspend fun noteApiCall(
+        repo: com.androidharness.app.data.WorkTimelineRepository,
+        config: ProviderConfig,
+        sessionId: String,
+        turnId: String,
+        apiKey: String,
+        metrics: RequestMetricsAccumulator?,
+        attempt: Int,
+        currentRequestId: String?,
+    ) {
+        runCatching {
+            repo.recordApiRequest(
+                provider = config.name,
+                model = config.model,
+                sessionId = sessionId,
+                result = "attempt",
+                requestId = currentRequestId,
+                apiKeyFingerprint = repo.apiKeyFingerprint(apiKey),
+            )
+        }
+        metrics?.record(RequestMetrics(
+            source = "main",
+            provider = config.name,
+            model = config.model,
+            inputTokens = 0,
+            outputTokens = 0,
+            cachedInputTokens = 0,
+            cacheWriteTokens = 0,
+            cacheReported = false,
+            reasoningTokens = null,
+            toolCallCount = 0,
+            toolExecutedCount = 0,
+            attempt = attempt,
+            success = false,
+            finishReason = null,
+            retryable = attempt > 1,
+            sessionId = sessionId,
+            turnId = turnId,
+            requestId = currentRequestId,
+        ))
+    }
+
 
     /** Every tool this run may offer, before the per-round filters in [roundRequest]. */
     private suspend fun runRegistry(
