@@ -31,7 +31,8 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("freq-line") ||
+            r.reason.contains("similar-") ||
+                r.reason.contains("freq-line") ||
                 r.reason.contains("line-cycle") ||
                 r.reason.contains("density") ||
                 r.reason.contains("low-uniqueness") ||
@@ -53,11 +54,13 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected loop for longer cycle, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("freq-line") ||
+            r.reason.contains("similar-") ||
+                r.reason.contains("freq-line") ||
                 r.reason.contains("line-cycle") ||
                 r.reason.contains("low-uniqueness") ||
                 r.reason.contains("prefix-density") ||
                 r.reason.contains("density") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("planning-spam") ||
                 r.reason.contains("line-repeat") ||
@@ -90,6 +93,7 @@ class OutputLoopDetectorTest {
         assertTrue(
             "unexpected reason=${r.reason}",
             r.reason.contains("low-uniqueness") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("exact-line-freq") ||
                 r.reason.contains("line-repeat") ||
@@ -176,8 +180,10 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected planning/du loop, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("freq-line") ||
+            r.reason.contains("similar-") ||
+                r.reason.contains("freq-line") ||
                 r.reason.contains("planning-spam") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("line-cycle") ||
                 r.reason.contains("density") ||
@@ -242,6 +248,41 @@ class OutputLoopDetectorTest {
         val raw = unit + "\n\n" + unit
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected paragraph or line freq, got ${r.reason}", r.detected)
+    }
+
+    /** 実害再現: HarnessDao 確認の言い換えサイクル（pasted-text-5）。13種以上の宣言が周期的に連発。 */
+    @Test
+    fun `HarnessDao paraphrase cycle is detected early`() {
+        val units = listOf(
+            "工程4の準備として、`HarnessDao` の既存メソッド定義を確認します。`Database.kt` の `HarnessDao` インターフェースを読みます。",
+            "`HarnessDao` メソッド確認。",
+            "工程4の準備として、`HarnessDao` の既存メソッドを確認します。",
+            "工程4の準備。`HarnessDao` のメソッド定義を確認します。",
+            "工程4の準備：`HarnessDao` の `claimWorkTask`、`markWorkTaskRunning`、`clearWorkTaskRunning`、`updateWorkTaskProgress` の定義を読みます。",
+            "`HarnessDao` の `claimWorkTask` 等を確認。",
+            "`HarnessDao` のメソッド定義を確認するため、`Database.kt` の `HarnessDao` インターフェースを読みます。",
+            "`HarnessDao` インターフェースを読む。",
+            "工程4の準備として、`HarnessDao` の既存メソッドを確認します。`Database.kt` の `HarnessDao` インターフェースを読みます。",
+            "`HarnessDao` メソッドを確認。",
+            "工程4の準備。`HarnessDao` の `claimWorkTask`、`markWorkTaskRunning`、`clearWorkTaskRunning`、`updateWorkTaskProgress` を確認します。",
+            "工程4の準備：`HarnessDao` のメソッド定義を読みます。",
+            "`Database.kt` の `HarnessDao` インターフェース内の `claimWorkTask`、`markWorkTaskRunning`、`clearWorkTaskRunning`、`updateWorkTaskProgress` を読みます。",
+        )
+        // 2周期で検知されること（3周期=39行まで待たない）
+        val raw = (units + units).joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected HarnessDao paraphrase loop, got reason=${r.reason}", r.detected)
+        assertTrue(
+            "unexpected reason=${r.reason}",
+            r.reason.contains("similar-") ||
+                r.reason.contains("freq-line") ||
+                r.reason.contains("intent-") ||
+                r.reason.contains("line-cycle") ||
+                r.reason.contains("planning-spam") ||
+                r.reason.contains("low-uniqueness") ||
+                r.reason.contains("density") ||
+                r.reason.contains("prefix"),
+        )
     }
 
 }

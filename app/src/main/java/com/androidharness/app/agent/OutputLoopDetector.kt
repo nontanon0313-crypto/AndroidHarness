@@ -44,7 +44,7 @@ object OutputLoopDetector {
     private const val BLOCK_REPEAT_THRESHOLD = 2
     private const val SHORT_RUN_THRESHOLD = 8
     /** Check cycle periods 2..CYCLE_PERIODS (was 3; longer cycles were missed). */
-    private const val CYCLE_PERIODS = 8
+    private const val CYCLE_PERIODS = 16
     /** Period must complete this many times at the end of the stream. */
     private const val CYCLE_MIN_REPEATS = 2
     /** Was 20/5: planning spam of ~2–4 variants needs a tighter window to fire early. */
@@ -64,11 +64,11 @@ object OutputLoopDetector {
      * 「確認します」「実行します」など意図表明だけの行が直近に密集しているとループ。
      * ツールを呼ばずに同じ宣言を連発する障害（du -sh / AppContainer 探索の無限宣言）向け。
      */
-    private const val PLANNING_WINDOW = 16
+    private const val PLANNING_WINDOW = 24
     private const val PLANNING_MIN_HITS = 3
 
     private val PLANNING_LINE = Regex(
-        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理)(します|する|中|を続け)|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|@Database|@SkipQueryVerification""",
+        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理|準備|実装)(します|する|中|を続け|のため)|確認。|メソッド確認|を読みます|を読む。|インターフェースを読む|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|HarnessDao|@Database|@SkipQueryVerification|工程\d+""",
     )
 
 
@@ -77,6 +77,8 @@ object OutputLoopDetector {
 
         // 最優先の安全網: 同一行が3回以上 or ユニーク率が低い長文
         frequentLineSpam(raw)?.let { return it }
+        similarMessageSpam(raw)?.let { return it }
+        intentCycleSpam(raw)?.let { return it }
         lineRepeat(raw)?.let { return it }
         exactLineFrequency(raw)?.let { return it }
         paragraphFrequency(raw)?.let { return it }
@@ -134,6 +136,63 @@ object OutputLoopDetector {
         return null
     }
 
+    /**
+     * 言い換えサイクル検知: 同じ意図の文が 2〜16 行周期で繰り返される。
+     * 「工程Nの準備として…確認します」系の 10 種類以上の言い回しループを早期に止める。
+     * CYCLE_PERIODS を超える長周期でも、planningKey の周期で拾う。
+     */
+    private fun intentCycleSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < 6) return null
+        val keys = lines.map { planningKey(it) }.filter { it.length >= 8 }
+        if (keys.size < 6) return null
+        // 直近ウィンドウで同一 planningKey が 3 回以上
+        val window = keys.takeLast(minOf(32, keys.size))
+        val top = window.groupBy { it }.maxByOrNull { it.value.size } ?: return null
+        if (top.value.size >= 3) {
+            return Result(
+                true,
+                top.value.size,
+                (top.key.length + 1).coerceAtLeast(MIN_UNIT),
+                "intent-key-repeat x${top.value.size}: ${top.key.take(40)}",
+            )
+        }
+        // 周期 2..16: planningKey 列が繰り返される
+        for (period in 2..16) {
+            val need = period * 2
+            if (window.size < need) continue
+            val tail = window.takeLast(need)
+            val pattern = tail.take(period)
+            if (pattern.distinct().size < 2) continue
+            var ok = true
+            for (rep in 1 until 2) {
+                val slice = tail.subList(rep * period, (rep + 1) * period)
+                if (slice != pattern) {
+                    ok = false
+                    break
+                }
+            }
+            if (ok) {
+                return Result(
+                    true,
+                    2,
+                    period * 24,
+                    "intent-cycle p=$period: ${pattern.first().take(30)}",
+                )
+            }
+        }
+        // 同一トピック語が直近に密集 (HarnessDao / 工程 / 確認)
+        val topicHits = lines.takeLast(minOf(24, lines.size)).count { line ->
+            val n = normalize(line)
+            n.contains("HarnessDao") || n.contains("工程") ||
+                (n.contains("確認") && (n.contains("メソッド") || n.contains("準備") || n.contains("読み")))
+        }
+        if (topicHits >= 8) {
+            return Result(true, topicHits, 48, "intent-topic-spam hits=$topicHits/24")
+        }
+        return null
+    }
+
     private fun planningPhraseSpam(raw: String): Result? {
         val lines = significantLines(raw)
         if (lines.size < PLANNING_MIN_HITS) return null
@@ -158,12 +217,146 @@ object OutputLoopDetector {
 
     /** Collapse near-identical planning lines for diversity check. */
     private fun planningKey(line: String): String {
-        val n = normalize(line)
-            .lowercase()
-            .replace(Regex("""`[^`]+`"""), "`cmd`")
-            .replace(Regex("""\d+"""), "N")
-            .replace(Regex("""\s+"""), "")
+        // 識別子・数字・記号を落とし、意図の骨格だけ残す（言い換えでキーが割れないようにする）
+        val n = intentFingerprint(line)
         return n.take(48)
+    }
+
+    /**
+     * 言い換え耐性のある意図フィンガープリント。
+     * コード識別子・バッククォート・数字・句読点を除去し、動作語を正規化して連結する。
+     * 周期の長さに依存せず「似たメッセージ」を同一クラスタに畳む。
+     */
+    private fun intentFingerprint(line: String): String {
+        var s = normalize(line).lowercase()
+        s = s.replace(Regex("`[^`]*`"), " ")
+        s = s.replace(Regex("[a-z][a-z0-9_$.]*"), " ") // latin identifiers
+        s = s.replace(Regex("\\d+"), " ")
+        s = s.replace(Regex("[\\-./:;?!()\\[\\]{}」「『』、。：・…【】]"), " ")
+        s = s.replace(Regex("\\s+"), " ").trim()
+        val actions = listOf(
+            "確認", "実行", "検索", "読", "検証", "調査", "探索", "取得", "作成",
+            "修正", "更新", "待機", "スキップ", "編集", "変更", "処理", "準備", "実装",
+            "メソッド", "インターフェ", "定義", "既存", "工程",
+        )
+        val hits = actions.filter { s.contains(it) }.distinct().sorted()
+        if (hits.isNotEmpty()) {
+            return hits.joinToString("-")
+        }
+        // 動作語が無い短文は文字 bigram で近似
+        val compact = s.replace(" ", "")
+        if (compact.length < 4) return compact
+        return compact.take(24)
+    }
+
+    private fun bigramSet(s: String): Set<String> {
+        val t = intentFingerprint(s).ifEmpty {
+            normalize(s).lowercase().replace(Regex("[a-z0-9_`\\s]+"), "")
+        }
+        if (t.length < 2) return setOf(t)
+        return (0 until t.length - 1).map { t.substring(it, it + 2) }.toSet()
+    }
+
+    private fun jaccard(a: Set<String>, b: Set<String>): Double {
+        if (a.isEmpty() && b.isEmpty()) return 1.0
+        if (a.isEmpty() || b.isEmpty()) return 0.0
+        val inter = a.intersect(b).size.toDouble()
+        val union = a.union(b).size.toDouble()
+        return if (union == 0.0) 0.0 else inter / union
+    }
+
+    /** 内容が実質同じ宣言か（完全一致でなくてもよい）。 */
+    private fun similarMessage(a: String, b: String): Boolean {
+        if (sameLine(a, b) || nearSame(a, b)) return true
+        val fa = intentFingerprint(a)
+        val fb = intentFingerprint(b)
+        if (fa.length >= 4 && fa == fb) return true
+        if (fa.isNotEmpty() && fb.isNotEmpty() && (fa in fb || fb in fa) && minOf(fa.length, fb.length) >= 4) return true
+        return jaccard(bigramSet(a), bigramSet(b)) >= 0.45
+    }
+
+    /**
+     * 一般ルール: 似たメッセージが回数・周期を問わず繰り返されたら止める。
+     * - 意図フィンガープリント同一が3回以上
+     * - 直近ウィンドウの類似クラスタが支配的
+     * - ペア類似度が高い（言い換え密度）
+     * 周期上限は設けない。
+     */
+    private fun similarMessageSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < 5) return null
+        val window = lines.takeLast(minOf(40, lines.size))
+
+        // 1) 意図フィンガープリントの頻出
+        val fps = window.map { intentFingerprint(it) }.filter { it.length >= 3 }
+        if (fps.size >= 5) {
+            val top = fps.groupBy { it }.maxByOrNull { it.value.size }
+            if (top != null && top.value.size >= 3) {
+                return Result(
+                    true,
+                    top.value.size,
+                    (top.key.length + 1).coerceAtLeast(MIN_UNIT),
+                    "similar-intent x${top.value.size}/${window.size}: ${top.key.take(40)}",
+                )
+            }
+            // ユニーク意図が少ない（言い換えだらけ）
+            val uniqueFp = fps.distinct().size
+            val ratio = uniqueFp.toDouble() / fps.size
+            if (fps.size >= 8 && ratio <= 0.45) {
+                return Result(
+                    true,
+                    fps.size,
+                    48,
+                    "similar-intent-diversity unique=$uniqueFp/${fps.size} ratio=${"%.2f".format(ratio)}",
+                )
+            }
+        }
+
+        // 2) 類似メッセージのクラスタサイズ（O(n^2) だが n<=40）
+        val assigned = BooleanArray(window.size)
+        var largest = 1
+        for (i in window.indices) {
+            if (assigned[i]) continue
+            var size = 1
+            assigned[i] = true
+            for (j in i + 1 until window.size) {
+                if (assigned[j]) continue
+                if (similarMessage(window[i], window[j])) {
+                    assigned[j] = true
+                    size++
+                }
+            }
+            if (size > largest) largest = size
+        }
+        if (largest >= 3 && window.size >= 5) {
+            return Result(
+                true,
+                largest,
+                48,
+                "similar-cluster size=$largest/${window.size}",
+            )
+        }
+
+        // 3) ペア類似密度（言い換えの海）
+        if (window.size >= 8) {
+            var similarPairs = 0
+            var total = 0
+            for (i in window.indices) {
+                for (j in i + 1 until window.size) {
+                    total++
+                    if (similarMessage(window[i], window[j])) similarPairs++
+                }
+            }
+            if (total >= 10 && similarPairs * 2 >= total) {
+                return Result(
+                    true,
+                    similarPairs,
+                    48,
+                    "similar-density pairs=$similarPairs/$total",
+                )
+            }
+        }
+        return null
     }
 
     /**

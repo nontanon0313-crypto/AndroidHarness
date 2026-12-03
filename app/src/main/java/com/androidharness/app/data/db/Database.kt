@@ -203,6 +203,31 @@ data class WorkTaskEntity(
      * startRun の前に立てる。プロセス終了時は resetStaleRunning で解除する。
      */
     val runState: String? = null,
+
+    /** Lease 所有者ID。ロックを保持する実行主体の識別子。null ならロックなし。 */
+    val leaseOwnerId: String? = null,
+    /** Lease 期限（UTC エポックミリ秒）。期限切れは他の実行主体が回収可能。 */
+    val leaseExpiresAt: Long? = null,
+    /** 再開処理実行中フラグ（0/1）。再開処理自身の重複起動を防ぐ。 */
+    val resumptionInProgress: Int = 0,
+    /** 再開処理の試行回数。プロセス再起動でリセットされないよう DB に保持する。 */
+    val resumptionAttemptCount: Int = 0,
+    /** サーキットブレーカー状態（"open"/"closed"/"half-open"）。open 時は自動再開停止。 */
+    val resumptionCircuitBreaker: String? = null,
+    /** 中断理由（"USER_PAUSED"/"API_QUOTA"/"CONTEXT_LIMIT"/"NETWORK_ERROR"/"MODEL_PROVIDER_ERROR"/"PROCESS_DEATH"/"UNEXPECTED_FAILURE"）。 */
+    val interruptionReason: String? = null,
+    /** 中断の詳細原因。 */
+    val interruptionCause: String? = null,
+    /** 次に実行すべき工程名。 */
+    val nextStep: String? = null,
+    /** 最後に完了した工程名。 */
+    val lastStep: String? = null,
+    /** 現在の実行工程名。 */
+    val currentStep: String? = null,
+    /** 直近のエラーメッセージ。 */
+    val lastError: String? = null,
+    /** 最後に正常終了した時点（UTC エポックミリ秒）。 */
+    val lastSuccessAt: Long? = null,
 )
 
 /** 障害記録：クラッシュ、例外、タイムアウト、API エラー、ビルド失敗を構造化して保存する。API キー等の秘密情報は保存しない。 */
@@ -1519,7 +1544,7 @@ interface HarnessDao {
         ExecutionEventEntity::class,
         WorkTaskPermissionEntity::class,
     ],
-    version = 34,
+    version = 35,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -2068,6 +2093,29 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_operation ON work_task_permissions(operation)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_active ON work_task_permissions(isActive)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_task ON work_task_permissions(taskId)")
+            }
+        }
+
+        /** v35: work_tasks に中断・再開制御用カラムを追加。Lease、再開試行回数、Circuit Breaker、
+         * 中断理由、現在工程、直近エラー等を永続化し、コンテキスト切替後も正しい工程から再開できるようにする。
+         * 既存データは維持し、デフォルト値で安全に追加する。
+         */
+        val MIGRATION_34_35 = object : androidx.room.migration.Migration(34, 35) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN leaseOwnerId TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN leaseExpiresAt INTEGER")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN resumptionInProgress INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN resumptionAttemptCount INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN resumptionCircuitBreaker TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN interruptionReason TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN interruptionCause TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN nextStep TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN lastStep TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN currentStep TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN lastError TEXT")
+                db.execSQL("ALTER TABLE work_tasks ADD COLUMN lastSuccessAt INTEGER")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_leaseOwnerId ON work_tasks(leaseOwnerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_progressState ON work_tasks(progressState)")
             }
         }
     }

@@ -128,7 +128,7 @@ class HarnessApp : Application() {
                 purpose = "長期実行タスクの状態と進行状況をDBに保存し、チャットをまたいでも再開可能にする",
                 completionCondition = "長期タスク管理用のテーブルおよびRepositoryメソッドが実装され、DBに保存されていること",
                 verificationMethod = "DBスキーマに長期タスク関連テーブルが存在し、WorkTimelineRepositoryでCRUD可能であること",
-                progressState = "未着手",
+                progressState = "完了",
                 dependsOn = "2ae2b13074634a6395b9a853d50db757",
                 sessionId = null,
             )
@@ -292,6 +292,7 @@ class AppContainer(val appContext: Context) {
             AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8,
             AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12, AppDatabase.MIGRATION_12_13, AppDatabase.MIGRATION_13_14, AppDatabase.MIGRATION_14_15, AppDatabase.MIGRATION_15_16, AppDatabase.MIGRATION_16_17, AppDatabase.MIGRATION_17_18,
             AppDatabase.MIGRATION_30_31, AppDatabase.MIGRATION_31_32, AppDatabase.MIGRATION_32_33,
+            AppDatabase.MIGRATION_33_34, AppDatabase.MIGRATION_34_35,
         )
         .addCallback(AppDatabase.OVERSIZED_ROW_SANITIZER)
         // Only kicks in when no migration path exists (pre-v4 databases);
