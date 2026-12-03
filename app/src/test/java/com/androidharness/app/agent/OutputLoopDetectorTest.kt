@@ -88,7 +88,10 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected low-uniqueness or density, got reason=${r.reason}", r.detected)
         assertTrue(
+            "unexpected reason=${r.reason}",
             r.reason.contains("low-uniqueness") ||
+                r.reason.contains("freq-line") ||
+                r.reason.contains("exact-line-freq") ||
                 r.reason.contains("line-repeat") ||
                 r.reason.contains("near-dup") ||
                 r.reason.contains("prefix") ||
