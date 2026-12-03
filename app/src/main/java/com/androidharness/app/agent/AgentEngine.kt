@@ -811,117 +811,43 @@ class AgentEngine(
             /** 試行番号 → その試行の requestId。onApiResult で実際の結果を同じ ID に紐付ける。 */
             val attemptRequestIds = mutableMapOf<Int, String>()
             val streamEventHandler: suspend (StreamEvent) -> Unit = { event ->
-                val previousTiming = thinkingTiming
-                thinkingTiming = thinkingTiming.observe(event, ThinkingTiming.now())
-                if (event.hasResponseOutput()) responseStarted = true
-                when (event) {
-                    is StreamEvent.ProviderChanged -> {
-                        config = event.config
-                        emit(AgentEvent.ProviderChanged(event.config, event.reason, event.persistSelection))
-                    }
-                    is StreamEvent.Retrying -> emit(AgentEvent.Retrying(event.attempt, event.delayMs, event.reason))
-                    is StreamEvent.TextDelta -> {
-                        val seq = streamSeq.incrementAndGet()
-                        android.util.Log.d("STREAM_TRACE", "textDelta_in sid=$sessionId turn=$turnId seq=$seq deltaLen=${event.text.length} deltaHash=${event.text.hashCode()}")
-                        streamTraceLogger?.trace("textDelta_in", sessionId, turnId, seq, event.text.length, event.text.hashCode())
-                        answerText(event.text)
-                    }
-                    is StreamEvent.ResponseState -> responseState = event.state
-                    is StreamEvent.ThinkingConfigured -> reasoningSetting = event.label
-                    is StreamEvent.ThinkingDelta -> answerThinking(event.text)
-                    is StreamEvent.ToolCallDelta -> codeDelta(event)
-                    is StreamEvent.ToolCallReady -> codeReady(event.call)
-                    is StreamEvent.ToolCallBatch -> event.calls.forEach { codeReady(it) }
-                    is StreamEvent.Batch -> event.events.forEach { nested ->
-                        when (nested) {
-                            is StreamEvent.TextDelta -> {
-                                val seq = streamSeq.incrementAndGet()
-                                android.util.Log.d("STREAM_TRACE", "textDelta_in_batch sid=$sessionId turn=$turnId seq=$seq deltaLen=${nested.text.length} deltaHash=${nested.text.hashCode()}")
-                                streamTraceLogger?.trace("textDelta_in_batch", sessionId, turnId, seq, nested.text.length, nested.text.hashCode())
-                                answerText(nested.text)
-                            }
-                            is StreamEvent.ThinkingDelta -> answerThinking(nested.text)
-                            is StreamEvent.ToolCallDelta -> codeDelta(nested)
-                            is StreamEvent.ToolCallReady -> codeReady(nested.call)
-                            is StreamEvent.ToolCallBatch -> nested.calls.forEach { codeReady(it) }
-                            else -> {}
-                        }
-                    }
-                    is StreamEvent.Usage -> {
-                        reasoningTokens = event.reasoningTokens
-                        outputTokens = event.outputTokens
-                        emit(
-                            AgentEvent.Usage(
-                                event.inputTokens, event.outputTokens,
-                                event.cachedInputTokens, event.cacheWriteTokens,
-                                config.model, config.name, cacheReported = event.cacheReported,
-                                reasoningTokens = event.reasoningTokens,
-                                providerKey = com.androidharness.app.llm.ModelsDev.providerKeyFor(config.baseUrl),
-                                cachePrices = if (com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(config.id)) null else com.androidharness.app.llm.ModelsDev.exactCachePrices(config.baseUrl, config.model),
-                            )
-                        )
-                        // 事前登録済みのプレースホルダに実測値を上書きする。
-                        // 同じ (source, attempt) のエントリが既にあるため record ではなく update で差し替え、
-                        // APIリクエスト数が水増しされない。
-                        metrics?.update(currentRequestId) { it ->
-                            it.copy(
-                                inputTokens = event.inputTokens,
-                                outputTokens = event.outputTokens,
-                                cachedInputTokens = event.cachedInputTokens,
-                                cacheWriteTokens = event.cacheWriteTokens,
-                                cacheReported = event.cacheReported,
-                                reasoningTokens = event.reasoningTokens,
-                                toolCallCount = calls.size,
-                                success = true,
-                            )
-                        }
-                    }
-                    is StreamEvent.Done -> {
-                        lastFinishReason = event.finishReason
-                        metrics?.update(currentRequestId) { it ->
-                            it.copy(finishReason = event.finishReason, success = true)
-                        }
-                        // 注: onApiCall で記録した api_request イベントは
-                        // 実際の HTTP 送信1回につき1件（リトライ含む）なので、
-                        // ここでは api_request の重複記録を行わない。
-                        // このリクエスト実行単位で 429 が発生した場合の rate_limit_cleared 記録。
-                        // pendingRateLimitHitId は requestRound() の各試行で共有され、
-                        // 429 検知時に onRateLimitHit で設定される。
-                        // 別セッション・別 AgentEngine の成功では pendingRateLimitHitId が null のため、
-                        // rate_limit_cleared を記録しない（セッション・制限枠の区別を保つ）。
-                        // また、再開時に前回の AgentEngine で発生した未解除の hit（pendingRateLimitHitIdAtResume）
-                        // についても、この AgentEngine の最初の API 成功時に解除観測として記録する。
-                        // rate_limit_cleared は解除時刻ではなく、次の API 成功時刻であることを明確にする。
-                        val hitId = pendingRateLimitHitId ?: pendingRateLimitHitAtResume?.id
-                        if (hitId != null) {
-                            runCatching {
-                                val resumeHit = pendingRateLimitHitAtResume
-                                if (pendingRateLimitHitId != null || resumeHit == null) {
-                                    // 同一実行内の 429：記録時の provider/model/キー指紋で解除する。
-                                    workTimelineRepository.recordRateLimitCleared(
-                                        provider = pendingRateLimitProvider ?: config.name,
-                                        model = pendingRateLimitModel ?: config.model,
-                                        sessionId = sessionId,
-                                        hitId = hitId,
-                                        apiKeyFingerprint = pendingRateLimitKeyId,
-                                    )
-                                } else {
-                                    // 再開時に引き継いだ 429：Provider/Model が切り替わっていても、
-                                    // hit を記録した元のバケットに対して解除を記録する。
-                                    workTimelineRepository.clearRateLimitHit(resumeHit, sessionId)
-                                }
-                                // 解除記録後は hitId をクリアし、次の 429 まで再使用しない。
-                                pendingRateLimitHitId = null
-                                pendingRateLimitHitAtResume = null
-                                pendingRateLimitProvider = null
-                                pendingRateLimitModel = null
-                                pendingRateLimitKeyId = null
-                            }.onFailure { /* 記録失敗は実行を停止しない */ }
-                        }
-                    }
-                    else -> {}
-                }
-                if (thinkingTiming != previousTiming) emit(AgentEvent.ThinkingProgress(thinkingTiming))
+                dispatchMainStreamEvent(
+                    event = event,
+                    sessionId = sessionId,
+                    turnId = turnId,
+                    streamSeq = streamSeq,
+                    thinkingTiming = thinkingTiming,
+                    setThinkingTiming = { thinkingTiming = it },
+                    setResponseStarted = { responseStarted = true },
+                    config = { config },
+                    setConfig = { config = it },
+                    setResponseState = { responseState = it },
+                    setReasoningSetting = { reasoningSetting = it },
+                    setOutputTokens = { outputTokens = it },
+                    setReasoningTokens = { reasoningTokens = it },
+                    setLastFinishReason = { lastFinishReason = it },
+                    currentRequestId = { currentRequestId },
+                    attemptRequestIds = attemptRequestIds,
+                    pendingRateLimitHitId = { pendingRateLimitHitId },
+                    setPendingRateLimitHitId = { pendingRateLimitHitId = it },
+                    pendingRateLimitHitAtResume = { pendingRateLimitHitAtResume },
+                    setPendingRateLimitHitAtResume = { pendingRateLimitHitAtResume = it },
+                    pendingRateLimitProvider = { pendingRateLimitProvider },
+                    setPendingRateLimitProvider = { pendingRateLimitProvider = it },
+                    pendingRateLimitModel = { pendingRateLimitModel },
+                    setPendingRateLimitModel = { pendingRateLimitModel = it },
+                    pendingRateLimitKeyId = { pendingRateLimitKeyId },
+                    setPendingRateLimitKeyId = { pendingRateLimitKeyId = it },
+                    workTimelineRepository = workTimelineRepository,
+                    apiKey = apiKey,
+                    metrics = metrics,
+                    toolCallCount = { calls.size },
+                    onText = { answerText(it) },
+                    onThinking = { answerThinking(it) },
+                    onCodeDelta = { codeDelta(it) },
+                    onCodeReady = { codeReady(it) },
+                    emit = { emit(it) },
+                )
             }
 
             // Request attempt loop: transient failures (429/5xx/network) are
@@ -1184,6 +1110,187 @@ class AgentEngine(
         }
         }
     }
+
+
+    /**
+     * streamEventHandler 本体。channelFlow の invokeSuspend が 64KB を超えないよう分離。
+     */
+    private suspend fun dispatchMainStreamEvent(
+        event: StreamEvent,
+        sessionId: String,
+        turnId: String,
+        streamSeq: java.util.concurrent.atomic.AtomicLong,
+        thinkingTiming: ThinkingTiming,
+        setThinkingTiming: (ThinkingTiming) -> Unit,
+        setResponseStarted: () -> Unit,
+        config: () -> ProviderConfig,
+        setConfig: (ProviderConfig) -> Unit,
+        setResponseState: (com.androidharness.app.core.ProviderMessageState?) -> Unit,
+        setReasoningSetting: (String?) -> Unit,
+        setOutputTokens: (Int) -> Unit,
+        setReasoningTokens: (Int?) -> Unit,
+        setLastFinishReason: (String?) -> Unit,
+        currentRequestId: () -> String,
+        attemptRequestIds: MutableMap<Int, String>,
+        pendingRateLimitHitId: () -> String?,
+        setPendingRateLimitHitId: (String?) -> Unit,
+        pendingRateLimitHitAtResume: () -> com.androidharness.app.data.db.WorkEventEntity?,
+        setPendingRateLimitHitAtResume: (com.androidharness.app.data.db.WorkEventEntity?) -> Unit,
+        pendingRateLimitProvider: () -> String?,
+        setPendingRateLimitProvider: (String?) -> Unit,
+        pendingRateLimitModel: () -> String?,
+        setPendingRateLimitModel: (String?) -> Unit,
+        pendingRateLimitKeyId: () -> String?,
+        setPendingRateLimitKeyId: (String?) -> Unit,
+        workTimelineRepository: com.androidharness.app.data.WorkTimelineRepository,
+        apiKey: String,
+        metrics: RequestMetricsAccumulator?,
+        toolCallCount: () -> Int,
+        onText: suspend (String) -> Unit,
+        onThinking: suspend (String) -> Unit,
+        onCodeDelta: suspend (StreamEvent.ToolCallDelta) -> Unit,
+        onCodeReady: suspend (ToolCallData) -> Unit,
+        emit: suspend (AgentEvent) -> Unit,
+    ) {
+        val previousTiming = thinkingTiming
+        val nextTiming = thinkingTiming.observe(event, ThinkingTiming.now())
+        setThinkingTiming(nextTiming)
+        if (event.hasResponseOutput()) setResponseStarted()
+        when (event) {
+            is StreamEvent.ProviderChanged -> {
+                setConfig(event.config)
+                emit(AgentEvent.ProviderChanged(event.config, event.reason, event.persistSelection))
+            }
+            is StreamEvent.Retrying -> emit(AgentEvent.Retrying(event.attempt, event.delayMs, event.reason))
+            is StreamEvent.TextDelta -> {
+                val seq = streamSeq.incrementAndGet()
+                android.util.Log.d(
+                    "STREAM_TRACE",
+                    "textDelta_in sid=$sessionId turn=$turnId seq=$seq deltaLen=${event.text.length} deltaHash=${event.text.hashCode()}",
+                )
+                streamTraceLogger?.trace("textDelta_in", sessionId, turnId, seq, event.text.length, event.text.hashCode())
+                onText(event.text)
+            }
+            is StreamEvent.ResponseState -> setResponseState(event.state)
+            is StreamEvent.ThinkingConfigured -> setReasoningSetting(event.label)
+            is StreamEvent.ThinkingDelta -> onThinking(event.text)
+            is StreamEvent.ToolCallDelta -> onCodeDelta(event)
+            is StreamEvent.ToolCallReady -> onCodeReady(event.call)
+            is StreamEvent.ToolCallBatch -> event.calls.forEach { onCodeReady(it) }
+            is StreamEvent.Batch -> {
+                for (nested in event.events) {
+                    when (nested) {
+                        is StreamEvent.TextDelta -> {
+                            val seq = streamSeq.incrementAndGet()
+                            android.util.Log.d(
+                                "STREAM_TRACE",
+                                "textDelta_in_batch sid=$sessionId turn=$turnId seq=$seq deltaLen=${nested.text.length} deltaHash=${nested.text.hashCode()}",
+                            )
+                            streamTraceLogger?.trace(
+                                "textDelta_in_batch", sessionId, turnId, seq, nested.text.length, nested.text.hashCode(),
+                            )
+                            onText(nested.text)
+                        }
+                        is StreamEvent.ThinkingDelta -> onThinking(nested.text)
+                        is StreamEvent.ToolCallDelta -> onCodeDelta(nested)
+                        is StreamEvent.ToolCallReady -> onCodeReady(nested.call)
+                        is StreamEvent.ToolCallBatch -> nested.calls.forEach { onCodeReady(it) }
+                        else -> {}
+                    }
+                }
+            }
+            is StreamEvent.Usage -> {
+                setReasoningTokens(event.reasoningTokens)
+                setOutputTokens(event.outputTokens)
+                val cfg = config()
+                emit(
+                    AgentEvent.Usage(
+                        event.inputTokens, event.outputTokens,
+                        event.cachedInputTokens, event.cacheWriteTokens,
+                        cfg.model, cfg.name, cacheReported = event.cacheReported,
+                        reasoningTokens = event.reasoningTokens,
+                        providerKey = com.androidharness.app.llm.ModelsDev.providerKeyFor(cfg.baseUrl),
+                        cachePrices = if (com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(cfg.id)) null
+                            else com.androidharness.app.llm.ModelsDev.exactCachePrices(cfg.baseUrl, cfg.model),
+                    ),
+                )
+                metrics?.update(currentRequestId()) { it ->
+                    it.copy(
+                        inputTokens = event.inputTokens,
+                        outputTokens = event.outputTokens,
+                        cachedInputTokens = event.cachedInputTokens,
+                        cacheWriteTokens = event.cacheWriteTokens,
+                        cacheReported = event.cacheReported,
+                        reasoningTokens = event.reasoningTokens,
+                        toolCallCount = toolCallCount(),
+                        success = true,
+                    )
+                }
+            }
+            is StreamEvent.Done -> {
+                setLastFinishReason(event.finishReason)
+                metrics?.update(currentRequestId()) { it ->
+                    it.copy(finishReason = event.finishReason, success = true)
+                }
+                handleMainStreamDone(
+                    sessionId = sessionId,
+                    config = config(),
+                    workTimelineRepository = workTimelineRepository,
+                    pendingRateLimitHitId = pendingRateLimitHitId(),
+                    setPendingRateLimitHitId = setPendingRateLimitHitId,
+                    pendingRateLimitHitAtResume = pendingRateLimitHitAtResume(),
+                    setPendingRateLimitHitAtResume = setPendingRateLimitHitAtResume,
+                    pendingRateLimitProvider = pendingRateLimitProvider(),
+                    setPendingRateLimitProvider = setPendingRateLimitProvider,
+                    pendingRateLimitModel = pendingRateLimitModel(),
+                    setPendingRateLimitModel = setPendingRateLimitModel,
+                    pendingRateLimitKeyId = pendingRateLimitKeyId(),
+                    setPendingRateLimitKeyId = setPendingRateLimitKeyId,
+                )
+            }
+            else -> {}
+        }
+        if (nextTiming != previousTiming) emit(AgentEvent.ThinkingProgress(nextTiming))
+    }
+
+    private suspend fun handleMainStreamDone(
+        sessionId: String,
+        config: ProviderConfig,
+        workTimelineRepository: com.androidharness.app.data.WorkTimelineRepository,
+        pendingRateLimitHitId: String?,
+        setPendingRateLimitHitId: (String?) -> Unit,
+        pendingRateLimitHitAtResume: com.androidharness.app.data.db.WorkEventEntity?,
+        setPendingRateLimitHitAtResume: (com.androidharness.app.data.db.WorkEventEntity?) -> Unit,
+        pendingRateLimitProvider: String?,
+        setPendingRateLimitProvider: (String?) -> Unit,
+        pendingRateLimitModel: String?,
+        setPendingRateLimitModel: (String?) -> Unit,
+        pendingRateLimitKeyId: String?,
+        setPendingRateLimitKeyId: (String?) -> Unit,
+    ) {
+        val hitId = pendingRateLimitHitId ?: pendingRateLimitHitAtResume?.id
+        if (hitId == null) return
+        runCatching {
+            val resumeHit = pendingRateLimitHitAtResume
+            if (pendingRateLimitHitId != null || resumeHit == null) {
+                workTimelineRepository.recordRateLimitCleared(
+                    provider = pendingRateLimitProvider ?: config.name,
+                    model = pendingRateLimitModel ?: config.model,
+                    sessionId = sessionId,
+                    hitId = hitId,
+                    apiKeyFingerprint = pendingRateLimitKeyId,
+                )
+            } else {
+                workTimelineRepository.clearRateLimitHit(resumeHit, sessionId)
+            }
+            setPendingRateLimitHitId(null)
+            setPendingRateLimitHitAtResume(null)
+            setPendingRateLimitProvider(null)
+            setPendingRateLimitModel(null)
+            setPendingRateLimitKeyId(null)
+        }
+    }
+
 
     // The helpers below hold parts of the run loop. That loop compiles to one coroutine
     // method close to the JVM's 64 KB limit, so its logic lives here instead of inline.
