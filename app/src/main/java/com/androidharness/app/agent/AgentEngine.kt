@@ -767,6 +767,7 @@ class AgentEngine(
             }
 
 
+            suspend fun doStream(): Boolean {
             val codeTracker = LiveCodeTracker()
             emit(AgentEvent.CodeDraftsCleared)
             val fileBlocks = if (textWrites) FileBlockStream("text-file-$turnId-$iterations") else null
@@ -1025,7 +1026,7 @@ class AgentEngine(
             // would only fail the same way when resumed.
             if (!responseStarted && (!localChat || agentContextEnabled) && working.size > 1) {
                 // compact() announces it and saves the learned window, so this path adds no suspension.
-                if (failure != null && budget.recover(failure, estimate.total, bufferKey)) continue
+                val _fail = failure; if (_fail != null && budget.recover(_fail, estimate.total, bufferKey)) return false
             }
 
             // Silence after thinking that ends in a stall or an empty reply is how a server that
@@ -1065,6 +1066,10 @@ class AgentEngine(
             pendingRateLimitModel = streamRound.pendingRateLimitModel
             pendingRateLimitKeyId = streamRound.pendingRateLimitKeyId
 
+                return true
+            }
+
+            suspend fun doTools(): Boolean {
             val nudge = nudgeFor(failure != null, text, thinking, calls.isEmpty(), conversation.isChat, scopedSearch?.budget(),
                 alwaysImages, firstChatAnswer, answerNudges, researchNudges, imageNudges)
             when (nudge) {
@@ -1080,7 +1085,7 @@ class AgentEngine(
                     working += nudgeRequest(nudge, searchDepth, scopedSearch?.budget())
                 }
                 Nudge.NONE -> if (text.isNotBlank() || calls.isNotEmpty()) {
-                    if (handleNudgeNone(text, calls, working)) break
+                    if (handleNudgeNone(text, calls, working)) return false
                 }
             }
 
@@ -1108,11 +1113,11 @@ class AgentEngine(
                     // 失敗結果の記録は onApiResult（試行ごとの実際の結果）が担当するため、
                     // ここでは二重記録しない。
                     emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure))
-                    break
+                    return false
                 }
-                nudge != Nudge.NONE -> continue
+                nudge != Nudge.NONE -> return true
                 // A message sent during the final answer keeps the task going in this turn.
-                calls.isEmpty() && takeSteering() -> continue
+                calls.isEmpty() && takeSteering() -> return true
                 calls.isEmpty() && hooksActive && runContext.stopRequested.get() == null && run {
                     // Claude Code's Stop hook: a block keeps the agent working with the hook's reason as feedback.
                     val stop = hook(com.androidharness.app.config.HookEvents.STOP, kotlinx.serialization.json.buildJsonObject {
@@ -1124,14 +1129,14 @@ class AgentEngine(
                     emit(AgentEvent.Notice("Continuing because of a plugin hook. $reason"))
                     working += ChatMessage(role = Role.USER, text = "Stop hook feedback:\n$reason")
                     true
-                } -> continue
+                } -> return true
                 calls.isEmpty() -> {
                     // 正常終了（成功）時も、pendingRateLimitHitId はクリアしない。
                     // 次のリクエストが成功した際に rate_limit_cleared を記録するため、
                     // ここでは StreamEvent.Done ハンドラで対応する成功が確認された場合にのみ
                     // 記録し、その際にクリアする。
                     emit(AgentEvent.Finished(emptyAnswerReason(text.toString(), thinking.toString(), lastFinishReason, reasoningTokens)))
-                    break
+                    return false
                 }
             }
 
@@ -1140,7 +1145,7 @@ class AgentEngine(
                 forceAskUser = true
                 sessionOutputLoopKill = true
                 emit(AgentEvent.Finished("output_loop_aborted"))
-                break
+                return false
             }
 
             val results = LinkedHashMap<String, ToolResult>()
@@ -1201,8 +1206,13 @@ class AgentEngine(
                     imageReminders = outcome.imageReminders
                     turnFoundImage = outcome.turnFoundImage
                 }
-                is ToolRoundOutcome.Break -> break
+                is ToolRoundOutcome.Break -> return false
             }
+                return true
+            }
+
+            if (!doStream()) continue
+            if (!doTools()) break
         }
         } finally {
             if (hooksActive) withContext(kotlinx.coroutines.NonCancellable) {
