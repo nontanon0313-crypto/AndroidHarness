@@ -2100,11 +2100,11 @@ class AgentEngine(
                     )
                 if (failure != null) {
                     send(SideEvent.Failed(failure))
-                    return
+                    return@channelFlow
                 }
                 if (text.isBlank() && calls.isEmpty()) {
                     send(SideEvent.Finished(emptyAnswerReason(text.toString(), thinking.toString(), finishReason, reasoningTokens)))
-                    return
+                    return@channelFlow
                 }
                 val assistant = ChatMessage(
                     role = Role.ASSISTANT,
@@ -2120,7 +2120,7 @@ class AgentEngine(
                 send(SideEvent.AssistantCommitted(assistant))
                 if (calls.isEmpty()) {
                     send(SideEvent.Finished())
-                    return
+                    return@channelFlow
                 }
                 calls.forEach { send(SideEvent.ToolStarted(it)) }
                 val results = coroutineScope {
@@ -4257,7 +4257,7 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         tools: List<com.androidharness.app.llm.ToolSchema>,
         chatOnly: Boolean = false,
     ): String = withContext(Dispatchers.IO) {
-        if (chatOnly) return "\n## Live AndroidHarness environment\nSection: Chat. This request has conversation-only capabilities; device connections do not provide filesystem, shell, root or Shizuku access in Chat.\n" +
+        if (chatOnly) return@withContext "\n## Live AndroidHarness environment\nSection: Chat. This request has conversation-only capabilities; device connections do not provide filesystem, shell, root or Shizuku access in Chat.\n" +
             HarnessEnvironmentPrompt.toolIndex(tools)
         val selected = workspace as? ChatWorkspaceFs
         val bindings = selected?.bindings ?: listOf(com.androidharness.app.workspace.ChatWorkspaceBinding("", "Current workspace", true, workspace))
