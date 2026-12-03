@@ -326,7 +326,6 @@ class AgentEngine(
     ) {
         // config is mutated on provider switch; keep a local var
         var config = config
-        with(scope) {
 
         val streamSeq = java.util.concurrent.atomic.AtomicLong(0)
         // ワークスペースの種類（デフォルト/SAF/SSH）にかかわらず、共通の appPrivateRoot に
@@ -342,6 +341,81 @@ class AgentEngine(
         val runContext = com.androidharness.app.config.ConfigRunContext(projectConfig, selectedSkillStore, pluginHooks,
             hookRun = hookContext(sessionId, workspace, permissionMode(), mode, projectConfig, config, apiKey, options))
         withContext(runContext) {
+        runAgentLoopBody(
+            scope = scope,
+            streamSeq = streamSeq,
+            projectConfig = projectConfig,
+            selectedSkillStore = selectedSkillStore,
+            runContext = runContext,
+            sessionId = sessionId,
+            turnId = turnId,
+            taskId = taskId,
+            config = config,
+            apiKey = apiKey,
+            history = history,
+            permissionMode = permissionMode,
+            sessionAllowedTools = sessionAllowedTools,
+            workspace = workspace,
+            options = options,
+            maxContextTokens = maxContextTokens,
+            mode = mode,
+            steering = steering,
+            maxIterations = maxIterations,
+            extraTools = extraTools,
+            resolveSubagentModel = resolveSubagentModel,
+            repoMapEnabled = repoMapEnabled,
+            pinnedInstructions = pinnedInstructions,
+            durableEvent = durableEvent,
+            conversation = conversation,
+            searchDepth = searchDepth,
+            chatImageFrequency = chatImageFrequency,
+            chatInstructions = chatInstructions,
+            subagentRuns = subagentRuns,
+            projectConfiguration = projectConfiguration,
+            pluginsApproved = pluginsApproved,
+            autoCompactTokens = autoCompactTokens,
+        )
+        }
+    }
+
+
+
+    private suspend fun runAgentLoopBody(
+        scope: kotlinx.coroutines.channels.ProducerScope<AgentEvent>,
+        streamSeq: java.util.concurrent.atomic.AtomicLong,
+        projectConfig: com.androidharness.app.config.HarnessConfig,
+        selectedSkillStore: com.androidharness.app.skills.SkillStore,
+        runContext: com.androidharness.app.config.ConfigRunContext,
+        sessionId: String,
+        turnId: String,
+        taskId: String?,
+        config: ProviderConfig,
+        apiKey: String,
+        history: List<ChatMessage>,
+        permissionMode: suspend () -> PermissionMode,
+        sessionAllowedTools: MutableSet<String>,
+        workspace: WorkspaceFs,
+        options: RequestOptions,
+        maxContextTokens: Int,
+        mode: AgentMode,
+        steering: SteeringInbox?,
+        maxIterations: Int,
+        extraTools: List<com.androidharness.app.tools.Tool>,
+        resolveSubagentModel: (suspend (String) -> SubagentModelResolution)?,
+        repoMapEnabled: Boolean,
+        pinnedInstructions: String,
+        durableEvent: (suspend (AgentEvent) -> Unit)?,
+        conversation: com.androidharness.app.data.ConversationConfig,
+        searchDepth: com.androidharness.app.data.SearchDepth,
+        chatImageFrequency: com.androidharness.app.data.ImageFrequency,
+        chatInstructions: String,
+        subagentRuns: SubagentRuns?,
+        projectConfiguration: com.androidharness.app.config.HarnessConfig?,
+        pluginsApproved: Boolean,
+        autoCompactTokens: suspend () -> Int,
+    ) {
+        var config = config
+
         // Hook messages raised before the event emitter exists are shown once it does.
         val earlyNotices = mutableListOf<String>()
         suspend fun hook(name: String, event: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap())) =
@@ -363,7 +437,7 @@ class AgentEngine(
         val eventMutex = Mutex()
         suspend fun emit(event: AgentEvent) {
             eventMutex.withLock {
-                if (durableEvent != null) durableEvent(event) else send(event)
+                if (durableEvent != null) durableEvent(event) else scope.send(event)
             }
         }
         earlyNotices.forEach { emit(AgentEvent.Notice(it)) }
@@ -372,7 +446,7 @@ class AgentEngine(
         if (blockedPrompt != null) {
             emit(AgentEvent.Notice("Prompt blocked by a plugin hook: $blockedPrompt"))
             emit(AgentEvent.Finished())
-            return@withContext
+            return
         }
         // Rebuilt when Full access toggles, because the path rules the model
         // is told about change with it.
@@ -1128,10 +1202,8 @@ class AgentEngine(
                 runCatching { hook(com.androidharness.app.config.HookEvents.SESSION_END, kotlinx.serialization.json.buildJsonObject { put("reason", "other") }) }
             }
         }
-        }
-        }
+        
     }
-
 
     /**
      * ストリーム1ラウンドの可変状態。dispatch の引数爆発と MethodToo large を避ける。
@@ -2028,11 +2100,11 @@ class AgentEngine(
                     )
                 if (failure != null) {
                     send(SideEvent.Failed(failure))
-                    return@withContext
+                    return
                 }
                 if (text.isBlank() && calls.isEmpty()) {
                     send(SideEvent.Finished(emptyAnswerReason(text.toString(), thinking.toString(), finishReason, reasoningTokens)))
-                    return@withContext
+                    return
                 }
                 val assistant = ChatMessage(
                     role = Role.ASSISTANT,
@@ -2048,7 +2120,7 @@ class AgentEngine(
                 send(SideEvent.AssistantCommitted(assistant))
                 if (calls.isEmpty()) {
                     send(SideEvent.Finished())
-                    return@withContext
+                    return
                 }
                 calls.forEach { send(SideEvent.ToolStarted(it)) }
                 val results = coroutineScope {
@@ -4185,7 +4257,7 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         tools: List<com.androidharness.app.llm.ToolSchema>,
         chatOnly: Boolean = false,
     ): String = withContext(Dispatchers.IO) {
-        if (chatOnly) return@withContext "\n## Live AndroidHarness environment\nSection: Chat. This request has conversation-only capabilities; device connections do not provide filesystem, shell, root or Shizuku access in Chat.\n" +
+        if (chatOnly) return "\n## Live AndroidHarness environment\nSection: Chat. This request has conversation-only capabilities; device connections do not provide filesystem, shell, root or Shizuku access in Chat.\n" +
             HarnessEnvironmentPrompt.toolIndex(tools)
         val selected = workspace as? ChatWorkspaceFs
         val bindings = selected?.bindings ?: listOf(com.androidharness.app.workspace.ChatWorkspaceBinding("", "Current workspace", true, workspace))
