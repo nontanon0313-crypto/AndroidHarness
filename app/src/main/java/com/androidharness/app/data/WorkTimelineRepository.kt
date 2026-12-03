@@ -5,6 +5,7 @@ import com.androidharness.app.data.db.WorkEventEntity
 import com.androidharness.app.data.db.WorkSessionEntity
 import com.androidharness.app.data.db.WorkStateEntity
 import com.androidharness.app.data.db.WorkTaskEntity
+import com.androidharness.app.data.db.WorkTaskPermissionEntity
 import com.androidharness.app.data.db.TaskExecutionEntity
 import com.androidharness.app.data.db.ExecutionEventEntity
 import com.androidharness.app.data.db.JudgmentEntity
@@ -1587,4 +1588,122 @@ class WorkTimelineRepository(private val dao: HarnessDao) {
         }
     }
 
+    // ========================================================================
+    // work_task_permissions: ユーザーの明示的な許可・禁止を構造化データとして永続化
+    // ========================================================================
+
+    /** ユーザーの明示的な許可・禁止を記録する。既存の同一キーの有効ルールは失効（supersededBy）とする。 */
+    suspend fun recordPermission(
+        workspacePath: String,
+        projectId: String,
+        taskId: String?,
+        operation: String,
+        decision: String,
+        scope: String,
+        grantedBy: String,
+        grantedAt: Long,
+        expiresAt: Long?,
+        reason: String?,
+        source: String,
+    ): String {
+        val id = java.util.UUID.randomUUID().toString()
+        val now = JstTimeUtils.nowEpochMillis()
+
+        // 同じ workspace/project/operation で有効なルールをすべて失効させる（新しい指示が古い指示を更新する）
+        val existing = dao.findActivePermissions(workspacePath, projectId, operation, now)
+        existing.forEach { perm ->
+            dao.revokePermission(
+                id = perm.id,
+                revokedAt = now,
+                reason = "superseded by new permission $id",
+                updatedAt = now,
+            )
+            // supersededBy を更新（Room の @Insert(onConflict = REPLACE) で上書き）
+            dao.insertPermission(
+                perm.copy(
+                    isActive = 0,
+                    revokedAt = now,
+                    revokedReason = "superseded by new permission $id",
+                    supersededBy = id,
+                    updatedAt = now,
+                )
+            )
+        }
+
+        dao.insertPermission(
+            WorkTaskPermissionEntity(
+                id = id,
+                workspacePath = workspacePath,
+                projectId = projectId,
+                taskId = taskId,
+                operation = operation,
+                decision = decision,
+                scope = scope,
+                grantedBy = grantedBy,
+                grantedAt = grantedAt,
+                expiresAt = expiresAt,
+                revokedAt = null,
+                revokedReason = null,
+                isActive = 1,
+                supersededBy = null,
+                reason = reason,
+                source = source,
+                createdAt = now,
+                updatedAt = now,
+            )
+        )
+        return id
+    }
+
+    /**
+     * 指定した操作について、現在有効な許可・禁止判定を取得する。
+     * 優先順位: 最新のユーザー明示的決定 > それ以前のユーザー決定 > チェックポイント > 会話ルール > エージェント推測
+     *
+     * @return 決定文字列 ("allow" / "deny" / "require_approval") または null（該当なし）
+     */
+    suspend fun getEffectivePermission(
+        workspacePath: String,
+        projectId: String,
+        taskId: String?,
+        operation: String,
+        now: Long = JstTimeUtils.nowEpochMillis(),
+    ): String? {
+        // タスク単位の許可を優先（作業単位の継続的な許可）
+        taskId?.let { tid ->
+            val taskPerms = dao.findActiveTaskPermissions(workspacePath, projectId, tid, operation, now)
+            if (taskPerms.isNotEmpty()) {
+                return taskPerms.first().decision
+            }
+        }
+        // プロジェクト/操作単位の許可
+        val perms = dao.findActivePermissions(workspacePath, projectId, operation, now)
+        return perms.firstOrNull()?.decision
+    }
+
+    /** 指定した操作について、失効・更新済みのルールをすべて取得する（デバッグ・監査用）。 */
+    suspend fun getSupersededOrRevokedPermissions(
+        workspacePath: String,
+        projectId: String,
+        operation: String,
+    ): List<WorkTaskPermissionEntity> {
+        return dao.findSupersededOrRevokedPermissions(workspacePath, projectId, operation)
+    }
+
+    /** すべての有効な許可を失効させる（スコープ外への拡張を防止する際などに使用）。 */
+    suspend fun revokeAllActivePermissions(
+        workspacePath: String,
+        projectId: String,
+        operation: String,
+        revokedAt: Long,
+        reason: String?,
+    ) {
+        dao.revokeAllActivePermissions(
+            workspacePath = workspacePath,
+            projectId = projectId,
+            operation = operation,
+            revokedAt = revokedAt,
+            reason = reason,
+            updatedAt = revokedAt,
+        )
+    }
 }

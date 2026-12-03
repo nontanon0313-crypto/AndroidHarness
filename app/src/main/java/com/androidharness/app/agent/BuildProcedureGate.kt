@@ -1,5 +1,6 @@
 package com.androidharness.app.agent
 
+import com.androidharness.app.data.WorkTimelineRepository
 import com.androidharness.app.workspace.WorkspaceFs
 import org.json.JSONObject
 
@@ -12,6 +13,9 @@ import org.json.JSONObject
  * - 禁止されるのは、build_guard の手順が**進行中**で、かつ
  *   当該操作がそのステージで許可されていない場合のみ。
  * - 過去のメモリやプロンプト解釈で「常時禁止」と誤適用してはならない。
+ * - [workTimelineRepository] が指定され、有効な権限レコードがあれば
+ *   それを最優先する。これによりDBに保存されたユーザーの明示的な
+ *   許可・禁止が、古いメモリやチェックポイントより優先される。
  *
  * ステージ対応（BUILD_PROCEDURE.md）:
  * - 工程 6 = コミット
@@ -29,8 +33,38 @@ object BuildProcedureGate {
 
     /**
      * @param operation "commit" or "push"
+     * @param workTimelineRepository 権限情報を参照するリポジトリ（省略時はbuild_state.jsonのみ判定）
+     * @param workspacePath 対象ワークスペースパス
+     * @param projectId 対象プロジェクトID
      */
-    fun check(workspace: WorkspaceFs, operation: String): Decision {
+    fun check(
+        workspace: WorkspaceFs,
+        operation: String,
+        workTimelineRepository: WorkTimelineRepository? = null,
+        workspacePath: String = "",
+        projectId: String = "",
+    ): Decision {
+        // 1. DBから有効な権限情報を取得（最優先）
+        if (workTimelineRepository != null && workspacePath.isNotBlank() && projectId.isNotBlank()) {
+            val now = com.androidharness.app.core.JstTimeUtils.nowEpochMillis()
+            val effective = workTimelineRepository.getEffectivePermission(
+                workspacePath = workspacePath,
+                projectId = projectId,
+                taskId = null,
+                operation = operation,
+                now = now,
+            )
+            if (effective != null) {
+                return when (effective) {
+                    "allow" -> Decision(allowed = true)
+                    "deny" -> Decision(allowed = false, reason = "work_task_permissions による明示的な拒否: $operation")
+                    "require_approval" -> Decision(allowed = false, reason = "$operation は個別承認が必要です（work_task_permissions）")
+                    else -> Decision(allowed = true)
+                }
+            }
+        }
+
+        // 2. フォールバック: build_state.json のステージ状態で判定
         val state = readState(workspace) ?: return Decision(allowed = true)
         val currentStage = state.optInt("currentStage", -1)
         if (currentStage < 1) return Decision(allowed = true)

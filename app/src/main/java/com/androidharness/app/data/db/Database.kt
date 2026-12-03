@@ -1421,6 +1421,76 @@ interface HarnessDao {
         val type: String,
         val detail: String?,
     )
+
+    // ========================================================================
+    // work_task_permissions: ユーザーの明示的な許可・禁止を構造化して保存
+    // ========================================================================
+
+    @Query("""
+        SELECT * FROM work_task_permissions
+        WHERE workspacePath = :workspacePath
+          AND projectId = :projectId
+          AND operation = :operation
+          AND isActive = 1
+          AND (expiresAt IS NULL OR expiresAt > :now)
+          AND (revokedAt IS NULL OR revokedAt > :now)
+        ORDER BY grantedAt DESC
+    """)
+    suspend fun findActivePermissions(
+        workspacePath: String,
+        projectId: String,
+        operation: String,
+        now: Long,
+    ): List<WorkTaskPermissionEntity>
+
+    @Query("""
+        SELECT * FROM work_task_permissions
+        WHERE workspacePath = :workspacePath
+          AND projectId = :projectId
+          AND taskId = :taskId
+          AND operation = :operation
+          AND isActive = 1
+          AND (expiresAt IS NULL OR expiresAt > :now)
+          AND (revokedAt IS NULL OR revokedAt > :now)
+        ORDER BY grantedAt DESC
+    """)
+    suspend fun findActiveTaskPermissions(
+        workspacePath: String,
+        projectId: String,
+        taskId: String,
+        operation: String,
+        now: Long,
+    ): List<WorkTaskPermissionEntity>
+
+    @Query("""
+        SELECT * FROM work_task_permissions
+        WHERE workspacePath = :workspacePath
+          AND projectId = :projectId
+          AND operation = :operation
+          AND (supersededBy IS NOT NULL OR isActive = 0 OR revokedAt IS NOT NULL)
+        ORDER BY grantedAt DESC
+    """)
+    suspend fun findSupersededOrRevokedPermissions(
+        workspacePath: String,
+        projectId: String,
+        operation: String,
+    ): List<WorkTaskPermissionEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPermission(permission: WorkTaskPermissionEntity)
+
+    @Query("UPDATE work_task_permissions SET isActive = 0, revokedAt = :revokedAt, revokedReason = :reason, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun revokePermission(id: String, revokedAt: Long, reason: String?, updatedAt: Long)
+
+    @Query("UPDATE work_task_permissions SET isActive = 0, revokedAt = :revokedAt, revokedReason = :reason, updatedAt = :updatedAt WHERE workspacePath = :workspacePath AND projectId = :projectId AND operation = :operation AND isActive = 1")
+    suspend fun revokeAllActivePermissions(
+        workspacePath: String,
+        projectId: String,
+        operation: String,
+        revokedAt: Long,
+        reason: String?,
+        updatedAt: Long,
+    )
 }
 
 @Database(
@@ -1447,8 +1517,9 @@ interface HarnessDao {
         ErrorRecordEntity::class,
         TaskExecutionEntity::class,
         ExecutionEventEntity::class,
+        WorkTaskPermissionEntity::class,
     ],
-    version = 33,
+    version = 34,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -1953,5 +2024,104 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE sessions ADD COLUMN pendingPlan TEXT")
             }
         }
+
+        /**
+         * v34: work_task_permissions テーブル。ユーザーの明示的な許可・禁止を構造化して保存し、
+         * 古いメモリやチェックポイントの「禁止」記述によって新しい許可が無効化されないようにする。
+         *
+         * 優先順位:
+         *   1. 最新のユーザーによる明示的な決定
+         *   2. それ以前のユーザーによる決定
+         *   3. 保存済みチェックポイント
+         *   4. 過去の会話から抽出した一般的なルール
+         *   5. Harness自身の推測
+         *
+         * 古い禁止事項と新しい許可事項が競合した場合、適用範囲内では新しい指示を優先する。
+         * 有効期限または解除条件を持ち、失効・更新済みのルールは isActive=false で明示する。
+         */
+        val MIGRATION_33_34 = object : androidx.room.migration.Migration(33, 34) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS work_task_permissions (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        workspacePath TEXT NOT NULL,
+                        projectId TEXT NOT NULL,
+                        taskId TEXT,
+                        operation TEXT NOT NULL,
+                        decision TEXT NOT NULL,
+                        scope TEXT NOT NULL,
+                        grantedBy TEXT NOT NULL,
+                        grantedAt INTEGER NOT NULL,
+                        expiresAt INTEGER,
+                        revokedAt INTEGER,
+                        revokedReason TEXT,
+                        isActive INTEGER NOT NULL DEFAULT 1,
+                        supersededBy TEXT,
+                        reason TEXT,
+                        source TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_workspace ON work_task_permissions(workspacePath)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_project ON work_task_permissions(projectId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_operation ON work_task_permissions(operation)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_active ON work_task_permissions(isActive)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_task ON work_task_permissions(taskId)")
+            }
+        }
     }
 }
+
+/**
+ * 作業タスクの権限・許可・禁止記録。
+ * ユーザーの明示的な決定を構造化データとして永続化し、コンテキスト圧縮やセッション再開後も
+ * 同じ権限判断を再現できるようにする。
+ */
+@Entity(
+    tableName = "work_task_permissions",
+    indices = [
+        Index("workspacePath"),
+        Index("projectId"),
+        Index("operation"),
+        Index("isActive"),
+        Index("taskId"),
+    ],
+)
+data class WorkTaskPermissionEntity(
+    @PrimaryKey val id: String,
+    /** 対象ワークスペースパス。 */
+    val workspacePath: String,
+    /** 対象プロジェクトID。 */
+    val projectId: String,
+    /** 対象タスクID（作業単位の継続的な許可の場合）。nullならプロジェクト/操作単位の許可。 */
+    val taskId: String? = null,
+    /** 対象操作（例: "git_commit", "git_push", "file_read", "file_edit", "github_actions"）。 */
+    val operation: String,
+    /** 決定: "allow" / "deny" / "require_approval"。 */
+    val decision: String,
+    /** 適用範囲: "task" / "project" / "global"。 */
+    val scope: String,
+    /** 許可・禁止の根拠となったユーザー指示の要約。 */
+    val grantedBy: String,
+    /** 決定日時（UTC エポックミリ秒）。 */
+    val grantedAt: Long,
+    /** 有効期限（UTC エポックミリ秒）。nullなら無期限。 */
+    val expiresAt: Long? = null,
+    /** 解除日時（UTC エポックミリ秒）。nullなら未解除。 */
+    val revokedAt: Long? = null,
+    /** 解除理由。 */
+    val revokedReason: String? = null,
+    /** 有効フラグ。0=失効/更新済み、1=有効。 */
+    val isActive: Int = 1,
+    /** このルールを更新・失効させた新しいルールのID。 */
+    val supersededBy: String? = null,
+    /** 決定の理由・補足。 */
+    val reason: String? = null,
+    /** 情報源: "user_explicit" / "checkpoint" / "conversation_rule" / "agent_inference"。 */
+    val source: String,
+    /** 作成日時（UTC エポックミリ秒）。 */
+    val createdAt: Long,
+    /** 更新日時（UTC エポックミリ秒）。 */
+    val updatedAt: Long,
+)

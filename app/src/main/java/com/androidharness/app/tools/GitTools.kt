@@ -323,6 +323,7 @@ class GitDiffTool(
 class GitCommitTool(
     private val router: ShellTierRouter,
     private val linuxEnv: LinuxEnvironmentManager,
+    private val workTimelineRepository: com.androidharness.app.data.WorkTimelineRepository? = null,
 ) : Tool {
     override val name = "git_commit"
     override val description =
@@ -337,7 +338,12 @@ class GitCommitTool(
 
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult =
         withContext(Dispatchers.IO) {
-            val gate = com.androidharness.app.agent.BuildProcedureGate.check(ctx.workspace, "commit")
+            val gate = com.androidharness.app.agent.BuildProcedureGate.check(
+                ctx.workspace,
+                "commit",
+                workTimelineRepository,
+                ctx.workspace.displayPath,
+            )
             if (!gate.allowed) {
                 return@withContext ToolResult(false, gate.reason ?: "git_commit blocked by build procedure gate")
             }
@@ -540,6 +546,7 @@ class GitCheckoutTool(
 class GitPushTool(
     private val router: ShellTierRouter,
     private val linuxEnv: LinuxEnvironmentManager,
+    private val workTimelineRepository: com.androidharness.app.data.WorkTimelineRepository? = null,
 ) : Tool {
     override val name = "git_push"
     override val description =
@@ -559,7 +566,12 @@ class GitPushTool(
 
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult =
         withContext(Dispatchers.IO) {
-            val gate = com.androidharness.app.agent.BuildProcedureGate.check(ctx.workspace, "push")
+            val gate = com.androidharness.app.agent.BuildProcedureGate.check(
+                ctx.workspace,
+                "push",
+                workTimelineRepository,
+                ctx.workspace.displayPath,
+            )
             if (!gate.allowed) {
                 return@withContext ToolResult(false, gate.reason ?: "git_push blocked by build procedure gate")
             }

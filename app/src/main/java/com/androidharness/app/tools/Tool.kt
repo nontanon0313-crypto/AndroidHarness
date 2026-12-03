@@ -104,6 +104,7 @@ class ToolRegistry(private val tools: List<Tool>) {
             appSettings: com.androidharness.app.data.SettingsRepository? = null,
             automations: AutomationToolHost? = null,
             plugins: com.androidharness.app.plugins.PluginManager? = null,
+            workTimelineRepository: com.androidharness.app.data.WorkTimelineRepository? = null,
         ): ToolRegistry {
             val baseTools = mutableListOf<Tool>(
                 ListDirTool(),
@@ -130,11 +131,11 @@ class ToolRegistry(private val tools: List<Tool>) {
                 GitDiffTool(shellRouter, linuxEnv),
                 GitLogTool(shellRouter, linuxEnv),
                 GitShowTool(shellRouter, linuxEnv),
-                GitCommitTool(shellRouter, linuxEnv),
+                GitCommitTool(shellRouter, linuxEnv, workTimelineRepository),
                 GitBranchTool(shellRouter, linuxEnv),
                 GitBranchManageTool(shellRouter, linuxEnv),
                 GitCheckoutTool(shellRouter, linuxEnv),
-                GitPushTool(shellRouter, linuxEnv),
+                GitPushTool(shellRouter, linuxEnv, workTimelineRepository),
                 GitPullTool(shellRouter, linuxEnv),
                 GitHubWorkflowWaitTool(shellRouter, linuxEnv),
                 CreateDirTool(),
