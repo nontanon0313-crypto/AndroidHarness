@@ -89,6 +89,7 @@ object OutputLoopDetector {
         exactTrailingBlock(raw)?.let { return it }
         normalizedTrailingBlock(raw)?.let { return it }
         uniquenessRatio(raw)?.let { return it }
+        growingPrefixRepeat(raw)?.let { return it }
 
         return Result(false)
     }
@@ -337,6 +338,31 @@ object OutputLoopDetector {
      * trailing block nor a dense single line (e.g. 5–8 distinct status
      * sentences repeating for dozens of lines).
      */
+
+    /**
+     * Stream keeps growing while the normalized head stays the same family of text
+     * (model re-emitting the same status and appending more of the same).
+     */
+    private fun growingPrefixRepeat(raw: String): Result? {
+        if (raw.length < 400) return null
+        val n = normalize(raw)
+        if (n.length < 400) return null
+        val head = n.take(120)
+        if (head.length < 40) return null
+        var hits = 0
+        var i = 0
+        while (i + 80 <= n.length) {
+            val slice = n.substring(i, minOf(i + 200, n.length))
+            val prefix = head.take(minOf(80, head.length))
+            if (slice.startsWith(prefix) || (slice.length >= 40 && prefix.startsWith(slice.take(40)))) {
+                hits++
+            }
+            i += 100
+        }
+        if (hits < 3) return null
+        return Result(true, hits, 200, "growing-prefix-repeat hits=$hits len=${raw.length}")
+    }
+
     private fun uniquenessRatio(raw: String): Result? {
         val lines = significantLines(raw)
         if (lines.size < UNIQUENESS_MIN_LINES) return null

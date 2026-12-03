@@ -173,10 +173,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Android arm64 環境では、Gradle が取得する通常の AAPT2（x86-64）が動作せず、`processDebugResources` で `AAPT2 daemon startup failed` になることがあります。
 
-この場合は `gradle.properties` に以下を設定し、arm64 版 AAPT2 を直接指定してください。
+**`gradle.properties` には書かないでください**（GitHub Actions の x86 ランナーが壊れます）。
+端末ビルド時のみ、コマンドラインまたは `local.properties`（gitignored）で指定します。
 
-```
-android.aapt2FromMavenOverride=/data/user/0/com.androidharness.app/files/linux/bin/aapt2
+```bash
+./gradlew :app:assembleDebug -Pandroid.aapt2FromMavenOverride="$(command -v aapt2)"
 ```
 
 標準ビルド手順と検証スクリプトは [`docs/development/ANDROID_TERMUX_BUILD.md`](docs/development/ANDROID_TERMUX_BUILD.md) と [`scripts/build-debug-apk-termux.sh`](scripts/build-debug-apk-termux.sh) にあります。
