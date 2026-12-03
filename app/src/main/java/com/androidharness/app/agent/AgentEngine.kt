@@ -2100,11 +2100,11 @@ class AgentEngine(
                     )
                 if (failure != null) {
                     send(SideEvent.Failed(failure))
-                    return@channelFlow
+                    return@withContext
                 }
                 if (text.isBlank() && calls.isEmpty()) {
                     send(SideEvent.Finished(emptyAnswerReason(text.toString(), thinking.toString(), finishReason, reasoningTokens)))
-                    return@channelFlow
+                    return@withContext
                 }
                 val assistant = ChatMessage(
                     role = Role.ASSISTANT,
@@ -2120,7 +2120,7 @@ class AgentEngine(
                 send(SideEvent.AssistantCommitted(assistant))
                 if (calls.isEmpty()) {
                     send(SideEvent.Finished())
-                    return@channelFlow
+                    return@withContext
                 }
                 calls.forEach { send(SideEvent.ToolStarted(it)) }
                 val results = coroutineScope {
