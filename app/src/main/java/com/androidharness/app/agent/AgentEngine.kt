@@ -612,8 +612,8 @@ class AgentEngine(
                     reasoningSetting = reasoningSetting,
                     suppliedMemories = suppliedMemories,
                     responseState = responseState,
-                    emit = { emit(it) },
-                    publishSide = { publishSide() },
+                    emitEvent = { ev -> emit(ev) },
+                    publishSideFn = { publishSide() },
                 )
                 if (outcome.forceAskUser) forceAskUser = true
                 if (outcome.sessionOutputLoopKill) sessionOutputLoopKill = true
@@ -692,7 +692,7 @@ class AgentEngine(
                     lastTokenNs = lastTokenNs,
                     fileBlocks = fileBlocks,
                     lastEmittedVisible = lastEmittedVisible,
-                    emit = { emit(it) },
+                    emitEvent = { ev -> emit(ev) },
                     onBlockPreview = { blockPreviews(it) },
                 )
                 textRepetitionLocked = flags.textRepetitionLocked
@@ -1234,6 +1234,68 @@ class AgentEngine(
     // method close to the JVM's 64 KB limit, so its logic lives here instead of inline.
 
 
+    private data class NudgeNoneOutcome(
+        val stop: Boolean,
+        val forceAskUser: Boolean = false,
+        val sessionOutputLoopKill: Boolean = false,
+    )
+
+    private suspend fun handleNudgeNoneCommit(
+        text: StringBuilder,
+        calls: List<ToolCallData>,
+        working: MutableList<ChatMessage>,
+        conversation: com.androidharness.app.data.ConversationConfig,
+        config: ProviderConfig,
+        seenAnswerFingerprints: MutableList<String>,
+        thinking: StringBuilder,
+        thinkingTiming: ThinkingTiming,
+        outputTokens: Int,
+        requestStartedNs: Long,
+        firstTokenNs: Long,
+        lastTokenNs: Long,
+        reasoningTokens: Int?,
+        reasoningSetting: String?,
+        suppliedMemories: List<com.androidharness.app.core.SuppliedMemory>,
+        responseState: com.androidharness.app.core.ProviderMessageState?,
+        emitEvent: suspend (AgentEvent) -> Unit,
+        publishSideFn: suspend () -> Unit,
+    ): NudgeNoneOutcome {
+        val answerText = text.toString()
+        if (answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working)) {
+            emitEvent(
+                AgentEvent.Notice(
+                    "同一内容の回答の繰り返しを検知しました。この実行を停止します。次の指示をください。",
+                ),
+            )
+            emitEvent(AgentEvent.Finished("repeated_status_answer_suppressed"))
+            return NudgeNoneOutcome(stop = true, forceAskUser = true, sessionOutputLoopKill = true)
+        }
+        val assistant = assistantMessage(
+            conversation.isChat, text, calls, working, thinking, thinkingTiming, outputTokens,
+            requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting,
+            suppliedMemories, config.model, responseState,
+        )
+        val fp = OutputLoopDetector.answerFingerprint(answerText)
+        if (fp.isNotBlank()) {
+            if (seenAnswerFingerprints.any { it == fp }) {
+                emitEvent(AgentEvent.Notice("回答指紋の再出現を検知したため実行を停止します。"))
+                emitEvent(AgentEvent.Finished("output_loop_fingerprint_repeat"))
+                return NudgeNoneOutcome(stop = true, forceAskUser = true, sessionOutputLoopKill = true)
+            }
+            seenAnswerFingerprints += fp
+            if (seenAnswerFingerprints.size > 24) {
+                seenAnswerFingerprints.removeAt(0)
+            }
+        }
+        working += assistant
+        publishSideFn()
+        emitEvent(AgentEvent.AssistantCommitted(assistant))
+        return NudgeNoneOutcome(stop = false)
+    }
+
+
+
+
 
     private data class AnswerTextFlags(
         val textRepetitionLocked: Boolean,
@@ -1255,7 +1317,7 @@ class AgentEngine(
         lastTokenNs: Long,
         fileBlocks: FileBlockStream?,
         lastEmittedVisible: String?,
-        emit: suspend (AgentEvent) -> Unit,
+        emitEvent: suspend (AgentEvent) -> Unit,
         onBlockPreview: suspend (FileBlockStream) -> Unit,
     ): AnswerTextFlags {
         var locked = textRepetitionLocked
@@ -1288,7 +1350,7 @@ class AgentEngine(
             text.setLength(maxAnswerChars)
             android.util.Log.w("STREAM_TRACE", "answerText_hard_cap sid=$sessionId turn=$turnId textLen=${text.length}")
             streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, seq, 0)
-            emit(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
+            emitEvent(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
         }
         if (text.length >= 24 && !locked) {
             val loop = OutputLoopDetector.inspect(text.toString())
@@ -1306,8 +1368,8 @@ class AgentEngine(
                 streamTraceLogger?.trace(
                     "answerText_loop_detected", sessionId, turnId, loop.unitLength.toLong(), text.length,
                 )
-                emit(AgentEvent.DraftDiscarded)
-                emit(
+                emitEvent(AgentEvent.DraftDiscarded)
+                emitEvent(
                     AgentEvent.Notice(
                         "Output loop detected (${loop.reason}). Repeated stream dropped; tool calls for this round are cancelled.",
                     ),
@@ -1327,7 +1389,7 @@ class AgentEngine(
             streamTraceLogger?.trace(
                 "answerText_emit", sessionId, turnId, seq, visible.length, visible.hashCode(), text.length,
             )
-            emit(AgentEvent.Text(visible))
+            emitEvent(AgentEvent.Text(visible))
             if (visible.isNotEmpty()) lastVisible = visible
         } else if (isRepeatDelta) {
             android.util.Log.d(
