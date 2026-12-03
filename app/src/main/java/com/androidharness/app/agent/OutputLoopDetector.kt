@@ -68,7 +68,7 @@ object OutputLoopDetector {
     private const val PLANNING_MIN_HITS = 3
 
     private val PLANNING_LINE = Regex(
-        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ)(します|する|中|を続け)|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|@Database|@SkipQueryVerification""",
+        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理)(します|する|中|を続け)|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|@Database|@SkipQueryVerification""",
     )
 
 
@@ -110,7 +110,9 @@ object OutputLoopDetector {
         val keys = hits.map { planningKey(it) }.filter { it.isNotEmpty() }
         if (keys.isEmpty()) return null
         val top = keys.groupBy { it }.maxOf { it.value.size }
-        if (top < 3 && keys.distinct().size > 5) return null
+        // 多様性が高くても同一キーが2回以上あれば宣言ループとみなす
+        if (top < 2) return null
+        if (top < 3 && keys.distinct().size > 8) return null
         val unitLen = hits.last().length + 1
         return Result(
             true,
@@ -204,7 +206,7 @@ object OutputLoopDetector {
      */
     private fun exactLineFrequency(raw: String): Result? {
         // 2回で止める。3回待ちだとUIに既に大量が出る。
-        val lines = significantLines(raw).filter { it.length >= 30 }
+        val lines = significantLines(raw).filter { it.length >= 18 }
         if (lines.size < 2) return null
         val groups = lines.groupBy { normalize(it) }
         val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null

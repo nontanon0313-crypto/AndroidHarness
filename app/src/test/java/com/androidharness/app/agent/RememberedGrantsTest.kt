@@ -125,7 +125,7 @@ class RememberedGrantsTest {
         assertFalse(GrantPolicy.canSave("shell#curl https://example.com"))
         assertFalse(GrantPolicy.canSave("shell#"))
         assertFalse(GrantPolicy.canSave("device_owner_shell#pm list"))
-        assertFalse(GrantPolicy.canSave("git_push"))
+        assertTrue(GrantPolicy.canSave("git_push")) // 2026-11-27: push 承認の永続化を許可
         assertFalse(GrantPolicy.canSave("github_create_pull_request"))
         assertFalse(GrantPolicy.canSave("android_sdk_install"))
         assertFalse(GrantPolicy.canSave("config:abc:shell#git status"))

@@ -55,7 +55,10 @@ class OutputLoopDetectorTest {
             r.reason.contains("line-cycle") ||
                 r.reason.contains("low-uniqueness") ||
                 r.reason.contains("prefix-density") ||
-                r.reason.contains("density"),
+                r.reason.contains("density") ||
+                r.reason.contains("planning-spam") ||
+                r.reason.contains("line-repeat") ||
+                r.reason.contains("near-dup"),
         )
     }
 
