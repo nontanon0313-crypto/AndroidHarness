@@ -760,6 +760,8 @@ class AgentEngine(
                 return outcome.stop
             }
 
+
+            suspend fun streamPhase() {
             val codeTracker = LiveCodeTracker()
             emit(AgentEvent.CodeDraftsCleared)
             val fileBlocks = if (textWrites) FileBlockStream("text-file-$turnId-$iterations") else null
@@ -1058,6 +1060,9 @@ class AgentEngine(
             pendingRateLimitModel = streamRound.pendingRateLimitModel
             pendingRateLimitKeyId = streamRound.pendingRateLimitKeyId
 
+            }
+
+            suspend fun toolPhase(): Boolean {
             val nudge = nudgeFor(failure != null, text, thinking, calls.isEmpty(), conversation.isChat, scopedSearch?.budget(),
                 alwaysImages, firstChatAnswer, answerNudges, researchNudges, imageNudges)
             when (nudge) {
@@ -1073,7 +1078,7 @@ class AgentEngine(
                     working += nudgeRequest(nudge, searchDepth, scopedSearch?.budget())
                 }
                 Nudge.NONE -> if (text.isNotBlank() || calls.isNotEmpty()) {
-                    if (handleNudgeNone(text, calls, working)) break
+                    if (handleNudgeNone(text, calls, working)) return false
                 }
             }
 
@@ -1101,7 +1106,7 @@ class AgentEngine(
                     // 失敗結果の記録は onApiResult（試行ごとの実際の結果）が担当するため、
                     // ここでは二重記録しない。
                     emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure))
-                    break
+                    return false
                 }
                 nudge != Nudge.NONE -> continue
                 // A message sent during the final answer keeps the task going in this turn.
@@ -1124,7 +1129,7 @@ class AgentEngine(
                     // ここでは StreamEvent.Done ハンドラで対応する成功が確認された場合にのみ
                     // 記録し、その際にクリアする。
                     emit(AgentEvent.Finished(emptyAnswerReason(text.toString(), thinking.toString(), lastFinishReason, reasoningTokens)))
-                    break
+                    return false
                 }
             }
 
@@ -1133,7 +1138,7 @@ class AgentEngine(
                 forceAskUser = true
                 sessionOutputLoopKill = true
                 emit(AgentEvent.Finished("output_loop_aborted"))
-                break
+                return false
             }
 
             val results = LinkedHashMap<String, ToolResult>()
@@ -1194,8 +1199,13 @@ class AgentEngine(
                     imageReminders = outcome.imageReminders
                     turnFoundImage = outcome.turnFoundImage
                 }
-                is ToolRoundOutcome.Break -> break
+                is ToolRoundOutcome.Break -> return false
             }
+                return true
+            }
+
+            streamPhase()
+            if (!toolPhase()) break
         }
         } finally {
             if (hooksActive) withContext(kotlinx.coroutines.NonCancellable) {
