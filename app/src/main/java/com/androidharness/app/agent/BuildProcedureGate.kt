@@ -37,7 +37,7 @@ object BuildProcedureGate {
      * @param workspacePath 対象ワークスペースパス
      * @param projectId 対象プロジェクトID
      */
-    fun check(
+    suspend fun check(
         workspace: WorkspaceFs,
         operation: String,
         workTimelineRepository: WorkTimelineRepository? = null,
