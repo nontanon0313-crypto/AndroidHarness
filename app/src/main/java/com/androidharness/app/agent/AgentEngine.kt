@@ -723,6 +723,12 @@ class AgentEngine(
             var requestStartedNs = System.nanoTime()
             var firstTokenNs = 0L
             var lastTokenNs = 0L
+            var failure: String? = null
+            var recoverableFailure = false
+            var outputLoopAbort = false
+            var pendingRateLimitHitId: String? = null
+            var currentRequestId = ""
+            var lastFinishReason: String? = null
 
             /**
              * Nudge.NONE 分岐におけるアシスタント回答のコミットと、
@@ -761,7 +767,7 @@ class AgentEngine(
             }
 
 
-            suspend fun streamPhase() {
+            suspend fun streamPhase(): Boolean {
             val codeTracker = LiveCodeTracker()
             emit(AgentEvent.CodeDraftsCleared)
             val fileBlocks = if (textWrites) FileBlockStream("text-file-$turnId-$iterations") else null
@@ -773,7 +779,7 @@ class AgentEngine(
             // round are dropped so a looping model cannot flood the UI.
             var textRepetitionLocked = false
             // ループ検知後はツール実行も打ち切り、同じ宣言ラウンドを続けない。
-            var outputLoopAbort = false
+            outputLoopAbort = false
             // Argument fragments seen per call; one fragment for a whole write means the server buffered it.
             val argumentFragments = HashMap<String, Int>()
 
@@ -882,12 +888,12 @@ class AgentEngine(
 
             /** 429 発生時に取得した hitId。このリクエスト実行単位の成功時のみ rate_limit_cleared に使用する。
              * requestRound() の各試行で共有され、リクエスト失敗・キャンセル・ユーザー停止時にリセットされる。 */
-            var pendingRateLimitHitId: String? = null
+            pendingRateLimitHitId = null
 
             // attemptCounter is declared before streamEventHandler so the handler
             // can reference it when merging usage data into the pre-registered entry.
             var attemptCounter = 0
-            var currentRequestId = ""
+            currentRequestId = ""
             /** 試行番号 → その試行の requestId。onApiResult で実際の結果を同じ ID に紐付ける。 */
             val attemptRequestIds = mutableMapOf<Int, String>()
             val streamRound = StreamRoundState(
@@ -926,7 +932,7 @@ class AgentEngine(
             // Request attempt loop: transient failures (429/5xx/network) are
             // retried with backoff, but ONLY while nothing has streamed yet,
             // re-emitting deltas the UI already showed would duplicate output.
-            var recoverableFailure = false
+            recoverableFailure = false
             val managedFallback = kotlin.coroutines.coroutineContext[com.androidharness.app.llm.FallbackRun]?.policy()?.enabled == true
             // The router guards each attempt with the user's window (10 min for local
             // models), so the outer guard waits a little longer than either.
@@ -998,7 +1004,7 @@ class AgentEngine(
                     )
                 },
             )
-            var failure = requestRound(allowRetries = !localChat && !managedFallback)
+            failure = requestRound(allowRetries = !localChat && !managedFallback)
 
             // Dynamic vision degradation fallback: if provider rejected image input,
             // strip images from working history and retry without failing the turn.
@@ -1020,7 +1026,7 @@ class AgentEngine(
             // would only fail the same way when resumed.
             if (!responseStarted && (!localChat || agentContextEnabled) && working.size > 1) {
                 // compact() announces it and saves the learned window, so this path adds no suspension.
-                if (budget.recover(failure, estimate.total, bufferKey)) continue
+                if (budget.recover(failure, estimate.total, bufferKey)) return false
             }
 
             // Silence after thinking that ends in a stall or an empty reply is how a server that
@@ -1060,6 +1066,8 @@ class AgentEngine(
             pendingRateLimitModel = streamRound.pendingRateLimitModel
             pendingRateLimitKeyId = streamRound.pendingRateLimitKeyId
 
+            }
+                return true
             }
 
             suspend fun toolPhase(): Boolean {
@@ -1108,9 +1116,9 @@ class AgentEngine(
                     emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure))
                     return false
                 }
-                nudge != Nudge.NONE -> continue
+                nudge != Nudge.NONE -> return true
                 // A message sent during the final answer keeps the task going in this turn.
-                calls.isEmpty() && takeSteering() -> continue
+                calls.isEmpty() && takeSteering() -> return true
                 calls.isEmpty() && hooksActive && runContext.stopRequested.get() == null && run {
                     // Claude Code's Stop hook: a block keeps the agent working with the hook's reason as feedback.
                     val stop = hook(com.androidharness.app.config.HookEvents.STOP, kotlinx.serialization.json.buildJsonObject {
@@ -1122,7 +1130,7 @@ class AgentEngine(
                     emit(AgentEvent.Notice("Continuing because of a plugin hook. $reason"))
                     working += ChatMessage(role = Role.USER, text = "Stop hook feedback:\n$reason")
                     true
-                } -> continue
+                } -> return true
                 calls.isEmpty() -> {
                     // 正常終了（成功）時も、pendingRateLimitHitId はクリアしない。
                     // 次のリクエストが成功した際に rate_limit_cleared を記録するため、
@@ -1200,13 +1208,12 @@ class AgentEngine(
                     turnFoundImage = outcome.turnFoundImage
                 }
                 is ToolRoundOutcome.Break -> return false
-            }
                 return true
             }
 
-            streamPhase()
+            if (!streamPhase()) continue
             if (!toolPhase()) break
-        }
+            }
         } finally {
             if (hooksActive) withContext(kotlinx.coroutines.NonCancellable) {
                 runCatching { hook(com.androidharness.app.config.HookEvents.SESSION_END, kotlinx.serialization.json.buildJsonObject { put("reason", "other") }) }
