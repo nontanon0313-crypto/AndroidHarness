@@ -595,48 +595,29 @@ class AgentEngine(
                 calls: List<ToolCallData>,
                 working: MutableList<ChatMessage>,
             ): Boolean {
-                val answerText = text.toString()
-                if (answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working)) {
-                    // ラウンドをまたぐ同一・近似回答の連発。ツール有無を問わず停止する。
-                    forceAskUser = true
-                    sessionOutputLoopKill = true
-                    emit(AgentEvent.Notice(
-                        "同一内容の回答の繰り返しを検知しました。この実行を停止します。" +
-                            "次の指示をください。",
-                    ))
-                    // 重複本文はコミットせず、短い停止メッセージだけを残す
-                    working += ChatMessage(
-                        role = Role.ASSISTANT,
-                        text = "同じ報告の繰り返しを停止しました。CI/長時間ジョブの完了待ちでは追加の進捗報告を行いません。" +
-                            "完了後に結果を共有するか、次の指示をください。",
-                    )
-                    publishSide()
-                    emit(AgentEvent.AssistantCommitted(working.last()))
-                    emit(AgentEvent.Finished("repeated_status_answer_suppressed"))
-                    return true
-                }
-
-                val assistant = assistantMessage(conversation.isChat, text, calls, working, thinking, thinkingTiming, outputTokens,
-                    requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting, suppliedMemories, config.model, responseState)
-                // 指紋を記録。次ラウンド以降の answersSimilar 比較用。
-                val fp = OutputLoopDetector.answerFingerprint(answerText)
-                if (fp.isNotBlank()) {
-                    if (seenAnswerFingerprints.any { it == fp }) {
-                        forceAskUser = true
-                        sessionOutputLoopKill = true
-                        emit(AgentEvent.Notice("回答指紋の再出現を検知したため実行を停止します。"))
-                        emit(AgentEvent.Finished("output_loop_fingerprint_repeat"))
-                        return true
-                    }
-                    seenAnswerFingerprints += fp
-                    if (seenAnswerFingerprints.size > 24) {
-                        seenAnswerFingerprints.removeAt(0)
-                    }
-                }
-                working += assistant
-                publishSide()
-                emit(AgentEvent.AssistantCommitted(assistant))
-                return false
+                val outcome = handleNudgeNoneCommit(
+                    text = text,
+                    calls = calls,
+                    working = working,
+                    conversation = conversation,
+                    config = config,
+                    seenAnswerFingerprints = seenAnswerFingerprints,
+                    thinking = thinking,
+                    thinkingTiming = thinkingTiming,
+                    outputTokens = outputTokens,
+                    requestStartedNs = requestStartedNs,
+                    firstTokenNs = firstTokenNs,
+                    lastTokenNs = lastTokenNs,
+                    reasoningTokens = reasoningTokens,
+                    reasoningSetting = reasoningSetting,
+                    suppliedMemories = suppliedMemories,
+                    responseState = responseState,
+                    emit = { emit(it) },
+                    publishSide = { publishSide() },
+                )
+                if (outcome.forceAskUser) forceAskUser = true
+                if (outcome.sessionOutputLoopKill) sessionOutputLoopKill = true
+                return outcome.stop
             }
 
             val codeTracker = LiveCodeTracker()
@@ -700,69 +681,26 @@ class AgentEngine(
             }
 
             suspend fun answerText(delta: String) {
-                val seq = streamSeq.incrementAndGet()
-                android.util.Log.d("STREAM_TRACE", "answerText_in sid=$sessionId turn=$turnId seq=$seq deltaLen=${delta.length} deltaHash=${delta.hashCode()}")
-                streamTraceLogger?.trace("answerText_in", sessionId, turnId, seq, delta.length, delta.hashCode())
-                if (textRepetitionLocked) {
-                    streamTraceLogger?.trace("answerText_locked", sessionId, turnId, seq, delta.length)
-                    return
-                }
-                if (delta.isNotEmpty()) {
-                    val now = System.nanoTime()
-                    if (firstTokenNs == 0L) firstTokenNs = now
-                    lastTokenNs = now
-                }
-                val visible = fileBlocks?.feed(delta) ?: delta
-                text.append(visible)
-                // Hard cap: any single-round answer longer than this is treated as a runaway
-                // loop even if pattern detectors miss it (prevents UI/log flood for any message).
-                val maxAnswerChars = 8_000
-                if (text.length > maxAnswerChars && !textRepetitionLocked) {
-                    textRepetitionLocked = true
-                    text.setLength(maxAnswerChars)
-                    android.util.Log.w(
-                        "STREAM_TRACE",
-                        "answerText_hard_cap sid=$sessionId turn=$turnId textLen=${text.length}",
-                    )
-                    streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, seq, 0)
-                    emit(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
-                }
-                // Robust loop detection (line + cycle + density + uniqueness + blocks).
-                if (text.length >= 24 && !textRepetitionLocked) {
-                    val loop = OutputLoopDetector.inspect(text.toString())
-                    if (loop.detected) {
-                        textRepetitionLocked = true
-                        outputLoopAbort = true
-                        forceAskUser = true
-                        val stripped = OutputLoopDetector.strip(text.toString(), maxRepeats = 2)
-                        text.setLength(0)
-                        text.append(stripped)
-                        android.util.Log.w(
-                            "STREAM_TRACE",
-                            "answerText_loop_detected sid=$sessionId turn=$turnId reason=${loop.reason} textLen=${text.length}",
-                        )
-                        streamTraceLogger?.trace("answerText_loop_detected", sessionId, turnId, loop.unitLength.toLong(), text.length)
-                        emit(AgentEvent.DraftDiscarded)
-                        emit(AgentEvent.Notice(
-                            "Output loop detected (${loop.reason}). Repeated stream dropped; tool calls for this round are cancelled.",
-                        ))
-                    }
-                }
-                if (textRepetitionLocked) {
-                    fileBlocks?.let { blockPreviews(it) }
-                    return
-                }
-                val isRepeatDelta = visible.isNotEmpty() && visible == lastEmittedVisible
-                if ((visible.isNotEmpty() || fileBlocks == null) && !isRepeatDelta) {
-                    android.util.Log.d("STREAM_TRACE", "answerText_emit sid=$sessionId turn=$turnId seq=$seq visibleLen=${visible.length} visibleHash=${visible.hashCode()} liveLen=${text.length}")
-                    streamTraceLogger?.trace("answerText_emit", sessionId, turnId, seq, visible.length, visible.hashCode(), text.length)
-                    emit(AgentEvent.Text(visible))
-                    if (visible.isNotEmpty()) lastEmittedVisible = visible
-                } else if (isRepeatDelta) {
-                    android.util.Log.d("STREAM_TRACE", "answerText_suppress_repeat sid=$sessionId turn=$turnId seq=$seq visibleLen=${visible.length}")
-                    streamTraceLogger?.trace("answerText_suppress_repeat", sessionId, turnId, seq, visible.length)
-                }
-                fileBlocks?.let { blockPreviews(it) }
+                val flags = processAnswerTextDelta(
+                    delta = delta,
+                    sessionId = sessionId,
+                    turnId = turnId,
+                    streamSeq = streamSeq,
+                    text = text,
+                    textRepetitionLocked = textRepetitionLocked,
+                    firstTokenNs = firstTokenNs,
+                    lastTokenNs = lastTokenNs,
+                    fileBlocks = fileBlocks,
+                    lastEmittedVisible = lastEmittedVisible,
+                    emit = { emit(it) },
+                    onBlockPreview = { blockPreviews(it) },
+                )
+                textRepetitionLocked = flags.textRepetitionLocked
+                outputLoopAbort = outputLoopAbort || flags.outputLoopAbort
+                if (flags.forceAskUser) forceAskUser = true
+                firstTokenNs = flags.firstTokenNs
+                lastTokenNs = flags.lastTokenNs
+                lastEmittedVisible = flags.lastEmittedVisible
             }
 
             /** Thinking stream: same loop lock so status spam via reasoning is stopped too. */
@@ -1294,6 +1232,113 @@ class AgentEngine(
 
     // The helpers below hold parts of the run loop. That loop compiles to one coroutine
     // method close to the JVM's 64 KB limit, so its logic lives here instead of inline.
+
+
+
+    private data class AnswerTextFlags(
+        val textRepetitionLocked: Boolean,
+        val outputLoopAbort: Boolean,
+        val forceAskUser: Boolean,
+        val firstTokenNs: Long,
+        val lastTokenNs: Long,
+        val lastEmittedVisible: String?,
+    )
+
+    private suspend fun processAnswerTextDelta(
+        delta: String,
+        sessionId: String,
+        turnId: String,
+        streamSeq: java.util.concurrent.atomic.AtomicLong,
+        text: StringBuilder,
+        textRepetitionLocked: Boolean,
+        firstTokenNs: Long,
+        lastTokenNs: Long,
+        fileBlocks: FileBlockStream?,
+        lastEmittedVisible: String?,
+        emit: suspend (AgentEvent) -> Unit,
+        onBlockPreview: suspend (FileBlockStream) -> Unit,
+    ): AnswerTextFlags {
+        var locked = textRepetitionLocked
+        var abort = false
+        var forceAsk = false
+        var firstNs = firstTokenNs
+        var lastNs = lastTokenNs
+        var lastVisible = lastEmittedVisible
+
+        val seq = streamSeq.incrementAndGet()
+        android.util.Log.d(
+            "STREAM_TRACE",
+            "answerText_in sid=$sessionId turn=$turnId seq=$seq deltaLen=${delta.length} deltaHash=${delta.hashCode()}",
+        )
+        streamTraceLogger?.trace("answerText_in", sessionId, turnId, seq, delta.length, delta.hashCode())
+        if (locked) {
+            streamTraceLogger?.trace("answerText_locked", sessionId, turnId, seq, delta.length)
+            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+        }
+        if (delta.isNotEmpty()) {
+            val now = System.nanoTime()
+            if (firstNs == 0L) firstNs = now
+            lastNs = now
+        }
+        val visible = fileBlocks?.feed(delta) ?: delta
+        text.append(visible)
+        val maxAnswerChars = 8_000
+        if (text.length > maxAnswerChars && !locked) {
+            locked = true
+            text.setLength(maxAnswerChars)
+            android.util.Log.w("STREAM_TRACE", "answerText_hard_cap sid=$sessionId turn=$turnId textLen=${text.length}")
+            streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, seq, 0)
+            emit(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
+        }
+        if (text.length >= 24 && !locked) {
+            val loop = OutputLoopDetector.inspect(text.toString())
+            if (loop.detected) {
+                locked = true
+                abort = true
+                forceAsk = true
+                val stripped = OutputLoopDetector.strip(text.toString(), maxRepeats = 2)
+                text.setLength(0)
+                text.append(stripped)
+                android.util.Log.w(
+                    "STREAM_TRACE",
+                    "answerText_loop_detected sid=$sessionId turn=$turnId reason=${loop.reason} textLen=${text.length}",
+                )
+                streamTraceLogger?.trace(
+                    "answerText_loop_detected", sessionId, turnId, loop.unitLength.toLong(), text.length,
+                )
+                emit(AgentEvent.DraftDiscarded)
+                emit(
+                    AgentEvent.Notice(
+                        "Output loop detected (${loop.reason}). Repeated stream dropped; tool calls for this round are cancelled.",
+                    ),
+                )
+            }
+        }
+        if (locked) {
+            fileBlocks?.let { onBlockPreview(it) }
+            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+        }
+        val isRepeatDelta = visible.isNotEmpty() && visible == lastVisible
+        if ((visible.isNotEmpty() || fileBlocks == null) && !isRepeatDelta) {
+            android.util.Log.d(
+                "STREAM_TRACE",
+                "answerText_emit sid=$sessionId turn=$turnId seq=$seq visibleLen=${visible.length} visibleHash=${visible.hashCode()} liveLen=${text.length}",
+            )
+            streamTraceLogger?.trace(
+                "answerText_emit", sessionId, turnId, seq, visible.length, visible.hashCode(), text.length,
+            )
+            emit(AgentEvent.Text(visible))
+            if (visible.isNotEmpty()) lastVisible = visible
+        } else if (isRepeatDelta) {
+            android.util.Log.d(
+                "STREAM_TRACE",
+                "answerText_suppress_repeat sid=$sessionId turn=$turnId seq=$seq visibleLen=${visible.length}",
+            )
+            streamTraceLogger?.trace("answerText_suppress_repeat", sessionId, turnId, seq, visible.length)
+        }
+        fileBlocks?.let { onBlockPreview(it) }
+        return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+    }
 
     private data class RateLimitNote(
         val hitId: String?,
