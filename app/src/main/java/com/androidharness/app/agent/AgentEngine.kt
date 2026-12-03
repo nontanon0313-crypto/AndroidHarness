@@ -404,6 +404,14 @@ class AgentEngine(
          */
         var forceAskUser = false
 
+        /**
+         * この run 内で既に出した回答の指紋。ラウンドをまたいで同一・近似の回答が
+         * 再出現したら即停止する（1ストリーム内検知の穴を塞ぐ）。
+         */
+        val seenAnswerFingerprints = mutableListOf<String>()
+        /** 出力ループで停止したあと、追加ラウンドを一切回さない。 */
+        var sessionOutputLoopKill = false
+
         /** 無進捗ループ検出の上限。この回数連続で進捗がないと実行を停止する。 */
         val maxNoProgressRounds = 3
         /** 同じ判断のまま結果が変わらない場合の上限（方針変更1回を含めてこの回数で中止）。 */
@@ -433,6 +441,12 @@ class AgentEngine(
         var pendingRateLimitKeyId: String? = null
         while (true) {
             kotlin.coroutines.coroutineContext[TaskBudget]?.check()
+            if (sessionOutputLoopKill) {
+                forceAskUser = true
+                emit(AgentEvent.Notice("出力ループによりこの実行を停止しています。次の指示をください。"))
+                emit(AgentEvent.Finished("output_loop_session_killed"))
+                break
+            }
             // Results land only between model requests. Persist before acknowledging so
             // navigation, a new user turn, or process death cannot eat a completion.
             if (subagentRuns != null) deliverSubagentResults(subagentRuns, sessionId, working) { emit(it) }
@@ -582,13 +596,13 @@ class AgentEngine(
                 working: MutableList<ChatMessage>,
             ): Boolean {
                 val answerText = text.toString()
-                if (calls.isEmpty() && answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working)) {
-                    // ラウンドをまたぐ同一ステータス報告の連発を検知。
-                    // 1ストリーム内の OutputLoopDetector では「各ラウンド1通」の繰り返しを止められない。
+                if (answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working)) {
+                    // ラウンドをまたぐ同一・近似回答の連発。ツール有無を問わず停止する。
                     forceAskUser = true
+                    sessionOutputLoopKill = true
                     emit(AgentEvent.Notice(
-                        "同一内容の回答の繰り返しを検知しました。追加のステータス報告は停止します。" +
-                            "長時間待ちは github_workflow_wait を1回使うか、ユーザー指示を待ってください。",
+                        "同一内容の回答の繰り返しを検知しました。この実行を停止します。" +
+                            "次の指示をください。",
                     ))
                     // 重複本文はコミットせず、短い停止メッセージだけを残す
                     working += ChatMessage(
@@ -604,6 +618,21 @@ class AgentEngine(
 
                 val assistant = assistantMessage(conversation.isChat, text, calls, working, thinking, thinkingTiming, outputTokens,
                     requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting, suppliedMemories, config.model, responseState)
+                // 指紋を記録。次ラウンド以降の answersSimilar 比較用。
+                val fp = OutputLoopDetector.answerFingerprint(answerText)
+                if (fp.isNotBlank()) {
+                    if (seenAnswerFingerprints.any { it == fp }) {
+                        forceAskUser = true
+                        sessionOutputLoopKill = true
+                        emit(AgentEvent.Notice("回答指紋の再出現を検知したため実行を停止します。"))
+                        emit(AgentEvent.Finished("output_loop_fingerprint_repeat"))
+                        return true
+                    }
+                    seenAnswerFingerprints += fp
+                    if (seenAnswerFingerprints.size > 24) {
+                        seenAnswerFingerprints.removeAt(0)
+                    }
+                }
                 working += assistant
                 publishSide()
                 emit(AgentEvent.AssistantCommitted(assistant))
@@ -687,7 +716,7 @@ class AgentEngine(
                 text.append(visible)
                 // Hard cap: any single-round answer longer than this is treated as a runaway
                 // loop even if pattern detectors miss it (prevents UI/log flood for any message).
-                val maxAnswerChars = 24_000
+                val maxAnswerChars = 8_000
                 if (text.length > maxAnswerChars && !textRepetitionLocked) {
                     textRepetitionLocked = true
                     text.setLength(maxAnswerChars)
@@ -699,7 +728,7 @@ class AgentEngine(
                     emit(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
                 }
                 // Robust loop detection (line + cycle + density + uniqueness + blocks).
-                if (text.length >= 40 && !textRepetitionLocked) {
+                if (text.length >= 24 && !textRepetitionLocked) {
                     val loop = OutputLoopDetector.inspect(text.toString())
                     if (loop.detected) {
                         textRepetitionLocked = true
@@ -754,7 +783,7 @@ class AgentEngine(
                     emit(AgentEvent.Notice("Thinking text exceeded $maxThinkingChars chars; further thinking dropped (possible output loop)."))
                     return
                 }
-                if (thinking.length >= 40) {
+                if (thinking.length >= 24) {
                     val loop = OutputLoopDetector.inspect(thinking.toString())
                     if (loop.detected) {
                         thinkingRepetitionLocked = true
@@ -1134,6 +1163,7 @@ class AgentEngine(
             // 出力ループ検知済みならツールを実行せず終了する（同じ「確認します」ラウンドの継続を防ぐ）。
             if (outputLoopAbort) {
                 forceAskUser = true
+                sessionOutputLoopKill = true
                 emit(AgentEvent.Finished("output_loop_aborted"))
                 break
             }
@@ -3981,33 +4011,25 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
     }
 
     /**
-     * ラウンドをまたぐ同一ステータス報告の連発を検知し、重複なら本文をコミットせず停止する。
-     * 1ストリーム内の OutputLoopDetector では「各ラウンド1通」の繰り返しを止められないため、
-     * ラウンド間の回答本文を比較してガードする。
-     *
-     * @return true なら呼び出し側で break してラウンドを終了（重複を抑制）。false なら通常通りコミット進行。
-     */
-    /**
-     * ラウンドをまたぐ同一ステータス報告の連発を検知する。
-     * 1ストリーム内の OutputLoopDetector では「各ラウンド1通」の繰り返しを止められないため、
-     * ラウンド間の回答本文を比較してガードする。
-     *
-     * @return true なら重複と判定（呼び出し側で停止処理を行う）。false なら通常通り進行。
+     * ラウンドをまたぐ同一・近似回答の連発を検知する（ツール有無を問わない）。
      */
     private fun isRepeatedStatusAnswer(
         answerText: String,
         calls: List<ToolCallData>,
         working: List<ChatMessage>,
     ): Boolean {
-        if (calls.isNotEmpty() || answerText.isBlank()) return false
-        val prior = working.asReversed().firstOrNull { it.role == Role.ASSISTANT && it.text.isNotBlank() }?.text
-        return prior != null && OutputLoopDetector.answersSimilar(prior, answerText)
+        if (answerText.isBlank()) return false
+        // ツール有無に関わらず、本文が過去のアシスタント回答と近似なら重複とみなす。
+        // （ツール付きでも「確認します」宣言だけ連発する経路を塞ぐ。）
+        val priors = working.asReversed().filter { it.role == Role.ASSISTANT && it.text.isNotBlank() }.take(8)
+        var similarCount = 0
+        for (p in priors) {
+            if (OutputLoopDetector.answersSimilar(p.text, answerText)) {
+                similarCount++
+                if (similarCount >= 1) return true
+            }
+        }
+        return false
     }
 
-    /**
-     * Nudge.NONE 分岐におけるアシスタント回答のコミットと、
-     * ラウンドをまたぐ同一ステータス報告の抑制を行う。
-     *
-     * @return true なら重複によりループを終了（呼び出し側で break すること）。
-     */
 }

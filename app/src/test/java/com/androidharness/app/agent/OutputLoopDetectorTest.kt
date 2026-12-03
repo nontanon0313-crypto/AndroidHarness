@@ -205,4 +205,32 @@ class OutputLoopDetectorTest {
         assertFalse(OutputLoopDetector.answersSimilar(a, "全く別の回答で、ビルドが成功しました。成果物を配置します。"))
     }
 
+
+    /** 実害再現: @Database / @SkipQueryVerification 宣言の同一段落連発. */
+    @Test
+    fun `SkipQueryVerification planning spam is detected at third copy`() {
+        val unit = "2つの `@Database` クラスがあります。`@SkipQueryVerification` を追加して `DatabaseVerifier` をスキップします。これは最小限の修正で、Harness で対応可能です。"
+        val next = "まず `Database.kt` の `@Database` アノテーション部分を確認します。"
+        val raw = (unit + "\n\n" + next + "\n\n").repeat(3)
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected Database annotation loop, got reason=${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `exact identical long line twice is detected`() {
+        val line = "これは十分に長い同一ステータス行で、二回出たらループとみなします。"
+        val raw = listOf(line, "他の行", line).joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected exact-line-freq, got ${r.reason}", r.detected)
+        assertTrue(r.reason.contains("exact-line-freq") || r.reason.contains("line-repeat") || r.reason.contains("cycle"))
+    }
+
+    @Test
+    fun `two identical planning paragraphs are detected`() {
+        val unit = "ソースコード関連のサイズを確認します。問題がなければ次に進みます。"
+        val raw = unit + "\n\n" + unit
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected paragraph or line freq, got ${r.reason}", r.detected)
+    }
+
 }

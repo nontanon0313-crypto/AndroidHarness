@@ -40,8 +40,8 @@ object OutputLoopDetector {
      */
     private const val MAX_UNIT = 8_000
     private const val MIN_LINE_LEN = 6
-    private const val LINE_REPEAT_THRESHOLD = 3
-    private const val BLOCK_REPEAT_THRESHOLD = 3
+    private const val LINE_REPEAT_THRESHOLD = 2
+    private const val BLOCK_REPEAT_THRESHOLD = 2
     private const val SHORT_RUN_THRESHOLD = 8
     /** Check cycle periods 2..CYCLE_PERIODS (was 3; longer cycles were missed). */
     private const val CYCLE_PERIODS = 8
@@ -49,32 +49,35 @@ object OutputLoopDetector {
     private const val CYCLE_MIN_REPEATS = 2
     /** Was 20/5: planning spam of ~2–4 variants needs a tighter window to fire early. */
     private const val DENSITY_WINDOW = 12
-    private const val DENSITY_THRESHOLD = 4
+    private const val DENSITY_THRESHOLD = 3
     private const val NEAR_DUP_PREFIX = 12
     /**
      * Was 15/0.35: "I'll check size" loops reach dozens of lines but detection waited too long;
      * already-emitted UI text could not be retracted. Fire earlier.
      */
-    private const val UNIQUENESS_MIN_LINES = 8
-    private const val UNIQUENESS_RATIO = 0.40
+    private const val UNIQUENESS_MIN_LINES = 6
+    private const val UNIQUENESS_RATIO = 0.50
     /** Section/paragraph repeat: min section size and min repeats. */
     private const val SECTION_MIN_CHARS = 80
-    private const val SECTION_MIN_REPEATS = 3
+    private const val SECTION_MIN_REPEATS = 2
     /**
      * 「確認します」「実行します」など意図表明だけの行が直近に密集しているとループ。
      * ツールを呼ばずに同じ宣言を連発する障害（du -sh / AppContainer 探索の無限宣言）向け。
      */
     private const val PLANNING_WINDOW = 16
-    private const val PLANNING_MIN_HITS = 6
+    private const val PLANNING_MIN_HITS = 3
 
     private val PLANNING_LINE = Regex(
-        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機)(します|する|中|を続け|します。)|を実行します|du\s+-sh|grep\s+で|を検索します""",
+        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ)(します|する|中|を続け)|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|@Database|@SkipQueryVerification""",
     )
+
 
     fun inspect(raw: String): Result {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
 
         lineRepeat(raw)?.let { return it }
+        exactLineFrequency(raw)?.let { return it }
+        paragraphFrequency(raw)?.let { return it }
         lineCycle(raw)?.let { return it }
         lineDensity(raw)?.let { return it }
         prefixDensity(raw)?.let { return it }
@@ -190,6 +193,45 @@ object OutputLoopDetector {
             return Result(true, count, last.length + 1, "line-repeat x$count: ${last.take(60)}")
         }
         return null
+    }
+
+
+    /**
+     * Same long line appears 3+ times anywhere in the buffer (not only as a trailing run).
+     * Catches A B A B… where each "A" is an identical multi-sentence status paragraph.
+     * This is the failure mode in Database/@SkipQueryVerification planning floods.
+     */
+    private fun exactLineFrequency(raw: String): Result? {
+        // 2回で止める。3回待ちだとUIに既に大量が出る。
+        val lines = significantLines(raw).filter { it.length >= 30 }
+        if (lines.size < 2) return null
+        val groups = lines.groupBy { normalize(it) }
+        val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null
+        if (hits.size < 2) return null
+        return Result(
+            true,
+            hits.size,
+            (key.length + 1).coerceAtLeast(MIN_UNIT),
+            "exact-line-freq x${hits.size}: ${key.take(60)}",
+        )
+    }
+
+
+    /** Identical paragraph (blank-line separated, >= 60 chars) appears 3+ times. */
+    private fun paragraphFrequency(raw: String): Result? {
+        val paras = raw.split(Regex("\n{2,}"))
+            .map { normalize(it) }
+            .filter { it.length >= 48 }
+        if (paras.size < 2) return null
+        val groups = paras.groupBy { it.take(200) }
+        val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null
+        if (hits.size < 2) return null
+        return Result(
+            true,
+            hits.size,
+            (key.length + 1).coerceAtLeast(MIN_UNIT),
+            "paragraph-freq x${hits.size}: ${key.take(60)}",
+        )
     }
 
     /** A B A B A B… or A B C A B C… at the end of the line list. */
