@@ -262,6 +262,72 @@ class AgentEngine(
         /** Live per-chat override or app default, re-read between model requests. */
         autoCompactTokens: suspend () -> Int = { 0 },
     ): Flow<AgentEvent> = channelFlow {
+        runAgentChannel(
+            scope = this,
+            sessionId = sessionId,
+            turnId = turnId,
+            taskId = taskId,
+            config = config,
+            apiKey = apiKey,
+            history = history,
+            permissionMode = permissionMode,
+            sessionAllowedTools = sessionAllowedTools,
+            workspace = workspace,
+            options = options,
+            maxContextTokens = maxContextTokens,
+            mode = mode,
+            steering = steering,
+            maxIterations = maxIterations,
+            extraTools = extraTools,
+            resolveSubagentModel = resolveSubagentModel,
+            repoMapEnabled = repoMapEnabled,
+            pinnedInstructions = pinnedInstructions,
+            durableEvent = durableEvent,
+            conversation = conversation,
+            searchDepth = searchDepth,
+            chatImageFrequency = chatImageFrequency,
+            chatInstructions = chatInstructions,
+            subagentRuns = subagentRuns,
+            projectConfiguration = projectConfiguration,
+            pluginsApproved = pluginsApproved,
+            autoCompactTokens = autoCompactTokens,
+        )
+    }
+
+    private suspend fun runAgentChannel(
+        scope: kotlinx.coroutines.channels.ProducerScope<AgentEvent>,
+        sessionId: String,
+        turnId: String,
+        taskId: String?,
+        config: ProviderConfig,
+        apiKey: String,
+        history: List<ChatMessage>,
+        permissionMode: suspend () -> PermissionMode,
+        sessionAllowedTools: MutableSet<String>,
+        workspace: WorkspaceFs,
+        options: RequestOptions,
+        maxContextTokens: Int,
+        mode: AgentMode,
+        steering: SteeringInbox?,
+        maxIterations: Int,
+        extraTools: List<com.androidharness.app.tools.Tool>,
+        resolveSubagentModel: (suspend (String) -> SubagentModelResolution)?,
+        repoMapEnabled: Boolean,
+        pinnedInstructions: String,
+        durableEvent: (suspend (AgentEvent) -> Unit)?,
+        conversation: com.androidharness.app.data.ConversationConfig,
+        searchDepth: com.androidharness.app.data.SearchDepth,
+        chatImageFrequency: com.androidharness.app.data.ImageFrequency,
+        chatInstructions: String,
+        subagentRuns: SubagentRuns?,
+        projectConfiguration: com.androidharness.app.config.HarnessConfig?,
+        pluginsApproved: Boolean,
+        autoCompactTokens: suspend () -> Int,
+    ) {
+        // config is mutated on provider switch; keep a local var
+        var config = config
+        with(scope) {
+
         val streamSeq = java.util.concurrent.atomic.AtomicLong(0)
         // ワークスペースの種類（デフォルト/SAF/SSH）にかかわらず、共通の appPrivateRoot に
         // 診断ログを保存する。streamTraceLogger はアプリ内で一度だけ初期化され、
@@ -779,21 +845,6 @@ class AgentEngine(
             )
             val streamEventHandler: suspend (StreamEvent) -> Unit = { event ->
                 dispatchMainStreamEvent(event, streamRound)
-                // write back mutable fields that the outer loop reads after the stream
-                thinkingTiming = streamRound.thinkingTiming
-                responseStarted = streamRound.responseStarted
-                config = streamRound.config
-                responseState = streamRound.responseState
-                reasoningSetting = streamRound.reasoningSetting
-                outputTokens = streamRound.outputTokens
-                reasoningTokens = streamRound.reasoningTokens
-                lastFinishReason = streamRound.lastFinishReason
-                currentRequestId = streamRound.currentRequestId
-                pendingRateLimitHitId = streamRound.pendingRateLimitHitId
-                pendingRateLimitHitAtResume = streamRound.pendingRateLimitHitAtResume
-                pendingRateLimitProvider = streamRound.pendingRateLimitProvider
-                pendingRateLimitModel = streamRound.pendingRateLimitModel
-                pendingRateLimitKeyId = streamRound.pendingRateLimitKeyId
             }
 
             // Request attempt loop: transient failures (429/5xx/network) are
@@ -917,6 +968,22 @@ class AgentEngine(
             // Anthropic an empty content array (a 400) and teaches the model
             // that silence was acceptable. Instead, nudge it once to actually
             // answer; if it still won't, end with a visible reason.
+            // StreamRoundState に溜めた結果を外側のローカルへ反映
+            thinkingTiming = streamRound.thinkingTiming
+            responseStarted = streamRound.responseStarted
+            config = streamRound.config
+            responseState = streamRound.responseState
+            reasoningSetting = streamRound.reasoningSetting
+            outputTokens = streamRound.outputTokens
+            reasoningTokens = streamRound.reasoningTokens
+            lastFinishReason = streamRound.lastFinishReason
+            currentRequestId = streamRound.currentRequestId
+            pendingRateLimitHitId = streamRound.pendingRateLimitHitId
+            pendingRateLimitHitAtResume = streamRound.pendingRateLimitHitAtResume
+            pendingRateLimitProvider = streamRound.pendingRateLimitProvider
+            pendingRateLimitModel = streamRound.pendingRateLimitModel
+            pendingRateLimitKeyId = streamRound.pendingRateLimitKeyId
+
             val nudge = nudgeFor(failure != null, text, thinking, calls.isEmpty(), conversation.isChat, scopedSearch?.budget(),
                 alwaysImages, firstChatAnswer, answerNudges, researchNudges, imageNudges)
             when (nudge) {
@@ -1062,8 +1129,8 @@ class AgentEngine(
             }
         }
         }
+        }
     }
-
 
 
     /**
