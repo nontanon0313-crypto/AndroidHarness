@@ -1008,7 +1008,8 @@ class AgentEngine(
 
             // Dynamic vision degradation fallback: if provider rejected image input,
             // strip images from working history and retry without failing the turn.
-            if (!localChat && !responseStarted && failure != null && isVisionError(failure) && working.any { it.imageData.isNotEmpty() }) {
+            val failureForVision = failure
+            if (!localChat && !responseStarted && failureForVision != null && isVisionError(failureForVision) && working.any { it.imageData.isNotEmpty() }) {
                 val stripped = ContextHygiene.stripImages(working)
                 working.clear()
                 working.addAll(stripped)
