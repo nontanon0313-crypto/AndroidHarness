@@ -38,6 +38,11 @@ class WorkResumptionManagerTest {
         val calls = mutableListOf<String>()
         var staleResetCount = 0
         var runningResetCount = 0
+        val leaseOwners = mutableMapOf<String, String>()
+        val leaseExpiresAt = mutableMapOf<String, Long>()
+        val resumptionFlags = mutableMapOf<String, Int>()
+        val resumptionAttemptCounts = mutableMapOf<String, Int>()
+        val circuitBreakers = mutableMapOf<String, String>()
 
         var resetStaleInProgressImpl: suspend () -> Unit = {
             staleResetCount++
@@ -92,21 +97,120 @@ class WorkResumptionManagerTest {
         override suspend fun updateProgress(taskId: String, state: String) {
             rows[taskId] = rows[taskId]!!.copy(progressState = state)
         }
+
+        // ===== Lease 制御（フェイク） =====
+        override suspend fun acquireLease(taskId: String, ownerId: String): Boolean {
+            val t = rows[taskId] ?: return false
+            val now = JstTimeUtils.nowEpochMillis()
+            val claimable = (t.leaseOwnerId == null || t.leaseExpiresAt == null || t.leaseExpiresAt <= now)
+                && t.progressState in setOf(
+                    WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+                    WorkTimelineRepository.TASK_STATE_PAUSED,
+                )
+            if (!claimable) return false
+            leaseOwners[taskId] = ownerId
+            leaseExpiresAt[taskId] = now + 30_000
+            rows[taskId] = t.copy(
+                leaseOwnerId = ownerId,
+                leaseExpiresAt = leaseExpiresAt[taskId],
+                progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+            )
+            return true
+        }
+
+        override suspend fun releaseLease(taskId: String, ownerId: String): Boolean {
+            if (leaseOwners[taskId] != ownerId) return false
+            leaseOwners.remove(taskId)
+            leaseExpiresAt.remove(taskId)
+            val t = rows[taskId] ?: return false
+            rows[taskId] = t.copy(
+                leaseOwnerId = null,
+                leaseExpiresAt = null,
+                resumptionInProgress = 0,
+            )
+            return true
+        }
+
+        override suspend fun setResumptionInProgress(taskId: String, ownerId: String, inProgress: Boolean): Boolean {
+            if (leaseOwners[taskId] != ownerId) return false
+            resumptionFlags[taskId] = if (inProgress) 1 else 0
+            val t = rows[taskId] ?: return false
+            rows[taskId] = t.copy(resumptionInProgress = if (inProgress) 1 else 0)
+            return true
+        }
+
+        override suspend fun getResumptionAttemptCount(taskId: String): Int =
+            resumptionAttemptCounts[taskId] ?: rows[taskId]?.resumptionAttemptCount ?: 0
+
+        override suspend fun saveResumptionAttemptCount(taskId: String, count: Int) {
+            resumptionAttemptCounts[taskId] = count
+            val t = rows[taskId] ?: return
+            rows[taskId] = t.copy(resumptionAttemptCount = count)
+        }
+
+        override suspend fun getCircuitBreaker(taskId: String): String? =
+            circuitBreakers[taskId]
+
+        override suspend fun saveCircuitBreaker(taskId: String, state: String?) {
+            circuitBreakers[taskId] = state
+            val t = rows[taskId] ?: return
+            rows[taskId] = t.copy(resumptionCircuitBreaker = state)
+        }
+
+        override suspend fun reclaimExpiredLeases(): Int {
+            val now = JstTimeUtils.nowEpochMillis()
+            var count = 0
+            rows.entries.forEach { (id, t) ->
+                if (t.leaseOwnerId != null && t.leaseExpiresAt != null && t.leaseExpiresAt <= now) {
+                    leaseOwners.remove(id)
+                    leaseExpiresAt.remove(id)
+                    rows[id] = t.copy(leaseOwnerId = null, leaseExpiresAt = null)
+                    count++
+                }
+            }
+            return count
+        }
+
+        override suspend fun resetStaleResumptionInProgress(): Int {
+            var count = 0
+            rows.entries.forEach { (id, t) ->
+                if (t.resumptionInProgress == 1 && t.leaseOwnerId == null) {
+                    rows[id] = t.copy(resumptionInProgress = 0)
+                    resumptionFlags[id] = 0
+                    count++
+                }
+            }
+            return count
+        }
     }
 
-    private fun task(id: String, state: String = WorkTimelineRepository.TASK_STATE_NOT_STARTED) =
+    private fun task(
+        id: String,
+        state: String = WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+        leaseOwnerId: String? = null,
+        leaseExpiresAt: Long? = null,
+        resumptionInProgress: Int = 0,
+        resumptionAttemptCount: Int = 0,
+        resumptionCircuitBreaker: String? = null,
+    ) =
         WorkTaskEntity(
             id = id, phase = 1, title = "task-$id", progressState = state,
             createdAt = 0, updatedAt = 0, retryCount = 0,
+            leaseOwnerId = leaseOwnerId, leaseExpiresAt = leaseExpiresAt,
+            resumptionInProgress = resumptionInProgress,
+            resumptionAttemptCount = resumptionAttemptCount,
+            resumptionCircuitBreaker = resumptionCircuitBreaker,
         )
 
     private fun manager(
         deps: FakeDeps,
         classify: (WorkTaskEntity) -> InterruptionReason = deps.classify,
+        ownerId: String = "test-owner",
     ) = WorkResumptionManager(
         deps = deps,
         classify = classify,
         resumeTask = deps.resume,
+        ownerId = ownerId,
     )
 
     @Test
@@ -149,7 +253,7 @@ class WorkResumptionManagerTest {
     }
 
     @Test
-    fun `retryCountはプロセス再起動後も維持され上限で失敗になる`() = runBlocking {
+    fun `resumptionAttemptCountはプロセス再起動後も維持され上限で失敗になる`() = runBlocking {
         val deps = FakeDeps(
             listOf(task("a")),
             resume = { _, _: InterruptionReason -> ResumeOutcome.FAILED },
@@ -157,13 +261,15 @@ class WorkResumptionManagerTest {
         deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.FAILED }
         repeat(3) { manager(deps).detectAndResume() }
         assertEquals(3, deps.calls.size)
-        assertEquals(3, deps.retryCounts["a"])
+        assertEquals(3, deps.resumptionAttemptCounts["a"])
+        // 3回目までは PAUSED、上限に達した4回目で FAILED に遷移
         assertEquals(WorkTimelineRepository.TASK_STATE_PAUSED, deps.rows.getValue("a").progressState)
 
         // 新しいインスタンス（プロセス再起動相当）でも再開されない。
         val afterRestart = manager(deps).detectAndResume()
         assertTrue(afterRestart.isEmpty())
         assertEquals(3, deps.calls.size)
+        assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
     }
 
     @Test
@@ -639,4 +745,166 @@ class WorkResumptionManagerTest {
         }
         assertTrue(detected)
     }
+
+    // ========================================================================
+    // 工程5: Lease 制御と重複起動防止
+    // ========================================================================
+
+    @Test
+    fun `lease取得失敗時は同じタスクの再開処理を開始しない`() = runBlocking {
+        // 既に別の所有者が有効Leaseを保持している状態
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                leaseOwnerId = "other-owner", leaseExpiresAt = JstTimeUtils.nowEpochMillis() + 60_000)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertTrue(resumed.isEmpty())
+        assertTrue(deps.calls.isEmpty())
+    }
+
+    @Test
+    fun `所有者以外はLeaseを解放できない`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                leaseOwnerId = "owner-a", leaseExpiresAt = JstTimeUtils.nowEpochMillis() + 60_000)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        deps.resume = { _, _ -> ResumeOutcome.COMPLETED }
+
+        manager(deps).detectAndResume()
+
+        // 別のownerIdで解放しようとしても失敗
+        val released = deps.releaseLease("a", "owner-b")
+        assertFalse(released)
+        assertEquals("owner-a", deps.leaseOwners["a"])
+    }
+
+    @Test
+    fun `サーキットブレーカーOPEN時は自動再開を抑止する`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                resumptionCircuitBreaker = "open")),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertTrue(resumed.isEmpty())
+        assertTrue(deps.calls.isEmpty())
+        assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
+    }
+
+    @Test
+    fun `resumptionAttemptCountの上限到達で自動再開を停止する`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                resumptionAttemptCount = WorkResumptionManager.MAX_RETRY)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertTrue(resumed.isEmpty())
+        assertTrue(deps.calls.isEmpty())
+        assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
+    }
+
+    @Test
+    fun `プロセス終了後の期限切れLeaseは回収され再開可能になる`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                leaseOwnerId = "dead-owner", leaseExpiresAt = now - 1000)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        // 回収実行後、再開処理が可能になる
+        val reclaimed = deps.reclaimExpiredLeases()
+        assertEquals(1, reclaimed)
+        assertNull(deps.leaseOwners["a"])
+
+        val resumed = manager(deps).detectAndResume()
+        assertEquals(listOf("a"), resumed)
+    }
+
+    @Test
+    fun `プロセス終了後のresumptionInProgressフラグはリセットされる`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(
+                task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                    leaseOwnerId = null, resumptionInProgress = 1),
+                task("b", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                    leaseOwnerId = "live", leaseExpiresAt = JstTimeUtils.nowEpochMillis() + 60_000,
+                    resumptionInProgress = 1),
+            ),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+
+        val reset = deps.resetStaleResumptionInProgress()
+        assertEquals(1, reset)
+        assertEquals(0, deps.rows.getValue("a").resumptionInProgress)
+        assertEquals(1, deps.rows.getValue("b").resumptionInProgress)
+    }
+
+    @Test
+    fun `ユーザー一時停止中は自動再開を抑止する`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+            classify = { InterruptionReason.USER_PAUSED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertTrue(resumed.isEmpty())
+        assertTrue(deps.calls.isEmpty())
+    }
+
+    @Test
+    fun `正常再開後はLeaseが解放されresumptionInProgressがリセットされる`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertEquals(listOf("a"), resumed)
+        assertNull(deps.leaseOwners["a"])
+        assertEquals(0, deps.rows.getValue("a").resumptionInProgress)
+    }
+
+    @Test
+    fun `resumptionAttemptCountは永続管理されプロセス再起動後も維持される`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED)),
+            resume = { _, _: InterruptionReason -> ResumeOutcome.FAILED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.FAILED }
+
+        // 2回失敗させる（1回目と2回目は試行回数が上限未満なので再開を試みる）
+        repeat(2) { manager(deps).detectAndResume() }
+        assertEquals(2, deps.calls.size)
+        assertEquals(2, deps.resumptionAttemptCounts["a"])
+
+        // 新しいマネージャーインスタンス（プロセス再起動相当）でも試行回数は維持される
+        val m2 = manager(deps)
+        assertEquals(2, m2.detectAndResume().size) // 3回目も実行可能（MAX_RETRY=3）
+
+        // 3回目失敗で上限に達し、次は自動再開されない
+        manager(deps).detectAndResume()
+        assertEquals(WorkResumptionManager.MAX_RETRY, deps.resumptionAttemptCounts["a"])
+        assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
+    }
+
 }

@@ -1242,6 +1242,10 @@ interface HarnessDao {
     @Query("UPDATE work_tasks SET sessionId = :sessionId, updatedAt = :now WHERE id = :id")
     suspend fun associateWorkTaskSession(id: String, sessionId: String, now: Long)
 
+    /** セッションID に紐付く最新の作業タスクを取得する（セッション単位の retryCount 同期用）。 */
+    @Query("SELECT * FROM work_tasks WHERE sessionId = :sessionId ORDER BY createdAt DESC LIMIT 1")
+    suspend fun getWorkTaskBySessionId(sessionId: String): WorkTaskEntity?
+
     /** 原子的に実行権を取得する。更新行数が 0 なら既に実行中/完了済み。 */
     @Query("UPDATE work_tasks SET progressState = '進行中', updatedAt = :now WHERE id = :id AND progressState IN ('未着手','中断') AND (retryAfter IS NULL OR retryAfter <= :now)")
     suspend fun claimWorkTask(id: String, now: Long): Int
@@ -1272,6 +1276,105 @@ interface HarnessDao {
     /** 通算再試行回数を DB に保存する（プロセス再起動を跨いで上限を維持する）。 */
     @Query("UPDATE work_tasks SET retryCount = :retryCount, updatedAt = :now WHERE id = :id")
     suspend fun setWorkTaskRetryCount(id: String, retryCount: Int, now: Long)
+
+    /**
+     * 通算再試行回数を条件付きで更新する。
+     * 現在の値が expectedCount と一致する場合のみ newCount に更新し、更新行数を返す。
+     * 複数の next() が同時に実行された場合の二重加算を防止する。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET retryCount = :newCount, updatedAt = :now
+        WHERE id = :id AND retryCount = :expectedCount
+    """)
+    suspend fun setWorkTaskRetryCountIfExpected(id: String, expectedCount: Int, newCount: Int, now: Long): Int
+
+    /** 再開試行回数を DB に保存する。 */
+    @Query("UPDATE work_tasks SET resumptionAttemptCount = :count, updatedAt = :now WHERE id = :id")
+    suspend fun setWorkTaskResumptionAttemptCount(id: String, count: Int, now: Long)
+
+    /** サーキットブレーカー状態を DB に保存する。 */
+    @Query("UPDATE work_tasks SET resumptionCircuitBreaker = :state, updatedAt = :now WHERE id = :id")
+    suspend fun setWorkTaskResumptionCircuitBreaker(id: String, state: String?, now: Long)
+
+    /**
+     * Lease を取得する。所有者が null または期限切れであり、かつ進捗状態が
+     * 未着手/中断 の場合のみ取得成功（更新行数 1）。
+     * 所有者ID、有効期限、進捗状態（進行中）を原子的に設定する。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET leaseOwnerId = :ownerId, leaseExpiresAt = :expiresAt,
+            progressState = '進行中', updatedAt = :now
+        WHERE id = :taskId
+          AND (leaseOwnerId IS NULL OR leaseExpiresAt IS NULL OR leaseExpiresAt <= :now)
+          AND progressState IN ('未着手', '中断')
+          AND (retryAfter IS NULL OR retryAfter <= :now)
+    """)
+    suspend fun acquireLease(taskId: String, ownerId: String, expiresAt: Long, now: Long): Int
+
+    /**
+     * Lease を解放する。所有者ID が一致する場合のみ解放し、再開処理フラグもリセットする（更新行数 1）。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET leaseOwnerId = NULL, leaseExpiresAt = NULL, resumptionInProgress = 0, updatedAt = :now
+        WHERE id = :taskId AND leaseOwnerId = :ownerId
+    """)
+    suspend fun releaseLease(taskId: String, ownerId: String, now: Long): Int
+
+    /**
+     * Lease の有効期限を延長する。所有者ID が一致する場合のみ延長（更新行数 1）。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET leaseExpiresAt = :expiresAt, updatedAt = :now
+        WHERE id = :taskId AND leaseOwnerId = :ownerId
+    """)
+    suspend fun extendLease(taskId: String, ownerId: String, expiresAt: Long, now: Long): Int
+
+    /**
+     * 期限切れの Lease を回収する（所有者を null に戻し、進捗状態を「中断」に復旧する）。
+     * プロセス終了などで所有者が生存しなくなった場合に安全に回収し、
+     * 次回の Lease 取得条件（progressState IN ('未着手','中断')）を満たすようにする。
+     * 実行中のタスク（leaseOwnerId IS NULL）は対象外のため、誤って中断状態に戻さない。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET leaseOwnerId = NULL, leaseExpiresAt = NULL, progressState = '中断', updatedAt = :now
+        WHERE leaseOwnerId IS NOT NULL AND leaseExpiresAt IS NOT NULL AND leaseExpiresAt <= :now
+    """)
+    suspend fun reclaimExpiredLeases(now: Long): Int
+
+    /**
+     * 再開処理実行中フラグを設定する。所有者ID が一致する場合のみ設定（更新行数 1）。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET resumptionInProgress = :flag, updatedAt = :now
+        WHERE id = :taskId AND leaseOwnerId = :ownerId
+    """)
+    suspend fun setResumptionInProgress(taskId: String, ownerId: String, flag: Int, now: Long): Int
+
+    /**
+     * 再開処理実行中フラグを所有者チェックなしでリセットする（復旧・クリーンアップ用）。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET resumptionInProgress = 0, updatedAt = :now
+        WHERE id = :taskId
+    """)
+    suspend fun clearResumptionFlags(taskId: String, now: Long): Int
+
+    /**
+     * 期限切れの Lease を持つタスクの再開処理中フラグをリセットする（復旧用）。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET resumptionInProgress = 0, updatedAt = :now
+        WHERE resumptionInProgress = 1 AND leaseOwnerId IS NULL
+    """)
+    suspend fun resetStaleResumptionInProgress(now: Long): Int
 
     /**
      * 実行中（RUNNING）の TaskExecution 全てを EXIT_UNKNOWN にリセットする。

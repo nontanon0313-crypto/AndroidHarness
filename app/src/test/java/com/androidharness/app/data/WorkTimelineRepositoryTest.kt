@@ -34,6 +34,7 @@ class WorkTimelineRepositoryTest {
         states: MutableMap<String, WorkStateEntity> = mutableMapOf(),
         events: MutableList<WorkEventEntity> = mutableListOf(),
         judgments: MutableList<JudgmentEntity> = mutableListOf(),
+        tasks: MutableMap<String, WorkTaskEntity> = mutableMapOf(),
         callLog: MutableList<String>? = null,
         failMethods: Set<String> = emptySet(),
         onCall: ((String) -> Unit)? = null,
@@ -122,6 +123,109 @@ class WorkTimelineRepositoryTest {
                         it.status != "finished" && (chatId == null || it.chatSessionId == chatId)
                     }.sortedByDescending { it.startedAt ?: 0L }.toList()
                 }
+                // === WorkTask / Lease モック ===
+                "getWorkTask" -> synchronized(lock) { tasks[args[0] as String] }
+                "insertWorkTask" -> synchronized(lock) {
+                    val t = args[0] as WorkTaskEntity
+                    tasks[t.id] = t
+                    Unit
+                }
+                "acquireLease" -> synchronized(lock) {
+                    val taskId = args[0] as String
+                    val ownerId = args[1] as String
+                    val expiresAt = args[2] as Long
+                    val now = args[3] as Long
+                    val t = tasks[taskId] ?: 0
+                    if (t == 0) 0
+                    else if ((t.leaseOwnerId == null || t.leaseExpiresAt == null || t.leaseExpiresAt <= now)
+                        && (t.progressState == "未着手" || t.progressState == "中断")
+                        && (t.retryAfter == null || t.retryAfter <= now)) {
+                        tasks[taskId] = t.copy(
+                            leaseOwnerId = ownerId,
+                            leaseExpiresAt = expiresAt,
+                            progressState = "進行中",
+                            updatedAt = now,
+                        )
+                        1
+                    } else 0
+                }
+                "releaseLease" -> synchronized(lock) {
+                    val taskId = args[0] as String
+                    val ownerId = args[1] as String
+                    val now = args[2] as Long
+                    val t = tasks[taskId] ?: 0
+                    if (t == 0 || t.leaseOwnerId != ownerId) 0
+                    else {
+                        tasks[taskId] = t.copy(
+                            leaseOwnerId = null,
+                            leaseExpiresAt = null,
+                            resumptionInProgress = 0,
+                            updatedAt = now,
+                        )
+                        1
+                    }
+                }
+                "extendLease" -> synchronized(lock) {
+                    val taskId = args[0] as String
+                    val ownerId = args[1] as String
+                    val expiresAt = args[2] as Long
+                    val now = args[3] as Long
+                    val t = tasks[taskId] ?: 0
+                    if (t == 0 || t.leaseOwnerId != ownerId) 0
+                    else {
+                        tasks[taskId] = t.copy(leaseExpiresAt = expiresAt, updatedAt = now)
+                        1
+                    } as Int
+                }
+                "reclaimExpiredLeases" -> synchronized(lock) {
+                    val now = args[0] as Long
+                    var count = 0
+                    tasks.entries.forEach { (id, t) ->
+                        if (t.leaseOwnerId != null && t.leaseExpiresAt != null && t.leaseExpiresAt <= now) {
+                            tasks[id] = t.copy(
+                                leaseOwnerId = null,
+                                leaseExpiresAt = null,
+                                progressState = WorkTimelineRepository.TASK_STATE_PAUSED,
+                                updatedAt = now,
+                            )
+                            count++
+                        }
+                    }
+                    count
+                }
+                "setResumptionInProgress" -> synchronized(lock) {
+                    val taskId = args[0] as String
+                    val ownerId = args[1] as String?
+                    val flag = args[2] as Int
+                    val now = args[3] as Long
+                    val t = tasks[taskId] ?: 0
+                    if (t == 0 || t.leaseOwnerId != ownerId) 0
+                    else {
+                        tasks[taskId] = t.copy(resumptionInProgress = flag, updatedAt = now)
+                        1
+                    }
+                }
+                "clearResumptionFlags" -> synchronized(lock) {
+                    val taskId = args[0] as String
+                    val now = args[1] as Long
+                    val t = tasks[taskId] ?: 0
+                    if (t == 0) 0
+                    else {
+                        tasks[taskId] = t.copy(resumptionInProgress = 0, updatedAt = now)
+                        1
+                    }
+                }
+                "resetStaleResumptionInProgress" -> synchronized(lock) {
+                    val now = args[0] as Long
+                    var count = 0
+                    tasks.entries.forEach { (id, t) ->
+                        if (t.resumptionInProgress == 1 && t.leaseOwnerId == null) {
+                            tasks[id] = t.copy(resumptionInProgress = 0, updatedAt = now)
+                            count++
+                        }
+                    }
+                    count
+                }
                 else -> throw UnsupportedOperationException("Unexpected DAO method: $name")
             }
         }
@@ -132,11 +236,12 @@ class WorkTimelineRepositoryTest {
         states: MutableMap<String, WorkStateEntity> = mutableMapOf(),
         events: MutableList<WorkEventEntity> = mutableListOf(),
         judgments: MutableList<JudgmentEntity> = mutableListOf(),
+        tasks: MutableMap<String, WorkTaskEntity> = mutableMapOf(),
         callLog: MutableList<String>? = null,
         failMethods: Set<String> = emptySet(),
         onCall: ((String) -> Unit)? = null,
     ): WorkTimelineRepository {
-        val dao = mockDao(sessions, states, events, judgments, callLog, failMethods, onCall)
+        val dao = mockDao(sessions, states, events, judgments, tasks, callLog, failMethods, onCall)
         return WorkTimelineRepository(dao)
     }
 
@@ -1179,6 +1284,241 @@ class WorkTimelineRepositoryTest {
         assertNotNull(cleared)
         assertEquals(1, cleared.size)
         assert(hits[0].eventTimestamp < cleared[0].eventTimestamp)
+    }
+
+    // ========================================================================
+    // Lease 制御テスト
+    // ========================================================================
+
+    private fun newTask(
+        id: String = "task-1",
+        progressState: String = WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+        leaseOwnerId: String? = null,
+        leaseExpiresAt: Long? = null,
+        resumptionInProgress: Int = 0,
+        retryAfter: Long? = null,
+    ): WorkTaskEntity = WorkTaskEntity(
+        id = id,
+        title = "test task",
+        progressState = progressState,
+        createdAt = 1000,
+        updatedAt = 1000,
+        leaseOwnerId = leaseOwnerId,
+        leaseExpiresAt = leaseExpiresAt,
+        resumptionInProgress = resumptionInProgress,
+        retryAfter = retryAfter,
+    )
+
+    @Test
+    fun `lease_取得に成功すると進捗状態が進行中に遷移し所有者が記録される`() = runBlocking {
+        val tasks = mutableMapOf("task-1" to newTask())
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.acquireLease("task-1", "owner-a")
+
+        assertTrue(result)
+        val t = repo.getWorkTask("task-1")!!
+        assertEquals("owner-a", t.leaseOwnerId)
+        assertNotNull(t.leaseExpiresAt)
+        assertTrue(t.leaseExpiresAt!! > 1000)
+        assertEquals(WorkTimelineRepository.TASK_STATE_IN_PROGRESS, t.progressState)
+    }
+
+    @Test
+    fun `lease_既に有効な所有者がいる場合は取得できない`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now + 60_000,
+            progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.acquireLease("task-1", "owner-b")
+
+        assertFalse(result)
+        val t = repo.getWorkTask("task-1")!!
+        assertEquals("owner-a", t.leaseOwnerId)
+        assertEquals(WorkTimelineRepository.TASK_STATE_IN_PROGRESS, t.progressState)
+    }
+
+    @Test
+    fun `lease_期限切れの場合は別の所有者が取得できる`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now - 1000,
+            progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.acquireLease("task-1", "owner-b")
+
+        assertTrue(result)
+        val t = repo.getWorkTask("task-1")!!
+        assertEquals("owner-b", t.leaseOwnerId)
+        assertTrue(t.leaseExpiresAt!! > now)
+    }
+
+    @Test
+    fun `lease_所有者以外は解放できない`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now + 60_000,
+            progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+            resumptionInProgress = 1,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.releaseLease("task-1", "owner-b")
+
+        assertFalse(result)
+        val t = repo.getWorkTask("task-1")!!
+        assertEquals("owner-a", t.leaseOwnerId)
+        assertEquals(1, t.resumptionInProgress)
+    }
+
+    @Test
+    fun `lease_所有者は解放でき resumptionInProgress もリセットされる`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now + 60_000,
+            progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+            resumptionInProgress = 1,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.releaseLease("task-1", "owner-a")
+
+        assertTrue(result)
+        val t = repo.getWorkTask("task-1")!!
+        assertNull(t.leaseOwnerId)
+        assertNull(t.leaseExpiresAt)
+        assertEquals(0, t.resumptionInProgress)
+    }
+
+    @Test
+    fun `lease_期限切れは回収できる`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf(
+            "task-1" to newTask(
+                leaseOwnerId = "owner-a",
+                leaseExpiresAt = now - 1000,
+                progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+                resumptionInProgress = 1,
+            ),
+            "task-2" to newTask(leaseOwnerId = "owner-b", leaseExpiresAt = now + 60_000),
+            "task-3" to newTask(leaseOwnerId = null, leaseExpiresAt = null),
+        )
+        val repo = newRepository(tasks = tasks)
+
+        val count = repo.reclaimExpiredLeases()
+
+        assertEquals(1, count)
+        val t1 = repo.getWorkTask("task-1")!!
+        assertNull(t1.leaseOwnerId)
+        assertNull(t1.leaseExpiresAt)
+        assertEquals(WorkTimelineRepository.TASK_STATE_PAUSED, t1.progressState)
+        // resumptionInProgress は reclaimExpiredLeases 単独ではリセットされない（別クエリで復旧）
+        assertEquals(1, t1.resumptionInProgress)
+        assertNotNull(repo.getWorkTask("task-2")!!.leaseOwnerId)
+    }
+
+    @Test
+    fun `lease_所有者以外は resumptionInProgress を設定できない`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now + 60_000,
+            resumptionInProgress = 0,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.setResumptionInProgress("task-1", "owner-b", true)
+
+        assertFalse(result)
+        assertEquals(0, repo.getWorkTask("task-1")!!.resumptionInProgress)
+    }
+
+    @Test
+    fun `lease_所有者は resumptionInProgress を設定できる`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now + 60_000,
+            resumptionInProgress = 0,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.setResumptionInProgress("task-1", "owner-a", true)
+
+        assertTrue(result)
+        assertEquals(1, repo.getWorkTask("task-1")!!.resumptionInProgress)
+    }
+
+    @Test
+    fun `lease_期限切れ後の resumptionInProgress はリセットされる`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf(
+            "task-1" to newTask(leaseOwnerId = null, resumptionInProgress = 1),
+            "task-2" to newTask(leaseOwnerId = "owner-a", leaseExpiresAt = now + 60_000, resumptionInProgress = 1),
+        )
+        val repo = newRepository(tasks = tasks)
+
+        val count = repo.resetStaleResumptionInProgress()
+
+        assertEquals(1, count)
+        assertEquals(0, repo.getWorkTask("task-1")!!.resumptionInProgress)
+        assertEquals(1, repo.getWorkTask("task-2")!!.resumptionInProgress)
+    }
+
+    @Test
+    fun `lease_retryAfter が未来の場合は取得できない`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+            retryAfter = now + 60_000,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.acquireLease("task-1", "owner-a")
+
+        assertFalse(result)
+        val t = repo.getWorkTask("task-1")!!
+        assertNull(t.leaseOwnerId)
+        assertEquals(WorkTimelineRepository.TASK_STATE_NOT_STARTED, t.progressState)
+    }
+
+    @Test
+    fun `lease_延長は所有者のみ可能`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now + 10_000,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.extendLease("task-1", "owner-b")
+
+        assertFalse(result)
+        assertEquals(now + 10_000, repo.getWorkTask("task-1")!!.leaseExpiresAt)
+    }
+
+    @Test
+    fun `lease_延長は所有者なら成功する`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val tasks = mutableMapOf("task-1" to newTask(
+            leaseOwnerId = "owner-a",
+            leaseExpiresAt = now + 10_000,
+        ))
+        val repo = newRepository(tasks = tasks)
+
+        val result = repo.extendLease("task-1", "owner-a", 60_000)
+
+        assertTrue(result)
+        assertTrue(repo.getWorkTask("task-1")!!.leaseExpiresAt!! > now + 10_000)
     }
 
 }

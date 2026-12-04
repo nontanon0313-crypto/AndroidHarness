@@ -869,7 +869,7 @@ class AgentEngine(
                     emit(AgentEvent.Notice("Thinking text exceeded $maxThinkingChars chars; further thinking dropped (possible output loop)."))
                     return
                 }
-                if (thinking.length >= 24) {
+                if (thinking.length >= 12) {
                     val loop = OutputLoopDetector.inspect(thinking.toString())
                     if (loop.detected) {
                         thinkingRepetitionLocked = true
@@ -1482,7 +1482,7 @@ class AgentEngine(
             streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, seq, 0)
             emitEvent(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
         }
-        if (text.length >= 24 && !locked) {
+        if (text.length >= 12 && !locked) {
             val loop = OutputLoopDetector.inspect(text.toString())
             if (loop.detected) {
                 locked = true

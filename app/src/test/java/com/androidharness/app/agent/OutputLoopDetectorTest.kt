@@ -19,7 +19,9 @@ class OutputLoopDetectorTest {
         val raw = (1..5).joinToString("\n") { line }
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
-        assertTrue(r.reason.contains("similar-") || r.reason.contains("line-repeat") || r.reason.contains("density") || r.reason.contains("prefix"))
+        assertTrue(r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") || r.reason.contains("line-repeat") || r.reason.contains("density") || r.reason.contains("prefix"))
         assertTrue(r.repeatCount >= 2)
     }
 
@@ -31,7 +33,9 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("similar-") ||
+            r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("line-cycle") ||
                 r.reason.contains("density") ||
@@ -54,12 +58,16 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected loop for longer cycle, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("similar-") ||
+            r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("line-cycle") ||
                 r.reason.contains("low-uniqueness") ||
                 r.reason.contains("prefix-density") ||
                 r.reason.contains("density") ||
+                r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("planning-spam") ||
@@ -93,6 +101,8 @@ class OutputLoopDetectorTest {
         assertTrue(
             "unexpected reason=${r.reason}",
             r.reason.contains("low-uniqueness") ||
+                r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("exact-line-freq") ||
@@ -112,7 +122,9 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("similar-") ||
+            r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("prefix") ||
                 r.reason.contains("near-dup") ||
                 r.reason.contains("density") ||
@@ -181,9 +193,13 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected planning/du loop, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("similar-") ||
+            r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("planning-spam") ||
+                r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("line-cycle") ||
@@ -275,7 +291,9 @@ class OutputLoopDetectorTest {
         assertTrue("expected HarnessDao paraphrase loop, got reason=${r.reason}", r.detected)
         assertTrue(
             "unexpected reason=${r.reason}",
-            r.reason.contains("similar-") ||
+            r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("intent-") ||
                 r.reason.contains("line-cycle") ||
@@ -284,6 +302,42 @@ class OutputLoopDetectorTest {
                 r.reason.contains("density") ||
                 r.reason.contains("prefix"),
         )
+    }
+
+
+    /** 実害再現: 「実行します。」と edit_file 計画の言い換え連発（pasted-text-6）。 */
+    @Test
+    fun `edit_file planning and 実行します spam is detected early`() {
+        val units = listOf(
+            "実行します。",
+            "`edit_file` で置き換え。",
+            "`saveWorkTaskRetryCount` のオーバーライドブロックの直後に挿入。",
+            "`old_string` は `saveWorkTaskRetryCount` のオーバーライドブロック。",
+            "`new_string` は `saveWorkTaskRetryCount` + `saveWorkTaskRetryCountIfExpected`。",
+            "RunFollowUpsTest.kt のタイムラインモックに `saveWorkTaskRetryCountIfExpected` を追加。",
+        )
+        val raw = (units + units + units).joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected edit_file/実行します loop, got reason=${r.reason}", r.detected)
+        assertTrue(
+            "unexpected reason=${r.reason}",
+            r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("freq-line") ||
+                r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") ||
+                r.reason.contains("exact-line") ||
+                r.reason.contains("planning") ||
+                r.reason.contains("intent"),
+        )
+    }
+
+    @Test
+    fun `plain 実行します twice is enough to detect`() {
+        val raw = "作業を続けます。\n実行します。\n次にテストを直します。\n実行します。\n"
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected raw-phrase or freq for 実行します, got reason=${r.reason}", r.detected)
     }
 
 }

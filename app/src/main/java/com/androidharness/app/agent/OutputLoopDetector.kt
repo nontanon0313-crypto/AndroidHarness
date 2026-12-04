@@ -76,6 +76,7 @@ object OutputLoopDetector {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
 
         // 最優先の安全網: 同一行が3回以上 or ユニーク率が低い長文
+        rawPhraseRepeat(raw)?.let { return it }
         frequentLineSpam(raw)?.let { return it }
         similarMessageSpam(raw)?.let { return it }
         intentCycleSpam(raw)?.let { return it }
@@ -109,13 +110,78 @@ object OutputLoopDetector {
      * 安全網: 正規化後の同一行が3回以上出る、または行数が十分でユニーク率が低い。
      * 宣言ループ / 周期ループのテストと実害パターンを確実に拾う。
      */
+
+    /**
+     * 改行の有無に依存しない生テキスト上のフレーズ連発検知。
+     * 「実行します。」「確認します」等が本文中に2回以上出たら即停止。
+     * 行分割や言い換えをすり抜けても、同じ短句の再出で止める。
+     */
+    private fun rawPhraseRepeat(raw: String): Result? {
+        val norm = normalize(raw)
+        if (norm.length < 12) return null
+        // 典型的な進行宣言（短く、ループで量産されやすい）
+        val phrases = listOf(
+            "実行します",
+            "確認します",
+            "確認する",
+            "読みます",
+            "修正します",
+            "追加します",
+            "実装します",
+            "対応します",
+            "進めます",
+            "再試行します",
+            "edit_file",
+            "old_string",
+            "new_string",
+        )
+        for (p in phrases) {
+            var count = 0
+            var idx = 0
+            while (idx < norm.length) {
+                val i = norm.indexOf(p, idx, ignoreCase = true)
+                if (i < 0) break
+                count++
+                idx = i + p.length
+                if (count >= 2) {
+                    return Result(true, count, p.length, "raw-phrase x$count: $p")
+                }
+            }
+        }
+        // 一般: 長さ 8..48 の部分文字列が本文中に3回以上（改行無視）
+        // コスト抑制のため末尾 4000 文字だけ、ストライド付き
+        val tail = if (norm.length > 4000) norm.takeLast(4000) else norm
+        var unitLen = 12
+        while (unitLen <= 48) {
+            if (tail.length < unitLen * 3) break
+            val seen = HashMap<String, Int>()
+            var pos = 0
+            val step = maxOf(1, unitLen / 4)
+            while (pos + unitLen <= tail.length) {
+                val unit = tail.substring(pos, pos + unitLen)
+                if (unit.any { !it.isWhitespace() }) {
+                    val n = (seen[unit] ?: 0) + 1
+                    if (n >= 3) {
+                        return Result(true, n, unitLen, "raw-unit-repeat x$n len=$unitLen: ${unit.take(40)}")
+                    }
+                    seen[unit] = n
+                }
+                pos += step
+            }
+            unitLen += 4
+        }
+        return null
+    }
+
     private fun frequentLineSpam(raw: String): Result? {
         val lines = significantLines(raw)
-        if (lines.size < 6) return null
+        if (lines.size < 4) return null
         val groups = lines.groupBy { normalize(it) }
         if (groups.isEmpty()) return null
         val (key, hits) = groups.maxBy { it.value.size }
-        if (key.length >= MIN_LINE_LEN && hits.size >= 3) {
+        // 短文ステータスは2回、長文は3回で止める（「実行します。」連発を即停止）
+        val need = if (key.length <= 24) 2 else 3
+        if (key.length >= MIN_LINE_LEN && hits.size >= need) {
             return Result(
                 true,
                 hits.size,
@@ -125,7 +191,7 @@ object OutputLoopDetector {
         }
         val unique = groups.size
         val ratio = unique.toDouble() / lines.size
-        if (ratio <= UNIQUENESS_RATIO && key.length >= MIN_LINE_LEN) {
+        if (lines.size >= 6 && ratio <= UNIQUENESS_RATIO && key.length >= MIN_LINE_LEN) {
             return Result(
                 true,
                 hits.size,
@@ -433,7 +499,7 @@ object OutputLoopDetector {
      */
     private fun exactLineFrequency(raw: String): Result? {
         // 2回で止める。3回待ちだとUIに既に大量が出る。
-        val lines = significantLines(raw).filter { it.length >= 18 }
+        val lines = significantLines(raw).filter { it.length >= 6 }
         if (lines.size < 2) return null
         val groups = lines.groupBy { normalize(it) }
         val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null

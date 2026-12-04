@@ -24,8 +24,10 @@ class ResumptionWorker(context: Context, params: WorkerParameters) : CoroutineWo
 
     override suspend fun doWork(): Result {
         val app = applicationContext as? HarnessApp ?: return Result.failure()
-        if (!app.container.runtimePolicy.canRun()) return Result.retry()
+        if (!app.container.runtimePolicy.canRun()) return Result.failure()
         return try {
+            // プロセス終了で残った期限切れ Lease や再開処理中フラグを回収する。
+            app.container.workResumptionManager.recoverProcessState()
             app.container.workResumptionManager.trigger()
             Result.success()
         } catch (ce: CancellationException) {
@@ -41,7 +43,10 @@ class ResumptionWorker(context: Context, params: WorkerParameters) : CoroutineWo
                     dedupKey = "resumption-worker-failed",
                 )
             }
-            Result.retry()
+            // WorkManager の再試行（Result.retry()）は DB の resumptionAttemptCount と
+            // 二重加算するため無条件に返さない。再試行制御は WorkResumptionManager の
+            // resumptionAttemptCount / サーキットブレーカーで一元管理する。
+            Result.failure()
         }
     }
 

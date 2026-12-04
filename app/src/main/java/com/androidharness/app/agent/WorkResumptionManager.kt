@@ -40,6 +40,28 @@ interface WorkResumptionDeps {
     suspend fun saveRetryCount(taskId: String, count: Int)
     /** 進捗状態を更新する。 */
     suspend fun updateProgress(taskId: String, state: String)
+
+    // ===== Lease 制御（工程4〜5） =====
+    /** Lease を取得する。所有者が null または期限切れの場合のみ成功。 */
+    suspend fun acquireLease(taskId: String, ownerId: String): Boolean
+    /** Lease を解放する。所有者ID が一致する場合のみ解放。 */
+    suspend fun releaseLease(taskId: String, ownerId: String): Boolean
+    /** 再開処理実行中フラグを設定する。所有者ID が一致する場合のみ設定。 */
+    suspend fun setResumptionInProgress(taskId: String, ownerId: String, inProgress: Boolean): Boolean
+    /** 再開試行回数を取得する。 */
+    suspend fun getResumptionAttemptCount(taskId: String): Int
+    /** 再開試行回数を永続化する。 */
+    suspend fun saveResumptionAttemptCount(taskId: String, count: Int)
+    /** サーキットブレーカー状態を取得する（"open"/"closed"/"half-open" / null）。 */
+    suspend fun getCircuitBreaker(taskId: String): String?
+    /** サーキットブレーカー状態を永続化する。 */
+    suspend fun saveCircuitBreaker(taskId: String, state: String?)
+
+    // ===== プロセス終了後の復旧 =====
+    /** 期限切れ Lease をすべて回収する。 */
+    suspend fun reclaimExpiredLeases(): Int
+    /** プロセス終了後で残った再開処理中フラグをリセットする。 */
+    suspend fun resetStaleResumptionInProgress(): Int
 }
 
 /** [WorkResumptionManager.resumeTask] の結果。 */
@@ -72,6 +94,8 @@ class WorkResumptionManager(
      * 連続失敗の抑制（無限ループ防止）と復旧後の検証に使う。
      */
     private val errorRecorder: ErrorRecordRepository? = null,
+    /** このインスタンス固有のLease所有者ID。プロセス再起動で変更される。 */
+    private val ownerId: String = java.util.UUID.randomUUID().toString(),
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -101,6 +125,9 @@ class WorkResumptionManager(
     suspend fun recoverProcessState() {
         deps.resetStaleInProgress()
         deps.resetStaleRunning()
+        // プロセス終了で残った期限切れ Lease を回収し、再開処理中フラグをリセットする。
+        deps.reclaimExpiredLeases()
+        deps.resetStaleResumptionInProgress()
     }
 
     suspend fun detectAndResume(): List<String> = lock.withLock {
@@ -116,52 +143,73 @@ class WorkResumptionManager(
             try {
                 val reason = classify(task)
                 if (reason == InterruptionReason.USER_PAUSED) continue
-                // 再試行回数は DB に保持するため、プロセス再起動で上限がリセットされない。
-                val attempts = task.retryCount
-                if (attempts >= MAX_RETRY) {
+
+                // サーキットブレーカー状態を DB から取得。open なら自動再開を抑止する。
+                val cbState = deps.getCircuitBreaker(task.id)
+                if (cbState == "open") {
                     deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
-                    continue
-                }
-                // 回路遮断器：同一タスク・同一分類の連続失敗が上限に達したら自動復旧を抑制する。
-                val errorClass = interruptionReasonToErrorClass(reason)
-                if (circuitBreaker?.isSuppressed(task.id, errorClass) == true) {
-                    deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
-                    val hint = RecoveryPolicies.forErrorClass(errorClass).userActionHint
                     runCatching {
                         errorRecorder?.recordFailure(
                             stage = ErrorStage.RUN,
-                            errorClass = errorClass,
-                            message = "連続失敗により自動復旧を抑制しました: ${reason.label}",
+                            errorClass = interruptionReasonToErrorClass(reason),
+                            message = "サーキットブレーカー OPEN により自動再開を抑制しました: ${reason.label}",
                             taskId = task.id,
-                            dedupKey = "resume-suppressed|${task.id}|$errorClass",
+                            dedupKey = "resume-circuit-open|${task.id}",
                         )
                     }
                     continue
                 }
-                // 原子的に実行権を取得（DBレベルの二重実行防止）
-                if (!deps.claim(task.id)) continue
-                // 実行中マーカーで二重再開を防ぐ（プロセス再起動時は起動時に解除済み）。
+
+                // resumptionAttemptCount は DB を唯一の正とし、プロセス再起動でリセットされない。
+                val attempts = deps.getResumptionAttemptCount(task.id)
+                if (attempts >= MAX_RETRY) {
+                    deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                    continue
+                }
+
+                // Lease を取得。失敗すれば同じタスクの再開処理は開始しない（二重起動防止）。
+                if (!deps.acquireLease(task.id, ownerId)) continue
+
+                // 再開処理進行中フラグを設定。
+                deps.setResumptionInProgress(task.id, ownerId, true)
+
+                // 試行回数を事前に加算し永続化（再開失敗時もカウントを消費）。
+                val nextAttempts = attempts + 1
+                deps.saveResumptionAttemptCount(task.id, nextAttempts)
+
+                // 原子的に実行権を取得（DBレベルの二重実行防止）。
+                if (!deps.claim(task.id)) {
+                    deps.setResumptionInProgress(task.id, ownerId, false)
+                    deps.releaseLease(task.id, ownerId)
+                    continue
+                }
+                // 実行中マーカーで二重再開を防ぐ。
                 if (!deps.markRunning(task.id)) {
-                    // 既に別の実行が進行中。状態を元に戻して次へ。
+                    deps.clearRunning(task.id)
+                    deps.setResumptionInProgress(task.id, ownerId, false)
+                    deps.releaseLease(task.id, ownerId)
                     deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                     continue
                 }
+
                 val outcome = try {
                     resumeTask(task, reason)
                 } catch (ce: kotlinx.coroutines.CancellationException) {
                     throw ce
                 } catch (e: Exception) {
-                    // このタスクだけ失敗しても他は継続する。
                     ResumeOutcome.FAILED
                 }
                 // 実行中マーカーは成否にかかわらず解除する。
                 deps.clearRunning(task.id)
+
                 when (outcome) {
                     ResumeOutcome.COMPLETED -> {
                         resumed.add(task.id)
                         deps.saveRetryCount(task.id, 0)
+                        deps.saveResumptionAttemptCount(task.id, 0)
+                        deps.setResumptionInProgress(task.id, ownerId, false)
+                        deps.releaseLease(task.id, ownerId)
                         deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED)
-                        // 復旧後の検証：タスクが完了状態で再開不能なら未検証として記録する。
                         val verify = circuitBreaker?.verify(task.id, taskResumable = false)
                         runCatching {
                             errorRecorder?.markResolved(
@@ -171,15 +219,15 @@ class WorkResumptionManager(
                         }
                     }
                     ResumeOutcome.PAUSED -> {
-                        // 分類結果に応じた待機時間を適用する（API制限=5分、その他=1分）。
                         val waitMs = waitMillisFor(reason)
                         if (waitMs > 0L) deps.setRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + waitMs)
+                        deps.setResumptionInProgress(task.id, ownerId, false)
+                        deps.releaseLease(task.id, ownerId)
                         deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
-                        // 中断は「未解決の障害」として記録し、連続失敗カウントに含める。
                         runCatching {
                             errorRecorder?.recordFailure(
                                 stage = ErrorStage.RUN,
-                                errorClass = errorClass,
+                                errorClass = interruptionReasonToErrorClass(reason),
                                 message = "タスク再開が中断しました: ${reason.label}",
                                 taskId = task.id,
                                 dedupKey = "resume-paused|${task.id}|${JstTimeUtils.nowEpochMillis() / 60_000}",
@@ -187,15 +235,16 @@ class WorkResumptionManager(
                         }
                     }
                     ResumeOutcome.FAILED -> {
-                        deps.saveRetryCount(task.id, attempts + 1)
+                        deps.setResumptionInProgress(task.id, ownerId, false)
+                        deps.releaseLease(task.id, ownerId)
                         deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                         runCatching {
                             errorRecorder?.recordFailure(
                                 stage = ErrorStage.RUN,
-                                errorClass = errorClass,
-                                message = "タスク再開に失敗しました: ${reason.label}（${attempts + 1} 回目）",
+                                errorClass = interruptionReasonToErrorClass(reason),
+                                message = "タスク再開に失敗しました: ${reason.label}（${nextAttempts} 回目）",
                                 taskId = task.id,
-                                dedupKey = "resume-failed|${task.id}|${attempts + 1}",
+                                dedupKey = "resume-failed|${task.id}|$nextAttempts",
                             )
                         }
                     }
@@ -205,6 +254,8 @@ class WorkResumptionManager(
             } catch (e: Exception) {
                 // 想定外の例外でも 1 件でバッチ全体を止めない。
                 runCatching { deps.clearRunning(task.id) }
+                runCatching { deps.setResumptionInProgress(task.id, ownerId, false) }
+                runCatching { deps.releaseLease(task.id, ownerId) }
                 runCatching { deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED) }
             } finally {
                 resuming.remove(task.id)
@@ -339,6 +390,26 @@ private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
         c.workTimeline.saveWorkTaskRetryCount(taskId, count)
     override suspend fun updateProgress(taskId: String, state: String) =
         c.workTimeline.updateWorkTaskProgress(taskId, state)
+
+    // ===== Lease 制御（工程4〜5） =====
+    override suspend fun acquireLease(taskId: String, ownerId: String): Boolean =
+        c.workTimeline.acquireLease(taskId, ownerId)
+    override suspend fun releaseLease(taskId: String, ownerId: String): Boolean =
+        c.workTimeline.releaseLease(taskId, ownerId)
+    override suspend fun setResumptionInProgress(taskId: String, ownerId: String, inProgress: Boolean): Boolean =
+        c.workTimeline.setResumptionInProgress(taskId, ownerId, inProgress)
+    override suspend fun getResumptionAttemptCount(taskId: String): Int =
+        c.workTimeline.getResumptionAttemptCount(taskId)
+    override suspend fun saveResumptionAttemptCount(taskId: String, count: Int) =
+        c.workTimeline.saveResumptionAttemptCount(taskId, count)
+    override suspend fun getCircuitBreaker(taskId: String): String? =
+        c.workTimeline.getResumptionCircuitBreaker(taskId)
+    override suspend fun saveCircuitBreaker(taskId: String, state: String?) =
+        c.workTimeline.saveResumptionCircuitBreaker(taskId, state)
+
+    override suspend fun reclaimExpiredLeases(): Int = c.workTimeline.reclaimExpiredLeases()
+    override suspend fun resetStaleResumptionInProgress(): Int =
+        c.workTimeline.resetStaleResumptionInProgress()
 }
 
 /**

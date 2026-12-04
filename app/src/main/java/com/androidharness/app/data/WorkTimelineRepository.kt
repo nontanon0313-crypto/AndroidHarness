@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
  * キャッシュは LRU 方式で上限（50エントリ）を維持し、
  * DB更新との競合を防止するため更新世代番号を管理する。
  */
-class WorkTimelineRepository(private val dao: HarnessDao) {
+open class WorkTimelineRepository(private val dao: HarnessDao) {
 
     companion object {
         private const val MAX_CACHE_SIZE = 50
@@ -648,6 +648,10 @@ class WorkTimelineRepository(private val dao: HarnessDao) {
 
     suspend fun getWorkTask(id: String): WorkTaskEntity? = dao.getWorkTask(id)
 
+    /** セッションID に紐付く最新の作業タスクを取得する。 */
+    open suspend fun getWorkTaskBySessionId(sessionId: String): WorkTaskEntity? =
+        dao.getWorkTaskBySessionId(sessionId)
+
     suspend fun getWorkTasks(parentId: String? = null): List<WorkTaskEntity> =
         dao.getWorkTasks(parentId)
 
@@ -1197,9 +1201,140 @@ class WorkTimelineRepository(private val dao: HarnessDao) {
     }
 
     /** 通算再試行回数を永続化する（プロセス再起動を跨いで上限を維持する）。 */
-    suspend fun saveWorkTaskRetryCount(taskId: String, retryCount: Int) {
+    open suspend fun saveWorkTaskRetryCount(taskId: String, retryCount: Int) {
         val now = JstTimeUtils.nowEpochMillis()
         dao.setWorkTaskRetryCount(taskId, retryCount, now)
+    }
+
+    /**
+     * 通算再試行回数を条件付きで永続化する。
+     * 現在の値が expectedCount と一致する場合のみ newCount に更新し、二重加算を防止する。
+     *
+     * @return true = 更新成功、false = 期待値と不一致（他のスレッドで更新済み）
+     */
+    open suspend fun saveWorkTaskRetryCountIfExpected(taskId: String, expectedCount: Int, newCount: Int): Boolean {
+        val now = JstTimeUtils.nowEpochMillis()
+        return dao.setWorkTaskRetryCountIfExpected(taskId, expectedCount, newCount, now) > 0
+    }
+
+    /** 再開試行回数を取得する。 */
+    suspend fun getResumptionAttemptCount(taskId: String): Int =
+        getWorkTask(taskId)?.resumptionAttemptCount ?: 0
+
+    /** 再開試行回数を永続化する。 */
+    suspend fun saveResumptionAttemptCount(taskId: String, count: Int) {
+        val now = JstTimeUtils.nowEpochMillis()
+        dao.setWorkTaskResumptionAttemptCount(taskId, count, now)
+    }
+
+    /** サーキットブレーカー状態を取得する。 */
+    suspend fun getResumptionCircuitBreaker(taskId: String): String? =
+        getWorkTask(taskId)?.resumptionCircuitBreaker
+
+    /** サーキットブレーカー状態を永続化する。 */
+    suspend fun saveResumptionCircuitBreaker(taskId: String, state: String?) {
+        val now = JstTimeUtils.nowEpochMillis()
+        dao.setWorkTaskResumptionCircuitBreaker(taskId, state, now)
+    }
+
+    // ========================================================================
+    // Lease 制御（排他制御と再開処理フラグの分離）
+    // ========================================================================
+
+    /** Lease の既定有効期限（ミリ秒）。30 秒。 */
+    private const val LEASE_DEFAULT_TTL_MS = 30_000L
+
+    /** Lease の更新間隔（ミリ秒）。有効期限の半分で更新を試みる。 */
+    private const val LEASE_REFRESH_INTERVAL_MS = LEASE_DEFAULT_TTL_MS / 2
+
+    /**
+     * Lease を取得する。
+     *
+     * 所有者が null または期限切れの場合のみ取得成功。取得成功時は progressState も
+     * 原子的に「進行中」に遷移させ、Lease と実行状態の不整合を防ぐ。
+     *
+     * @param taskId 対象タスク ID
+     * @param ownerId 実行主体を一意に識別する ID（UUID 等）
+     * @param ttlMs Lease の有効期限（ミリ秒）。省略時は既定値。
+     * @return true = 取得成功、false = 既に他の所有者が保持中または取得不可
+     */
+    suspend fun acquireLease(taskId: String, ownerId: String, ttlMs: Long = LEASE_DEFAULT_TTL_MS): Boolean {
+        val now = JstTimeUtils.nowEpochMillis()
+        val expiresAt = now + ttlMs
+        // Lease 取得と進捗状態遷移（進行中）を同一 UPDATE 文で原子的に実行する。
+        return dao.acquireLease(taskId, ownerId, expiresAt, now) > 0
+    }
+
+    /**
+     * Lease を解放する。所有者ID が一致する場合のみ解放し、
+     * resumptionInProgress フラグもリセットする。
+     *
+     * @param taskId 対象タスク ID
+     * @param ownerId Lease 所有者 ID（一致しない場合は解放しない）
+     * @return true = 解放成功、false = 所有者不一致または Lease なし
+     */
+    suspend fun releaseLease(taskId: String, ownerId: String): Boolean {
+        val now = JstTimeUtils.nowEpochMillis()
+        return dao.releaseLease(taskId, ownerId, now) > 0
+    }
+
+    /**
+     * Lease の有効期限を延長する。所有者ID が一致する場合のみ延長する。
+     *
+     * @param taskId 対象タスク ID
+     * @param ownerId Lease 所有者 ID（一致しない場合は延長しない）
+     * @param ttlMs 延長後の有効期限（ミリ秒）
+     * @return true = 延長成功、false = 所有者不一致または Lease なし
+     */
+    suspend fun extendLease(taskId: String, ownerId: String, ttlMs: Long = LEASE_DEFAULT_TTL_MS): Boolean {
+        val now = JstTimeUtils.nowEpochMillis()
+        val expiresAt = now + ttlMs
+        return dao.extendLease(taskId, ownerId, expiresAt, now) > 0
+    }
+
+    /**
+     * 期限切れの Lease をすべて回収する。
+     * プロセス終了などで所有者が生存しなくなった場合に安全に回収する。
+     *
+     * @return 回収した Lease の件数
+     */
+    suspend fun reclaimExpiredLeases(): Int {
+        val now = JstTimeUtils.nowEpochMillis()
+        return dao.reclaimExpiredLeases(now)
+    }
+
+    /**
+     * 再開処理実行中フラグを設定する。所有者ID が一致する場合のみ設定する。
+     *
+     * @param taskId 対象タスク ID
+     * @param ownerId Lease 所有者 ID（一致しない場合は設定しない）
+     * @param inProgress true = 再開処理進行中、false = 再開処理完了
+     * @return true = 設定成功、false = 所有者不一致
+     */
+    suspend fun setResumptionInProgress(taskId: String, ownerId: String, inProgress: Boolean): Boolean {
+        val now = JstTimeUtils.nowEpochMillis()
+        val flag = if (inProgress) 1 else 0
+        return dao.setResumptionInProgress(taskId, ownerId, flag, now) > 0
+    }
+
+    /**
+     * プロセス終了後などで残った再開処理中フラグをリセットする。
+     * 期限切れ Lease を持つタスクのフラグを対象とする。
+     *
+     * @return リセットした件数
+     */
+    suspend fun resetStaleResumptionInProgress(): Int {
+        val now = JstTimeUtils.nowEpochMillis()
+        return dao.resetStaleResumptionInProgress(now)
+    }
+
+    /**
+     * 指定タスクの再開関連フラグをクリアする（所有者チェックなし）。
+     * プロセス終了後の復旧や、Lease 期限切れ後のクリーンアップに使用する。
+     */
+    suspend fun clearResumptionFlags(taskId: String): Int {
+        val now = JstTimeUtils.nowEpochMillis()
+        return dao.clearResumptionFlags(taskId, now)
     }
 
     // ========================================================================
