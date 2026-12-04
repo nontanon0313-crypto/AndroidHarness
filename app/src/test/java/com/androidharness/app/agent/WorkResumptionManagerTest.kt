@@ -39,16 +39,18 @@ class WorkResumptionManagerTest {
         val calls = mutableListOf<String>()
         var staleResetCount = 0
         var runningResetCount = 0
-        val leaseOwners = mutableMapOf<String, String>().also {
-            tasks.filter { it.leaseOwnerId != null }.forEach { it[it.id] = it.leaseOwnerId!! }
+        val leaseOwners = mutableMapOf<String, String>().also { map ->
+            tasks.filter { it.leaseOwnerId != null }.forEach { t -> map[t.id] = t.leaseOwnerId!! }
         }
-        val leaseExpiresAt = mutableMapOf<String, Long>().also {
-            tasks.filter { it.leaseExpiresAt != null }.forEach { it[it.id] = it.leaseExpiresAt!! }
+        val leaseExpiresAt = mutableMapOf<String, Long>().also { map ->
+            tasks.filter { it.leaseExpiresAt != null }.forEach { t -> map[t.id] = t.leaseExpiresAt!! }
         }
         val resumptionFlags = mutableMapOf<String, Int>()
         val resumptionAttemptCounts = mutableMapOf<String, Int>()
-        val circuitBreakers = mutableMapOf<String, String?>().also {
-            tasks.filter { it.resumptionCircuitBreaker != null }.forEach { it[it.id] = it.resumptionCircuitBreaker }
+        val circuitBreakers = mutableMapOf<String, String?>().also { map ->
+            tasks.filter { it.resumptionCircuitBreaker != null }.forEach { t ->
+                map[t.id] = t.resumptionCircuitBreaker
+            }
         }
 
         var resetStaleInProgressImpl: suspend () -> Unit = {
