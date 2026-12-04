@@ -649,7 +649,7 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         return id
     }
 
-    suspend fun getWorkTask(id: String): WorkTaskEntity? = dao.getWorkTask(id)
+    open suspend fun getWorkTask(id: String): WorkTaskEntity? = dao.getWorkTask(id)
 
     /** セッションID に紐付く最新の作業タスクを取得する。 */
     open suspend fun getWorkTaskBySessionId(sessionId: String): WorkTaskEntity? =
