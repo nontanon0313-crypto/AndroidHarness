@@ -13,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,7 +43,7 @@ class WorkResumptionManagerTest {
         val leaseExpiresAt = mutableMapOf<String, Long>()
         val resumptionFlags = mutableMapOf<String, Int>()
         val resumptionAttemptCounts = mutableMapOf<String, Int>()
-        val circuitBreakers = mutableMapOf<String, String>()
+        val circuitBreakers = mutableMapOf<String, String?>()
 
         var resetStaleInProgressImpl: suspend () -> Unit = {
             staleResetCount++
@@ -152,7 +153,7 @@ class WorkResumptionManagerTest {
             circuitBreakers[taskId]
 
         override suspend fun saveCircuitBreaker(taskId: String, state: String?) {
-            circuitBreakers[taskId] = state
+            if (state == null) circuitBreakers.remove(taskId) else circuitBreakers[taskId] = state
             val t = rows[taskId] ?: return
             rows[taskId] = t.copy(resumptionCircuitBreaker = state)
         }

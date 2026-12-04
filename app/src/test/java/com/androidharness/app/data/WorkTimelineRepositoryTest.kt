@@ -1,6 +1,8 @@
 package com.androidharness.app.data
 
 import com.androidharness.app.data.db.HarnessDao
+import com.androidharness.app.data.db.WorkTaskEntity
+import com.androidharness.app.core.JstTimeUtils
 import com.androidharness.app.data.db.WorkEventEntity
 import com.androidharness.app.data.db.WorkSessionEntity
 import com.androidharness.app.data.db.WorkStateEntity
@@ -135,8 +137,8 @@ class WorkTimelineRepositoryTest {
                     val ownerId = args[1] as String
                     val expiresAt = args[2] as Long
                     val now = args[3] as Long
-                    val t = tasks[taskId] ?: 0
-                    if (t == 0) 0
+                    val t = tasks[taskId]
+                    if (t == null) 0
                     else if ((t.leaseOwnerId == null || t.leaseExpiresAt == null || t.leaseExpiresAt <= now)
                         && (t.progressState == "未着手" || t.progressState == "中断")
                         && (t.retryAfter == null || t.retryAfter <= now)) {
@@ -153,8 +155,8 @@ class WorkTimelineRepositoryTest {
                     val taskId = args[0] as String
                     val ownerId = args[1] as String
                     val now = args[2] as Long
-                    val t = tasks[taskId] ?: 0
-                    if (t == 0 || t.leaseOwnerId != ownerId) 0
+                    val t = tasks[taskId]
+                    if (t == null || t.leaseOwnerId != ownerId) 0
                     else {
                         tasks[taskId] = t.copy(
                             leaseOwnerId = null,
@@ -170,8 +172,8 @@ class WorkTimelineRepositoryTest {
                     val ownerId = args[1] as String
                     val expiresAt = args[2] as Long
                     val now = args[3] as Long
-                    val t = tasks[taskId] ?: 0
-                    if (t == 0 || t.leaseOwnerId != ownerId) 0
+                    val t = tasks[taskId]
+                    if (t == null || t.leaseOwnerId != ownerId) 0
                     else {
                         tasks[taskId] = t.copy(leaseExpiresAt = expiresAt, updatedAt = now)
                         1
@@ -198,8 +200,8 @@ class WorkTimelineRepositoryTest {
                     val ownerId = args[1] as String?
                     val flag = args[2] as Int
                     val now = args[3] as Long
-                    val t = tasks[taskId] ?: 0
-                    if (t == 0 || t.leaseOwnerId != ownerId) 0
+                    val t = tasks[taskId]
+                    if (t == null || t.leaseOwnerId != ownerId) 0
                     else {
                         tasks[taskId] = t.copy(resumptionInProgress = flag, updatedAt = now)
                         1
@@ -208,8 +210,8 @@ class WorkTimelineRepositoryTest {
                 "clearResumptionFlags" -> synchronized(lock) {
                     val taskId = args[0] as String
                     val now = args[1] as Long
-                    val t = tasks[taskId] ?: 0
-                    if (t == 0) 0
+                    val t = tasks[taskId]
+                    if (t == null) 0
                     else {
                         tasks[taskId] = t.copy(resumptionInProgress = 0, updatedAt = now)
                         1

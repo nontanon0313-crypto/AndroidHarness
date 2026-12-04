@@ -33,7 +33,7 @@ class RunFollowUpsTest {
                     val taskId = args!![0] as String
                     val count = args!![1] as Int
                     timelineSaveCalls += Pair(taskId, count)
-                    timelineTasks[taskId] = timelineTasks[taskId]?.copy(retryCount = count)
+                    timelineTasks[taskId]?.copy(retryCount = count)?.let { timelineTasks[taskId] = it }
                     Unit
                 }
                 else -> null
@@ -46,7 +46,7 @@ class RunFollowUpsTest {
             override suspend fun saveWorkTaskRetryCount(taskId: String, retryCount: Int) {
                 if (throwOnSave) throw RuntimeException("simulated DB failure")
                 timelineSaveCalls += Pair(taskId, retryCount)
-                timelineTasks[taskId] = timelineTasks[taskId]?.copy(retryCount = retryCount)
+                timelineTasks[taskId]?.copy(retryCount = retryCount)?.let { timelineTasks[taskId] = it }
             }
             override suspend fun saveWorkTaskRetryCountIfExpected(
                 taskId: String,
@@ -57,19 +57,27 @@ class RunFollowUpsTest {
                 val current = timelineTasks[taskId]?.retryCount
                 if (current != null && current != expectedCount) return false
                 timelineSaveCalls += Pair(taskId, newCount)
-                timelineTasks[taskId] = timelineTasks[taskId]?.copy(retryCount = newCount)
+                timelineTasks[taskId]?.copy(retryCount = newCount)?.let { timelineTasks[taskId] = it }
                 return true
             }
         }
     }
 
-    private fun end(session: String = "a", finished: Boolean = true, recoverable: Boolean = false) =
-        RunFollowUps.End(session, followUps.begin(session), finished, recoverable)
+    private fun end(
+        session: String = "a",
+        finishedNotification: Boolean = true,
+        recoverableInterruption: Boolean = false,
+    ) = RunFollowUps.End(
+        session,
+        followUps.begin(session),
+        finishedNotification = finishedNotification,
+        recoverableInterruption = recoverableInterruption,
+    )
 
     @Test fun `stream pauses and tool round gaps cannot drain queue`() = runBlocking {
         val queued = QueuedPrompt(text = "next command")
         store.update("a") { it.copy(status = "running", queue = listOf(queued)) }
-        val event = end(finished = false)
+        val event = end(finishedNotification = false)
         assertNull(followUps.next(event))
         assertEquals(listOf(queued), store.flow("a").value.queue)
     }
@@ -101,7 +109,7 @@ class RunFollowUpsTest {
         for (continueTask in listOf(false, true)) {
             store.update("a") { it.copy(status = if (continueTask) "paused" else "idle",
                 autoContinue = true, queue = listOf(QueuedPrompt(text = "wait"))) }
-            val event = end(finished = !continueTask, recoverable = continueTask)
+            val event = end(finishedNotification = !continueTask, recoverableInterruption = continueTask)
             followUps.stop("a")
             assertNull(followUps.next(event))
         }
@@ -129,7 +137,7 @@ class RunFollowUpsTest {
         store.update("a") { it.copy(queue = listOf(QueuedPrompt(text = "A"))) }
         store.update("b") { it.copy(status = "paused", autoContinue = true) }
         val a = end()
-        val b = end("b", finished = false, recoverable = true)
+        val b = end("b", finishedNotification = false, recoverableInterruption = true)
         followUps.stopAll()
         assertNull(followUps.next(a))
         assertNull(followUps.next(b))
@@ -152,7 +160,7 @@ class RunFollowUpsTest {
         val queued = QueuedPrompt(text = "after finish")
         store.update("a") { it.copy(status = "paused", autoContinue = true, queue = listOf(queued),
             turnId = "original-turn", initialPrompt = "original task", usedTokens = 100, elapsedMs = 3000) }
-        val event = end(finished = false, recoverable = true)
+        val event = end(finishedNotification = false, recoverableInterruption = true)
         assertEquals(RunFollowUps.Action.Continue, followUps.next(event))
         assertNull(followUps.next(event))
         val saved = store.flow("a").value
@@ -167,8 +175,8 @@ class RunFollowUpsTest {
     @Test fun `continue retry cap persists across restart and cannot loop indefinitely`() = runBlocking {
         store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueLimit = 2) }
         repeat(2) { assertEquals(RunFollowUps.Action.Continue,
-            followUps.next(end(finished = false, recoverable = true))) }
-        assertNull(followUps.next(end(finished = false, recoverable = true)))
+            followUps.next(end(finishedNotification = false, recoverableInterruption = true))) }
+        assertNull(followUps.next(end(finishedNotification = false, recoverableInterruption = true)))
         val restored = TaskControlStore(folder.root)
         val restoredFollowUps = RunFollowUps(restored)
         val event = RunFollowUps.End("a", restoredFollowUps.begin("a"), false, true)
@@ -179,22 +187,22 @@ class RunFollowUpsTest {
     @Test fun `corrupt or legacy excessive limit is bounded to five`() = runBlocking {
         store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueLimit = 100) }
         repeat(5) { assertEquals(RunFollowUps.Action.Continue,
-            followUps.next(end(finished = false, recoverable = true))) }
-        assertNull(followUps.next(end(finished = false, recoverable = true)))
+            followUps.next(end(finishedNotification = false, recoverableInterruption = true))) }
+        assertNull(followUps.next(end(finishedNotification = false, recoverableInterruption = true)))
     }
 
     @Test fun `continue is opt in and ignores permanent errors limits and user pauses`() = runBlocking {
         store.update("a") { it.copy(status = "paused", queue = listOf(QueuedPrompt(text = "wait"))) }
-        assertNull(followUps.next(end(finished = false, recoverable = true)))
+        assertNull(followUps.next(end(finishedNotification = false, recoverableInterruption = true)))
         store.update("a") { it.copy(autoContinue = true) }
-        assertNull(followUps.next(end(finished = false, recoverable = false)))
+        assertNull(followUps.next(end(finishedNotification = false, recoverableInterruption = false)))
         assertEquals(0, store.flow("a").value.autoContinueAttempts)
         assertEquals(1, store.flow("a").value.queue.size)
     }
 
     @Test fun `disabling continue during backoff cancels pending recovery`() = runBlocking {
         store.update("a") { it.copy(status = "paused", autoContinue = true) }
-        val event = end(finished = false, recoverable = true)
+        val event = end(finishedNotification = false, recoverableInterruption = true)
         store.update("a") { it.copy(autoContinue = false) }
         assertNull(followUps.next(event))
     }
@@ -227,7 +235,7 @@ class RunFollowUpsTest {
         )
         val fu = RunFollowUps(store, timeline)
         store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueAttempts = 0) }
-        val event = RunFollowUps.End("a", fu.begin("a"), finished = false, recoverable = true)
+        val event = RunFollowUps.End("a", fu.begin("a"), finishedNotification = false, recoverableInterruption = true)
 
         val result = fu.next(event)
 
@@ -244,7 +252,7 @@ class RunFollowUpsTest {
         )
         val fu = RunFollowUps(store, timeline)
         store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueAttempts = 1) }
-        val event = RunFollowUps.End("a", fu.begin("a"), finished = false, recoverable = true)
+        val event = RunFollowUps.End("a", fu.begin("a"), finishedNotification = false, recoverableInterruption = true)
 
         val result = fu.next(event)
 
@@ -260,7 +268,7 @@ class RunFollowUpsTest {
         )
         val fu = RunFollowUps(store, timeline)
         store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueLimit = 3, autoContinueAttempts = 3) }
-        val event = RunFollowUps.End("a", fu.begin("a"), finished = false, recoverable = true)
+        val event = RunFollowUps.End("a", fu.begin("a"), finishedNotification = false, recoverableInterruption = true)
 
         val result = fu.next(event)
 
@@ -272,7 +280,7 @@ class RunFollowUpsTest {
     @Test fun `タスクIDが存在しない通常会話は副作用なしで動作する`() = runBlocking {
         val fu = RunFollowUps(store, timeline)
         store.update("a") { it.copy(status = "paused", autoContinue = true, queue = listOf(QueuedPrompt(text = "wait"))) }
-        val event = RunFollowUps.End("a", fu.begin("a"), finished = false, recoverable = true)
+        val event = RunFollowUps.End("a", fu.begin("a"), finishedNotification = false, recoverableInterruption = true)
 
         val result = fu.next(event)
 
