@@ -101,7 +101,7 @@ internal class RunFollowUps(
                     runs.remove(end.sessionId)
                 }
             }
-            Action.Continue
+            return Action.Continue
         } catch (e: Exception) {
             // 指摘4: handled フラグをリセットし、後続の next() が実行可能にする。
             synchronized(this) {

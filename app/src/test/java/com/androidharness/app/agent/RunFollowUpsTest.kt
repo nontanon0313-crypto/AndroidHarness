@@ -48,6 +48,18 @@ class RunFollowUpsTest {
                 timelineSaveCalls += Pair(taskId, retryCount)
                 timelineTasks[taskId] = timelineTasks[taskId]?.copy(retryCount = retryCount)
             }
+            override suspend fun saveWorkTaskRetryCountIfExpected(
+                taskId: String,
+                expectedCount: Int,
+                newCount: Int,
+            ): Boolean {
+                if (throwOnSave) throw RuntimeException("simulated DB failure")
+                val current = timelineTasks[taskId]?.retryCount
+                if (current != null && current != expectedCount) return false
+                timelineSaveCalls += Pair(taskId, newCount)
+                timelineTasks[taskId] = timelineTasks[taskId]?.copy(retryCount = newCount)
+                return true
+            }
         }
     }
 
