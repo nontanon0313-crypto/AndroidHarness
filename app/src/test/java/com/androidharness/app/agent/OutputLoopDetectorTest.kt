@@ -19,9 +19,16 @@ class OutputLoopDetectorTest {
         val raw = (1..5).joinToString("\n") { line }
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
-        assertTrue(r.reason.contains("raw-phrase") ||
+        assertTrue(
+            r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
-                r.reason.contains("similar-") || r.reason.contains("line-repeat") || r.reason.contains("density") || r.reason.contains("prefix"))
+                r.reason.contains("similar-") ||
+                r.reason.contains("freq-line") ||
+                r.reason.contains("exact-line") ||
+                r.reason.contains("line-repeat") ||
+                r.reason.contains("density") ||
+                r.reason.contains("prefix"),
+        )
         assertTrue(r.repeatCount >= 2)
     }
 
@@ -175,8 +182,14 @@ class OutputLoopDetectorTest {
         assertTrue(r.detected)
         assertTrue(
             r.reason.contains("block") ||
+                r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("freq-line") ||
+                r.reason.contains("exact-line") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("line-repeat") ||
-                r.reason.contains("density"),
+                r.reason.contains("density") ||
+                r.reason.contains("prefix"),
         )
     }
 

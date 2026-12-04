@@ -43,6 +43,8 @@ class RunFollowUpsTest {
             var throwOnSave = false
             override suspend fun getWorkTaskBySessionId(sessionId: String): WorkTaskEntity? =
                 timelineTasks.values.find { it.sessionId == sessionId }
+            override suspend fun getWorkTask(taskId: String): WorkTaskEntity? =
+                timelineTasks[taskId]
             override suspend fun saveWorkTaskRetryCount(taskId: String, retryCount: Int) {
                 if (throwOnSave) throw RuntimeException("simulated DB failure")
                 timelineSaveCalls += Pair(taskId, retryCount)
@@ -251,7 +253,8 @@ class RunFollowUpsTest {
             createdAt = 1000, updatedAt = 1000, retryCount = 5,
         )
         val fu = RunFollowUps(store, timeline)
-        store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueAttempts = 1) }
+        // limit は 5 が既定のため、DB retryCount=5 で止まらないよう上限を上げる
+        store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueAttempts = 1, autoContinueLimit = 10) }
         val event = RunFollowUps.End("a", fu.begin("a"), finishedNotification = false, recoverableInterruption = true)
 
         val result = fu.next(event)

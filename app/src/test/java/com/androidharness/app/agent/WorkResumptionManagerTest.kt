@@ -165,7 +165,11 @@ class WorkResumptionManagerTest {
                 if (t.leaseOwnerId != null && t.leaseExpiresAt != null && t.leaseExpiresAt <= now) {
                     leaseOwners.remove(id)
                     leaseExpiresAt.remove(id)
-                    rows[id] = t.copy(leaseOwnerId = null, leaseExpiresAt = null)
+                    rows[id] = t.copy(
+                        leaseOwnerId = null,
+                        leaseExpiresAt = null,
+                        progressState = WorkTimelineRepository.TASK_STATE_PAUSED,
+                    )
                     count++
                 }
             }

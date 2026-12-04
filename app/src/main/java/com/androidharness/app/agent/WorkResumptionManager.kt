@@ -168,6 +168,8 @@ class WorkResumptionManager(
                 }
 
                 // Lease を取得。失敗すれば同じタスクの再開処理は開始しない（二重起動防止）。
+                // acquireLease は progressState を「進行中」へ原子的に遷移させるため、
+                // 旧 claimWorkTask（未着手/中断のみ）を続けて呼ぶと必ず失敗する。Lease が実行権そのもの。
                 if (!deps.acquireLease(task.id, ownerId)) continue
 
                 // 再開処理進行中フラグを設定。
@@ -177,12 +179,6 @@ class WorkResumptionManager(
                 val nextAttempts = attempts + 1
                 deps.saveResumptionAttemptCount(task.id, nextAttempts)
 
-                // 原子的に実行権を取得（DBレベルの二重実行防止）。
-                if (!deps.claim(task.id)) {
-                    deps.setResumptionInProgress(task.id, ownerId, false)
-                    deps.releaseLease(task.id, ownerId)
-                    continue
-                }
                 // 実行中マーカーで二重再開を防ぐ。
                 if (!deps.markRunning(task.id)) {
                     deps.clearRunning(task.id)
