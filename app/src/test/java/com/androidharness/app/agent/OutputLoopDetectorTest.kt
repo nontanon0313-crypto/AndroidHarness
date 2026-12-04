@@ -19,16 +19,13 @@ class OutputLoopDetectorTest {
         val raw = (1..5).joinToString("\n") { line }
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
-        assertTrue(
-            r.reason.contains("raw-phrase") ||
+        assertTrue(r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
+                r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
-                r.reason.contains("similar-") ||
-                r.reason.contains("freq-line") ||
-                r.reason.contains("exact-line") ||
-                r.reason.contains("line-repeat") ||
-                r.reason.contains("density") ||
-                r.reason.contains("prefix"),
-        )
+                r.reason.contains("similar-") || r.reason.contains("line-repeat") || r.reason.contains("density") || r.reason.contains("prefix"))
         assertTrue(r.repeatCount >= 2)
     }
 
@@ -40,7 +37,11 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("raw-phrase") ||
+            r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
+                r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
@@ -65,7 +66,11 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected loop for longer cycle, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("raw-phrase") ||
+            r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
+                r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
@@ -73,6 +78,10 @@ class OutputLoopDetectorTest {
                 r.reason.contains("low-uniqueness") ||
                 r.reason.contains("prefix-density") ||
                 r.reason.contains("density") ||
+                r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
                 r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
@@ -108,6 +117,10 @@ class OutputLoopDetectorTest {
         assertTrue(
             "unexpected reason=${r.reason}",
             r.reason.contains("low-uniqueness") ||
+                r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
                 r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
@@ -129,7 +142,11 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("raw-phrase") ||
+            r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
+                r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("prefix") ||
@@ -182,14 +199,8 @@ class OutputLoopDetectorTest {
         assertTrue(r.detected)
         assertTrue(
             r.reason.contains("block") ||
-                r.reason.contains("raw-phrase") ||
-                r.reason.contains("raw-unit") ||
-                r.reason.contains("freq-line") ||
-                r.reason.contains("exact-line") ||
-                r.reason.contains("similar-") ||
                 r.reason.contains("line-repeat") ||
-                r.reason.contains("density") ||
-                r.reason.contains("prefix"),
+                r.reason.contains("density"),
         )
     }
 
@@ -206,11 +217,19 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected planning/du loop, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("raw-phrase") ||
+            r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
+                r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("planning-spam") ||
+                r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
                 r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
@@ -304,7 +323,11 @@ class OutputLoopDetectorTest {
         assertTrue("expected HarnessDao paraphrase loop, got reason=${r.reason}", r.detected)
         assertTrue(
             "unexpected reason=${r.reason}",
-            r.reason.contains("raw-phrase") ||
+            r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
+                r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
@@ -334,9 +357,17 @@ class OutputLoopDetectorTest {
         assertTrue("expected edit_file/実行します loop, got reason=${r.reason}", r.detected)
         assertTrue(
             "unexpected reason=${r.reason}",
-            r.reason.contains("raw-phrase") ||
+            r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
+                r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("freq-line") ||
+                r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram") ||
+                r.reason.contains("toolish") ||
+                r.reason.contains("raw-exact-line") ||
                 r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("similar-") ||
@@ -351,6 +382,64 @@ class OutputLoopDetectorTest {
         val raw = "作業を続けます。\n実行します。\n次にテストを直します。\n実行します。\n"
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected raw-phrase or freq for 実行します, got reason=${r.reason}", r.detected)
+    }
+
+
+    /** 実害: 同一計画行が数百回（pasted-text-7）。2回で検知すること。 */
+    @Test
+    fun `identical long planning line twice is detected`() {
+        val line = "失敗テストの修正を続行します。`WorkTimelineRepositoryTest.kt` の `FakeDao.acquireLease` 実装を確認するため、ファイルを読みます。"
+        val raw = line + "\n" + line + "\n"
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected detect on 2x identical planning line, reason=${r.reason}", r.detected)
+        assertTrue(r.repeatCount >= 2)
+    }
+
+    @Test
+    fun `hundreds of identical planning lines detect at start of buffer`() {
+        val line = "失敗テストの修正を続行します。ファイルを読みます。"
+        val raw = (1..50).joinToString("\n") { line }
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue(r.detected)
+        // strip で2回以下に抑えられること
+        val stripped = OutputLoopDetector.strip(raw, maxRepeats = 2)
+        val count = stripped.lines().count { it == line }
+        assertTrue("strip should keep at most 2, got $count", count <= 2)
+    }
+
+
+    @Test
+    fun `half text exact repeat is detected`() {
+        val unit = "同じ作業宣言を二度繰り返す塊です。確認します。"
+        val r = OutputLoopDetector.inspect(unit + unit)
+        assertTrue("half-text expected, got ${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `char ngram contiguous spam is detected`() {
+        val unit = "確認します"
+        val raw = unit.repeat(6)
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("char-ngram expected, got ${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `toolish planning lines twice detected`() {
+        val a = "失敗テストの修正を続行します。FakeDao.acquireLease を確認します。"
+        val raw = a + "\n" + a
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue(r.detected)
+    }
+
+    @Test
+    fun `near paraphrase planning still detected`() {
+        val lines = listOf(
+            "失敗テストの修正を続行します。ファイルを読みます。",
+            "失敗テストの修正を続行します。実装を確認します。",
+            "失敗テストの修正を続行します。該当部分を確認します。",
+        )
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue("paraphrase cycle expected, got ${r.reason}", r.detected)
     }
 
 }

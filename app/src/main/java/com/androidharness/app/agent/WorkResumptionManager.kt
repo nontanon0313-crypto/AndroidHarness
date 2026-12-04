@@ -233,6 +233,7 @@ class WorkResumptionManager(
                     ResumeOutcome.FAILED -> {
                         deps.setResumptionInProgress(task.id, ownerId, false)
                         deps.releaseLease(task.id, ownerId)
+                        deps.saveRetryCount(task.id, nextAttempts)
                         deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                         runCatching {
                             errorRecorder?.recordFailure(

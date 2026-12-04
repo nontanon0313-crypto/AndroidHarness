@@ -42,21 +42,21 @@ object OutputLoopDetector {
     private const val MIN_LINE_LEN = 6
     private const val LINE_REPEAT_THRESHOLD = 2
     private const val BLOCK_REPEAT_THRESHOLD = 2
-    private const val SHORT_RUN_THRESHOLD = 8
+    private const val SHORT_RUN_THRESHOLD = 4
     /** Check cycle periods 2..CYCLE_PERIODS (was 3; longer cycles were missed). */
-    private const val CYCLE_PERIODS = 16
+    private const val CYCLE_PERIODS = 24
     /** Period must complete this many times at the end of the stream. */
     private const val CYCLE_MIN_REPEATS = 2
     /** Was 20/5: planning spam of ~2–4 variants needs a tighter window to fire early. */
     private const val DENSITY_WINDOW = 12
-    private const val DENSITY_THRESHOLD = 3
+    private const val DENSITY_THRESHOLD = 2
     private const val NEAR_DUP_PREFIX = 12
     /**
      * Was 15/0.35: "I'll check size" loops reach dozens of lines but detection waited too long;
      * already-emitted UI text could not be retracted. Fire earlier.
      */
-    private const val UNIQUENESS_MIN_LINES = 6
-    private const val UNIQUENESS_RATIO = 0.50
+    private const val UNIQUENESS_MIN_LINES = 4
+    private const val UNIQUENESS_RATIO = 0.55
     /** Section/paragraph repeat: min section size and min repeats. */
     private const val SECTION_MIN_CHARS = 80
     private const val SECTION_MIN_REPEATS = 2
@@ -65,7 +65,7 @@ object OutputLoopDetector {
      * ツールを呼ばずに同じ宣言を連発する障害（du -sh / AppContainer 探索の無限宣言）向け。
      */
     private const val PLANNING_WINDOW = 24
-    private const val PLANNING_MIN_HITS = 3
+    private const val PLANNING_MIN_HITS = 2
 
     private val PLANNING_LINE = Regex(
         """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理|準備|実装)(します|する|中|を続け|のため)|確認。|メソッド確認|を読みます|を読む。|インターフェースを読む|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|HarnessDao|@Database|@SkipQueryVerification|工程\d+""",
@@ -95,6 +95,9 @@ object OutputLoopDetector {
         normalizedTrailingBlock(raw)?.let { return it }
         uniquenessRatio(raw)?.let { return it }
         growingPrefixRepeat(raw)?.let { return it }
+        halfTextRepeat(raw)?.let { return it }
+        charNgramSpam(raw)?.let { return it }
+        toolishLineSpam(raw)?.let { return it }
 
         return Result(false)
     }
@@ -148,6 +151,19 @@ object OutputLoopDetector {
                 }
             }
         }
+        // 改行区切り行の完全一致が2回以上（最長行から優先）
+        val byLine = raw.split('\n').map { normalize(it) }.filter { it.length >= MIN_LINE_LEN }
+        if (byLine.size >= 2) {
+            val top = byLine.groupBy { it }.maxByOrNull { it.value.size }
+            if (top != null && top.value.size >= 2) {
+                return Result(
+                    true,
+                    top.value.size,
+                    (top.key.length + 1).coerceAtLeast(MIN_UNIT),
+                    "raw-exact-line x${top.value.size}: ${top.key.take(60)}",
+                )
+            }
+        }
         // 一般: 長さ 8..48 の部分文字列が本文中に3回以上（改行無視）
         // コスト抑制のため末尾 4000 文字だけ、ストライド付き
         val tail = if (norm.length > 4000) norm.takeLast(4000) else norm
@@ -175,12 +191,12 @@ object OutputLoopDetector {
 
     private fun frequentLineSpam(raw: String): Result? {
         val lines = significantLines(raw)
-        if (lines.size < 4) return null
+        if (lines.size < 2) return null
         val groups = lines.groupBy { normalize(it) }
         if (groups.isEmpty()) return null
         val (key, hits) = groups.maxBy { it.value.size }
-        // 短文ステータスは2回、長文は3回で止める（「実行します。」連発を即停止）
-        val need = if (key.length <= 24) 2 else 3
+        // 同一行は長さを問わず2回で止める（長文の計画宣言連発も即停止）
+        val need = 2
         if (key.length >= MIN_LINE_LEN && hits.size >= need) {
             return Result(
                 true,
@@ -472,6 +488,99 @@ object OutputLoopDetector {
     }
 
     // --- line patterns ---
+
+
+    /**
+     * 前半と後半がほぼ同じ（一括で同じ塊を2回吐くパターン）。
+     * 改行の有無に依存しない。
+     */
+    private fun halfTextRepeat(raw: String): Result? {
+        val n = normalize(raw)
+        if (n.length < 80) return null
+        val mid = n.length / 2
+        val a = n.substring(0, mid).trim()
+        val b = n.substring(mid).trim()
+        if (a.length < 40 || b.length < 40) return null
+        if (a == b) {
+            return Result(true, 2, a.length, "half-text-exact len=${a.length}")
+        }
+        // 前方一致が十分長い
+        val shared = a.commonPrefixWith(b).length
+        if (shared >= maxOf(40, (minOf(a.length, b.length) * 0.7).toInt())) {
+            return Result(true, 2, shared, "half-text-prefix shared=$shared")
+        }
+        // Jaccard on bigrams of halves
+        val ba = a.windowed(3).toSet()
+        val bb = b.windowed(3).toSet()
+        if (ba.isNotEmpty() && bb.isNotEmpty()) {
+            val inter = ba.intersect(bb).size.toDouble()
+            val union = ba.union(bb).size.toDouble()
+            if (union > 0 && inter / union >= 0.75) {
+                return Result(true, 2, mid, "half-text-jaccard ratio=${"%.2f".format(inter / union)}")
+            }
+        }
+        return null
+    }
+
+    /**
+     * 改行なし連続テキストでの n-gram 連発（「あいうあいうあいう」型）。
+     */
+    private fun charNgramSpam(raw: String): Result? {
+        val n = normalize(raw).replace(" ", "")
+        if (n.length < 36) return null
+        // unit length 6..40, require 3 repeats contiguous or counted
+        var unit = 6
+        while (unit <= 40) {
+            if (n.length < unit * 3) break
+            val counts = HashMap<String, Int>()
+            var i = 0
+            while (i + unit <= n.length) {
+                val u = n.substring(i, i + unit)
+                val c = (counts[u] ?: 0) + 1
+                if (c >= 3) {
+                    return Result(true, c, unit, "char-ngram x$c len=$unit: ${u.take(30)}")
+                }
+                counts[u] = c
+                i += maxOf(1, unit / 3)
+            }
+            // contiguous AAA
+            i = 0
+            while (i + unit * 3 <= n.length) {
+                val u = n.substring(i, i + unit)
+                if (n.substring(i + unit, i + unit * 2) == u && n.substring(i + unit * 2, i + unit * 3) == u) {
+                    return Result(true, 3, unit, "char-ngram-contiguous len=$unit")
+                }
+                i += 1
+            }
+            unit += 3
+        }
+        return null
+    }
+
+    /**
+     * ツール／ファイル操作の宣言行が同一キーで2回以上（edit_file / read / 確認 など）。
+     */
+    private fun toolishLineSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < 2) return null
+        val toolish = Regex(
+            """(edit_file|read_file|write_file|search_replace|grep|acquireLease|FakeDao|実行します|確認します|読みます|修正します|続行します)""",
+            RegexOption.IGNORE_CASE,
+        )
+        val hits = lines.filter { toolish.containsMatchIn(it) }
+        if (hits.size < 2) return null
+        val keys = hits.map { planningKey(it) }.filter { it.length >= 4 }
+        if (keys.isEmpty()) return null
+        val top = keys.groupBy { it }.maxByOrNull { it.value.size } ?: return null
+        if (top.value.size >= 2) {
+            return Result(true, top.value.size, 48, "toolish-line x${top.value.size}: ${top.key.take(40)}")
+        }
+        // ツール系行が直近ウィンドウの大半を占める
+        if (hits.size >= 4 && hits.size * 2 >= lines.size) {
+            return Result(true, hits.size, 48, "toolish-density ${hits.size}/${lines.size}")
+        }
+        return null
+    }
 
     private fun significantLines(raw: String): List<String> =
         raw.split('\n').map { it.trimEnd() }.filter { it.isNotBlank() }

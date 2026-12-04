@@ -70,7 +70,7 @@ internal class RunFollowUps(
             val currentSaved = controls.flow(end.sessionId).value
             val dbRetryCount = taskId?.let { timeline?.getWorkTask(it)?.retryCount } ?: currentSaved.autoContinueAttempts
             val currentAttempts = maxOf(currentSaved.autoContinueAttempts, dbRetryCount)
-            val limit = currentSaved.autoContinueLimit.coerceIn(1, 5)
+            val limit = currentSaved.autoContinueLimit.coerceAtLeast(1)
             if (currentAttempts >= limit) {
                 synchronized(this) {
                     if (runs[end.sessionId]?.id == targetRunId) {

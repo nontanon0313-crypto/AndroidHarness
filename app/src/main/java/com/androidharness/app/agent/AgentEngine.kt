@@ -860,8 +860,19 @@ class AgentEngine(
                     if (firstTokenNs == 0L) firstTokenNs = now
                     lastTokenNs = now
                 }
+                // 回答側と同様、デルタ単体のループを先に止める
+                if (delta.length >= 24 && OutputLoopDetector.inspect(delta).detected) {
+                    thinkingRepetitionLocked = true
+                    outputLoopAbort = true
+                    forceAskUser = true
+                    val stripped = OutputLoopDetector.strip(delta, maxRepeats = 1)
+                    thinking.append(stripped)
+                    android.util.Log.w("STREAM_TRACE", "thinking_delta_loop sid=$sessionId turn=$turnId")
+                    emit(AgentEvent.Notice("Thinking delta loop detected; round will abort."))
+                    return
+                }
                 thinking.append(delta)
-                val maxThinkingChars = 16_000
+                val maxThinkingChars = 8_000
                 if (thinking.length > maxThinkingChars && !thinkingRepetitionLocked) {
                     thinkingRepetitionLocked = true
                     thinking.setLength(maxThinkingChars)
@@ -1137,6 +1148,20 @@ class AgentEngine(
                     // ここでは StreamEvent.Done ハンドラで対応する成功が確認された場合にのみ
                     // 記録し、その際にクリアする。
                     emit(AgentEvent.Finished(emptyAnswerReason(text.toString(), thinking.toString(), lastFinishReason, reasoningTokens)))
+                    return false
+                }
+            }
+
+            // 同一ツール+同一引数の連発（同一ラウンド内ツール呼び出しループ）
+            if (calls.size >= 2) {
+                val sigs = calls.map { toolCallSignature(it) }
+                val top = sigs.groupBy { it }.maxByOrNull { it.value.size }
+                if (top != null && top.value.size >= 2) {
+                    forceAskUser = true
+                    sessionOutputLoopKill = true
+                    outputLoopAbort = true
+                    emit(AgentEvent.Notice("同一ツール呼び出しの繰り返しを検知したため実行を停止します: ${top.key.take(80)}"))
+                    emit(AgentEvent.Finished("tool_call_signature_repeat"))
                     return false
                 }
             }
@@ -1472,9 +1497,33 @@ class AgentEngine(
             if (firstNs == 0L) firstNs = now
             lastNs = now
         }
+        // デルタ単体のループ（一括配信で数百行が一度に来る場合）を先に潰す
+        if (delta.length >= 24 && OutputLoopDetector.inspect(delta).detected) {
+            locked = true
+            abort = true
+            forceAsk = true
+            val stripped = OutputLoopDetector.strip(delta, maxRepeats = 1)
+            val visibleEarly = fileBlocks?.feed(stripped) ?: stripped
+            text.append(visibleEarly)
+            android.util.Log.w("STREAM_TRACE", "answerText_delta_loop sid=$sessionId turn=$turnId deltaLen=${delta.length}")
+            emitEvent(AgentEvent.DraftDiscarded)
+            emitEvent(AgentEvent.Notice("Output loop in stream delta; dropped repeated text and stopping this round."))
+            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+        }
+        // 直前行と同一デルタは捨てる（1行ずつの連打）
+        val lastLine = text.toString().trimEnd().substringAfterLast('\n', text.toString()).trim()
+        val deltaTrim = delta.trim()
+        if (lastLine.length >= 6 && deltaTrim == lastLine) {
+            locked = true
+            abort = true
+            forceAsk = true
+            android.util.Log.w("STREAM_TRACE", "answerText_dup_delta sid=$sessionId turn=$turnId")
+            emitEvent(AgentEvent.Notice("Repeated identical line dropped; stopping this round."))
+            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+        }
         val visible = fileBlocks?.feed(delta) ?: delta
         text.append(visible)
-        val maxAnswerChars = 8_000
+        val maxAnswerChars = 4_000
         if (text.length > maxAnswerChars && !locked) {
             locked = true
             text.setLength(maxAnswerChars)
