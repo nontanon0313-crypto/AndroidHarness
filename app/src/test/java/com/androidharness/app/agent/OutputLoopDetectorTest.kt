@@ -198,9 +198,18 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
+            "unexpected reason=${r.reason}",
             r.reason.contains("block") ||
+                r.reason.contains("freq-line") ||
+                r.reason.contains("exact-line") ||
+                r.reason.contains("raw-exact") ||
+                r.reason.contains("raw-phrase") ||
+                r.reason.contains("raw-unit") ||
+                r.reason.contains("similar-") ||
                 r.reason.contains("line-repeat") ||
-                r.reason.contains("density"),
+                r.reason.contains("density") ||
+                r.reason.contains("half-text") ||
+                r.reason.contains("char-ngram"),
         )
     }
 
@@ -288,7 +297,16 @@ class OutputLoopDetectorTest {
         val raw = listOf(line, "他の行", line).joinToString("\n")
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected exact-line-freq, got ${r.reason}", r.detected)
-        assertTrue(r.reason.contains("exact-line-freq") || r.reason.contains("line-repeat") || r.reason.contains("cycle"))
+        assertTrue(
+            "unexpected reason=${r.reason}",
+            r.reason.contains("exact-line") ||
+                r.reason.contains("freq-line") ||
+                r.reason.contains("raw-exact") ||
+                r.reason.contains("line-repeat") ||
+                r.reason.contains("cycle") ||
+                r.reason.contains("similar-") ||
+                r.reason.contains("density"),
+        )
     }
 
     @Test

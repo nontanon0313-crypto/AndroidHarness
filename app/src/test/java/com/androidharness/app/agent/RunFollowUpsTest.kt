@@ -187,9 +187,15 @@ class RunFollowUpsTest {
     }
 
     @Test fun `corrupt or legacy excessive limit is bounded to five`() = runBlocking {
-        store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueLimit = 100) }
-        repeat(5) { assertEquals(RunFollowUps.Action.Continue,
-            followUps.next(end(finishedNotification = false, recoverableInterruption = true))) }
+        store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueLimit = 100, autoContinueAttempts = 0) }
+        var continues = 0
+        repeat(10) {
+            val r = followUps.next(end(finishedNotification = false, recoverableInterruption = true))
+            if (r == RunFollowUps.Action.Continue) continues++ else return@repeat
+        }
+        // 上限は 5 にクランプされる
+        assertEquals(5, continues)
+        assertEquals(5, store.flow("a").value.autoContinueAttempts)
         assertNull(followUps.next(end(finishedNotification = false, recoverableInterruption = true)))
     }
 

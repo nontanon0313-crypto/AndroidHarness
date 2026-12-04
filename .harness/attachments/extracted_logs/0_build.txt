@@ -1,0 +1,1324 @@
+﻿2026-11-30T06:36:10.2661764Z Current runner version: '2.338.2'
+2026-11-30T06:36:10.2678055Z ##[group]Runner Image Provisioner
+2026-11-30T06:36:10.2678691Z Hosted Compute Agent
+2026-11-30T06:36:10.2679174Z Version: 20261111.635
+2026-11-30T06:36:10.2679622Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T06:36:10.2680173Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T06:36:10.2680675Z Worker ID: {6c0da5ca-1e23-4cfc-8333-c5dfa19cd06a}
+2026-11-30T06:36:10.2681570Z Region: us-west-2
+2026-11-30T06:36:10.2681982Z Cloud: AWS
+2026-11-30T06:36:10.2682361Z ##[endgroup]
+2026-11-30T06:36:10.2683603Z ##[group]Operating System
+2026-11-30T06:36:10.2684050Z Ubuntu
+2026-11-30T06:36:10.2684417Z 26.04.1
+2026-11-30T06:36:10.2684924Z LTS
+2026-11-30T06:36:10.2685285Z ##[endgroup]
+2026-11-30T06:36:10.2685675Z ##[group]Runner Image
+2026-11-30T06:36:10.2686114Z Image: ubuntu-26.04
+2026-11-30T06:36:10.2686509Z Version: 20261122.9.1
+2026-11-30T06:36:10.2687412Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-30T06:36:10.2688470Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-11-30T06:36:10.2689163Z ##[endgroup]
+2026-11-30T06:36:10.2689946Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T06:36:10.2691900Z Contents: write
+2026-11-30T06:36:10.2692337Z Metadata: read
+2026-11-30T06:36:10.2692785Z ##[endgroup]
+2026-11-30T06:36:10.2694334Z Secret source: Actions
+2026-11-30T06:36:10.2694972Z Cache mode: write
+2026-11-30T06:36:10.2695484Z Prepare workflow directory
+2026-11-30T06:36:10.2921651Z Prepare all required actions
+2026-11-30T06:36:10.2958079Z Getting action download info
+2026-11-30T06:36:10.6716146Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-30T06:36:11.7746370Z Download action repository 'actions/setup-java@v6' (SHA:d1374f8ac74474200d16ef8ecee22c7ae7a51880)
+2026-11-30T06:36:12.1988965Z Download action repository 'gradle/actions@v6' (SHA:8da46b539cd8fe6ab27ca75128919a18d757604c)
+2026-11-30T06:36:12.9516501Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-30T06:36:13.3244261Z Complete job name: build
+2026-11-30T06:36:13.3804573Z ##[group]Run actions/checkout@v7
+2026-11-30T06:36:13.3804996Z with:
+2026-11-30T06:36:13.3805253Z   repository: nontanon0313-crypto/AndroidHarness
+2026-11-30T06:36:13.3807148Z   token: ***
+2026-11-30T06:36:13.3807365Z   ssh-strict: true
+2026-11-30T06:36:13.3807590Z   ssh-user: git
+2026-11-30T06:36:13.3807869Z   persist-credentials: true
+2026-11-30T06:36:13.3808105Z   clean: true
+2026-11-30T06:36:13.3808339Z   sparse-checkout-cone-mode: true
+2026-11-30T06:36:13.3808612Z   fetch-depth: 1
+2026-11-30T06:36:13.3808817Z   fetch-tags: false
+2026-11-30T06:36:13.3809069Z   show-progress: true
+2026-11-30T06:36:13.3809286Z   lfs: false
+2026-11-30T06:36:13.3809489Z   submodules: false
+2026-11-30T06:36:13.3809722Z   set-safe-directory: true
+2026-11-30T06:36:13.3809997Z   allow-unsafe-pr-checkout: false
+2026-11-30T06:36:13.3810382Z ##[endgroup]
+2026-11-30T06:36:16.5198145Z Syncing repository: nontanon0313-crypto/AndroidHarness
+2026-11-30T06:36:16.5199725Z ##[group]Getting Git version info
+2026-11-30T06:36:16.5200392Z Working directory is '/home/runner/work/AndroidHarness/AndroidHarness'
+2026-11-30T06:36:16.5201229Z [command]/usr/bin/git version
+2026-11-30T06:36:16.5216107Z git version 2.56.1
+2026-11-30T06:36:16.5229313Z ##[endgroup]
+2026-11-30T06:36:16.5236969Z Temporarily overriding HOME='/home/runner/work/_temp/3c765c36-2d12-4051-8b47-79b568f3a020' before making global git config changes
+2026-11-30T06:36:16.5237984Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T06:36:16.5240531Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AndroidHarness/AndroidHarness
+2026-11-30T06:36:16.5667086Z Deleting the contents of '/home/runner/work/AndroidHarness/AndroidHarness'
+2026-11-30T06:36:16.5671442Z ##[group]Determining repository object format
+2026-11-30T06:36:16.5673461Z ##[endgroup]
+2026-11-30T06:36:16.5674243Z ##[group]Initializing the repository
+2026-11-30T06:36:16.5675394Z [command]/usr/bin/git init /home/runner/work/AndroidHarness/AndroidHarness
+2026-11-30T06:36:16.6159382Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T06:36:16.6159898Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T06:36:16.6160332Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T06:36:16.6160674Z hint: call:
+2026-11-30T06:36:16.6161126Z hint:
+2026-11-30T06:36:16.6161486Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T06:36:16.6161926Z hint:
+2026-11-30T06:36:16.6162264Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T06:36:16.6162731Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T06:36:16.6163082Z hint:
+2026-11-30T06:36:16.6163291Z hint: 	git branch -m <name>
+2026-11-30T06:36:16.6163560Z hint:
+2026-11-30T06:36:16.6163867Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T06:36:16.6185953Z Initialized empty Git repository in /home/runner/work/AndroidHarness/AndroidHarness/.git/
+2026-11-30T06:36:16.6192425Z [command]/usr/bin/git remote add origin https://github.com/nontanon0313-crypto/AndroidHarness
+2026-11-30T06:36:16.6252739Z ##[endgroup]
+2026-11-30T06:36:16.6253344Z ##[group]Disabling automatic garbage collection
+2026-11-30T06:36:16.6255422Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T06:36:16.6275923Z ##[endgroup]
+2026-11-30T06:36:16.6276416Z ##[group]Setting up auth
+2026-11-30T06:36:16.6279004Z Removing SSH command configuration
+2026-11-30T06:36:16.6279700Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T06:36:16.6301792Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T06:36:17.0306426Z Removing HTTP extra header
+2026-11-30T06:36:17.0312048Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T06:36:17.0353182Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T06:36:17.0525587Z Removing includeIf entries pointing to credentials config files
+2026-11-30T06:36:17.0529197Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T06:36:17.0551964Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T06:36:17.0723616Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T06:36:17.0748471Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git.path /home/runner/work/_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:36:17.0768314Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:36:17.0795345Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:36:17.0815982Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:36:17.0835081Z ##[endgroup]
+2026-11-30T06:36:17.0835626Z ##[group]Fetching the repository
+2026-11-30T06:36:17.0839883Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +86bace718874cd17e26f79cbbacb82d151006c85:refs/remotes/origin/main
+2026-11-30T06:36:19.0571267Z From https://github.com/nontanon0313-crypto/AndroidHarness
+2026-11-30T06:36:19.0572100Z  * [new ref]         86bace718874cd17e26f79cbbacb82d151006c85 -> origin/main
+2026-11-30T06:36:19.0580042Z [command]/usr/bin/git branch --list --remote origin/main
+2026-11-30T06:36:19.0599718Z   origin/main
+2026-11-30T06:36:19.0606148Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-11-30T06:36:19.0622897Z 86bace718874cd17e26f79cbbacb82d151006c85
+2026-11-30T06:36:19.0624704Z ##[endgroup]
+2026-11-30T06:36:19.0625188Z ##[group]Determining the checkout info
+2026-11-30T06:36:19.0625660Z ##[endgroup]
+2026-11-30T06:36:19.0627969Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T06:36:19.0677891Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T06:36:19.0697691Z ##[group]Checking out the ref
+2026-11-30T06:36:19.0700524Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-11-30T06:36:19.2803238Z Switched to a new branch 'main'
+2026-11-30T06:36:19.2811522Z branch 'main' set up to track 'origin/main'.
+2026-11-30T06:36:19.2818025Z ##[endgroup]
+2026-11-30T06:36:19.2865791Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T06:36:19.2884562Z 86bace718874cd17e26f79cbbacb82d151006c85
+2026-11-30T06:36:19.3138031Z ##[group]Run actions/setup-java@v6
+2026-11-30T06:36:19.3138289Z with:
+2026-11-30T06:36:19.3138497Z   distribution: temurin
+2026-11-30T06:36:19.3138749Z   java-version: 21
+2026-11-30T06:36:19.3138964Z   java-package: jdk
+2026-11-30T06:36:19.3139230Z   check-latest: false
+2026-11-30T06:36:19.3139445Z   force-download: false
+2026-11-30T06:36:19.3139653Z   set-default: true
+2026-11-30T06:36:19.3139887Z   server-id: github
+2026-11-30T06:36:19.3140123Z   mvn-repositories-include-central: true
+2026-11-30T06:36:19.3140431Z   mvn-repositories-prioritize-central: true
+2026-11-30T06:36:19.3140963Z   overwrite-settings: true
+2026-11-30T06:36:19.3141259Z   cache-read-only: false
+2026-11-30T06:36:19.3141504Z   job-status: success
+2026-11-30T06:36:19.3143443Z   token: ***
+2026-11-30T06:36:19.3143707Z   show-download-progress: false
+2026-11-30T06:36:19.3143973Z   problem-matcher: false
+2026-11-30T06:36:19.3144234Z ##[endgroup]
+2026-11-30T06:36:19.3720772Z ##[group]Installed distributions
+2026-11-30T06:36:19.4455994Z Resolved Java 21.0.13+2 from tool-cache
+2026-11-30T06:36:19.4456389Z Setting Java 21.0.13+2 as the default
+2026-11-30T06:36:19.4460880Z 
+2026-11-30T06:36:19.4461170Z Java configuration:
+2026-11-30T06:36:19.4461481Z   Distribution: temurin
+2026-11-30T06:36:19.4461707Z   Version: 21.0.13+2
+2026-11-30T06:36:19.4462156Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:36:19.4462431Z 
+2026-11-30T06:36:19.4462736Z ##[endgroup]
+2026-11-30T06:36:19.4478293Z Creating settings.xml with server-id: github
+2026-11-30T06:36:19.4482469Z Creating toolchains.xml for JDK version 21 from temurin
+2026-11-30T06:36:19.4484615Z Writing to /home/runner/.m2/settings.xml
+2026-11-30T06:36:19.4493105Z Writing to /home/runner/.m2/toolchains.xml
+2026-11-30T06:36:19.4498866Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+2026-11-30T06:36:19.4733859Z ##[group]Run gradle/actions/setup-gradle@v6
+2026-11-30T06:36:19.4734268Z with:
+2026-11-30T06:36:19.4734547Z   cache-provider: enhanced
+2026-11-30T06:36:19.4734930Z   cache-disabled: false
+2026-11-30T06:36:19.4735249Z   cache-read-only: false
+2026-11-30T06:36:19.4735575Z   cache-write-only: false
+2026-11-30T06:36:19.4735949Z   cache-overwrite-existing: false
+2026-11-30T06:36:19.4736303Z   cache-cleanup: on-success
+2026-11-30T06:36:19.4736690Z   gradle-home-cache-includes: caches
+notifications
+
+2026-11-30T06:36:19.4737076Z   add-job-summary: always
+2026-11-30T06:36:19.4737659Z   add-job-summary-as-pr-comment: never
+2026-11-30T06:36:19.4738204Z   dependency-graph: disabled
+2026-11-30T06:36:19.4738630Z   dependency-graph-report-dir: dependency-graph-reports
+2026-11-30T06:36:19.4739102Z   dependency-graph-continue-on-failure: true
+2026-11-30T06:36:19.4739495Z   build-scan-publish: false
+2026-11-30T06:36:19.4739818Z   validate-wrappers: true
+2026-11-30T06:36:19.4740296Z   allow-snapshot-wrappers: false
+2026-11-30T06:36:19.4740620Z   gradle-home-cache-strict-match: false
+2026-11-30T06:36:19.4741199Z   workflow-job-context: null
+2026-11-30T06:36:19.4743744Z   github-token: ***
+2026-11-30T06:36:19.4744136Z env:
+2026-11-30T06:36:19.4744472Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:36:19.4744881Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:36:19.4745261Z   MAVEN_ARGS: -ntp
+2026-11-30T06:36:19.4745492Z ##[endgroup]
+2026-11-30T06:36:21.9933955Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-11-30T06:36:21.9937380Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-11-30T06:36:22.0519448Z ##[group]Restore Gradle state from cache
+2026-11-30T06:36:22.3879376Z Cache hit for restore-key: gradle-home-v2|Linux-X64|build[be5e37dc90f08b3809c50f81ddeec405]-ede2115c9bdbc77b9b0b88a468a46aa7fcf08126
+2026-11-30T06:36:23.7197007Z Received 0 of 7014008 (0.0%), 0.0 MBs/sec
+2026-11-30T06:36:24.2860846Z Received 7014008 of 7014008 (100.0%), 4.3 MBs/sec
+2026-11-30T06:36:24.2862211Z Cache Size: ~7 MB (7014008 B)
+2026-11-30T06:36:24.3003847Z [command]/usr/bin/tar -xf /home/runner/work/_temp/4e35a5bc-de37-4553-9b41-f6e59c2fa481/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:24.3657317Z Cache restored successfully
+2026-11-30T06:36:24.3662187Z Restored cache entry with key gradle-home-v2|Linux-X64|build[be5e37dc90f08b3809c50f81ddeec405]-86bace718874cd17e26f79cbbacb82d151006c85 in 2313ms
+2026-11-30T06:36:24.6176553Z Cache hit for: gradle-wrapper-zips-v2-d21654d4ecd850049612115c598bc248
+2026-11-30T06:36:24.6201685Z Cache hit for: gradle-kotlin-dsl-v2-81d3d618b8e675f9ca6d7add93259cf9
+2026-11-30T06:36:24.6358853Z Cache hit for: gradle-build-cache-v2-fe696a7bce769dea668a264d77d7fc0b
+2026-11-30T06:36:24.6376604Z Cache hit for: gradle-groovy-dsl-v2-f7a2ea4a024dba86664b97131d2e3ea8
+2026-11-30T06:36:24.6403006Z Cache hit for: gradle-dependencies-v2-64698afdc31d7e272e0e04605ba34321
+2026-11-30T06:36:24.6488389Z Cache hit for: gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19
+2026-11-30T06:36:24.6785829Z Cache hit for: gradle-transforms-v2-02833b5fc67314fcb65eaf05beab6299
+2026-11-30T06:36:25.2856800Z Received 127794 of 127794 (100.0%), 0.4 MBs/sec
+2026-11-30T06:36:25.2857584Z Cache Size: ~0 MB (127794 B)
+2026-11-30T06:36:25.2872538Z [command]/usr/bin/tar -xf /home/runner/work/_temp/ac0d4cf3-7f88-4ba3-a867-a92b79e2d7f4/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:25.2957775Z Cache restored successfully
+2026-11-30T06:36:25.2959782Z Restored cache entry with key gradle-kotlin-dsl-v2-81d3d618b8e675f9ca6d7add93259cf9 in 928ms
+2026-11-30T06:36:25.4501891Z Received 90309 of 90309 (100.0%), 0.2 MBs/sec
+2026-11-30T06:36:25.4502866Z Cache Size: ~0 MB (90309 B)
+2026-11-30T06:36:25.4515589Z [command]/usr/bin/tar -xf /home/runner/work/_temp/ba115036-6d5e-428a-b969-453e47dfbcd0/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:25.4583089Z Cache restored successfully
+2026-11-30T06:36:25.4584113Z Restored cache entry with key gradle-groovy-dsl-v2-f7a2ea4a024dba86664b97131d2e3ea8 in 1091ms
+2026-11-30T06:36:25.4688118Z Received 60172 of 60172 (100.0%), 0.1 MBs/sec
+2026-11-30T06:36:25.4688711Z Cache Size: ~0 MB (60172 B)
+2026-11-30T06:36:25.4700293Z [command]/usr/bin/tar -xf /home/runner/work/_temp/f9fd548b-6a36-4963-a410-23b37921b2e3/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:25.4752325Z Cache restored successfully
+2026-11-30T06:36:25.4753728Z Restored cache entry with key gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19 in 1108ms
+2026-11-30T06:36:25.9497565Z Received 0 of 149572161 (0.0%), 0.0 MBs/sec
+2026-11-30T06:36:25.9717345Z Received 0 of 388453656 (0.0%), 0.0 MBs/sec
+2026-11-30T06:36:25.9829953Z Received 0 of 62933376 (0.0%), 0.0 MBs/sec
+2026-11-30T06:36:26.0051716Z Received 0 of 219703516 (0.0%), 0.0 MBs/sec
+2026-11-30T06:36:26.8218205Z Received 62933376 of 62933376 (100.0%), 32.6 MBs/sec
+2026-11-30T06:36:26.8218774Z Cache Size: ~60 MB (62933376 B)
+2026-11-30T06:36:26.8511024Z [command]/usr/bin/tar -xf /home/runner/work/_temp/4589d63b-a5d4-4da2-9384-a72e3d313cfb/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:26.9340516Z Cache restored successfully
+2026-11-30T06:36:26.9361078Z Restored cache entry with key gradle-build-cache-v2-fe696a7bce769dea668a264d77d7fc0b in 2568ms
+2026-11-30T06:36:26.9497952Z Received 58720256 of 149572161 (39.3%), 28.0 MBs/sec
+2026-11-30T06:36:26.9716270Z Received 75497472 of 388453656 (19.4%), 36.0 MBs/sec
+2026-11-30T06:36:27.0068103Z Received 88080384 of 219703516 (40.1%), 42.0 MBs/sec
+2026-11-30T06:36:27.9500902Z Received 130023424 of 149572161 (86.9%), 41.3 MBs/sec
+2026-11-30T06:36:27.9716409Z Received 163577856 of 388453656 (42.1%), 52.0 MBs/sec
+2026-11-30T06:36:28.0057459Z Received 192937984 of 219703516 (87.8%), 61.3 MBs/sec
+2026-11-30T06:36:28.2446310Z Received 219703516 of 219703516 (100.0%), 64.6 MBs/sec
+2026-11-30T06:36:28.2447198Z Cache Size: ~210 MB (219703516 B)
+2026-11-30T06:36:28.2564864Z [command]/usr/bin/tar -xf /home/runner/work/_temp/1d7f853f-6ecd-4ea8-8623-7c6e8ddd5a0b/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:28.9548490Z Received 130023424 of 149572161 (86.9%), 31.0 MBs/sec
+2026-11-30T06:36:28.9717030Z Received 264241152 of 388453656 (68.0%), 63.0 MBs/sec
+2026-11-30T06:36:29.1436381Z Cache restored successfully
+2026-11-30T06:36:29.1514840Z Restored cache entry with key gradle-transforms-v2-02833b5fc67314fcb65eaf05beab6299 in 4784ms
+2026-11-30T06:36:29.9517754Z Received 130023424 of 149572161 (86.9%), 24.8 MBs/sec
+2026-11-30T06:36:29.9714928Z Received 331350016 of 388453656 (85.3%), 63.2 MBs/sec
+2026-11-30T06:36:30.5003078Z Received 388453656 of 388453656 (100.0%), 67.0 MBs/sec
+2026-11-30T06:36:30.5022742Z Cache Size: ~370 MB (388453656 B)
+2026-11-30T06:36:30.5106755Z [command]/usr/bin/tar -xf /home/runner/work/_temp/8ce93d25-0023-45f9-a960-911993c567c7/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:30.8081687Z Cache restored successfully
+2026-11-30T06:36:30.8240065Z Restored cache entry with key gradle-dependencies-v2-64698afdc31d7e272e0e04605ba34321 in 6456ms
+2026-11-30T06:36:30.9516020Z Received 130023424 of 149572161 (86.9%), 20.7 MBs/sec
+2026-11-30T06:36:31.9517531Z Received 145377857 of 149572161 (97.2%), 19.8 MBs/sec
+2026-11-30T06:36:32.9524063Z Received 145377857 of 149572161 (97.2%), 17.3 MBs/sec
+2026-11-30T06:36:33.9528944Z Received 145377857 of 149572161 (97.2%), 15.4 MBs/sec
+2026-11-30T06:36:34.5696938Z Received 149572161 of 149572161 (100.0%), 14.8 MBs/sec
+2026-11-30T06:36:34.5697834Z Cache Size: ~143 MB (149572161 B)
+2026-11-30T06:36:34.5707809Z [command]/usr/bin/tar -xf /home/runner/work/_temp/e09e5150-64c1-4285-9c51-a4539ac09c50/cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --use-compress-program unzstd
+2026-11-30T06:36:34.6746318Z Cache restored successfully
+2026-11-30T06:36:34.6790028Z Restored cache entry with key gradle-wrapper-zips-v2-d21654d4ecd850049612115c598bc248 in 10312ms
+2026-11-30T06:36:34.6799160Z ##[endgroup]
+2026-11-30T06:36:34.7014552Z ##[group]All Gradle Wrapper jars are valid
+2026-11-30T06:36:34.7015405Z ✓ Found known Gradle Wrapper JAR files:
+2026-11-30T06:36:34.7016256Z   7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172 gradle/wrapper/gradle-wrapper.jar
+2026-11-30T06:36:34.7016929Z ##[endgroup]
+2026-11-30T06:36:34.7176439Z ##[group]Run ${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager --install 'ndk;27.2.12479018'
+2026-11-30T06:36:34.7177228Z [36;1m${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager --install 'ndk;27.2.12479018'[0m
+2026-11-30T06:36:34.9848092Z shell: /usr/bin/bash -e {0}
+2026-11-30T06:36:34.9848484Z env:
+2026-11-30T06:36:34.9848883Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:36:34.9849419Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:36:34.9849813Z   MAVEN_ARGS: -ntp
+2026-11-30T06:36:34.9850127Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-30T06:36:34.9850532Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-30T06:36:34.9851150Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-30T06:36:34.9851634Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-30T06:36:34.9852260Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-30T06:36:34.9852618Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-30T06:36:34.9852974Z ##[endgroup]
+2026-11-30T06:36:41.6659284Z Loading package information...                                                  
+2026-11-30T06:36:41.7316622Z Loading local repository...                                                     
+2026-11-30T06:36:41.7317304Z [                                       ] 3% Loading local repository...        
+2026-11-30T06:36:42.7405586Z [                                       ] 3% Fetch remote repository...         
+2026-11-30T06:36:43.0963094Z [=                                      ] 3% Fetch remote repository...         
+2026-11-30T06:36:43.1442441Z [=                                      ] 4% Fetch remote repository...         
+2026-11-30T06:36:43.1702666Z [=                                      ] 5% Fetch remote repository...         
+2026-11-30T06:36:43.2164121Z [==                                     ] 5% Fetch remote repository...         
+2026-11-30T06:36:43.2832138Z [==                                     ] 6% Fetch remote repository...         
+2026-11-30T06:36:43.4102189Z [==                                     ] 7% Fetch remote repository...         
+2026-11-30T06:36:43.4112078Z [==                                     ] 7% Computing updates...               
+2026-11-30T06:36:43.4181457Z [===                                    ] 8% Computing updates...               
+2026-11-30T06:36:43.4312097Z [===                                    ] 10% Computing updates...              
+2026-11-30T06:36:43.4612145Z [===                                    ] 10% Installing NDK (Side by side) 27.2
+2026-11-30T06:36:43.5931050Z [===                                    ] 10% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:43.6861561Z [====                                   ] 10% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:43.8654048Z [====                                   ] 11% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.0794552Z [====                                   ] 12% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.2453386Z [=====                                  ] 13% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.4070085Z [=====                                  ] 14% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.4925220Z [=====                                  ] 15% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.5247714Z [======                                 ] 15% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.5938947Z [======                                 ] 16% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.6552585Z [======                                 ] 17% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.7141390Z [=======                                ] 18% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.7870611Z [=======                                ] 19% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.8167481Z [=======                                ] 20% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.8459404Z [========                               ] 20% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.9186986Z [========                               ] 21% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:44.9776201Z [========                               ] 22% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.0349462Z [=========                              ] 23% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.1081396Z [=========                              ] 24% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.1388607Z [=========                              ] 25% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.1679794Z [==========                             ] 25% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.2395768Z [==========                             ] 26% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.2972646Z [==========                             ] 27% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.3717319Z [===========                            ] 28% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.4320516Z [===========                            ] 29% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.4602318Z [===========                            ] 30% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.5226328Z [============                           ] 30% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.5688346Z [============                           ] 31% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.6379426Z [============                           ] 32% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.6388055Z [============                           ] 33% Downloading android-ndk-r27c-linux
+2026-11-30T06:36:45.8982920Z [============                           ] 33% Unzipping...                      
+2026-11-30T06:36:45.9012409Z [============                           ] 33% Unzipping... android-ndk-r27c/    
+2026-11-30T06:36:45.9013434Z [============                           ] 33% Unzipping... android-ndk-r27c/READ
+2026-11-30T06:36:45.9014147Z [=============                          ] 33% Unzipping... android-ndk-r27c/READ
+2026-11-30T06:36:45.9014902Z [=============                          ] 33% Unzipping... android-ndk-r27c/meta
+2026-11-30T06:36:46.0271453Z [=============                          ] 33% Unzipping... android-ndk-r27c/shad
+2026-11-30T06:36:46.0274207Z [=============                          ] 33% Unzipping... android-ndk-r27c/ndk-
+2026-11-30T06:36:46.0278062Z [=============                          ] 33% Unzipping... android-ndk-r27c/wrap
+2026-11-30T06:36:46.0279004Z [=============                          ] 33% Unzipping... android-ndk-r27c/ndk-
+2026-11-30T06:36:46.3434695Z [=============                          ] 33% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:46.7709554Z [=============                          ] 34% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:46.9876490Z [=============                          ] 35% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:47.1024573Z [==============                         ] 35% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:47.5759042Z [==============                         ] 36% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:47.9806301Z [==============                         ] 37% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:48.3900523Z [===============                        ] 38% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:48.9111019Z [===============                        ] 39% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:49.1263683Z [===============                        ] 40% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:49.3237956Z [================                       ] 40% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:49.9111588Z [================                       ] 41% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:50.3965272Z [================                       ] 42% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:50.9483077Z [=================                      ] 43% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:51.3492710Z [=================                      ] 44% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:51.6627751Z [=================                      ] 45% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:51.8374254Z [==================                     ] 45% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:52.1806723Z [==================                     ] 46% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:52.6028143Z [==================                     ] 47% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:53.3954673Z [===================                    ] 48% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:54.3395908Z [===================                    ] 49% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:54.5148692Z [===================                    ] 50% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:54.7007574Z [====================                   ] 50% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:56.7100529Z [====================                   ] 51% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:57.0808984Z [====================                   ] 52% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:57.4849810Z [=====================                  ] 53% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:57.7014273Z [=====================                  ] 54% Unzipping... android-ndk-r27c/tool
+2026-11-30T06:36:57.7084831Z [=====================                  ] 54% Unzipping... android-ndk-r27c/buil
+2026-11-30T06:36:57.8354861Z [=====================                  ] 54% Unzipping... android-ndk-r27c/sour
+2026-11-30T06:36:57.8372059Z [=====================                  ] 54% Unzipping... android-ndk-r27c/NOTI
+2026-11-30T06:36:57.8372822Z [=====================                  ] 54% Unzipping... android-ndk-r27c/ndk-
+2026-11-30T06:36:57.8384647Z [=====================                  ] 54% Unzipping... android-ndk-r27c/NOTI
+2026-11-30T06:36:57.8402177Z [=====================                  ] 54% Unzipping... android-ndk-r27c/pyth
+2026-11-30T06:36:57.8764982Z [=====================                  ] 54% Unzipping... android-ndk-r27c/preb
+2026-11-30T06:36:57.8765749Z [=====================                  ] 54% Unzipping... android-ndk-r27c/ndk-
+2026-11-30T06:36:57.8766365Z [=====================                  ] 54% Unzipping... android-ndk-r27c/sour
+2026-11-30T06:36:57.9246913Z [=====================                  ] 54% Unzipping... android-ndk-r27c/simp
+2026-11-30T06:36:58.0606366Z [=====================                  ] 55% Unzipping... android-ndk-r27c/simp
+2026-11-30T06:36:58.1120024Z [=====================                  ] 55% Unzipping... android-ndk-r27c/CHAN
+2026-11-30T06:36:58.1120619Z [=======================================] 100% Unzipping... android-ndk-r27c/CHA
+2026-11-30T06:36:58.2731480Z 
+2026-11-30T06:36:58.2966027Z ##[group]Run sudo apt-get update && sudo apt-get install -y glslc
+2026-11-30T06:36:58.2966539Z [36;1msudo apt-get update && sudo apt-get install -y glslc[0m
+2026-11-30T06:36:58.2997190Z shell: /usr/bin/bash -e {0}
+2026-11-30T06:36:58.2997615Z env:
+2026-11-30T06:36:58.2998007Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:36:58.2998498Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:36:58.2998892Z   MAVEN_ARGS: -ntp
+2026-11-30T06:36:58.2999238Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-30T06:36:58.2999606Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-30T06:36:58.2999942Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-30T06:36:58.3000401Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-30T06:36:58.3001207Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-30T06:36:58.3001586Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-30T06:36:58.3002013Z ##[endgroup]
+2026-11-30T06:36:58.3639892Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-11-30T06:36:58.3810178Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute InRelease
+2026-11-30T06:36:58.3851823Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-11-30T06:36:58.3902248Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-11-30T06:36:58.3945077Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-11-30T06:36:58.4111991Z Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [928 kB]
+2026-11-30T06:36:58.4351924Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [205 kB]
+2026-11-30T06:36:58.4361999Z Get:18 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-11-30T06:36:58.4407309Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [402 kB]
+2026-11-30T06:36:58.4461818Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [127 kB]
+2026-11-30T06:36:58.4483598Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [640 kB]
+2026-11-30T06:36:58.4544928Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [132 kB]
+2026-11-30T06:36:58.4569618Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [765 kB]
+2026-11-30T06:36:58.4606919Z Get:19 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [178 kB]
+2026-11-30T06:36:58.4642863Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [165 kB]
+2026-11-30T06:36:58.4676125Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [229 kB]
+2026-11-30T06:36:58.4698278Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [74.4 kB]
+2026-11-30T06:36:58.4724770Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [618 kB]
+2026-11-30T06:36:58.4792499Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [128 kB]
+2026-11-30T06:36:58.5128718Z Get:20 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [192 kB]
+2026-11-30T06:37:03.0940865Z Fetched 5199 kB in 0s (14.2 MB/s)
+2026-11-30T06:37:03.6063368Z Reading package lists...
+2026-11-30T06:37:03.6304144Z Reading package lists...
+2026-11-30T06:37:03.7294047Z Building dependency tree...
+2026-11-30T06:37:03.7298362Z Reading state information...
+2026-11-30T06:37:03.7953907Z Solving dependencies...
+2026-11-30T06:37:03.8760520Z The following additional packages will be installed:
+2026-11-30T06:37:03.8761795Z   libshaderc1
+2026-11-30T06:37:03.9226366Z The following NEW packages will be installed:
+2026-11-30T06:37:03.9232167Z   glslc libshaderc1
+2026-11-30T06:37:03.9399724Z 0 upgraded, 2 newly installed, 0 to remove and 34 not upgraded.
+2026-11-30T06:37:03.9400312Z Need to get 2802 kB of archives.
+2026-11-30T06:37:03.9400835Z After this operation, 9658 kB of additional disk space will be used.
+2026-11-30T06:37:03.9401331Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-11-30T06:37:04.0324547Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libshaderc1 amd64 2026.1-1 [2721 kB]
+2026-11-30T06:37:04.3693293Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 glslc amd64 2026.1-1 [80.7 kB]
+2026-11-30T06:37:04.7564891Z Fetched 2802 kB in 0s (6384 kB/s)
+2026-11-30T06:37:04.7767381Z Selecting previously unselected package libshaderc1:amd64.
+2026-11-30T06:37:04.9325505Z (Reading database ... 
+2026-11-30T06:37:04.9326105Z (Reading database ... 5%
+2026-11-30T06:37:04.9326503Z (Reading database ... 10%
+2026-11-30T06:37:04.9326825Z (Reading database ... 15%
+2026-11-30T06:37:04.9327186Z (Reading database ... 20%
+2026-11-30T06:37:04.9327477Z (Reading database ... 25%
+2026-11-30T06:37:04.9327820Z (Reading database ... 30%
+2026-11-30T06:37:04.9328110Z (Reading database ... 35%
+2026-11-30T06:37:04.9328420Z (Reading database ... 40%
+2026-11-30T06:37:04.9329007Z (Reading database ... 45%
+2026-11-30T06:37:04.9329308Z (Reading database ... 50%
+2026-11-30T06:37:04.9835161Z (Reading database ... 55%
+2026-11-30T06:37:05.0429628Z (Reading database ... 60%
+2026-11-30T06:37:05.1064316Z (Reading database ... 65%
+2026-11-30T06:37:05.1661794Z (Reading database ... 70%
+2026-11-30T06:37:05.2413215Z (Reading database ... 75%
+2026-11-30T06:37:06.1788800Z (Reading database ... 80%
+2026-11-30T06:37:07.2134036Z (Reading database ... 85%
+2026-11-30T06:37:07.7815084Z (Reading database ... 90%
+2026-11-30T06:37:08.9095334Z (Reading database ... 95%
+2026-11-30T06:37:08.9095842Z (Reading database ... 100%
+2026-11-30T06:37:08.9097272Z (Reading database ... 214066 files and directories currently installed.)
+2026-11-30T06:37:08.9139454Z Preparing to unpack .../libshaderc1_2026.1-1_amd64v3.deb ...
+2026-11-30T06:37:08.9163558Z Unpacking libshaderc1:amd64 (2026.1-1) ...
+2026-11-30T06:37:08.9603888Z Selecting previously unselected package glslc.
+2026-11-30T06:37:08.9702587Z Preparing to unpack .../glslc_2026.1-1_amd64v3.deb ...
+2026-11-30T06:37:08.9706015Z Unpacking glslc (2026.1-1) ...
+2026-11-30T06:37:09.0011461Z Setting up libshaderc1:amd64 (2026.1-1) ...
+2026-11-30T06:37:09.0019663Z Setting up glslc (2026.1-1) ...
+2026-11-30T06:37:09.0030108Z Processing triggers for man-db (2.13.1-1build1) ...
+2026-11-30T06:37:09.0056663Z Not building database; man-db/auto-update is not 'true'.
+2026-11-30T06:37:09.0063180Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+2026-11-30T06:37:13.7775601Z 
+2026-11-30T06:37:13.7776491Z Running kernel seems to be up-to-date.
+2026-11-30T06:37:13.7776949Z 
+2026-11-30T06:37:13.7777232Z Restarting services...
+2026-11-30T06:37:13.7852423Z 
+2026-11-30T06:37:13.7852972Z Service restarts being deferred:
+2026-11-30T06:37:13.7858279Z  systemctl restart hosted-compute-agent.service
+2026-11-30T06:37:13.7858620Z 
+2026-11-30T06:37:13.7858869Z No containers need to be restarted.
+2026-11-30T06:37:13.7887815Z 
+2026-11-30T06:37:13.7888496Z No user sessions are running outdated binaries.
+2026-11-30T06:37:13.7888805Z 
+2026-11-30T06:37:13.7889027Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-11-30T06:37:14.4426972Z ##[group]Run ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+2026-11-30T06:37:14.4427492Z [36;1m./gradlew :app:testDebugUnitTest --no-daemon --stacktrace[0m
+2026-11-30T06:37:14.4457990Z shell: /usr/bin/bash -e {0}
+2026-11-30T06:37:14.4458399Z env:
+2026-11-30T06:37:14.4458777Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:37:14.4459325Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:37:14.4459742Z   MAVEN_ARGS: -ntp
+2026-11-30T06:37:14.4460088Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-30T06:37:14.4460423Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-30T06:37:14.4460932Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-30T06:37:14.4461429Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-30T06:37:14.4461915Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-30T06:37:14.4462396Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-30T06:37:14.4462717Z ##[endgroup]
+2026-11-30T06:37:15.0482812Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-11-30T06:37:15.9472876Z Daemon will be stopped at the end of the build 
+2026-11-30T06:37:16.9460196Z Calculating task graph as no cached configuration is available for tasks: :app:testDebugUnitTest
+2026-11-30T06:37:21.4483377Z 
+2026-11-30T06:37:21.4491231Z > Configure project :app
+2026-11-30T06:37:21.4492273Z WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+2026-11-30T06:37:21.4493078Z The current default is 'true'.
+2026-11-30T06:37:21.4493735Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-11-30T06:37:21.4494649Z Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+2026-11-30T06:37:21.4495806Z WARNING: The option setting 'android.newDsl=false' is deprecated.
+2026-11-30T06:37:21.4497067Z The current default is 'true'.
+2026-11-30T06:37:21.4497704Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-11-30T06:37:21.4499456Z Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+2026-11-30T06:37:21.4500657Z WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+2026-11-30T06:37:21.4501789Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-11-30T06:37:21.4502581Z The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+2026-11-30T06:37:21.4503401Z     android.newDsl=false
+2026-11-30T06:37:21.4503981Z to this project's gradle.properties file.
+2026-11-30T06:37:21.4504866Z For more information, see http://developer.android.com/build/r/new-dsl.
+2026-11-30T06:37:21.4505352Z 
+2026-11-30T06:37:21.4506040Z To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+2026-11-30T06:37:21.4507306Z Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+2026-11-30T06:37:21.4508322Z WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+2026-11-30T06:37:21.4509232Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-11-30T06:37:21.4509977Z The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+2026-11-30T06:37:21.4510656Z     android.newDsl=false
+2026-11-30T06:37:21.4511480Z to this project's gradle.properties file.
+2026-11-30T06:37:21.4512151Z For more information, see http://developer.android.com/build/r/new-dsl.
+2026-11-30T06:37:21.4512593Z 
+2026-11-30T06:37:21.4513245Z To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+2026-11-30T06:37:21.4522837Z Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+2026-11-30T06:37:21.4524358Z WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+2026-11-30T06:37:21.4525438Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-11-30T06:37:21.4526316Z The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+2026-11-30T06:37:21.4527034Z     android.newDsl=false
+2026-11-30T06:37:21.4527633Z to this project's gradle.properties file.
+2026-11-30T06:37:21.4528465Z For more information, see http://developer.android.com/build/r/new-dsl.
+2026-11-30T06:37:21.4528937Z 
+2026-11-30T06:37:21.4529532Z To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+2026-11-30T06:37:21.4530944Z Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+2026-11-30T06:37:21.7463097Z w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+2026-11-30T06:37:21.7464359Z The 'org.jetbrains.kotlin.android' plugin in project ':app' is no longer required for Kotlin support since AGP 9.0.
+2026-11-30T06:37:21.7465516Z Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+2026-11-30T06:37:21.7466918Z See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+2026-11-30T06:37:21.7467332Z 
+2026-11-30T06:37:23.6462238Z 
+2026-11-30T06:37:23.6466642Z > Task :app:preBuild UP-TO-DATE
+2026-11-30T06:37:23.6509546Z > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-11-30T06:37:23.6510513Z > Task :app:preDebugBuild UP-TO-DATE
+2026-11-30T06:37:23.6512340Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-11-30T06:37:23.7462702Z > Task :app:generateDebugBuildConfig FROM-CACHE
+2026-11-30T06:37:23.8461954Z > Task :app:generateDebugResources FROM-CACHE
+2026-11-30T06:37:23.8492391Z > Task :app:javaPreCompileDebug FROM-CACHE
+2026-11-30T06:37:24.1482527Z > Task :app:packageDebugResources FROM-CACHE
+2026-11-30T06:37:24.2484315Z > Task :app:processDebugNavigationResources FROM-CACHE
+2026-11-30T06:37:24.2502287Z > Task :app:compileDebugAidl FROM-CACHE
+2026-11-30T06:37:24.2531915Z > Task :app:mapDebugSourceSetPaths
+2026-11-30T06:37:24.2541860Z > Task :app:compileDebugNavigationResources FROM-CACHE
+2026-11-30T06:37:24.2571687Z > Task :app:checkDebugAarMetadata
+2026-11-30T06:37:24.2601955Z > Task :app:extractDeepLinksDebug FROM-CACHE
+2026-11-30T06:37:25.2478338Z > Task :app:createDebugCompatibleScreenManifests
+2026-11-30T06:37:25.2502390Z > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+2026-11-30T06:37:25.4476528Z > Task :app:processDebugMainManifest FROM-CACHE
+2026-11-30T06:37:25.4487891Z > Task :app:processDebugManifest FROM-CACHE
+2026-11-30T06:37:25.4488835Z > Task :app:processDebugManifestForPackage FROM-CACHE
+2026-11-30T06:37:25.5459526Z > Task :app:parseDebugLocalResources FROM-CACHE
+2026-11-30T06:37:25.5513106Z > Task :app:generateDebugRFile FROM-CACHE
+2026-11-30T06:37:25.8504762Z > Task :app:mergeDebugResources FROM-CACHE
+2026-11-30T06:37:26.0465340Z > Task :app:processDebugResources FROM-CACHE
+2026-11-30T06:37:41.8472184Z > Task :app:kspDebugKotlin
+2026-11-30T06:38:11.8484537Z > Task :app:compileDebugKotlin
+2026-11-30T06:42:55.0467521Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/HarnessApp.kt:112:87 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.0543158Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:1024:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.0558569Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:1673:48 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-30T06:42:55.0592696Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:1812:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.0594736Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:2321:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ConfigRunContext'.
+2026-11-30T06:42:55.0622631Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:2338:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ConfigRunContext'.
+2026-11-30T06:42:55.0653953Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:2565:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ConfigRunContext'.
+2026-11-30T06:42:55.0672587Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:2567:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ConfigRunContext'.
+2026-11-30T06:42:55.0682428Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:3219:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.0712241Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/AgentEngine.kt:3746:80 Unnecessary safe call on a non-null receiver of type 'DeviceAccessManager'.
+2026-11-30T06:42:55.0736970Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/HistoryCompactor.kt:75:28 Duplicate branch condition in 'when'.
+2026-11-30T06:42:55.0762338Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/RememberedGrants.kt:42:94 Unnecessary safe call on a non-null receiver of type 'GrantPersistence'.
+2026-11-30T06:42:55.0792601Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/RunManager.kt:638:131 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+2026-11-30T06:42:55.0821970Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/RunManager.kt:1540:42 Condition is always 'true'.
+2026-11-30T06:42:55.0824370Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/SubagentRuns.kt:182:97 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+2026-11-30T06:42:55.0852461Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt:272:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.0881947Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt:281:46 Condition is always 'true'.
+2026-11-30T06:42:55.0912101Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/artifacts/ArtifactWebView.kt:33:13 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.0942456Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/artifacts/ArtifactWebView.kt:62:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-11-30T06:42:55.0945291Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/browser/BrowserController.kt:385:67 Elvis operator (?:) always returns the left operand of non-nullable type 'WebBackForwardList'.
+2026-11-30T06:42:55.0972479Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/browser/BrowserController.kt:996:67 Elvis operator (?:) always returns the left operand of non-nullable type 'WebBackForwardList'.
+2026-11-30T06:42:55.1002329Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/ErrorRecordRepository.kt:54:35 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-30T06:42:55.1032417Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:36:49 'class EncryptedSharedPreferences : Any, SharedPreferences' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1043244Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:39:9 'class MasterKey : Any' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1062276Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:39:19 'constructor(p0: Context): MasterKey.Builder' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1092392Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:39:49 'class MasterKey : Any' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1122379Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:39:59 'enum class KeyScheme : Enum<MasterKey.KeyScheme!>' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1152363Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:40:9 'class EncryptedSharedPreferences : Any, SharedPreferences' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1154978Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:40:36 'enum class PrefKeyEncryptionScheme : Enum<EncryptedSharedPreferences.PrefKeyEncryptionScheme!>' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1192334Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:41:9 'class EncryptedSharedPreferences : Any, SharedPreferences' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1212789Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:41:36 'enum class PrefValueEncryptionScheme : Enum<EncryptedSharedPreferences.PrefValueEncryptionScheme!>' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1242326Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt:139:13 Redundant creation of Json format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1262359Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/SessionRepository.kt:805:101 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ByteArray'.
+2026-11-30T06:42:55.1272241Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/SettingsBackup.kt:208:9 Redundant creation of Json format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1302362Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/SettingsRepository.kt:290:17 Redundant creation of Json format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1333481Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/SettingsRepository.kt:1055:34 Redundant creation of Json format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1357982Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/WorkspaceLayoutMode.kt:8:6 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+2026-11-30T06:42:55.1375657Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/audio/EdgeVersionProvider.kt:31:65 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+2026-11-30T06:42:55.1392252Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/audio/EdgeVoiceCatalog.kt:54:65 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+2026-11-30T06:42:55.1402603Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/CodeGraphManager.kt:681:37 'val nextTarEntry: TarArchiveEntry!' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1432397Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/CodeGraphManager.kt:741:33 'val nextTarEntry: TarArchiveEntry!' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1462259Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt:56:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.1464664Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt:1864:33 'val nextTarEntry: TarArchiveEntry!' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1466429Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt:1927:88 Redundant call of conversion method.
+2026-11-30T06:42:55.1468150Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt:1935:88 Redundant call of conversion method.
+2026-11-30T06:42:55.1469664Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt:1945:80 Redundant call of conversion method.
+2026-11-30T06:42:55.1471518Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/ShizukuManager.kt:314:112 'field versionCode: Int' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1473022Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/adb/AdbKey.kt:106:54 No cast needed.
+2026-11-30T06:42:55.1474624Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/adb/AdbMdns.kt:46:36 'fun resolveService(p0: NsdServiceInfo!, p1: NsdManager.ResolveListener!): Unit' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1476598Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/env/adb/AdbMdns.kt:51:49 'var host: InetAddress!' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1478247Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/transfer/TransferFiles.kt:81:41 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+2026-11-30T06:42:55.1480069Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/update/UpdateIntents.kt:25:36 'static field ACTION_INSTALL_PACKAGE: String' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1481925Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/update/UpdateManager.kt:165:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.1483880Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/update/UpdateManager.kt:198:163 'static field GET_SIGNATURES: Int' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1485599Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/update/UpdateManager.kt:201:136 'field versionCode: Int' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1487342Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/update/UpdateManager.kt:205:144 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1488926Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/data/update/UpdateManager.kt:206:142 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1490581Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/llm/HarnessProvider.kt:52:27 Redundant creation of Json format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1524768Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/llm/debug/DebugBodies.kt:32:24 Redundant creation of Json default format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1526767Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/llm/debug/DebugBodies.kt:84:9 'when' is exhaustive so 'else' is redundant here.
+2026-11-30T06:42:55.1528881Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/llm/debug/DebugInterceptor.kt:42:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Response'.
+2026-11-30T06:42:55.1530612Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/llm/debug/DebugInterceptor.kt:142:74 Expression is unused.
+2026-11-30T06:42:55.1533181Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/llm/debug/DebugJson.kt:24:53 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+2026-11-30T06:42:55.1535686Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/llm/debug/DebugJson.kt:25:26 Redundant creation of Json default format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1537486Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/local/DeviceTelemetry.kt:92:28 Redundant call of conversion method.
+2026-11-30T06:42:55.1539668Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/local/LocalModelManager.kt:656:54 The corresponding parameter in the supertype 'Callback' is named 'bytes'. This may cause problems when calling this function with named arguments.
+2026-11-30T06:42:55.1571612Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/local/LocalModelManager.kt:713:54 The corresponding parameter in the supertype 'ChatCallback' is named 'bytes'. This may cause problems when calling this function with named arguments.
+2026-11-30T06:42:55.1574976Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/local/LocalModelManager.kt:722:56 The corresponding parameter in the supertype 'ChatCallback' is named 'bytes'. This may cause problems when calling this function with named arguments.
+2026-11-30T06:42:55.1576931Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/plugins/PluginArchives.kt:127:49 'val nextTarEntry: TarArchiveEntry!' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.1579009Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/plugins/PluginFormats.kt:210:61 Java type mismatch: inferred type is 'File?', but 'File' was expected.
+2026-11-30T06:42:55.1581015Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/router/NineRouterManager.kt:215:16 No cast needed.
+2026-11-30T06:42:55.1582656Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/telegram/TelegramBotClient.kt:190:14 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+2026-11-30T06:42:55.1584819Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/telegram/TelegramBotClient.kt:191:14 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+2026-11-30T06:42:55.1586664Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/telegram/TelegramBotClient.kt:199:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+2026-11-30T06:42:55.1588561Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/telegram/TelegramBotClient.kt:199:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+2026-11-30T06:42:55.1590509Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/telegram/TelegramGatewayStore.kt:91:107 Unnecessary safe call on a non-null receiver of type 'TelegramAccount'.
+2026-11-30T06:42:55.1592962Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/tools/GitHubTools.kt:155:9 Redundant creation of Json format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1594745Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/tools/LanguageServerTool.kt:150:125 Expression is unused.
+2026-11-30T06:42:55.1596222Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/AppNav.kt:1087:128 Redundant call of conversion method.
+2026-11-30T06:42:55.1597691Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/AppNav.kt:1198:112 Redundant call of conversion method.
+2026-11-30T06:42:55.1599118Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/AppNav.kt:1218:152 Redundant call of conversion method.
+2026-11-30T06:42:55.1600651Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/AppNav.kt:1219:99 Redundant call of conversion method.
+2026-11-30T06:42:55.1602400Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/AppNav.kt:1220:136 Redundant call of conversion method.
+2026-11-30T06:42:55.1603897Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/AppNav.kt:1221:108 Redundant call of conversion method.
+2026-11-30T06:42:55.1605449Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/ChatWorkspaceScreen.kt:272:147 Redundant call of conversion method.
+2026-11-30T06:42:55.1607785Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/ProjectNavigationSidebar.kt:323:143 Redundant call of conversion method.
+2026-11-30T06:42:55.1609373Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/ProjectNavigationSidebar.kt:323:251 Redundant call of conversion method.
+2026-11-30T06:42:55.1641687Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/ProjectNavigationSidebar.kt:500:162 Redundant call of conversion method.
+2026-11-30T06:42:55.1643538Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/ProjectNavigationSidebar.kt:503:161 Redundant call of conversion method.
+2026-11-30T06:42:55.1645556Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/ProjectNavigationSidebar.kt:539:117 Redundant call of conversion method.
+2026-11-30T06:42:55.1647292Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/ProjectNavigationSidebar.kt:649:124 Redundant call of conversion method.
+2026-11-30T06:42:55.1649678Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/SidebarSavedAnswers.kt:118:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1652533Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/automation/AutomationScreen.kt:477:103 Redundant call of conversion method.
+2026-11-30T06:42:55.1654219Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/automation/AutomationScreen.kt:553:115 Redundant call of conversion method.
+2026-11-30T06:42:55.1655918Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/automation/AutomationScreen.kt:579:130 Redundant call of conversion method.
+2026-11-30T06:42:55.1658401Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/automation/AutomationScreen.kt:983:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1662091Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/automation/ScheduleMessageSheet.kt:145:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1664906Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/automation/ScheduleMessageSheet.kt:161:71 Unnecessary safe call on a non-null receiver of type 'AutomationTask'.
+2026-11-30T06:42:55.1666942Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/automation/ScheduleMessageSheet.kt:166:56 Unnecessary safe call on a non-null receiver of type 'AutomationTask'.
+2026-11-30T06:42:55.1668687Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/buildtest/BuildTestScreen.kt:313:93 Redundant call of conversion method.
+2026-11-30T06:42:55.1670391Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/buildtest/BuildTestScreen.kt:547:122 Redundant call of conversion method.
+2026-11-30T06:42:55.1908501Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/CacheUsage.kt:246:113 Redundant call of conversion method.
+2026-11-30T06:42:55.1911089Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatFileDiffSheet.kt:37:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1913169Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:430:49 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1914904Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:491:54 Unnecessary safe call on a non-null receiver of type 'List<String>'.
+2026-11-30T06:42:55.1916356Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:493:102 Redundant call of conversion method.
+2026-11-30T06:42:55.1917819Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:575:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.1919116Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:1638:21 Expression is unused.
+2026-11-30T06:42:55.1920128Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:1650:21 Expression is unused.
+2026-11-30T06:42:55.1921536Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:2105:163 Redundant call of conversion method.
+2026-11-30T06:42:55.1922790Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:2106:164 Redundant call of conversion method.
+2026-11-30T06:42:55.1924141Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:2293:100 Unnecessary safe call on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.1926008Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:2339:98 Unnecessary safe call on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.1927316Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:2734:36 Condition is always 'true'.
+2026-11-30T06:42:55.1928940Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:3136:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.1931101Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:3172:32 'val Icons.Outlined.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.VolumeUp.
+2026-11-30T06:42:55.1932753Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:3455:104 Redundant call of conversion method.
+2026-11-30T06:42:55.1933927Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:3456:106 Redundant call of conversion method.
+2026-11-30T06:42:55.1934980Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:3462:95 Redundant call of conversion method.
+2026-11-30T06:42:55.1936304Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:3470:119 Redundant call of conversion method.
+2026-11-30T06:42:55.1937630Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatScreen.kt:3476:104 Redundant call of conversion method.
+2026-11-30T06:42:55.1939011Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatViewModel.kt:1628:129 Redundant call of conversion method.
+2026-11-30T06:42:55.1940450Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatViewModel.kt:1687:21 Unnecessary safe call on a non-null receiver of type 'String'.
+2026-11-30T06:42:55.1942140Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatViewModel.kt:1939:109 Redundant call of conversion method.
+2026-11-30T06:42:55.1943822Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatViewModel.kt:1939:132 Redundant call of conversion method.
+2026-11-30T06:42:55.1945365Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatViewModel.kt:2165:45 Unnecessary safe call on a non-null receiver of type 'WorkspaceFs'.
+2026-11-30T06:42:55.1946811Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ChatViewModel.kt:2410:108 Redundant call of conversion method.
+2026-11-30T06:42:55.1948235Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ContextPanel.kt:84:77 Unnecessary safe call on a non-null receiver of type 'ProviderConfig'.
+2026-11-30T06:42:55.1949746Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ContextPanel.kt:203:111 Redundant call of conversion method.
+2026-11-30T06:42:55.1951725Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/LiveModeOverlay.kt:200:37 'val Icons.Outlined.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Send.
+2026-11-30T06:42:55.1953546Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/MarkdownText.kt:151:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-11-30T06:42:55.1955311Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/MarkdownText.kt:161:85 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-11-30T06:42:55.1957259Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/MarkdownText.kt:629:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.1959587Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/MarkdownText.kt:859:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.1962241Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ResumePrompt.kt:90:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1964849Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/ResumePrompt.kt:169:13 'fun SplitButtonLayout(leadingButton: ComposableFunction0<Unit>, trailingButton: ComposableFunction0<Unit>, modifier: Modifier = ..., spacing: Dp = ...): Unit' is deprecated. Renamed to SplitButton.
+2026-11-30T06:42:55.1967421Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/TaskControls.kt:233:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1969371Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/TaskControls.kt:281:143 Redundant call of conversion method.
+2026-11-30T06:42:55.1971024Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ActionCards.kt:319:91 Redundant call of conversion method.
+2026-11-30T06:42:55.1972624Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ActionCards.kt:332:91 Redundant call of conversion method.
+2026-11-30T06:42:55.1974090Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ActionCards.kt:340:95 Redundant call of conversion method.
+2026-11-30T06:42:55.1975527Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ActionCards.kt:353:93 Redundant call of conversion method.
+2026-11-30T06:42:55.1977067Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ActivityReader.kt:107:13 Redundant creation of Json format. Creating instances for each usage can be slow.
+2026-11-30T06:42:55.1978694Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ArtifactCard.kt:51:84 Redundant call of conversion method.
+2026-11-30T06:42:55.1980435Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatActivity.kt:97:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatActivityPresentation.Entry.Tool'.
+2026-11-30T06:42:55.1982591Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatActivity.kt:97:56 Unnecessary safe call on a non-null receiver of type 'ChatMessage'.
+2026-11-30T06:42:55.1984558Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatActivity.kt:108:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatActivityPresentation.Entry.Tool'.
+2026-11-30T06:42:55.1986606Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatActivity.kt:108:49 Unnecessary safe call on a non-null receiver of type 'ChatMessage'.
+2026-11-30T06:42:55.1988345Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatActivity.kt:242:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatMessage'.
+2026-11-30T06:42:55.1990144Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatActivity.kt:414:125 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComposableFunction0<Unit>'.
+2026-11-30T06:42:55.1992797Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatAgentsSheet.kt:120:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.1995176Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatAgentsSheet.kt:394:105 'val Icons.Outlined.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.MenuBook.
+2026-11-30T06:42:55.1997149Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatAppearance.kt:42:51 Unnecessary safe call on a non-null receiver of type 'Window'.
+2026-11-30T06:42:55.1998918Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatAppearance.kt:43:46 Unnecessary safe call on a non-null receiver of type 'WindowInsetsControllerCompat'.
+2026-11-30T06:42:55.2000996Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatAppearance.kt:44:50 Unnecessary safe call on a non-null receiver of type 'WindowInsetsControllerCompat'.
+2026-11-30T06:42:55.2003833Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatCodeHandoff.kt:121:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2006753Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatMemoryReceipt.kt:50:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2009629Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatSettingsSheet.kt:62:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2012809Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ChatSourceLibrarySheet.kt:42:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2015790Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/CustomReasoningSheet.kt:114:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2018706Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/DiscordCommunityRow.kt:86:28 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2021642Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/EnvSheet.kt:57:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2023961Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/EnvSheet.kt:81:102 Redundant call of conversion method.
+2026-11-30T06:42:55.2025468Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/EnvSheet.kt:93:131 Redundant call of conversion method.
+2026-11-30T06:42:55.2027334Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/LiveCodeCard.kt:146:127 Redundant call of conversion method.
+2026-11-30T06:42:55.2028861Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/LiveCodeCard.kt:149:117 Redundant call of conversion method.
+2026-11-30T06:42:55.2030381Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/LiveCodeCard.kt:207:245 Redundant call of conversion method.
+2026-11-30T06:42:55.2032120Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/MainHeader.kt:258:167 Redundant call of conversion method.
+2026-11-30T06:42:55.2033620Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/MainHeader.kt:276:131 Redundant call of conversion method.
+2026-11-30T06:42:55.2035504Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/MessageComposer.kt:1234:38 'val Icons.Rounded.AltRoute: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.AltRoute.
+2026-11-30T06:42:55.2037692Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:184:175 Redundant call of conversion method.
+2026-11-30T06:42:55.2039926Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:211:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2042520Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:301:135 Redundant call of conversion method.
+2026-11-30T06:42:55.2044381Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:379:151 Redundant call of conversion method.
+2026-11-30T06:42:55.2045931Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:380:106 Redundant call of conversion method.
+2026-11-30T06:42:55.2047443Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:380:197 Redundant call of conversion method.
+2026-11-30T06:42:55.2049130Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:391:43 Condition is always 'true'.
+2026-11-30T06:42:55.2050610Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:438:128 Redundant call of conversion method.
+2026-11-30T06:42:55.2052366Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:438:156 Redundant call of conversion method.
+2026-11-30T06:42:55.2053873Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:454:120 Redundant call of conversion method.
+2026-11-30T06:42:55.2055442Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:454:212 Redundant call of conversion method.
+2026-11-30T06:42:55.2056998Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ModelPickerSheet.kt:526:99 Redundant call of conversion method.
+2026-11-30T06:42:55.2059319Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ProjectEditorSheet.kt:114:88 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2061911Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/RichRenderView.kt:189:13 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.2063799Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/SettingsChangeCard.kt:195:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'AgentSetting'.
+2026-11-30T06:42:55.2066202Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/ShareToChatSheet.kt:48:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2068812Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/Shared.kt:55:48 'val Icons.Outlined.Article: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Article.
+2026-11-30T06:42:55.2071290Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/Shared.kt:62:35 'val Icons.Outlined.DriveFileMove: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.DriveFileMove.
+2026-11-30T06:42:55.2073828Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/SideQuestionSheet.kt:116:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2076559Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/SkillsPickerSheet.kt:42:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2078647Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/SkillsPickerSheet.kt:137:63 Redundant call of conversion method.
+2026-11-30T06:42:55.2080192Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/StatusBars.kt:375:81 Redundant call of conversion method.
+2026-11-30T06:42:55.2082160Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/SubagentCard.kt:158:36 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2084473Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/SubagentTreeCard.kt:175:45 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2086700Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/VerificationCard.kt:75:48 'val Icons.Outlined.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.HelpOutline.
+2026-11-30T06:42:55.2089238Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/WebPreviewSheet.kt:191:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2091664Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/WebPreviewSheet.kt:1142:149 Redundant call of conversion method.
+2026-11-30T06:42:55.2093852Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/WorkspaceSwitcherSheet.kt:161:69 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2096665Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/components/WorkspaceSwitcherSheet.kt:233:69 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2099656Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/rich/ResponseDataComponents.kt:55:50 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.2103602Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/rich/ResponseDataComponents.kt:231:9 'fun ScrollableTabRow(selectedTabIndex: Int, modifier: Modifier = ..., containerColor: Color = ..., contentColor: Color = ..., edgePadding: Dp = ..., indicator: ComposableFunction1<List<TabPosition>, Unit> = ..., divider: ComposableFunction0<Unit> = ..., tabs: ComposableFunction0<Unit>): Unit' is deprecated. Replaced with PrimaryScrollableTabRow and SecondaryScrollableTabRow tab variants.
+2026-11-30T06:42:55.2107107Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/rich/ResponseMediaComponents.kt:48:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.2110135Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/rich/ResponseMediaComponents.kt:184:9 'fun TabRow(selectedTabIndex: Int, modifier: Modifier = ..., containerColor: Color = ..., contentColor: Color = ..., indicator: ComposableFunction1<List<TabPosition>, Unit> = ..., divider: ComposableFunction0<Unit> = ..., tabs: ComposableFunction0<Unit>): Unit' is deprecated. Replaced with PrimaryTabRow and SecondaryTabRow.
+2026-11-30T06:42:55.2112978Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/rich/ResponseProfile.kt:43:90 Expression is unused.
+2026-11-30T06:42:55.2114320Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/chat/rich/RichResponseContent.kt:51:74 Redundant call of conversion method.
+2026-11-30T06:42:55.2116460Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/common/AddWorkspaceDialog.kt:97:69 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2118947Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/common/VisualDiffViewer.kt:91:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.2121024Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/ChangesScreen.kt:211:121 Redundant call of conversion method.
+2026-11-30T06:42:55.2122601Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:359:62 Unnecessary safe call on a non-null receiver of type 'EditorAutoCompletion'.
+2026-11-30T06:42:55.2124462Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:366:33 'val Icons.Outlined.Undo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Undo.
+2026-11-30T06:42:55.2126533Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:370:33 'val Icons.Outlined.Redo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Redo.
+2026-11-30T06:42:55.2128964Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:421:161 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2131507Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:466:57 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2133203Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:531:124 Redundant call of conversion method.
+2026-11-30T06:42:55.2134715Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:614:91 Unnecessary safe call on a non-null receiver of type 'EditorAutoCompletion'.
+2026-11-30T06:42:55.2136398Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:615:149 Unnecessary safe call on a non-null receiver of type 'EditorAutoCompletion'.
+2026-11-30T06:42:55.2138631Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:711:53 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2140881Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:792:111 Redundant call of conversion method.
+2026-11-30T06:42:55.2142685Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:892:29 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2145087Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/CodeEditorScreen.kt:905:37 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2146831Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:233:104 Redundant call of conversion method.
+2026-11-30T06:42:55.2148516Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:386:73 'val Icons.Outlined.NoteAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.NoteAdd.
+2026-11-30T06:42:55.2150350Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:459:44 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Unit'.
+2026-11-30T06:42:55.2152074Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:566:160 Redundant call of conversion method.
+2026-11-30T06:42:55.2153450Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:576:116 Redundant call of conversion method.
+2026-11-30T06:42:55.2155492Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:587:119 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2157881Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:605:89 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2159945Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:640:44 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+2026-11-30T06:42:55.2161968Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:655:77 Redundant call of conversion method.
+2026-11-30T06:42:55.2163300Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:677:73 Redundant call of conversion method.
+2026-11-30T06:42:55.2164638Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:693:73 Redundant call of conversion method.
+2026-11-30T06:42:55.2165948Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:705:101 Redundant call of conversion method.
+2026-11-30T06:42:55.2167282Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:716:82 Redundant call of conversion method.
+2026-11-30T06:42:55.2168608Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:732:76 Redundant call of conversion method.
+2026-11-30T06:42:55.2169919Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:745:75 Redundant call of conversion method.
+2026-11-30T06:42:55.2171438Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/FilesScreen.kt:953:104 Redundant call of conversion method.
+2026-11-30T06:42:55.2173602Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/SmartEditorSheet.kt:87:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2175624Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/SmartEditorSheet.kt:115:150 Redundant call of conversion method.
+2026-11-30T06:42:55.2176994Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/SmartEditorSheet.kt:155:149 Redundant call of conversion method.
+2026-11-30T06:42:55.2178393Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/SmartEditorSheet.kt:155:242 Redundant call of conversion method.
+2026-11-30T06:42:55.2179778Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/SmartEditorSheet.kt:173:267 Redundant call of conversion method.
+2026-11-30T06:42:55.2181358Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:128:42 Unnecessary safe call on a non-null receiver of type 'EditorWorkspace'.
+2026-11-30T06:42:55.2183074Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:128:64 Unnecessary safe call on a non-null receiver of type 'EditorWorkspace'.
+2026-11-30T06:42:55.2185124Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:143:94 'val Icons.Outlined.WrapText: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.WrapText.
+2026-11-30T06:42:55.2187366Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:148:148 'val Icons.Outlined.ManageSearch: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ManageSearch.
+2026-11-30T06:42:55.2189206Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:169:197 Redundant call of conversion method.
+2026-11-30T06:42:55.2190924Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:169:251 Redundant call of conversion method.
+2026-11-30T06:42:55.2192360Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:195:34 Condition is always 'true'.
+2026-11-30T06:42:55.2194437Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:213:112 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2196547Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceEditorScreen.kt:235:158 Redundant call of conversion method.
+2026-11-30T06:42:55.2198639Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:96:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2201219Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:131:115 'val Icons.Outlined.ManageSearch: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ManageSearch.
+2026-11-30T06:42:55.2203141Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:288:169 Redundant call of conversion method.
+2026-11-30T06:42:55.2206238Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:289:85 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+2026-11-30T06:42:55.2210980Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:290:115 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+2026-11-30T06:42:55.2213978Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:307:233 Redundant call of conversion method.
+2026-11-30T06:42:55.2215408Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:344:132 Redundant call of conversion method.
+2026-11-30T06:42:55.2216834Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/files/WorkspaceToolsSheet.kt:383:282 Redundant call of conversion method.
+2026-11-30T06:42:55.2218236Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/github/GitHubChangePicker.kt:87:153 Redundant call of conversion method.
+2026-11-30T06:42:55.2220017Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/github/GitHubChangePicker.kt:93:144 Redundant call of conversion method.
+2026-11-30T06:42:55.2221636Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/github/GitHubDialogs.kt:253:84 Redundant call of conversion method.
+2026-11-30T06:42:55.2222996Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/github/GitHubDialogs.kt:295:121 Redundant call of conversion method.
+2026-11-30T06:42:55.2224575Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/github/PullRequestUi.kt:175:44 Unnecessary safe call on a non-null receiver of type 'ChatMessage'.
+2026-11-30T06:42:55.2226154Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/projects/ProjectDeletionDialog.kt:46:89 Redundant call of conversion method.
+2026-11-30T06:42:55.2227594Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/projects/ProjectDeletionDialog.kt:46:115 Redundant call of conversion method.
+2026-11-30T06:42:55.2229241Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/projects/ProjectsScreen.kt:262:103 Redundant call of conversion method.
+2026-11-30T06:42:55.2230653Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/projects/ProjectsScreen.kt:292:83 Redundant call of conversion method.
+2026-11-30T06:42:55.2232176Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/projects/ProjectsScreen.kt:292:104 Redundant call of conversion method.
+2026-11-30T06:42:55.2233706Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/projects/ProjectsScreen.kt:292:151 Redundant call of conversion method.
+2026-11-30T06:42:55.2235833Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/AgentBehaviorSection.kt:375:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2238363Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ChatGptAccountsPanel.kt:111:36 'val Icons.Rounded.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.OpenInNew.
+2026-11-30T06:42:55.2240477Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/CustomSections.kt:479:42 'val Icons.Rounded.Notes: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Notes.
+2026-11-30T06:42:55.2242963Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/CustomSections.kt:696:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2245703Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/FallbackEditorSheet.kt:135:84 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2247816Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/GitHubIntegrationSection.kt:53:116 Redundant call of conversion method.
+2026-11-30T06:42:55.2249192Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/GitHubIntegrationSection.kt:115:99 Redundant call of conversion method.
+2026-11-30T06:42:55.2251230Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/LanguageSection.kt:109:40 'val Icons.Rounded.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.OpenInNew.
+2026-11-30T06:42:55.2253325Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/LiveModeSection.kt:262:61 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+2026-11-30T06:42:55.2255751Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/LocalModelsSection.kt:203:88 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2257830Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/LocalModelsSection.kt:485:113 Redundant call of conversion method.
+2026-11-30T06:42:55.2259903Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ModelVisibilitySheet.kt:68:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2262134Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ModelVisibilitySheet.kt:93:190 Redundant call of conversion method.
+2026-11-30T06:42:55.2264360Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/PackageManagerSheet.kt:91:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2266558Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/PackageManagerSheet.kt:117:103 Redundant call of conversion method.
+2026-11-30T06:42:55.2268084Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/PackageManagerSheet.kt:264:101 Redundant call of conversion method.
+2026-11-30T06:42:55.2269879Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/PluginDiscover.kt:193:35 'val Icons.Rounded.Label: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Label.
+2026-11-30T06:42:55.2272302Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/PluginDiscover.kt:275:40 'val Icons.Rounded.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.OpenInNew.
+2026-11-30T06:42:55.2274181Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/PluginMcpServersSection.kt:74:131 Unnecessary safe call on a non-null receiver of type 'HarnessConfig'.
+2026-11-30T06:42:55.2275980Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ProviderControlsSheet.kt:44:76 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ProviderConfig'.
+2026-11-30T06:42:55.2278296Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ProviderControlsSheet.kt:56:61 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2280504Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ProviderControlsSheet.kt:68:76 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ProviderConfig'.
+2026-11-30T06:42:55.2282740Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ProviderDebugDetail.kt:128:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2285226Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ProviderManagerSheet.kt:74:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2287610Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/ProviderSheet.kt:133:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2289500Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/RootAccessSection.kt:54:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.2292393Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/RootBrowserDialog.kt:95:29 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+2026-11-30T06:42:55.2295762Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/RootBrowserDialog.kt:103:118 'val Icons.Rounded.InsertDriveFile: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.InsertDriveFile.
+2026-11-30T06:42:55.2297905Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsHome.kt:293:43 'val Icons.Rounded.ShortText: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ShortText.
+2026-11-30T06:42:55.2299646Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:1155:122 Redundant call of conversion method.
+2026-11-30T06:42:55.2301404Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:1835:131 Redundant call of conversion method.
+2026-11-30T06:42:55.2302712Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:1889:96 Redundant call of conversion method.
+2026-11-30T06:42:55.2304059Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:2726:109 Redundant call of conversion method.
+2026-11-30T06:42:55.2305416Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:2758:103 Redundant call of conversion method.
+2026-11-30T06:42:55.2306769Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:2835:72 Redundant call of conversion method.
+2026-11-30T06:42:55.2308352Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:3008:107 Redundant call of conversion method.
+2026-11-30T06:42:55.2309732Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt:3036:107 Redundant call of conversion method.
+2026-11-30T06:42:55.2311798Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SkillsScreen.kt:460:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.2314253Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SkillsScreen.kt:463:65 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2316521Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/SkillsScreen.kt:475:80 'val Icons.Rounded.Label: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Label.
+2026-11-30T06:42:55.2318833Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/StallTimeoutSheet.kt:75:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2321738Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/StorageSection.kt:451:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+2026-11-30T06:42:55.2324012Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceEngineCard.kt:222:42 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+2026-11-30T06:42:55.2326154Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceEngineCard.kt:296:65 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+2026-11-30T06:42:55.2328760Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceEngineCard.kt:340:48 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+2026-11-30T06:42:55.2331541Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceProviderSheets.kt:487:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2334166Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceProviderSheets.kt:537:46 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+2026-11-30T06:42:55.2336742Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceProviderSheets.kt:604:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2339434Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceProviderSheets.kt:709:73 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+2026-11-30T06:42:55.2341755Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceProviderSheets.kt:830:53 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+2026-11-30T06:42:55.2344514Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceProviderSheets.kt:856:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+2026-11-30T06:42:55.2346788Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/settings/VoiceSpeechSectionContent.kt:504:19 Condition is always 'true'.
+2026-11-30T06:42:55.2348235Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt:105:162 Redundant call of conversion method.
+2026-11-30T06:42:55.2349459Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt:105:266 Redundant call of conversion method.
+2026-11-30T06:42:55.2351062Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt:120:91 Redundant call of conversion method.
+2026-11-30T06:42:55.2352636Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt:143:101 Redundant call of conversion method.
+2026-11-30T06:42:55.2353772Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt:143:147 Redundant call of conversion method.
+2026-11-30T06:42:55.2355120Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt:177:101 Redundant call of conversion method.
+2026-11-30T06:42:55.2356431Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt:179:131 Redundant call of conversion method.
+2026-11-30T06:42:55.2357884Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/subagent/SubagentScreen.kt:256:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatMessage'.
+2026-11-30T06:42:55.2359487Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/terminal/TerminalCanvasView.kt:437:52 'static field SHOW_IMPLICIT: Int' is deprecated. Deprecated in Java.
+2026-11-30T06:42:55.2361304Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/theme/HarnessCanvas.kt:45:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'File'.
+2026-11-30T06:42:55.2362801Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/update/UpdateDialog.kt:616:96 Redundant call of conversion method.
+2026-11-30T06:42:55.2365633Z w: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/main/java/com/androidharness/app/ui/update/UpdateDialog.kt:768:38 'fun ClickableText(text: AnnotatedString, modifier: Modifier = ..., style: TextStyle = ..., softWrap: Boolean = ..., overflow: TextOverflow = ..., maxLines: Int = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., onClick: (Int) -> Unit): Unit' is deprecated. Use Text or BasicText and pass an AnnotatedString that contains a LinkAnnotation. Check LinkAnnotation's documentation for more details and samples.
+2026-11-30T06:42:59.3459137Z 
+2026-11-30T06:42:59.3486560Z > Task :app:processDebugJavaRes
+2026-11-30T06:43:02.5458410Z > Task :app:compileDebugJavaWithJavac
+2026-11-30T06:43:03.0470673Z > Task :app:bundleDebugClassesToRuntimeJar
+2026-11-30T06:43:03.0471631Z > Task :app:bundleDebugClassesToCompileJar
+2026-11-30T06:43:03.9457975Z > Task :app:kspDebugUnitTestKotlin
+2026-11-30T06:43:23.6631420Z 
+2026-11-30T06:43:23.6663009Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:99:25 Argument type mismatch: actual type is 'suspend (AgentEvent.Retrying) -> Unit', but 'suspend (AgentEvent) -> Unit' was expected.
+2026-11-30T06:43:23.6692177Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:124:27 'val' cannot be reassigned.
+2026-11-30T06:43:23.6694183Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:124:35 Assignment type mismatch: actual type is 'List<AgentEvent>', but 'MutableList<AgentEvent.Retrying>' was expected.
+2026-11-30T06:43:23.6721590Z > Task :app:compileDebugUnitTestKotlin FAILED
+2026-11-30T06:43:23.6722703Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:149:27 'val' cannot be reassigned.
+2026-11-30T06:43:23.6752280Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:149:35 Assignment type mismatch: actual type is 'List<AgentEvent>', but 'MutableList<AgentEvent.Retrying>' was expected.
+2026-11-30T06:43:23.6781946Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:171:27 'val' cannot be reassigned.
+2026-11-30T06:43:23.6784173Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:171:35 Assignment type mismatch: actual type is 'List<AgentEvent>', but 'MutableList<AgentEvent.Retrying>' was expected.
+2026-11-30T06:43:23.6811980Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:274:27 'val' cannot be reassigned.
+2026-11-30T06:43:23.6842181Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:274:35 Assignment type mismatch: actual type is 'List<AgentEvent>', but 'MutableList<AgentEvent.Retrying>' was expected.
+2026-11-30T06:43:23.6871853Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:314:89 Unresolved reference 'reason'.
+2026-11-30T06:43:23.6877923Z e: file:///home/runner/work/AndroidHarness/AndroidHarness/app/src/test/java/com/androidharness/app/agent/StreamRetrierTest.kt:331:98 Unresolved reference 'reason'.
+2026-11-30T06:43:23.7492227Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796020637502.json
+2026-11-30T06:43:23.7561260Z 
+2026-11-30T06:43:23.7592020Z [Incubating] Problems report is available at: file:///home/runner/work/AndroidHarness/AndroidHarness/build/reports/problems/problems-report.html
+2026-11-30T06:43:23.8457263Z 
+2026-11-30T06:43:23.8458750Z FAILURE: Build failed with an exception.
+2026-11-30T06:43:23.8459241Z 
+2026-11-30T06:43:23.8459403Z * What went wrong:
+2026-11-30T06:43:23.8472906Z Execution failed for task ':app:compileDebugUnitTestKotlin' (registered by plugin 'org.jetbrains.kotlin.android').
+2026-11-30T06:43:23.8473654Z 27 actionable tasks: 11 executed, 16 from cache
+2026-11-30T06:43:23.8474566Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-11-30T06:43:23.8475349Z Configuration cache entry stored.
+2026-11-30T06:43:23.8475796Z    > Compilation error. See log for more details
+2026-11-30T06:43:23.8476194Z 
+2026-11-30T06:43:23.8476387Z * Try:
+2026-11-30T06:43:23.8476798Z > Run with --info or --debug option to get more log output.
+2026-11-30T06:43:23.8477428Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-11-30T06:43:23.8477940Z > Get more help at https://help.gradle.org.
+2026-11-30T06:43:23.8478252Z 
+2026-11-30T06:43:23.8478693Z * Exception is:
+2026-11-30T06:43:23.8479537Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileDebugUnitTestKotlin' (registered by plugin 'org.jetbrains.kotlin.android').
+2026-11-30T06:43:23.8481048Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+2026-11-30T06:43:23.8482016Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+2026-11-30T06:43:23.8482961Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+2026-11-30T06:43:23.8484130Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+2026-11-30T06:43:23.8485287Z 	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+2026-11-30T06:43:23.8486560Z 	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+2026-11-30T06:43:23.8487795Z 	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+2026-11-30T06:43:23.8489012Z 	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+2026-11-30T06:43:23.8490119Z 	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+2026-11-30T06:43:23.8492099Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+2026-11-30T06:43:23.8493193Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+2026-11-30T06:43:23.8494199Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+2026-11-30T06:43:23.8495200Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+2026-11-30T06:43:23.8496360Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-11-30T06:43:23.8497651Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-11-30T06:43:23.8498857Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-11-30T06:43:23.8499843Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8501042Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-11-30T06:43:23.8502031Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8503041Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-11-30T06:43:23.8504153Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+2026-11-30T06:43:23.8505123Z 	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+2026-11-30T06:43:23.8505969Z 	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+2026-11-30T06:43:23.8506936Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+2026-11-30T06:43:23.8508206Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+2026-11-30T06:43:23.8509549Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+2026-11-30T06:43:23.8511147Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+2026-11-30T06:43:23.8512270Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+2026-11-30T06:43:23.8513560Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+2026-11-30T06:43:23.8514726Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+2026-11-30T06:43:23.8515614Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+2026-11-30T06:43:23.8516523Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+2026-11-30T06:43:23.8517416Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+2026-11-30T06:43:23.8518338Z Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-11-30T06:43:23.8519450Z 	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:273)
+2026-11-30T06:43:23.8520542Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:132)
+2026-11-30T06:43:23.8521729Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-11-30T06:43:23.8522552Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withoutLocksBlocking$0(DefaultWorkerLeaseService.java:412)
+2026-11-30T06:43:23.8523488Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-11-30T06:43:23.8524397Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocksBlocking(DefaultWorkerLeaseService.java:407)
+2026-11-30T06:43:23.8525360Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:257)
+2026-11-30T06:43:23.8526281Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:239)
+2026-11-30T06:43:23.8527311Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$1(DefaultAsyncWorkTracker.java:128)
+2026-11-30T06:43:23.8528125Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-11-30T06:43:23.8528958Z 	at org.gradle.internal.resources.AbstractResourceLockRegistry.whileDisallowingLockChanges(AbstractResourceLockRegistry.java:51)
+2026-11-30T06:43:23.8530206Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:262)
+2026-11-30T06:43:23.8531600Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:127)
+2026-11-30T06:43:23.8532713Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:93)
+2026-11-30T06:43:23.8533644Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:79)
+2026-11-30T06:43:23.8534526Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:67)
+2026-11-30T06:43:23.8535366Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:267)
+2026-11-30T06:43:23.8536235Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-11-30T06:43:23.8537208Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-11-30T06:43:23.8538169Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-11-30T06:43:23.8539164Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8540417Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-11-30T06:43:23.8541622Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8542606Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-11-30T06:43:23.8543534Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:244)
+2026-11-30T06:43:23.8544463Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:227)
+2026-11-30T06:43:23.8545491Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:210)
+2026-11-30T06:43:23.8546448Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:176)
+2026-11-30T06:43:23.8547245Z 	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
+2026-11-30T06:43:23.8548034Z 	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+2026-11-30T06:43:23.8548746Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
+2026-11-30T06:43:23.8549446Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
+2026-11-30T06:43:23.8550470Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-11-30T06:43:23.8612240Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-11-30T06:43:23.8613495Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-11-30T06:43:23.8614388Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8615282Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-11-30T06:43:23.8616195Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8617068Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-11-30T06:43:23.8617844Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
+2026-11-30T06:43:23.8618579Z 	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
+2026-11-30T06:43:23.8619353Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+2026-11-30T06:43:23.8620170Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+2026-11-30T06:43:23.8621183Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+2026-11-30T06:43:23.8622037Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+2026-11-30T06:43:23.8623029Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+2026-11-30T06:43:23.8624229Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
+2026-11-30T06:43:23.8625333Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
+2026-11-30T06:43:23.8626215Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8626989Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
+2026-11-30T06:43:23.8627932Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
+2026-11-30T06:43:23.8628961Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+2026-11-30T06:43:23.8630250Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+2026-11-30T06:43:23.8691824Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+2026-11-30T06:43:23.8692809Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+2026-11-30T06:43:23.8693565Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8694316Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+2026-11-30T06:43:23.8695205Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+2026-11-30T06:43:23.8696051Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$3(BuildCacheStep.java:104)
+2026-11-30T06:43:23.8696821Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$1(BuildCacheStep.java:104)
+2026-11-30T06:43:23.8697499Z 	at org.gradle.internal.Try$Success.map(Try.java:170)
+2026-11-30T06:43:23.8698082Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:88)
+2026-11-30T06:43:23.8698836Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:75)
+2026-11-30T06:43:23.8699445Z 	at org.gradle.internal.Either$Left.fold(Either.java:116)
+2026-11-30T06:43:23.8699991Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+2026-11-30T06:43:23.8701134Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+2026-11-30T06:43:23.8701854Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+2026-11-30T06:43:23.8702614Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
+2026-11-30T06:43:23.8703642Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
+2026-11-30T06:43:23.8704443Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8705166Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+2026-11-30T06:43:23.8705951Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+2026-11-30T06:43:23.8706725Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+2026-11-30T06:43:23.8707460Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+2026-11-30T06:43:23.8708381Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+2026-11-30T06:43:23.8709485Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+2026-11-30T06:43:23.8710567Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
+2026-11-30T06:43:23.8711871Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
+2026-11-30T06:43:23.8712940Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
+2026-11-30T06:43:23.8713951Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
+2026-11-30T06:43:23.8714820Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+2026-11-30T06:43:23.8715627Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+2026-11-30T06:43:23.8716380Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8717101Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:79)
+2026-11-30T06:43:23.8718094Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:65)
+2026-11-30T06:43:23.8718820Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:105)
+2026-11-30T06:43:23.8719538Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:65)
+2026-11-30T06:43:23.8720557Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+2026-11-30T06:43:23.8766496Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+2026-11-30T06:43:23.8767705Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
+2026-11-30T06:43:23.8768864Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
+2026-11-30T06:43:23.8769879Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+2026-11-30T06:43:23.8771097Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
+2026-11-30T06:43:23.8771927Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8772816Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+2026-11-30T06:43:23.8774094Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
+2026-11-30T06:43:23.8775200Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+2026-11-30T06:43:23.8776101Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8776943Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+2026-11-30T06:43:23.8777915Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+2026-11-30T06:43:23.8778768Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8779686Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+2026-11-30T06:43:23.8780666Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:305)
+2026-11-30T06:43:23.8781851Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+2026-11-30T06:43:23.8782911Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+2026-11-30T06:43:23.8783938Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-11-30T06:43:23.8784748Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+2026-11-30T06:43:23.8785638Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+2026-11-30T06:43:23.8786697Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-11-30T06:43:23.8787893Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-11-30T06:43:23.8789013Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+2026-11-30T06:43:23.8789920Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+2026-11-30T06:43:23.8790683Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+2026-11-30T06:43:23.8791672Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
+2026-11-30T06:43:23.8792595Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
+2026-11-30T06:43:23.8793306Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+2026-11-30T06:43:23.8794227Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+2026-11-30T06:43:23.8794943Z 	... 30 more
+2026-11-30T06:43:23.8795502Z Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+2026-11-30T06:43:23.8796434Z 	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+2026-11-30T06:43:23.8797345Z 	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:320)
+2026-11-30T06:43:23.8798193Z 	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+2026-11-30T06:43:23.8798956Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+2026-11-30T06:43:23.8799761Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+2026-11-30T06:43:23.8800575Z 	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:103)
+2026-11-30T06:43:23.8803250Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+2026-11-30T06:43:23.8804277Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+2026-11-30T06:43:23.8804942Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+2026-11-30T06:43:23.8805887Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-11-30T06:43:23.8807129Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-11-30T06:43:23.8808218Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-11-30T06:43:23.8809156Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8810121Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-11-30T06:43:23.8841590Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-11-30T06:43:23.8842593Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-11-30T06:43:23.8843485Z 	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+2026-11-30T06:43:23.8844354Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+2026-11-30T06:43:23.8845267Z 	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$1(DefaultWorkerExecutor.java:169)
+2026-11-30T06:43:23.8846281Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+2026-11-30T06:43:23.8847420Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$600(DefaultConditionalExecutionQueue.java:112)
+2026-11-30T06:43:23.8848531Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+2026-11-30T06:43:23.8849321Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-11-30T06:43:23.8850065Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:302)
+2026-11-30T06:43:23.8851162Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-11-30T06:43:23.8852260Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:300)
+2026-11-30T06:43:23.8853254Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:296)
+2026-11-30T06:43:23.8854247Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:288)
+2026-11-30T06:43:23.8855218Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:131)
+2026-11-30T06:43:23.8856217Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:137)
+2026-11-30T06:43:23.8857286Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+2026-11-30T06:43:23.8858432Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+2026-11-30T06:43:23.8859172Z 	... 2 more
+2026-11-30T06:43:23.8859339Z 
+2026-11-30T06:43:23.8859352Z 
+2026-11-30T06:43:23.8859482Z BUILD FAILED in 6m 9s
+2026-11-30T06:43:24.2502741Z ##[error]Process completed with exit code 1.
+2026-11-30T06:43:24.2598344Z ##[group]Run actions/upload-artifact@v7
+2026-11-30T06:43:24.2598735Z with:
+2026-11-30T06:43:24.2599005Z   name: unit-test-report
+2026-11-30T06:43:24.2599375Z   path: app/build/reports/tests/testDebugUnitTest
+2026-11-30T06:43:24.2599768Z   if-no-files-found: warn
+2026-11-30T06:43:24.2600086Z   compression-level: 6
+2026-11-30T06:43:24.2600529Z   overwrite: false
+2026-11-30T06:43:24.2601127Z   include-hidden-files: false
+2026-11-30T06:43:24.2601456Z   archive: true
+2026-11-30T06:43:24.2601713Z env:
+2026-11-30T06:43:24.2602105Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:43:24.2602737Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-11-30T06:43:24.2603241Z   MAVEN_ARGS: -ntp
+2026-11-30T06:43:24.2603563Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-30T06:43:24.2603957Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-30T06:43:24.2604333Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-30T06:43:24.2604959Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-30T06:43:24.2605566Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-30T06:43:24.2605967Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-30T06:43:24.2606326Z ##[endgroup]
+2026-11-30T06:43:24.4180002Z ##[warning]No files were found with the provided path: app/build/reports/tests/testDebugUnitTest. No artifacts will be uploaded.
+2026-11-30T06:43:24.4560171Z Post job cleanup.
+2026-11-30T06:43:24.7521655Z In post-action step
+2026-11-30T06:43:24.7552110Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-11-30T06:43:24.8283337Z ##[group]Stopping Gradle daemons
+2026-11-30T06:43:24.8300070Z Stopping Gradle daemons for /home/runner/.gradle/wrapper/dists/gradle-9.7.0-bin/d4tj7w02tcgubx9zk9hbippn6/gradle-9.7.0
+2026-11-30T06:43:24.8331933Z [command]/home/runner/.gradle/wrapper/dists/gradle-9.7.0-bin/d4tj7w02tcgubx9zk9hbippn6/gradle-9.7.0/bin/gradle --stop
+2026-11-30T06:43:25.6062323Z No Gradle daemons are running.
+2026-11-30T06:43:25.6130594Z ##[endgroup]
+2026-11-30T06:43:25.6131059Z Not performing cache-cleanup due to build failure
+2026-11-30T06:43:25.6131664Z ##[group]Caching Gradle state
+2026-11-30T06:43:25.9882132Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --files-from manifest.txt --use-compress-program zstdmt
+2026-11-30T06:43:26.4963596Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --files-from manifest.txt --use-compress-program zstdmt
+2026-11-30T06:43:27.3661893Z Sent 11468800 of 87111825 (13.2%), 10.9 MBs/sec
+2026-11-30T06:43:28.3671308Z Sent 53018624 of 87111825 (60.9%), 25.3 MBs/sec
+2026-11-30T06:43:29.2507098Z Sent 0 of 220939764 (0.0%), 0.0 MBs/sec
+2026-11-30T06:43:29.3459533Z Sent 87111825 of 87111825 (100.0%), 27.9 MBs/sec
+2026-11-30T06:43:29.6504315Z Saved cache entry with key gradle-build-cache-v2-b4ab23e3ece3c470b1f2445e69742bda from /home/runner/.gradle/caches/build-cache-*/* in 3705ms
+2026-11-30T06:43:30.2509088Z Sent 19613172 of 220939764 (8.9%), 9.4 MBs/sec
+2026-11-30T06:43:30.8157060Z Sent 220939764 of 220939764 (100.0%), 82.1 MBs/sec
+2026-11-30T06:43:31.1153232Z Saved cache entry with key gradle-transforms-v2-237105a52ac4fbf0ed5d21005d946739 from /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 4861ms
+2026-11-30T06:43:31.3317625Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/AndroidHarness/AndroidHarness --files-from manifest.txt --use-compress-program zstdmt
+2026-11-30T06:43:32.7108845Z Sent 7178518 of 7178518 (100.0%), 6.8 MBs/sec
+2026-11-30T06:43:33.0674833Z Saved cache entry with key gradle-home-v2|Linux-X64|build[be5e37dc90f08b3809c50f81ddeec405]-86bace718874cd17e26f79cbbacb82d151006c85 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1748ms
+2026-11-30T06:43:33.0676086Z ##[endgroup]
+2026-11-30T06:43:33.0681125Z ##[group]Generating Job Summary
+2026-11-30T06:43:33.0686983Z 
+2026-11-30T06:43:33.0686991Z 
+2026-11-30T06:43:33.0687592Z <table>
+2026-11-30T06:43:33.0687858Z     <tr>
+2026-11-30T06:43:33.0688138Z         <th>Gradle Root Project</th>
+2026-11-30T06:43:33.0688524Z         <th>Requested Tasks</th>
+2026-11-30T06:43:33.0688875Z         <th>Gradle Version</th>
+2026-11-30T06:43:33.0689214Z         <th>Build Outcome</th>
+2026-11-30T06:43:33.0689895Z         <th>Build&nbsp;Scan®</th>
+2026-11-30T06:43:33.0691050Z     </tr>
+2026-11-30T06:43:33.0691299Z     <tr>
+2026-11-30T06:43:33.0691559Z         <td>AndroidHarness</td>
+2026-11-30T06:43:33.0691915Z         <td>:app:testDebugUnitTest</td>
+2026-11-30T06:43:33.0692278Z         <td align='center'>9.7.0</td>
+2026-11-30T06:43:33.0692604Z         <td align='center'>:x:</td>
+2026-11-30T06:43:33.0693502Z         <td><a href="https://scans.gradle.com" rel="nofollow" target="_blank"><img src="https://img.shields.io/badge/Not%20published-lightgrey" alt="Build Scan not published" /></a></td>
+2026-11-30T06:43:33.0694234Z     </tr>
+2026-11-30T06:43:33.0694467Z </table>
+2026-11-30T06:43:33.0694618Z 
+2026-11-30T06:43:33.0694771Z ============================
+2026-11-30T06:43:33.0695285Z <h4>Gradle State Caching - ⚡ Enhanced</h4>
+2026-11-30T06:43:33.0695901Z 
+2026-11-30T06:43:33.0696920Z **[Enhanced Caching](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#enhanced-caching)** uses the proprietary `gradle-actions-caching` provider. See [DISTRIBUTION.md](https://github.com/gradle/actions/blob/main/DISTRIBUTION.md) for terms of use and opt-out instructions.
+2026-11-30T06:43:33.0698021Z 
+2026-11-30T06:43:33.0698140Z <details>
+2026-11-30T06:43:33.0698542Z <summary>Entries: 8 restored (790Mb), 3 saved (301Mb) - Expand for more details</summary>
+2026-11-30T06:43:33.0698917Z 
+2026-11-30T06:43:33.0699801Z [Cache was enabled](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#caching-build-state-between-jobs) — Gradle User Home was restored from the cache and saved for use by subsequent jobs.
+2026-11-30T06:43:33.0700555Z 
+2026-11-30T06:43:33.0701398Z [Cache cleanup](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#configuring-cache-cleanup) was skipped due to a build failure. Use `cache-cleanup: always` to override.
+2026-11-30T06:43:33.0702058Z 
+2026-11-30T06:43:33.0702157Z <table>
+2026-11-30T06:43:33.0702518Z     <tr><td></td><th>Count</th><th>Total Size (Mb)</th><th>Total Time (ms)</th></tr>
+2026-11-30T06:43:33.0702993Z     <tr><td>Entries Restored</td>
+2026-11-30T06:43:33.0703429Z         <td>8</td>
+2026-11-30T06:43:33.0703727Z         <td>790</td>
+2026-11-30T06:43:33.0703996Z         <td>29560</td>
+2026-11-30T06:43:33.0704248Z     </tr>
+2026-11-30T06:43:33.0704491Z     <tr><td>Entries Saved</td>
+2026-11-30T06:43:33.0704762Z         <td>3</td>
+2026-11-30T06:43:33.0705015Z         <td>301</td>
+2026-11-30T06:43:33.0705276Z         <td>10314</td>
+2026-11-30T06:43:33.0705516Z     </tr>
+2026-11-30T06:43:33.0705736Z </table>
+2026-11-30T06:43:33.0705878Z 
+2026-11-30T06:43:33.0705972Z <pre>
+2026-11-30T06:43:33.0706162Z Entry: Gradle User Home
+2026-11-30T06:43:33.0706593Z     Requested Key : gradle-home-v2|Linux-X64|build[be5e37dc90f08b3809c50f81ddeec405]-86bace718874cd17e26f79cbbacb82d151006c85
+2026-11-30T06:43:33.0707243Z     Restored  Key : gradle-home-v2|Linux-X64|build[be5e37dc90f08b3809c50f81ddeec405]-ede2115c9bdbc77b9b0b88a468a46aa7fcf08126
+2026-11-30T06:43:33.0707684Z               Size: 7 MB (7014008 B)
+2026-11-30T06:43:33.0707932Z               Time: 2313 ms
+2026-11-30T06:43:33.0708184Z               (Entry restored: partial match found)
+2026-11-30T06:43:33.0708643Z     Saved     Key : gradle-home-v2|Linux-X64|build[be5e37dc90f08b3809c50f81ddeec405]-86bace718874cd17e26f79cbbacb82d151006c85
+2026-11-30T06:43:33.0709069Z               Size: 7 MB (7178518 B)
+2026-11-30T06:43:33.0709304Z               Time: 1748 ms
+2026-11-30T06:43:33.0709531Z               (Entry saved)
+2026-11-30T06:43:33.0709741Z ---
+2026-11-30T06:43:33.0709990Z Entry: wrapper/dists/gradle-9.7.0-bin/d4tj7w02tcgubx9zk9hbippn6
+2026-11-30T06:43:33.0710394Z     Requested Key : gradle-wrapper-zips-v2-d21654d4ecd850049612115c598bc248
+2026-11-30T06:43:33.0713395Z     Restored  Key : gradle-wrapper-zips-v2-d21654d4ecd850049612115c598bc248
+2026-11-30T06:43:33.0713823Z               Size: 143 MB (149572161 B)
+2026-11-30T06:43:33.0714137Z               Time: 10312 ms
+2026-11-30T06:43:33.0714462Z               (Entry restored: exact match found)
+2026-11-30T06:43:33.0714834Z     Saved     Key : 
+2026-11-30T06:43:33.0715115Z               Size: 
+2026-11-30T06:43:33.0715404Z               Time: 
+2026-11-30T06:43:33.0715727Z               (Entry not saved: contents unchanged)
+2026-11-30T06:43:33.0716065Z ---
+2026-11-30T06:43:33.0716312Z Entry: dependencies
+2026-11-30T06:43:33.0716693Z     Requested Key : gradle-dependencies-v2-64698afdc31d7e272e0e04605ba34321
+2026-11-30T06:43:33.0717285Z     Restored  Key : gradle-dependencies-v2-64698afdc31d7e272e0e04605ba34321
+2026-11-30T06:43:33.0717743Z               Size: 370 MB (388453656 B)
+2026-11-30T06:43:33.0718071Z               Time: 6456 ms
+2026-11-30T06:43:33.0718368Z               (Entry restored: exact match found)
+2026-11-30T06:43:33.0718733Z     Saved     Key : 
+2026-11-30T06:43:33.0719227Z               Size: 
+2026-11-30T06:43:33.0719505Z               Time: 
+2026-11-30T06:43:33.0719805Z               (Entry not saved: contents unchanged)
+2026-11-30T06:43:33.0720184Z ---
+2026-11-30T06:43:33.0720459Z Entry: instrumented-jars
+2026-11-30T06:43:33.0721176Z     Requested Key : gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19
+2026-11-30T06:43:33.0721777Z     Restored  Key : gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19
+2026-11-30T06:43:33.0722273Z               Size: 0 MB (60172 B)
+2026-11-30T06:43:33.0722562Z               Time: 1108 ms
+2026-11-30T06:43:33.0722876Z               (Entry restored: exact match found)
+2026-11-30T06:43:33.0723179Z     Saved     Key : 
+2026-11-30T06:43:33.0723417Z               Size: 
+2026-11-30T06:43:33.0723664Z               Time: 
+2026-11-30T06:43:33.0723971Z               (Entry not saved: contents unchanged)
+2026-11-30T06:43:33.0724302Z ---
+2026-11-30T06:43:33.0724535Z Entry: build-cache
+2026-11-30T06:43:33.0724964Z     Requested Key : gradle-build-cache-v2-fe696a7bce769dea668a264d77d7fc0b
+2026-11-30T06:43:33.0725523Z     Restored  Key : gradle-build-cache-v2-fe696a7bce769dea668a264d77d7fc0b
+2026-11-30T06:43:33.0725965Z               Size: 60 MB (62933376 B)
+2026-11-30T06:43:33.0726283Z               Time: 2568 ms
+2026-11-30T06:43:33.0726599Z               (Entry restored: exact match found)
+2026-11-30T06:43:33.0727014Z     Saved     Key : gradle-build-cache-v2-b4ab23e3ece3c470b1f2445e69742bda
+2026-11-30T06:43:33.0727345Z               Size: 83 MB (87111825 B)
+2026-11-30T06:43:33.0727586Z               Time: 3705 ms
+2026-11-30T06:43:33.0727806Z               (Entry saved)
+2026-11-30T06:43:33.0728020Z ---
+2026-11-30T06:43:33.0728201Z Entry: kotlin-dsl
+2026-11-30T06:43:33.0728499Z     Requested Key : gradle-kotlin-dsl-v2-81d3d618b8e675f9ca6d7add93259cf9
+2026-11-30T06:43:33.0728911Z     Restored  Key : gradle-kotlin-dsl-v2-81d3d618b8e675f9ca6d7add93259cf9
+2026-11-30T06:43:33.0729236Z               Size: 0 MB (127794 B)
+2026-11-30T06:43:33.0729484Z               Time: 928 ms
+2026-11-30T06:43:33.0729728Z               (Entry restored: exact match found)
+2026-11-30T06:43:33.0729979Z     Saved     Key : 
+2026-11-30T06:43:33.0730183Z               Size: 
+2026-11-30T06:43:33.0730387Z               Time: 
+2026-11-30T06:43:33.0730612Z               (Entry not saved: contents unchanged)
+2026-11-30T06:43:33.0731224Z ---
+2026-11-30T06:43:33.0731408Z Entry: groovy-dsl
+2026-11-30T06:43:33.0731717Z     Requested Key : gradle-groovy-dsl-v2-f7a2ea4a024dba86664b97131d2e3ea8
+2026-11-30T06:43:33.0732130Z     Restored  Key : gradle-groovy-dsl-v2-f7a2ea4a024dba86664b97131d2e3ea8
+2026-11-30T06:43:33.0732446Z               Size: 0 MB (90309 B)
+2026-11-30T06:43:33.0732685Z               Time: 1091 ms
+2026-11-30T06:43:33.0732927Z               (Entry restored: exact match found)
+2026-11-30T06:43:33.0733178Z     Saved     Key : 
+2026-11-30T06:43:33.0733385Z               Size: 
+2026-11-30T06:43:33.0733765Z               Time: 
+2026-11-30T06:43:33.0734000Z               (Entry not saved: contents unchanged)
+2026-11-30T06:43:33.0734255Z ---
+2026-11-30T06:43:33.0734448Z Entry: transforms
+2026-11-30T06:43:33.0734738Z     Requested Key : gradle-transforms-v2-02833b5fc67314fcb65eaf05beab6299
+2026-11-30T06:43:33.0735140Z     Restored  Key : gradle-transforms-v2-02833b5fc67314fcb65eaf05beab6299
+2026-11-30T06:43:33.0735448Z               Size: 210 MB (219703516 B)
+2026-11-30T06:43:33.0735692Z               Time: 4784 ms
+2026-11-30T06:43:33.0735937Z               (Entry restored: exact match found)
+2026-11-30T06:43:33.0736256Z     Saved     Key : gradle-transforms-v2-237105a52ac4fbf0ed5d21005d946739
+2026-11-30T06:43:33.0736561Z               Size: 211 MB (220939764 B)
+2026-11-30T06:43:33.0736804Z               Time: 4861 ms
+2026-11-30T06:43:33.0737015Z               (Entry saved)
+2026-11-30T06:43:33.0737234Z </pre>
+2026-11-30T06:43:33.0737422Z </details>
+2026-11-30T06:43:33.0737532Z 
+2026-11-30T06:43:33.0737842Z ##[endgroup]
+2026-11-30T06:43:33.0738049Z Completed post-action step
+2026-11-30T06:43:33.0913907Z Post job cleanup.
+2026-11-30T06:43:33.1533817Z Post job cleanup.
+2026-11-30T06:43:33.2250970Z [command]/usr/bin/git version
+2026-11-30T06:43:33.2280121Z git version 2.56.1
+2026-11-30T06:43:33.2305739Z Temporarily overriding HOME='/home/runner/work/_temp/fa5e0f3b-286f-40f2-aeab-356bb879c0a1' before making global git config changes
+2026-11-30T06:43:33.2306638Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T06:43:33.2308328Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AndroidHarness/AndroidHarness
+2026-11-30T06:43:33.2331869Z Removing SSH command configuration
+2026-11-30T06:43:33.2337064Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T06:43:33.2360653Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T06:43:33.2556956Z Removing HTTP extra header
+2026-11-30T06:43:33.2560664Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T06:43:33.2592818Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T06:43:33.2797196Z Removing includeIf entries pointing to credentials config files
+2026-11-30T06:43:33.2801544Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T06:43:33.2826081Z includeif.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git.path
+2026-11-30T06:43:33.2851898Z includeif.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git/worktrees/*.path
+2026-11-30T06:43:33.2861782Z includeif.gitdir:/github/workspace/.git.path
+2026-11-30T06:43:33.2866018Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T06:43:33.2882587Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git.path
+2026-11-30T06:43:33.2883277Z /home/runner/work/_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:43:33.2889956Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-bc10ac50\-222b\-46a8\-84b3\-424a35439eee\.config
+2026-11-30T06:43:33.2940408Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git/worktrees/*.path
+2026-11-30T06:43:33.2962224Z /home/runner/work/_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:43:33.2972656Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AndroidHarness/AndroidHarness/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-bc10ac50\-222b\-46a8\-84b3\-424a35439eee\.config
+2026-11-30T06:43:33.2996828Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-30T06:43:33.3014410Z /github/runner_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:43:33.3020403Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-bc10ac50\-222b\-46a8\-84b3\-424a35439eee\.config
+2026-11-30T06:43:33.3043888Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T06:43:33.3059420Z /github/runner_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config
+2026-11-30T06:43:33.3066560Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-bc10ac50\-222b\-46a8\-84b3\-424a35439eee\.config
+2026-11-30T06:43:33.3088594Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T06:43:33.3257654Z Removing credentials config '/home/runner/work/_temp/git-credentials-bc10ac50-222b-46a8-84b3-424a35439eee.config'
+2026-11-30T06:43:33.3365378Z Cleaning up orphan processes

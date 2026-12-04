@@ -912,10 +912,12 @@ class WorkResumptionManagerTest {
 
         // 新しいマネージャーインスタンス（プロセス再起動相当）でも試行回数は維持される
         val m2 = manager(deps)
-        assertEquals(2, m2.detectAndResume().size) // 3回目も実行可能（MAX_RETRY=3）
+        // 3回目（attempts=2 < MAX_RETRY）は1件だけ再開される
+        assertEquals(listOf("a"), m2.detectAndResume())
+        assertEquals(3, deps.resumptionAttemptCounts["a"])
 
-        // 3回目失敗で上限に達し、次は自動再開されない
-        manager(deps).detectAndResume()
+        // 上限到達後は自動再開されない
+        assertTrue(manager(deps).detectAndResume().isEmpty())
         assertEquals(WorkResumptionManager.MAX_RETRY, deps.resumptionAttemptCounts["a"])
         assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
     }

@@ -482,7 +482,30 @@ object OutputLoopDetector {
 
     fun strip(raw: String, maxRepeats: Int = 2): String {
         val r = inspect(raw)
-        if (!r.detected || r.unitLength <= 0 || r.repeatCount <= maxRepeats) return raw
+        if (!r.detected || r.repeatCount <= maxRepeats) return raw
+        // 行単位の連発は各正規化行を maxRepeats 回まで残す
+        val lineReasons = listOf(
+            "freq-line", "exact-line", "raw-exact-line", "line-repeat", "line-cycle",
+            "toolish", "similar-", "intent-", "planning", "raw-phrase", "density",
+        )
+        if (lineReasons.any { r.reason.contains(it) }) {
+            val counts = HashMap<String, Int>()
+            val out = ArrayList<String>()
+            for (line in raw.split("\n")) {
+                val key = normalize(line)
+                if (key.isEmpty()) {
+                    out.add(line)
+                    continue
+                }
+                val c = (counts[key] ?: 0) + 1
+                if (c <= maxRepeats) {
+                    out.add(line)
+                    counts[key] = c
+                }
+            }
+            return out.joinToString("\n")
+        }
+        if (r.unitLength <= 0) return raw
         val drop = r.unitLength * (r.repeatCount - maxRepeats)
         return raw.substring(0, (raw.length - drop).coerceAtLeast(0))
     }

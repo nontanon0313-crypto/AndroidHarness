@@ -1347,10 +1347,12 @@ class WorkTimelineRepositoryTest {
     @Test
     fun `lease_期限切れの場合は別の所有者が取得できる`() = runBlocking {
         val now = JstTimeUtils.nowEpochMillis()
+        // 本番 SQL は progressState IN (未着手, 中断) かつ lease 期限切れで再取得可能。
+        // 進行中のまま期限切れだけを渡しても取得できない（回収後に中断へ戻すのが正規ルート）。
         val tasks = mutableMapOf("task-1" to newTask(
             leaseOwnerId = "owner-a",
             leaseExpiresAt = now - 1000,
-            progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+            progressState = WorkTimelineRepository.TASK_STATE_PAUSED,
         ))
         val repo = newRepository(tasks = tasks)
 
