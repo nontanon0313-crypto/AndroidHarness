@@ -148,12 +148,15 @@ class WorkResumptionManager(
 
                 // サーキットブレーカー状態を DB から取得。
                 val cbState = deps.getCircuitBreaker(task.id)
+                // open → half-open へ移行したかを追跡（cbState は取得時点の値のままなので別途保持）。
+                var transitionedToHalfOpen = false
                 when {
                     cbState == CIRCUIT_BREAKER_OPEN -> {
                         // open 状態ならクールダウン確認。経過していれば half-open へ移行し
                         // 1 回限定の再試行を許可する。経過していなければ抑止。
                         if (deps.shouldTransitionToHalfOpen(task.id, now)) {
                             deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_HALF_OPEN)
+                            transitionedToHalfOpen = true
                         } else {
                             deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                             runCatching {
@@ -171,12 +174,13 @@ class WorkResumptionManager(
                     cbState == CIRCUIT_BREAKER_HALF_OPEN -> {
                         // half-open は 1 回限定の再試行を許可。次の失敗で open に戻す。
                         // 以降の処理で outcome に応じて状態を遷移させる。
+                        transitionedToHalfOpen = true
                     }
                 }
 
                 // resumptionAttemptCount は DB を唯一の正とし、プロセス再起動でリセットされない。
                 val attempts = deps.getResumptionAttemptCount(task.id)
-                if (attempts >= MAX_RETRY && cbState != CIRCUIT_BREAKER_HALF_OPEN) {
+                if (attempts >= MAX_RETRY && !transitionedToHalfOpen) {
                     // 上限到達でサーキットブレーカーを開く。
                     deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_OPEN)
                     deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
@@ -251,7 +255,7 @@ class WorkResumptionManager(
                         deps.releaseLease(task.id, ownerId)
                         deps.saveRetryCount(task.id, nextAttempts)
                         // 試行回数上限到達時、または half-open からの失敗時はサーキットブレーカーを開く。
-                        if (nextAttempts >= MAX_RETRY || cbState == CIRCUIT_BREAKER_HALF_OPEN) {
+                        if (nextAttempts >= MAX_RETRY || transitionedToHalfOpen) {
                             deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_OPEN)
                             deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                         } else {
