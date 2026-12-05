@@ -31,6 +31,9 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         /** Lease の既定有効期限（ミリ秒）。30 秒。 */
         const val LEASE_DEFAULT_TTL_MS = 30_000L
 
+        /** サーキットブレーカーのクールダウン時間（ミリ秒）。open → half-open 移行までの待機時間。 */
+        const val CIRCUIT_BREAKER_COOLDOWN_MS = 5 * 60 * 1000L
+
         private const val MAX_CACHE_SIZE = 50
 
         /** 進捗状態の定数。 */
@@ -1239,9 +1242,6 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         val now = JstTimeUtils.nowEpochMillis()
         dao.setWorkTaskResumptionCircuitBreaker(taskId, state, now)
     }
-
-    /** サーキットブレーカーのクールダウン時間（ミリ秒）。open → half-open 移行までの待機時間。 */
-    const val CIRCUIT_BREAKER_COOLDOWN_MS = 5 * 60 * 1000L
 
     /**
      * サーキットブレーカーが open 状態から half-open に移行すべきかを判定する。
