@@ -6,6 +6,7 @@ import com.androidharness.app.workspace.FsNode
 import com.androidharness.app.workspace.WorkspaceFs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -63,7 +64,7 @@ class PermissionRegressionTest {
     }
 
     @Test
-    fun `BuildProcedureGate.check は workTimelineRepository null でも動作する`() {
+    fun `BuildProcedureGate check は workTimelineRepository null でも動作する`() {
         // WorkspaceFs のモックが不要な場合（build_state.json なしで許可）
         // ここではメソッド存在とシグネチャのみ確認
         assertNotNull("BuildProcedureGate.check は存在する", BuildProcedureGate::class.java.getMethod(
@@ -205,7 +206,7 @@ class PermissionRegressionTest {
     }
 
     @Test
-    fun `projectId が解決可能で workTimelineRepository があるとき build_state.json フォールバックに到達する`() = runBlocking {
+    fun `projectId が解決可能で workTimelineRepository があるとき build_state json フォールバックに到達する`() = runBlocking {
         val repo = createRepo()
         val ws = StubWorkspace()
         val decision = BuildProcedureGate.check(ws, "push", repo, ws.displayPath, "project-a")
@@ -220,7 +221,7 @@ class PermissionRegressionTest {
     }
 
     @Test
-    fun `workTimelineRepository があるとき projectId 未解決で build_state.json へのフォールバック迂回が発生しない`() = runBlocking {
+    fun `workTimelineRepository があるとき projectId 未解決で build_state json へのフォールバック迂回が発生しない`() = runBlocking {
         val repo = createRepo()
         val ws = StubWorkspace()
         // projectId が null でも workTimelineRepository が非null なら DB パスが優先され、
