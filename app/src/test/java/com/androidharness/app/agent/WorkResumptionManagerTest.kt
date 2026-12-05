@@ -807,9 +807,11 @@ class WorkResumptionManagerTest {
         val now = JstTimeUtils.nowEpochMillis()
         val deps = FakeDeps(
             listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
-                resumptionCircuitBreaker = "open")),
+                resumptionCircuitBreaker = WorkResumptionManager.CIRCUIT_BREAKER_OPEN)),
             resume = { _, _ -> ResumeOutcome.COMPLETED },
         )
+        // updatedAt を直前に設定してクールダウン未経過にする（open 状態では抑制されるはず）
+        deps.rows["a"] = deps.rows["a"]!!.copy(updatedAt = now)
         deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
 
         val resumed = manager(deps).detectAndResume()
