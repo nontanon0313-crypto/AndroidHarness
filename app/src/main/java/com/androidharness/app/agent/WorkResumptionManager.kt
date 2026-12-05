@@ -250,11 +250,13 @@ class WorkResumptionManager(
                         deps.setResumptionInProgress(task.id, ownerId, false)
                         deps.releaseLease(task.id, ownerId)
                         deps.saveRetryCount(task.id, nextAttempts)
-                        // half-open からの失敗なら open に戻す。それ以外は attempts が上限に達した時点で open に設定済み。
-                        if (cbState == CIRCUIT_BREAKER_HALF_OPEN) {
+                        // 試行回数上限到達時、または half-open からの失敗時はサーキットブレーカーを開く。
+                        if (nextAttempts >= MAX_RETRY || cbState == CIRCUIT_BREAKER_HALF_OPEN) {
                             deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_OPEN)
+                            deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                        } else {
+                            deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                         }
-                        deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                         runCatching {
                             errorRecorder?.recordFailure(
                                 stage = ErrorStage.RUN,
