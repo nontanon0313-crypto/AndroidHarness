@@ -35,17 +35,25 @@ object BuildProcedureGate {
      * @param operation "commit" or "push"
      * @param workTimelineRepository 権限情報を参照するリポジトリ（省略時はbuild_state.jsonのみ判定）
      * @param workspacePath 対象ワークスペースパス
-     * @param projectId 対象プロジェクトID
+     * @param projectId 対象プロジェクトID（未解決時は null。空文字列へのフォールバックは禁止）
      */
     suspend fun check(
         workspace: WorkspaceFs,
         operation: String,
         workTimelineRepository: WorkTimelineRepository? = null,
         workspacePath: String = "",
-        projectId: String = "",
+        projectId: String? = null,
     ): Decision {
         // 1. DBから有効な権限情報を取得（最優先）
-        if (workTimelineRepository != null && workspacePath.isNotBlank() && projectId.isNotBlank()) {
+        if (workTimelineRepository != null && workspacePath.isNotBlank()) {
+            // projectId が未解決（null または blank）の場合は fail-closed で拒否。
+            // build_state.json へのフォールバックによって権限判定を迂回させない。
+            if (projectId == null || projectId.isBlank()) {
+                return Decision(
+                    allowed = false,
+                    reason = "projectId を解決できなかったため、git ${operation} を拒否しました（DB権限判定が必要な操作です）。",
+                )
+            }
             val now = com.androidharness.app.core.JstTimeUtils.nowEpochMillis()
             val effective = workTimelineRepository.getEffectivePermission(
                 workspacePath = workspacePath,

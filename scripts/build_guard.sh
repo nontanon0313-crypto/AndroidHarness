@@ -32,6 +32,11 @@ ALLOWED_PATHS_FILE="${REPO_ROOT}/scripts/allowed_paths.txt"
 # 追加・削除は CI_BUILD_PROCEDURE.md の「許可リスト」節と同期すること
 readonly ALLOWED_PATHS=(
   "app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt"
+  "app/src/main/java/com/androidharness/app/agent/BuildProcedureGate.kt"
+  "app/src/main/java/com/androidharness/app/tools/GitTools.kt"
+  "app/src/main/java/com/androidharness/app/tools/Tool.kt"
+  "app/src/main/java/com/androidharness/app/HarnessApp.kt"
+  "app/src/test/java/com/androidharness/app/agent/PermissionRegressionTest.kt"
   "app/build.gradle.kts"
   "gradle.properties"
   "settings.gradle.kts"

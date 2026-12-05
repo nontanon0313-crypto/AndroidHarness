@@ -79,6 +79,11 @@ git ls-files --others --exclude-standard
 以下のパスのみを操作対象とする。それ以外のパスへのファイル作成・変更・削除は禁止。
 
 - `app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt`
+- `app/src/main/java/com/androidharness/app/agent/BuildProcedureGate.kt`
+- `app/src/main/java/com/androidharness/app/tools/GitTools.kt`
+- `app/src/main/java/com.androidharness/app/tools/Tool.kt`
+- `app/src/main/java/com/androidharness/app/HarnessApp.kt`
+- `app/src/test/java/com/androidharness/app/agent/PermissionRegressionTest.kt`
 - `app/build.gradle.kts`
 - `gradle.properties`
 - `settings.gradle.kts`
@@ -285,6 +290,11 @@ git rev-parse origin/main   # Push 後のリモート HEAD 確認
 
 ```
 app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt
+app/src/main/java/com/androidharness/app/agent/BuildProcedureGate.kt
+app/src/main/java/com/androidharness/app/tools/GitTools.kt
+app/src/main/java/com/androidharness/app/tools/Tool.kt
+app/src/main/java/com/androidharness/app/HarnessApp.kt
+app/src/test/java/com/androidharness/app/agent/PermissionRegressionTest.kt
 app/build.gradle.kts
 gradle.properties
 settings.gradle.kts

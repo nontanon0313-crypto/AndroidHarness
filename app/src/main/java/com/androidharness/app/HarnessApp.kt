@@ -456,6 +456,7 @@ class AppContainer(val appContext: Context) {
         appSettings = settings,
         plugins = pluginManager,
         workTimelineRepository = workTimeline,
+        sessionRepository = sessions,
         // Declared below; resolved on each call, after construction.
         automations = com.androidharness.app.tools.AutomationToolHost(
             target = { sid ->
