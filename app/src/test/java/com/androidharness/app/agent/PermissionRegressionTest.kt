@@ -64,17 +64,19 @@ class PermissionRegressionTest {
     }
 
     @Test
-    fun `BuildProcedureGate check は workTimelineRepository null でも動作する`() {
-        // WorkspaceFs のモックが不要な場合（build_state.json なしで許可）
-        // ここではメソッド存在とシグネチャのみ確認
-        assertNotNull("BuildProcedureGate.check は存在する", BuildProcedureGate::class.java.getMethod(
-            "check",
-            com.androidharness.app.workspace.WorkspaceFs::class.java,
-            String::class.java,
-            WorkTimelineRepository::class.java,
-            String::class.java,
-            String::class.java,
-        ))
+    fun `BuildProcedureGate check は workTimelineRepository null でも動作する`() = runBlocking {
+        // suspend fun のため反射ではなく実呼び出しで存在と動作を確認する
+        val ws = StubWorkspace()
+        val decision = BuildProcedureGate.check(
+            workspace = ws,
+            operation = "commit",
+            workTimelineRepository = null,
+            workspacePath = ws.displayPath,
+            projectId = null,
+        )
+        assertNotNull(decision)
+        // repository 未注入時は build_state.json フォールバック（無しなら許可）
+        assertTrue(decision.allowed)
     }
 
     // ========================================================================
