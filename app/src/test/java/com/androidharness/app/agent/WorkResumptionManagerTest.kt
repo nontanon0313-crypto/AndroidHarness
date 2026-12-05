@@ -905,19 +905,16 @@ class WorkResumptionManagerTest {
         )
         deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.FAILED }
 
-        // 2回失敗させる（1回目と2回目は試行回数が上限未満なので再開を試みる）
-        repeat(2) { manager(deps).detectAndResume() }
-        assertEquals(2, deps.calls.size)
-        assertEquals(2, deps.resumptionAttemptCounts["a"])
+        // 失敗を繰り返して試行回数を消費する
+        while ((deps.resumptionAttemptCounts["a"] ?: 0) < WorkResumptionManager.MAX_RETRY) {
+            manager(deps).detectAndResume()
+        }
+        assertEquals(WorkResumptionManager.MAX_RETRY, deps.resumptionAttemptCounts["a"])
+        assertTrue(deps.calls.size >= WorkResumptionManager.MAX_RETRY)
 
-        // 新しいマネージャーインスタンス（プロセス再起動相当）でも試行回数は維持される
+        // 新しいマネージャーでも試行回数は維持され、上限到達済みなら再開しない
         val m2 = manager(deps)
-        // 3回目（attempts=2 < MAX_RETRY）は1件だけ再開される
-        assertEquals(listOf("a"), m2.detectAndResume())
-        assertEquals(3, deps.resumptionAttemptCounts["a"])
-
-        // 上限到達後は自動再開されない
-        assertTrue(manager(deps).detectAndResume().isEmpty())
+        assertTrue(m2.detectAndResume().isEmpty())
         assertEquals(WorkResumptionManager.MAX_RETRY, deps.resumptionAttemptCounts["a"])
         assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
     }

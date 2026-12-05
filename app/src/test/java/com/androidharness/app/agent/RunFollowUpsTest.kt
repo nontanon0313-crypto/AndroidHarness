@@ -256,18 +256,18 @@ class RunFollowUpsTest {
     @Test fun `autoContinueAttempts と DB retryCount の最大値を基準に次の回数を決定する`() = runBlocking {
         timelineTasks["task-a"] = WorkTaskEntity(
             id = "task-a", sessionId = "a", title = "task-a", progressState = WorkTimelineRepository.TASK_STATE_PAUSED,
-            createdAt = 1000, updatedAt = 1000, retryCount = 5,
+            createdAt = 1000, updatedAt = 1000, retryCount = 3,
         )
         val fu = RunFollowUps(store, timeline)
-        // limit は 5 が既定のため、DB retryCount=5 で止まらないよう上限を上げる
-        store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueAttempts = 1, autoContinueLimit = 10) }
+        // limit は coerceIn(1,5)。UI attempts=1 < DB=3 のとき max を採り next=4
+        store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueAttempts = 1, autoContinueLimit = 5) }
         val event = RunFollowUps.End("a", fu.begin("a"), finishedNotification = false, recoverableInterruption = true)
 
         val result = fu.next(event)
 
         assertEquals(RunFollowUps.Action.Continue, result)
-        assertEquals(6, store.flow("a").value.autoContinueAttempts)
-        assertEquals(6, timelineTasks["task-a"]!!.retryCount)
+        assertEquals(4, store.flow("a").value.autoContinueAttempts)
+        assertEquals(4, timelineTasks["task-a"]!!.retryCount)
     }
 
     @Test fun `上限到達後に自動継続を停止し DB retryCount も更新しない`() = runBlocking {

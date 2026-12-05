@@ -482,34 +482,32 @@ object OutputLoopDetector {
 
     fun strip(raw: String, maxRepeats: Int = 2): String {
         val r = inspect(raw)
-        if (!r.detected || r.repeatCount <= maxRepeats) return raw
-        // 行単位の連発は各正規化行を maxRepeats 回まで残す
-        val lineReasons = listOf(
-            "freq-line", "exact-line", "raw-exact-line", "line-repeat", "line-cycle",
-            "toolish", "similar-", "intent-", "planning", "raw-phrase", "density",
-        )
-        if (lineReasons.any { r.reason.contains(it) }) {
-            val counts = HashMap<String, Int>()
-            val out = ArrayList<String>()
-            for (line in raw.split("\n")) {
-                val key = normalize(line)
-                if (key.isEmpty()) {
-                    out.add(line)
-                    continue
-                }
-                val c = (counts[key] ?: 0) + 1
-                if (c <= maxRepeats) {
-                    out.add(line)
-                    counts[key] = c
-                }
+        if (!r.detected) return raw
+        // 行の出現回数を常に maxRepeats 以下にする（inspect が早期 return して
+        // repeatCount=2 のままでも、実バッファに 50 行あるケースを潰す）
+        val counts = HashMap<String, Int>()
+        val out = ArrayList<String>()
+        var reduced = false
+        for (line in raw.split("\n")) {
+            val key = normalize(line)
+            if (key.isEmpty()) {
+                out.add(line)
+                continue
             }
-            return out.joinToString("\n")
+            val c = (counts[key] ?: 0) + 1
+            if (c <= maxRepeats) {
+                out.add(line)
+                counts[key] = c
+            } else {
+                reduced = true
+            }
         }
-        if (r.unitLength <= 0) return raw
+        if (reduced) return out.joinToString("\n")
+        // 行単位で減らせない場合は unitLength ベースで末尾を落とす
+        if (r.repeatCount <= maxRepeats || r.unitLength <= 0) return raw
         val drop = r.unitLength * (r.repeatCount - maxRepeats)
         return raw.substring(0, (raw.length - drop).coerceAtLeast(0))
     }
-
     // --- line patterns ---
 
 
