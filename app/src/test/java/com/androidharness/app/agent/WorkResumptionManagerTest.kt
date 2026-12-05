@@ -281,8 +281,9 @@ class WorkResumptionManagerTest {
         repeat(3) { manager(deps).detectAndResume() }
         assertEquals(3, deps.calls.size)
         assertEquals(3, deps.resumptionAttemptCounts["a"])
-        // 3回目までは PAUSED、上限に達した4回目で FAILED に遷移
-        assertEquals(WorkTimelineRepository.TASK_STATE_PAUSED, deps.rows.getValue("a").progressState)
+        // 上限到達でサーキットブレーカーが開き、即座に FAILED に遷移
+        assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
+        assertEquals(WorkResumptionManager.CIRCUIT_BREAKER_OPEN, deps.circuitBreakers["a"])
 
         // 新しいインスタンス（プロセス再起動相当）でも再開されない。
         val afterRestart = manager(deps).detectAndResume()
