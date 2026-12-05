@@ -1240,6 +1240,21 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         dao.setWorkTaskResumptionCircuitBreaker(taskId, state, now)
     }
 
+    /** サーキットブレーカーのクールダウン時間（ミリ秒）。open → half-open 移行までの待機時間。 */
+    const val CIRCUIT_BREAKER_COOLDOWN_MS = 5 * 60 * 1000L
+
+    /**
+     * サーキットブレーカーが open 状態から half-open に移行すべきかを判定する。
+     *
+     * open 状態になってからクールダウン時間が経過していれば true。
+     * open 以外の状態またはタスクが存在しない場合は false。
+     */
+    suspend fun shouldTransitionToHalfOpen(taskId: String, now: Long): Boolean {
+        val task = getWorkTask(taskId) ?: return false
+        if (task.resumptionCircuitBreaker != "open") return false
+        return now - (task.updatedAt) >= CIRCUIT_BREAKER_COOLDOWN_MS
+    }
+
     // ========================================================================
     // Lease 制御（排他制御と再開処理フラグの分離）
     // ========================================================================

@@ -56,6 +56,8 @@ interface WorkResumptionDeps {
     suspend fun getCircuitBreaker(taskId: String): String?
     /** サーキットブレーカー状態を永続化する。 */
     suspend fun saveCircuitBreaker(taskId: String, state: String?)
+    /** open 状態から half-open に移行すべきかをクールダウン時間で判定する。 */
+    suspend fun shouldTransitionToHalfOpen(taskId: String, now: Long): Boolean
 
     // ===== プロセス終了後の復旧 =====
     /** 期限切れ Lease をすべて回収する。 */
@@ -144,25 +146,39 @@ class WorkResumptionManager(
                 val reason = classify(task)
                 if (reason == InterruptionReason.USER_PAUSED) continue
 
-                // サーキットブレーカー状態を DB から取得。open なら自動再開を抑止する。
+                // サーキットブレーカー状態を DB から取得。
                 val cbState = deps.getCircuitBreaker(task.id)
-                if (cbState == "open") {
-                    deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
-                    runCatching {
-                        errorRecorder?.recordFailure(
-                            stage = ErrorStage.RUN,
-                            errorClass = interruptionReasonToErrorClass(reason),
-                            message = "サーキットブレーカー OPEN により自動再開を抑制しました: ${reason.label}",
-                            taskId = task.id,
-                            dedupKey = "resume-circuit-open|${task.id}",
-                        )
+                when {
+                    cbState == CIRCUIT_BREAKER_OPEN -> {
+                        // open 状態ならクールダウン確認。経過していれば half-open へ移行し
+                        // 1 回限定の再試行を許可する。経過していなければ抑止。
+                        if (deps.shouldTransitionToHalfOpen(task.id, now)) {
+                            deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_HALF_OPEN)
+                        } else {
+                            deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                            runCatching {
+                                errorRecorder?.recordFailure(
+                                    stage = ErrorStage.RUN,
+                                    errorClass = interruptionReasonToErrorClass(reason),
+                                    message = "サーキットブレーカー OPEN により自動再開を抑制しました: ${reason.label}",
+                                    taskId = task.id,
+                                    dedupKey = "resume-circuit-open|${task.id}",
+                                )
+                            }
+                            continue
+                        }
                     }
-                    continue
+                    cbState == CIRCUIT_BREAKER_HALF_OPEN -> {
+                        // half-open は 1 回限定の再試行を許可。次の失敗で open に戻す。
+                        // 以降の処理で outcome に応じて状態を遷移させる。
+                    }
                 }
 
                 // resumptionAttemptCount は DB を唯一の正とし、プロセス再起動でリセットされない。
                 val attempts = deps.getResumptionAttemptCount(task.id)
-                if (attempts >= MAX_RETRY) {
+                if (attempts >= MAX_RETRY && cbState != CIRCUIT_BREAKER_HALF_OPEN) {
+                    // 上限到達でサーキットブレーカーを開く。
+                    deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_OPEN)
                     deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                     continue
                 }
@@ -203,10 +219,10 @@ class WorkResumptionManager(
                         resumed.add(task.id)
                         deps.saveRetryCount(task.id, 0)
                         deps.saveResumptionAttemptCount(task.id, 0)
+                        deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_CLOSED)
                         deps.setResumptionInProgress(task.id, ownerId, false)
                         deps.releaseLease(task.id, ownerId)
                         deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED)
-                        val verify = circuitBreaker?.verify(task.id, taskResumable = false)
                         runCatching {
                             errorRecorder?.markResolved(
                                 id = "resume|${task.id}",
@@ -234,6 +250,10 @@ class WorkResumptionManager(
                         deps.setResumptionInProgress(task.id, ownerId, false)
                         deps.releaseLease(task.id, ownerId)
                         deps.saveRetryCount(task.id, nextAttempts)
+                        // half-open からの失敗なら open に戻す。それ以外は attempts が上限に達した時点で open に設定済み。
+                        if (cbState == CIRCUIT_BREAKER_HALF_OPEN) {
+                            deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_OPEN)
+                        }
                         deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                         runCatching {
                             errorRecorder?.recordFailure(
@@ -266,6 +286,11 @@ class WorkResumptionManager(
     companion object {
         /** 再試行の上限。DB に保存された通算回数と比較する。 */
         const val MAX_RETRY = 3
+
+        /** サーキットブレーカー状態。 */
+        const val CIRCUIT_BREAKER_OPEN = "open"
+        const val CIRCUIT_BREAKER_HALF_OPEN = "half-open"
+        const val CIRCUIT_BREAKER_CLOSED = "closed"
 
         /** API 利用制限（クォータ/レート制限）時の待機時間。 */
         const val QUOTA_WAIT_MS = 5 * 60 * 1000L
@@ -403,6 +428,8 @@ private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
         c.workTimeline.getResumptionCircuitBreaker(taskId)
     override suspend fun saveCircuitBreaker(taskId: String, state: String?) =
         c.workTimeline.saveResumptionCircuitBreaker(taskId, state)
+    override suspend fun shouldTransitionToHalfOpen(taskId: String, now: Long): Boolean =
+        c.workTimeline.shouldTransitionToHalfOpen(taskId, now)
 
     override suspend fun reclaimExpiredLeases(): Int = c.workTimeline.reclaimExpiredLeases()
     override suspend fun resetStaleResumptionInProgress(): Int =

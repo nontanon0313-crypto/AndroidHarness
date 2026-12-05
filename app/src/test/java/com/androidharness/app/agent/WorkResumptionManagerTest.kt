@@ -166,6 +166,12 @@ class WorkResumptionManagerTest {
             rows[taskId] = t.copy(resumptionCircuitBreaker = state)
         }
 
+        override suspend fun shouldTransitionToHalfOpen(taskId: String, now: Long): Boolean {
+            val t = rows[taskId] ?: return false
+            if (t.resumptionCircuitBreaker != WorkResumptionManager.CIRCUIT_BREAKER_OPEN) return false
+            return now - t.updatedAt >= WorkTimelineRepository.CIRCUIT_BREAKER_COOLDOWN_MS
+        }
+
         override suspend fun reclaimExpiredLeases(): Int {
             val now = JstTimeUtils.nowEpochMillis()
             var count = 0
@@ -919,4 +925,96 @@ class WorkResumptionManagerTest {
         assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
     }
 
+    @Test
+    fun `上限到達でサーキットブレーカーがopenに設定される`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED)),
+            resume = { _, _: InterruptionReason -> ResumeOutcome.FAILED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.FAILED }
+
+        // 失敗を繰り返して試行回数を上限まで消費する
+        repeat(WorkResumptionManager.MAX_RETRY) {
+            manager(deps).detectAndResume()
+        }
+
+        assertEquals(WorkResumptionManager.CIRCUIT_BREAKER_OPEN, deps.circuitBreakers["a"])
+        assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
+
+        // open 状態では自動再開が抑止される
+        val resumed = manager(deps).detectAndResume()
+        assertTrue(resumed.isEmpty())
+    }
+
+    @Test
+    fun `クールダウン後にopenからhalf-openへ移行する`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                resumptionCircuitBreaker = WorkResumptionManager.CIRCUIT_BREAKER_OPEN)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        // updatedAt をクールダウン十分前に設定
+        deps.rows["a"] = deps.rows["a"]!!.copy(
+            updatedAt = now - WorkTimelineRepository.CIRCUIT_BREAKER_COOLDOWN_MS - 1,
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        // half-open に移行して再開が実行される
+        assertEquals(listOf("a"), resumed)
+        assertEquals(WorkResumptionManager.CIRCUIT_BREAKER_HALF_OPEN, deps.circuitBreakers["a"])
+    }
+
+    @Test
+    fun `クールダウン未経過のopenは抑制されhalf-openに移行しない`() = runBlocking {
+        val now = JstTimeUtils.nowEpochMillis()
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                resumptionCircuitBreaker = WorkResumptionManager.CIRCUIT_BREAKER_OPEN)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        // updatedAt を直前に設定（クールダウン未経過）
+        deps.rows["a"] = deps.rows["a"]!!.copy(updatedAt = now)
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertTrue(resumed.isEmpty())
+        assertEquals(WorkResumptionManager.CIRCUIT_BREAKER_OPEN, deps.circuitBreakers["a"])
+        assertEquals(WorkTimelineRepository.TASK_STATE_FAILED, deps.rows.getValue("a").progressState)
+    }
+
+    @Test
+    fun `half-openで正常完了するとclosedに戻る`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                resumptionCircuitBreaker = WorkResumptionManager.CIRCUIT_BREAKER_HALF_OPEN)),
+            resume = { _, _ -> ResumeOutcome.COMPLETED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.COMPLETED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertEquals(listOf("a"), resumed)
+        assertEquals(WorkResumptionManager.CIRCUIT_BREAKER_CLOSED, deps.circuitBreakers["a"])
+        assertEquals(WorkTimelineRepository.TASK_STATE_COMPLETED, deps.rows.getValue("a").progressState)
+    }
+
+    @Test
+    fun `half-openで失敗するとopenに戻る`() = runBlocking {
+        val deps = FakeDeps(
+            listOf(task("a", state = WorkTimelineRepository.TASK_STATE_PAUSED,
+                resumptionCircuitBreaker = WorkResumptionManager.CIRCUIT_BREAKER_HALF_OPEN)),
+            resume = { _, _: InterruptionReason -> ResumeOutcome.FAILED },
+        )
+        deps.resume = { t, _ -> deps.calls += t.id; ResumeOutcome.FAILED }
+
+        val resumed = manager(deps).detectAndResume()
+
+        assertTrue(resumed.isEmpty())
+        assertEquals(WorkResumptionManager.CIRCUIT_BREAKER_OPEN, deps.circuitBreakers["a"])
+        assertEquals(WorkTimelineRepository.TASK_STATE_PAUSED, deps.rows.getValue("a").progressState)
+    }
 }
