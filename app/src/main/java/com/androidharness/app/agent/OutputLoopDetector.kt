@@ -68,7 +68,7 @@ object OutputLoopDetector {
     private const val PLANNING_MIN_HITS = 2
 
     private val PLANNING_LINE = Regex(
-        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理|準備|実装)(します|する|中|を続け|のため)|確認。|メソッド確認|を読みます|を読む。|インターフェースを読む|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|HarnessDao|@Database|@SkipQueryVerification|工程\d+""",
+        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理|準備|実装|整理|まとめ|提示)(します|する|中|を続け|のため)|確認。|メソッド確認|を読みます|を読む。|インターフェースを読む|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|HarnessDao|@Database|@SkipQueryVerification|工程\d+|判断を仰ぐ|最終報告|これ以上の実装|調査結果だけで終了|繰り返し要求しない|子タスク定義|マスタープラン""",
     )
 
 
@@ -98,6 +98,9 @@ object OutputLoopDetector {
         halfTextRepeat(raw)?.let { return it }
         charNgramSpam(raw)?.let { return it }
         toolishLineSpam(raw)?.let { return it }
+        shellCommandSpam(raw)?.let { return it }
+        conclusionReportSpam(raw)?.let { return it }
+        dominantLineCycle(raw)?.let { return it }
 
         return Result(false)
     }
@@ -125,6 +128,9 @@ object OutputLoopDetector {
         // 典型的な進行宣言（短く、ループで量産されやすい）
         val phrases = listOf(
             "実行します",
+            "これを実行します",
+            "シェルで実行します",
+            "シェルコマンド",
             "確認します",
             "確認する",
             "読みます",
@@ -134,9 +140,23 @@ object OutputLoopDetector {
             "対応します",
             "進めます",
             "再試行します",
+            "ステージングします",
+            "git add",
+            "git commit",
+            "git push",
             "edit_file",
             "old_string",
             "new_string",
+            "build_guard",
+            "BUILD_PROCEDURE",
+            "判断を仰ぐ",
+            "最終報告",
+            "状況を整理",
+            "繰り返し要求しない",
+            "これ以上の実装は進められません",
+            "調査結果だけで終了",
+            "マスタープラン",
+            "子タスク定義",
         )
         for (p in phrases) {
             var count = 0
@@ -152,7 +172,7 @@ object OutputLoopDetector {
             }
         }
         // 改行区切り行の完全一致が2回以上（最長行から優先）
-        val byLine = raw.split('\n').map { normalize(it) }.filter { it.length >= MIN_LINE_LEN }
+        val byLine = raw.split('\n').map { commandNormalize(it) }.filter { it.length >= MIN_LINE_LEN }
         if (byLine.size >= 2) {
             val top = byLine.groupBy { it }.maxByOrNull { it.value.size }
             if (top != null && top.value.size >= 2) {
@@ -192,7 +212,7 @@ object OutputLoopDetector {
     private fun frequentLineSpam(raw: String): Result? {
         val lines = significantLines(raw)
         if (lines.size < 2) return null
-        val groups = lines.groupBy { normalize(it) }
+        val groups = lines.groupBy { commandNormalize(it) }
         if (groups.isEmpty()) return null
         val (key, hits) = groups.maxBy { it.value.size }
         // 同一行は長さを問わず2回で止める（長文の計画宣言連発も即停止）
@@ -225,9 +245,9 @@ object OutputLoopDetector {
      */
     private fun intentCycleSpam(raw: String): Result? {
         val lines = significantLines(raw)
-        if (lines.size < 6) return null
-        val keys = lines.map { planningKey(it) }.filter { it.length >= 8 }
-        if (keys.size < 6) return null
+        if (lines.size < 4) return null
+        val keys = lines.map { planningKey(it) }.filter { it.length >= 6 }
+        if (keys.size < 4) return null
         // 直近ウィンドウで同一 planningKey が 3 回以上
         val window = keys.takeLast(minOf(32, keys.size))
         val top = window.groupBy { it }.maxByOrNull { it.value.size } ?: return null
@@ -267,9 +287,11 @@ object OutputLoopDetector {
         val topicHits = lines.takeLast(minOf(24, lines.size)).count { line ->
             val n = normalize(line)
             n.contains("HarnessDao") || n.contains("工程") ||
+                n.contains("マスタープラン") || n.contains("判断を仰ぐ") || n.contains("最終報告") ||
+                n.contains("子タスク") || n.contains("調査結果だけで終了") ||
                 (n.contains("確認") && (n.contains("メソッド") || n.contains("準備") || n.contains("読み")))
         }
-        if (topicHits >= 8) {
+        if (topicHits >= 4) {
             return Result(true, topicHits, 48, "intent-topic-spam hits=$topicHits/24")
         }
         return null
@@ -448,7 +470,15 @@ object OutputLoopDetector {
     fun answerFingerprint(text: String): String {
         val n = normalize(text).lowercase().replace(Regex("\\s+"), " ").trim()
         if (n.length < 40) return n
-        // Head + length keeps distinct long answers apart while matching near-copies.
+        val markers = listOf(
+            "判断を仰ぐ", "最終報告", "マスタープラン", "子タスク", "調査結果",
+            "繰り返し要求", "これ以上の実装", "状況を整理", "フェーズ",
+        )
+        val hit = markers.filter { n.contains(it) }.sorted().joinToString("|")
+        if (hit.isNotEmpty()) {
+            val toks = n.split(Regex("[\\s、。]+")).filter { it.length >= 3 }.take(12).sorted().joinToString(",")
+            return "concl:$hit#$toks"
+        }
         return n.take(400) + "#" + n.length
     }
 
@@ -458,13 +488,11 @@ object OutputLoopDetector {
         val na = normalize(a).lowercase().replace(Regex("\\s+"), " ").trim()
         val nb = normalize(b).lowercase().replace(Regex("\\s+"), " ").trim()
         if (na == nb) return true
-        // One is a near-prefix of the other (same report with a short tail added/removed).
         val shorter = if (na.length <= nb.length) na else nb
         val longer = if (na.length <= nb.length) nb else na
         if (shorter.length >= 24 && longer.startsWith(shorter)) return true
         if (shorter.length >= 24) {
             val n = minOf(shorter.length, 300)
-            // Allow small divergence at the end of the shared prefix (punctuation / table row).
             if (longer.take(n) == shorter.take(n)) return true
         }
         val fa = answerFingerprint(a)
@@ -472,13 +500,29 @@ object OutputLoopDetector {
         if (fa == fb) return true
         val pa = fa.substringBefore("#")
         val pb = fb.substringBefore("#")
-        // Was 120: short status answers (~40 chars) never matched; use 24.
         if (pa.length >= 24 && pb.length >= 24) {
             val n = minOf(pa.length, pb.length, 300)
             if (pa.take(n) == pb.take(n)) return true
         }
+        val ta = contentTokens(na)
+        val tb = contentTokens(nb)
+        if (ta.size >= 4 && tb.size >= 4) {
+            val inter = ta.intersect(tb).size.toDouble()
+            val union = ta.union(tb).size.toDouble()
+            if (union > 0 && inter / union >= 0.45) return true
+        }
+        val markers = listOf("判断を仰ぐ", "最終報告", "マスタープラン", "子タスク", "調査結果だけで終了", "繰り返し要求")
+        val ma = markers.filter { na.contains(it) }.toSet()
+        val mb = markers.filter { nb.contains(it) }.toSet()
+        if (ma.isNotEmpty() && ma == mb && ma.size >= 2) return true
         return false
     }
+
+    private fun contentTokens(s: String): Set<String> =
+        s.split(Regex("[\\s、。・「」『』（）()\\[\\]{}]+"))
+            .map { it.trim() }
+            .filter { it.length >= 2 }
+            .toSet()
 
     fun strip(raw: String, maxRepeats: Int = 2): String {
         val r = inspect(raw)
@@ -489,7 +533,7 @@ object OutputLoopDetector {
         val out = ArrayList<String>()
         var reduced = false
         for (line in raw.split("\n")) {
-            val key = normalize(line)
+            val key = commandNormalize(line)
             if (key.isEmpty()) {
                 out.add(line)
                 continue
@@ -515,6 +559,73 @@ object OutputLoopDetector {
      * 前半と後半がほぼ同じ（一括で同じ塊を2回吐くパターン）。
      * 改行の有無に依存しない。
      */
+
+    /**
+     * 結論・最終報告・判断仰ぎの連発（pasted-text-9）。
+     * 「進めます」ではなく「もう終了／判断が必要」系の言い換えループ。
+     */
+    private fun conclusionReportSpam(raw: String): Result? {
+        val markers = listOf(
+            "判断を仰ぐ",
+            "最終報告",
+            "状況を整理",
+            "繰り返し要求しない",
+            "これ以上の実装は進められません",
+            "調査結果だけで終了",
+            "マスタープランの実装インフラ",
+            "子タスク定義がない",
+            "フェーズ2",
+            "フェーズ2〜8",
+        )
+        val norm = normalize(raw)
+        var hitCount = 0
+        val hitMarkers = mutableListOf<String>()
+        for (m in markers) {
+            var idx = 0
+            var c = 0
+            while (idx < norm.length) {
+                val i = norm.indexOf(m, idx)
+                if (i < 0) break
+                c++
+                idx = i + m.length
+            }
+            if (c >= 2) {
+                return Result(true, c, m.length, "conclusion-phrase x$c: $m")
+            }
+            if (c >= 1) {
+                hitCount += c
+                hitMarkers += m
+            }
+        }
+        // 複数マーカーが合計3回以上
+        if (hitCount >= 3 && hitMarkers.size >= 2) {
+            return Result(true, hitCount, 48, "conclusion-mix x$hitCount markers=${hitMarkers.distinct().size}")
+        }
+        return null
+    }
+
+    /**
+     * 少数の行が周期的に支配する（A B C A B C…）。同一行2回未満でも周期2回で止める。
+     */
+    private fun dominantLineCycle(raw: String): Result? {
+        val lines = significantLines(raw).map { commandNormalize(it) }.filter { it.length >= 8 }
+        if (lines.size < 6) return null
+        val unique = lines.distinct().size
+        if (unique in 2..8 && lines.size >= unique * 2) {
+            // 支配率: 上位キーが全体の半分以上
+            val top = lines.groupBy { it }.maxByOrNull { it.value.size } ?: return null
+            if (top.value.size >= 2 && top.value.size * 2 >= lines.size / maxOf(1, unique / 2)) {
+                return Result(
+                    true,
+                    top.value.size,
+                    top.key.length + 1,
+                    "dominant-cycle unique=$unique top=${top.value.size}: ${top.key.take(40)}",
+                )
+            }
+        }
+        return null
+    }
+
     private fun halfTextRepeat(raw: String): Result? {
         val n = normalize(raw)
         if (n.length < 80) return null
@@ -581,6 +692,37 @@ object OutputLoopDetector {
     /**
      * ツール／ファイル操作の宣言行が同一キーで2回以上（edit_file / read / 確認 など）。
      */
+
+    /**
+     * git/shell 操作宣言の連発。パスの . と / のゆれを同一視する。
+     * 「実行します」+ 同一 git add 行のループを早期停止する。
+     */
+    private fun shellCommandSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < 2) return null
+        val shellish = Regex(
+            """(git\s+add|git\s+commit|git\s+push|git\s+status|gradlew|\./scripts/|build_guard|実行します|ステージング)""",
+            RegexOption.IGNORE_CASE,
+        )
+        val hits = lines.filter { shellish.containsMatchIn(it) }
+        if (hits.size < 2) return null
+        val keys = hits.map { commandNormalize(it) }
+        val top = keys.groupBy { it }.maxByOrNull { it.value.size } ?: return null
+        if (top.value.size >= 2) {
+            return Result(
+                true,
+                top.value.size,
+                48,
+                "shell-cmd x${top.value.size}: ${top.key.take(50)}",
+            )
+        }
+        // シェル系行が多数で多様性が低い
+        if (hits.size >= 4 && keys.distinct().size <= maxOf(2, hits.size / 3)) {
+            return Result(true, hits.size, 48, "shell-cmd-diversity unique=${keys.distinct().size}/${hits.size}")
+        }
+        return null
+    }
+
     private fun toolishLineSpam(raw: String): Result? {
         val lines = significantLines(raw)
         if (lines.size < 2) return null
@@ -631,7 +773,7 @@ object OutputLoopDetector {
         // 2回で止める。3回待ちだとUIに既に大量が出る。
         val lines = significantLines(raw).filter { it.length >= 6 }
         if (lines.size < 2) return null
-        val groups = lines.groupBy { normalize(it) }
+        val groups = lines.groupBy { commandNormalize(it) }
         val (key, hits) = groups.maxByOrNull { it.value.size } ?: return null
         if (hits.size < 2) return null
         return Result(
@@ -792,7 +934,7 @@ object OutputLoopDetector {
         val lines = significantLines(raw)
         if (lines.size < UNIQUENESS_MIN_LINES) return null
         // Group by normalized form so minor whitespace / punctuation variance does not inflate uniqueness.
-        val groups = lines.groupBy { normalize(it) }
+        val groups = lines.groupBy { commandNormalize(it) }
         val unique = groups.size
         val ratio = unique.toDouble() / lines.size
         if (ratio > UNIQUENESS_RATIO) return null
@@ -965,6 +1107,16 @@ object OutputLoopDetector {
     }
 
     private fun normalize(s: String): String =
+
+    /** パスの . / ゆれや空白差を潰し、同一シェル操作宣言を同一キーにする。 */
+    private fun commandNormalize(s: String): String {
+        var t = normalize(s).lowercase()
+        t = t.replace("com.androidharness", "com/androidharness")
+        t = t.replace(Regex("""`+"""), "`")
+        t = t.replace(Regex("""\s+"""), " ").trim()
+        return t
+    }
+
         s.replace(Regex("""\s+"""), " ").trim()
 
     private fun sameLine(a: String, b: String): Boolean =

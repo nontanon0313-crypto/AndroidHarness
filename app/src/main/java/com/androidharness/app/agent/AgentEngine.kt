@@ -872,7 +872,7 @@ class AgentEngine(
                     return
                 }
                 thinking.append(delta)
-                val maxThinkingChars = 8_000
+                val maxThinkingChars = 3_000
                 if (thinking.length > maxThinkingChars && !thinkingRepetitionLocked) {
                     thinkingRepetitionLocked = true
                     thinking.setLength(maxThinkingChars)
@@ -1523,7 +1523,7 @@ class AgentEngine(
         }
         val visible = fileBlocks?.feed(delta) ?: delta
         text.append(visible)
-        val maxAnswerChars = 4_000
+        val maxAnswerChars = 1_500
         if (text.length > maxAnswerChars && !locked) {
             locked = true
             text.setLength(maxAnswerChars)

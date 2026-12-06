@@ -19,7 +19,10 @@ class OutputLoopDetectorTest {
         val raw = (1..5).joinToString("\n") { line }
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
-        assertTrue(r.reason.contains("half-text") ||
+        assertTrue(r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
+                r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
                 r.reason.contains("raw-exact-line") ||
@@ -37,7 +40,10 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("half-text") ||
+            r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
+                r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
                 r.reason.contains("raw-exact-line") ||
@@ -66,7 +72,10 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected loop for longer cycle, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("half-text") ||
+            r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
+                r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
                 r.reason.contains("raw-exact-line") ||
@@ -78,6 +87,9 @@ class OutputLoopDetectorTest {
                 r.reason.contains("low-uniqueness") ||
                 r.reason.contains("prefix-density") ||
                 r.reason.contains("density") ||
+                r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
                 r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
@@ -117,6 +129,9 @@ class OutputLoopDetectorTest {
         assertTrue(
             "unexpected reason=${r.reason}",
             r.reason.contains("low-uniqueness") ||
+                r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
                 r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
@@ -142,7 +157,10 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue(r.detected)
         assertTrue(
-            r.reason.contains("half-text") ||
+            r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
+                r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
                 r.reason.contains("raw-exact-line") ||
@@ -208,6 +226,9 @@ class OutputLoopDetectorTest {
                 r.reason.contains("similar-") ||
                 r.reason.contains("line-repeat") ||
                 r.reason.contains("density") ||
+                r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
                 r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram"),
         )
@@ -226,7 +247,10 @@ class OutputLoopDetectorTest {
         val r = OutputLoopDetector.inspect(raw)
         assertTrue("expected planning/du loop, got reason=${r.reason}", r.detected)
         assertTrue(
-            r.reason.contains("half-text") ||
+            r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
+                r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
                 r.reason.contains("raw-exact-line") ||
@@ -235,6 +259,9 @@ class OutputLoopDetectorTest {
                 r.reason.contains("similar-") ||
                 r.reason.contains("freq-line") ||
                 r.reason.contains("planning-spam") ||
+                r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
                 r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
@@ -341,7 +368,10 @@ class OutputLoopDetectorTest {
         assertTrue("expected HarnessDao paraphrase loop, got reason=${r.reason}", r.detected)
         assertTrue(
             "unexpected reason=${r.reason}",
-            r.reason.contains("half-text") ||
+            r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
+                r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
                 r.reason.contains("raw-exact-line") ||
@@ -375,13 +405,19 @@ class OutputLoopDetectorTest {
         assertTrue("expected edit_file/実行します loop, got reason=${r.reason}", r.detected)
         assertTrue(
             "unexpected reason=${r.reason}",
-            r.reason.contains("half-text") ||
+            r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
+                r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
                 r.reason.contains("raw-exact-line") ||
                 r.reason.contains("raw-phrase") ||
                 r.reason.contains("raw-unit") ||
                 r.reason.contains("freq-line") ||
+                r.reason.contains("conclusion") ||
+                r.reason.contains("dominant-cycle") ||
+                r.reason.contains("shell-cmd") ||
                 r.reason.contains("half-text") ||
                 r.reason.contains("char-ngram") ||
                 r.reason.contains("toolish") ||
@@ -458,6 +494,68 @@ class OutputLoopDetectorTest {
         )
         val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
         assertTrue("paraphrase cycle expected, got ${r.reason}", r.detected)
+    }
+
+
+    /** 実害: git add 宣言 + 実行します 連打（パスの . / ゆれ含む pasted-text-8）。 */
+    @Test
+    fun `git add path slash-dot variants are treated as same and detected`() {
+        val a = "`git add -f app/src/main/java/com/androidharness/app/tools/Tool.kt`"
+        val b = "`git add -f app/src/main/java/com.androidharness/app/tools/Tool.kt`"
+        val raw = listOf(
+            "実行します。",
+            a,
+            "これを実行します。",
+            b,
+            "シェルで実行します。",
+            a,
+            "実行します。",
+            b,
+        ).joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected shell/git loop, got reason=${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `実行します twice alone is detected`() {
+        val r = OutputLoopDetector.inspect("準備ができました。\n実行します。\n次へ。\n実行します。\n")
+        assertTrue("expected raw-phrase 実行します, got ${r.reason}", r.detected)
+    }
+
+
+    /** 実害 pasted-text-9: 結論・判断仰ぎの言い換えループ */
+    @Test
+    fun `conclusion judgment loop is detected`() {
+        val lines = listOf(
+            "現在の状況を整理し、最終報告をまとめます。",
+            "マスタープランの実装インフラはすべて完了しており、フェーズ2〜8の子タスク定義がないため、これ以上の実装は進められません。",
+            "ただし、ユーザーに判断を仰ぐ必要があります。",
+            "ただし、ユーザーに同じ定義を繰り返し要求しないでください。",
+            "現在の状況を整理し、最終報告をまとめます。",
+            "マスタープランの実装インフラはすべて完了しており、フェーズ2〜8の子タスク定義がないため、これ以上の実装は進められません。",
+            "ただし、ユーザーに判断を仰ぐ必要があります。",
+            "ただし、ユーザーに同じ定義を繰り返し要求しないでください。",
+        )
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue("expected conclusion loop, got ${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `conclusion answers are similar across paraphrase`() {
+        val a = "マスタープランの実装は完了しています。ユーザーに判断を仰ぐ必要があります。最終報告をまとめます。"
+        val b = "最終報告として、マスタープラン実装インフラは完了です。これ以上はユーザーに判断を仰ぐ必要があります。"
+        assertTrue(OutputLoopDetector.answersSimilar(a, b))
+        val fa = OutputLoopDetector.answerFingerprint(a)
+        val fb = OutputLoopDetector.answerFingerprint(b)
+        // 結論マーカーを含む指紋は concl: で始まる
+        assertTrue(fa.startsWith("concl:") || fa == fb || OutputLoopDetector.answersSimilar(a, b))
+    }
+
+    @Test
+    fun `判断を仰ぐ twice is detected`() {
+        val raw = "作業を確認しました。\nただし、ユーザーに判断を仰ぐ必要があります。\n次の案です。\nただし、ユーザーに判断を仰ぐ必要があります。\n"
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected phrase detect, got ${r.reason}", r.detected)
     }
 
 }

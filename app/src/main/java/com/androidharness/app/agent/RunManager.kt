@@ -8,6 +8,7 @@ import com.androidharness.app.RunResultNotification
 import com.androidharness.app.agent.events.AgentEvent
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ImageRef
+import com.androidharness.app.core.JstTimeUtils
 import com.androidharness.app.core.Role
 import com.androidharness.app.core.ToolCallData
 import com.androidharness.app.data.CheckpointStore
@@ -497,6 +498,32 @@ class RunManager(
             text.take(48),
             projectId = workspace.currentProjectOnce().id,
         )
+        // WorkTask 実行開始通知：taskId が指定されている場合は Lease に基づく原子的な実行権を獲得し、
+        // 重複実行を防止する。acquireLease は所有者が null または期限切れの場合のみ成功し、
+        // 成功時に progressState を「進行中」に遷移させる。
+        // 正当な自動継続（同一sessionId）では extendLease で有効期限を延長し、
+        // 別実行系列や終端状態のタスクからの重複Runは拒否する。
+        taskId?.let { taskId ->
+            workTimelineRepository?.let { repo ->
+                val now = JstTimeUtils.nowEpochMillis()
+                val acquired = repo.acquireLease(taskId, sid, now + WorkTimelineRepository.LEASE_DEFAULT_TTL_MS)
+                if (!acquired) {
+                    val task = repo.getWorkTask(taskId)
+                    if (task?.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS
+                        && task.leaseOwnerId == sid) {
+                        // 正当な自動継続：同一セッションが既に Lease を保持中。有効期限を延長。
+                        val extended = repo.extendLease(taskId, sid, now + WorkTimelineRepository.LEASE_DEFAULT_TTL_MS)
+                        if (!extended) {
+                            throw IllegalStateException("WorkTask $taskId の Lease 延長に失敗しました。")
+                        }
+                    } else {
+                        // 別実行系列の重複、または終端状態（完了/失敗）のタスクへの不正な再実行。
+                        throw IllegalStateException("WorkTask $taskId は既に別の実行系列が実行中、または終端状態です。")
+                    }
+                }
+                repo.markWorkTaskRunning(taskId)
+            }
+        }
         if (onlyIfIdle && isRunning(sid)) throw RunBusyException()
         if (!subagentContinuation) {
             stoppedSubagentSessions.remove(sid)
@@ -837,7 +864,29 @@ class RunManager(
                 kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
                     dropDeliveredSteering(sid)
                     when (val action = followUps.next(ended)) {
-                        null -> Unit
+                        null -> {
+                            // 自動継続なし：Run単位の終了がWorkTask全体の終了を意味する。
+                            // 正常完了なら「完了」、キャンセルなら「中断」、異常終了なら「失敗」として進捗を永続化する。
+                            // 実行中マーカーも解放して、二重実行防止の状態を整合させる。
+                            taskId?.let { taskId ->
+                                workTimelineRepository?.let { repo ->
+                                    // 正常完了・異常終了・キャンセルのいずれでも Lease を解放し、
+                                    // 実行中マーカーも解放する。所有者不一致時は false を返すのみで
+                                    // エラーにはならない。
+                                    repo.releaseLease(taskId, sid)
+                                    repo.clearWorkTaskRunning(taskId)
+                                    repo.getWorkTaskBySessionId(ended.sessionId)?.let { task ->
+                                        if (completed) {
+                                            repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED)
+                                        } else if (cancelled) {
+                                            repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                        } else {
+                                            repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         else -> try {
                             val saved = controls.flow(sid).value
                             val continuing = action is RunFollowUps.Action.Continue
