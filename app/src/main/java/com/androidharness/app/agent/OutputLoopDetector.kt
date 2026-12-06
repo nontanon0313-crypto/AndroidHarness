@@ -56,7 +56,8 @@ object OutputLoopDetector {
      * already-emitted UI text could not be retracted. Fire earlier.
      */
     private const val UNIQUENESS_MIN_LINES = 4
-    private const val UNIQUENESS_RATIO = 0.55
+    /** 低ユニーク長文は内容を問わず止める（文言リスト非依存の最終網）。 */
+    private const val UNIQUENESS_RATIO = 0.50
     /** Section/paragraph repeat: min section size and min repeats. */
     private const val SECTION_MIN_CHARS = 80
     private const val SECTION_MIN_REPEATS = 2
@@ -72,17 +73,46 @@ object OutputLoopDetector {
     private const val CONSECUTIVE_PLANNING_LIMIT = 4
     /** A-B-A-B 形式の交互宣言を検知する最小行数（2周期 = 4行）。 */
     private const val ALTERNATING_MIN_LINES = 4
+    /**
+     * 形態ベース（特定文言非依存）: 「〜します／する」型の宣言行が連続したら止める。
+     * フレーズリストを増やさなくても同型ループを拾う。
+     */
+    private const val FORM_PLANNING_CONSECUTIVE = 5
+    /** 直近ウィンドウで宣言形態行の割合がこれ以上かつ行数が十分なら停止。 */
+    private const val FORM_DENSITY_WINDOW = 12
+    private const val FORM_DENSITY_MIN_LINES = 6
+    private const val FORM_DENSITY_RATIO = 0.70
+    /** 決定・結論系の形態が短期間に何度も出たら方針振動とみなす。 */
+    private const val DECISION_FORM_HITS = 4
 
     private val PLANNING_LINE = Regex(
-        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理|準備|実装|整理|まとめ|提示)(します|する|中|を続け|のため)|確認。|メソッド確認|を読みます|を読む。|インターフェースを読む|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|HarnessDao|@Database|@SkipQueryVerification|工程\d+|判断を仰ぐ|最終報告|これ以上の実装|調査結果だけで終了|繰り返し要求しない|子タスク定義|マスタープラン""",
+        """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理|準備|実装|整理|まとめ|提示|書き直し|書き換え|再作成|検討|判断|決定|見直し)(します|する|中|を続け|のため)|確認。|メソッド確認|を読みます|を読む。|インターフェースを読む|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|HarnessDao|@Database|@SkipQueryVerification|工程\d+|判断を仰ぐ|最終報告|これ以上の実装|調査結果だけで終了|繰り返し要求しない|子タスク定義|マスタープラン|テストファイルを書き直|最終決定|最終判断|方針で進め|CI でテスト|CIでテスト|ユーザーに報告|許可を求め""",
     )
 
+
+    /**
+     * 特定の語彙に依存しない「宣言形態」。
+     * 行末が します/しましょう/する。/すべき 等、または行が短い意志表明。
+     * 中身のトピックが何であれ、ツールなし宣言の量産を拾う。
+     */
+    private val DECLARATIVE_FORM = Regex(
+        """(?:します[。．]?$|しましょう[。．]?$|してみます[。．]?$|していく[。．]?$|する[。．]$|すべき[。．]?$|必要がある[。．]?$|方針と(?:する|します)|ことに(?:する|します)|方式に(?:変更|する|します)|アプローチで(?:進める|進めます))""",
+    )
+    /** 決定・結論の形態（語は広く、特定フレーズ固定ではない） */
+    private val DECISION_FORM = Regex(
+        """(?:最終?決定|最終?判断|方針(?:を|は|で)|結論(?:として|は)|これで(?:進める|確定)|採用する|採用します|に決定|と判断)""",
+    )
 
     fun inspect(raw: String): Result {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)
 
         // 最優先の安全網: 同一行が3回以上 or ユニーク率が低い長文
         rawPhraseRepeat(raw)?.let { return it }
+        // 構造的（文言非依存）: 宣言形態の連続・密度・決定振動
+        formBasedPlanningSpam(raw)?.let { return it }
+        decisionFormOscillation(raw)?.let { return it }
+        // 方針検討・「書き直します」連発など実行しないメタ思考ループ（補助）
+        deliberationSpam(raw)?.let { return it }
         // 連続計画宣言・交互言い換えを最優先で止める（今回の実害ログ対策）
         consecutivePlanningSpam(raw)?.let { return it }
         alternatingPlanningSpam(raw)?.let { return it }
@@ -166,6 +196,21 @@ object OutputLoopDetector {
             "調査結果だけで終了",
             "マスタープラン",
             "子タスク定義",
+            // メタ検討ループ（pasted-text-3: テスト方針を延々と再検討）
+            "テストファイルを書き直します",
+            "書き直します",
+            "最終決定",
+            "最終判断",
+            "方針で進めます",
+            "方針を決定",
+            "CI でテストを実行して確認",
+            "CIでテストを実行して確認",
+            "ユーザーに報告し",
+            "許可を求めます",
+            "FrameworkSQLiteOpenHelperFactory",
+            "null Context",
+            "MigrationTestHelper",
+            "SupportSQLiteDatabase",
         )
         for (p in phrases) {
             var count = 0
@@ -253,9 +298,168 @@ object OutputLoopDetector {
      * CYCLE_PERIODS を超える長周期でも、planningKey の周期で拾う。
      */
     /**
+     * メタ検討ループ: 方針・書き直し・最終決定を何度も言い直すだけで実行しない。
+     * pasted-text-3（Room マイグレーションテスト方針）で「テストファイルを書き直します」が
+     * 192 回出た実害を直接対象にする。フレーズ密度と行密度の両方で止める。
+     */
+    private fun deliberationSpam(raw: String): Result? {
+        val markers = listOf(
+            "テストファイルを書き直します",
+            "書き直します",
+            "最終決定",
+            "最終判断",
+            "方針で進めます",
+            "方針を決定",
+            "CI でテストを実行して確認",
+            "CIでテストを実行して確認",
+            "ユーザーに報告し",
+            "許可を求めます",
+            "FrameworkSQLiteOpenHelperFactory",
+            "null Context",
+            "MigrationTestHelper",
+            "SupportSQLiteDatabase",
+            "testImplementation",
+            "room-runtime",
+        )
+        val norm = normalize(raw)
+        for (m in markers) {
+            var count = 0
+            var idx = 0
+            while (idx < norm.length) {
+                val i = norm.indexOf(m, idx, ignoreCase = true)
+                if (i < 0) break
+                count++
+                idx = i + m.length
+                // 同一マーカー 3 回で即停止（短い宣言の量産）
+                if (count >= 3) {
+                    return Result(true, count, m.length, "deliberation-phrase x$count: $m")
+                }
+            }
+        }
+        // 複数の検討マーカーが合計 5 回以上 → 方針振動
+        var mix = 0
+        val hit = mutableListOf<String>()
+        for (m in markers) {
+            var c = 0
+            var idx = 0
+            while (idx < norm.length) {
+                val i = norm.indexOf(m, idx, ignoreCase = true)
+                if (i < 0) break
+                c++
+                idx = i + m.length
+            }
+            if (c >= 1) {
+                mix += c
+                hit += m
+            }
+        }
+        if (mix >= 5 && hit.distinct().size >= 2) {
+            return Result(true, mix, 48, "deliberation-mix x$mix markers=${hit.distinct().size}")
+        }
+        // 行単位: 「書き直」「最終決定」「方針」を含む行が直近で 4 行以上
+        val lines = significantLines(raw)
+        val window = lines.takeLast(minOf(20, lines.size))
+        val deliberationLines = window.count { line ->
+            val n = normalize(line)
+            n.contains("書き直") || n.contains("最終決定") || n.contains("最終判断") ||
+                n.contains("方針で進め") || n.contains("方針を決定") ||
+                n.contains("ci でテスト") || n.contains("ciでテスト") ||
+                n.contains("許可を求め") || n.contains("ユーザーに報告")
+        }
+        if (deliberationLines >= 4) {
+            return Result(true, deliberationLines, 48, "deliberation-lines x$deliberationLines")
+        }
+        return null
+    }
+
+    /**
+     * 形態ベースの計画スパム（特定フレーズリストに依存しない）。
+     * - 行末が「します」等の宣言形が連続 FORM_PLANNING_CONSECUTIVE 行
+     * - 直近ウィンドウで宣言形の割合が高い
+     * トピック語が何であれ同型の「やるつもり宣言」量産を止める。
+     */
+    private fun formBasedPlanningSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < 3) return null
+        val window = lines.takeLast(minOf(40, lines.size))
+
+        var run = 0
+        var maxRun = 0
+        for (line in window) {
+            if (isDeclarativeForm(line)) {
+                run++
+                if (run > maxRun) maxRun = run
+            } else {
+                run = 0
+            }
+        }
+        if (maxRun >= FORM_PLANNING_CONSECUTIVE) {
+            return Result(true, maxRun, 48, "form-planning-consecutive x$maxRun")
+        }
+
+        if (window.size >= FORM_DENSITY_MIN_LINES) {
+            val densWindow = window.takeLast(minOf(FORM_DENSITY_WINDOW, window.size))
+            val hits = densWindow.count { isDeclarativeForm(it) }
+            val ratio = hits.toDouble() / densWindow.size
+            if (hits >= FORM_DENSITY_MIN_LINES && ratio >= FORM_DENSITY_RATIO) {
+                return Result(
+                    true,
+                    hits,
+                    48,
+                    "form-planning-density hits=$hits/${densWindow.size} ratio=${"%.2f".format(ratio)}",
+                )
+            }
+        }
+        return null
+    }
+
+    /** 行が「これから〜する」型の宣言形態か（語彙固定ではない）。 */
+    private fun isDeclarativeForm(line: String): Boolean {
+        val t = line.trim()
+        if (t.length < 4) return false
+        if (PLANNING_LINE.containsMatchIn(t)) return true
+        if (DECLARATIVE_FORM.containsMatchIn(t)) return true
+        // 短い行で意志・予定だけ述べている（句点で終わる「〜します」系の取りこぼし）
+        val n = normalize(t)
+        if (n.length in 6..120 && (
+                n.endsWith("します") || n.endsWith("します。") ||
+                    n.endsWith("する") || n.endsWith("する。") ||
+                    n.endsWith("していく") || n.endsWith("していく。")
+                )
+        ) {
+            return true
+        }
+        return false
+    }
+
+    /**
+     * 決定・方針の形態が短文脈で何度も出る＝結論の振動。
+     * 「最終決定」という固定句に限らず、決定を言い直すパターン全般。
+     */
+    private fun decisionFormOscillation(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < DECISION_FORM_HITS) return null
+        val window = lines.takeLast(minOf(24, lines.size))
+        val hits = window.filter { DECISION_FORM.containsMatchIn(it) || normalize(it).let { n ->
+            n.contains("決定") || n.contains("判断") && (n.contains("最終") || n.contains("方針"))
+        } }
+        if (hits.size >= DECISION_FORM_HITS) {
+            return Result(true, hits.size, 40, "decision-form-oscillation x${hits.size}")
+        }
+        // 決定行の planningKey が低多様で繰り返されている
+        val keys = hits.map { planningKey(it) }.filter { it.length >= 4 }
+        if (keys.size >= 3) {
+            val top = keys.groupBy { it }.maxByOrNull { it.value.size } ?: return null
+            if (top.value.size >= 3) {
+                return Result(true, top.value.size, 40, "decision-key-repeat x${top.value.size}")
+            }
+        }
+        return null
+    }
+
+    /**
      * ツールを呼ばずに計画宣言だけが連続するパターンを止める。
-     * 「〜確認するため、grep で検索します」が 4 行以上連続したら即検知。
-     * フィンガープリントの多様性に依存しない。
+     * PLANNING_LINE または宣言形態のどちらでも連続カウントする。
      */
     private fun consecutivePlanningSpam(raw: String): Result? {
         val lines = significantLines(raw)
@@ -263,7 +467,7 @@ object OutputLoopDetector {
         var run = 0
         var maxRun = 0
         for (line in lines.takeLast(minOf(48, lines.size))) {
-            if (PLANNING_LINE.containsMatchIn(line)) {
+            if (isDeclarativeForm(line) || PLANNING_LINE.containsMatchIn(line)) {
                 run++
                 if (run > maxRun) maxRun = run
             } else {
@@ -450,6 +654,12 @@ object OutputLoopDetector {
         }
         if (s.contains("実行します") || s.contains("これを実行") || s.contains("シェルで実行")) {
             return "plan:execute"
+        }
+        if (s.contains("書き直") || s.contains("再作成") || s.contains("書き換え")) {
+            return "plan:rewrite"
+        }
+        if (s.contains("最終決定") || s.contains("最終判断") || s.contains("方針で進め") || s.contains("方針を決定")) {
+            return "plan:decide"
         }
         val actions = listOf(
             "確認", "実行", "検索", "読", "検証", "調査", "探索", "取得", "作成",
