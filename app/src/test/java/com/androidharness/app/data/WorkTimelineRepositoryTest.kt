@@ -127,6 +127,38 @@ class WorkTimelineRepositoryTest {
                 }
                 // === WorkTask / Lease モック ===
                 "getWorkTask" -> synchronized(lock) { tasks[args[0] as String] }
+                "getAllWorkTasks" -> synchronized(lock) {
+                    tasks.values.sortedWith(
+                        compareBy<WorkTaskEntity> { it.phase ?: Int.MAX_VALUE }
+                            .thenBy { it.createdAt },
+                    ).toList()
+                }
+                "getWorkTasks" -> synchronized(lock) {
+                    val parentId = args[0] as String?
+                    tasks.values.filter { it.parentId == parentId }
+                        .sortedBy { it.createdAt }
+                        .toList()
+                }
+                "getUnfinishedWorkTasks" -> synchronized(lock) {
+                    tasks.values.filter { it.progressState != WorkTimelineRepository.TASK_STATE_COMPLETED }
+                        .sortedWith(
+                            compareBy<WorkTaskEntity> { it.phase ?: Int.MAX_VALUE }
+                                .thenBy { it.createdAt },
+                        ).toList()
+                }
+                "updateWorkTaskProgress" -> synchronized(lock) {
+                    val id = args[0] as String
+                    val progressState = args[1] as String
+                    val now = args[2] as Long
+                    val completedAt = args[3] as Long?
+                    val t = tasks[id] ?: return@synchronized Unit
+                    tasks[id] = t.copy(
+                        progressState = progressState,
+                        updatedAt = now,
+                        completedAt = completedAt ?: t.completedAt,
+                    )
+                    Unit
+                }
                 "insertWorkTask" -> synchronized(lock) {
                     val t = args[0] as WorkTaskEntity
                     tasks[t.id] = t
