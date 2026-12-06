@@ -872,12 +872,15 @@ class AgentEngine(
                     return
                 }
                 thinking.append(delta)
-                val maxThinkingChars = 3_000
+                // 計画宣言ループが数千文字になる前に必ず止める（実害ログは 100KB 超だった）
+                val maxThinkingChars = 1_800
                 if (thinking.length > maxThinkingChars && !thinkingRepetitionLocked) {
                     thinkingRepetitionLocked = true
                     thinking.setLength(maxThinkingChars)
+                    outputLoopAbort = true
+                    forceAskUser = true
                     android.util.Log.w("STREAM_TRACE", "thinking_hard_cap sid=$sessionId turn=$turnId len=${thinking.length}")
-                    emit(AgentEvent.Notice("Thinking text exceeded $maxThinkingChars chars; further thinking dropped (possible output loop)."))
+                    emit(AgentEvent.Notice("Thinking text exceeded $maxThinkingChars chars; further thinking dropped (possible output loop). Round aborted."))
                     return
                 }
                 if (thinking.length >= 12) {
@@ -886,7 +889,7 @@ class AgentEngine(
                         thinkingRepetitionLocked = true
                         outputLoopAbort = true
                         forceAskUser = true
-                        val stripped = OutputLoopDetector.strip(thinking.toString(), maxRepeats = 2)
+                        val stripped = OutputLoopDetector.strip(thinking.toString(), maxRepeats = 1)
                         thinking.setLength(0)
                         thinking.append(stripped)
                         android.util.Log.w("STREAM_TRACE", "thinking_loop_detected sid=$sessionId turn=$turnId reason=${loop.reason}")
@@ -1537,7 +1540,8 @@ class AgentEngine(
                 locked = true
                 abort = true
                 forceAsk = true
-                val stripped = OutputLoopDetector.strip(text.toString(), maxRepeats = 2)
+                // ループ検知時は残す繰り返しを 1 回までに制限（以前は 2）
+                val stripped = OutputLoopDetector.strip(text.toString(), maxRepeats = 1)
                 text.setLength(0)
                 text.append(stripped)
                 android.util.Log.w(

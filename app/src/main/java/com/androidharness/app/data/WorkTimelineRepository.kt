@@ -652,6 +652,58 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         return id
     }
 
+    /**
+     * 大きな作業を複数の小さなタスクに分解して登録する。
+     *
+     * 各サブタスクは独立して実行・検証可能な粒度に分解されることを前提とする。
+     * 同一 ID のサブタスクが既に存在する場合は内容を置き換える。
+     *
+     * @param parentId 親タスク ID（分解対象の大きな作業の ID）
+     * @param title 大きな作業のタイトル（ログ・表示用）
+     * @param purpose 大きな作業の目的（ログ・表示用）
+     * @param phase フェーズ番号
+     * @param subtasks 分解後のサブタスク定義リスト
+     * @return 登録されたサブタスク ID のリスト
+     */
+    suspend fun decomposeTask(
+        parentId: String,
+        title: String,
+        purpose: String?,
+        phase: Int?,
+        subtasks: List<SubtaskDefinition>,
+    ): List<String> {
+        val now = JstTimeUtils.nowEpochMillis()
+        return subtasks.map { subtask ->
+            dao.insertWorkTask(
+                WorkTaskEntity(
+                    id = subtask.id,
+                    parentId = parentId,
+                    phase = phase,
+                    title = subtask.title,
+                    purpose = subtask.purpose,
+                    completionCondition = subtask.completionCondition,
+                    verificationMethod = subtask.verificationMethod,
+                    progressState = TASK_STATE_NOT_STARTED,
+                    dependsOn = subtask.dependsOn,
+                    sessionId = null,
+                    createdAt = now,
+                    updatedAt = now,
+                )
+            )
+            subtask.id
+        }
+    }
+
+    /** タスク分解用のサブタスク定義。 */
+    data class SubtaskDefinition(
+        val id: String,
+        val title: String,
+        val purpose: String?,
+        val completionCondition: String?,
+        val verificationMethod: String? = null,
+        val dependsOn: String? = null,
+    )
+
     open suspend fun getWorkTask(id: String): WorkTaskEntity? = dao.getWorkTask(id)
 
     /** セッションID に紐付く最新の作業タスクを取得する。 */

@@ -558,4 +558,99 @@ class OutputLoopDetectorTest {
         assertTrue("expected phrase detect, got ${r.reason}", r.detected)
     }
 
+    // -------------------------------------------------------------------------
+    // 2026-12-06 実害ログ回帰: Database.kt grep 確認ループ（交互 2 変種が数百回）
+    // -------------------------------------------------------------------------
+
+    /** 実害 pasted-text-2: 2 種類のほぼ同一「grep で検索します」が交互に連発 */
+    @Test
+    fun `Database kt grep alternating planning is detected at 4 lines`() {
+        val a = "`Database.kt` に `lastSuccessAt` や `lastError` を更新する DAO メソッドがあるか確認するため、grep で検索します。"
+        val b = "`Database.kt` の `lastSuccessAt` や `lastError` に関する DAO メソッドを確認するため、grep で検索します。"
+        val raw = listOf(a, b, a, b).joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue(
+            "expected alternating/consecutive/intent detection within 4 lines, got reason=${r.reason} detected=${r.detected}",
+            r.detected,
+        )
+    }
+
+    /** 同じパターンが 6 行でも確実に止まること */
+    @Test
+    fun `Database kt grep alternating planning is detected at 6 lines`() {
+        val a = "`Database.kt` に `lastSuccessAt` や `lastError` を更新する DAO メソッドがあるか確認するため、grep で検索します。"
+        val b = "`Database.kt` の `lastSuccessAt` や `lastError` に関する DAO メソッドを確認するため、grep で検索します。"
+        val raw = listOf(a, b, a, b, a, b).joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected detect, got ${r.reason}", r.detected)
+        assertTrue(
+            "reason should indicate planning/intent/alternating, got ${r.reason}",
+            r.reason.contains("alternating") ||
+                r.reason.contains("consecutive-planning") ||
+                r.reason.contains("intent-key") ||
+                r.reason.contains("intent-cycle") ||
+                r.reason.contains("intent-topic") ||
+                r.reason.contains("planning") ||
+                r.reason.contains("similar") ||
+                r.reason.contains("line-") ||
+                r.reason.contains("freq") ||
+                r.reason.contains("raw-"),
+        )
+    }
+
+    /** 同一文が連続 4 回（フィンガープリント同一）でも止まる */
+    @Test
+    fun `identical Database grep line four times is detected`() {
+        val line = "`Database.kt` に `lastSuccessAt` や `lastError` を更新する DAO メソッドがあるか確認するため、grep で検索します。"
+        val raw = listOf(line, line, line, line).joinToString("\n")
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected detect at 4 identical planning lines, got ${r.reason}", r.detected)
+    }
+
+    // -------------------------------------------------------------------------
+    // 2026-12-06 実害ログ回帰: git add パス問題の宣言ループ
+    // -------------------------------------------------------------------------
+
+    /** 実害 pasted-text: 「正しいパスで git add -f を実行します」宣言の連発 */
+    @Test
+    fun `git add -f planning spam is detected early`() {
+        val lines = listOf(
+            "正しいパス（`com/androidharness`）を使用して実行します。",
+            "`git add -f BUILD_PROCEDURE.md scripts/build_guard.sh app/src/main/java/com/androidharness/app/HarnessApp.kt` を実行します。",
+            "シェルで実行します。",
+            "`-f` オプション付き `git add` で `.gitignore` を無視してファイルをステージングします。",
+            "`git add -f BUILD_PROCEDURE.md scripts/build_guard.sh app/src/main/java/com/androidharness/app/HarnessApp.kt` を実行します。",
+            "シェルで実行します。",
+            "正しいパスを使用して実行します。",
+            "`git add -f BUILD_PROCEDURE.md` を実行します。",
+        )
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue(
+            "expected git-add / execute planning spam detect, got ${r.reason}",
+            r.detected,
+        )
+    }
+
+    /** 「実行します」が 3 回以上あれば宣言だけで止まる */
+    @Test
+    fun `実行します three times without tool progress is detected`() {
+        val raw = """
+            正しいパスを確認して実行します。
+            git add -f を正しいパスで実行します。
+            シェルコマンドとして実行します。
+        """.trimIndent()
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected 実行します / planning detect, got ${r.reason}", r.detected)
+    }
+
+    /** consecutive-planning: PLANNING_LINE にマッチする行が 4 連続 */
+    @Test
+    fun `four consecutive planning lines are detected`() {
+        val lines = (1..4).map {
+            "工程${it}の準備として Database.kt のメソッドを確認するため、grep で検索します。"
+        }
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue("expected consecutive-planning, got ${r.reason}", r.detected)
+    }
+
 }

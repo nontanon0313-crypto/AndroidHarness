@@ -1525,4 +1525,145 @@ class WorkTimelineRepositoryTest {
         assertTrue(repo.getWorkTask("task-1")!!.leaseExpiresAt!! > now + 10_000)
     }
 
+    // ========================================================================
+    // タスク分解テスト
+    // ========================================================================
+
+    @Test
+    fun `decomposeTask_複数のサブタスクを登録する`() = runBlocking {
+        val repo = newRepository()
+
+        val subtasks = listOf(
+            WorkTimelineRepository.SubtaskDefinition(
+                id = "sub-1",
+                title = "サブタスク1",
+                purpose = "目的1",
+                completionCondition = "完了条件1",
+            ),
+            WorkTimelineRepository.SubtaskDefinition(
+                id = "sub-2",
+                title = "サブタスク2",
+                purpose = "目的2",
+                completionCondition = "完了条件2",
+                dependsOn = "sub-1",
+            ),
+        )
+
+        val ids = repo.decomposeTask(
+            parentId = "parent-1",
+            title = "大きな作業",
+            purpose = "大きな作業の目的",
+            phase = 1,
+            subtasks = subtasks,
+        )
+
+        assertEquals(listOf("sub-1", "sub-2"), ids)
+
+        val t1 = repo.getWorkTask("sub-1")!!
+        assertEquals("parent-1", t1.parentId)
+        assertEquals("サブタスク1", t1.title)
+        assertEquals("目的1", t1.purpose)
+        assertEquals("完了条件1", t1.completionCondition)
+        assertEquals(1, t1.phase)
+        assertEquals(WorkTimelineRepository.TASK_STATE_NOT_STARTED, t1.progressState)
+        assertNull(t1.dependsOn)
+
+        val t2 = repo.getWorkTask("sub-2")!!
+        assertEquals("parent-1", t2.parentId)
+        assertEquals("サブタスク2", t2.title)
+        assertEquals("sub-1", t2.dependsOn)
+    }
+
+    @Test
+    fun `decomposeTask_同じIDを再登録すると置き換える`() = runBlocking {
+        val repo = newRepository()
+
+        repo.decomposeTask(
+            parentId = "parent-1",
+            title = "大きな作業",
+            purpose = "目的",
+            phase = 1,
+            subtasks = listOf(
+                WorkTimelineRepository.SubtaskDefinition(
+                    id = "sub-1",
+                    title = "元タイトル",
+                    purpose = "元目的",
+                    completionCondition = "元完了条件",
+                ),
+            ),
+        )
+
+        repo.decomposeTask(
+            parentId = "parent-1",
+            title = "大きな作業",
+            purpose = "目的",
+            phase = 2,
+            subtasks = listOf(
+                WorkTimelineRepository.SubtaskDefinition(
+                    id = "sub-1",
+                    title = "新タイトル",
+                    purpose = "新目的",
+                    completionCondition = "新完了条件",
+                ),
+            ),
+        )
+
+        val t = repo.getWorkTask("sub-1")!!
+        assertEquals("新タイトル", t.title)
+        assertEquals("新目的", t.purpose)
+        assertEquals("新完了条件", t.completionCondition)
+        assertEquals(2, t.phase)
+    }
+
+    @Test
+    fun `getRunnableWorkTasks_依存が完了したタスクのみ返す`() = runBlocking {
+        val repo = newRepository()
+
+        repo.decomposeTask(
+            parentId = "parent-1",
+            title = "大きな作業",
+            purpose = "目的",
+            phase = 1,
+            subtasks = listOf(
+                WorkTimelineRepository.SubtaskDefinition(
+                    id = "sub-a",
+                    title = "タスクA",
+                    purpose = "目的A",
+                    completionCondition = "完了条件A",
+                ),
+                WorkTimelineRepository.SubtaskDefinition(
+                    id = "sub-b",
+                    title = "タスクB",
+                    purpose = "目的B",
+                    completionCondition = "完了条件B",
+                    dependsOn = "sub-a",
+                ),
+                WorkTimelineRepository.SubtaskDefinition(
+                    id = "sub-c",
+                    title = "タスクC",
+                    purpose = "目的C",
+                    completionCondition = "完了条件C",
+                    dependsOn = "sub-a,sub-b",
+                ),
+            ),
+        )
+
+        // 最初は sub-a のみ実行可能
+        val runnable1 = repo.getRunnableWorkTasks()
+        assertEquals(1, runnable1.size)
+        assertEquals("sub-a", runnable1[0].id)
+
+        // sub-a を完了にする → sub-b が実行可能になる
+        repo.updateWorkTaskProgress("sub-a", WorkTimelineRepository.TASK_STATE_COMPLETED)
+        val runnable2 = repo.getRunnableWorkTasks()
+        assertEquals(1, runnable2.size)
+        assertEquals("sub-b", runnable2[0].id)
+
+        // sub-b を完了にする → sub-c が実行可能になる
+        repo.updateWorkTaskProgress("sub-b", WorkTimelineRepository.TASK_STATE_COMPLETED)
+        val runnable3 = repo.getRunnableWorkTasks()
+        assertEquals(1, runnable3.size)
+        assertEquals("sub-c", runnable3[0].id)
+    }
+
 }

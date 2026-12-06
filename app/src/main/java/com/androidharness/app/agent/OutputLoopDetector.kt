@@ -66,6 +66,12 @@ object OutputLoopDetector {
      */
     private const val PLANNING_WINDOW = 24
     private const val PLANNING_MIN_HITS = 2
+    /** 同一 planningKey は 2 回で止める（以前は 3。交互言い換えでも早期停止）。 */
+    private const val INTENT_KEY_REPEAT_THRESHOLD = 2
+    /** 連続する計画宣言行の上限。ツール呼び出しなしの宣言連発を構造的に止める。 */
+    private const val CONSECUTIVE_PLANNING_LIMIT = 4
+    /** A-B-A-B 形式の交互宣言を検知する最小行数（2周期 = 4行）。 */
+    private const val ALTERNATING_MIN_LINES = 4
 
     private val PLANNING_LINE = Regex(
         """(を|の)?(確認|実行|検索|読み込み|検証|調査|探索|取得|作成|修正|更新|待機|スキップ|編集|変更|処理|準備|実装|整理|まとめ|提示)(します|する|中|を続け|のため)|確認。|メソッド確認|を読みます|を読む。|インターフェースを読む|対応可能です|アノテーション|du\s+-sh|grep\s+で|を検索します|git\s+add|HarnessDao|@Database|@SkipQueryVerification|工程\d+|判断を仰ぐ|最終報告|これ以上の実装|調査結果だけで終了|繰り返し要求しない|子タスク定義|マスタープラン""",
@@ -77,6 +83,9 @@ object OutputLoopDetector {
 
         // 最優先の安全網: 同一行が3回以上 or ユニーク率が低い長文
         rawPhraseRepeat(raw)?.let { return it }
+        // 連続計画宣言・交互言い換えを最優先で止める（今回の実害ログ対策）
+        consecutivePlanningSpam(raw)?.let { return it }
+        alternatingPlanningSpam(raw)?.let { return it }
         frequentLineSpam(raw)?.let { return it }
         similarMessageSpam(raw)?.let { return it }
         intentCycleSpam(raw)?.let { return it }
@@ -243,15 +252,102 @@ object OutputLoopDetector {
      * 「工程Nの準備として…確認します」系の 10 種類以上の言い回しループを早期に止める。
      * CYCLE_PERIODS を超える長周期でも、planningKey の周期で拾う。
      */
+    /**
+     * ツールを呼ばずに計画宣言だけが連続するパターンを止める。
+     * 「〜確認するため、grep で検索します」が 4 行以上連続したら即検知。
+     * フィンガープリントの多様性に依存しない。
+     */
+    private fun consecutivePlanningSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < CONSECUTIVE_PLANNING_LIMIT) return null
+        var run = 0
+        var maxRun = 0
+        for (line in lines.takeLast(minOf(48, lines.size))) {
+            if (PLANNING_LINE.containsMatchIn(line)) {
+                run++
+                if (run > maxRun) maxRun = run
+            } else {
+                run = 0
+            }
+        }
+        if (maxRun >= CONSECUTIVE_PLANNING_LIMIT) {
+            return Result(
+                true,
+                maxRun,
+                64,
+                "consecutive-planning x$maxRun",
+            )
+        }
+        return null
+    }
+
+    /**
+     * A-B-A-B 形式の交互宣言を早期に止める。
+     * 実害ログ: 2 種類のほぼ同一「grep で検索します」文が数百回交互に出たケース。
+     * similarMessage でペアが似ていれば、フィンガープリントが割れていても検知する。
+     */
+    private fun alternatingPlanningSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < ALTERNATING_MIN_LINES) return null
+        val window = lines.takeLast(minOf(24, lines.size))
+        // period=2: A B A B ...
+        if (window.size >= 4) {
+            val a = window[window.size - 4]
+            val b = window[window.size - 3]
+            val a2 = window[window.size - 2]
+            val b2 = window[window.size - 1]
+            if (a != b && similarMessage(a, a2) && similarMessage(b, b2) &&
+                PLANNING_LINE.containsMatchIn(a) && PLANNING_LINE.containsMatchIn(b)
+            ) {
+                return Result(
+                    true,
+                    2,
+                    (a.length + b.length + 2).coerceAtLeast(MIN_UNIT),
+                    "alternating-planning A/B",
+                )
+            }
+        }
+        // より長い tail で period=2 が 2 周期以上成立するか
+        for (start in 0..(window.size - 4)) {
+            val slice = window.subList(start, window.size)
+            if (slice.size < 4) continue
+            val period = 2
+            val pattern = slice.take(period)
+            if (pattern.distinct().size < 2) continue
+            if (!pattern.all { PLANNING_LINE.containsMatchIn(it) }) continue
+            var ok = true
+            var reps = 1
+            var i = period
+            while (i + period <= slice.size) {
+                val next = slice.subList(i, i + period)
+                if (!similarMessage(pattern[0], next[0]) || !similarMessage(pattern[1], next[1])) {
+                    ok = false
+                    break
+                }
+                reps++
+                i += period
+            }
+            if (ok && reps >= 2) {
+                return Result(
+                    true,
+                    reps,
+                    48,
+                    "alternating-planning reps=$reps",
+                )
+            }
+        }
+        return null
+    }
+
     private fun intentCycleSpam(raw: String): Result? {
         val lines = significantLines(raw)
-        if (lines.size < 4) return null
-        val keys = lines.map { planningKey(it) }.filter { it.length >= 6 }
-        if (keys.size < 4) return null
-        // 直近ウィンドウで同一 planningKey が 3 回以上
+        if (lines.size < 2) return null
+        val keys = lines.map { planningKey(it) }.filter { it.length >= 4 }
+        if (keys.size < 2) return null
+        // 直近ウィンドウで同一 planningKey が INTENT_KEY_REPEAT_THRESHOLD 回以上
         val window = keys.takeLast(minOf(32, keys.size))
         val top = window.groupBy { it }.maxByOrNull { it.value.size } ?: return null
-        if (top.value.size >= 3) {
+        if (top.value.size >= INTENT_KEY_REPEAT_THRESHOLD) {
             return Result(
                 true,
                 top.value.size,
@@ -283,13 +379,14 @@ object OutputLoopDetector {
                 )
             }
         }
-        // 同一トピック語が直近に密集 (HarnessDao / 工程 / 確認)
+        // 同一トピック語が直近に密集 (HarnessDao / 工程 / 確認 / grep)
         val topicHits = lines.takeLast(minOf(24, lines.size)).count { line ->
             val n = normalize(line)
             n.contains("HarnessDao") || n.contains("工程") ||
                 n.contains("マスタープラン") || n.contains("判断を仰ぐ") || n.contains("最終報告") ||
                 n.contains("子タスク") || n.contains("調査結果だけで終了") ||
-                (n.contains("確認") && (n.contains("メソッド") || n.contains("準備") || n.contains("読み")))
+                n.contains("grep") || n.contains("検索します") ||
+                (n.contains("確認") && (n.contains("メソッド") || n.contains("準備") || n.contains("読み") || n.contains("DAO")))
         }
         if (topicHits >= 4) {
             return Result(true, topicHits, 48, "intent-topic-spam hits=$topicHits/24")
@@ -338,6 +435,22 @@ object OutputLoopDetector {
         s = s.replace(Regex("\\d+"), " ")
         s = s.replace(Regex("[\\-./:;?!()\\[\\]{}」「『』、。：・…【】]"), " ")
         s = s.replace(Regex("\\s+"), " ").trim()
+        // 実害パターン（grep 確認ループ / git add 宣言ループ）を安定キーに潰す
+        val hasGrep = s.contains("grep") || s.contains("検索")
+        val hasConfirm = s.contains("確認")
+        val hasDao = s.contains("dao") || s.contains("メソッド") || s.contains("更新")
+        if (hasGrep && hasConfirm) {
+            return "plan:confirm-search"
+        }
+        if (hasConfirm && hasDao) {
+            return "plan:confirm-dao"
+        }
+        if (s.contains("git") && (s.contains("add") || s.contains("ステージ") || s.contains("ステージング"))) {
+            return "plan:git-add"
+        }
+        if (s.contains("実行します") || s.contains("これを実行") || s.contains("シェルで実行")) {
+            return "plan:execute"
+        }
         val actions = listOf(
             "確認", "実行", "検索", "読", "検証", "調査", "探索", "取得", "作成",
             "修正", "更新", "待機", "スキップ", "編集", "変更", "処理", "準備", "実装",
