@@ -374,9 +374,8 @@ object OutputLoopDetector {
 
     /**
      * 形態ベースの計画スパム（特定フレーズリストに依存しない）。
-     * - 行末が「します」等の宣言形が連続 FORM_PLANNING_CONSECUTIVE 行
-     * - 直近ウィンドウで宣言形の割合が高い
-     * トピック語が何であれ同型の「やるつもり宣言」量産を止める。
+     * 正常な手順説明（内容の異なる「〜します」が続く）は誤検知しないよう、
+     * 連続・密度は意図キーが似ている宣言に限る。
      */
     private fun formBasedPlanningSpam(raw: String): Result? {
         val lines = significantLines(raw)
@@ -385,13 +384,21 @@ object OutputLoopDetector {
 
         var run = 0
         var maxRun = 0
+        var prevKey: String? = null
         for (line in window) {
-            if (isDeclarativeForm(line)) {
-                run++
-                if (run > maxRun) maxRun = run
-            } else {
+            if (!isDeclarativeForm(line)) {
                 run = 0
+                prevKey = null
+                continue
             }
+            val key = planningKey(line).ifEmpty { intentFingerprint(line) }
+            if (prevKey != null && keysNearlySame(prevKey, key)) {
+                run++
+            } else {
+                run = 1
+            }
+            prevKey = key
+            if (run > maxRun) maxRun = run
         }
         if (maxRun >= FORM_PLANNING_CONSECUTIVE) {
             return Result(true, maxRun, 48, "form-planning-consecutive x$maxRun")
@@ -399,18 +406,31 @@ object OutputLoopDetector {
 
         if (window.size >= FORM_DENSITY_MIN_LINES) {
             val densWindow = window.takeLast(minOf(FORM_DENSITY_WINDOW, window.size))
-            val hits = densWindow.count { isDeclarativeForm(it) }
+            val formLines = densWindow.filter { isDeclarativeForm(it) }
+            val hits = formLines.size
             val ratio = hits.toDouble() / densWindow.size
             if (hits >= FORM_DENSITY_MIN_LINES && ratio >= FORM_DENSITY_RATIO) {
-                return Result(
-                    true,
-                    hits,
-                    48,
-                    "form-planning-density hits=$hits/${densWindow.size} ratio=${"%.2f".format(ratio)}",
-                )
+                val keys = formLines.map { planningKey(it).ifEmpty { intentFingerprint(it) } }
+                    .filter { it.length >= 2 }
+                val distinct = keys.distinct().size
+                // キーが多様なら正常な手順列。偏りがあるときだけループ
+                if (distinct in 1..3 && hits >= distinct * 2) {
+                    return Result(
+                        true,
+                        hits,
+                        48,
+                        "form-planning-density hits=$hits/${densWindow.size} keys=$distinct",
+                    )
+                }
             }
         }
         return null
+    }
+
+    private fun keysNearlySame(a: String, b: String): Boolean {
+        if (a == b) return true
+        if (a.length >= 4 && b.length >= 4 && (a in b || b in a)) return true
+        return false
     }
 
     /** 行が「これから〜する」型の宣言形態か（語彙固定ではない）。 */
@@ -419,7 +439,6 @@ object OutputLoopDetector {
         if (t.length < 4) return false
         if (PLANNING_LINE.containsMatchIn(t)) return true
         if (DECLARATIVE_FORM.containsMatchIn(t)) return true
-        // 短い行で意志・予定だけ述べている（句点で終わる「〜します」系の取りこぼし）
         val n = normalize(t)
         if (n.length in 6..120 && (
                 n.endsWith("します") || n.endsWith("します。") ||
@@ -440,13 +459,14 @@ object OutputLoopDetector {
         val lines = significantLines(raw)
         if (lines.size < DECISION_FORM_HITS) return null
         val window = lines.takeLast(minOf(24, lines.size))
-        val hits = window.filter { DECISION_FORM.containsMatchIn(it) || normalize(it).let { n ->
-            n.contains("決定") || n.contains("判断") && (n.contains("最終") || n.contains("方針"))
-        } }
+        val hits = window.filter {
+            DECISION_FORM.containsMatchIn(it) || normalize(it).let { n ->
+                n.contains("決定") || (n.contains("判断") && (n.contains("最終") || n.contains("方針")))
+            }
+        }
         if (hits.size >= DECISION_FORM_HITS) {
             return Result(true, hits.size, 40, "decision-form-oscillation x${hits.size}")
         }
-        // 決定行の planningKey が低多様で繰り返されている
         val keys = hits.map { planningKey(it) }.filter { it.length >= 4 }
         if (keys.size >= 3) {
             val top = keys.groupBy { it }.maxByOrNull { it.value.size } ?: return null
@@ -459,20 +479,29 @@ object OutputLoopDetector {
 
     /**
      * ツールを呼ばずに計画宣言だけが連続するパターンを止める。
-     * PLANNING_LINE または宣言形態のどちらでも連続カウントする。
+     * PLANNING_LINE ヒットに限定（あらゆる「します」は formBased 側で類似キー条件付き）。
+     * 正常手順文の誤検知を避ける。
      */
     private fun consecutivePlanningSpam(raw: String): Result? {
         val lines = significantLines(raw)
         if (lines.size < CONSECUTIVE_PLANNING_LIMIT) return null
         var run = 0
         var maxRun = 0
+        var prevKey: String? = null
         for (line in lines.takeLast(minOf(48, lines.size))) {
-            if (isDeclarativeForm(line) || PLANNING_LINE.containsMatchIn(line)) {
-                run++
-                if (run > maxRun) maxRun = run
-            } else {
+            if (!PLANNING_LINE.containsMatchIn(line)) {
                 run = 0
+                prevKey = null
+                continue
             }
+            val key = planningKey(line).ifEmpty { intentFingerprint(line) }
+            if (prevKey != null && keysNearlySame(prevKey, key)) {
+                run++
+            } else {
+                run = 1
+            }
+            prevKey = key
+            if (run > maxRun) maxRun = run
         }
         if (maxRun >= CONSECUTIVE_PLANNING_LIMIT) {
             return Result(

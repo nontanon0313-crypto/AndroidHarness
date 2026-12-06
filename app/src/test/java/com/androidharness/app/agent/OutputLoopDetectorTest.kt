@@ -653,4 +653,104 @@ class OutputLoopDetectorTest {
         assertTrue("expected consecutive-planning, got ${r.reason}", r.detected)
     }
 
+    // -------------------------------------------------------------------------
+    // 2026-12-07 実害: Room マイグレーション方針のメタ検討ループ
+    // 「テストファイルを書き直します」が 192 回、最終決定が 29 回
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun `テストファイルを書き直します three times is detected`() {
+        val raw = """
+            現状のテストファイルを確認します。
+            テストファイルを書き直します。
+            FrameworkSQLiteOpenHelperFactory の null Context は不確実です。
+            テストファイルを書き直します。
+            CI でテストを実行して確認する必要があります。
+            テストファイルを書き直します。
+        """.trimIndent()
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected deliberation detect, got ${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `final decision oscillation is detected`() {
+        val lines = listOf(
+            "最終決定: JVM テストとして Migration を直接テストする。",
+            "ただし null Context は不確実です。",
+            "最終判断: Instrumentation Test に変更する。",
+            "CI は testDebugUnitTest のみなので不可。",
+            "最終決定: モック SupportSQLiteDatabase で検証する。",
+            "これではデータ保持を検証できない。",
+            "最終決定: ファイルベース DB で migrate を呼ぶ。",
+        )
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue("expected deliberation/conclusion oscillation, got ${r.reason}", r.detected)
+    }
+
+    @Test
+    fun `migration test strategy deliberation mix is detected`() {
+        val raw = """
+            FrameworkSQLiteOpenHelperFactory を使用します。
+            null Context でも動作する可能性があります。
+            MigrationTestHelper は androidTest 用です。
+            SupportSQLiteDatabase のモックを作成します。
+            testImplementation に room-runtime を追加します。
+            ユーザーに報告し、許可を求めます。
+            FrameworkSQLiteOpenHelperFactory を使用します。
+            null Context は不確実です。
+            テストファイルを書き直します。
+        """.trimIndent()
+        val r = OutputLoopDetector.inspect(raw)
+        assertTrue("expected deliberation-mix, got ${r.reason}", r.detected)
+    }
+
+    // -------------------------------------------------------------------------
+    // 構造的検知（特定ブラックリスト文言を意図的に使わない）
+    // フレーズ列挙だけでは拾えない言い換えでも止まること
+    // -------------------------------------------------------------------------
+
+    /**
+     * 定型ブラックリスト句なし。同じ意図の言い換え「〜を確認します」が連続すれば止まる。
+     * 内容の異なる手順の「します」連続は `normal varied text is not a loop` で非検知を保証。
+     */
+    @Test
+    fun `form based consecutive します without blacklisted phrases is detected`() {
+        val lines = listOf(
+            "マイグレーション差分の有無を確認します。",
+            "スキーマ側の差分有無を確認します。",
+            "テーブル定義の差分を確認します。",
+            "カラム追加の差分を確認します。",
+            "インデックス定義の差分を確認します。",
+        )
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue(
+            "expected form/intent planning (no fixed blacklist slogan), got ${r.reason}",
+            r.detected,
+        )
+    }
+
+    /** 決定の言い回しを変えても振動として止まる */
+    @Test
+    fun `decision form oscillation without fixed 最終決定 phrase is detected`() {
+        val lines = listOf(
+            "こちらを採用します。",
+            "代替案の方が安全と判断します。",
+            "やはり最初の方式に決定します。",
+            "方針はモック検証に切り替えます。",
+            "最終的にはファイル実体で確定します。",
+        )
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue("expected decision-form oscillation, got ${r.reason}", r.detected)
+    }
+
+    /** 宣言形態の密度が高いウィンドウ */
+    @Test
+    fun `high density of declarative form lines is detected`() {
+        val body = (1..8).joinToString("\n") { i ->
+            "手順${i}として関連モジュールを順に点検します。"
+        }
+        val r = OutputLoopDetector.inspect(body)
+        assertTrue("expected form density or consecutive, got ${r.reason}", r.detected)
+    }
+
 }
