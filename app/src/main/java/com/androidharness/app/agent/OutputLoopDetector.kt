@@ -1107,6 +1107,7 @@ object OutputLoopDetector {
     }
 
     private fun normalize(s: String): String =
+        s.replace(Regex("""\s+"""), " ").trim()
 
     /** パスの . / ゆれや空白差を潰し、同一シェル操作宣言を同一キーにする。 */
     private fun commandNormalize(s: String): String {
@@ -1116,8 +1117,6 @@ object OutputLoopDetector {
         t = t.replace(Regex("""\s+"""), " ").trim()
         return t
     }
-
-        s.replace(Regex("""\s+"""), " ").trim()
 
     private fun sameLine(a: String, b: String): Boolean =
         a == b || normalize(a) == normalize(b)

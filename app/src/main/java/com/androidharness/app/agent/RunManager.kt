@@ -13,6 +13,7 @@ import com.androidharness.app.core.Role
 import com.androidharness.app.core.ToolCallData
 import com.androidharness.app.data.CheckpointStore
 import com.androidharness.app.data.SessionRepository
+import com.androidharness.app.data.WorkTimelineRepository
 import com.androidharness.app.data.env.LinuxEnvironmentManager
 import com.androidharness.app.llm.ProviderConfig
 import com.androidharness.app.llm.RequestOptions
@@ -876,12 +877,19 @@ class RunManager(
                                     repo.releaseLease(taskId, sid)
                                     repo.clearWorkTaskRunning(taskId)
                                     repo.getWorkTaskBySessionId(ended.sessionId)?.let { task ->
-                                        if (completed) {
-                                            repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED)
-                                        } else if (cancelled) {
-                                            repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
-                                        } else {
-                                            repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                                        // invokeOnCompletion からは job 内のローカル completed/cancelled を参照できない。
+                                        // End のフラグと controls 状態から判定する。
+                                        val saved = controls.flow(sid).value
+                                        when {
+                                            ended.finishedNotification || saved.completed ->
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED)
+                                            saved.status == "idle" && !saved.completed ->
+                                                // キャンセルは idle + completed=false になり得る
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                            ended.recoverableInterruption ->
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                            else ->
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                         }
                                     }
                                 }
