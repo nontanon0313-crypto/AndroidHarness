@@ -753,4 +753,24 @@ class OutputLoopDetectorTest {
         assertTrue("expected form density or consecutive, got ${r.reason}", r.detected)
     }
 
+    /**
+     * 同一技術識別子が多数行に偏在（Robolectric 検討ループ等）。
+     * 定型日本語フレーズに依存しない。
+     */
+    @Test
+    fun `identifier cluster spam for repeated tech tokens is detected`() {
+        val lines = (1..15).flatMap { i ->
+            listOf(
+                "案${i}: FrameworkSQLiteOpenHelperFactory を使う方法を検討する。",
+                "JVM では Context が無いため Robolectric が候補になる。",
+                "CI の testDebugUnitTest だけで回す前提を崩したくない。",
+            )
+        }
+        val r = OutputLoopDetector.inspect(lines.joinToString("\n"))
+        assertTrue(
+            "expected id-cluster or deliberation, got ${r.reason}",
+            r.detected,
+        )
+    }
+
 }

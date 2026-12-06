@@ -111,6 +111,8 @@ object OutputLoopDetector {
         // 構造的（文言非依存）: 宣言形態の連続・密度・決定振動
         formBasedPlanningSpam(raw)?.let { return it }
         decisionFormOscillation(raw)?.let { return it }
+        // 同一技術トークン（識別子）が長文に偏在＝検討ループ（文言非依存）
+        identifierClusterSpam(raw)?.let { return it }
         // 方針検討・「書き直します」連発など実行しないメタ思考ループ（補助）
         deliberationSpam(raw)?.let { return it }
         // 連続計画宣言・交互言い換えを最優先で止める（今回の実害ログ対策）
@@ -298,6 +300,70 @@ object OutputLoopDetector {
      * CYCLE_PERIODS を超える長周期でも、planningKey の周期で拾う。
      */
     /**
+     * 技術識別子クラスタの偏在（文言リスト非依存）。
+     * CamelCase / dotted path / バッククォート識別子が、長文の多くの行に同じものが
+     * 繰り返し出る場合、同じ技術トピックの検討ループとみなす。
+     * 例: Robolectric / FrameworkSQLite / testDebugUnitTest が数百行にわたって再出。
+     */
+    private fun identifierClusterSpam(raw: String): Result? {
+        val lines = significantLines(raw)
+        if (lines.size < 12) return null
+        // 識別子抽出: CamelCase, package-like, path-like, backticked
+        val idRegex = Regex(
+            """`([A-Za-z][A-Za-z0-9_$./:-]{3,})`|\b([A-Z][a-zA-Z0-9]+(?:[A-Z][a-zA-Z0-9]+)+)\b|\b([a-z]+(?:\.[a-zA-Z][a-zA-Z0-9]*){2,})\b""",
+        )
+        val counts = HashMap<String, Int>()
+        val lineHits = HashMap<String, Int>() // identifier -> number of lines containing it
+        for (line in lines) {
+            val found = mutableSetOf<String>()
+            for (m in idRegex.findAll(line)) {
+                val id = (m.groupValues[1].ifEmpty { m.groupValues[2].ifEmpty { m.groupValues[3] } })
+                    .lowercase()
+                if (id.length < 4) continue
+                // ありふれた語は除外
+                if (id in COMMON_IDS) continue
+                counts[id] = (counts[id] ?: 0) + 1
+                found.add(id)
+            }
+            for (id in found) {
+                lineHits[id] = (lineHits[id] ?: 0) + 1
+            }
+        }
+        if (counts.isEmpty()) return null
+        // 同一識別子が 8 回以上、かつ 6 行以上に出現
+        val top = lineHits.entries.maxByOrNull { it.value } ?: return null
+        if (top.value >= 6 && (counts[top.key] ?: 0) >= 8) {
+            return Result(
+                true,
+                top.value,
+                40,
+                "id-cluster ${top.key} lines=${top.value} hits=${counts[top.key]}",
+            )
+        }
+        // 上位3識別子がそれぞれ4行以上 → 同じ技術議論の壁
+        val strong = lineHits.entries.filter { it.value >= 4 }.sortedByDescending { it.value }
+        if (strong.size >= 3 && lines.size >= 20) {
+            val covered = strong.take(3).sumOf { it.value }
+            if (covered >= 15) {
+                return Result(
+                    true,
+                    covered,
+                    48,
+                    "id-cluster-multi top=${strong.take(3).joinToString { it.key }}",
+                )
+            }
+        }
+        return null
+    }
+
+    private val COMMON_IDS = setOf(
+        "string", "list", "map", "unit", "boolean", "int", "long", "file", "path",
+        "test", "main", "data", "type", "name", "value", "result", "error", "null",
+        "true", "false", "this", "super", "class", "object", "fun", "val", "var",
+        "android", "java", "kotlin", "com", "org", "http", "https",
+    )
+
+    /**
      * メタ検討ループ: 方針・書き直し・最終決定を何度も言い直すだけで実行しない。
      * pasted-text-3（Room マイグレーションテスト方針）で「テストファイルを書き直します」が
      * 192 回出た実害を直接対象にする。フレーズ密度と行密度の両方で止める。
@@ -310,6 +376,7 @@ object OutputLoopDetector {
             "最終判断",
             "方針で進めます",
             "方針を決定",
+            "方針で進め",
             "CI でテストを実行して確認",
             "CIでテストを実行して確認",
             "ユーザーに報告し",
@@ -320,6 +387,13 @@ object OutputLoopDetector {
             "SupportSQLiteDatabase",
             "testImplementation",
             "room-runtime",
+            "Robolectric",
+            "robolectric",
+            "testDebugUnitTest",
+            "依存関係の追加",
+            "依存関係を追加",
+            "BUILD_PROCEDURE",
+            "RuntimeEnvironment",
         )
         val norm = normalize(raw)
         for (m in markers) {
