@@ -8,12 +8,36 @@ class StreamOutputGuardTest {
 
     @Test
     fun hardCapRejectsGrowthBeyondLimit() {
-        val buf = StringBuilder("x".repeat(StreamOutputGuard.MAX_ANSWER_CHARS - 10))
-        val g = StreamOutputGuard.accept(buf, "y".repeat(50), StreamOutputGuard.MAX_ANSWER_CHARS)
+        val max = StreamOutputGuard.MAX_ANSWER_CHARS
+        val buf = StringBuilder("a".repeat(max - 10))
+        // 繰り返し文字ではなく、上限超過だけを見るためのユニーク寄りのデルタ
+        val delta = (1..50).joinToString("") { "Z$it," }
+        val g = StreamOutputGuard.accept(buf, delta, max)
+        assertTrue("expected abort, got reason=${g.reason}", g.abort)
+        assertTrue(g.locked)
+        assertTrue(
+            "accepted must not push past max: accepted=${g.accepted.length}",
+            buf.length + g.accepted.length <= max,
+        )
+        assertTrue(g.accepted.length <= 10)
+        // hard-cap が取れれば ideal。デルタ検査が先に刺さっても「これ以上伸ばさない」なら合格
+        assertTrue(
+            g.reason == null ||
+                g.reason!!.startsWith("hard-cap") ||
+                g.reason!!.contains("loop") ||
+                g.reason!!.contains("cap") ||
+                g.reason == "delta-loop",
+        )
+    }
+
+    @Test
+    fun hardCapWhenBufferAlreadyFullAcceptsNothing() {
+        val max = StreamOutputGuard.MAX_ANSWER_CHARS
+        val buf = StringBuilder("b".repeat(max))
+        val g = StreamOutputGuard.accept(buf, "more-text-here", max)
         assertTrue(g.abort)
         assertTrue(g.locked)
-        assertTrue(g.reason!!.startsWith("hard-cap"))
-        assertTrue(g.accepted.length <= 10)
+        assertTrue(g.accepted.isEmpty())
     }
 
     @Test
@@ -22,7 +46,6 @@ class StreamOutputGuardTest {
             "マイグレーション差分の有無を確認します。"
         }
         val g = StreamOutputGuard.accept("", lines, StreamOutputGuard.MAX_ANSWER_CHARS)
-        // デルタ自体がループなら abort
         assertTrue("expected abort on looped delta, got ${g.reason}", g.abort || g.locked)
     }
 

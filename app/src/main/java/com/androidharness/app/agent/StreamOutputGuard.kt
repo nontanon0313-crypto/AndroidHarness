@@ -38,6 +38,13 @@ object StreamOutputGuard {
         if (delta.isEmpty()) {
             return GateResult("", locked = false, abort = false, reason = null)
         }
+        // 容量上限を最優先（ループ検知より先に切る。経路抜け・長文垂れ流しの強制力）
+        val nextLen = buffer.length + delta.length
+        if (nextLen > maxChars) {
+            val room = (maxChars - buffer.length).coerceAtLeast(0)
+            val piece = if (room == 0) "" else delta.take(room)
+            return GateResult(piece, locked = true, abort = true, reason = "hard-cap-$maxChars")
+        }
         // デルタ単体でループ
         if (delta.length >= 24 && OutputLoopDetector.inspect(delta).detected) {
             val stripped = OutputLoopDetector.strip(delta, maxRepeats = 1)
@@ -48,12 +55,6 @@ object StreamOutputGuard {
         val deltaTrim = delta.trim()
         if (lastLine.length >= 6 && deltaTrim == lastLine) {
             return GateResult("", locked = true, abort = true, reason = "dup-line")
-        }
-        val nextLen = buffer.length + delta.length
-        if (nextLen > maxChars) {
-            val room = (maxChars - buffer.length).coerceAtLeast(0)
-            val piece = if (room == 0) "" else delta.take(room)
-            return GateResult(piece, locked = true, abort = true, reason = "hard-cap-$maxChars")
         }
         // 蓄積後の全文検査（短くても宣言ループを拾う）
         val combined = if (buffer.length + delta.length <= maxChars * 2) {
