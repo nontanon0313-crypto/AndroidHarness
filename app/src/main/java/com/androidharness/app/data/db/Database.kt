@@ -1354,6 +1354,19 @@ interface HarnessDao {
     suspend fun reclaimExpiredLeases(now: Long): Int
 
     /**
+     * すべての Lease を回収する（プロセス起動直後専用）。
+     * 「進行中」だったタスクだけを「中断」に戻し、完了・失敗などの終端状態は変更しない。
+     */
+    @Query("""
+        UPDATE work_tasks
+        SET leaseOwnerId = NULL, leaseExpiresAt = NULL,
+            progressState = CASE WHEN progressState = '進行中' THEN '中断' ELSE progressState END,
+            updatedAt = :now
+        WHERE leaseOwnerId IS NOT NULL
+    """)
+    suspend fun reclaimAllLeases(now: Long): Int
+
+    /**
      * 再開処理実行中フラグを設定する。所有者ID が一致する場合のみ設定（更新行数 1）。
      */
     @Query("""

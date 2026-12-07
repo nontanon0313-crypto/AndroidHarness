@@ -29,7 +29,13 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
 
     companion object {
         /** Lease の既定有効期限（ミリ秒）。30 秒。 */
-        const val LEASE_DEFAULT_TTL_MS = 30_000L
+        /**
+         * Lease の有効期限。実行中の Run は [LEASE_HEARTBEAT_MS] ごとに延長する。
+         * 端末のスリープ等で延長が数回遅れても失効しない長さにする。
+         */
+        const val LEASE_DEFAULT_TTL_MS = 120_000L
+        /** 実行中の Run が Lease を延長する間隔。 */
+        const val LEASE_HEARTBEAT_MS = 20_000L
 
         /** サーキットブレーカーのクールダウン時間（ミリ秒）。open → half-open 移行までの待機時間。 */
         const val CIRCUIT_BREAKER_COOLDOWN_MS = 5 * 60 * 1000L
@@ -1428,6 +1434,12 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         val now = JstTimeUtils.nowEpochMillis()
         return dao.reclaimExpiredLeases(now)
     }
+
+    /**
+     * すべての Lease を回収し、対象タスクを「中断」に戻す。
+     * プロセス起動直後（実行中の Run が存在しない時点）にだけ呼ぶこと。
+     */
+    suspend fun reclaimAllLeases(): Int = dao.reclaimAllLeases(JstTimeUtils.nowEpochMillis())
 
     /**
      * 再開処理実行中フラグを設定する。所有者ID が一致する場合のみ設定する。

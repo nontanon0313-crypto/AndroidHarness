@@ -506,20 +506,19 @@ class RunManager(
         // 別実行系列や終端状態のタスクからの重複Runは拒否する。
         taskId?.let { taskId ->
             workTimelineRepository?.let { repo ->
-                val now = JstTimeUtils.nowEpochMillis()
-                val acquired = repo.acquireLease(taskId, sid, now + WorkTimelineRepository.LEASE_DEFAULT_TTL_MS)
+                // 第3引数は有効期間（ミリ秒）。期限時刻を渡すと期限が現在時刻の約2倍になり失効しなくなる（D-5）。
+                val acquired = repo.acquireLease(taskId, sid)
                 if (!acquired) {
                     val task = repo.getWorkTask(taskId)
                     if (task?.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS
                         && task.leaseOwnerId == sid) {
                         // 正当な自動継続：同一セッションが既に Lease を保持中。有効期限を延長。
-                        val extended = repo.extendLease(taskId, sid, now + WorkTimelineRepository.LEASE_DEFAULT_TTL_MS)
-                        if (!extended) {
-                            throw IllegalStateException("WorkTask $taskId の Lease 延長に失敗しました。")
+                        if (!repo.extendLease(taskId, sid)) {
+                            throw TaskAlreadyRunningException("WorkTask $taskId の Lease 延長に失敗しました。")
                         }
                     } else {
                         // 別実行系列の重複、または終端状態（完了/失敗）のタスクへの不正な再実行。
-                        throw IllegalStateException("WorkTask $taskId は既に別の実行系列が実行中、または終端状態です。")
+                        throw TaskAlreadyRunningException("WorkTask $taskId は既に別の実行系列が実行中、または終端状態です。")
                     }
                 }
                 repo.markWorkTaskRunning(taskId)
@@ -852,10 +851,20 @@ class RunManager(
                 }
             }
         }
+        // 実行系列（自動継続を含む）が終わるまで Lease を延長し続ける。
+        // Run の起動が確定してから始める（起動前に例外が出た Lease は延長せず、期限切れで回収させる）。
+        taskId?.let { id -> workTimelineRepository?.let { repo -> startLeaseHeartbeat(id, sid, repo) } }
         job.invokeOnCompletion {
             synchronized(lock) { if (jobs[sid] === job) jobs.remove(sid) }
-            val ended = end ?: return@invokeOnCompletion
-            if (record.automationRunId != null) return@invokeOnCompletion
+            val ended = end ?: run {
+                // End が記録されずに終わった（起動途中の例外等）。延長だけ止め、Lease は期限切れで回収させる。
+                taskId?.let(::stopLeaseHeartbeat)
+                return@invokeOnCompletion
+            }
+            if (record.automationRunId != null) {
+                taskId?.let(::stopLeaseHeartbeat)
+                return@invokeOnCompletion
+            }
             val successor = appScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
                 // Wait outside the completed job so starting its successor cannot join itself.
                 job.join()
@@ -874,20 +883,33 @@ class RunManager(
                                     // 正常完了・異常終了・キャンセルのいずれでも Lease を解放し、
                                     // 実行中マーカーも解放する。所有者不一致時は false を返すのみで
                                     // エラーにはならない。
+                                    stopLeaseHeartbeat(taskId)
                                     repo.releaseLease(taskId, sid)
                                     repo.clearWorkTaskRunning(taskId)
-                                    repo.getWorkTaskBySessionId(ended.sessionId)?.let { task ->
+                                    repo.getWorkTask(taskId)?.let { task ->
                                         // invokeOnCompletion からは job 内のローカル completed/cancelled を参照できない。
                                         // End のフラグと controls 状態から判定する。
                                         val saved = controls.flow(sid).value
                                         when {
-                                            ended.finishedNotification || saved.completed ->
+                                            ended.finishedNotification || saved.completed -> {
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED)
-                                            saved.status == "idle" && !saved.completed ->
-                                                // キャンセルは idle + completed=false になり得る
+                                                // 完了したら自動再開の試行回数と遮断状態を戻す。
+                                                repo.saveResumptionAttemptCount(task.id, 0)
+                                                repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
+                                            }
+                                            ended.recoverableInterruption -> {
+                                                // 回復可能な中断。理由に応じた待機時間を置いてから自動再開の対象に戻す。
+                                                val wait = WorkResumptionManager.waitMillisFor(
+                                                    classifyInterruptionText(saved.reason.orEmpty()))
+                                                repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + wait)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
-                                            ended.recoverableInterruption ->
+                                            }
+                                            saved.status == "idle" && !saved.completed -> {
+                                                // ユーザーの停止（キャンセルは idle + completed=false になる）。
+                                                // 自動再開でユーザーの停止を上書きしないよう、再開可能時刻を無期限にする。
+                                                repo.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                            }
                                             else ->
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                         }
@@ -904,10 +926,23 @@ class RunManager(
                                 settings.settings.first().permissionMode, mode, maxOutputTokens,
                                 maxContextTokens, thinking, maxIterations, workspaceOverride = runWorkspace,
                                 notifyOnFinish = notifyOnFinish, resume = continuing, queuedPromptId = prompt?.id,
-                                followUpRunId = ended.runId, allowModelFallback = saved.allowModelFallback)
+                                followUpRunId = ended.runId, allowModelFallback = saved.allowModelFallback,
+                                // 自動継続も同じタスクの実行系列として Lease を引き継ぐ（D-20）。
+                                taskId = taskId)
                         } catch (ce: CancellationException) { throw ce }
                         catch (e: Exception) {
                             val reason = "Could not ${if (action is RunFollowUps.Action.Continue) "continue task" else "send queued message"}: ${e.message}"
+                            // 継続を開始できなかった場合も実行系列は終わる。Lease を解放し「中断」に戻す。
+                            taskId?.let { id ->
+                                stopLeaseHeartbeat(id)
+                                workTimelineRepository?.let { repo ->
+                                    runCatching {
+                                        repo.releaseLease(id, sid)
+                                        repo.clearWorkTaskRunning(id)
+                                        repo.updateWorkTaskProgress(id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                    }
+                                }
+                            }
                             controls.update(sid) { it.copy(status = "paused", reason = reason) }
                             stateOf(sid).update { it.copy(error = reason) }
                             if (notifyOnFinish) notifyFinished(sid, reason)
@@ -926,6 +961,25 @@ class RunManager(
             startSignal.complete(Unit)
         }
         return sid
+    }
+
+    /** タスクごとの Lease 延長ジョブ。実行系列（自動継続を含む）の間だけ動く。 */
+    private val leaseHeartbeats = java.util.concurrent.ConcurrentHashMap<String, Job>()
+
+    private fun startLeaseHeartbeat(taskId: String, owner: String, repo: WorkTimelineRepository) {
+        leaseHeartbeats.computeIfAbsent(taskId) {
+            appScope.launch(Dispatchers.IO) {
+                while (true) {
+                    delay(WorkTimelineRepository.LEASE_HEARTBEAT_MS)
+                    // 延長できない＝Lease を失った（解放・回収済み）。延長を止める。
+                    if (!runCatching { repo.extendLease(taskId, owner) }.getOrDefault(false)) break
+                }
+            }.also { heartbeat -> heartbeat.invokeOnCompletion { leaseHeartbeats.remove(taskId, heartbeat) } }
+        }
+    }
+
+    private fun stopLeaseHeartbeat(taskId: String) {
+        leaseHeartbeats.remove(taskId)?.cancel()
     }
 
     private val compactionSnapshots = java.util.concurrent.ConcurrentHashMap<String, SessionRepository.CompactionSnapshot>()
