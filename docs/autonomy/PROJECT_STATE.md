@@ -100,6 +100,8 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - **D-15** 端末 DB は v27 だが `work_tasks` を持つ。Git 上で `work_tasks` が初めて現れるのは 11/30 の v33 化コミット。端末の v27 は Git に残っていない端末上の未コミットソースで作られたもので、Git の v27 とはスキーマが異なる可能性が高い（`MIGRATION_28_29` のコメントにも「ライブ DB に事前 ALTER TABLE で追加済み」とある）。27→28 の `ALTER TABLE messages ADD COLUMN` 等が重複列で失敗する恐れがある。端末の全スキーマを取得して照合する必要がある。
 - **D-15 追記（12/07 全スキーマ取得で確定）** 端末で動いているのは upstream 公式のアプリ（ユーザー確認）。DB は公式 v27 のスキーマそのもので、`work_tasks` だけが Room 形式でない DDL・`idx_` 命名で存在する → **モデルがシェルから SQL で手作業で作った表**。71件もモデルが手で登録・更新したもの。フォークのコードは一度も端末で動いていない。
   - 公式 v27 から 27→33 の移行は端末スキーマ上で成立する（`messages` に追加列なし、`work_tasks` は 28→29 の CREATE がスキップされ 29→30 で列追加・索引名正規化）。33→35 は D-14 で落ちる。
+- **D-17（実機で初確認 12/07）** `AgentEngine.handleNudgeNoneCommit` の `isRepeatedStatusAnswer` が、同じチャット内で前回と似た正当な報告（DB の一覧）を「繰り返し」と誤判定し、`repeated_status_answer_suppressed` で実行を停止、回答本文も破棄した。ループ対策の過検知。
+- **注意** 既定の組み込みプロバイダー（Harness / `kilo-auto/free` 等）は約200リクエスト/時/IP の上限がある。
 - **D-16** CI（nightly）は debug APK（パッケージ `com.androidharness.app.debug`）しか作らない。端末のハーネスは `com.androidharness.app`。CI の APK を入れても別アプリとして並んで入るだけで、ハーネス本体は更新されない。
 - **保留** 端末ローカルの未 push コミット `bca5d31a`（DB 移行 27→35 の計装テスト＋ `migration-verification.yml`）。作成指示者不明・未レビュー。`wip/migration-test` ブランチへ退避してレビュー後に判断。ワークフローは x86 ランナー上で arm64-v8a・API 37 のエミュレーターを指定しており、起動できない可能性が高い。
 - **注意** release ビルドは `signing-keys/debug.keystore`（Git 管理外）で署名される。CI でビルドした APK は署名が異なり、端末の既存アプリへ上書きインストールできない可能性がある（T0-4 で確認）。
