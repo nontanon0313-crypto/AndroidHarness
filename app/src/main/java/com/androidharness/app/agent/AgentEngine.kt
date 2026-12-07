@@ -551,6 +551,11 @@ class AgentEngine(
         val seenAnswerFingerprints = mutableListOf<String>()
         /** 出力ループで停止したあと、追加ラウンドを一切回さない。 */
         var sessionOutputLoopKill = false
+        /**
+         * ツール実行とモデル出力の同期台帳。
+         * 計画だけ回るラウンドを数え、軌道修正／セッション停止を強制する（文字列検知に頼らない）。
+         */
+        val actionLedger = ActionLedger()
 
         /** 無進捗ループ検出の上限。この回数連続で進捗がないと実行を停止する。 */
         val maxNoProgressRounds = 3
@@ -851,7 +856,7 @@ class AgentEngine(
                 lastEmittedVisible = flags.lastEmittedVisible
             }
 
-            /** Thinking stream: same loop lock so status spam via reasoning is stopped too. */
+            /** Thinking stream: StreamOutputGuard で全経路共通のハードゲートを適用。 */
             var thinkingRepetitionLocked = false
             suspend fun answerThinking(delta: String) {
                 if (thinkingRepetitionLocked) return
@@ -860,42 +865,29 @@ class AgentEngine(
                     if (firstTokenNs == 0L) firstTokenNs = now
                     lastTokenNs = now
                 }
-                // 回答側と同様、デルタ単体のループを先に止める
-                if (delta.length >= 24 && OutputLoopDetector.inspect(delta).detected) {
+                val gate = StreamOutputGuard.accept(
+                    buffer = thinking,
+                    delta = delta,
+                    maxChars = StreamOutputGuard.MAX_THINKING_CHARS,
+                    alreadyLocked = thinkingRepetitionLocked,
+                )
+                if (gate.accepted.isNotEmpty()) {
+                    thinking.append(gate.accepted)
+                }
+                if (gate.locked || gate.abort) {
                     thinkingRepetitionLocked = true
                     outputLoopAbort = true
                     forceAskUser = true
-                    val stripped = OutputLoopDetector.strip(delta, maxRepeats = 1)
-                    thinking.append(stripped)
-                    android.util.Log.w("STREAM_TRACE", "thinking_delta_loop sid=$sessionId turn=$turnId")
-                    emit(AgentEvent.Notice("Thinking delta loop detected; round will abort."))
-                    return
-                }
-                thinking.append(delta)
-                // 計画宣言ループが数千文字になる前に必ず止める（実害ログは 100KB 超だった）
-                val maxThinkingChars = 1_800
-                if (thinking.length > maxThinkingChars && !thinkingRepetitionLocked) {
-                    thinkingRepetitionLocked = true
-                    thinking.setLength(maxThinkingChars)
-                    outputLoopAbort = true
-                    forceAskUser = true
-                    android.util.Log.w("STREAM_TRACE", "thinking_hard_cap sid=$sessionId turn=$turnId len=${thinking.length}")
-                    emit(AgentEvent.Notice("Thinking text exceeded $maxThinkingChars chars; further thinking dropped (possible output loop). Round aborted."))
-                    return
-                }
-                if (thinking.length >= 12) {
-                    val loop = OutputLoopDetector.inspect(thinking.toString())
-                    if (loop.detected) {
-                        thinkingRepetitionLocked = true
-                        outputLoopAbort = true
-                        forceAskUser = true
-                        val stripped = OutputLoopDetector.strip(thinking.toString(), maxRepeats = 1)
-                        thinking.setLength(0)
-                        thinking.append(stripped)
-                        android.util.Log.w("STREAM_TRACE", "thinking_loop_detected sid=$sessionId turn=$turnId reason=${loop.reason}")
-                        emit(AgentEvent.Notice("Thinking output loop detected (${loop.reason}). Further repeated thinking dropped; round will abort."))
-                        return
+                    actionLedger.onStreamAbort(gate.reason ?: "thinking-guard")
+                    android.util.Log.w(
+                        "STREAM_TRACE",
+                        "thinking_guard sid=$sessionId turn=$turnId reason=${gate.reason} len=${thinking.length}",
+                    )
+                    emit(AgentEvent.Notice("Thinking stream aborted (${gate.reason}). Round will stop."))
+                    if (gate.accepted.isNotEmpty()) {
+                        emit(AgentEvent.Thinking(gate.accepted))
                     }
+                    return
                 }
                 emit(AgentEvent.Thinking(delta))
             }
@@ -1170,11 +1162,36 @@ class AgentEngine(
             }
 
             // 出力ループ検知済みならツールを実行せず終了する（同じ「確認します」ラウンドの継続を防ぐ）。
-            if (outputLoopAbort) {
+            if (outputLoopAbort || actionLedger.streamAbortRequested) {
                 forceAskUser = true
                 sessionOutputLoopKill = true
                 emit(AgentEvent.Finished("output_loop_aborted"))
                 return false
+            }
+
+            // ツール未実行のまま文章だけが出たラウンドを台帳に記録し、強制軌道修正または停止する。
+            val intervention = actionLedger.onRoundEnd(
+                hadTextOrThinking = text.isNotBlank() || thinking.isNotBlank(),
+                toolNames = calls.map { it.name }.toSet(),
+                anyToolOk = false, // 実行前。成功は executeToolRound 後に別途リセットされる
+            )
+            when (intervention) {
+                is ActionLedger.Intervention.KillSession -> {
+                    forceAskUser = true
+                    sessionOutputLoopKill = true
+                    emit(AgentEvent.Notice("計画のみのラウンドが連続したため実行を停止します: ${intervention.reason}"))
+                    emit(AgentEvent.Finished("plan_only_session_killed"))
+                    return false
+                }
+                is ActionLedger.Intervention.ForceAct -> {
+                    if (calls.isEmpty()) {
+                        working += ChatMessage(role = Role.USER, text = ActionLedger.FORCE_ACT_MESSAGE)
+                        emit(AgentEvent.Notice("ツール未実行の計画連投を検知。軌道修正を強制し次ラウンドへ進みます: ${intervention.reason}"))
+                        // ツールなしラウンドは実行せず、強制メッセージ付きで次の model ラウンドへ
+                        return true
+                    }
+                }
+                ActionLedger.Intervention.None -> Unit
             }
 
             val results = LinkedHashMap<String, ToolResult>()
@@ -2061,8 +2078,22 @@ class AgentEngine(
                     if (event.hasResponseOutput()) started = true
                     when (event) {
                         is StreamEvent.Batch -> event.events.forEach { observe(it) }
-                        is StreamEvent.TextDelta -> { text.append(event.text); send(SideEvent.Text(event.text)) }
-                        is StreamEvent.ThinkingDelta -> { thinking.append(event.text); send(SideEvent.Thinking(event.text)) }
+                        is StreamEvent.TextDelta -> {
+                            val g = StreamOutputGuard.accept(text, event.text, StreamOutputGuard.MAX_SIDE_CHARS)
+                            if (g.accepted.isNotEmpty()) {
+                                text.append(g.accepted)
+                                send(SideEvent.Text(g.accepted))
+                            }
+                            if (g.abort) return@observe
+                        }
+                        is StreamEvent.ThinkingDelta -> {
+                            val g = StreamOutputGuard.accept(thinking, event.text, StreamOutputGuard.MAX_SIDE_CHARS)
+                            if (g.accepted.isNotEmpty()) {
+                                thinking.append(g.accepted)
+                                send(SideEvent.Thinking(g.accepted))
+                            }
+                            if (g.abort) return@observe
+                        }
                         is StreamEvent.ToolCallReady -> calls += event.call
                         is StreamEvent.ToolCallBatch -> calls += event.calls
                         is StreamEvent.ResponseState -> responseState = event.state
