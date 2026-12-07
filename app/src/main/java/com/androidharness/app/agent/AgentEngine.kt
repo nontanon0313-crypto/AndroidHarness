@@ -750,6 +750,7 @@ class AgentEngine(
                     text = text,
                     calls = calls,
                     working = working,
+                    turnId = turnId,
                     conversation = conversation,
                     config = config,
                     seenAnswerFingerprints = seenAnswerFingerprints,
@@ -1423,6 +1424,7 @@ class AgentEngine(
         text: StringBuilder,
         calls: List<ToolCallData>,
         working: MutableList<ChatMessage>,
+        turnId: String,
         conversation: com.androidharness.app.data.ConversationConfig,
         config: ProviderConfig,
         seenAnswerFingerprints: MutableList<String>,
@@ -1440,7 +1442,7 @@ class AgentEngine(
         publishSideFn: suspend () -> Unit,
     ): NudgeNoneOutcome {
         val answerText = text.toString()
-        if (answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working)) {
+        if (answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working, turnId)) {
             emitEvent(
                 AgentEvent.Notice(
                     "同一内容の回答の繰り返しを検知しました。この実行を停止します。次の指示をください。",
@@ -4499,23 +4501,15 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
     /**
      * ラウンドをまたぐ同一・近似回答の連発を検知する（ツール有無を問わない）。
      */
+    /**
+     * 本文が現在のターンの過去のアシスタント回答と近似なら重複とみなす（ツール有無に関わらない）。
+     * 別ターン（新しいユーザー指示）の回答は比較しない（[RepeatedAnswerScope]、D-17）。
+     */
     private fun isRepeatedStatusAnswer(
         answerText: String,
         calls: List<ToolCallData>,
         working: List<ChatMessage>,
-    ): Boolean {
-        if (answerText.isBlank()) return false
-        // ツール有無に関わらず、本文が過去のアシスタント回答と近似なら重複とみなす。
-        // （ツール付きでも「確認します」宣言だけ連発する経路を塞ぐ。）
-        val priors = working.asReversed().filter { it.role == Role.ASSISTANT && it.text.isNotBlank() }.take(8)
-        var similarCount = 0
-        for (p in priors) {
-            if (OutputLoopDetector.answersSimilar(p.text, answerText)) {
-                similarCount++
-                if (similarCount >= 1) return true
-            }
-        }
-        return false
-    }
+        turnId: String,
+    ): Boolean = RepeatedAnswerScope.isRepeated(answerText, working, turnId)
 
 }
