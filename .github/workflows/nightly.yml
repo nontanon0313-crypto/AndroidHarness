@@ -46,6 +46,19 @@ jobs:
       - name: Install Vulkan shader compiler
         run: sudo apt-get update && sudo apt-get install -y glslc
 
+      # 毎回同じ鍵で debug APK に署名し、端末の debug 版へ上書きインストールできるようにする。
+      # 鍵はリポジトリに置かず、Secret（DEBUG_KEYSTORE_B64）から復元する。
+      - name: Restore stable debug signing key
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "${DEBUG_KEYSTORE_B64:-}" ]; then
+            echo "::error::DEBUG_KEYSTORE_B64 secret is not set"
+            exit 1
+          fi
+          mkdir -p signing-keys
+          printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > signing-keys/debug.keystore
+
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
