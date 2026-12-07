@@ -830,6 +830,11 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         dao.setWorkTaskRetryAfter(taskId, retryAfter, now)
     }
 
+    /** 前回の実行結果（検証の失敗理由など）を記録する。null で消去する。 */
+    suspend fun setWorkTaskInterruptionReason(taskId: String, reason: String?) {
+        dao.setWorkTaskInterruptionReason(taskId, reason, JstTimeUtils.nowEpochMillis())
+    }
+
     /** プロセス終了後に残った "進行中" タスクを "中断" に戻す（復旧用）。 */
     suspend fun resetStaleInProgress() {
         val now = JstTimeUtils.nowEpochMillis()

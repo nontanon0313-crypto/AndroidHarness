@@ -1261,6 +1261,10 @@ interface HarnessDao {
     @Query("UPDATE work_tasks SET retryAfter = :retryAfter, updatedAt = :now WHERE id = :id")
     suspend fun setWorkTaskRetryAfter(id: String, retryAfter: Long, now: Long)
 
+    /** 前回の実行結果（検証の失敗理由など）を記録する。次の再開プロンプトに載せる。 */
+    @Query("UPDATE work_tasks SET interruptionReason = :reason, updatedAt = :now WHERE id = :id")
+    suspend fun setWorkTaskInterruptionReason(id: String, reason: String?, now: Long)
+
     /** プロセス終了後の "進行中" タスクを "中断" に戻す（復旧用）。 */
     @Query("UPDATE work_tasks SET progressState = '中断', updatedAt = :now WHERE progressState = '進行中'")
     suspend fun resetStaleInProgress(now: Long)

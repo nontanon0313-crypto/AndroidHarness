@@ -313,13 +313,19 @@ class WorkResumptionManager(
         }
 
         private fun buildResumptionPrompt(task: WorkTaskEntity, reason: InterruptionReason): String {
+            val firstStart = task.progressState == WorkTimelineRepository.TASK_STATE_NOT_STARTED
+            val spec = CompletionVerifier.parse(task.verificationMethod)
             val sb = StringBuilder()
-            sb.append("【自律作業再開】\n")
+            sb.append(if (firstStart) "【自律作業開始】\n" else "【自律作業再開】\n")
             sb.append("タスク: ").append(task.title).append("\n")
             task.purpose?.let { sb.append("目的: ").append(it).append("\n") }
             task.completionCondition?.let { sb.append("完了条件: ").append(it).append("\n") }
-            sb.append("中断理由: ").append(reason.label).append("\n")
-            sb.append("保存済みの判断・イベント・状態を参照し、残りの作業を完了させてください。\n")
+            if (spec != null) {
+                sb.append("完了の判定（作業終了後にプログラムが確認します）:\n").append(CompletionVerifier.describe(spec)).append("\n")
+            }
+            if (!firstStart) sb.append("中断理由: ").append(reason.label).append("\n")
+            task.interruptionReason?.let { sb.append("前回の結果: ").append(it).append("\n") }
+            if (!firstStart) sb.append("保存済みの判断・イベント・状態を参照し、残りの作業を完了させてください。\n")
             sb.append("完了条件を満たしたら作業を終了してください。")
             return sb.toString()
         }

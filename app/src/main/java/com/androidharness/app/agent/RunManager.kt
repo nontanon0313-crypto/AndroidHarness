@@ -892,10 +892,31 @@ class RunManager(
                                         val saved = controls.flow(sid).value
                                         when {
                                             ended.finishedNotification || saved.completed -> {
-                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED)
-                                                // 完了したら自動再開の試行回数と遮断状態を戻す。
-                                                repo.saveResumptionAttemptCount(task.id, 0)
-                                                repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
+                                                // モデルが作業を終えただけでは「完了」にしない。
+                                                // 検証仕様をプログラムで実行し、合格したときだけ完了にする（T2-2）。
+                                                val spec = CompletionVerifier.parse(task.verificationMethod)
+                                                if (spec == null) {
+                                                    repo.setWorkTaskInterruptionReason(task.id,
+                                                        "検証仕様がないため完了を確認できません（verificationMethod に JSON の checks が必要）")
+                                                    repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                                                } else {
+                                                    val result = CompletionVerifier.verify(spec,
+                                                        CompletionVerifier.workspaceReader(runWorkspace))
+                                                    if (result.passed) {
+                                                        repo.setWorkTaskInterruptionReason(task.id, null)
+                                                        repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED,
+                                                            completedAt = JstTimeUtils.nowEpochMillis())
+                                                        // 完了したら自動再開の試行回数と遮断状態を戻す。
+                                                        repo.saveResumptionAttemptCount(task.id, 0)
+                                                        repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
+                                                    } else {
+                                                        // 不合格の理由を残し、待機後に再開させる。再開の上限は WorkResumptionManager が管理する。
+                                                        repo.setWorkTaskInterruptionReason(task.id, "検証失敗: ${result.summary()}")
+                                                        repo.setWorkTaskRetryAfter(task.id,
+                                                            JstTimeUtils.nowEpochMillis() + WorkResumptionManager.TRANSIENT_WAIT_MS)
+                                                        repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                                    }
+                                                }
                                             }
                                             ended.recoverableInterruption -> {
                                                 // 回復可能な中断。理由に応じた待機時間を置いてから自動再開の対象に戻す。
