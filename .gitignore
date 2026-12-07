@@ -37,6 +37,7 @@ graphify-out/
 docs/*
 !docs/configuration/
 !docs/harness.schema.json
+!docs/autonomy/
 screenshots/
 mock-server.js
 README.full.md
@@ -80,9 +81,9 @@ node_modules/
 .grok_fix_tmp/
 
 # --- Grok fix temporary source trees ---
-src/
-AgentEvent.kt
-OutputLoopDetector.kt
+/src/
+/AgentEvent.kt
+/OutputLoopDetector.kt
 GROK_FIX_REQUEST.md
 APPLY_COMPILE_FIX.sh
 android-harness-*.zip

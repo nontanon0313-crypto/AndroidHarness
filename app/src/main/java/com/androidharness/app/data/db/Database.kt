@@ -1221,6 +1221,13 @@ interface HarnessDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWorkTask(task: WorkTaskEntity)
 
+    /**
+     * 同じ ID の行が無い場合だけ登録する。既存行は一切変更しない。
+     * 戻り値は登録した行の rowId。既存行があり登録しなかった場合は -1。
+     */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertWorkTaskIfAbsent(task: WorkTaskEntity): Long
+
     @Query("SELECT * FROM work_tasks WHERE id = :id")
     suspend fun getWorkTask(id: String): WorkTaskEntity?
 

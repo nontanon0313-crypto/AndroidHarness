@@ -62,31 +62,31 @@ class HarnessApp : Application() {
         // 基本ルール（絶対条件・判断基準）の永続保存：アプリ起動時にWork Timelineに登録し、
         // チャットをまたいでも失われないようにする。
         memoryScope.launch {
-            container.workTimeline.insertBasicRule(
+            container.workTimeline.seedBasicRule(
                 id = "basic-rule-001",
                 title = "出力ループの禁止",
                 content = "同じコマンド・同じ操作を繰り返さない。結果未確定のまま再実行しない。ループ検知により同一失敗の連続実行を停止する。",
                 phase = 1,
             )
-            container.workTimeline.insertBasicRule(
+            container.workTimeline.seedBasicRule(
                 id = "basic-rule-002",
                 title = "コンテキストの永続化",
                 content = "作業状態・タスク進捗をWork Timelineに保存し、チャットをまたいでも失われないようにする。",
                 phase = 1,
             )
-            container.workTimeline.insertBasicRule(
+            container.workTimeline.seedBasicRule(
                 id = "basic-rule-003",
                 title = "依存関係の尊重",
                 content = "依存するタスクがすべて完了するまで、後続タスクを実行しない。",
                 phase = 1,
             )
-            container.workTimeline.insertBasicRule(
+            container.workTimeline.seedBasicRule(
                 id = "basic-rule-004",
                 title = "エラーの記録と再発防止",
                 content = "失敗したタスクの原因を記録し、再発防止ルールを保存する。同じ失敗の繰り返しを防ぐ。",
                 phase = 1,
             )
-            container.workTimeline.insertBasicRule(
+            container.workTimeline.seedBasicRule(
                 id = "basic-rule-005",
                 title = "完了条件の明確化",
                 content = "各タスクに完了条件と検証方法を定義し、未検証の完了宣言をしない。",
@@ -96,7 +96,7 @@ class HarnessApp : Application() {
         // マスタープラン親タスクとフェーズ1子タスクをWork Timelineに登録。
         // チャットをまたいでも失われないよう、DB（work_tasks テーブル）に保持する。
         memoryScope.launch {
-            container.workTimeline.insertWorkTask(
+            container.workTimeline.seedWorkTask(
                 id = "24ede8920430421295c2f6d20fde6c40",
                 parentId = null,
                 phase = null,
@@ -108,7 +108,7 @@ class HarnessApp : Application() {
                 dependsOn = null,
                 sessionId = null,
             )
-            container.workTimeline.insertWorkTask(
+            container.workTimeline.seedWorkTask(
                 id = "2ae2b13074634a6395b9a853d50db757",
                 parentId = "24ede8920430421295c2f6d20fde6c40",
                 phase = 1,
@@ -120,7 +120,7 @@ class HarnessApp : Application() {
                 dependsOn = null,
                 sessionId = null,
             )
-            container.workTimeline.insertWorkTask(
+            container.workTimeline.seedWorkTask(
                 id = "de5cab45640941e6b18d7cd5db9a669c",
                 parentId = "24ede8920430421295c2f6d20fde6c40",
                 phase = 1,

@@ -653,6 +653,67 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
     }
 
     /**
+     * 作業タスクを「存在しない場合だけ」登録する（アプリ起動時の定義登録用）。
+     *
+     * 既存行の進捗・再試行回数・Lease・セッション紐付け・完了日時は一切変更しない。
+     * [insertWorkTask]（REPLACE）は既存行を削除してから挿入するため、親行に使うと
+     * 外部キーの ON DELETE CASCADE により子タスクがすべて削除される。起動時の登録には使わないこと。
+     *
+     * @return true = 新規に登録した、false = 既に存在したため何もしなかった
+     */
+    suspend fun seedWorkTask(
+        id: String,
+        parentId: String? = null,
+        phase: Int? = null,
+        title: String,
+        purpose: String? = null,
+        completionCondition: String? = null,
+        verificationMethod: String? = null,
+        progressState: String = TASK_STATE_NOT_STARTED,
+        dependsOn: String? = null,
+        sessionId: String? = null,
+    ): Boolean {
+        val now = JstTimeUtils.nowEpochMillis()
+        val rowId = dao.insertWorkTaskIfAbsent(
+            WorkTaskEntity(
+                id = id,
+                parentId = parentId,
+                phase = phase,
+                title = title,
+                purpose = purpose,
+                completionCondition = completionCondition,
+                verificationMethod = verificationMethod,
+                progressState = progressState,
+                dependsOn = dependsOn,
+                sessionId = sessionId,
+                createdAt = now,
+                updatedAt = now,
+            )
+        )
+        return rowId != -1L
+    }
+
+    /**
+     * 基本ルールを「存在しない場合だけ」登録する（アプリ起動時用）。既存行は変更しない。
+     * 登録内容は [insertBasicRule] と同じ（マスタープラン直下・完了状態）。
+     */
+    suspend fun seedBasicRule(
+        id: String,
+        title: String,
+        content: String,
+        phase: Int? = null,
+    ): Boolean = seedWorkTask(
+        id = id,
+        parentId = "24ede8920430421295c2f6d20fde6c40",
+        phase = phase,
+        title = title,
+        purpose = content,
+        progressState = TASK_STATE_COMPLETED,
+        dependsOn = null,
+        sessionId = null,
+    )
+
+    /**
      * 大きな作業を複数の小さなタスクに分解して登録する。
      *
      * 各サブタスクは独立して実行・検証可能な粒度に分解されることを前提とする。
