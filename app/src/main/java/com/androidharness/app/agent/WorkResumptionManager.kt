@@ -31,6 +31,8 @@ interface WorkResumptionDeps {
     suspend fun resetStaleRunning()
     /** 再開候補のタスク（未完了・依存解決済み）。 */
     suspend fun runnableTasks(): List<WorkTaskEntity>
+    /** 未完了（未着手・進行中・中断）の子タスクを持つ親タスクの ID。子が終わるまで親は再開しない。 */
+    suspend fun parentsWithActiveChildren(): Set<String>
     /** 再試行可能時刻を記録する。 */
     suspend fun setRetryAfter(taskId: String, retryAfter: Long)
     /** 通算再試行回数を永続化する。 */
@@ -121,10 +123,12 @@ class WorkResumptionManager(
         // 実行中の Run は Lease を延長し続ける。期限切れは所有者が消えた Lease だけ。
         runCatching { deps.reclaimExpiredLeases() }
         val now = JstTimeUtils.nowEpochMillis()
+        val waitingParents = deps.parentsWithActiveChildren()
         val tasks = deps.runnableTasks()
             .filter { it.phase != null }
             .filter { it.progressState in RESUMABLE_STATES }
             .filter { it.retryAfter == null || it.retryAfter <= now }
+            .filter { it.id !in waitingParents }
         val started = mutableListOf<String>()
         for (task in tasks) {
             if (!resuming.add(task.id)) continue
@@ -222,6 +226,13 @@ class WorkResumptionManager(
         /** サーキットブレーカー状態。 */
         const val CIRCUIT_BREAKER_OPEN = "open"
         const val CIRCUIT_BREAKER_CLOSED = "closed"
+
+        /** 親タスクの再開を待たせる子タスクの状態（失敗した子は親の判断に戻すため含めない）。 */
+        val ACTIVE_CHILD_STATES = setOf(
+            WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+            WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
+            WorkTimelineRepository.TASK_STATE_PAUSED,
+        )
 
         /** 自動再開の対象になる進捗状態。 */
         val RESUMABLE_STATES = setOf(
@@ -355,6 +366,10 @@ private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
     override suspend fun resetStaleInProgress() = c.workTimeline.resetStaleInProgress()
     override suspend fun resetStaleRunning() = c.workTimeline.resetStaleRunning()
     override suspend fun runnableTasks(): List<WorkTaskEntity> = c.workTimeline.getRunnableWorkTasks()
+    override suspend fun parentsWithActiveChildren(): Set<String> = c.workTimeline.getUnfinishedWorkTasks()
+        .filter { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }
+        .mapNotNull { it.parentId }
+        .toSet()
     override suspend fun setRetryAfter(taskId: String, retryAfter: Long) =
         c.workTimeline.setWorkTaskRetryAfter(taskId, retryAfter)
     override suspend fun saveRetryCount(taskId: String, count: Int) =

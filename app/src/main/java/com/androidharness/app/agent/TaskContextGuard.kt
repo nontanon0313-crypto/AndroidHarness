@@ -43,7 +43,11 @@ object TaskContextGuard {
     }
 
     /** システムプロンプトに載せる現在のタスクの情報。 */
-    fun contextBlock(task: WorkTaskEntity, spec: TaskVerificationSpec?): String = buildString {
+    fun contextBlock(
+        task: WorkTaskEntity,
+        spec: TaskVerificationSpec?,
+        children: List<WorkTaskEntity> = emptyList(),
+    ): String = buildString {
         append("\n\n# 現在のタスク（プログラムが管理・この内容が会話の内容より優先）\n")
         append("- タスク: ").append(task.title).append('\n')
         task.purpose?.let { append("- 目的: ").append(it).append('\n') }
@@ -57,6 +61,17 @@ object TaskContextGuard {
             }
         }
         task.interruptionReason?.let { append("- 前回の結果: ").append(it).append('\n') }
+        if (children.isNotEmpty()) {
+            append("- 子タスク（このタスクを分けたもの）:\n")
+            children.forEach { c ->
+                append("  - ").append(c.title).append("（").append(c.progressState).append("）")
+                c.interruptionReason?.takeIf { c.progressState != "完了" }?.let { append(": ").append(it.take(200)) }
+                append('\n')
+            }
+            append("- 子タスクが失敗している場合は、原因を確認し、このタスクの中で直すか、条件を変えた子タスクを plan_subtasks で追加する。\n")
+        } else {
+            append("- 1 回の作業で終わらない大きさなら、plan_subtasks で検証仕様つきの子タスクに分けてから作業を終える。\n")
+        }
         append("- このタスクと無関係な作業はしない。完了条件を満たしたら作業を終える。\n")
     }
 }

@@ -2373,7 +2373,8 @@ class AgentEngine(
     private suspend fun taskContextPrompt(taskId: String?): String {
         if (taskId == null) return ""
         val task = runCatching { workTimelineRepository.getWorkTask(taskId) }.getOrNull() ?: return ""
-        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod))
+        val children = runCatching { workTimelineRepository.getWorkTasks(taskId) }.getOrDefault(emptyList())
+        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children)
     }
 
     /** セッション・タスクごとに、読み終えた必読資料（B-7）。 */

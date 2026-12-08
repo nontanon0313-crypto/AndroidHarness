@@ -48,6 +48,9 @@ class WorkResumptionManagerTest {
         override suspend fun resetStaleInProgress() = resetStaleInProgressImpl()
         override suspend fun resetStaleRunning() { runningResetCount++ }
         override suspend fun runnableTasks(): List<WorkTaskEntity> = rows.values.toList()
+        override suspend fun parentsWithActiveChildren(): Set<String> = rows.values
+            .filter { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }
+            .mapNotNull { it.parentId }.toSet()
         override suspend fun setRetryAfter(taskId: String, retryAfter: Long) {
             this.retryAfter[taskId] = retryAfter
             rows[taskId] = rows.getValue(taskId).copy(retryAfter = retryAfter)
@@ -71,8 +74,9 @@ class WorkResumptionManagerTest {
         phase: Int? = 1,
         retryAfter: Long? = null,
         resumptionAttemptCount: Int = 0,
+        parentId: String? = null,
     ) = WorkTaskEntity(
-        id = id, phase = phase, title = "task-$id", progressState = state,
+        id = id, parentId = parentId, phase = phase, title = "task-$id", progressState = state,
         createdAt = 0, updatedAt = 0, retryAfter = retryAfter,
         resumptionAttemptCount = resumptionAttemptCount,
     )
@@ -129,6 +133,26 @@ class WorkResumptionManagerTest {
         ))
         assertTrue(manager(deps).detectAndResume().isEmpty())
         assertTrue(deps.calls.isEmpty())
+    }
+
+    @Test
+    fun `未完了の子タスクがある親は再開せず子を先に開始する`() = runBlocking {
+        val deps = FakeDeps(listOf(
+            task("parent", WorkTimelineRepository.TASK_STATE_PAUSED),
+            task("child", parentId = "parent"),
+        ))
+        assertEquals(listOf("child"), manager(deps).detectAndResume())
+        assertEquals(listOf("child"), deps.calls)
+    }
+
+    @Test
+    fun `子タスクがすべて完了または失敗なら親を再開する`() = runBlocking {
+        val deps = FakeDeps(listOf(
+            task("parent", WorkTimelineRepository.TASK_STATE_PAUSED),
+            task("done", WorkTimelineRepository.TASK_STATE_COMPLETED, parentId = "parent"),
+            task("failed", WorkTimelineRepository.TASK_STATE_FAILED, parentId = "parent"),
+        ))
+        assertEquals(listOf("parent"), manager(deps).detectAndResume())
     }
 
     @Test

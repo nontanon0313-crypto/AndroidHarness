@@ -895,7 +895,15 @@ class RunManager(
                                                 // モデルが作業を終えただけでは「完了」にしない。
                                                 // 検証仕様をプログラムで実行し、合格したときだけ完了にする（T2-2）。
                                                 val spec = CompletionVerifier.parse(task.verificationMethod)
-                                                if (spec == null) {
+                                                val activeChildren = repo.getWorkTasks(task.id)
+                                                    .count { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }
+                                                if (activeChildren > 0) {
+                                                    // 子タスクに分けた（T5-1）。子がすべて終わるまで待ち、その後に親を再開して検証する。
+                                                    // 失敗ではないため試行回数は戻す。
+                                                    repo.setWorkTaskInterruptionReason(task.id, "子タスクの完了待ち（${activeChildren} 件）")
+                                                    repo.saveResumptionAttemptCount(task.id, 0)
+                                                    repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                                } else if (spec == null) {
                                                     repo.setWorkTaskInterruptionReason(task.id,
                                                         "検証仕様がないため完了を確認できません（verificationMethod に JSON の checks が必要）")
                                                     repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
