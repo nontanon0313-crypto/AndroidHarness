@@ -83,6 +83,8 @@ class WorkResumptionManager(
      * 障害記録。null の場合は記録を行わず従来どおり動作する。
      */
     private val errorRecorder: ErrorRecordRepository? = null,
+    /** 指定ミリ秒後に再開判定を予約する（待機中のタスクを時刻どおりに再開するため）。 */
+    private val scheduleWake: (Long) -> Unit = {},
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -193,12 +195,27 @@ class WorkResumptionManager(
                 resuming.remove(task.id)
             }
         }
+        // 待機中（再開可能時刻が未来）のタスクがあれば、その時刻に次の判定を予約する。
+        runCatching { nextWakeDelay(deps.runnableTasks(), JstTimeUtils.nowEpochMillis()) }
+            .getOrNull()?.let { runCatching { scheduleWake(it) } }
         started
     }
 
     suspend fun trigger(): List<String> = detectAndResume()
 
     companion object {
+        /**
+         * 待機中のタスクのうち最も早い再開可能時刻までのミリ秒。無ければ null。
+         * ユーザー停止（再開可能時刻が無期限）は対象外。
+         */
+        fun nextWakeDelay(tasks: List<WorkTaskEntity>, now: Long): Long? = tasks
+            .asSequence()
+            .filter { it.phase != null && it.progressState in RESUMABLE_STATES }
+            .mapNotNull { it.retryAfter }
+            .filter { it > now && it != Long.MAX_VALUE }
+            .minOrNull()
+            ?.let { it - now }
+
         /** 自動再開の上限。DB に保存された通算回数と比較する。 */
         const val MAX_RETRY = 3
 
@@ -235,6 +252,7 @@ class WorkResumptionManager(
             classify = { task -> classifyInterruptionText(interruptionText(c, task)) },
             resumeTask = { task, reason -> resumeTaskWithContainer(c, task, reason) },
             errorRecorder = c.errorRecordRepository,
+            scheduleWake = { delay -> com.androidharness.app.automation.ResumptionWorker.scheduleWake(c.appContext, delay) },
         )
 
         /** 中断理由の判定に使うテキストを組み立てる。 */

@@ -935,6 +935,8 @@ class RunManager(
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                         }
                                     }
+                                    // 依存が解けた次のタスクや待機中のタスクを拾うため、再開判定を予約する（T1-6）。
+                                    runCatching { onTaskSeriesEnded?.invoke() }
                                 }
                             }
                         }
@@ -963,6 +965,7 @@ class RunManager(
                                         repo.updateWorkTaskProgress(id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                     }
                                 }
+                                runCatching { onTaskSeriesEnded?.invoke() }
                             }
                             controls.update(sid) { it.copy(status = "paused", reason = reason) }
                             stateOf(sid).update { it.copy(error = reason) }
@@ -983,6 +986,12 @@ class RunManager(
         }
         return sid
     }
+
+    /**
+     * タスクの実行系列が終わったときに呼ぶ（次の再開判定の予約に使う）。
+     * Run の後処理の中で再開判定を直接実行すると Run の開始処理と競合し得るため、予約だけを行う。
+     */
+    @Volatile var onTaskSeriesEnded: (() -> Unit)? = null
 
     /** タスクごとの Lease 延長ジョブ。実行系列（自動継続を含む）の間だけ動く。 */
     private val leaseHeartbeats = java.util.concurrent.ConcurrentHashMap<String, Job>()

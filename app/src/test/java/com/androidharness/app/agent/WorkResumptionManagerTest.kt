@@ -236,6 +236,43 @@ class WorkResumptionManagerTest {
     }
 
     @Test
+    fun `待機中タスクの最も早い再開可能時刻までの時間を返す`() {
+        val now = 1_000_000L
+        val tasks = listOf(
+            task("late", WorkTimelineRepository.TASK_STATE_PAUSED, retryAfter = now + 300_000),
+            task("soon", WorkTimelineRepository.TASK_STATE_PAUSED, retryAfter = now + 60_000),
+            task("past", WorkTimelineRepository.TASK_STATE_PAUSED, retryAfter = now - 1),
+            task("user", WorkTimelineRepository.TASK_STATE_PAUSED, retryAfter = Long.MAX_VALUE),
+            task("done", WorkTimelineRepository.TASK_STATE_COMPLETED, retryAfter = now + 1_000),
+            task("master", WorkTimelineRepository.TASK_STATE_PAUSED, phase = null, retryAfter = now + 1_000),
+        )
+        assertEquals(60_000L, WorkResumptionManager.nextWakeDelay(tasks, now))
+        assertEquals(null, WorkResumptionManager.nextWakeDelay(tasks.filter { it.id in setOf("past", "user", "done") }, now))
+    }
+
+    @Test
+    fun `開始失敗で待機になったタスクの再開判定を予約する`() = runBlocking {
+        val deps = FakeDeps(listOf(task("q")), classify = { InterruptionReason.API_QUOTA })
+        deps.resume = { _, _ -> ResumeOutcome.FAILED }
+        val wakes = mutableListOf<Long>()
+        val m = WorkResumptionManager(deps = deps, classify = deps.classify,
+            resumeTask = { t, r -> deps.resume(t, r) }, scheduleWake = { wakes += it })
+        m.detectAndResume()
+        assertEquals(1, wakes.size)
+        assertTrue(wakes[0] in (WorkResumptionManager.QUOTA_WAIT_MS - 10_000)..WorkResumptionManager.QUOTA_WAIT_MS)
+    }
+
+    @Test
+    fun `待機中のタスクが無ければ再開判定を予約しない`() = runBlocking {
+        val deps = FakeDeps(listOf(task("a")))
+        val wakes = mutableListOf<Long>()
+        val m = WorkResumptionManager(deps = deps, classify = deps.classify,
+            resumeTask = { t, r -> deps.resume(t, r) }, scheduleWake = { wakes += it })
+        m.detectAndResume()
+        assertTrue(wakes.isEmpty())
+    }
+
+    @Test
     fun `復旧処理はプロセスごとに1回だけ実行する`() = runBlocking {
         val deps = FakeDeps(emptyList())
         val m = manager(deps)

@@ -136,6 +136,8 @@ class HarnessApp : Application() {
         // 未完了タスクの自律再開：アプリ起動時（およびバックグラウンド復帰）に
         // 依存が完了した未完了タスクを検出してAI作業を再開する。
         container.workResumptionManager.onAppStart()
+        // アプリを操作しなくても一定間隔で未完了タスクを拾う（T1-6）。
+        com.androidharness.app.automation.ResumptionWorker.schedulePeriodic(this)
         runCatching {
             androidx.work.WorkManager.getInstance(this)
                 .enqueueUniqueWork(
@@ -568,7 +570,9 @@ class AppContainer(val appContext: Context) {
     val githubRepositories = com.androidharness.app.github.GitHubWorkspaces(this)
     val automation = com.androidharness.app.automation.AutomationManager(this)
     /** 未完了タスクの自律再開をトリガーするマネージャー。 */
-    val workResumptionManager = com.androidharness.app.agent.WorkResumptionManager.fromContainer(this)
+    val workResumptionManager = com.androidharness.app.agent.WorkResumptionManager.fromContainer(this).also {
+        runManager.onTaskSeriesEnded = { com.androidharness.app.automation.ResumptionWorker.scheduleNow(appContext) }
+    }
     val reminders = com.androidharness.app.reminders.ReminderManager(appContext)
     val clockAlarms = com.androidharness.app.reminders.ClockAlarms(appContext)
     val projectDeletion = com.androidharness.app.workspace.ProjectDeletion(this)
