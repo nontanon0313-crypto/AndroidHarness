@@ -2380,7 +2380,9 @@ class AgentEngine(
                 (if (e.resolvedAt != null) "（解決済み）" else "") + e.message
             }
         }.getOrNull().orEmpty()
-        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons)
+        val rules = runCatching { workTimelineRepository.getBasicRules() }.getOrDefault(emptyList())
+            .map { r -> r.title + (r.purpose?.let { "：$it" } ?: "") }
+        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons, rules)
     }
 
     /** 過去の失敗の参照先（T4-2）。null なら載せない。 */

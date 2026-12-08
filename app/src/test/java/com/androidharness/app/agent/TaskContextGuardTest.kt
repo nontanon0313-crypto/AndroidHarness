@@ -81,4 +81,21 @@ class TaskContextGuardTest {
             assertTrue("missing: $it\n$block", block.contains(it))
         }
     }
+
+    @Test
+    fun basicRulesAreAddedEveryTime() {
+        val task = WorkTaskEntity(id = "t", title = "T", progressState = "進行中", createdAt = 0, updatedAt = 0)
+        val block = TaskContextGuard.contextBlock(task, null, rules = listOf("出力ループの禁止：同じ操作を繰り返さない"))
+        assertTrue(block.contains("# 基本ルール（常に守る）\n- 出力ループの禁止：同じ操作を繰り返さない"))
+        assertTrue(!TaskContextGuard.contextBlock(task, null).contains("# 基本ルール"))
+    }
+
+    @Test
+    fun onlyRuleIdsAreBasicRules() {
+        fun t(id: String, state: String) = WorkTaskEntity(id = id, title = id, progressState = state, createdAt = 0, updatedAt = 0)
+        val repo = com.androidharness.app.data.WorkTimelineRepository
+        assertTrue(repo.isBasicRule(t("basic-rule-001", "完了")))
+        assertTrue(!repo.isBasicRule(t("24ede.part1", "完了")))
+        assertTrue(!repo.isBasicRule(t("basic-rule-009", "未着手")))
+    }
 }

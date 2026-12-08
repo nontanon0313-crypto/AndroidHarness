@@ -28,6 +28,13 @@ import java.util.concurrent.ConcurrentHashMap
 open class WorkTimelineRepository(private val dao: HarnessDao) {
 
     companion object {
+        /** 基本ルールの ID の接頭辞（D-2）。 */
+        const val BASIC_RULE_ID_PREFIX = "basic-rule-"
+
+        /** 基本ルールの行か。ルールは完了状態で登録され、ID の接頭辞で作業タスクと区別する。 */
+        fun isBasicRule(task: WorkTaskEntity): Boolean =
+            task.id.startsWith(BASIC_RULE_ID_PREFIX) && task.progressState == TASK_STATE_COMPLETED
+
         /** Lease の既定有効期限（ミリ秒）。30 秒。 */
         /**
          * Lease の有効期限。実行中の Run は [LEASE_HEARTBEAT_MS] ごとに延長する。
@@ -885,12 +892,12 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
 
     /**
      * 登録済みの全基本ルールを取得する。
-     * 親タスク（マスタープラン）直下の、progressState が "完了" のタスクを返す。
+     * ID が [BASIC_RULE_ID_PREFIX] で始まる行だけを返す（完了した子タスクを混ぜない。D-2）。
      */
-    suspend fun getBasicRules(): List<WorkTaskEntity> {
-        return getWorkTasks(parentId = "24ede8920430421295c2f6d20fde6c40")
-            .filter { it.progressState == TASK_STATE_COMPLETED }
-    }
+    suspend fun getBasicRules(): List<WorkTaskEntity> =
+        getWorkTasks(parentId = "24ede8920430421295c2f6d20fde6c40")
+            .filter { isBasicRule(it) }
+            .sortedBy { it.id }
 
     /**
      * 指定 ID の基本ルールを取得する。

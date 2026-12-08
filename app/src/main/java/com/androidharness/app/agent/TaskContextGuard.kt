@@ -49,6 +49,8 @@ object TaskContextGuard {
         children: List<WorkTaskEntity> = emptyList(),
         /** 過去の失敗（他のタスクを含む）。同じ失敗を繰り返さないために載せる（T4-2）。 */
         lessons: List<String> = emptyList(),
+        /** 基本ルール（題名: 内容）。会話が長くなっても忘れないよう毎回載せる（B-6）。 */
+        rules: List<String> = emptyList(),
     ): String = buildString {
         append("\n\n# 現在のタスク（プログラムが管理・この内容が会話の内容より優先）\n")
         append("- タスク: ").append(task.title).append('\n')
@@ -75,6 +77,10 @@ object TaskContextGuard {
             append("- 1 回の作業で終わらない大きさなら、plan_subtasks で検証仕様つきの子タスクに分けてから作業を終える。\n")
         }
         append("- このタスクと無関係な作業はしない。完了条件を満たしたら作業を終える。\n")
+        if (rules.isNotEmpty()) {
+            append("\n# 基本ルール（常に守る）\n")
+            rules.forEach { append("- ").append(it).append('\n') }
+        }
         if (lessons.isNotEmpty()) {
             append("\n# 過去の失敗（同じ失敗を繰り返さない。同じ方法を取る場合は、条件を変えた根拠を示す）\n")
             lessons.forEach { append("- ").append(it.take(LESSON_MAX_CHARS)).append('\n') }
