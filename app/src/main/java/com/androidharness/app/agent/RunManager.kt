@@ -904,9 +904,10 @@ class RunManager(
                                                     repo.saveResumptionAttemptCount(task.id, 0)
                                                     repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                                 } else if (spec == null) {
-                                                    repo.setWorkTaskInterruptionReason(task.id,
-                                                        "検証仕様がないため完了を確認できません（verificationMethod に JSON の checks が必要）")
+                                                    val reason = "検証仕様がないため完了を確認できません（verificationMethod に JSON の checks が必要）"
+                                                    repo.setWorkTaskInterruptionReason(task.id, reason)
                                                     repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                                                    recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid, reason)
                                                 } else {
                                                     val result = CompletionVerifier.verify(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace))
@@ -917,7 +918,11 @@ class RunManager(
                                                         // 完了したら自動再開の試行回数と遮断状態を戻す。
                                                         repo.saveResumptionAttemptCount(task.id, 0)
                                                         repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
+                                                        // このタスクの過去の失敗は解決済みにする（教訓としては残る）。
+                                                        runCatching { errorRecords?.resolveTaskErrors(task.id, "検証に合格して完了") }
                                                     } else {
+                                                        recordTaskFailure(com.androidharness.app.data.ErrorClass.VERIFICATION_FAILED,
+                                                            task, sid, "検証失敗: ${result.summary()}")
                                                         // 不合格の理由を残し、待機後に再開させる。再開の上限は WorkResumptionManager が管理する。
                                                         repo.setWorkTaskInterruptionReason(task.id, "検証失敗: ${result.summary()}")
                                                         repo.setWorkTaskRetryAfter(task.id,
@@ -928,8 +933,14 @@ class RunManager(
                                             }
                                             ended.recoverableInterruption -> {
                                                 // 回復可能な中断。理由に応じた待機時間を置いてから自動再開の対象に戻す。
-                                                val wait = WorkResumptionManager.waitMillisFor(
-                                                    classifyInterruptionText(saved.reason.orEmpty()))
+                                                val reasonClass = classifyInterruptionText(saved.reason.orEmpty())
+                                                if (reasonClass == InterruptionReason.API_QUOTA) {
+                                                    // 利用制限（トークン切れ）はタスクの失敗ではない。回復時刻が分からないため、
+                                                    // 試行回数を戻して、回復するまで待機と再開を繰り返す（B-8）。
+                                                    repo.saveResumptionAttemptCount(task.id,
+                                                        (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
+                                                }
+                                                val wait = WorkResumptionManager.waitMillisFor(reasonClass)
                                                 repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + wait)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }
@@ -939,8 +950,11 @@ class RunManager(
                                                 repo.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }
-                                            else ->
+                                            else -> {
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                                                recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid,
+                                                    "回復できない停止: ${saved.reason ?: "理由不明"}")
+                                            }
                                         }
                                     }
                                     // 依存が解けた次のタスクや待機中のタスクを拾うため、再開判定を予約する（T1-6）。
@@ -1000,6 +1014,28 @@ class RunManager(
      * Run の後処理の中で再開判定を直接実行すると Run の開始処理と競合し得るため、予約だけを行う。
      */
     @Volatile var onTaskSeriesEnded: (() -> Unit)? = null
+
+    /** 失敗の記録先（T4-1）。null なら記録しない。 */
+    @Volatile var errorRecords: com.androidharness.app.data.ErrorRecordRepository? = null
+
+    private suspend fun recordTaskFailure(
+        errorClass: com.androidharness.app.data.ErrorClass,
+        task: com.androidharness.app.data.db.WorkTaskEntity,
+        sessionId: String,
+        message: String,
+    ) {
+        runCatching {
+            errorRecords?.recordFailure(
+                stage = com.androidharness.app.data.ErrorStage.RUN,
+                errorClass = errorClass,
+                message = "タスク「${task.title}」: $message",
+                taskId = task.id,
+                sessionId = sessionId,
+                // 同じタスクの同じ失敗は 1 行にまとめる。
+                dedupKey = "${errorClass.name}|${task.id}|${message.hashCode()}",
+            )
+        }
+    }
 
     /** タスクごとの Lease 延長ジョブ。実行系列（自動継続を含む）の間だけ動く。 */
     private val leaseHeartbeats = java.util.concurrent.ConcurrentHashMap<String, Job>()

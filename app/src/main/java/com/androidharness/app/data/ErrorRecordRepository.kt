@@ -18,6 +18,10 @@ enum class ErrorClass(
     NETWORK_ERROR("通信エラー", transient = true),
     CONTEXT_LIMIT("コンテキスト上限", transient = true),
     UNKNOWN("原因不明", transient = false),
+    /** 自動実行タスクの成果物がプログラムの検証に合格しなかった（T4-1）。 */
+    VERIFICATION_FAILED("検証不合格", transient = false),
+    /** 自動実行タスクが失敗で終わった（検証仕様なし・再開上限など）（T4-1）。 */
+    TASK_FAILED("タスク失敗", transient = false),
 }
 
 /** 処理段階。 */
@@ -37,6 +41,15 @@ enum class ErrorStage(val label: String) {
  * 原因が不明な場合も「原因不明」として証拠（メッセージ・スタックトレース・ログ参照）を残す。
  */
 class ErrorRecordRepository(private val dao: HarnessDao) {
+
+    companion object {
+        /** 次のタスクに教訓として伝える失敗の種類（T4-2）。 */
+        val LESSON_CLASSES = setOf(
+            ErrorClass.VERIFICATION_FAILED.name,
+            ErrorClass.TASK_FAILED.name,
+            ErrorClass.BUILD_FAILED.name,
+        )
+    }
 
     /** 秘密情報パターン（API キー、トークン、パスワード等をマスクする）。 */
     private val SECRET_PATTERNS = listOf(
@@ -123,6 +136,21 @@ class ErrorRecordRepository(private val dao: HarnessDao) {
 
     suspend fun getErrorsByTask(taskId: String): List<ErrorRecordEntity> =
         dao.getErrorRecordsByTask(taskId)
+
+    /**
+     * 次のタスクに伝える「過去の失敗」（T4-2）。新しい順に [limit] 件。
+     * 作業の成果に関わる失敗（検証不合格・タスク失敗・ビルド失敗）だけを対象にする。
+     * 通信・利用制限・プロバイダーの障害は作業の教訓にならないため除く。
+     */
+    suspend fun recentLessons(limit: Int = 5): List<ErrorRecordEntity> =
+        dao.getErrorRecords(100)
+            .filter { it.errorClass in LESSON_CLASSES }
+            .take(limit)
+
+    /** タスクの未解決の失敗をすべて解決済みにする（タスクが検証に合格して完了したとき）。 */
+    suspend fun resolveTaskErrors(taskId: String, resolution: String) {
+        dao.getErrorRecordsByTask(taskId).filter { it.resolvedAt == null }.forEach { markResolved(it.id, resolution) }
+    }
 
     suspend fun getUnresolvedErrors(limit: Int = 200): List<ErrorRecordEntity> =
         dao.getUnresolvedErrorRecords(limit)

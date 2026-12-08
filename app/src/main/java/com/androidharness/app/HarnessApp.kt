@@ -572,6 +572,9 @@ class AppContainer(val appContext: Context) {
     /** 未完了タスクの自律再開をトリガーするマネージャー。 */
     val workResumptionManager = com.androidharness.app.agent.WorkResumptionManager.fromContainer(this).also {
         runManager.onTaskSeriesEnded = { com.androidharness.app.automation.ResumptionWorker.scheduleNow(appContext) }
+        // 失敗の記録と、次のタスクへの教訓の受け渡し（T4）。
+        runManager.errorRecords = errorRecordRepository
+        engine.errorRecords = errorRecordRepository
     }
     val reminders = com.androidharness.app.reminders.ReminderManager(appContext)
     val clockAlarms = com.androidharness.app.reminders.ClockAlarms(appContext)

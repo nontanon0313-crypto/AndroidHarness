@@ -49,6 +49,17 @@ class TaskContextGuardTest {
     }
 
     @Test
+    fun lessonsAreAddedAndTruncated() {
+        val task = WorkTaskEntity(id = "t", title = "T", progressState = "未着手", createdAt = 0, updatedAt = 0)
+        val long = "タスク「A」: 検証失敗: " + "x".repeat(500)
+        val block = TaskContextGuard.contextBlock(task, null, lessons = listOf("タスク「B」: 検証失敗: 不合格: b.txt", long))
+        assertTrue(block, block.contains("# 過去の失敗"))
+        assertTrue(block, block.contains("b.txt"))
+        assertTrue(block, !block.contains("x".repeat(TaskContextGuard.LESSON_MAX_CHARS)))
+        assertTrue(!TaskContextGuard.contextBlock(task, null).contains("# 過去の失敗"))
+    }
+
+    @Test
     fun specParsesRequiredReads() {
         val spec = CompletionVerifier.parse(
             """{"checks":[{"type":"file_exists","path":"a.txt"}],"requiredReads":["AGENTS.md"]}""")

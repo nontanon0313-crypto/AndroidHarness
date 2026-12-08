@@ -2375,8 +2375,16 @@ class AgentEngine(
         if (taskId == null) return ""
         val task = runCatching { workTimelineRepository.getWorkTask(taskId) }.getOrNull() ?: return ""
         val children = runCatching { workTimelineRepository.getWorkTasks(taskId) }.getOrDefault(emptyList())
-        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children)
+        val lessons = runCatching {
+            errorRecords?.recentLessons()?.map { e ->
+                (if (e.resolvedAt != null) "（解決済み）" else "") + e.message
+            }
+        }.getOrNull().orEmpty()
+        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons)
     }
+
+    /** 過去の失敗の参照先（T4-2）。null なら載せない。 */
+    @Volatile var errorRecords: com.androidharness.app.data.ErrorRecordRepository? = null
 
     /** セッション・タスクごとに、読み終えた必読資料（B-7）。 */
     private val taskReadsDone = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()

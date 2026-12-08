@@ -403,7 +403,8 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             lower.contains("ユーザーによる一時停止") -> InterruptionReason.USER_PAUSED
         lower.contains("クォータ") || lower.contains("quota") || lower.contains("レート") ||
             lower.contains("rate limit") || lower.contains("rate_limit") || lower.contains("429") ||
-            lower.contains("too many requests") -> InterruptionReason.API_QUOTA
+            lower.contains("too many requests") || lower.contains("利用制限") ||
+            StreamRetrier.isRateLimitMessage(rawText) -> InterruptionReason.API_QUOTA
         lower.contains("コンテキスト") || lower.contains("context") || lower.contains("上限") ->
             InterruptionReason.CONTEXT_LIMIT
         lower.contains("通信") || lower.contains("network") || lower.contains("接続") || lower.contains("connection") ||

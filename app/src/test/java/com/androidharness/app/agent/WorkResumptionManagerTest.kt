@@ -327,6 +327,13 @@ class WorkResumptionManagerTest {
     }
 
     @Test
+    fun `利用制限の多様な表現をクォータとして分類する`() {
+        listOf("Resource exhausted", "Quota exceeded for model", "HTTP 429", "API の利用制限に達しました").forEach {
+            assertEquals(it, InterruptionReason.API_QUOTA, classifyInterruptionText(it))
+        }
+    }
+
+    @Test
     fun `rate limitとcontext limitが正しく分類される`() {
         assertEquals(
             InterruptionReason.API_QUOTA,

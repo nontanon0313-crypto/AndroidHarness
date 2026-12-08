@@ -47,6 +47,8 @@ object TaskContextGuard {
         task: WorkTaskEntity,
         spec: TaskVerificationSpec?,
         children: List<WorkTaskEntity> = emptyList(),
+        /** 過去の失敗（他のタスクを含む）。同じ失敗を繰り返さないために載せる（T4-2）。 */
+        lessons: List<String> = emptyList(),
     ): String = buildString {
         append("\n\n# 現在のタスク（プログラムが管理・この内容が会話の内容より優先）\n")
         append("- タスク: ").append(task.title).append('\n')
@@ -73,5 +75,12 @@ object TaskContextGuard {
             append("- 1 回の作業で終わらない大きさなら、plan_subtasks で検証仕様つきの子タスクに分けてから作業を終える。\n")
         }
         append("- このタスクと無関係な作業はしない。完了条件を満たしたら作業を終える。\n")
+        if (lessons.isNotEmpty()) {
+            append("\n# 過去の失敗（同じ失敗を繰り返さない。同じ方法を取る場合は、条件を変えた根拠を示す）\n")
+            lessons.forEach { append("- ").append(it.take(LESSON_MAX_CHARS)).append('\n') }
+        }
     }
+
+    /** 1 件の失敗をプロンプトに載せる最大文字数（長いログでコンテキストを埋めない）。 */
+    const val LESSON_MAX_CHARS = 200
 }
