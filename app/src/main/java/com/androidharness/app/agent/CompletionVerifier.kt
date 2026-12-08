@@ -9,12 +9,20 @@ import kotlinx.serialization.json.Json
  *
  * `work_tasks.verificationMethod` に JSON で保存する。例:
  * ```
- * {"checks":[{"type":"file_line_equals","path":"resume_check.txt","line":1,"text":"RESUME-OK"}]}
+ * {"checks":[{"type":"file_line_equals","path":"resume_check.txt","line":1,"text":"RESUME-OK"}],
+ *  "requiredReads":["AGENTS.md"]}
  * ```
  * すべての check が合格したときだけタスクを「完了」にする。モデルの自己申告では完了にしない。
  */
 @Serializable
-data class TaskVerificationSpec(val checks: List<TaskVerificationCheck>)
+data class TaskVerificationSpec(
+    val checks: List<TaskVerificationCheck>,
+    /**
+     * 作業を始める前に必ず読む資料（ワークスペースからの相対パス）。
+     * すべて read_file で読むまで、読み取り以外のツール実行をプログラムが拒否する（T3-3 / B-7）。
+     */
+    val requiredReads: List<String> = emptyList(),
+)
 
 /**
  * 1 件の確認項目。path はタスクを実行したワークスペースからの相対パス。

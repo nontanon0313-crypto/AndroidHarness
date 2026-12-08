@@ -466,7 +466,8 @@ class AgentEngine(
             if (!agentContextEnabled) "" else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery) { memories ->
                 suppliedMemories = memories.map { com.androidharness.app.core.SuppliedMemory(it.id, it.text) }
             } else systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled) +
-                (if (pinnedInstructions.isBlank()) "" else "\n\nPinned user instructions:\n$pinnedInstructions") + startNotes
+                (if (pinnedInstructions.isBlank()) "" else "\n\nPinned user instructions:\n$pinnedInstructions") + startNotes +
+                taskContextPrompt(taskId)
         var systemPrompt = runSystemPrompt(false)
         var promptSandboxOff = false
         val memoryOn = universalMemory?.isEnabled(sessionId) == true && conversation.personalizationEnabled
@@ -2368,6 +2369,20 @@ class AgentEngine(
         return call.name !in PARALLEL_READ_EXCLUSIONS && !call.name.startsWith("browser_")
     }
 
+    /** 自動実行タスクの情報をシステムプロンプトに載せる（B-6）。タスクなしの Run では空。 */
+    private suspend fun taskContextPrompt(taskId: String?): String {
+        if (taskId == null) return ""
+        val task = runCatching { workTimelineRepository.getWorkTask(taskId) }.getOrNull() ?: return ""
+        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod))
+    }
+
+    /** セッション・タスクごとに、読み終えた必読資料（B-7）。 */
+    private val taskReadsDone = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
+    private suspend fun requiredReadsFor(taskId: String): List<String> = runCatching {
+        CompletionVerifier.parse(workTimelineRepository.getWorkTask(taskId)?.verificationMethod)?.requiredReads
+    }.getOrNull().orEmpty()
+
     internal suspend fun executeWithFailureGuard(
         call: ToolCallData,
         deterministicFailures: MutableMap<String, String>,
@@ -2398,6 +2413,19 @@ class AgentEngine(
             emitEvent(AgentEvent.ToolMessageCommitted(ChatMessage(role = Role.TOOL, text = blocked.output,
                 toolCallId = call.id, toolName = call.name, isError = true)))
             return blocked
+        }
+
+        // 1b. 必読資料を読む前は、読み取り以外のツールを実行させない（T3-3 / B-7）。
+        val requiredReads = if (taskId != null) requiredReadsFor(taskId) else emptyList()
+        val readsKey = "$sessionId|$taskId"
+        if (requiredReads.isNotEmpty()) {
+            val done = taskReadsDone.getOrPut(readsKey) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
+            TaskContextGuard.blockReason(call.name, registry.get(call.name)?.isReadOnly == true, requiredReads, done)?.let { reason ->
+                val blocked = ToolResult(false, reason)
+                emitEvent(AgentEvent.ToolMessageCommitted(ChatMessage(role = Role.TOOL, text = blocked.output,
+                    toolCallId = call.id, toolName = call.name, isError = true)))
+                return blocked
+            }
         }
 
         // 2. タスク実行直前ガード（shell / shell_background のみ）
@@ -2497,6 +2525,14 @@ class AgentEngine(
             }
         } else if (!result.ok) {
             immutableToolFailureHint(result)?.let { deterministicFailures[signature] = it }
+        }
+        if (requiredReads.isNotEmpty()) {
+            val path = runCatching {
+                json.parseToJsonElement(call.argumentsJson).jsonObject["path"]?.jsonPrimitive?.contentOrNull
+            }.getOrNull()
+            TaskContextGuard.readPathIfRequired(call.name, result.ok, path, requiredReads)?.let {
+                taskReadsDone.getOrPut(readsKey) { java.util.concurrent.ConcurrentHashMap.newKeySet() }.add(it)
+            }
         }
         return result
     }

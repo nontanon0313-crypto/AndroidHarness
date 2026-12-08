@@ -1,0 +1,62 @@
+package com.androidharness.app.agent
+
+import com.androidharness.app.data.db.WorkTaskEntity
+
+/**
+ * 自動実行タスクの「忘れ」と「資料を読まずに作業を始める」をプログラムで防ぐ（T3-3 / B-6 / B-7）。
+ *
+ * - [contextBlock]: 現在のタスクの目的・完了判定・必読資料をシステムプロンプトに毎回載せる。
+ *   会話が長くなって要約されても、システムプロンプトは Run の全リクエストに付くため失われない。
+ * - [blockReason]: 必読資料を読む前の、読み取り以外のツール実行を拒否する。
+ */
+object TaskContextGuard {
+    const val READ_TOOL = "read_file"
+
+    /** パスの表記ゆれ（先頭の ./、区切り文字、前後の空白）をそろえる。 */
+    fun normalize(path: String): String =
+        path.trim().replace('\\', '/').removePrefix("./").trimStart('/')
+
+    /** まだ読んでいない必読資料。 */
+    fun missingReads(required: List<String>, done: Set<String>): List<String> {
+        val doneNorm = done.map(::normalize).toSet()
+        return required.map(::normalize).filter { it.isNotEmpty() && it !in doneNorm }.distinct()
+    }
+
+    /**
+     * ツール実行を拒否する理由。実行してよい場合は null。
+     * 読み取り専用のツールはいつでも実行できる（資料を読むために必要）。
+     */
+    fun blockReason(toolName: String, toolIsReadOnly: Boolean, required: List<String>, done: Set<String>): String? {
+        if (toolIsReadOnly) return null
+        val missing = missingReads(required, done)
+        if (missing.isEmpty()) return null
+        return "実行ブロック: このタスクでは、作業を始める前に次の資料を読む必要があります（$toolName は読み終わるまで実行できません）。\n" +
+            missing.joinToString("\n") { "- $it" } +
+            "\n次: $READ_TOOL で上の資料をすべて読んでから、作業を始めてください。"
+    }
+
+    /** read_file の成功で読んだことにするパス。必読資料に含まれるものだけを返す。 */
+    fun readPathIfRequired(toolName: String, ok: Boolean, path: String?, required: List<String>): String? {
+        if (toolName != READ_TOOL || !ok || path.isNullOrBlank()) return null
+        val n = normalize(path)
+        return n.takeIf { it in required.map(::normalize) }
+    }
+
+    /** システムプロンプトに載せる現在のタスクの情報。 */
+    fun contextBlock(task: WorkTaskEntity, spec: TaskVerificationSpec?): String = buildString {
+        append("\n\n# 現在のタスク（プログラムが管理・この内容が会話の内容より優先）\n")
+        append("- タスク: ").append(task.title).append('\n')
+        task.purpose?.let { append("- 目的: ").append(it).append('\n') }
+        task.completionCondition?.let { append("- 完了条件: ").append(it).append('\n') }
+        if (spec != null) {
+            append("- 完了の判定（作業終了後にプログラムが確認。合格しなければ完了にならない）:\n")
+            append(CompletionVerifier.describe(spec).prependIndent("  ")).append('\n')
+            if (spec.requiredReads.isNotEmpty()) {
+                append("- 必読資料（読むまで読み取り以外のツールは拒否される）: ")
+                    .append(spec.requiredReads.joinToString(", ")).append('\n')
+            }
+        }
+        task.interruptionReason?.let { append("- 前回の結果: ").append(it).append('\n') }
+        append("- このタスクと無関係な作業はしない。完了条件を満たしたら作業を終える。\n")
+    }
+}
