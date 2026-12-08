@@ -57,6 +57,51 @@ class StreamOutputGuardTest {
         assertTrue(g.accepted.isEmpty())
     }
 
+    /** D-23: 実機で計画のツール呼び出しごと止めた思考（116 文字）とその続き。 */
+    private val planThinking = "The user wants me to split the current task T5 into two subtasks using plan_subtasks:\n" +
+        "1. A subtask that creates part1.txt with P1 on line 1\n" +
+        "2. A subtask that creates part2.txt with P2 on line 1\n" +
+        "Then end my turn. Each subtask needs a verification spec with file_line_equals.\n" +
+        "Let me write the JSON for plan_subtasks now.\n"
+
+    @Test
+    fun thinkingWithNumberedPlanIsNotStopped() {
+        var buf = StringBuilder()
+        planThinking.chunked(7).forEach { delta ->
+            val g = StreamOutputGuard.accept(buf, delta, StreamOutputGuard.MAX_THINKING_CHARS, runawayOnly = true)
+            assertFalse("stopped at ${buf.length}: ${g.reason}", g.abort || g.locked)
+            buf.append(g.accepted)
+        }
+    }
+
+    @Test
+    fun thinkingRunawayRepetitionIsStillStopped() {
+        val loop = "I should check the file again before writing.\n".repeat(4)
+        var buf = StringBuilder()
+        var stopped = false
+        for (delta in loop.chunked(9)) {
+            val g = StreamOutputGuard.accept(buf, delta, StreamOutputGuard.MAX_THINKING_CHARS, runawayOnly = true)
+            buf.append(g.accepted)
+            if (g.abort) { stopped = true; break }
+        }
+        assertTrue("runaway thinking must stop", stopped)
+    }
+
+    @Test
+    fun thinkingCycleOfLinesIsStopped() {
+        val cycle = ("Option A: edit the file directly.\nOption B: create a subtask first.\n").repeat(3)
+        assertTrue(OutputLoopDetector.inspectRunaway(cycle).detected)
+    }
+
+    @Test
+    fun thinkingLongNormalReasoningPassesUnderTheCap() {
+        val text = (1..40).joinToString("\n") { "Step $it: consider requirement number $it and how file$it.txt is verified." }
+        assertTrue(text.length in 1_801 until StreamOutputGuard.MAX_THINKING_CHARS)
+        assertFalse(OutputLoopDetector.inspectRunaway(text).detected)
+        val g = StreamOutputGuard.accept(text.dropLast(10), text.takeLast(10), StreamOutputGuard.MAX_THINKING_CHARS, runawayOnly = true)
+        assertFalse(g.reason, g.abort)
+    }
+
     @Test
     fun normalShortTextPasses() {
         val g = StreamOutputGuard.accept(

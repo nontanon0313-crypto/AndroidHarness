@@ -8,8 +8,12 @@ package com.androidharness.app.agent
 object StreamOutputGuard {
     /** 回答バッファの絶対上限（文字）。これ超えたら以降の append を拒否。 */
     const val MAX_ANSWER_CHARS = 1_500
-    /** Thinking バッファの絶対上限。 */
-    const val MAX_THINKING_CHARS = 1_800
+    /**
+     * Thinking バッファの絶対上限。
+     * 推論モデルは正常な思考でも数千文字になるため、1,800 では正常な作業を止めていた（D-23）。
+     * 思考の繰り返しは [OutputLoopDetector.inspectRunaway]（完全一致の反復のみ）で止める。
+     */
+    const val MAX_THINKING_CHARS = 8_000
     /** Side / Subagent も同じ上限を共有（経路抜け防止）。 */
     const val MAX_SIDE_CHARS = 1_500
 
@@ -31,7 +35,15 @@ object StreamOutputGuard {
         delta: String,
         maxChars: Int = MAX_ANSWER_CHARS,
         alreadyLocked: Boolean = false,
+        /**
+         * true: 完全一致の反復（暴走）だけで止める。思考用。
+         * 思考では「1. A を作る子タスク」「2. B を作る子タスク」のような正常な箇条書きを、
+         * 似た行の判定が繰り返しと誤判定して計画ごと止めていた（D-23、実機 12/08：思考 116 文字で停止）。
+         */
+        runawayOnly: Boolean = false,
     ): GateResult {
+        val detect: (String) -> OutputLoopDetector.Result =
+            if (runawayOnly) OutputLoopDetector::inspectRunaway else OutputLoopDetector::inspect
         if (alreadyLocked) {
             return GateResult("", locked = true, abort = true, reason = "already-locked")
         }
@@ -46,7 +58,7 @@ object StreamOutputGuard {
             return GateResult(piece, locked = true, abort = true, reason = "hard-cap-$maxChars")
         }
         // デルタ単体でループ
-        if (delta.length >= 24 && OutputLoopDetector.inspect(delta).detected) {
+        if (delta.length >= 24 && detect(delta).detected) {
             val stripped = OutputLoopDetector.strip(delta, maxRepeats = 1)
             return GateResult(stripped, locked = true, abort = true, reason = "delta-loop")
         }
@@ -64,7 +76,7 @@ object StreamOutputGuard {
             (buffer.toString() + delta).takeLast(maxChars)
         }
         if (combined.length >= 12) {
-            val loop = OutputLoopDetector.inspect(combined)
+            val loop = detect(combined)
             if (loop.detected) {
                 val stripped = OutputLoopDetector.strip(delta, maxRepeats = 1)
                 return GateResult(stripped, locked = true, abort = true, reason = loop.reason)

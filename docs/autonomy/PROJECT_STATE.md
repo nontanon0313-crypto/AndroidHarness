@@ -96,6 +96,7 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - **D-11** 最新 main を入れると D-1 により子70件が CASCADE 削除される。**D-1 修正前に最新ビルドを入れてはいけない。**
 - **D-20** 自動継続（`RunFollowUps.Action.Continue`）で次の Run に `taskId` が渡らず、継続後の Run はタスクと無関係になっていた。系列の最後でタスクの状態が確定せず Lease も残った。
 - **D-21** `ResumptionWorker` が起動のたびに `recoverProcessState` を呼び、`onAppStart` も復旧と再開を並行起動していた。開始直後の Run の「進行中」・実行中マーカーを復旧処理が消し、二重開始を許す競合があった。
+- **D-23（実機 12/08）** 思考（thinking）にも回答用のループ検知（似た行が2回で停止する判定を含む約40種）が適用され、思考 116 文字の正常な箇条書き計画（「1. A を作る子タスク」「2. B を作る子タスク」）を繰り返しと誤判定して、`plan_subtasks` の呼び出しごと `output_loop_aborted` で止めた。思考の上限 1,800 文字も推論モデルには短い。思考は完全一致の反復（同一ブロック・同一行・行の並びが3回）だけで止める `inspectRunaway` に変更し、上限を 8,000 文字にした。どの判定が発火したかは特定していない（ログ取得に Shizuku が必要なため）が、思考の長さ・回答0文字・ツール呼び出し1件から、思考へのヒューリスティック判定による停止と確定。
 - **D-22（12/08 CI）** T2-2 で追加した `VerificationCheck` が同じパッケージの既存 `internal data class VerificationCheck`（VerificationEvidence.kt）と名前が衝突し、コンパイル失敗。`TaskVerification*` に改名。**再発防止: パッケージ直下に新しい型を追加する前に、同名の宣言がないか全ソースを検索する。**
 - **D-12** `.gitignore` の `src/`・`AgentEvent.kt`・`OutputLoopDetector.kt` がどの階層にも一致し、`app/src` 配下の新規ファイルが `git add` で無視されていた。T1-1 でリポジトリ直下に限定。
 - **D-13** ハーネスに CI 完了を待たせると、状態確認コマンドの連打・同一メッセージの反復・トークン切れで終了しない（ユーザー報告）。対策の `StatusPollGate` / `GitHubWorkflowWaitTool`（12/01）は D-9 により端末で一度も動いていない。当面、ハーネスには CI を待たせない。

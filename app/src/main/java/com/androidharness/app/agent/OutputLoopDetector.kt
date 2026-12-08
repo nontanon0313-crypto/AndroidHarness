@@ -40,6 +40,9 @@ object OutputLoopDetector {
      */
     private const val MAX_UNIT = 8_000
     private const val MIN_LINE_LEN = 6
+    /** [inspectRunaway] の反復回数と行の最小長。 */
+    private const val RUNAWAY_REPEATS = 3
+    private const val RUNAWAY_MIN_LINE = 20
     private const val LINE_REPEAT_THRESHOLD = 2
     private const val BLOCK_REPEAT_THRESHOLD = 2
     private const val SHORT_RUN_THRESHOLD = 4
@@ -102,6 +105,52 @@ object OutputLoopDetector {
     private val DECISION_FORM = Regex(
         """(?:最終?決定|最終?判断|方針(?:を|は|で)|結論(?:として|は)|これで(?:進める|確定)|採用する|採用します|に決定|と判断)""",
     )
+
+    /**
+     * 暴走（完全一致の反復）だけを検出する。思考（thinking）用（D-23）。
+     *
+     * 思考は正常でも似た行（箇条書き・場合分け）を多く含むため、[inspect] の類似判定は誤検知する。
+     * ここでは「同じ文章をそのまま繰り返している」強い証拠だけで止める:
+     * - 末尾の同一ブロック（12 文字以上）が 3 回以上連続
+     * - 同一の行（空白を除いて 20 文字以上）が 3 回以上
+     * - 複数行の並びが 3 周以上そのまま繰り返す
+     */
+    fun inspectRunaway(raw: String): Result {
+        if (raw.length < MIN_UNIT * RUNAWAY_REPEATS) return Result(false)
+        // 末尾ブロックの連続反復
+        val maxUnit = minOf(raw.length / RUNAWAY_REPEATS, MAX_UNIT)
+        var unitLen = MIN_UNIT
+        while (unitLen <= maxUnit) {
+            val unit = raw.substring(raw.length - unitLen)
+            if (unit.isNotBlank()) {
+                var count = 1
+                var pos = raw.length - unitLen
+                while (pos >= unitLen && raw.substring(pos - unitLen, pos) == unit) {
+                    count++
+                    pos -= unitLen
+                }
+                if (count >= RUNAWAY_REPEATS) return Result(true, count, unitLen, "runaway-block x$count len=$unitLen")
+            }
+            unitLen += step(unitLen)
+        }
+        val lines = significantLines(raw).map { normalize(it) }
+        // 同一行の多発
+        lines.filter { it.length >= RUNAWAY_MIN_LINE }.groupBy { it }.maxByOrNull { it.value.size }?.let { (key, hits) ->
+            if (hits.size >= RUNAWAY_REPEATS) return Result(true, hits.size, key.length + 1, "runaway-line x${hits.size}: ${key.take(60)}")
+        }
+        // 行の並びの周回
+        for (period in 2..CYCLE_PERIODS) {
+            val need = period * RUNAWAY_REPEATS
+            if (lines.size < need) break
+            val tail = lines.takeLast(need)
+            val pattern = tail.take(period)
+            if (pattern.distinct().size < 2 || pattern.any { it.length < MIN_LINE_LEN }) continue
+            if ((1 until RUNAWAY_REPEATS).all { rep -> tail.subList(rep * period, (rep + 1) * period) == pattern }) {
+                return Result(true, RUNAWAY_REPEATS, pattern.sumOf { it.length + 1 }, "runaway-cycle p=$period x$RUNAWAY_REPEATS")
+            }
+        }
+        return Result(false)
+    }
 
     fun inspect(raw: String): Result {
         if (raw.length < MIN_SHORT_UNIT * 3) return Result(false)

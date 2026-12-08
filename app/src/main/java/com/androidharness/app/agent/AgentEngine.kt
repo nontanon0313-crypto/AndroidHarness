@@ -871,6 +871,7 @@ class AgentEngine(
                     buffer = thinking,
                     delta = delta,
                     maxChars = StreamOutputGuard.MAX_THINKING_CHARS,
+                    runawayOnly = true,
                     alreadyLocked = thinkingRepetitionLocked,
                 )
                 if (gate.accepted.isNotEmpty()) {
