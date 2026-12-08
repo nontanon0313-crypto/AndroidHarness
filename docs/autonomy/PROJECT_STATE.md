@@ -96,6 +96,7 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - **D-11** 最新 main を入れると D-1 により子70件が CASCADE 削除される。**D-1 修正前に最新ビルドを入れてはいけない。**
 - **D-20** 自動継続（`RunFollowUps.Action.Continue`）で次の Run に `taskId` が渡らず、継続後の Run はタスクと無関係になっていた。系列の最後でタスクの状態が確定せず Lease も残った。
 - **D-21** `ResumptionWorker` が起動のたびに `recoverProcessState` を呼び、`onAppStart` も復旧と再開を並行起動していた。開始直後の Run の「進行中」・実行中マーカーを復旧処理が消し、二重開始を許す競合があった。
+- **D-22（12/08 CI）** T2-2 で追加した `VerificationCheck` が同じパッケージの既存 `internal data class VerificationCheck`（VerificationEvidence.kt）と名前が衝突し、コンパイル失敗。`TaskVerification*` に改名。**再発防止: パッケージ直下に新しい型を追加する前に、同名の宣言がないか全ソースを検索する。**
 - **D-12** `.gitignore` の `src/`・`AgentEvent.kt`・`OutputLoopDetector.kt` がどの階層にも一致し、`app/src` 配下の新規ファイルが `git add` で無視されていた。T1-1 でリポジトリ直下に限定。
 - **D-13** ハーネスに CI 完了を待たせると、状態確認コマンドの連打・同一メッセージの反復・トークン切れで終了しない（ユーザー報告）。対策の `StatusPollGate` / `GitHubWorkflowWaitTool`（12/01）は D-9 により端末で一度も動いていない。当面、ハーネスには CI を待たせない。
 - **D-14** DB 移行 33→34 で作るインデックス名（`index_work_task_permissions_workspace` 等）がエンティティ定義から Room が期待する名前（`..._workspacePath` 等）と異なる。34→35 はエンティティに無い `index_work_tasks_leaseOwnerId` を作る。移行後の Room のスキーマ検証で不一致となり、**v33 以前の DB を持つ端末では起動時に落ちる**。新規インストールではエンティティから作るため発生せず、CI でも検出されない。

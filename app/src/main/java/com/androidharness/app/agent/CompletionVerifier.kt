@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
  * すべての check が合格したときだけタスクを「完了」にする。モデルの自己申告では完了にしない。
  */
 @Serializable
-data class VerificationSpec(val checks: List<VerificationCheck>)
+data class TaskVerificationSpec(val checks: List<TaskVerificationCheck>)
 
 /**
  * 1 件の確認項目。path はタスクを実行したワークスペースからの相対パス。
@@ -24,7 +24,7 @@ data class VerificationSpec(val checks: List<VerificationCheck>)
  * - `file_line_equals`: ファイルの [line] 行目（1 始まり、行末空白を除く）が [text] と一致する
  */
 @Serializable
-data class VerificationCheck(
+data class TaskVerificationCheck(
     val type: String,
     val path: String,
     val text: String? = null,
@@ -32,7 +32,7 @@ data class VerificationCheck(
 )
 
 /** 検証結果。[details] は check ごとの結果（失敗理由を含む）。 */
-data class VerificationResult(val passed: Boolean, val details: List<String>) {
+data class TaskVerificationResult(val passed: Boolean, val details: List<String>) {
     fun summary(): String = details.joinToString(" / ")
 }
 
@@ -47,10 +47,10 @@ object CompletionVerifier {
      * 検証仕様を読み取る。JSON でない（自由記述の）場合や check が 1 件もない場合は null。
      * null のタスクはプログラムで完了を確かめられないため、自動では「完了」にしない。
      */
-    fun parse(raw: String?): VerificationSpec? {
+    fun parse(raw: String?): TaskVerificationSpec? {
         val text = raw?.trim().orEmpty()
         if (!text.startsWith("{")) return null
-        return runCatching { json.decodeFromString(VerificationSpec.serializer(), text) }
+        return runCatching { json.decodeFromString(TaskVerificationSpec.serializer(), text) }
             .getOrNull()
             ?.takeIf { it.checks.isNotEmpty() }
     }
@@ -59,16 +59,16 @@ object CompletionVerifier {
      * 検証仕様を実行する。[readFile] は相対パスのファイル内容を返す（存在しない・読めない場合は null）。
      * 未知の type や必須項目の欠けた check は不合格として扱う。
      */
-    fun verify(spec: VerificationSpec, readFile: (String) -> String?): VerificationResult {
+    fun verify(spec: TaskVerificationSpec, readFile: (String) -> String?): TaskVerificationResult {
         val details = spec.checks.map { check -> check.path to evaluate(check, readFile) }
-        return VerificationResult(
+        return TaskVerificationResult(
             passed = details.all { it.second == null },
             details = details.map { (path, failure) -> if (failure == null) "合格: $path" else "不合格: $path（$failure）" },
         )
     }
 
     /** 不合格の理由。合格なら null。 */
-    private fun evaluate(check: VerificationCheck, readFile: (String) -> String?): String? {
+    private fun evaluate(check: TaskVerificationCheck, readFile: (String) -> String?): String? {
         val content = runCatching { readFile(check.path) }.getOrNull()
         return when (check.type) {
             FILE_EXISTS -> if (content == null) "ファイルがありません" else null
@@ -102,7 +102,7 @@ object CompletionVerifier {
     }
 
     /** 再開プロンプトに載せる、人が読める形の検証仕様。 */
-    fun describe(spec: VerificationSpec): String = spec.checks.joinToString("\n") { c ->
+    fun describe(spec: TaskVerificationSpec): String = spec.checks.joinToString("\n") { c ->
         when (c.type) {
             FILE_EXISTS -> "- ${c.path} が存在する"
             FILE_CONTAINS -> "- ${c.path} に「${c.text}」が含まれる"

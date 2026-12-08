@@ -89,6 +89,6 @@ class CompletionVerifierTest {
         assertEquals("- resume_check.txt の 1 行目が「RESUME-OK」と一致する", CompletionVerifier.describe(spec))
     }
 
-    private fun assertNotNullSpec(raw: String): VerificationSpec =
+    private fun assertNotNullSpec(raw: String): TaskVerificationSpec =
         CompletionVerifier.parse(raw).also { assertNotNull(raw, it) }!!
 }
