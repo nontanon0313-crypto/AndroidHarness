@@ -2191,6 +2191,9 @@ abstract class AppDatabase : RoomDatabase() {
          * 古い禁止事項と新しい許可事項が競合した場合、適用範囲内では新しい指示を優先する。
          * 有効期限または解除条件を持ち、失効・更新済みのルールは isActive=false で明示する。
          */
+        /** work_task_permissions の索引を張る列（エンティティの indices と同じ並び）。 */
+        val WORK_TASK_PERMISSION_INDEX_COLUMNS = listOf("workspacePath", "projectId", "operation", "isActive", "taskId")
+
         val MIGRATION_33_34 = object : androidx.room.migration.Migration(33, 34) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("""
@@ -2215,11 +2218,14 @@ abstract class AppDatabase : RoomDatabase() {
                         updatedAt INTEGER NOT NULL
                     )
                 """.trimIndent())
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_workspace ON work_task_permissions(workspacePath)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_project ON work_task_permissions(projectId)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_operation ON work_task_permissions(operation)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_active ON work_task_permissions(isActive)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_task ON work_task_permissions(taskId)")
+                // 索引名は Room がエンティティ定義から期待する「index_表名_列名」に合わせる（D-14）。
+                // 名前が違うと移行後のスキーマ検証で不一致になり、起動時に落ちる。
+                for (old in listOf("workspace", "project", "active", "task")) {
+                    db.execSQL("DROP INDEX IF EXISTS index_work_task_permissions_$old")
+                }
+                for (col in WORK_TASK_PERMISSION_INDEX_COLUMNS) {
+                    db.execSQL("CREATE INDEX IF NOT EXISTS index_work_task_permissions_$col ON work_task_permissions($col)")
+                }
             }
         }
 
@@ -2241,7 +2247,8 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE work_tasks ADD COLUMN currentStep TEXT")
                 db.execSQL("ALTER TABLE work_tasks ADD COLUMN lastError TEXT")
                 db.execSQL("ALTER TABLE work_tasks ADD COLUMN lastSuccessAt INTEGER")
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_leaseOwnerId ON work_tasks(leaseOwnerId)")
+                // エンティティに無い索引はスキーマ検証で不一致になるため作らない（D-14）。
+                db.execSQL("DROP INDEX IF EXISTS index_work_tasks_leaseOwnerId")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_progressState ON work_tasks(progressState)")
             }
         }
