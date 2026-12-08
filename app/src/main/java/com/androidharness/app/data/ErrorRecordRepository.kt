@@ -22,6 +22,8 @@ enum class ErrorClass(
     VERIFICATION_FAILED("検証不合格", transient = false),
     /** 自動実行タスクが失敗で終わった（検証仕様なし・再開上限など）（T4-1）。 */
     TASK_FAILED("タスク失敗", transient = false),
+    /** 出力ループの検知で実行を止めた（B-1 の計測用）。 */
+    OUTPUT_LOOP("出力ループ停止", transient = false),
 }
 
 /** 処理段階。 */

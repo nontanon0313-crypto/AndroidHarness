@@ -752,6 +752,9 @@ class RunManager(
                     steering = steeringInbox(sid, turnId),
                     durableEvent = { event ->
                         if (event is AgentEvent.Finished) finishedNormally = event.reason == null
+                        if (event is AgentEvent.Finished && LoopStopSummary.isLoopStop(event.reason)) {
+                            recordLoopStop(sid, turnId, taskId, event.reason!!)
+                        }
                         if (event is AgentEvent.Error) recoverableInterruption = event.recoverable
                         if (event is AgentEvent.Usage) {
                             val price = if (event.providerName.startsWith("ChatGPT · ")) null else com.androidharness.app.llm.ModelPrices.estimateAt(
@@ -1033,6 +1036,24 @@ class RunManager(
                 sessionId = sessionId,
                 // 同じタスクの同じ失敗は 1 行にまとめる。
                 dedupKey = "${errorClass.name}|${task.id}|${message.hashCode()}",
+            )
+        }
+    }
+
+    /**
+     * 出力ループによる停止を障害記録に残す（B-1 の計測用）。会話の中身は残さず、流れの形だけを残す。
+     * 同じ実行の同じ理由は 1 行にまとめる。
+     */
+    private suspend fun recordLoopStop(sessionId: String, turnId: String, taskId: String?, reason: String) {
+        runCatching {
+            val summary = LoopStopSummary.describe(sessions.messages(sessionId))
+            errorRecords?.recordFailure(
+                stage = com.androidharness.app.data.ErrorStage.TURN,
+                errorClass = com.androidharness.app.data.ErrorClass.OUTPUT_LOOP,
+                message = "$reason: $summary",
+                taskId = taskId,
+                sessionId = sessionId,
+                dedupKey = "OUTPUT_LOOP|$sessionId|$turnId|$reason",
             )
         }
     }
