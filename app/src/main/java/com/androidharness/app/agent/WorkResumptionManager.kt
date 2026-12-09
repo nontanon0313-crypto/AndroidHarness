@@ -2,6 +2,7 @@ package com.androidharness.app.agent
 
 import com.androidharness.app.AppContainer
 import com.androidharness.app.core.JstTimeUtils
+import com.androidharness.app.data.ErrorClass
 import com.androidharness.app.data.ErrorRecordRepository
 import com.androidharness.app.data.ErrorStage
 import com.androidharness.app.data.WorkTimelineRepository
@@ -51,6 +52,11 @@ interface WorkResumptionDeps {
     suspend fun reclaimAllLeases(): Int
     /** プロセス終了後で残った再開処理中フラグをリセットする。 */
     suspend fun resetStaleResumptionInProgress(): Int
+    /**
+     * 実行が終わったのに「進行中」のまま残ったタスク（[WorkResumptionManager.isOrphanedInProgress]）を
+     * 「中断」に戻し、その ID を返す（T8B）。
+     */
+    suspend fun recoverOrphanedInProgress(now: Long): List<String> = emptyList()
 }
 
 /** [WorkResumptionManager] が依頼した開始の結果。 */
@@ -123,6 +129,18 @@ class WorkResumptionManager(
         // 実行中の Run は Lease を延長し続ける。期限切れは所有者が消えた Lease だけ。
         runCatching { deps.reclaimExpiredLeases() }
         val now = JstTimeUtils.nowEpochMillis()
+        // 実行が終わったのに「進行中」で残ったタスクを中断に戻して拾い直す（T8B）。
+        runCatching { deps.recoverOrphanedInProgress(now) }.getOrDefault(emptyList()).forEach { id ->
+            runCatching {
+                errorRecorder?.recordFailure(
+                    stage = ErrorStage.RUN,
+                    errorClass = ErrorClass.EXCEPTION,
+                    message = "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました",
+                    taskId = id,
+                    dedupKey = "orphan-in-progress|$id|${now / ORPHAN_GRACE_MS}",
+                )
+            }
+        }
         val waitingParents = deps.parentsWithActiveChildren()
         val tasks = deps.runnableTasks()
             .filter { it.phase != null }
@@ -233,6 +251,20 @@ class WorkResumptionManager(
             WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
             WorkTimelineRepository.TASK_STATE_PAUSED,
         )
+
+        /** 「進行中」で Lease が外れてから、取り残しとみなすまでの猶予（後処理の途中を誤検知しない）。 */
+        const val ORPHAN_GRACE_MS = 2 * 60 * 1000L
+
+        /**
+         * 実行が終わったのに「進行中」のまま残ったタスクか（T8B）。
+         * 実行中は必ず Lease を持ち延長し続けるため、Lease も実行中マーカーも無い「進行中」は取り残し。
+         * 期限切れの Lease は [WorkResumptionDeps.reclaimExpiredLeases] が中断に戻すので、ここでは扱わない。
+         */
+        fun isOrphanedInProgress(task: WorkTaskEntity, now: Long): Boolean =
+            task.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS &&
+                task.leaseOwnerId == null &&
+                task.runState != "running" &&
+                now - task.updatedAt >= ORPHAN_GRACE_MS
 
         /** 自動再開の対象になる進捗状態。 */
         val RESUMABLE_STATES = setOf(
@@ -366,6 +398,14 @@ private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
     override suspend fun resetStaleInProgress() = c.workTimeline.resetStaleInProgress()
     override suspend fun resetStaleRunning() = c.workTimeline.resetStaleRunning()
     override suspend fun runnableTasks(): List<WorkTaskEntity> = c.workTimeline.getRunnableWorkTasks()
+    override suspend fun recoverOrphanedInProgress(now: Long): List<String> =
+        c.workTimeline.getUnfinishedWorkTasks()
+            .filter { WorkResumptionManager.isOrphanedInProgress(it, now) }
+            .onEach { t ->
+                c.workTimeline.setWorkTaskInterruptionReason(t.id, "実行が終わったのに「進行中」のまま残っていたため中断に戻した")
+                c.workTimeline.updateWorkTaskProgress(t.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+            }
+            .map { it.id }
     override suspend fun parentsWithActiveChildren(): Set<String> = c.workTimeline.getUnfinishedWorkTasks()
         .filter { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }
         .mapNotNull { it.parentId }

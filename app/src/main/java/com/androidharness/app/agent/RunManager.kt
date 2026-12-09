@@ -883,12 +883,16 @@ class RunManager(
                             // 実行中マーカーも解放して、二重実行防止の状態を整合させる。
                             taskId?.let { taskId ->
                                 workTimelineRepository?.let { repo ->
+                                    // 後処理の途中で取り消されると「進行中」のまま残り、自動再開の対象から外れる（T8B）。
+                                    // 取り消しを受け付けずに最後まで行い、例外でも状態を必ず確定させる。
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     // 正常完了・異常終了・キャンセルのいずれでも Lease を解放し、
                                     // 実行中マーカーも解放する。所有者不一致時は false を返すのみで
                                     // エラーにはならない。
                                     stopLeaseHeartbeat(taskId)
                                     repo.releaseLease(taskId, sid)
                                     repo.clearWorkTaskRunning(taskId)
+                                    try {
                                     repo.getWorkTask(taskId)?.let { task ->
                                         // invokeOnCompletion からは job 内のローカル completed/cancelled を参照できない。
                                         // End のフラグと controls 状態から判定する。
@@ -966,6 +970,10 @@ class RunManager(
                                             }
                                         }
                                     }
+                                    } catch (e: Exception) {
+                                        recordBookkeepingFailure(repo, taskId, sid, e)
+                                    }
+                                    }
                                     // 依存が解けた次のタスクや待機中のタスクを拾うため、再開判定を予約する（T1-6）。
                                     runCatching { onTaskSeriesEnded?.invoke() }
                                 }
@@ -1026,6 +1034,34 @@ class RunManager(
 
     /** 失敗の記録先（T4-1）。null なら記録しない。 */
     @Volatile var errorRecords: com.androidharness.app.data.ErrorRecordRepository? = null
+
+    /**
+     * 実行後の後処理（検証・状態の確定）で例外が起きたとき、タスクを「中断」にして自動再開に戻す。
+     * 「進行中」のまま残すと、プロセスを再起動するまで誰も拾わない（T8B）。
+     */
+    private suspend fun recordBookkeepingFailure(
+        repo: WorkTimelineRepository,
+        taskId: String,
+        sessionId: String,
+        e: Exception,
+    ) {
+        val reason = "実行後の後処理で例外: ${e::class.simpleName}: ${e.message.orEmpty().take(200)}"
+        runCatching {
+            repo.setWorkTaskInterruptionReason(taskId, reason)
+            repo.setWorkTaskRetryAfter(taskId, JstTimeUtils.nowEpochMillis() + WorkResumptionManager.TRANSIENT_WAIT_MS)
+            repo.updateWorkTaskProgress(taskId, WorkTimelineRepository.TASK_STATE_PAUSED)
+        }
+        runCatching {
+            errorRecords?.recordFailure(
+                stage = com.androidharness.app.data.ErrorStage.RUN,
+                errorClass = com.androidharness.app.data.ErrorClass.EXCEPTION,
+                message = reason,
+                taskId = taskId,
+                sessionId = sessionId,
+                dedupKey = "bookkeeping|$taskId|${e::class.simpleName}",
+            )
+        }
+    }
 
     private suspend fun recordTaskFailure(
         errorClass: com.androidharness.app.data.ErrorClass,
