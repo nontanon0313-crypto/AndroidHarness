@@ -1,6 +1,8 @@
 package com.androidharness.app.tools
 
 import com.androidharness.app.agent.SubtaskPlanValidator
+import com.androidharness.app.agent.UserDecisionGate
+import com.androidharness.app.agent.WorkResumptionManager
 import com.androidharness.app.data.WorkTimelineRepository
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -79,4 +81,94 @@ class PlanSubtasksTool(
         }
         return depth
     }
+}
+
+/**
+ * ハーネス自身で解決できない問題で作業を止め、利用者の判断を仰ぐ（T4-4）。
+ *
+ * 自動実行タスクの中では、タスクを「利用者の判断待ち」にして自動再開の対象から外す。
+ * 実行の終了は検証にかけず、そのまま中断として残す（RunManager）。終了時の報告は通知で利用者に届く。
+ */
+class RequestUserDecisionTool(
+    private val timeline: WorkTimelineRepository?,
+) : Tool {
+    override val name = NAME
+    override val description =
+        "Stop and ask the user to decide, when the work is blocked by something you cannot fix yourself " +
+        "(missing permission or token scope, an app or service that is not installed or not available, " +
+        "an account or setting only the user can change). Do not wait, retry the same thing, or look for " +
+        "workarounds such as other apps or other databases first. In an autonomous work task this pauses the task " +
+        "until the user answers. After calling it, use no more tools: state in 2-3 sentences what is blocked and " +
+        "what the user needs to do, then end your turn."
+    override val parametersSchema = Schema.obj(
+        mapOf(
+            "problem" to Schema.string("What is blocked and the exact error, in one or two sentences."),
+            "needed" to Schema.string("What the user needs to do or decide."),
+        ),
+        required = listOf("problem", "needed"),
+    )
+    override val isReadOnly = false
+
+    override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
+        val problem = args["problem"]?.jsonPrimitive?.content?.trim().orEmpty()
+        val needed = args["needed"]?.jsonPrimitive?.content?.trim().orEmpty()
+        if (problem.isEmpty() || needed.isEmpty()) return ToolResult(false, "problem と needed の両方が必要です。")
+        val task = ctx.sessionId?.let { sid -> timeline?.getWorkTaskBySessionId(sid) }
+            ?: return ToolResult(true,
+                "この会話には利用者がいます。待機・再試行・代替手段の探索をせず、止まっている内容と" +
+                    "利用者に必要な対応を伝えて、ここで作業を止めてください。")
+        timeline!!.setWorkTaskInterruptionReason(task.id, UserDecisionGate.waitingReason(problem, needed))
+        timeline.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
+        return ToolResult(true,
+            "タスク「${task.title}」を利用者の判断待ちにしました。利用者が指示するまで自動では再開しません。" +
+                "これ以上ツールを使わず、止まっている内容と利用者に必要な対応を 2〜3 文で報告して終了してください。")
+    }
+
+    companion object { const val NAME = "request_user_decision" }
+}
+
+/**
+ * 利用者の判断待ち・利用者が止めたタスクを、利用者の指示つきで再開させる（T4-4）。
+ *
+ * 自動実行タスクの中からは使えない（自分で止めた判断を自分で解除させない）。
+ * 指示は次の実行の「前回の結果」に載る。
+ */
+class ResumeWorkTaskTool(
+    private val timeline: WorkTimelineRepository?,
+) : Tool {
+    override val name = NAME
+    override val description =
+        "Resume a paused or failed autonomous work task after the user has decided what to do. " +
+        "Use it only when the user asks to resume a task; pass the user's instruction so the task can act on it. " +
+        "Not available inside an autonomous work task. The task restarts automatically within about 15 minutes."
+    override val parametersSchema = Schema.obj(
+        mapOf(
+            "taskId" to Schema.string("ID of the work task to resume."),
+            "instruction" to Schema.string("The user's decision or instruction for the task, in their words."),
+        ),
+        required = listOf("taskId", "instruction"),
+    )
+    override val isReadOnly = false
+
+    override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
+        val repo = timeline ?: return ToolResult(false, "このアプリでは作業タスクを管理できません。")
+        if (ctx.sessionId?.let { repo.getWorkTaskBySessionId(it) } != null) {
+            return ToolResult(false, "自動実行中のタスクからは再開できません。利用者の指示を待ってください。")
+        }
+        val id = args["taskId"]?.jsonPrimitive?.content?.trim().orEmpty()
+        val instruction = args["instruction"]?.jsonPrimitive?.content?.trim().orEmpty()
+        if (id.isEmpty() || instruction.isEmpty()) return ToolResult(false, "taskId と instruction の両方が必要です。")
+        val task = repo.getWorkTask(id) ?: return ToolResult(false, "タスク $id が見つかりません。")
+        if (!UserDecisionGate.isResumableByUser(task)) {
+            return ToolResult(false, "タスク「${task.title}」は再開を指示できる状態ではありません（${task.progressState}）。")
+        }
+        repo.setWorkTaskInterruptionReason(task.id, UserDecisionGate.resumedReason(task.interruptionReason, instruction))
+        repo.saveResumptionAttemptCount(task.id, 0)
+        repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
+        repo.setWorkTaskRetryAfter(task.id, 0L)
+        repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+        return ToolResult(true, "タスク「${task.title}」を再開対象に戻しました。15 分以内に自動で再開します。")
+    }
+
+    companion object { const val NAME = "resume_work_task" }
 }

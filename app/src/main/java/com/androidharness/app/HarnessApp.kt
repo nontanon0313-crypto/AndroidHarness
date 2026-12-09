@@ -92,6 +92,14 @@ class HarnessApp : Application() {
                 content = "各タスクに完了条件と検証方法を定義し、未検証の完了宣言をしない。",
                 phase = 1,
             )
+            container.workTimeline.seedBasicRule(
+                id = "basic-rule-006",
+                title = "解決できない問題は利用者に判断を仰ぐ",
+                content = "権限・トークンの権限範囲・未導入のアプリやサービスなど、ハーネス自身で解決できない問題では、" +
+                    "待機・同じことの再試行・代替手段の探索（他のアプリや他の DB を探す等）をせず、" +
+                    "request_user_decision で作業を止めて利用者の判断を仰ぐ。",
+                phase = 1,
+            )
         }
         // マスタープラン親タスクとフェーズ1子タスクをWork Timelineに登録。
         // チャットをまたいでも失われないよう、DB（work_tasks テーブル）に保持する。

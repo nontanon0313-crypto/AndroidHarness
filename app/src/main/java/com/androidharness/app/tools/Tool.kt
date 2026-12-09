@@ -158,6 +158,8 @@ class ToolRegistry(private val tools: List<Tool>) {
                 MemorySearchTool(),
                 TodoWriteTool(todoStore),
                 PlanSubtasksTool(workTimelineRepository),
+                RequestUserDecisionTool(workTimelineRepository),
+                ResumeWorkTaskTool(workTimelineRepository),
                 SkillViewTool(skills),
                 SkillsListTool(skills),
                 SkillManageTool(skills),

@@ -894,6 +894,12 @@ class RunManager(
                                         // End のフラグと controls 状態から判定する。
                                         val saved = controls.flow(sid).value
                                         when {
+                                            UserDecisionGate.isWaiting(task) -> {
+                                                // 利用者の判断待ち（T4-4）。検証や自動再開にかけず、利用者の指示まで中断のまま残す。
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                                recordTaskFailure(com.androidharness.app.data.ErrorClass.NEEDS_USER_DECISION, task, sid,
+                                                    task.interruptionReason!!.removePrefix(UserDecisionGate.WAITING_PREFIX))
+                                            }
                                             ended.finishedNotification || saved.completed -> {
                                                 // モデルが作業を終えただけでは「完了」にしない。
                                                 // 検証仕様をプログラムで実行し、合格したときだけ完了にする（T2-2）。

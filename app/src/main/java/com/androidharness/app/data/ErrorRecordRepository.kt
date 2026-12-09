@@ -24,6 +24,8 @@ enum class ErrorClass(
     TASK_FAILED("タスク失敗", transient = false),
     /** 出力ループの検知で実行を止めた（B-1 の計測用）。 */
     OUTPUT_LOOP("出力ループ停止", transient = false),
+    /** ハーネスで解決できず、利用者の判断を仰いで止めた（T4-4）。他のタスクにも教訓として伝える。 */
+    NEEDS_USER_DECISION("利用者の判断待ち", transient = false),
 }
 
 /** 処理段階。 */
@@ -50,6 +52,7 @@ class ErrorRecordRepository(private val dao: HarnessDao) {
             ErrorClass.VERIFICATION_FAILED.name,
             ErrorClass.TASK_FAILED.name,
             ErrorClass.BUILD_FAILED.name,
+            ErrorClass.NEEDS_USER_DECISION.name,
         )
     }
 
