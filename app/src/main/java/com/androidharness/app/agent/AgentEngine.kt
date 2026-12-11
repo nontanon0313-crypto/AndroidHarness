@@ -2433,6 +2433,17 @@ class AgentEngine(
             return blocked
         }
 
+        // 1a. 運用で禁止している操作（端末でのビルド、Shizuku など）を止める（T3-2）。
+        OperationPolicy.denyReason(
+            call.name,
+            if (com.androidharness.app.tools.ShellPolicy.isShellTool(call.name)) com.androidharness.app.tools.ShellPolicy.commandOf(call.argumentsJson) else null,
+        )?.let { reason ->
+            val blocked = ToolResult(false, reason)
+            emitEvent(AgentEvent.ToolMessageCommitted(ChatMessage(role = Role.TOOL, text = blocked.output,
+                toolCallId = call.id, toolName = call.name, isError = true)))
+            return blocked
+        }
+
         // 1b. 必読資料を読む前は、読み取り以外のツールを実行させない（T3-3 / B-7）。
         val requiredReads = if (taskId != null) requiredReadsFor(taskId) else emptyList()
         val readsKey = "$sessionId|$taskId"
