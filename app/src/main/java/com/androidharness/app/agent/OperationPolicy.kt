@@ -28,7 +28,7 @@ object OperationPolicy {
             pattern = commandAt("""(?:gradlew|gradle)(?:\.bat)?"""),
             reason = "端末での Gradle の実行（ビルド・コンパイル・テスト）は禁止です。時間が 10〜20 分と読めず、" +
                 "待つ間に確認コマンドを繰り返して会話が壊れるためです。ビルドとテストは GitHub Actions で行います。" +
-                "変更をコミットして push し、結果は利用者が確認します。",
+                "変更をコミットして push し、結果は ci_build_result で 1 回だけ確認してください（待つなら wait_minutes を使い、確認を繰り返さない）。",
         ),
         Rule(
             id = "no-other-media",

@@ -1,0 +1,172 @@
+package com.androidharness.app.tools
+
+import android.content.Context
+import com.androidharness.app.data.update.UpdateIntents
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.util.concurrent.TimeUnit
+import java.util.zip.ZipInputStream
+
+/**
+ * CI（GitHub Actions の nightly）の結果を 1 回の呼び出しで返す（T2-5 / B-4）。
+ *
+ * - 失敗なら、失敗したジョブとステップと、ログから抜き出した原因の行（[CiLogSummary]）だけを返す。
+ * - 成功なら、求められたときにデバッグ APK の成果物を取得してインストール画面を開く（押すのは利用者）。
+ * - 待つ場合はこのツールの中で待つ。AI が確認コマンドを繰り返さないようにする（B-2）。
+ */
+class CiBuildResultTool(
+    client: OkHttpClient,
+    private val token: suspend () -> String?,
+    private val context: Context,
+) : Tool {
+    private val http = client.newBuilder()
+        .callTimeout(5, TimeUnit.MINUTES)
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .build()
+
+    override val name = NAME
+    override val description =
+        "Get the result of the latest CI build (GitHub Actions nightly workflow) of this harness's repository in one call. " +
+            "On failure it returns only the failed jobs/steps and the error lines extracted from the logs. " +
+            "On success, with install=true, it downloads the debug APK artifact and opens the system install screen; " +
+            "the user taps Install (this app restarts if it updates itself). " +
+            "If the run is still in progress it waits inside the tool up to wait_minutes. " +
+            "Never call it repeatedly to poll; call it once with wait_minutes instead."
+    override val parametersSchema = Schema.obj(
+        mapOf(
+            "run_id" to Schema.string("Optional Actions run id. Default: the latest nightly run on main."),
+            "wait_minutes" to Schema.integer("Wait inside the tool until the run completes, up to this many minutes (0-40, default 0)."),
+            "install" to Schema.boolean("If the run succeeded, download the debug APK and open the install screen (default false)."),
+        ),
+        required = emptyList(),
+    )
+    override val isReadOnly = false
+
+    override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult = withContext(Dispatchers.IO) {
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull()
+            ?: return@withContext ToolResult(false,
+                "GitHub が連携されていません。設定で GitHub を連携するよう、request_user_decision で利用者に依頼してください。")
+        val runId = args["run_id"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+        val waitMin = (args["wait_minutes"]?.jsonPrimitive?.intOrNull ?: 0).coerceIn(0, 40)
+        val install = args["install"]?.jsonPrimitive?.booleanOrNull ?: false
+
+        var run = findRun(auth, runId) ?: return@withContext ToolResult(false, "nightly の実行が見つかりません。")
+        val deadline = System.currentTimeMillis() + waitMin * 60_000L
+        while (run.str("status") != "completed" && System.currentTimeMillis() < deadline) {
+            delay(POLL_MS)
+            run = findRun(auth, run.num("id").toString()) ?: break
+        }
+        val head = "実行 ${run.num("id")}（${run.str("head_sha").take(7)} ${run.obj("head_commit")?.str("message")?.lineSequence()?.firstOrNull().orEmpty().take(60)}）"
+        if (run.str("status") != "completed") {
+            return@withContext ToolResult(true, "$head はまだ実行中です（${run.str("status")}）。確認を繰り返さず、利用者に伝えて待ってください。")
+        }
+        val conclusion = run.str("conclusion")
+        if (conclusion != "success") {
+            return@withContext ToolResult(true, "$head は失敗しました（$conclusion）。\n" + failureSummary(auth, run.num("id")))
+        }
+        if (!install) return@withContext ToolResult(true, "$head は成功しました。")
+        val apk = downloadApk(auth, run.num("id"))
+            ?: return@withContext ToolResult(false, "$head は成功しましたが、APK の成果物が見つかりませんでした。")
+        withContext(Dispatchers.Main) { UpdateIntents.installApk(context, apk) }
+        ToolResult(true, "$head は成功しました。APK（${apk.length() / 1024} KB）のインストール画面を開きました。" +
+            "利用者がインストールを押すと、このアプリが更新される場合は再起動します。これ以上ツールを使わずに報告して終えてください。")
+    }
+
+    private fun findRun(auth: String, runId: String?): JsonObject? = runCatching {
+        if (runId != null) getJson(auth, "/repos/$REPO/actions/runs/$runId")
+        else getJson(auth, "/repos/$REPO/actions/workflows/$WORKFLOW/runs?branch=main&per_page=1")
+            ["workflow_runs"]?.jsonArray?.firstOrNull()?.jsonObject
+    }.getOrNull()
+
+    private fun failureSummary(auth: String, runId: Long): String = buildString {
+        val jobs = runCatching { getJson(auth, "/repos/$REPO/actions/runs/$runId/jobs?per_page=50")["jobs"]?.jsonArray }
+            .getOrNull() ?: JsonArray(emptyList())
+        val failed = jobs.map { it.jsonObject }.filter { it.str("conclusion") == "failure" }
+        if (failed.isEmpty()) { append("失敗したジョブを特定できませんでした。"); return@buildString }
+        failed.take(2).forEach { job ->
+            val steps = job["steps"]?.jsonArray?.map { it.jsonObject }?.filter { it.str("conclusion") == "failure" }
+                ?.joinToString("、") { it.str("name") }.orEmpty()
+            append("失敗したジョブ: ").append(job.str("name"))
+            if (steps.isNotEmpty()) append(" / ステップ: ").append(steps)
+            append('\n')
+            val log = runCatching { getText(auth, "/repos/$REPO/actions/jobs/${job.num("id")}/logs") }.getOrNull()
+            if (log == null) append("（ログを取得できませんでした）\n")
+            else CiLogSummary.extract(log).forEach { append("  ").append(it).append('\n') }
+        }
+    }
+
+    private fun downloadApk(auth: String, runId: Long): File? {
+        val artifacts = getJson(auth, "/repos/$REPO/actions/runs/$runId/artifacts")["artifacts"]?.jsonArray
+            ?.map { it.jsonObject }?.filter { it["expired"]?.jsonPrimitive?.booleanOrNull != true }.orEmpty()
+        val art = artifacts.firstOrNull { it.str("name").endsWith(".apk") || it.str("name").contains("apk", true) }
+            ?: artifacts.firstOrNull { !it.str("name").contains("report") } ?: return null
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update").apply { mkdirs() }
+        dir.listFiles()?.filter { it.name.startsWith("ci-") }?.forEach { it.delete() }
+        val out = File(dir, "ci-${runId}.apk")
+        request(auth, art.str("archive_download_url")).use { resp ->
+            if (!resp.isSuccessful) return null
+            ZipInputStream(resp.body!!.byteStream()).use { zip ->
+                while (true) {
+                    val e = zip.nextEntry ?: break
+                    if (!e.isDirectory && e.name.endsWith(".apk")) {
+                        out.outputStream().use { zip.copyTo(it) }
+                        return out
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    private fun request(auth: String, url: String) = http.newCall(
+        Request.Builder().url(if (url.startsWith("http")) url else API + url)
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "AndroidHarness")
+            .header("Authorization", "Bearer $auth")
+            .get().build(),
+    ).execute()
+
+    private fun getJson(auth: String, path: String): JsonObject = request(auth, path).use { resp ->
+        val body = resp.body?.string().orEmpty()
+        if (!resp.isSuccessful) throw ToolFailure("GitHub API ${resp.code}: ${body.take(200)}")
+        Json.parseToJsonElement(body).jsonObject
+    }
+
+    private fun getText(auth: String, path: String): String = request(auth, path).use { resp ->
+        if (!resp.isSuccessful) throw ToolFailure("GitHub API ${resp.code}")
+        val body = resp.body ?: return ""
+        // ログは大きいので末尾側（失敗はたいてい後半）を優先して最大 4MB まで読む。
+        val bytes = body.byteStream().readBytes()
+        String(if (bytes.size > MAX_LOG_BYTES) bytes.copyOfRange(bytes.size - MAX_LOG_BYTES, bytes.size) else bytes)
+    }
+
+    private fun JsonObject.str(key: String) = this[key]?.jsonPrimitive?.contentOrNull.orEmpty()
+    private fun JsonObject.num(key: String) = this[key]?.jsonPrimitive?.longOrNull ?: 0L
+    private fun JsonObject.obj(key: String) = this[key] as? JsonObject
+
+    companion object {
+        const val NAME = "ci_build_result"
+        const val REPO = "nontanon0313-crypto/AndroidHarness"
+        const val WORKFLOW = "nightly.yml"
+        private const val API = "https://api.github.com"
+        private const val POLL_MS = 60_000L
+        private const val MAX_LOG_BYTES = 4 * 1024 * 1024
+    }
+}

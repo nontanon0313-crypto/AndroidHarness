@@ -467,6 +467,8 @@ class AppContainer(val appContext: Context) {
         plugins = pluginManager,
         workTimelineRepository = workTimeline,
         sessionRepository = sessions,
+        // T2-5: CI の結果確認と成果物のインストール。github は下で宣言され、呼び出し時に解決する。
+        extraTools = listOf(com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)),
         // Declared below; resolved on each call, after construction.
         automations = com.androidharness.app.tools.AutomationToolHost(
             target = { sid ->

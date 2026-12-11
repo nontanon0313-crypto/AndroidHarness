@@ -106,6 +106,8 @@ class ToolRegistry(private val tools: List<Tool>) {
             plugins: com.androidharness.app.plugins.PluginManager? = null,
             workTimelineRepository: com.androidharness.app.data.WorkTimelineRepository? = null,
             sessionRepository: com.androidharness.app.data.SessionRepository? = null,
+            /** この改造版で追加するツール（CI の結果確認など）。 */
+            extraTools: List<Tool> = emptyList(),
         ): ToolRegistry {
             val baseTools = mutableListOf<Tool>(
                 ListDirTool(),
@@ -219,7 +221,7 @@ class ToolRegistry(private val tools: List<Tool>) {
                     )
                 )
             }
-            return ToolRegistry(baseTools)
+            return ToolRegistry(baseTools + extraTools)
         }
     }
 }
