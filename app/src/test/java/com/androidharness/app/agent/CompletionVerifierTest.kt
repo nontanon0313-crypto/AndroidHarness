@@ -91,4 +91,46 @@ class CompletionVerifierTest {
 
     private fun assertNotNullSpec(raw: String): TaskVerificationSpec =
         CompletionVerifier.parse(raw).also { assertNotNull(raw, it) }!!
+
+    // --- T2-4: コマンドの確認 ---
+
+    private fun cmdSpec(command: String, text: String? = null) = TaskVerificationSpec(
+        checks = listOf(TaskVerificationCheck(type = "command", command = command, text = text)),
+    )
+
+    @Test
+    fun コマンドが成功し出力に語を含めば合格() = kotlinx.coroutines.runBlocking {
+        val r = CompletionVerifier.verifyWithCommands(cmdSpec("python3 check.py", "MISMATCH=0"), { null }) {
+            VerificationCommandRun(true, "exit code: 0\nstdout (JSON string): \"MISMATCH=0\"")
+        }
+        org.junit.Assert.assertTrue(r.summary(), r.passed)
+    }
+
+    @Test
+    fun コマンドの失敗や出力の不一致は不合格() = kotlinx.coroutines.runBlocking {
+        val failed = CompletionVerifier.verifyWithCommands(cmdSpec("python3 check.py"), { null }) {
+            VerificationCommandRun(false, "exit code: 1")
+        }
+        org.junit.Assert.assertFalse(failed.passed)
+        org.junit.Assert.assertTrue(failed.summary().contains("コマンドが失敗しました"))
+        val mismatch = CompletionVerifier.verifyWithCommands(cmdSpec("python3 check.py", "MISMATCH=0"), { null }) {
+            VerificationCommandRun(true, "MISMATCH=17")
+        }
+        org.junit.Assert.assertFalse(mismatch.passed)
+        org.junit.Assert.assertTrue(mismatch.summary().contains("出力に「MISMATCH=0」を含みません"))
+    }
+
+    @Test
+    fun 実行環境がなければコマンドの確認は不合格() = kotlinx.coroutines.runBlocking {
+        org.junit.Assert.assertFalse(CompletionVerifier.verifyWithCommands(cmdSpec("true"), { null }, null).passed)
+        org.junit.Assert.assertFalse(CompletionVerifier.verify(cmdSpec("true")) { null }.passed)
+    }
+
+    @Test
+    fun コマンドの確認をJSONから読める() {
+        val spec = CompletionVerifier.parse("""{"checks":[{"type":"command","command":"python3 -c 'print(1)'","text":"1"}]}""")
+        org.junit.Assert.assertEquals("python3 -c 'print(1)'", spec!!.checks[0].command)
+        org.junit.Assert.assertEquals("", spec.checks[0].path)
+        org.junit.Assert.assertTrue(CompletionVerifier.describe(spec).contains("が成功する（出力に「1」を含む）"))
+    }
 }

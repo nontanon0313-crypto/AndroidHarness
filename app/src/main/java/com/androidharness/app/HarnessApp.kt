@@ -585,6 +585,23 @@ class AppContainer(val appContext: Context) {
         // 失敗の記録と、次のタスクへの教訓の受け渡し（T4）。
         runManager.errorRecords = errorRecordRepository
         engine.errorRecords = errorRecordRepository
+        // 検証仕様のコマンドの確認（T2-4）。シェルのツールで、そのタスクのワークスペースで実行する。
+        runManager.commandRunner = { ws, cmd ->
+            com.androidharness.app.agent.OperationPolicy.denyReason("shell", cmd)?.let {
+                com.androidharness.app.agent.VerificationCommandRun(false, it)
+            } ?: run {
+                val shell = registry.get("shell")
+                    ?: return@run com.androidharness.app.agent.VerificationCommandRun(false, "シェルのツールがありません")
+                val r = shell.execute(
+                    kotlinx.serialization.json.buildJsonObject {
+                        put("command", kotlinx.serialization.json.JsonPrimitive(cmd))
+                        put("timeout_seconds", kotlinx.serialization.json.JsonPrimitive(120))
+                    },
+                    com.androidharness.app.tools.ToolContext(workspace = ws),
+                )
+                com.androidharness.app.agent.VerificationCommandRun(r.ok, r.output)
+            }
+        }
     }
     val reminders = com.androidharness.app.reminders.ReminderManager(appContext)
     val clockAlarms = com.androidharness.app.reminders.ClockAlarms(appContext)

@@ -53,6 +53,7 @@ class CiBuildResultTool(
             "run_id" to Schema.string("Optional Actions run id. Default: the latest nightly run on main."),
             "wait_minutes" to Schema.integer("Wait inside the tool until the run completes, up to this many minutes (0-40, default 0)."),
             "install" to Schema.boolean("If the run succeeded, download the debug APK and open the install screen (default false)."),
+            "failed_only" to Schema.boolean("Look at the latest FAILED nightly run instead of the latest run (default false)."),
         ),
         required = emptyList(),
     )
@@ -65,8 +66,9 @@ class CiBuildResultTool(
         val runId = args["run_id"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
         val waitMin = (args["wait_minutes"]?.jsonPrimitive?.intOrNull ?: 0).coerceIn(0, 40)
         val install = args["install"]?.jsonPrimitive?.booleanOrNull ?: false
+        val failedOnly = args["failed_only"]?.jsonPrimitive?.booleanOrNull ?: false
 
-        var run = findRun(auth, runId) ?: return@withContext ToolResult(false, "nightly の実行が見つかりません。")
+        var run = findRun(auth, runId, failedOnly) ?: return@withContext ToolResult(false, "nightly の実行が見つかりません。")
         val deadline = System.currentTimeMillis() + waitMin * 60_000L
         while (run.str("status") != "completed" && System.currentTimeMillis() < deadline) {
             delay(POLL_MS)
@@ -88,9 +90,10 @@ class CiBuildResultTool(
             "利用者がインストールを押すと、このアプリが更新される場合は再起動します。これ以上ツールを使わずに報告して終えてください。")
     }
 
-    private fun findRun(auth: String, runId: String?): JsonObject? = runCatching {
+    private fun findRun(auth: String, runId: String?, failedOnly: Boolean = false): JsonObject? = runCatching {
+        val filter = if (failedOnly) "&status=failure" else ""
         if (runId != null) getJson(auth, "/repos/$REPO/actions/runs/$runId")
-        else getJson(auth, "/repos/$REPO/actions/workflows/$WORKFLOW/runs?branch=main&per_page=1")
+        else getJson(auth, "/repos/$REPO/actions/workflows/$WORKFLOW/runs?branch=main&per_page=1$filter")
             .get("workflow_runs")?.jsonArray?.firstOrNull()?.jsonObject
     }.getOrNull()
 

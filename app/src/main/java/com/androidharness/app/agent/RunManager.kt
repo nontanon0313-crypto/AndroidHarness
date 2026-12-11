@@ -922,8 +922,9 @@ class RunManager(
                                                     repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                                     recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid, reason)
                                                 } else {
-                                                    val result = CompletionVerifier.verify(spec,
-                                                        CompletionVerifier.workspaceReader(runWorkspace))
+                                                    val result = CompletionVerifier.verifyWithCommands(spec,
+                                                        CompletionVerifier.workspaceReader(runWorkspace),
+                                                        commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
                                                     if (result.passed) {
                                                         repo.setWorkTaskInterruptionReason(task.id, null)
                                                         repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED,
@@ -1081,6 +1082,12 @@ class RunManager(
             )
         }
     }
+
+    /**
+     * 検証仕様のコマンドの確認（T2-4）を実行する。HarnessApp がシェルのツールで実装して渡す。
+     * 未設定ならコマンドの確認は不合格になる。
+     */
+    @Volatile var commandRunner: (suspend (com.androidharness.app.workspace.WorkspaceFs, String) -> VerificationCommandRun)? = null
 
     /**
      * 出力ループによる停止を障害記録に残す（B-1 の計測用）。会話の中身は残さず、流れの形だけを残す。
