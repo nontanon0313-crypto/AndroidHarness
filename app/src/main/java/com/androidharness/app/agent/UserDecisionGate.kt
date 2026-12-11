@@ -26,6 +26,27 @@ object UserDecisionGate {
     fun isResumableByUser(task: WorkTaskEntity): Boolean =
         task.progressState in setOf("中断", "失敗") && (task.retryAfter == Long.MAX_VALUE || task.progressState == "失敗")
 
+    /** 会話に載せる判断待ちタスクの最大件数。 */
+    const val PENDING_MAX = 5
+
+    /**
+     * 利用者との会話のシステムプロンプトに載せる、判断待ちの作業タスクの一覧。無ければ空文字。
+     * 利用者が答えたら resume_work_task で再開させる。
+     */
+    fun pendingBlock(waiting: List<WorkTaskEntity>): String {
+        if (waiting.isEmpty()) return ""
+        return buildString {
+            append("\n\n# 利用者の判断を待っている作業タスク\n")
+            append("自動実行の作業タスクが、ハーネスでは解決できない問題で止まり、利用者の判断を待っています。\n")
+            waiting.take(PENDING_MAX).forEach { t ->
+                append("- ").append(t.id).append("「").append(t.title).append("」: ")
+                append(t.interruptionReason.orEmpty().removePrefix(WAITING_PREFIX).take(200)).append('\n')
+            }
+            append("利用者がこれらのタスクに答えたり再開を指示したりしたら、ファイルを探さずに ")
+            append("resume_work_task（taskId と利用者の指示）で再開させ、そのことを利用者に伝える。\n")
+        }
+    }
+
     /** 再開時に残す理由。止めた理由と利用者の指示の両方を次の実行に渡す。 */
     fun resumedReason(previous: String?, instruction: String): String = buildString {
         previous?.takeIf { it.isNotBlank() }?.let { append("前回止めた理由: ").append(it.take(MAX_FIELD_CHARS * 2)).append(" / ") }

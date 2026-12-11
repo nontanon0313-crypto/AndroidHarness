@@ -44,4 +44,16 @@ class UserDecisionGateTest {
         val r = UserDecisionGate.waitingReason("x".repeat(1000), "y".repeat(1000))
         assertTrue(r.length < 900)
     }
+
+    @Test
+    fun 会話には判断待ちのタスクと再開の方法を載せる() {
+        val reason = UserDecisionGate.waitingReason("夕食のメニューが分からない", "メニューを教える")
+        val block = UserDecisionGate.pendingBlock(listOf(
+            WorkTaskEntity(id = "T8C", title = "判断待ち試験3", progressState = "中断", createdAt = 0, updatedAt = 0,
+                retryAfter = Long.MAX_VALUE, interruptionReason = reason),
+        ))
+        assertTrue(block.contains("- T8C「判断待ち試験3」: 夕食のメニューが分からない / 必要な対応: メニューを教える"))
+        assertTrue(block.contains("resume_work_task"))
+        assertEquals("", UserDecisionGate.pendingBlock(emptyList()))
+    }
 }

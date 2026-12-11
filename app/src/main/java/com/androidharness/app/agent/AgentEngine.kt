@@ -2372,7 +2372,13 @@ class AgentEngine(
 
     /** 自動実行タスクの情報をシステムプロンプトに載せる（B-6）。タスクなしの Run では空。 */
     private suspend fun taskContextPrompt(taskId: String?): String {
-        if (taskId == null) return ""
+        if (taskId == null) {
+            // 利用者との会話では、利用者の判断を待っている作業タスクを伝える（T4-4）。
+            // 伝えないと、利用者が「T8C を再開して」と言っても作業タスクのことだと分からない。
+            val waiting = runCatching { workTimelineRepository.getUnfinishedWorkTasks() }.getOrDefault(emptyList())
+                .filter { UserDecisionGate.isWaiting(it) }
+            return UserDecisionGate.pendingBlock(waiting)
+        }
         val task = runCatching { workTimelineRepository.getWorkTask(taskId) }.getOrNull() ?: return ""
         val children = runCatching { workTimelineRepository.getWorkTasks(taskId) }.getOrDefault(emptyList())
         val lessons = runCatching {
