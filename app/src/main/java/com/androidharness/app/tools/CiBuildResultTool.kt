@@ -91,7 +91,7 @@ class CiBuildResultTool(
     private fun findRun(auth: String, runId: String?): JsonObject? = runCatching {
         if (runId != null) getJson(auth, "/repos/$REPO/actions/runs/$runId")
         else getJson(auth, "/repos/$REPO/actions/workflows/$WORKFLOW/runs?branch=main&per_page=1")
-            ["workflow_runs"]?.jsonArray?.firstOrNull()?.jsonObject
+            .get("workflow_runs")?.jsonArray?.firstOrNull()?.jsonObject
     }.getOrNull()
 
     private fun failureSummary(auth: String, runId: Long): String = buildString {
