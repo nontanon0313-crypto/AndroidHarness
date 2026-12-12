@@ -57,6 +57,11 @@ interface WorkResumptionDeps {
      * 「中断」に戻し、その ID を返す（T8B）。
      */
     suspend fun recoverOrphanedInProgress(now: Long): List<String> = emptyList()
+    /**
+     * 作業用チャットが削除されたために止まったタスク（利用者の停止扱い）を、再開の対象に戻し、その ID を返す。
+     * チャットの削除は「この会話は要らない」であって「タスクをやめる」ではないため（12/12 T9B）。
+     */
+    suspend fun recoverDeletedSessionStops(): List<String> = emptyList()
 }
 
 /** [WorkResumptionManager] が依頼した開始の結果。 */
@@ -129,6 +134,8 @@ class WorkResumptionManager(
         // 実行中の Run は Lease を延長し続ける。期限切れは所有者が消えた Lease だけ。
         runCatching { deps.reclaimExpiredLeases() }
         val now = JstTimeUtils.nowEpochMillis()
+        // 作業用チャットの削除で止まったタスクを再開の対象に戻す（新しいチャットで再開する）。
+        runCatching { deps.recoverDeletedSessionStops() }
         // 実行が終わったのに「進行中」で残ったタスクを中断に戻して拾い直す（T8B）。
         runCatching { deps.recoverOrphanedInProgress(now) }.getOrDefault(emptyList()).forEach { id ->
             runCatching {
@@ -400,6 +407,15 @@ private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
     override suspend fun resetStaleInProgress() = c.workTimeline.resetStaleInProgress()
     override suspend fun resetStaleRunning() = c.workTimeline.resetStaleRunning()
     override suspend fun runnableTasks(): List<WorkTaskEntity> = c.workTimeline.getRunnableWorkTasks()
+    override suspend fun recoverDeletedSessionStops(): List<String> =
+        c.workTimeline.getUnfinishedWorkTasks()
+            .filter { UserDecisionGate.isStoppedByUser(it) && it.sessionId != null && c.sessions.session(it.sessionId) == null }
+            .onEach { t ->
+                c.workTimeline.setWorkTaskInterruptionReason(t.id, "作業用チャットが削除されたため、新しいチャットで再開する")
+                c.workTimeline.setWorkTaskRetryAfter(t.id, 0L)
+            }
+            .map { it.id }
+
     override suspend fun recoverOrphanedInProgress(now: Long): List<String> =
         c.workTimeline.getUnfinishedWorkTasks()
             .filter { WorkResumptionManager.isOrphanedInProgress(it, now) }
