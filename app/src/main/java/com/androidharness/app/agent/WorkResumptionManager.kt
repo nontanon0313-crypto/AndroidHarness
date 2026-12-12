@@ -259,6 +259,13 @@ class WorkResumptionManager(
             WorkTimelineRepository.TASK_STATE_PAUSED,
         )
 
+        /**
+         * 1 回の自動実行で使えるトークン数と時間の上限（T7-1）。12/13 の実測で、試験タスク 19 件の最大は
+         * 30.8 万トークン・20 分（待ち時間込み）だったため、その約 5 倍・3 倍とする。超えたら利用者の判断を待つ。
+         */
+        const val TASK_TOKEN_LIMIT = 1_500_000L
+        const val TASK_MINUTE_LIMIT = 60L
+
         /** 「進行中」で Lease が外れてから、取り残しとみなすまでの猶予（後処理の途中を誤検知しない）。 */
         const val ORPHAN_GRACE_MS = 2 * 60 * 1000L
 
@@ -355,6 +362,15 @@ class WorkResumptionManager(
             val apiKey = c.providers.harnessApiKey(listOf(config))
             val settings = c.settings.settings.first()
 
+            // 1 回の自動実行で使える量の上限（T7-1）。続きの再開でも、この回の分として改めて上限を与える。
+            runCatching {
+                c.runManager.controls.update(sid) {
+                    it.copy(limits = com.androidharness.app.agent.TaskLimits(
+                        tokens = (if (resume) it.usedTokens else 0L) + TASK_TOKEN_LIMIT,
+                        minutes = (if (resume) it.elapsedMs / 60_000 else 0L) + TASK_MINUTE_LIMIT,
+                    ))
+                }
+            }
             return try {
                 c.runManager.startRun(
                     sessionId = sid,

@@ -130,7 +130,13 @@ class TaskBudget(
     private val priorMs: Long,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : AbstractCoroutineContextElement(Key) {
-    companion object Key : CoroutineContext.Key<TaskBudget>
+    companion object Key : CoroutineContext.Key<TaskBudget> {
+        const val TOKEN_LIMIT = "Token limit reached"
+        const val COST_LIMIT = "Estimated cost limit reached"
+        const val TIME_LIMIT = "Time limit reached"
+        /** 上限に達して止めたときの理由（TaskRecord.reason）。 */
+        val LIMIT_REASONS = setOf(TOKEN_LIMIT, COST_LIMIT, TIME_LIMIT)
+    }
     private val started = clock()
     @Synchronized fun add(input: Int, output: Int, dollars: Double?) {
         tokens += input.toLong() + output
@@ -140,9 +146,9 @@ class TaskBudget(
     @Synchronized fun check() {
         val u = usage()
         val reason = when {
-            limits.tokens > 0 && u.first >= limits.tokens -> "Token limit reached"
-            limits.cost > 0 && u.second >= limits.cost -> "Estimated cost limit reached"
-            limits.minutes > 0 && u.third >= limits.minutes * 60000 -> "Time limit reached"
+            limits.tokens > 0 && u.first >= limits.tokens -> TOKEN_LIMIT
+            limits.cost > 0 && u.second >= limits.cost -> COST_LIMIT
+            limits.minutes > 0 && u.third >= limits.minutes * 60000 -> TIME_LIMIT
             else -> null
         }
         if (reason != null) throw TaskPaused(reason)

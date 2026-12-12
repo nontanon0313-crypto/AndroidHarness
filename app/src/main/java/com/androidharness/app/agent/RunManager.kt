@@ -902,6 +902,16 @@ class RunManager(
                                         // End のフラグと controls 状態から判定する。
                                         val saved = controls.flow(sid).value
                                         when {
+                                            saved.reason in TaskBudget.LIMIT_REASONS -> {
+                                                // 1 回の実行の使用量の上限に達した（T7-1）。続けるかは利用者が決める。
+                                                repo.setWorkTaskInterruptionReason(task.id, UserDecisionGate.waitingReason(
+                                                    "使用量の上限に達しました（${saved.reason}、${saved.usedTokens / 1000}k トークン・${saved.elapsedMs / 60_000} 分）",
+                                                    "続けてよければ再開を指示してください（次の回にも同じ上限が付きます）"))
+                                                repo.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                                recordTaskFailure(com.androidharness.app.data.ErrorClass.NEEDS_USER_DECISION, task, sid,
+                                                    "使用量の上限（${saved.reason}）")
+                                            }
                                             UserDecisionGate.isWaiting(task) -> {
                                                 // 利用者の判断待ち（T4-4）。検証や自動再開にかけず、利用者の指示まで中断のまま残す。
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
