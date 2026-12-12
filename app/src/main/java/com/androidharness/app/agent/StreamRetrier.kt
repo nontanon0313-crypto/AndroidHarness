@@ -327,9 +327,15 @@ internal object StreamRetrier {
     /** Error text used when the stream stalled and [stallGuard] cut it off. */
     const val STALLED_STREAM_MESSAGE = "Stream stalled - no data received for 90s (timed out)"
 
-    /** The stall window when the user has not picked one in Settings. */
+    /** The stall window for internal calls (history compaction, fallback) that do not use the user's setting. */
     const val DEFAULT_STALL_TIMEOUT_MS = 900_000L
-    const val DEFAULT_STALL_TIMEOUT_SECONDS = 900
+
+    /**
+     * 設定の「ストリーム停止のタイムアウト」の初期値。この改造版では 90 秒（D-18）。
+     * 900 秒だと止まった応答を 15 分待ち続け、自動実行が進まなかった。実機では 90 秒で止まった応答から
+     * 自動で再開できることを確認済み。履歴の要約など内部の呼び出しは [DEFAULT_STALL_TIMEOUT_MS] のまま。
+     */
+    const val DEFAULT_STALL_TIMEOUT_SECONDS = 90
     const val MIN_STALL_TIMEOUT_SECONDS = 30
     const val MAX_STALL_TIMEOUT_SECONDS = 3_600
 
