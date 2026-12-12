@@ -2376,7 +2376,7 @@ class AgentEngine(
             // 利用者との会話では、利用者の判断を待っている作業タスクを伝える（T4-4）。
             // 伝えないと、利用者が「T8C を再開して」と言っても作業タスクのことだと分からない。
             val waiting = runCatching { workTimelineRepository.getUnfinishedWorkTasks() }.getOrDefault(emptyList())
-                .filter { UserDecisionGate.isWaiting(it) }
+                .filter { UserDecisionGate.isWaiting(it) || UserDecisionGate.isStoppedByUser(it) }
             return UserDecisionGate.pendingBlock(waiting)
         }
         val task = runCatching { workTimelineRepository.getWorkTask(taskId) }.getOrNull() ?: return ""

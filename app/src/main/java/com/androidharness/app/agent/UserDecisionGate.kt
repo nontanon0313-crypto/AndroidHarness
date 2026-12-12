@@ -22,6 +22,10 @@ object UserDecisionGate {
     fun isWaiting(task: WorkTaskEntity): Boolean =
         task.retryAfter == Long.MAX_VALUE && task.interruptionReason?.startsWith(WAITING_PREFIX) == true
 
+    /** 利用者が止めた（実行の停止・作業用チャットの削除）ため、指示があるまで再開しないタスクか。 */
+    fun isStoppedByUser(task: WorkTaskEntity): Boolean =
+        task.progressState == "中断" && task.retryAfter == Long.MAX_VALUE && !isWaiting(task)
+
     /** 利用者が再開を指示できる状態か（判断待ち、または利用者の停止）。 */
     fun isResumableByUser(task: WorkTaskEntity): Boolean =
         task.progressState in setOf("中断", "失敗") && (task.retryAfter == Long.MAX_VALUE || task.progressState == "失敗")
@@ -37,10 +41,12 @@ object UserDecisionGate {
         if (waiting.isEmpty()) return ""
         return buildString {
             append("\n\n# 利用者の判断を待っている作業タスク\n")
-            append("自動実行の作業タスクが、ハーネスでは解決できない問題で止まり、利用者の判断を待っています。\n")
+            append("自動実行の作業タスクが止まり、利用者の判断や指示を待っています。\n")
             waiting.take(PENDING_MAX).forEach { t ->
                 append("- ").append(t.id).append("「").append(t.title).append("」: ")
-                append(t.interruptionReason.orEmpty().removePrefix(WAITING_PREFIX).take(200)).append('\n')
+                if (isWaiting(t)) append(t.interruptionReason.orEmpty().removePrefix(WAITING_PREFIX).take(200))
+                else append("利用者が止めました（実行の停止または作業用チャットの削除）。再開の指示を待っています。")
+                append('\n')
             }
             append("利用者がこれらのタスクに答えたり再開を指示したりしたら、ファイルを探さずに ")
             append("resume_work_task（taskId と利用者の指示）で再開させ、そのことを利用者に伝える。\n")

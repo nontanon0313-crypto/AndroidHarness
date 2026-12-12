@@ -56,4 +56,13 @@ class UserDecisionGateTest {
         assertTrue(block.contains("resume_work_task"))
         assertEquals("", UserDecisionGate.pendingBlock(emptyList()))
     }
+
+    @Test
+    fun 利用者が止めたタスクも会話に載せる() {
+        val stopped = task("中断", Long.MAX_VALUE, "利用者が停止")
+        assertTrue(UserDecisionGate.isStoppedByUser(stopped))
+        assertFalse(UserDecisionGate.isStoppedByUser(task("中断", 5000L, "検証失敗")))
+        assertFalse(UserDecisionGate.isStoppedByUser(task("中断", Long.MAX_VALUE, UserDecisionGate.waitingReason("a", "b"))))
+        assertTrue(UserDecisionGate.pendingBlock(listOf(stopped)).contains("- t「T」: 利用者が止めました"))
+    }
 }
