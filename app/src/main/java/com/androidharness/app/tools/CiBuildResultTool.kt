@@ -230,8 +230,12 @@ class CiBuildResultTool(
             val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
             val files = dir.listFiles()?.filter { it.name.startsWith("ci-") && it.name.endsWith(".apk") }.orEmpty()
             val installed = com.androidharness.app.BuildConfig.GIT_SHA
-            files.filter { it.name == "ci-$installed.apk" }.forEach { it.delete() }
-            return files.filter { it.exists() && it.name != "ci-$installed.apk" }.maxByOrNull { it.lastModified() }
+            // 今の版を入れた時刻より前に取ったものは古い版なので出さずに消す（古い版に戻さない。12/13 実機で、
+            // 手で新しい版を入れた後に、前に取った古い版のインストール画面が出た）。
+            val installedAt = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }
+                .getOrDefault(Long.MAX_VALUE)
+            files.filter { it.name == "ci-$installed.apk" || it.lastModified() < installedAt }.forEach { it.delete() }
+            return files.filter { it.exists() }.maxByOrNull { it.lastModified() }
         }
 
         /** 取得した APK を消す（インストール後に端末へ残さない）。[olderThanMs] より古いものだけ。 */
