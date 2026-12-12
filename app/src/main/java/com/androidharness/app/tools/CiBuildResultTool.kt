@@ -87,7 +87,7 @@ class CiBuildResultTool(
         if (run.str("head_sha").startsWith(installed)) {
             return@withContext ToolResult(true, "$head は成功しました。端末にはすでにこの版が入っているので、インストールは不要です。")
         }
-        val apk = downloadApk(auth, run.num("id"))
+        val apk = downloadApk(auth, run.num("id"), run.str("head_sha").take(7))
             ?: return@withContext ToolResult(false, "$head は成功しましたが、APK の成果物が見つかりませんでした。")
         val opened = offerInstall(apk)
         ToolResult(true, "$head は成功しました。APK（${apk.length() / 1024} KB）を取得しました。$opened" +
@@ -137,7 +137,7 @@ class CiBuildResultTool(
         return when {
             !allowed -> "ただし、このアプリに「不明なアプリのインストール」の許可がありません。許可の設定画面を開き" +
                 (if (notified) "、同じ画面を開く通知も出しました。" else "ました。") + "利用者に許可を頼んでください。"
-            notified -> "インストール画面を開き、画面が出ない場合のために「タップしてインストール」の通知も出しました。"
+            notified -> "インストール画面を開き、通知も出しました。画面が出なかった場合は、ハーネスのアプリを開くとインストール画面が出ます。"
             else -> "インストール画面を開きました（通知は出せませんでした）。"
         }
     }
@@ -166,14 +166,15 @@ class CiBuildResultTool(
         }
     }
 
-    private fun downloadApk(auth: String, runId: Long): File? {
+    private fun downloadApk(auth: String, runId: Long, sha: String): File? {
         val artifacts = getJson(auth, "/repos/$REPO/actions/runs/$runId/artifacts")["artifacts"]?.jsonArray
             ?.map { it.jsonObject }?.filter { it["expired"]?.jsonPrimitive?.booleanOrNull != true }.orEmpty()
         val art = artifacts.firstOrNull { it.str("name").endsWith(".apk") || it.str("name").contains("apk", true) }
             ?: artifacts.firstOrNull { !it.str("name").contains("report") } ?: return null
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update").apply { mkdirs() }
         dir.listFiles()?.filter { it.name.startsWith("ci-") }?.forEach { it.delete() }
-        val out = File(dir, "ci-${runId}.apk")
+        // 名前に版のコミットを入れ、アプリを開いたときに「入っている版と違うか」を見分ける。
+        val out = File(dir, "ci-$sha.apk")
         request(auth, art.str("archive_download_url")).use { resp ->
             if (!resp.isSuccessful) return null
             ZipInputStream(resp.body!!.byteStream()).use { zip ->
@@ -221,8 +222,20 @@ class CiBuildResultTool(
         /** 通知から MainActivity に渡す、インストールする APK のパス。 */
         const val EXTRA_INSTALL_APK = "ci_install_apk"
 
+        /**
+         * まだ入れていない版の APK があれば返す（アプリを開いたときにインストール画面を出すため）。
+         * 入っている版と同じものは不要なので消す。
+         */
+        fun pendingApk(context: Context): File? {
+            val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
+            val files = dir.listFiles()?.filter { it.name.startsWith("ci-") && it.name.endsWith(".apk") }.orEmpty()
+            val installed = com.androidharness.app.BuildConfig.GIT_SHA
+            files.filter { it.name == "ci-$installed.apk" }.forEach { it.delete() }
+            return files.filter { it.exists() && it.name != "ci-$installed.apk" }.maxByOrNull { it.lastModified() }
+        }
+
         /** 取得した APK を消す（インストール後に端末へ残さない）。[olderThanMs] より古いものだけ。 */
-        fun cleanupDownloadedApks(context: Context, olderThanMs: Long = 60 * 60 * 1000L): Int {
+        fun cleanupDownloadedApks(context: Context, olderThanMs: Long = 24 * 60 * 60 * 1000L): Int {
             val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
             val now = System.currentTimeMillis()
             return dir.listFiles()?.filter { it.name.startsWith("ci-") && it.name.endsWith(".apk") && now - it.lastModified() > olderThanMs }

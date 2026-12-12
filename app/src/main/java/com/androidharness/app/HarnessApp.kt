@@ -153,7 +153,7 @@ class HarnessApp : Application() {
         container.workResumptionManager.onAppStart()
         // アプリを操作しなくても一定間隔で未完了タスクを拾う（T1-6）。
         com.androidharness.app.automation.ResumptionWorker.schedulePeriodic(this)
-        // CI から取得した APK は、インストール後に端末へ残さない（1 時間より古いものを消す）。
+        // CI から取得した APK を端末へ残さない（入れた版のものは開いた時に消し、入れなかったものも 1 日で消す）。
         runCatching { com.androidharness.app.tools.CiBuildResultTool.cleanupDownloadedApks(this) }
         runCatching {
             androidx.work.WorkManager.getInstance(this)

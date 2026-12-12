@@ -262,6 +262,7 @@ class MainActivity : AppCompatActivity() {
         container.shizuku.refresh()
         container.dhizuku.refresh()
         promptShownThisResume = false
+        offerPendingCiInstall()
         if (isUnlocked && lastPausedTimestamp > 0L) {
             val settings = runCatching {
                 kotlinx.coroutines.runBlocking { container.settings.settings.first() }
@@ -299,6 +300,22 @@ class MainActivity : AppCompatActivity() {
         handleSessionIntent(intent)
         handleMcpOAuth(intent)
         handleShareIntent(intent)
+    }
+
+    /**
+     * CI から取得した、まだ入れていない版があれば、アプリを開いたときにインストール画面を出す（T2-5）。
+     * 通知を押しても何も起きない端末があったため（12/12・12/13 実機）、通知に頼らずにアプリを開いた時点で出す。
+     * 同じファイルでは 1 回だけ出す（閉じたあと何度も出さない）。
+     */
+    private fun offerPendingCiInstall() {
+        val apk = runCatching { com.androidharness.app.tools.CiBuildResultTool.pendingApk(this) }.getOrNull() ?: return
+        val key = apk.name + ":" + apk.lastModified()
+        val prefs = getSharedPreferences("ci_install", MODE_PRIVATE)
+        if (prefs.getString("offered", null) == key) return
+        prefs.edit().putString("offered", key).apply()
+        val message = runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk); "新しい版のインストール画面を開きます" }
+            .getOrElse { "インストール画面を開けませんでした: ${it.message}" }
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
     }
 
     private fun handleSessionIntent(intent: Intent?) {
