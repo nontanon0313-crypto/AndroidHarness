@@ -1,7 +1,6 @@
 package com.androidharness.app.tools
 
 import android.content.Context
-import com.androidharness.app.data.update.UpdateIntents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -85,9 +84,51 @@ class CiBuildResultTool(
         if (!install) return@withContext ToolResult(true, "$head は成功しました。")
         val apk = downloadApk(auth, run.num("id"))
             ?: return@withContext ToolResult(false, "$head は成功しましたが、APK の成果物が見つかりませんでした。")
-        withContext(Dispatchers.Main) { UpdateIntents.installApk(context, apk) }
-        ToolResult(true, "$head は成功しました。APK（${apk.length() / 1024} KB）のインストール画面を開きました。" +
+        val opened = offerInstall(apk)
+        ToolResult(true, "$head は成功しました。APK（${apk.length() / 1024} KB）を取得しました。$opened" +
             "利用者がインストールを押すと、このアプリが更新される場合は再起動します。これ以上ツールを使わずに報告して終えてください。")
+    }
+
+    /**
+     * インストールを利用者に差し出す。アプリが裏にあると Android は画面の起動を黙って止めるため、
+     * 画面を開く試みに加えて、必ず「タップしてインストール」の通知も出す（12/12 実機で画面が出なかった）。
+     * このアプリに「不明なアプリのインストール」の許可がなければ、許可の設定画面を開く通知にする。
+     */
+    private suspend fun offerInstall(apk: File): String {
+        val pm = context.packageManager
+        val allowed = android.os.Build.VERSION.SDK_INT < 26 || pm.canRequestPackageInstalls()
+        val intent = if (allowed) {
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.update", apk)
+            android.content.Intent(android.content.Intent.ACTION_INSTALL_PACKAGE).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        } else {
+            android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                android.net.Uri.parse("package:${context.packageName}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { withContext(Dispatchers.Main) { context.startActivity(intent) } }
+        val notified = runCatching {
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            com.androidharness.app.RunResultNotifications.createChannels(context, nm)
+            val pi = android.app.PendingIntent.getActivity(context, INSTALL_NOTIFICATION_ID, intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+            val title = if (allowed) "ビルド成功：タップしてインストール" else "インストールの許可が必要です"
+            val text = if (allowed) "新しいデバッグ版の APK を取得しました。タップするとインストール画面が開きます。"
+                else "このアプリに「不明なアプリのインストール」を許可してから、もう一度 CI の確認を頼んでください。"
+            nm.notify(INSTALL_NOTIFICATION_ID, android.app.Notification.Builder(context, com.androidharness.app.AgentService.RESULTS_CHANNEL_ID)
+                .setContentTitle(title).setContentText(text)
+                .setStyle(android.app.Notification.BigTextStyle().bigText(text))
+                .setSmallIcon(com.androidharness.app.R.drawable.ic_launcher_monochrome)
+                .setAutoCancel(true).setContentIntent(pi).build())
+            true
+        }.getOrDefault(false)
+        return when {
+            !allowed -> "ただし、このアプリに「不明なアプリのインストール」の許可がありません。許可の設定画面を開き" +
+                (if (notified) "、同じ画面を開く通知も出しました。" else "ました。") + "利用者に許可を頼んでください。"
+            notified -> "インストール画面を開き、画面が出ない場合のために「タップしてインストール」の通知も出しました。"
+            else -> "インストール画面を開きました（通知は出せませんでした）。"
+        }
     }
 
     private fun findRun(auth: String, runId: String?, failedOnly: Boolean = false): JsonObject? = runCatching {
@@ -171,5 +212,6 @@ class CiBuildResultTool(
         private const val API = "https://api.github.com"
         private const val POLL_MS = 60_000L
         private const val MAX_LOG_BYTES = 4 * 1024 * 1024
+        private const val INSTALL_NOTIFICATION_ID = 0x0C1B0001
     }
 }
