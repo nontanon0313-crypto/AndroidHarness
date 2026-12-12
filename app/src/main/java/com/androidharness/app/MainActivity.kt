@@ -302,6 +302,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleSessionIntent(intent: Intent?) {
+        // CI の成果物の通知から来たら、画面が前面にある今、インストール画面を開く（T2-5）。
+        intent?.getStringExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)?.let { path ->
+            intent.removeExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)
+            val apk = java.io.File(path)
+            if (apk.isFile) runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk) }
+            else android.widget.Toast.makeText(this, "インストールするファイルが見つかりません", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         if (intent?.getStringExtra(com.androidharness.app.telegram.TelegramService.EXTRA_SETTINGS) == "telegram") {
             container.pendingSettingsScroll.value = "telegram"
         }

@@ -111,7 +111,13 @@ class CiBuildResultTool(
         val notified = runCatching {
             val nm = context.getSystemService(android.app.NotificationManager::class.java)
             com.androidharness.app.RunResultNotifications.createChannels(context, nm)
-            val pi = android.app.PendingIntent.getActivity(context, INSTALL_NOTIFICATION_ID, intent,
+            // 通知からは自分のアプリを開き、前面に出たアプリがインストール画面を開く。
+            // 通知から直接インストール画面を開く方法は、押しても何も起きなかった（12/12 実機）。
+            val tap = if (allowed) android.content.Intent(context, com.androidharness.app.MainActivity::class.java)
+                .putExtra(EXTRA_INSTALL_APK, apk.absolutePath)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                else intent
+            val pi = android.app.PendingIntent.getActivity(context, INSTALL_NOTIFICATION_ID, tap,
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
             val title = if (allowed) "ビルド成功：タップしてインストール" else "インストールの許可が必要です"
             val text = if (allowed) "新しいデバッグ版の APK を取得しました。タップするとインストール画面が開きます。"
@@ -207,6 +213,16 @@ class CiBuildResultTool(
 
     companion object {
         const val NAME = "ci_build_result"
+        /** 通知から MainActivity に渡す、インストールする APK のパス。 */
+        const val EXTRA_INSTALL_APK = "ci_install_apk"
+
+        /** 取得した APK を消す（インストール後に端末へ残さない）。[olderThanMs] より古いものだけ。 */
+        fun cleanupDownloadedApks(context: Context, olderThanMs: Long = 60 * 60 * 1000L): Int {
+            val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
+            val now = System.currentTimeMillis()
+            return dir.listFiles()?.filter { it.name.startsWith("ci-") && it.name.endsWith(".apk") && now - it.lastModified() > olderThanMs }
+                ?.count { it.delete() } ?: 0
+        }
         const val REPO = "nontanon0313-crypto/AndroidHarness"
         const val WORKFLOW = "nightly.yml"
         private const val API = "https://api.github.com"
