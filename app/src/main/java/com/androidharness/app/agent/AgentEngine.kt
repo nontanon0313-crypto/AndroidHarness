@@ -852,6 +852,7 @@ class AgentEngine(
                 )
                 textRepetitionLocked = flags.textRepetitionLocked
                 outputLoopAbort = outputLoopAbort || flags.outputLoopAbort
+                if (flags.outputLoopAbort) actionLedger.onStreamAbort(flags.loopReason ?: "answer")
                 if (flags.forceAskUser) forceAskUser = true
                 firstTokenNs = flags.firstTokenNs
                 lastTokenNs = flags.lastTokenNs
@@ -1168,6 +1169,8 @@ class AgentEngine(
             if (outputLoopAbort || actionLedger.streamAbortRequested) {
                 forceAskUser = true
                 sessionOutputLoopKill = true
+                // どの判定で止めたかを記録に残す（B-1 の計測）。
+                emit(AgentEvent.Notice(LoopStopSummary.REASON_NOTICE_PREFIX + (actionLedger.streamAbortReason ?: "unknown")))
                 emit(AgentEvent.Finished("output_loop_aborted"))
                 return false
             }
@@ -1483,6 +1486,8 @@ class AgentEngine(
         val firstTokenNs: Long,
         val lastTokenNs: Long,
         val lastEmittedVisible: String?,
+        /** ループと判定した理由（計測用、B-1）。 */
+        val loopReason: String? = null,
     )
 
     private suspend fun processAnswerTextDelta(
@@ -1522,7 +1527,10 @@ class AgentEngine(
             lastNs = now
         }
         // デルタ単体のループ（一括配信で数百行が一度に来る場合）を先に潰す
-        if (delta.length >= 24 && OutputLoopDetector.inspect(delta).detected) {
+        // 回答本文は、同じブロック・行・周期が 3 回続く「暴走」だけをループとみなす（B-1）。
+        // 全規則の判定（inspect）は「確認します」が 1 ラウンドに 2 回出ただけで止めるなど、
+        // ツールを使って普通に進めている作業を途中で切っていた（思考の D-23 と同じ問題）。
+        if (delta.length >= 24 && OutputLoopDetector.inspectRunaway(delta).detected) {
             locked = true
             abort = true
             forceAsk = true
@@ -1532,7 +1540,8 @@ class AgentEngine(
             android.util.Log.w("STREAM_TRACE", "answerText_delta_loop sid=$sessionId turn=$turnId deltaLen=${delta.length}")
             emitEvent(AgentEvent.DraftDiscarded)
             emitEvent(AgentEvent.Notice("Output loop in stream delta; dropped repeated text and stopping this round."))
-            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible,
+                "answer-delta:" + OutputLoopDetector.inspectRunaway(delta).reason)
         }
         // 直前行と同一デルタは捨てる（1行ずつの連打）
         val lastLine = text.toString().trimEnd().substringAfterLast('\n', text.toString()).trim()
@@ -1543,7 +1552,7 @@ class AgentEngine(
             forceAsk = true
             android.util.Log.w("STREAM_TRACE", "answerText_dup_delta sid=$sessionId turn=$turnId")
             emitEvent(AgentEvent.Notice("Repeated identical line dropped; stopping this round."))
-            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible, "answer-duplicate-line")
         }
         val visible = fileBlocks?.feed(delta) ?: delta
         text.append(visible)
@@ -1555,8 +1564,9 @@ class AgentEngine(
             streamTraceLogger?.trace("answerText_hard_cap", sessionId, turnId, seq, 0)
             emitEvent(AgentEvent.Notice("Answer text exceeded $maxAnswerChars chars; further stream dropped for this round (possible output loop)."))
         }
+        var loopReason: String? = null
         if (text.length >= 12 && !locked) {
-            val loop = OutputLoopDetector.inspect(text.toString())
+            val loop = OutputLoopDetector.inspectRunaway(text.toString())
             if (loop.detected) {
                 locked = true
                 abort = true
@@ -1572,6 +1582,7 @@ class AgentEngine(
                 streamTraceLogger?.trace(
                     "answerText_loop_detected", sessionId, turnId, loop.unitLength.toLong(), text.length,
                 )
+                loopReason = "answer:" + loop.reason
                 emitEvent(AgentEvent.DraftDiscarded)
                 emitEvent(
                     AgentEvent.Notice(
@@ -1582,7 +1593,7 @@ class AgentEngine(
         }
         if (locked) {
             fileBlocks?.let { onBlockPreview(it) }
-            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible)
+            return AnswerTextFlags(locked, abort, forceAsk, firstNs, lastNs, lastVisible, loopReason)
         }
         val isRepeatDelta = visible.isNotEmpty() && visible == lastVisible
         if ((visible.isNotEmpty() || fileBlocks == null) && !isRepeatDelta) {

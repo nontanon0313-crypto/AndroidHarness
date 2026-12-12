@@ -21,6 +21,9 @@ object LoopStopSummary {
         "plan_only_session_killed",
     )
 
+    /** どの判定でループとみなしたかを RunManager に伝える通知の接頭辞。 */
+    const val REASON_NOTICE_PREFIX = "出力ループの判定: "
+
     fun isLoopStop(reason: String?): Boolean = reason != null && reason in LOOP_REASONS
 
     /**

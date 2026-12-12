@@ -668,6 +668,7 @@ class RunManager(
             var usageJob: Job? = null
             var completed = false
             var finishedNormally = false
+            var lastLoopDetail: String? = null
             var recoverableInterruption = false
             try {
                 startSignal.await()
@@ -751,9 +752,12 @@ class RunManager(
                     subagentRuns = subagents,
                     steering = steeringInbox(sid, turnId),
                     durableEvent = { event ->
+                        if (event is AgentEvent.Notice && event.text.startsWith(LoopStopSummary.REASON_NOTICE_PREFIX)) {
+                            lastLoopDetail = event.text.removePrefix(LoopStopSummary.REASON_NOTICE_PREFIX).take(80)
+                        }
                         if (event is AgentEvent.Finished) finishedNormally = event.reason == null
                         if (event is AgentEvent.Finished && LoopStopSummary.isLoopStop(event.reason)) {
-                            recordLoopStop(sid, turnId, taskId, event.reason!!)
+                            recordLoopStop(sid, turnId, taskId, event.reason!! + (lastLoopDetail?.let { "（$it）" } ?: ""))
                         }
                         if (event is AgentEvent.Error) recoverableInterruption = event.recoverable
                         if (event is AgentEvent.Usage) {
