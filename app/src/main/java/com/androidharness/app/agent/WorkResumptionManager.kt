@@ -319,7 +319,9 @@ class WorkResumptionManager(
         ): ResumeOutcome {
             // コンテキスト上限では既存セッションを再利用すると同じ上限に再到達するため、
             // 新規セッションを作成して必要な状態のみを復元する。
-            val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null)
+            // 利用者が作業用のチャットを削除していたら、消えたセッションでは再開できないので新しく作る（T9B）。
+            val sessionGone = task.sessionId?.let { runCatching { c.sessions.session(it) == null }.getOrDefault(false) } ?: false
+            val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null) || sessionGone
             val sid: String = try {
                 if (forceNewSession) {
                     val newSid = c.sessions.createSession(task.title, projectId = c.workspace.currentProjectOnce().id)
