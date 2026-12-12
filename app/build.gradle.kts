@@ -65,6 +65,8 @@ android {
         versionCode = 41
         versionName = "4.1"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
+        // この改造版: CI で作った版のコミット（端末に入っている版を確かめるため）。手元のビルドは "local"。
+        buildConfigField("String", "GIT_SHA", "\"${System.getenv("GITHUB_SHA")?.take(7) ?: "local"}\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
             ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }

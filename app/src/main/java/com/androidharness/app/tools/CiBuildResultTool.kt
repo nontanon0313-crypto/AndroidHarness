@@ -73,7 +73,9 @@ class CiBuildResultTool(
             delay(POLL_MS)
             run = findRun(auth, run.num("id").toString()) ?: break
         }
-        val head = "実行 ${run.num("id")}（${run.str("head_sha").take(7)} ${run.obj("head_commit")?.str("message")?.lineSequence()?.firstOrNull().orEmpty().take(60)}）"
+        val installed = com.androidharness.app.BuildConfig.GIT_SHA
+        val head = "実行 ${run.num("id")}（${run.str("head_sha").take(7)} ${run.obj("head_commit")?.str("message")?.lineSequence()?.firstOrNull().orEmpty().take(60)}）" +
+            "［端末の版: $installed］"
         if (run.str("status") != "completed") {
             return@withContext ToolResult(true, "$head はまだ実行中です（${run.str("status")}）。確認を繰り返さず、利用者に伝えて待ってください。")
         }
@@ -82,6 +84,9 @@ class CiBuildResultTool(
             return@withContext ToolResult(true, "$head は失敗しました（$conclusion）。\n" + failureSummary(auth, run.num("id")))
         }
         if (!install) return@withContext ToolResult(true, "$head は成功しました。")
+        if (run.str("head_sha").startsWith(installed)) {
+            return@withContext ToolResult(true, "$head は成功しました。端末にはすでにこの版が入っているので、インストールは不要です。")
+        }
         val apk = downloadApk(auth, run.num("id"))
             ?: return@withContext ToolResult(false, "$head は成功しましたが、APK の成果物が見つかりませんでした。")
         val opened = offerInstall(apk)

@@ -306,8 +306,11 @@ class MainActivity : AppCompatActivity() {
         intent?.getStringExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)?.let { path ->
             intent.removeExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)
             val apk = java.io.File(path)
-            if (apk.isFile) runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk) }
-            else android.widget.Toast.makeText(this, "インストールするファイルが見つかりません", android.widget.Toast.LENGTH_LONG).show()
+            // 押したあと何が起きたかが利用者に分かるよう、結果を短く表示する（12/12 通知を押しても何も起きなかった件の確認）。
+            val message = if (!apk.isFile) "インストールするファイルが見つかりません"
+            else runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk); "インストール画面を開きます" }
+                .getOrElse { "インストール画面を開けませんでした: ${it.message}" }
+            android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
             return
         }
         if (intent?.getStringExtra(com.androidharness.app.telegram.TelegramService.EXTRA_SETTINGS) == "telegram") {

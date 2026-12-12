@@ -100,6 +100,13 @@ class HarnessApp : Application() {
                     "request_user_decision で作業を止めて利用者の判断を仰ぐ。",
                 phase = 1,
             )
+            container.workTimeline.seedBasicRule(
+                id = "basic-rule-007",
+                title = "外の仕組みの導入や設定を勧めない",
+                content = "Shizuku などハーネスの外の仕組みが使えないときに、その導入や設定・再接続を利用者に勧めない。" +
+                    "使えない命令（pm など）は避けて別の手段で確かめ、どうしてもできなければ、できないことだけを短く伝える。",
+                phase = 1,
+            )
         }
         // マスタープラン親タスクとフェーズ1子タスクをWork Timelineに登録。
         // チャットをまたいでも失われないよう、DB（work_tasks テーブル）に保持する。
