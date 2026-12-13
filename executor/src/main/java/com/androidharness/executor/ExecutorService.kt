@@ -149,7 +149,7 @@ class ExecutorService : Service() {
         val tarUri = Uri.parse(data.getString(KEY_TAR_URI).orEmpty())
         val shims = readUri(data.getString(KEY_SHIMS_URI))
         val env = readUri(data.getString(KEY_ENV_URI))
-        val from = data.getStringArray(KEY_RELOCATE_FROM).orEmpty()
+        val from = data.getStringArray(KEY_RELOCATE_FROM)?.toList().orEmpty()
         val target = prefix().absolutePath
 
         val staging = File(filesDir, "linux.new")
@@ -208,7 +208,7 @@ class ExecutorService : Service() {
         if (uri.isNullOrEmpty()) "" else contentResolver.openInputStream(Uri.parse(uri))!!.use { it.readBytes().toString(Charsets.UTF_8) }
 
     /** bin/ のスクリプトの 1 行目（#!）にある判定側の場所を、自分の場所に書き換える。 */
-    private fun relocateScripts(bin: File, from: Array<String>, target: String) {
+    private fun relocateScripts(bin: File, from: List<String>, target: String) {
         if (from.isEmpty()) return
         bin.listFiles()?.forEach { f ->
             if (!f.isFile || runCatching { Os.readlink(f.absolutePath) }.isSuccess) return@forEach
