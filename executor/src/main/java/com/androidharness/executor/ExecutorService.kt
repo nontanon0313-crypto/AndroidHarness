@@ -181,10 +181,11 @@ class ExecutorService : Service() {
                         }
                     }
                 }
+                // 残り（tar の終わりと gzip の終わり）も、閉じる前に読み切ってからハッシュを取る。
+                // （閉じた後に読むと Stream closed になる。12/14 実機）
+                val buf = ByteArray(64 * 1024)
+                while (dis.read(buf) >= 0) Unit
             }
-            // 残り（gzip の終わり）も読み切ってからハッシュを取る。
-            val buf = ByteArray(64 * 1024)
-            while (dis.read(buf) >= 0) Unit
         }
         val got = digest.digest().joinToString("") { "%02x".format(it) }
         if (got != sha) {
