@@ -173,7 +173,13 @@ class CiBuildResultTool(
         }
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
         if (File(dir, "ci-$sha.apk").exists()) return@withContext null
-        val apk = downloadApk(auth, run.num("id"), sha) ?: return@withContext null
+        // APK は約 100MB で取得に数分かかる。ビルドが終わったことは先に知らせる（12/14 実測：完了から通知まで約 6 分）。
+        notifyDownloading(sha)
+        val apk = runCatching { downloadApk(auth, run.num("id"), sha) }.getOrNull() ?: run {
+            // 取得に失敗したら「取得中」を残さない。次の確認でやり直す。
+            runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(INSTALL_NOTIFICATION_ID) }
+            return@withContext null
+        }
         offerInstall(apk)
         sha
     }
@@ -184,6 +190,20 @@ class CiBuildResultTool(
         val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext false
         val run = findRun(auth, null) ?: return@withContext false
         run.str("status") != "completed" && run.str("head_sha").take(7) != com.androidharness.app.BuildConfig.GIT_SHA
+    }
+
+    /** ビルド完了を知らせ、取得中であることを示す。取得が済むとインストールの通知に置き換わる（同じ番号）。 */
+    private fun notifyDownloading(sha: String) {
+        runCatching {
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            com.androidharness.app.RunResultNotifications.createChannels(context, nm)
+            val text = "新しい版（$sha）のビルドが成功しました。ダウンロードが済むと、インストールの通知に変わります。"
+            nm.notify(INSTALL_NOTIFICATION_ID, android.app.Notification.Builder(context, com.androidharness.app.AgentService.RESULTS_CHANNEL_ID)
+                .setContentTitle("ビルド成功：ダウンロード中").setContentText(text)
+                .setStyle(android.app.Notification.BigTextStyle().bigText(text))
+                .setSmallIcon(com.androidharness.app.R.drawable.ic_launcher_monochrome)
+                .setProgress(0, 0, true).setOngoing(true).build())
+        }
     }
 
     private fun findRun(auth: String, runId: String?, failedOnly: Boolean = false): JsonObject? = runCatching {
