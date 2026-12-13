@@ -161,6 +161,14 @@ class CiBuildResultTool(
         sha
     }
 
+    /** 最新の nightly がまだ走っている（待ち・実行中）か。走っていれば終わるまで短い間隔で見に行く（CiUpdateWorker）。 */
+    suspend fun buildRunning(): Boolean = withContext(Dispatchers.IO) {
+        if (!context.packageName.endsWith(".debug")) return@withContext false
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext false
+        val run = findRun(auth, null) ?: return@withContext false
+        run.str("status") != "completed" && run.str("head_sha").take(7) != com.androidharness.app.BuildConfig.GIT_SHA
+    }
+
     private fun findRun(auth: String, runId: String?, failedOnly: Boolean = false): JsonObject? = runCatching {
         val filter = if (failedOnly) "&status=failure" else ""
         if (runId != null) getJson(auth, "/repos/$REPO/actions/runs/$runId")

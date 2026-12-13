@@ -4,8 +4,11 @@ import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
+import androidx.work.workDataOf
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.androidharness.app.HarnessApp
@@ -15,6 +18,7 @@ import kotlinx.coroutines.CancellationException
  * nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。
  *
  * 15 分ごとに最新の nightly を見て、成功していて端末と違う版なら APK を取り、インストールの通知を出す。
+ * ビルドが走っているのを見つけたら、終わるまで 2 分ごとに見に行く（終わってから最大 2 分で通知。12/13 利用者指摘）。
  * アプリを開くとインストール画面が出る。押すのは利用者。デバッグ版で GitHub が連携されているときだけ動く。
  */
 class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -22,7 +26,10 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
     override suspend fun doWork(): Result {
         val app = applicationContext as? HarnessApp ?: return Result.success()
         return try {
-            app.container.ciBuildResult.backgroundCheck()
+            val ci = app.container.ciBuildResult
+            ci.backgroundCheck()
+            val round = inputData.getInt(KEY_ROUND, 0)
+            if (round < MAX_FOLLOW_UPS && ci.buildRunning()) scheduleFollowUp(applicationContext, round + 1)
             Result.success()
         } catch (ce: CancellationException) {
             throw ce
@@ -36,6 +43,30 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
         const val WORK_NAME = "ci-update-periodic"
         // Android の定期実行の最短間隔。ビルドは 15〜30 分で終わるので、終わってから最大 15 分で気づく（12/13 利用者指摘で 60→15）。
         const val INTERVAL_MINUTES = 15L
+
+        const val FOLLOW_UP_NAME = "ci-update-follow-up"
+        const val FOLLOW_UP_MINUTES = 2L
+        // 2 分 × 30 回 = 60 分。ビルドが待ちのまま止まっても、見に行き続けない。
+        const val MAX_FOLLOW_UPS = 30
+        private const val KEY_ROUND = "round"
+
+        /**
+         * ビルド中の追いかけ。追いかけの回からは、今の回の後に続けて積む（実行中の自分を取り消さない）。
+         * 定期の回（round=1）からは、追いかけが既にあれば何もしない（二重に追いかけない）。
+         */
+        fun scheduleFollowUp(context: Context, round: Int) {
+            runCatching {
+                WorkManager.getInstance(context).enqueueUniqueWork(
+                    FOLLOW_UP_NAME,
+                    if (round > 1) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP,
+                    OneTimeWorkRequest.Builder(CiUpdateWorker::class.java)
+                        .setInitialDelay(FOLLOW_UP_MINUTES, java.util.concurrent.TimeUnit.MINUTES)
+                        .setInputData(workDataOf(KEY_ROUND to round))
+                        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                        .build(),
+                )
+            }
+        }
 
         fun schedulePeriodic(context: Context) {
             runCatching {
