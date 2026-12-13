@@ -6,15 +6,16 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
-import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A / A0）。
+ * 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A）。
  * 判定側から一方向に依頼し、結果だけを受け取る。実行用アプリから判定側へは呼べない。
  */
 class ExecutorClient(private val context: Context) {
@@ -23,14 +24,19 @@ class ExecutorClient(private val context: Context) {
         val exit: Int, val stdout: String, val stderr: String, val timedOut: Boolean,
         /** WHAT_INFO のときだけ：実行用アプリの filesDir と、展開済みの道具一式の印。 */
         val filesDir: String? = null, val tag: String? = null,
+        /** 応答そのもの（ファイル操作の結果を読むため）。 */
+        val raw: Bundle = Bundle(),
     )
 
     fun isInstalled(): Boolean = runCatching { context.packageManager.getPackageInfo(PACKAGE, 0); true }.getOrDefault(false)
 
     suspend fun info(): Result? = call(WHAT_INFO, Bundle(), 15_000L)
 
-    suspend fun run(command: String, timeoutSec: Int = 60): Result? =
-        call(WHAT_RUN, Bundle().apply { putString(KEY_COMMAND, command); putInt(KEY_TIMEOUT, timeoutSec) }, timeoutSec * 1000L + 15_000L)
+    suspend fun run(command: String, timeoutSec: Int = 60, cwd: String? = null): Result? =
+        call(WHAT_RUN, Bundle().apply {
+            putString(KEY_COMMAND, command); putInt(KEY_TIMEOUT, timeoutSec)
+            if (cwd != null) putString(KEY_CWD, cwd)
+        }, timeoutSec * 1000L + 15_000L)
 
     /** 判定側が確かめた道具一式を渡して展開させる。展開には数分かかることがある。 */
     suspend fun installEnv(tag: String, sha256: String, tarUri: String, shimsUri: String, envUri: String, relocateFrom: List<String>): Result? =
@@ -39,6 +45,18 @@ class ExecutorClient(private val context: Context) {
             putString(KEY_TAR_URI, tarUri); putString(KEY_SHIMS_URI, shimsUri); putString(KEY_ENV_URI, envUri)
             putStringArray(KEY_RELOCATE_FROM, relocateFrom.toTypedArray())
         }, 15 * 60_000L)
+
+    /**
+     * 作業フォルダのファイル操作（A2）。[path] は実行用アプリの作業フォルダからの相対パス。
+     * ファイル操作の道具は同期で呼ばれるので、待つ版を用意する（メインスレッドからは呼ばないこと）。
+     */
+    fun fsBlocking(op: String, path: String, extra: Bundle.() -> Unit = {}): Bundle {
+        val r = runBlocking {
+            call(WHAT_FS, Bundle().apply { putString(KEY_OP, op); putString(KEY_PATH, path); extra() }, 60_000L)
+        } ?: throw java.io.IOException("実行用アプリが応答しません（$op $path）")
+        if (r.exit != 0) throw java.io.IOException(r.stderr.ifBlank { "実行用アプリのファイル操作に失敗しました（$op $path）" })
+        return r.raw
+    }
 
     private suspend fun call(what: Int, data: Bundle, waitMs: Long): Result? {
         val bound = CompletableDeferred<Messenger>()
@@ -54,7 +72,8 @@ class ExecutorClient(private val context: Context) {
         try {
             val messenger = withTimeoutOrNull(10_000L) { bound.await() } ?: return null
             val answer = CompletableDeferred<Bundle>()
-            val replyTo = Messenger(object : Handler(Looper.getMainLooper()) {
+            // 応答はメインスレッドではなく専用のスレッドで受ける（ファイル操作を待つ側がどのスレッドでも詰まらない）。
+            val replyTo = Messenger(object : Handler(replyThread.looper) {
                 override fun handleMessage(msg: Message) { answer.complete(msg.data ?: Bundle()) }
             })
             val request = Message.obtain(null, what)
@@ -63,19 +82,29 @@ class ExecutorClient(private val context: Context) {
             messenger.send(request)
             val r = withTimeoutOrNull(waitMs) { answer.await() } ?: return null
             return Result(r.getInt(KEY_EXIT, -1), r.getString(KEY_STDOUT).orEmpty(), r.getString(KEY_STDERR).orEmpty(),
-                r.getBoolean(KEY_TIMED_OUT), r.getString(KEY_FILES_DIR), r.getString(KEY_TAG))
+                r.getBoolean(KEY_TIMED_OUT), r.getString(KEY_FILES_DIR), r.getString(KEY_TAG), r)
         } finally {
             runCatching { context.unbindService(conn) }
         }
     }
 
     companion object {
+        private val replyThread: HandlerThread by lazy { HandlerThread("executor-replies").apply { start() } }
+
         const val PACKAGE = "com.androidharness.executor"
         const val SERVICE = "com.androidharness.executor.ExecutorService"
         // 実行用アプリ（executor/ExecutorService.kt）と同じ値にする。
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2
         const val WHAT_INSTALL_ENV = 3
+        const val WHAT_FS = 4
+        const val KEY_COMMAND = "command"
+        const val KEY_TIMEOUT = "timeout"
+        const val KEY_CWD = "cwd"
+        const val KEY_EXIT = "exit"
+        const val KEY_STDOUT = "stdout"
+        const val KEY_STDERR = "stderr"
+        const val KEY_TIMED_OUT = "timedOut"
         const val KEY_FILES_DIR = "filesDir"
         const val KEY_TAG = "tag"
         const val KEY_SHA256 = "sha256"
@@ -83,11 +112,22 @@ class ExecutorClient(private val context: Context) {
         const val KEY_SHIMS_URI = "shimsUri"
         const val KEY_ENV_URI = "envUri"
         const val KEY_RELOCATE_FROM = "relocateFrom"
-        const val KEY_COMMAND = "command"
-        const val KEY_TIMEOUT = "timeout"
-        const val KEY_EXIT = "exit"
-        const val KEY_STDOUT = "stdout"
-        const val KEY_STDERR = "stderr"
-        const val KEY_TIMED_OUT = "timedOut"
+        const val KEY_OP = "op"
+        const val KEY_PATH = "path"
+        const val KEY_EXISTS = "exists"
+        const val KEY_IS_DIR = "isDir"
+        const val KEY_IS_FILE = "isFile"
+        const val KEY_LENGTH = "length"
+        const val KEY_NAMES = "names"
+        const val KEY_DIRS = "dirs"
+        const val KEY_LENGTHS = "lengths"
+        const val KEY_OFFSET = "offset"
+        const val KEY_SIZE = "size"
+        const val KEY_BYTES = "bytes"
+        const val KEY_TOKEN = "token"
+        const val KEY_MODE = "mode"
+        const val KEY_OK = "ok"
+        const val KEY_NEW_NAME = "newName"
+        const val CHUNK = 256 * 1024
     }
 }

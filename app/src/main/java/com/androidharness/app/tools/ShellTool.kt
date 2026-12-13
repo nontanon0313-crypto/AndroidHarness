@@ -51,19 +51,24 @@ class ShellTool(
                 return@withContext ToolResult(false, pollGate.reason ?: "Status poll cooldown active")
             }
             val remote = ctx.workspace as? com.androidharness.app.workspace.SshFs
-            validateShellAccess(args["access"]?.jsonPrimitive?.content, remote != null)
-            val root = remote?.root?.let { File(it) } ?: ctx.workspace.shellRoot
+            // 案A：作業場所が実行用アプリの中なら、コマンドもそこで実行する（判定側では実行しない）。
+            val exec = ctx.workspace as? com.androidharness.app.executor.ExecutorFs
+            validateShellAccess(args["access"]?.jsonPrimitive?.content, remote != null || exec != null)
+            val root = remote?.root?.let { File(it) } ?: exec?.let { File("/" + it.base) } ?: ctx.workspace.shellRoot
                 ?: throw ToolFailure(
                     "This workspace has no real filesystem path, so the shell cannot run here. " +
                         "Switch to a device folder or the app workspace (Settings → Workspace).",
                 )
             val cwd =
                 if (remote != null) File(remote.commandPath(args["cwd"]?.jsonPrimitive?.content ?: "."))
+                else if (exec != null) File(exec.commandPath(args["cwd"]?.jsonPrimitive?.content ?: "."))
                 else resolveShellWorkingDirectory(args["cwd"]?.jsonPrimitive?.content, root, ctx.sandboxOff)
 
             // Full access skips the denylist re-check; the engine already
             // gated this call against the same policy.
-            val deny = if (ctx.sandboxOff) null else ShellPolicy.denyReason(rawCommand, root, cwd, ctx.skills?.folders().orEmpty())
+            val deny = if (ctx.sandboxOff) null
+                else if (exec != null) ShellPolicy.denyReason(rawCommand)
+                else ShellPolicy.denyReason(rawCommand, root, cwd, ctx.skills?.folders().orEmpty())
             if (deny != null) {
                 return@withContext ToolResult(false, deny)
             }
@@ -72,7 +77,7 @@ class ShellTool(
                 .coerceIn(1, 600)
 
             // Auto-append --no-bin-links for npm install on shared storage (symlinks unsupported).
-            val (command, notes) = if (remote != null) rawCommand to null else run {
+            val (command, notes) = if (remote != null || exec != null) rawCommand to null else run {
                 val (afterNpm, npmNote) = NpmOnSharedStorage.prepare(rawCommand, cwd)
                 // Bug 4 fix: retarget workspace tar extractions to the
                 // exec-capable scratch dir so symlinks/exec bits survive.
@@ -80,13 +85,14 @@ class ShellTool(
                 afterTar to listOfNotNull(npmNote, tarNote).joinToString("\n").ifBlank { null }
             }
 
-            val res = if (remote != null) remote.run(command, cwd.path, timeoutSec * 1000, MAX_OUTPUT_CHARS * 2)
+            val res = if (exec != null) exec.run(command, cwd.path, timeoutSec)
+                else if (remote != null) remote.run(command, cwd.path, timeoutSec * 1000, MAX_OUTPUT_CHARS * 2)
                 else router.run(PluginBinPath.prefix(ctx, command), cwd, timeoutSec * 1000, MAX_OUTPUT_CHARS * 2)
 
             val isSymlink = rawCommand.contains("ln ") && (rawCommand.contains("-s") || rawCommand.contains("--symbolic"))
             val hasSymlinkError = isSymlink && (res.exitCode != 0 || res.rawOutput.contains("Permission denied", true) || res.rawStderr.contains("Permission denied", true) || res.rawOutput.contains("Operation not permitted", true) || res.rawStderr.contains("Operation not permitted", true))
 
-            if (isSymlink && remote == null) {
+            if (isSymlink && remote == null && exec == null) {
                 // Check if ln left a stale empty regular file at destination
                 val tokens = ShellPolicy.extractTokens(rawCommand)
                 val lastToken = tokens.lastOrNull()?.trim()

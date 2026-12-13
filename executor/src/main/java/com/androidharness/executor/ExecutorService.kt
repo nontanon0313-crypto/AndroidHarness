@@ -65,6 +65,7 @@ class ExecutorService : Service() {
                     reply.putString(KEY_TAG, envTag())
                 }
                 WHAT_INSTALL_ENV -> installEnv(msg.data, reply)
+                WHAT_FS -> fs(msg.data, reply)
                 else -> { reply.putInt(KEY_EXIT, -1); reply.putString(KEY_STDERR, "unknown request") }
             }
         }.onFailure {
@@ -114,11 +115,85 @@ class ExecutorService : Service() {
             .associate { it.substringBefore('=') to it.substringAfter('=') }
     }.getOrDefault(emptyMap())
 
+    /** 作業フォルダの中の [rel] を返す。外へ出る指定（.. やリンク）は拒否する。 */
+    private fun inside(rel: String?): File {
+        val root = workspace().canonicalFile
+        val clean = rel.orEmpty().trim().trimStart('/').ifEmpty { "." }
+        val f = File(root, clean).canonicalFile
+        require(f == root || f.path.startsWith(root.path + File.separator)) { "path is outside the workspace: $rel" }
+        return f
+    }
+
+    /**
+     * 判定側のファイル操作（A2）。AI の作業場所は実行用アプリの中にあり、判定側はこの窓口だけで読み書きする。
+     * 大きなファイルは分けて送る（1 回の受け渡しの上限があるため）。
+     */
+    private fun fs(data: Bundle, reply: Bundle) {
+        val f = inside(data.getString(KEY_PATH))
+        reply.putInt(KEY_EXIT, 0)
+        when (data.getString(KEY_OP)) {
+            "stat" -> {
+                reply.putBoolean(KEY_EXISTS, f.exists())
+                reply.putBoolean(KEY_IS_DIR, f.isDirectory)
+                reply.putBoolean(KEY_IS_FILE, f.isFile)
+                reply.putLong(KEY_LENGTH, if (f.isFile) f.length() else 0L)
+            }
+            "list" -> {
+                val children = f.listFiles().orEmpty().sortedBy { it.name }
+                reply.putStringArray(KEY_NAMES, children.map { it.name }.toTypedArray())
+                reply.putBooleanArray(KEY_DIRS, children.map { it.isDirectory }.toBooleanArray())
+                reply.putLongArray(KEY_LENGTHS, children.map { if (it.isFile) it.length() else 0L }.toLongArray())
+            }
+            "read" -> {
+                require(f.isFile) { "not a file: ${data.getString(KEY_PATH)}" }
+                val offset = data.getLong(KEY_OFFSET, 0L)
+                val want = data.getInt(KEY_SIZE, CHUNK).coerceIn(0, CHUNK)
+                val bytes = java.io.RandomAccessFile(f, "r").use { raf ->
+                    raf.seek(offset)
+                    val buf = ByteArray(minOf(want.toLong(), (raf.length() - offset).coerceAtLeast(0L)).toInt())
+                    raf.readFully(buf); buf
+                }
+                reply.putByteArray(KEY_BYTES, bytes)
+                reply.putLong(KEY_LENGTH, f.length())
+            }
+            "write" -> {
+                // begin で一時ファイルを作り、append で足し、commit で置き換える（途中で切れても元のファイルは壊れない）。
+                val token = data.getString(KEY_TOKEN).orEmpty()
+                require(token.matches(Regex("[A-Za-z0-9-]{8,64}"))) { "bad token" }
+                val temp = File(f.parentFile, ".harness-upload-$token")
+                when (data.getString(KEY_MODE)) {
+                    "begin" -> { f.parentFile?.mkdirs(); temp.writeBytes(data.getByteArray(KEY_BYTES) ?: ByteArray(0)) }
+                    "append" -> temp.appendBytes(data.getByteArray(KEY_BYTES) ?: ByteArray(0))
+                    "commit" -> {
+                        require(!f.isDirectory) { "cannot overwrite a directory" }
+                        check(temp.renameTo(f)) { "could not replace ${data.getString(KEY_PATH)}" }
+                    }
+                    "abort" -> temp.delete()
+                    else -> error("bad mode")
+                }
+            }
+            "mkdir" -> { f.mkdirs(); require(f.isDirectory) { "could not create directory" } }
+            "delete" -> {
+                require(f != workspace().canonicalFile) { "cannot delete the workspace root" }
+                reply.putBoolean(KEY_OK, f.deleteRecursively())
+            }
+            "rename" -> {
+                val name = data.getString(KEY_NEW_NAME).orEmpty()
+                require(name.isNotBlank() && '/' !in name && name != "." && name != "..") { "bad name" }
+                val target = File(f.parentFile, name)
+                require(!target.exists()) { "destination already exists" }
+                reply.putBoolean(KEY_OK, f.renameTo(target))
+            }
+            else -> error("unknown fs op")
+        }
+    }
+
     private fun run(data: Bundle, reply: Bundle) {
         val command = data.getString(KEY_COMMAND).orEmpty()
         val timeoutSec = data.getInt(KEY_TIMEOUT, 60).coerceIn(1, 600)
         val (argv, env) = commandLine(command)
-        val pb = ProcessBuilder(argv).directory(workspace())
+        val cwd = inside(data.getString(KEY_CWD)).also { it.mkdirs() }
+        val pb = ProcessBuilder(argv).directory(cwd)
         if (env.isNotEmpty()) pb.environment().putAll(env)
         val proc = pb.start()
         proc.outputStream.close()
@@ -224,10 +299,29 @@ class ExecutorService : Service() {
     }
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2
         const val WHAT_INSTALL_ENV = 3
+        const val WHAT_FS = 4
+        const val KEY_CWD = "cwd"
+        const val KEY_OP = "op"
+        const val KEY_PATH = "path"
+        const val KEY_EXISTS = "exists"
+        const val KEY_IS_DIR = "isDir"
+        const val KEY_IS_FILE = "isFile"
+        const val KEY_LENGTH = "length"
+        const val KEY_NAMES = "names"
+        const val KEY_DIRS = "dirs"
+        const val KEY_LENGTHS = "lengths"
+        const val KEY_OFFSET = "offset"
+        const val KEY_SIZE = "size"
+        const val KEY_BYTES = "bytes"
+        const val KEY_TOKEN = "token"
+        const val KEY_MODE = "mode"
+        const val KEY_OK = "ok"
+        const val KEY_NEW_NAME = "newName"
+        const val CHUNK = 256 * 1024
         const val KEY_COMMAND = "command"
         const val KEY_TIMEOUT = "timeout"
         const val KEY_EXIT = "exit"

@@ -15,7 +15,9 @@ object WorkspaceToolRouting {
 
     fun available(tool: Tool, ctx: ToolContext): Boolean {
         val selected = ctx.workspace as? ChatWorkspaceFs ?: return tool.isAvailable(ctx) &&
-            (!requiresCommandPath(tool.name) || ctx.workspace.shellRoot != null || ctx.workspace is com.androidharness.app.workspace.SshFs)
+            (!requiresCommandPath(tool.name) || ctx.workspace.shellRoot != null || ctx.workspace is com.androidharness.app.workspace.SshFs ||
+                // 実行用アプリの作業場所（案A）では、まず shell だけを実行用アプリに通す。
+                (ctx.workspace is com.androidharness.app.executor.ExecutorFs && tool.name == "shell"))
         if (tool.name in independentTools) return tool.isAvailable(ctx)
         if (selected.hasReadOnly && tool.name !in fileTools) return false
         return selected.bindings.any { binding ->

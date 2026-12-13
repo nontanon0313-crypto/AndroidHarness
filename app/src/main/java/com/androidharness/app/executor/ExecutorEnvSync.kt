@@ -16,12 +16,26 @@ import java.io.File
  * 実行用アプリは通信できないので、パッケージは判定側が取得・確認して入れた自分の道具一式を固め（認証情報は除く）、
  * その SHA-256 と一緒に渡す。実行用アプリは値が合わなければ捨てる。読み取りの許可は実行用アプリにだけ、その都度与える。
  */
+/** 実行用アプリへの道具一式の受け渡しを、作業場所（ExecutorFs）から使えるようにする置き場。起動時に設定する。 */
+object ExecutorRuntime {
+    @Volatile var envSync: ExecutorEnvSync? = null
+}
+
 class ExecutorEnvSync(
     private val context: Context,
     private val env: LinuxEnvironmentManager,
     private val client: ExecutorClient = ExecutorClient(context),
 ) {
     private val lock = Mutex()
+    /** 最後に渡し終えたときの判定側のパッケージ構成。同じなら固め直さない（毎回の確認を軽くする）。 */
+    @Volatile private var syncedPackageHash: String? = null
+
+    /** シェルの前に呼ぶ軽い版。パッケージ構成が変わっていなければ何もしない。 */
+    suspend fun ensureQuick(): String {
+        val hash = runCatching { env.packageSetHash() }.getOrNull()
+        if (hash != null && hash == syncedPackageHash) return "ENV OK（同じ版）"
+        return ensure()
+    }
 
     /** 実行用アプリの道具一式が判定側と同じ印になっているようにする。結果を 1 行で返す。 */
     suspend fun ensure(): String = lock.withLock {
@@ -33,7 +47,10 @@ class ExecutorEnvSync(
             val staged = env.stagedPrefix() ?: return@withContext "ENV 道具一式を固められない"
             val (tar, sha) = staged
             val tag = env.deployedTag() ?: return@withContext "ENV 道具一式の印がない"
-            if (info.tag == tag) return@withContext "ENV OK（同じ版）"
+            if (info.tag == tag) {
+                syncedPackageHash = runCatching { env.packageSetHash() }.getOrNull()
+                return@withContext "ENV OK（同じ版）"
+            }
             val target = "$filesDir/linux"
             val dir = env.stagingDirectory()
             val shims = File(dir, "executor-shims.sh").apply { writeText(env.relocatedShims(target).orEmpty()) }
@@ -49,7 +66,10 @@ class ExecutorEnvSync(
             try {
                 val r = client.installEnv(tag, sha, uris[0].toString(), uris[1].toString(), uris[2].toString(), env.relocationSources())
                     ?: return@withContext "ENV 展開の応答なし"
-                if (r.exit == 0) "ENV OK（${r.stdout.trim()}）" else "ENV NG（${r.stderr.take(160)}）"
+                if (r.exit == 0) {
+                    syncedPackageHash = runCatching { env.packageSetHash() }.getOrNull()
+                    "ENV OK（${r.stdout.trim()}）"
+                } else "ENV NG（${r.stderr.take(160)}）"
             } finally {
                 uris.forEach { runCatching { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
                 shims.delete(); envFile.delete()

@@ -236,6 +236,9 @@ class WorkspaceManager(
     }
 
     fun fsFor(project: ProjectEntity): WorkspaceFs = when {
+        // 案A：実行用アプリの中の作業場所。ファイル操作もシェルも実行用アプリで行う。
+        project.kind == KIND_EXECUTOR -> com.androidharness.app.executor.ExecutorFs(
+            com.androidharness.app.executor.ExecutorClient(context), "projects/${project.id}")
         project.kind == KIND_SSH -> SshFs(requireNotNull(sshConnections),
             kotlinx.serialization.json.Json.decodeFromString<SshLocation>(requireNotNull(project.uri)))
         project.kind == KIND_SAF && project.uri != null -> {
@@ -390,6 +393,24 @@ class WorkspaceManager(
         return project
     }
 
+    /**
+     * 実行用アプリ（案A）の作業場所を 1 つ用意する（なければ作る）。実行用アプリが入っていなければ null。
+     * 作業場所の一覧に出るので、チャットやタスクの作業場所として選べる。
+     */
+    suspend fun ensureExecutorProject(): ProjectEntity? {
+        if (!com.androidharness.app.executor.ExecutorClient(context).isInstalled()) return null
+        projects.first().firstOrNull { it.kind == KIND_EXECUTOR }?.let { return it }
+        val project = ProjectEntity(
+            id = java.util.UUID.randomUUID().toString(),
+            name = "隔離作業場所（実行用アプリ）",
+            kind = KIND_EXECUTOR,
+            uri = null,
+            lastUsedAt = 0,
+        )
+        dao.insertProject(project)
+        return project
+    }
+
     /** Adds a project backed by a real filesystem path (requires Shizuku or All files access). */
     suspend fun addShellProject(path: String, activate: Boolean = true): ProjectEntity {
         val existing = findDuplicate(projects.first(), KIND_SHELL, path)
@@ -416,6 +437,11 @@ class WorkspaceManager(
         val kindSub: String
         val shellCapable: Boolean
         when (project.kind) {
+            KIND_EXECUTOR -> {
+                kindLabel = "Isolated executor"
+                kindSub = "Files and shell run inside the separated executor app: no network, cannot touch the harness"
+                shellCapable = true
+            }
             KIND_SSH -> {
                 kindLabel = "SSH workspace"
                 kindSub = "Files, terminal and Git on the connected host"
@@ -480,6 +506,7 @@ class WorkspaceManager(
         const val KIND_SAF = "SAF"
         const val KIND_SHELL = "SHELL"
         const val KIND_SSH = "SSH"
+        const val KIND_EXECUTOR = "EXECUTOR"
 
         /**
          * A mapped path alone does not grant permission to read or write it. Without the
@@ -520,6 +547,7 @@ class WorkspaceManager(
         ): String? = when {
             kind == KIND_APP -> null
             kind == KIND_SSH -> "$KIND_SSH:$uri"
+            kind == KIND_EXECUTOR -> KIND_EXECUTOR
             kind == KIND_SAF && uri != null ->
                 resolveSaf(uri)?.let { "$KIND_SHELL:${it.trimEnd('/').ifEmpty { "/" }}" }
                     ?: "$KIND_SAF:$uri"

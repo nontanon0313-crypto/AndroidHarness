@@ -155,6 +155,10 @@ class HarnessApp : Application() {
         com.androidharness.app.automation.ResumptionWorker.schedulePeriodic(this)
         // nightly の後に新しい版を自分で確かめて取ってくる（デバッグ版のみ）。
         com.androidharness.app.automation.CiUpdateWorker.schedulePeriodic(this)
+        // 実行用アプリ（案A）が入っていれば、その中の作業場所を一覧に用意する。
+        kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching { container.workspace.ensureExecutorProject() }
+        }
         // CI から取得した APK を端末へ残さない（入れた版のものは開いた時に消し、入れなかったものも 1 日で消す）。
         runCatching { com.androidharness.app.tools.CiBuildResultTool.cleanupDownloadedApks(this) }
         runCatching {
@@ -458,6 +462,9 @@ class AppContainer(val appContext: Context) {
     )
     val browser = com.androidharness.app.browser.BrowserController(appContext, images)
     /** CI の結果確認と成果物のインストール（T2-5）。ツールと、nightly 後の自動確認（CiUpdateWorker）で共用する。 */
+    /** 実行用アプリ（案A）へ道具一式を渡す。作業場所（ExecutorFs）のシェルからも使う。 */
+    val executorEnvSync = com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv)
+        .also { com.androidharness.app.executor.ExecutorRuntime.envSync = it }
     val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
 
     val registry = ToolRegistry.default(
@@ -482,7 +489,7 @@ class AppContainer(val appContext: Context) {
         workTimelineRepository = workTimeline,
         sessionRepository = sessions,
         // T2-5: CI の結果確認と成果物のインストール。github は下で宣言され、呼び出し時に解決する。
-        extraTools = listOf(ciBuildResult, com.androidharness.app.executor.ExecutorCheckTool(appContext, com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv))),
+        extraTools = listOf(ciBuildResult, com.androidharness.app.executor.ExecutorCheckTool(appContext, executorEnvSync)),
         // Declared below; resolved on each call, after construction.
         automations = com.androidharness.app.tools.AutomationToolHost(
             target = { sid ->
