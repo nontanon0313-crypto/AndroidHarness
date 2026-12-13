@@ -54,7 +54,7 @@ class ExecutorFs(val client: ExecutorClient, val base: String) : WorkspaceFs {
         return ShellRunResult(r.exit, r.timedOut, r.stdout, r.stderr, ExecutionTier.APP_LINUX, note)
     }
 
-    private data class Stat(val exists: Boolean, val isDir: Boolean, val isFile: Boolean, val length: Long)
+    data class Stat(val exists: Boolean, val isDir: Boolean, val isFile: Boolean, val length: Long)
 
     inner class Node(private val path: String, private var snapshot: Stat? = null) : FsNode {
         override val relPath = path.removePrefix(base).trimStart('/').ifEmpty { "." }
