@@ -142,6 +142,25 @@ class CiBuildResultTool(
         }
     }
 
+    /**
+     * nightly の後の自動確認（CiUpdateWorker から呼ぶ）。最新の nightly が成功していて、端末と違う版で、
+     * まだ取っていなければ、APK を取ってインストールを差し出す。何もしなかったときは null。
+     * 利用者に頼まれなくても新しい版を用意する。インストールを押すのは利用者。
+     */
+    suspend fun backgroundCheck(): String? = withContext(Dispatchers.IO) {
+        if (!context.packageName.endsWith(".debug")) return@withContext null
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext null
+        val run = findRun(auth, null) ?: return@withContext null
+        if (run.str("status") != "completed" || run.str("conclusion") != "success") return@withContext null
+        val sha = run.str("head_sha").take(7)
+        if (sha.isEmpty() || sha == com.androidharness.app.BuildConfig.GIT_SHA) return@withContext null
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
+        if (File(dir, "ci-$sha.apk").exists()) return@withContext null
+        val apk = downloadApk(auth, run.num("id"), sha) ?: return@withContext null
+        offerInstall(apk)
+        sha
+    }
+
     private fun findRun(auth: String, runId: String?, failedOnly: Boolean = false): JsonObject? = runCatching {
         val filter = if (failedOnly) "&status=failure" else ""
         if (runId != null) getJson(auth, "/repos/$REPO/actions/runs/$runId")

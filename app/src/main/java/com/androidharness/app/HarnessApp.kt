@@ -153,6 +153,8 @@ class HarnessApp : Application() {
         container.workResumptionManager.onAppStart()
         // アプリを操作しなくても一定間隔で未完了タスクを拾う（T1-6）。
         com.androidharness.app.automation.ResumptionWorker.schedulePeriodic(this)
+        // nightly の後に新しい版を自分で確かめて取ってくる（デバッグ版のみ）。
+        com.androidharness.app.automation.CiUpdateWorker.schedulePeriodic(this)
         // CI から取得した APK を端末へ残さない（入れた版のものは開いた時に消し、入れなかったものも 1 日で消す）。
         runCatching { com.androidharness.app.tools.CiBuildResultTool.cleanupDownloadedApks(this) }
         runCatching {
@@ -455,6 +457,9 @@ class AppContainer(val appContext: Context) {
         },
     )
     val browser = com.androidharness.app.browser.BrowserController(appContext, images)
+    /** CI の結果確認と成果物のインストール（T2-5）。ツールと、nightly 後の自動確認（CiUpdateWorker）で共用する。 */
+    val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
+
     val registry = ToolRegistry.default(
         fetchClient, todoStore, backgroundProcesses, linuxEnv, shizuku, shellRouter, skills, codeGraph,
         imageStore = images,
@@ -477,7 +482,7 @@ class AppContainer(val appContext: Context) {
         workTimelineRepository = workTimeline,
         sessionRepository = sessions,
         // T2-5: CI の結果確認と成果物のインストール。github は下で宣言され、呼び出し時に解決する。
-        extraTools = listOf(com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)),
+        extraTools = listOf(ciBuildResult),
         // Declared below; resolved on each call, after construction.
         automations = com.androidharness.app.tools.AutomationToolHost(
             target = { sid ->
