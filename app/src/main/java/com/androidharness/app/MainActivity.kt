@@ -311,9 +311,14 @@ class MainActivity : AppCompatActivity() {
         val apk = runCatching { com.androidharness.app.tools.CiBuildResultTool.pendingApk(this) }.getOrNull() ?: return
         val key = apk.name + ":" + apk.lastModified()
         val prefs = getSharedPreferences("ci_install", MODE_PRIVATE)
-        if (prefs.getString("offered", null) == key) return
-        prefs.edit().putString("offered", key).apply()
-        val message = runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk); "新しい版のインストール画面を開きます" }
+        // 同じものを出した後も残っている＝インストールが反映されていない（12/13 実機で、押したのに版が変わらなかった）。
+        // 5 分たっても残っていれば、そう伝えてもう一度出す。
+        val again = prefs.getString("offered", null) == key
+        if (again && System.currentTimeMillis() - prefs.getLong("offered_at", 0L) < 5 * 60_000L) return
+        prefs.edit().putString("offered", key).putLong("offered_at", System.currentTimeMillis()).apply()
+        val label = if (apk.name.startsWith("ci-")) "新しい版" else "実行用アプリ"
+        val message = runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk)
+            if (again) "前回の${label}のインストールが反映されていません。もう一度インストール画面を開きます" else "${label}のインストール画面を開きます" }
             .getOrElse { "インストール画面を開けませんでした: ${it.message}" }
         android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
     }

@@ -85,6 +85,13 @@ class CiBuildResultTool(
         }
         if (!install) return@withContext ToolResult(true, "$head は成功しました。")
         if (run.str("head_sha").startsWith(installed)) {
+            // 本体は同じ版でも、実行用アプリ（案A）が入っていなければ、それだけ取り出して差し出す。
+            if (!executorInstalled(context)) {
+                val exe = downloadApk(auth, run.num("id"), installed, appApk = false)
+                    ?: return@withContext ToolResult(false, "$head は成功しました。本体は最新ですが、実行用アプリの APK が成果物に見つかりませんでした。")
+                return@withContext ToolResult(true, "$head は成功しました。本体は最新です。実行用アプリが入っていないので取得しました。" +
+                    offerInstall(exe) + "これ以上ツールを使わずに報告して終えてください。")
+            }
             return@withContext ToolResult(true, "$head は成功しました。端末にはすでにこの版が入っているので、インストールは不要です。")
         }
         val apk = downloadApk(auth, run.num("id"), run.str("head_sha").take(7))
@@ -153,7 +160,17 @@ class CiBuildResultTool(
         val run = findRun(auth, null) ?: return@withContext null
         if (run.str("status") != "completed" || run.str("conclusion") != "success") return@withContext null
         val sha = run.str("head_sha").take(7)
-        if (sha.isEmpty() || sha == com.androidharness.app.BuildConfig.GIT_SHA) return@withContext null
+        if (sha.isEmpty()) return@withContext null
+        if (sha == com.androidharness.app.BuildConfig.GIT_SHA) {
+            // 本体が最新でも、実行用アプリが入っていなければ取り出して差し出す（同じ版では 1 回だけ）。
+            if (executorInstalled(context)) return@withContext null
+            val prefs = context.getSharedPreferences("ci_install", Context.MODE_PRIVATE)
+            if (prefs.getString("executor_fetched", null) == sha) return@withContext null
+            prefs.edit().putString("executor_fetched", sha).apply()
+            val exe = downloadApk(auth, run.num("id"), sha, appApk = false) ?: return@withContext null
+            offerInstall(exe)
+            return@withContext sha
+        }
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
         if (File(dir, "ci-$sha.apk").exists()) return@withContext null
         val apk = downloadApk(auth, run.num("id"), sha) ?: return@withContext null
@@ -193,13 +210,17 @@ class CiBuildResultTool(
         }
     }
 
-    private fun downloadApk(auth: String, runId: Long, sha: String): File? {
+    /**
+     * 成果物から APK を取り出す。[appApk] が true なら本体（ci-<sha>.apk）を返し、実行用アプリも必要なら残す。
+     * false なら実行用アプリだけを取り出し、必要なら（入っていないか古い）そのファイルを返す。
+     */
+    private fun downloadApk(auth: String, runId: Long, sha: String, appApk: Boolean = true): File? {
         val artifacts = getJson(auth, "/repos/$REPO/actions/runs/$runId/artifacts")["artifacts"]?.jsonArray
             ?.map { it.jsonObject }?.filter { it["expired"]?.jsonPrimitive?.booleanOrNull != true }.orEmpty()
         val art = artifacts.firstOrNull { it.str("name").endsWith(".apk") || it.str("name").contains("apk", true) }
             ?: artifacts.firstOrNull { !it.str("name").contains("report") } ?: return null
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update").apply { mkdirs() }
-        dir.listFiles()?.filter { it.name.startsWith("ci-") }?.forEach { it.delete() }
+        if (appApk) dir.listFiles()?.filter { it.name.startsWith("ci-") }?.forEach { it.delete() }
         // 名前に版のコミットを入れ、アプリを開いたときに「入っている版と違うか」を見分ける。
         val out = File(dir, "ci-$sha.apk")
         var found = false
@@ -215,13 +236,14 @@ class CiBuildResultTool(
                         val exe = File(dir, EXECUTOR_APK)
                         exe.outputStream().use { zip.copyTo(it) }
                         if (!executorNeedsInstall(context, exe)) exe.delete()
-                    } else if (!found) {
+                    } else if (appApk && !found) {
                         out.outputStream().use { zip.copyTo(it) }
                         found = true
                     }
                 }
             }
         }
+        if (!appApk) return File(dir, EXECUTOR_APK).takeIf { it.exists() }
         return out.takeIf { found }
     }
 
@@ -278,6 +300,9 @@ class CiBuildResultTool(
             exe.delete()
             return null
         }
+
+        fun executorInstalled(context: Context): Boolean =
+            runCatching { context.packageManager.getPackageInfo(EXECUTOR_PACKAGE, 0); true }.getOrDefault(false)
 
         /** 取り出した実行用アプリの APK が、端末に入っていないか、入っているものより新しいか。 */
         fun executorNeedsInstall(context: Context, apk: File): Boolean {
