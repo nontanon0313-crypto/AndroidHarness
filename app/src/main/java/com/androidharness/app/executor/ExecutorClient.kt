@@ -19,7 +19,11 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 class ExecutorClient(private val context: Context) {
 
-    data class Result(val exit: Int, val stdout: String, val stderr: String, val timedOut: Boolean)
+    data class Result(
+        val exit: Int, val stdout: String, val stderr: String, val timedOut: Boolean,
+        /** WHAT_INFO のときだけ：実行用アプリの filesDir と、展開済みの道具一式の印。 */
+        val filesDir: String? = null, val tag: String? = null,
+    )
 
     fun isInstalled(): Boolean = runCatching { context.packageManager.getPackageInfo(PACKAGE, 0); true }.getOrDefault(false)
 
@@ -27,6 +31,14 @@ class ExecutorClient(private val context: Context) {
 
     suspend fun run(command: String, timeoutSec: Int = 60): Result? =
         call(WHAT_RUN, Bundle().apply { putString(KEY_COMMAND, command); putInt(KEY_TIMEOUT, timeoutSec) }, timeoutSec * 1000L + 15_000L)
+
+    /** 判定側が確かめた道具一式を渡して展開させる。展開には数分かかることがある。 */
+    suspend fun installEnv(tag: String, sha256: String, tarUri: String, shimsUri: String, envUri: String, relocateFrom: List<String>): Result? =
+        call(WHAT_INSTALL_ENV, Bundle().apply {
+            putString(KEY_TAG, tag); putString(KEY_SHA256, sha256)
+            putString(KEY_TAR_URI, tarUri); putString(KEY_SHIMS_URI, shimsUri); putString(KEY_ENV_URI, envUri)
+            putStringArray(KEY_RELOCATE_FROM, relocateFrom.toTypedArray())
+        }, 15 * 60_000L)
 
     private suspend fun call(what: Int, data: Bundle, waitMs: Long): Result? {
         val bound = CompletableDeferred<Messenger>()
@@ -50,7 +62,8 @@ class ExecutorClient(private val context: Context) {
             request.replyTo = replyTo
             messenger.send(request)
             val r = withTimeoutOrNull(waitMs) { answer.await() } ?: return null
-            return Result(r.getInt(KEY_EXIT, -1), r.getString(KEY_STDOUT).orEmpty(), r.getString(KEY_STDERR).orEmpty(), r.getBoolean(KEY_TIMED_OUT))
+            return Result(r.getInt(KEY_EXIT, -1), r.getString(KEY_STDOUT).orEmpty(), r.getString(KEY_STDERR).orEmpty(),
+                r.getBoolean(KEY_TIMED_OUT), r.getString(KEY_FILES_DIR), r.getString(KEY_TAG))
         } finally {
             runCatching { context.unbindService(conn) }
         }
@@ -62,6 +75,14 @@ class ExecutorClient(private val context: Context) {
         // 実行用アプリ（executor/ExecutorService.kt）と同じ値にする。
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2
+        const val WHAT_INSTALL_ENV = 3
+        const val KEY_FILES_DIR = "filesDir"
+        const val KEY_TAG = "tag"
+        const val KEY_SHA256 = "sha256"
+        const val KEY_TAR_URI = "tarUri"
+        const val KEY_SHIMS_URI = "shimsUri"
+        const val KEY_ENV_URI = "envUri"
+        const val KEY_RELOCATE_FROM = "relocateFrom"
         const val KEY_COMMAND = "command"
         const val KEY_TIMEOUT = "timeout"
         const val KEY_EXIT = "exit"

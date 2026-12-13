@@ -13,8 +13,8 @@ android {
         applicationId = "com.androidharness.executor"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     signingConfigs {
@@ -35,4 +35,9 @@ android {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
+}
+
+dependencies {
+    // 判定側から渡された道具一式（tar.gz）の展開に使う。
+    implementation(libs.commons.compress)
 }

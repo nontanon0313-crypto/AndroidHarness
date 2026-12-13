@@ -3,6 +3,8 @@ package com.androidharness.executor
 import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
@@ -10,16 +12,23 @@ import android.os.IBinder
 import android.os.Message
 import android.os.Messenger
 import android.os.Process
+import android.system.Os
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import java.io.File
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import java.util.zip.GZIPInputStream
 
 /**
- * 判定側（ハーネス）からの依頼だけを実行するサービス（案A / A0）。
+ * 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。
  *
  * - 依頼ごとに、送り主が判定側のアプリ（同じ署名・決まったアプリ名）かを確かめ、違えば何もしない。
- * - コマンドは自分の作業フォルダ（filesDir/workspace）で /system/bin/sh により実行する。
+ * - コマンドは自分の作業フォルダ（filesDir/workspace）で実行する。
  *   このアプリは判定側と別の利用者 ID なので、判定側の DB や設定には OS の仕組みで触れられない。
  * - インターネットの権限を持たないので、コマンドから外部へは接続できない。
+ * - Linux の道具一式（bash・python・git など）は、判定側が改ざんのないことを確かめて渡したものを
+ *   自分の領域（filesDir/linux）に展開して使う（A1）。自分では取りに行けない。
  */
 class ExecutorService : Service() {
 
@@ -45,14 +54,22 @@ class ExecutorService : Service() {
         val reply = Bundle()
         if (!isJudge(msg.sendingUid)) {
             reply.putInt(KEY_EXIT, -1)
-            reply.putString(KEY_STDERR, "rejected: caller signature does not match")
-        } else when (msg.what) {
-            WHAT_RUN -> run(msg.data, reply)
-            WHAT_INFO -> {
-                reply.putInt(KEY_EXIT, 0)
-                reply.putString(KEY_STDOUT, "uid=${Process.myUid()} workspace=${workspace().absolutePath} version=$VERSION")
+            reply.putString(KEY_STDERR, "rejected: caller is not the harness")
+        } else runCatching {
+            when (msg.what) {
+                WHAT_RUN -> run(msg.data, reply)
+                WHAT_INFO -> {
+                    reply.putInt(KEY_EXIT, 0)
+                    reply.putString(KEY_STDOUT, "uid=${Process.myUid()} workspace=${workspace().absolutePath} version=$VERSION")
+                    reply.putString(KEY_FILES_DIR, filesDir.absolutePath)
+                    reply.putString(KEY_TAG, envTag())
+                }
+                WHAT_INSTALL_ENV -> installEnv(msg.data, reply)
+                else -> { reply.putInt(KEY_EXIT, -1); reply.putString(KEY_STDERR, "unknown request") }
             }
-            else -> { reply.putInt(KEY_EXIT, -1); reply.putString(KEY_STDERR, "unknown request") }
+        }.onFailure {
+            reply.putInt(KEY_EXIT, -1)
+            reply.putString(KEY_STDERR, "${it.javaClass.simpleName}: ${it.message}")
         }
         runCatching { msg.replyTo?.send(Message.obtain(null, msg.what).apply { data = reply }) }
     }
@@ -65,11 +82,45 @@ class ExecutorService : Service() {
     }
 
     private fun workspace(): File = File(filesDir, "workspace").apply { mkdirs() }
+    private fun prefix(): File = File(filesDir, "linux")
+    private fun stateDir(): File = File(filesDir, "env-state").apply { mkdirs() }
+    private fun envTag(): String? = runCatching { File(stateDir(), "tag").readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() }
+    private fun shimFile(): File = File(stateDir(), "shims.sh")
+    private fun envFile(): File = File(stateDir(), "env")
+
+    private fun linkerPath(): String? = when {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q -> null
+        File("/system/bin/linker64").exists() -> "/system/bin/linker64"
+        File("/apex/com.android.runtime/bin/linker64").exists() -> "/apex/com.android.runtime/bin/linker64"
+        File("/system/bin/linker").exists() -> "/system/bin/linker"
+        else -> null
+    }
+
+    private fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
+
+    /** 道具一式が使えるなら bash で、なければ端末の sh で実行する。 */
+    private fun commandLine(command: String): Pair<List<String>, Map<String, String>> {
+        val bash = File(prefix(), "bin/bash")
+        if (envTag() != null && bash.isFile) {
+            val prelude = if (shimFile().isFile) ". ${q(shimFile().absolutePath)} 2>/dev/null; " else ""
+            val argv = listOfNotNull(linkerPath(), bash.absolutePath, "-c", prelude + command)
+            return argv to readEnv()
+        }
+        return listOf("/system/bin/sh", "-c", command) to emptyMap()
+    }
+
+    private fun readEnv(): Map<String, String> = runCatching {
+        envFile().readText().split('\u0000').filter { it.contains('=') }
+            .associate { it.substringBefore('=') to it.substringAfter('=') }
+    }.getOrDefault(emptyMap())
 
     private fun run(data: Bundle, reply: Bundle) {
         val command = data.getString(KEY_COMMAND).orEmpty()
         val timeoutSec = data.getInt(KEY_TIMEOUT, 60).coerceIn(1, 600)
-        val proc = ProcessBuilder("/system/bin/sh", "-c", command).directory(workspace()).start()
+        val (argv, env) = commandLine(command)
+        val pb = ProcessBuilder(argv).directory(workspace())
+        if (env.isNotEmpty()) pb.environment().putAll(env)
+        val proc = pb.start()
         proc.outputStream.close()
         val out = StringBuilder()
         val err = StringBuilder()
@@ -84,16 +135,111 @@ class ExecutorService : Service() {
         reply.putString(KEY_STDERR, err.toString().takeLast(MAX_OUTPUT))
     }
 
+    /**
+     * 判定側が渡した道具一式（tar.gz）を展開する。中身の SHA-256 が判定側の示した値と違えば捨てる。
+     * 展開は別の場所に行い、揃ってから入れ替える（途中で止まっても前の道具一式は壊れない）。
+     */
+    private fun installEnv(data: Bundle, reply: Bundle) {
+        val tag = data.getString(KEY_TAG).orEmpty()
+        val sha = data.getString(KEY_SHA256).orEmpty().lowercase()
+        require(tag.isNotEmpty() && sha.length == 64) { "tag and sha256 are required" }
+        if (envTag() == tag && File(prefix(), "bin/bash").isFile) {
+            reply.putInt(KEY_EXIT, 0); reply.putString(KEY_STDOUT, "already installed"); return
+        }
+        val tarUri = Uri.parse(data.getString(KEY_TAR_URI).orEmpty())
+        val shims = readUri(data.getString(KEY_SHIMS_URI))
+        val env = readUri(data.getString(KEY_ENV_URI))
+        val from = data.getStringArray(KEY_RELOCATE_FROM).orEmpty()
+        val target = prefix().absolutePath
+
+        val staging = File(filesDir, "linux.new")
+        staging.deleteRecursively()
+        staging.mkdirs()
+        val digest = MessageDigest.getInstance("SHA-256")
+        var files = 0
+        contentResolver.openInputStream(tarUri)!!.use { raw ->
+            val dis = DigestInputStream(raw.buffered(256 * 1024), digest)
+            TarArchiveInputStream(GZIPInputStream(dis, 64 * 1024)).use { tar ->
+                while (true) {
+                    val e = tar.nextEntry ?: break
+                    val rel = e.name.removePrefix("linux/").removePrefix("linux").trimStart('/')
+                    if (rel.isEmpty()) continue
+                    val out = File(staging, rel)
+                    // 展開先の外へ出る名前は受け付けない。
+                    require(out.canonicalPath.startsWith(staging.canonicalPath + File.separator)) { "bad entry: ${e.name}" }
+                    when {
+                        e.isSymbolicLink -> {
+                            out.parentFile?.mkdirs()
+                            runCatching { Os.symlink(e.linkName, out.absolutePath) }
+                        }
+                        e.isDirectory -> out.mkdirs()
+                        else -> {
+                            out.parentFile?.mkdirs()
+                            out.outputStream().use { tar.copyTo(it) }
+                            runCatching { Os.chmod(out.absolutePath, if (e.mode and 0x49 != 0) 0x1ED else 0x1A4) }
+                            files++
+                        }
+                    }
+                }
+            }
+            // 残り（gzip の終わり）も読み切ってからハッシュを取る。
+            val buf = ByteArray(64 * 1024)
+            while (dis.read(buf) >= 0) Unit
+        }
+        val got = digest.digest().joinToString("") { "%02x".format(it) }
+        if (got != sha) {
+            staging.deleteRecursively()
+            reply.putInt(KEY_EXIT, -1)
+            reply.putString(KEY_STDERR, "sha256 mismatch: expected $sha got $got")
+            return
+        }
+        relocateScripts(File(staging, "bin"), from, target)
+        prefix().deleteRecursively()
+        check(staging.renameTo(prefix())) { "could not move the new environment into place" }
+        File(prefix(), "tmp").mkdirs(); File(prefix(), "home").mkdirs()
+        shimFile().writeText(shims)
+        envFile().writeText(env)
+        File(stateDir(), "tag").writeText(tag)
+        reply.putInt(KEY_EXIT, 0)
+        reply.putString(KEY_STDOUT, "installed files=$files")
+    }
+
+    private fun readUri(uri: String?): String =
+        if (uri.isNullOrEmpty()) "" else contentResolver.openInputStream(Uri.parse(uri))!!.use { it.readBytes().toString(Charsets.UTF_8) }
+
+    /** bin/ のスクリプトの 1 行目（#!）にある判定側の場所を、自分の場所に書き換える。 */
+    private fun relocateScripts(bin: File, from: Array<String>, target: String) {
+        if (from.isEmpty()) return
+        bin.listFiles()?.forEach { f ->
+            if (!f.isFile || runCatching { Os.readlink(f.absolutePath) }.isSuccess) return@forEach
+            val head = runCatching { f.inputStream().use { val b = ByteArray(2); if (it.read(b) == 2) b else null } }.getOrNull() ?: return@forEach
+            if (head[0] != '#'.code.toByte() || head[1] != '!'.code.toByte()) return@forEach
+            val text = runCatching { f.readText() }.getOrNull() ?: return@forEach
+            val nl = text.indexOf('\n').let { if (it < 0) text.length else it }
+            val first = text.substring(0, nl)
+            val fixed = from.fold(first) { acc, p -> acc.replace(p, target) }
+            if (fixed != first) runCatching { f.writeText(fixed + text.substring(nl)) }
+        }
+    }
+
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2
+        const val WHAT_INSTALL_ENV = 3
         const val KEY_COMMAND = "command"
         const val KEY_TIMEOUT = "timeout"
         const val KEY_EXIT = "exit"
         const val KEY_STDOUT = "stdout"
         const val KEY_STDERR = "stderr"
         const val KEY_TIMED_OUT = "timedOut"
+        const val KEY_FILES_DIR = "filesDir"
+        const val KEY_TAG = "tag"
+        const val KEY_SHA256 = "sha256"
+        const val KEY_TAR_URI = "tarUri"
+        const val KEY_SHIMS_URI = "shimsUri"
+        const val KEY_ENV_URI = "envUri"
+        const val KEY_RELOCATE_FROM = "relocateFrom"
         const val MAX_OUTPUT = 64 * 1024
         val JUDGE_PACKAGES = setOf("com.androidharness.app.debug", "com.androidharness.app")
     }

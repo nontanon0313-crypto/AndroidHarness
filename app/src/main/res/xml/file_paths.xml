@@ -3,6 +3,8 @@
     <!-- Staged update APKs shared with the system package installer. -->
     <external-files-path name="update" path="update/" />
     <files-path name="private_update" path="update/" />
+    <!-- Linux の道具一式を実行用アプリ（案A）へ渡すための置き場。読み取りの許可は実行用アプリにだけ、その都度与える。 -->
+    <external-files-path name="linux_deploy" path="linux-deploy/" />
     <!-- Files staged from the workspace for system share / open-with intents. -->
     <cache-path name="shared" path="shared/" />
 </paths>

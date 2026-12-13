@@ -1328,7 +1328,14 @@ class LinuxEnvironmentManager(
      * toolchain lives in this build's own directory under
      * /data/local/tmp/androidharness.
      */
-    fun tmpProcessEnv(): Map<String, String> = buildMap {
+    fun tmpProcessEnv(): Map<String, String> = relocatedProcessEnv(tmpPrefix, tmpBase, ShellPolicy.SCRATCH_TMP)
+
+    /**
+     * Environment for a copy of this prefix unpacked at [tmpPrefix] (under [tmpBase]).
+     * Used for the Shizuku tier and for the separated executor app (plan A), whose copy
+     * lives in its own private storage. [scratch] is an exec-capable scratch directory.
+     */
+    fun relocatedProcessEnv(tmpPrefix: String, tmpBase: String, scratch: String): Map<String, String> = buildMap {
         val javaHome = AndroidBuildToolchain.javaHome(prefix, tmpPrefix)
         val javaPath = javaHome?.let { ":$it/bin" }.orEmpty()
         put("PATH", "$tmpPrefix/bin:$tmpPrefix/bin/applets$javaPath:/system/bin:/system/xbin:/vendor/bin")
@@ -1391,7 +1398,7 @@ class LinuxEnvironmentManager(
             .takeIf { it.isFile }
             ?.let { put("OPENSSL_CONF", "$tmpPrefix/${com.androidharness.app.tools.NetTls.OPENSSL_CONF_RELATIVE_PATH}") }
         // Bug 2 fix: exec-capable scratch location for the privileged tier.
-        put("HARNESS_SCRATCH", ShellPolicy.SCRATCH_TMP)
+        put("HARNESS_SCRATCH", scratch)
         // The service that runs these commands lives in Shizuku's process, so
         // it cannot know which build deployed this copy: it reads the prefix
         // paths from here instead of assuming the legacy shared directory.
@@ -1472,6 +1479,29 @@ class LinuxEnvironmentManager(
         }
         return digest.digest().joinToString("") { b -> "%02x".format(b) }
     }
+
+    /**
+     * The staged tarball of this prefix (auth files excluded) and its content hash, staging first
+     * when needed. Null when the environment has no bash or staging failed. For the executor app (plan A).
+     */
+    fun stagedPrefix(): Pair<File, String>? {
+        stageForShell()
+        val tag = deployedTag() ?: return null
+        return stagingTar.takeIf { it.isFile }?.let { it to tag.substringAfter(' ') }
+    }
+
+    /** Directory of the staged tarball (served to the executor app through the FileProvider). */
+    fun stagingDirectory(): File = stagingDir
+
+    /** The linker shim file rewritten for a copy of this prefix at [targetPrefix]. */
+    fun relocatedShims(targetPrefix: String): String? {
+        ensureShims()
+        val text = runCatching { shimFile.readText() }.getOrNull() ?: return null
+        return relocationSources().fold(text) { acc, from -> acc.replace(from, targetPrefix) }
+    }
+
+    /** Prefix paths baked into this prefix's files (app prefix, and the Shizuku-tier path script shebangs use). */
+    fun relocationSources(): List<String> = listOf(prefix.absolutePath, tmpPrefix)
 
     /** Writes (or refreshes) the staging tarball on shared storage. */
     fun stageForShell() {
