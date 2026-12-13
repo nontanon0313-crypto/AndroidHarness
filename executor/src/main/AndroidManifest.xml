@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  実行用アプリ（案A / A0）。
+  - インターネットの権限を宣言しない。Android がこのアプリのソケットを拒否するので、AI のシェルから外へつながらない。
+  - 依頼ごとに、送り主が判定側と同じ署名・同じアプリ名かを確かめ、違えば拒否する（ExecutorService.handle）。
+    署名保護の権限は使わない（インストールの順番で権限が付かない場合があり、確かめ方を一つにするため）。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <package android:name="com.androidharness.app.debug" />
+        <package android:name="com.androidharness.app" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="AH Executor">
+        <service
+            android:name=".ExecutorService"
+            android:exported="true" />
+    </application>
+</manifest>

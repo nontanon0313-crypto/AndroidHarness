@@ -42,6 +42,8 @@
         <!-- Lets Chat check that a Clock app accepts alarms and timers before handing one over. -->
         <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
         <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+        <!-- 実行用アプリ（案A）。呼び出すために見える必要がある。 -->
+        <package android:name="com.androidharness.executor" />
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.hamondev.shevery" />
         <package android:name="com.rosan.dhizuku" />

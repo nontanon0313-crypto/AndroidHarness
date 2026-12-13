@@ -194,19 +194,27 @@ class CiBuildResultTool(
         dir.listFiles()?.filter { it.name.startsWith("ci-") }?.forEach { it.delete() }
         // 名前に版のコミットを入れ、アプリを開いたときに「入っている版と違うか」を見分ける。
         val out = File(dir, "ci-$sha.apk")
+        var found = false
         request(auth, art.str("archive_download_url")).use { resp ->
             if (!resp.isSuccessful) return null
             ZipInputStream(resp.body!!.byteStream()).use { zip ->
                 while (true) {
                     val e = zip.nextEntry ?: break
-                    if (!e.isDirectory && e.name.endsWith(".apk")) {
+                    if (e.isDirectory || !e.name.endsWith(".apk")) continue
+                    val name = e.name.substringAfterLast('/')
+                    if (name.startsWith(EXECUTOR_APK_PREFIX)) {
+                        // 実行用アプリ（案A）。入っていないか古いときだけ残し、アプリを開いたときに差し出す。
+                        val exe = File(dir, EXECUTOR_APK)
+                        exe.outputStream().use { zip.copyTo(it) }
+                        if (!executorNeedsInstall(context, exe)) exe.delete()
+                    } else if (!found) {
                         out.outputStream().use { zip.copyTo(it) }
-                        return out
+                        found = true
                     }
                 }
             }
         }
-        return null
+        return out.takeIf { found }
     }
 
     private fun request(auth: String, url: String) = http.newCall(
@@ -254,17 +262,36 @@ class CiBuildResultTool(
             val installedAt = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }
                 .getOrDefault(Long.MAX_VALUE)
             files.filter { it.name == "ci-$installed.apk" || it.lastModified() < installedAt }.forEach { it.delete() }
-            return files.filter { it.exists() }.maxByOrNull { it.lastModified() }
+            files.filter { it.exists() }.maxByOrNull { it.lastModified() }?.let { return it }
+            // 本体の更新が済んだら、実行用アプリ（案A）が入っていないか古ければ、それを差し出す。
+            val exe = File(dir, EXECUTOR_APK)
+            if (!exe.exists()) return null
+            if (executorNeedsInstall(context, exe)) return exe
+            exe.delete()
+            return null
+        }
+
+        /** 取り出した実行用アプリの APK が、端末に入っていないか、入っているものより新しいか。 */
+        fun executorNeedsInstall(context: Context, apk: File): Boolean {
+            val pm = context.packageManager
+            val archive = runCatching { pm.getPackageArchiveInfo(apk.absolutePath, 0) }.getOrNull() ?: return false
+            if (archive.packageName != EXECUTOR_PACKAGE) return false
+            val installed = runCatching { pm.getPackageInfo(EXECUTOR_PACKAGE, 0) }.getOrNull() ?: return true
+            return androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(archive) >
+                androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(installed)
         }
 
         /** 取得した APK を消す（インストール後に端末へ残さない）。[olderThanMs] より古いものだけ。 */
         fun cleanupDownloadedApks(context: Context, olderThanMs: Long = 24 * 60 * 60 * 1000L): Int {
             val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
             val now = System.currentTimeMillis()
-            return dir.listFiles()?.filter { it.name.startsWith("ci-") && it.name.endsWith(".apk") && now - it.lastModified() > olderThanMs }
+            return dir.listFiles()?.filter { (it.name.startsWith("ci-") || it.name == EXECUTOR_APK) && it.name.endsWith(".apk") && now - it.lastModified() > olderThanMs }
                 ?.count { it.delete() } ?: 0
         }
         const val REPO = "nontanon0313-crypto/AndroidHarness"
+        const val EXECUTOR_PACKAGE = "com.androidharness.executor"
+        private const val EXECUTOR_APK_PREFIX = "executor-"
+        private const val EXECUTOR_APK = "executor.apk"
         const val WORKFLOW = "nightly.yml"
         private const val API = "https://api.github.com"
         private const val POLL_MS = 60_000L
