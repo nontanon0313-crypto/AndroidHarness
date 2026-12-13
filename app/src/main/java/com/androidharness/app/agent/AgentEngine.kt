@@ -2284,6 +2284,8 @@ class AgentEngine(
             "${call.name} needs approval here, and side questions never ask for it. Answer from the context you already have.")
         val args = try { json.parseToJsonElement(call.argumentsJson).jsonObject }
             catch (e: Exception) { return ToolResult(false, "Invalid tool arguments: ${e.message}") }
+        // 横からの質問の経路でも、運用で禁止している操作を止める（T3-2。12/13 監査で迂回経路として発見）。
+        OperationPolicy.denyReason(call.name, args["command"]?.jsonPrimitive?.contentOrNull)?.let { return ToolResult(false, it) }
 
         // === タスク実行直前ガード：ループ検知・再実行制御 ===
         // shell / shell_background のみ対象。他のツールは影響を受けない。

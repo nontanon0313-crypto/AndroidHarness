@@ -43,4 +43,13 @@ class OperationPolicyTest {
         assertNull(OperationPolicy.denyReason("read_file", "./gradlew test"))
         assertNull(OperationPolicy.denyReason("shell", null))
     }
+
+    @Test
+    fun 別のシェルや言語を挟んだ迂回も止める() {
+        listOf(
+            "bash -c \"./gradlew build\"", "sh -c 'gradle test'", "bash -lc './gradlew a'", "env ./gradlew x",
+            "echo x | xargs gradle", "python3 -c \"import os; os.system('./gradlew t')\"", "`./gradlew`",
+        ).forEach { cmd -> assertNotNull(cmd, OperationPolicy.denyReason("shell", cmd)) }
+        listOf("git commit -m 'gradle'", "echo 'gradle'").forEach { cmd -> assertNull(cmd, OperationPolicy.denyReason("shell", cmd)) }
+    }
 }

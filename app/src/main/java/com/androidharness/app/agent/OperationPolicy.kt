@@ -16,7 +16,7 @@ object OperationPolicy {
      * `ls gradle` や `cat gradle/libs.versions.toml` のような引数としての出現には一致しない。
      */
     private fun commandAt(name: String) = Regex(
-        """(?:^|[;&|(\n])\s*(?:\w+=\S*\s+)*(?:(?:ba)?sh\s+|exec\s+|nohup\s+|timeout\s+\S+\s+)*(?:\S*/)?""" +
+        """(?:^|[;&|(\n`]|-c\s+['"]|\(['"])\s*(?:\w+=\S*\s+)*(?:(?:ba)?sh\s+(?:-\w+\s+)*|exec\s+|nohup\s+|env\s+|xargs\s+|command\s+|timeout\s+\S+\s+)*(?:\S*/)?""" +
             name + """(?![\w./-])""",
         RegexOption.IGNORE_CASE,
     )

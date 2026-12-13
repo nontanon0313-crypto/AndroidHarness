@@ -460,7 +460,15 @@ class RunManager(
         searchDepthOverride: com.androidharness.app.data.SearchDepth? = null,
         /** Work Timeline の作業タスク ID。自律再開などから渡す。 */
         taskId: String? = null,
-    ): String = kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
+    ): String = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        // 実行系列の始めの検証仕様を覚えておき、終わりの検証はそれで行う（12/13 監査）。
+        // シェルはアプリと同じ権限で DB を書けるため、実行中に仕様を書き換えて合格させる迂回を塞ぐ。
+        if (taskId != null && !specSnapshots.containsKey(taskId)) {
+            runCatching { workTimelineRepository?.getWorkTask(taskId) }.getOrNull()?.let {
+                specSnapshots[taskId] = it.verificationMethod.orEmpty()
+            }
+        }
+        workspaceGuard.withLock {
         startRunLocked(sessionId, text, imageRefs, config, apiKey, permissionMode, mode,
             maxOutputTokens, maxContextTokens, thinking, maxIterations, workspaceOverride,
             notifyOnFinish, resume, queuedPromptId, replacementMessageId,
@@ -896,6 +904,7 @@ class RunManager(
                                     stopLeaseHeartbeat(taskId)
                                     repo.releaseLease(taskId, sid)
                                     repo.clearWorkTaskRunning(taskId)
+                                    val specAtStart = specSnapshots.remove(taskId)
                                     try {
                                     repo.getWorkTask(taskId)?.let { task ->
                                         // invokeOnCompletion からは job 内のローカル completed/cancelled を参照できない。
@@ -921,7 +930,10 @@ class RunManager(
                                             ended.finishedNotification || saved.completed -> {
                                                 // モデルが作業を終えただけでは「完了」にしない。
                                                 // 検証仕様をプログラムで実行し、合格したときだけ完了にする（T2-2）。
-                                                val spec = CompletionVerifier.parse(task.verificationMethod)
+                                                val tampered = specAtStart != null && specAtStart != task.verificationMethod.orEmpty()
+                                                if (tampered) recordTaskFailure(com.androidharness.app.data.ErrorClass.VERIFICATION_FAILED, task, sid,
+                                                    "検証仕様が実行中に書き換えられたため、実行開始時の仕様で検証した")
+                                                val spec = CompletionVerifier.parse(if (specAtStart != null) specAtStart.ifEmpty { null } else task.verificationMethod)
                                                 val activeChildren = repo.getWorkTasks(task.id)
                                                     .count { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }
                                                 if (activeChildren > 0) {
@@ -1120,6 +1132,9 @@ class RunManager(
             )
         }
     }
+
+    /** タスクの実行系列の始めの検証仕様（[startRun] で記録、系列の終わりの検証で使う）。 */
+    private val specSnapshots = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /** タスクごとの Lease 延長ジョブ。実行系列（自動継続を含む）の間だけ動く。 */
     private val leaseHeartbeats = java.util.concurrent.ConcurrentHashMap<String, Job>()
