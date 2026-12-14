@@ -37,14 +37,19 @@ class ResultsReporter(
 ) {
     private val http = client.newBuilder().callTimeout(60, TimeUnit.SECONDS).build()
 
-    suspend fun report(): Boolean = withContext(Dispatchers.IO) {
+    /** 最後に失敗した GitHub への呼び出し（測るため。loop_status で見る）。 */
+    @Volatile var lastError: String? = null
+        private set
+
+    suspend fun report(force: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         if (!context.packageName.endsWith(".debug")) return@withContext false
-        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext false
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull()
+            ?: return@withContext false.also { lastError = "GitHub が連携されていない（トークンなし）" }
         val body = buildReport()
         val text = Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), body)
         val hash = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
         val prefs = context.getSharedPreferences("results_reporter", Context.MODE_PRIVATE)
-        if (prefs.getString("hash", null) == hash) return@withContext false
+        if (!force && prefs.getString("hash", null) == hash) return@withContext false
         if (!ensureBranch(auth)) return@withContext false
         val existing = call(auth, "GET", "/repos/$REPO/contents/$PATH?ref=$BRANCH", null)
         val sha = existing?.let { runCatching { Json.parseToJsonElement(it).jsonObject["sha"]?.jsonPrimitive?.contentOrNull }.getOrNull() }
@@ -116,8 +121,15 @@ class ResultsReporter(
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
             .header("Authorization", "Bearer $auth")
-            .method(method, body).build()).execute().use { r -> if (r.isSuccessful) r.body?.string().orEmpty() else null }
-    }.getOrNull()
+            .method(method, body).build()).execute().use { r ->
+                val text = r.body?.string().orEmpty()
+                if (r.isSuccessful) text else {
+                    // ブランチの有無を確かめる GET の 404 は失敗ではない。
+                    if (!(method == "GET" && r.code == 404)) lastError = "$method $path → ${r.code} ${text.take(200)}"
+                    null
+                }
+            }
+    }.onFailure { lastError = "$method $path → ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
 
     companion object {
         const val REPO = TaskInbox.REPO
