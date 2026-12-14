@@ -1,0 +1,127 @@
+package com.androidharness.app.automation
+
+import android.content.Context
+import android.util.Base64
+import com.androidharness.app.data.db.HarnessDao
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
+
+/**
+ * 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、
+ * アプリが固まった・落ちた記録を、リポジトリの harness-results ブランチの results/latest.json に書く。
+ * Claude はそれを読んで次を決める。利用者の貼り付けは要らない。
+ *
+ * リポジトリは公開なので、チャットの本文・個人のデータは書かない（利用者了承済み 12/14：この範囲なら公開でよい）。
+ * main には書かない。内容が前回と同じなら書かない。
+ */
+class ResultsReporter(
+    client: OkHttpClient,
+    private val token: suspend () -> String?,
+    private val context: Context,
+    private val dao: HarnessDao,
+) {
+    private val http = client.newBuilder().callTimeout(60, TimeUnit.SECONDS).build()
+
+    suspend fun report(): Boolean = withContext(Dispatchers.IO) {
+        if (!context.packageName.endsWith(".debug")) return@withContext false
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext false
+        val body = buildReport()
+        val text = Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), body)
+        val hash = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+        val prefs = context.getSharedPreferences("results_reporter", Context.MODE_PRIVATE)
+        if (prefs.getString("hash", null) == hash) return@withContext false
+        if (!ensureBranch(auth)) return@withContext false
+        val existing = call(auth, "GET", "/repos/$REPO/contents/$PATH?ref=$BRANCH", null)
+        val sha = existing?.let { runCatching { Json.parseToJsonElement(it).jsonObject["sha"]?.jsonPrimitive?.contentOrNull }.getOrNull() }
+        val put = buildJsonObject {
+            put("message", "results: ${body["generatedAt"]?.jsonPrimitive?.contentOrNull}")
+            put("branch", BRANCH)
+            put("content", Base64.encodeToString(text.toByteArray(), Base64.NO_WRAP))
+            if (sha != null) put("sha", sha)
+        }
+        val ok = call(auth, "PUT", "/repos/$REPO/contents/$PATH", put.toString()) != null
+        if (ok) prefs.edit().putString("hash", hash).apply()
+        ok
+    }
+
+    private suspend fun buildReport(): JsonObject {
+        val ids = context.getSharedPreferences(TaskInbox.PREFS, Context.MODE_PRIVATE).getStringSet(TaskInbox.KEY_IDS, emptySet()).orEmpty().sorted()
+        val pm = context.packageManager
+        fun version(pkg: String) = runCatching { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(pm.getPackageInfo(pkg, 0)) }.getOrNull()
+        return buildJsonObject {
+            put("generatedAt", java.time.OffsetDateTime.now(java.time.ZoneId.of("Asia/Tokyo")).toString())
+            put("appSha", com.androidharness.app.BuildConfig.GIT_SHA)
+            put("executorVersion", version("com.androidharness.executor"))
+            put("verifierVersion", version("com.androidharness.verifier"))
+            put("tasks", buildJsonArray {
+                for (id in ids) {
+                    val t = dao.getWorkTask(id) ?: continue
+                    add(buildJsonObject {
+                        put("id", t.id)
+                        put("title", t.title)
+                        put("state", t.progressState)
+                        put("retryCount", t.retryCount)
+                        put("resumptionAttempts", t.resumptionAttemptCount)
+                        put("updatedAt", t.updatedAt)
+                        val session = t.sessionId?.let { dao.session(it) }
+                        val project = session?.projectId?.let { dao.project(it) }
+                        put("workspaceKind", project?.kind)
+                        put("errors", buildJsonArray {
+                            for (e in dao.getErrorRecordsByTask(id).take(8)) add(buildJsonObject {
+                                put("at", e.occurredAt)
+                                put("stage", e.stage)
+                                put("class", e.errorClass)
+                                put("exitCode", e.exitCode)
+                                // 確認結果などの要約。試験タスクの出力だけだが、念のため長さを切る。
+                                put("message", e.message.take(600))
+                            })
+                        })
+                    })
+                }
+            })
+            put("exits", buildJsonArray {
+                File(context.filesDir, "diagnostics").listFiles()?.sortedByDescending { it.name }?.take(3)?.forEach { f ->
+                    add(runCatching { f.readLines().take(40).joinToString("\n") }.getOrDefault(""))
+                }
+            })
+        }
+    }
+
+    /** 結果用のブランチがなければ、main から作る。 */
+    private fun ensureBranch(auth: String): Boolean {
+        if (call(auth, "GET", "/repos/$REPO/git/ref/heads/$BRANCH", null) != null) return true
+        val main = call(auth, "GET", "/repos/$REPO/git/ref/heads/main", null) ?: return false
+        val sha = runCatching { Json.parseToJsonElement(main).jsonObject["object"]!!.jsonObject["sha"]!!.jsonPrimitive.content }.getOrNull() ?: return false
+        return call(auth, "POST", "/repos/$REPO/git/refs", buildJsonObject { put("ref", "refs/heads/$BRANCH"); put("sha", sha) }.toString()) != null
+    }
+
+    private fun call(auth: String, method: String, path: String, json: String?): String? = runCatching {
+        val body = json?.toRequestBody("application/json".toMediaType())
+        http.newCall(Request.Builder().url("https://api.github.com$path")
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("Authorization", "Bearer $auth")
+            .method(method, body).build()).execute().use { r -> if (r.isSuccessful) r.body?.string().orEmpty() else null }
+    }.getOrNull()
+
+    companion object {
+        const val REPO = TaskInbox.REPO
+        const val BRANCH = "harness-results"
+        const val PATH = "results/latest.json"
+    }
+}

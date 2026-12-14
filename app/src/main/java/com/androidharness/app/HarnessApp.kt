@@ -160,6 +160,7 @@ class HarnessApp : Application() {
             runCatching { container.workspace.ensureExecutorProject() }
             com.androidharness.app.diagnostics.ExitDiagnostics.record(this@HarnessApp)
             runCatching { container.taskInbox.sync() }
+            runCatching { container.resultsReporter.report() }
         }
         // CI から取得した APK を端末へ残さない（入れた版のものは開いた時に消し、入れなかったものも 1 日で消す）。
         runCatching { com.androidharness.app.tools.CiBuildResultTool.cleanupDownloadedApks(this) }
@@ -476,6 +477,8 @@ class AppContainer(val appContext: Context) {
     val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
     /** 作業タスクの受け取り口（自動ループ）。main の docs/autonomy/tasks の JSON を拾って登録する。 */
     val taskInbox = com.androidharness.app.automation.TaskInbox(fetchClient, { github.accessToken() }, appContext, db.dao())
+    /** 結果の書き戻し（自動ループ）。harness-results ブランチに試験タスクの結果を書く。 */
+    val resultsReporter = com.androidharness.app.automation.ResultsReporter(fetchClient, { github.accessToken() }, appContext, db.dao())
 
     val registry = ToolRegistry.default(
         fetchClient, todoStore, backgroundProcesses, linuxEnv, shizuku, shellRouter, skills, codeGraph,

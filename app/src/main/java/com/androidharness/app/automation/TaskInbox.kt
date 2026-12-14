@@ -42,15 +42,20 @@ class TaskInbox(
         val files = runCatching { Json.parseToJsonElement(listing).jsonArray.map { it.jsonObject } }.getOrNull().orEmpty()
             .filter { (it["name"]?.jsonPrimitive?.contentOrNull ?: "").endsWith(".json") }
         val added = mutableListOf<String>()
+        val seen = mutableListOf<String>()
         for (f in files) {
             val path = f["path"]?.jsonPrimitive?.contentOrNull ?: continue
             val text = get(auth, "/repos/$REPO/contents/$path?ref=main", raw = true) ?: continue
             val obj = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: continue
             val task = toEntity(obj) ?: continue
+            seen += task.id
             if (dao.getWorkTask(task.id) != null) continue
             if (task.parentId != null && dao.getWorkTask(task.parentId) == null) continue
             if (dao.insertWorkTaskIfAbsent(task) >= 0) added += task.id
         }
+        // 結果の書き戻し（ResultsReporter）で、受け取り口から来たタスクだけを報告するために覚えておく。
+        if (seen.isNotEmpty()) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet(KEY_IDS, seen.toSet()).apply()
         added
     }
 
@@ -85,6 +90,8 @@ class TaskInbox(
 
     companion object {
         const val REPO = "nontanon0313-crypto/AndroidHarness"
+        const val PREFS = "task_inbox"
+        const val KEY_IDS = "ids"
         const val DIR = "docs/autonomy/tasks"
         private const val API = "https://api.github.com"
         /** 親を書かなければマスタープランの下に置く。 */
