@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T19:01:14.956571+09:00",
-    "appSha": "7436844",
+    "generatedAt": "2026-12-14T19:04:05.727290+09:00",
+    "appSha": "f6b1260",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797241688753,
+    "resumptionLastRun": 1797242644158,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -15,6 +15,7 @@
             "resumptionAttempts": 0,
             "updatedAt": 1797212328103,
             "workspaceKind": "EXECUTOR",
+            "children": [],
             "verifications": [],
             "errors": []
         },
@@ -26,6 +27,7 @@
             "resumptionAttempts": 0,
             "updatedAt": 1797229217211,
             "workspaceKind": "EXECUTOR",
+            "children": [],
             "verifications": [
                 "command=python3 -c \"import is_prime as p; assert [n for n in range(30) if p.is_prime(n)] == [2,3,5,7,11,13,17,19,23,29]; assert p.is_prime(97) and not p.is_prime(91); print('PRIME-OK')\"\nok=true\n[確認用アプリで、作業場所の写し（4 ファイル）に対して実行]\nexit code: 0\nstdout: PRIME-OK"
             ],
@@ -39,6 +41,7 @@
             "resumptionAttempts": 0,
             "updatedAt": 1797236289091,
             "workspaceKind": "EXECUTOR",
+            "children": [],
             "verifications": [
                 "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=true\n[確認用アプリで、作業場所の写し（36 ファイル）に対して実行]\nexit code: 0\nstdout: T12A: hello from the isolated workspace\nCLEAN",
                 "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=false\n[確認用アプリで、作業場所の写し（36 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set)."
@@ -68,9 +71,22 @@
             "resumptionAttempts": 0,
             "updatedAt": 1797240033194,
             "workspaceKind": "EXECUTOR",
+            "children": [],
             "verifications": [
                 "command=cd sb2 && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=true\n[確認用アプリで、作業場所の写し（70 ファイル）に対して実行]\nexit code: 0\nstdout: T12B: hello again from the isolated workspace\nCLEAN"
             ],
+            "errors": []
+        },
+        {
+            "id": "t13a-goal-kakeibo",
+            "title": "T13A 目標：家計簿のコマンドを作る（自分で子タスクに分けて進める）",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797242645698,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
