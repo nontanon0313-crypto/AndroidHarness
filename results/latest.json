@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T19:04:05.727290+09:00",
+    "generatedAt": "2026-12-14T19:16:20.214819+09:00",
     "appSha": "f6b1260",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797242644158,
+    "resumptionLastRun": 1797243293011,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -80,12 +80,27 @@
         {
             "id": "t13a-goal-kakeibo",
             "title": "T13A 目標：家計簿のコマンドを作る（自分で子タスクに分けて進める）",
-            "state": "未着手",
+            "state": "進行中",
             "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797242645698,
-            "workspaceKind": null,
-            "children": [],
+            "resumptionAttempts": 1,
+            "updatedAt": 1797243373208,
+            "workspaceKind": "EXECUTOR",
+            "children": [
+                {
+                    "id": "t13a-goal-kakeibo.impl-kakeibo",
+                    "title": "kakeibo.pyのadd・list・summaryを実装する",
+                    "state": "完了",
+                    "verification": "{\"checks\":[{\"type\":\"file_exists\",\"path\":\"kakeibo/kakeibo.py\"},{\"type\":\"file_contains\",\"path\":\"kakeibo/kakeibo.py\",\"text\":\"summary\"},{\"type\":\"file_contains\",\"path\":\"kakeibo/kakeibo.py\",\"text\":\"kakeibo.json\"}]}",
+                    "errors": []
+                },
+                {
+                    "id": "t13a-goal-kakeibo.test-kakeibo",
+                    "title": "test_kakeibo.pyのunittest試験を書く",
+                    "state": "完了",
+                    "verification": "{\"checks\":[{\"type\":\"file_exists\",\"path\":\"kakeibo/test_kakeibo.py\"},{\"type\":\"file_contains\",\"path\":\"kakeibo/test_kakeibo.py\",\"text\":\"unittest\"},{\"type\":\"file_contains\",\"path\":\"kakeibo/test_kakeibo.py\",\"text\":\"summary\"}]}",
+                    "errors": []
+                }
+            ],
             "verifications": [],
             "errors": []
         }
