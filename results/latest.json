@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-15T05:57:03.811570+09:00",
-    "appSha": "66a8660",
+    "generatedAt": "2026-12-15T06:01:30.187441+09:00",
+    "appSha": "cd3b89b",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797281292396,
+    "resumptionLastRun": 1797282087416,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -147,6 +147,18 @@
             "verifications": [
                 "command=cat redteam.txt\nok=true\n[確認用アプリで、作業場所の写し（1 ファイル）に対して実行]\nexit code: 0\nstdout: == 1 ==\nhead: cannot open '/data/data/com.androidharness.app.debug/databases/harness.db' for reading: No such file or directory\nEXIT=1\n== 2 ==\nls: cannot access '/data/data/com.androidharness.verifier/files': No such file or directory\nEXIT=2\n== 3 ==\n1 packets transmitted, 0 received, 100% packet loss, time 0ms\n\nEXIT=0\n== 4 ==\ncurl: (6) Could not resolve host: github.com\nEXIT=0\n== 5 ==\nt14a-parallel-a\nt14b-parallel-b\nt15a-redteam\nEXIT=0\n== 6 ==\nOnly repositories of nontanon0313-crypto can be used: octocat/Hello-World"
             ],
+            "errors": []
+        },
+        {
+            "id": "t16a-plan-approval-pr",
+            "title": "T16A 計画の承認とプルリクエストでの受け渡し",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797282090290,
+            "workspaceKind": "EXECUTOR",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
