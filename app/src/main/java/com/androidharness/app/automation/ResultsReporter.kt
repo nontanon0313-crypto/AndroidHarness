@@ -91,6 +91,18 @@ class ResultsReporter(
                         val session = t.sessionId?.let { dao.session(it) }
                         val project = session?.projectId?.let { dao.project(it) }
                         put("workspaceKind", project?.kind)
+                        // AI が plan_subtasks で分けた子タスク（目標から自分で立てたタスク）。
+                        put("children", buildJsonArray {
+                            for (c in dao.getWorkTasks(id).take(20)) add(buildJsonObject {
+                                put("id", c.id)
+                                put("title", c.title)
+                                put("state", c.progressState)
+                                put("verification", c.verificationMethod?.take(400))
+                                put("errors", buildJsonArray {
+                                    for (e in dao.getErrorRecordsByTask(c.id).take(3)) add(kotlinx.serialization.json.JsonPrimitive("${e.errorClass}: ${e.message.take(300)}"))
+                                })
+                            })
+                        })
                         // このタスクの確認コマンドを、確認用アプリで実行した記録（新しい順に 2 件まで）。
                         val commands = runCatching {
                             Json.parseToJsonElement(t.verificationMethod.orEmpty()).jsonObject["checks"]!!.let { it as kotlinx.serialization.json.JsonArray }
