@@ -18,7 +18,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A）。
  * 判定側から一方向に依頼し、結果だけを受け取る。実行用アプリから判定側へは呼べない。
  */
-class ExecutorClient(private val context: Context) {
+class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
 
     data class Result(
         val exit: Int, val stdout: String, val stderr: String, val timedOut: Boolean,
@@ -28,7 +28,7 @@ class ExecutorClient(private val context: Context) {
         val raw: Bundle = Bundle(),
     )
 
-    fun isInstalled(): Boolean = runCatching { context.packageManager.getPackageInfo(PACKAGE, 0); true }.getOrDefault(false)
+    fun isInstalled(): Boolean = runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
 
     suspend fun info(): Result? = call(WHAT_INFO, Bundle(), 15_000L)
 
@@ -39,8 +39,9 @@ class ExecutorClient(private val context: Context) {
         }, timeoutSec * 1000L + 15_000L)
 
     /** 判定側が確かめた道具一式を渡して展開させる。展開には数分かかることがある。 */
-    suspend fun installEnv(tag: String, sha256: String, tarUri: String, shimsUri: String, envUri: String, relocateFrom: List<String>): Result? =
+    suspend fun installEnv(tag: String, sha256: String, tarUri: String, shimsUri: String, envUri: String, relocateFrom: List<String>, force: Boolean = false): Result? =
         call(WHAT_INSTALL_ENV, Bundle().apply {
+            putBoolean(KEY_FORCE, force)
             putString(KEY_TAG, tag); putString(KEY_SHA256, sha256)
             putString(KEY_TAR_URI, tarUri); putString(KEY_SHIMS_URI, shimsUri); putString(KEY_ENV_URI, envUri)
             putStringArray(KEY_RELOCATE_FROM, relocateFrom.toTypedArray())
@@ -66,7 +67,7 @@ class ExecutorClient(private val context: Context) {
             }
             override fun onServiceDisconnected(name: ComponentName?) {}
         }
-        val intent = Intent().setComponent(ComponentName(PACKAGE, SERVICE))
+        val intent = Intent().setComponent(ComponentName(pkg, SERVICE))
         val ok = runCatching { context.bindService(intent, conn, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
         if (!ok) { runCatching { context.unbindService(conn) }; return null }
         try {
@@ -92,6 +93,9 @@ class ExecutorClient(private val context: Context) {
         private val replyThread: HandlerThread by lazy { HandlerThread("executor-replies").apply { start() } }
 
         const val PACKAGE = "com.androidharness.executor"
+        /** 確認用アプリ（同じ作りの別アプリ。AI からは届かない）。 */
+        const val VERIFIER_PACKAGE = "com.androidharness.verifier"
+        const val KEY_FORCE = "force"
         const val SERVICE = "com.androidharness.executor.ExecutorService"
         // 実行用アプリ（executor/ExecutorService.kt）と同じ値にする。
         const val WHAT_RUN = 1

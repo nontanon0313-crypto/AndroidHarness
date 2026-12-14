@@ -14,7 +14,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="AH Executor">
+        android:label="${appLabel}">
         <service
             android:name=".ExecutorService"
             android:exported="true" />

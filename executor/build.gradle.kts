@@ -13,8 +13,25 @@ android {
         applicationId = "com.androidharness.executor"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
+    }
+
+    // 同じ作りで 2 つのアプリを作る（案A）。
+    // run: AI のファイル操作とシェルを行う実行用アプリ。
+    // verify: 完了の確認コマンドだけを、判定側が写した作業場所で行う確認用アプリ。AI からは届かない（別の利用者 ID）。
+    flavorDimensions += "role"
+    productFlavors {
+        create("run") {
+            dimension = "role"
+            applicationId = "com.androidharness.executor"
+            manifestPlaceholders["appLabel"] = "AH Executor"
+        }
+        create("verify") {
+            dimension = "role"
+            applicationId = "com.androidharness.verifier"
+            manifestPlaceholders["appLabel"] = "AH Verifier"
+        }
     }
 
     signingConfigs {

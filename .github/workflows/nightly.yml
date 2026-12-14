@@ -71,7 +71,7 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug :executor:assembleDebug --no-daemon --stacktrace
+        run: ./gradlew :app:assembleDebug :executor:assembleRunDebug :executor:assembleVerifyDebug --no-daemon --stacktrace
 
       - name: Stamp APK with date + commit
         id: apk
@@ -82,7 +82,8 @@ jobs:
           mkdir dist && cp app/build/outputs/apk/debug/app-debug.apk "dist/${NAME}"
           cp app/build/outputs/gpuRuntime/debug/*.gz dist/
           # 実行用アプリ（案A）。ハーネスはこの名前で見分けて、別に取り出す。
-          cp executor/build/outputs/apk/debug/executor-debug.apk dist/executor-debug.apk
+          cp executor/build/outputs/apk/run/debug/executor-run-debug.apk dist/executor-debug.apk
+          cp executor/build/outputs/apk/verify/debug/executor-verify-debug.apk dist/verifier-debug.apk
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Publish matching optional GPU packages

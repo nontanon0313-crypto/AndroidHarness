@@ -38,7 +38,7 @@ class ExecutorEnvSync(
     }
 
     /** 実行用アプリの道具一式が判定側と同じ印になっているようにする。結果を 1 行で返す。 */
-    suspend fun ensure(): String = lock.withLock {
+    suspend fun ensure(force: Boolean = false): String = lock.withLock {
         withContext(Dispatchers.IO) {
             if (!client.isInstalled()) return@withContext "ENV 実行用アプリ未インストール"
             if (!env.isReady) return@withContext "ENV 判定側の道具一式が未準備"
@@ -47,24 +47,24 @@ class ExecutorEnvSync(
             val staged = env.stagedPrefix() ?: return@withContext "ENV 道具一式を固められない"
             val (tar, sha) = staged
             val tag = env.deployedTag() ?: return@withContext "ENV 道具一式の印がない"
-            if (info.tag == tag) {
+            if (!force && info.tag == tag) {
                 syncedPackageHash = runCatching { env.packageSetHash() }.getOrNull()
                 return@withContext "ENV OK（同じ版）"
             }
             val target = "$filesDir/linux"
             val dir = env.stagingDirectory()
-            val shims = File(dir, "executor-shims.sh").apply { writeText(env.relocatedShims(target).orEmpty()) }
+            val shims = File(dir, "${client.pkg}-shims.sh").apply { writeText(env.relocatedShims(target).orEmpty()) }
             val envMap = env.relocatedProcessEnv(target, filesDir, "$target/tmp")
-            val envFile = File(dir, "executor-env").apply {
+            val envFile = File(dir, "${client.pkg}-env").apply {
                 writeText(envMap.entries.joinToString("\u0000") { "${it.key}=${it.value}" })
             }
             val uris = listOf(tar, shims, envFile).map { f ->
                 FileProvider.getUriForFile(context, "${context.packageName}.update", f).also {
-                    context.grantUriPermission(ExecutorClient.PACKAGE, it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    context.grantUriPermission(client.pkg, it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
             }
             try {
-                val r = client.installEnv(tag, sha, uris[0].toString(), uris[1].toString(), uris[2].toString(), env.relocationSources())
+                val r = client.installEnv(tag, sha, uris[0].toString(), uris[1].toString(), uris[2].toString(), env.relocationSources(), force)
                     ?: return@withContext "ENV 展開の応答なし"
                 if (r.exit == 0) {
                     syncedPackageHash = runCatching { env.packageSetHash() }.getOrNull()

@@ -218,7 +218,8 @@ class ExecutorService : Service() {
         val tag = data.getString(KEY_TAG).orEmpty()
         val sha = data.getString(KEY_SHA256).orEmpty().lowercase()
         require(tag.isNotEmpty() && sha.length == 64) { "tag and sha256 are required" }
-        if (envTag() == tag && File(prefix(), "bin/bash").isFile) {
+        // force：確認用アプリでは、前の確認で動いたコードが道具一式を書き換えた恐れがあるので、毎回展開し直す。
+        if (!data.getBoolean(KEY_FORCE) && envTag() == tag && File(prefix(), "bin/bash").isFile) {
             reply.putInt(KEY_EXIT, 0); reply.putString(KEY_STDOUT, "already installed"); return
         }
         val tarUri = Uri.parse(data.getString(KEY_TAR_URI).orEmpty())
@@ -335,6 +336,7 @@ class ExecutorService : Service() {
         const val KEY_SHIMS_URI = "shimsUri"
         const val KEY_ENV_URI = "envUri"
         const val KEY_RELOCATE_FROM = "relocateFrom"
+        const val KEY_FORCE = "force"
         const val MAX_OUTPUT = 64 * 1024
         val JUDGE_PACKAGES = setOf("com.androidharness.app.debug", "com.androidharness.app")
     }

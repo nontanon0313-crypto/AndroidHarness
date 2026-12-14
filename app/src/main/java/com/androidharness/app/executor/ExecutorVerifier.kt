@@ -1,0 +1,73 @@
+package com.androidharness.app.executor
+
+import com.androidharness.app.agent.VerificationCommandRun
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * 完了の確認コマンドを、AI の届かない確認用アプリで行う（案A / A3）。
+ *
+ * 1. 確認用アプリの道具一式を、毎回展開し直す（前の確認で動いたコードが書き換えた恐れがあるため）。
+ * 2. AI の作業場所（実行用アプリの中）のファイルを、判定側が読み、確認用アプリの空のフォルダへ写す。
+ * 3. 確認コマンドは、その写しで確認用アプリが実行する。
+ *
+ * AI は実行用アプリの中でしか動けず、確認用アプリへの呼び出しは判定側以外が拒否されるので、
+ * 確認の場所・道具一式・確認コマンドに AI は手を出せない。
+ */
+class ExecutorVerifier(
+    private val verifier: ExecutorClient,
+    private val envSync: ExecutorEnvSync,
+) {
+    private val lock = Mutex()
+
+    suspend fun run(source: ExecutorFs, command: String, timeoutSec: Int = 120): VerificationCommandRun = lock.withLock {
+        withContext(Dispatchers.IO) {
+            if (!verifier.isInstalled()) {
+                return@withContext VerificationCommandRun(false,
+                    "確認用アプリ（AH Verifier）が入っていないため、確認コマンドを実行できません。利用者にインストールを依頼してください。")
+            }
+            val env = envSync.ensure(force = true)
+            if (!env.startsWith("ENV OK")) return@withContext VerificationCommandRun(false, "確認用アプリの準備に失敗しました: $env")
+            val copied = try {
+                // 前の写しを消してから写す（前の確認の残りを使わせない）。
+                ExecutorFs(verifier, "verify").resolve("w").delete()
+                copy(source, ExecutorFs(verifier, "verify/w"))
+            } catch (e: Exception) {
+                return@withContext VerificationCommandRun(false, "作業場所の写しに失敗しました: ${e.message}")
+            }
+            val r = verifier.run(command, timeoutSec, "verify/w")
+                ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
+            val out = buildString {
+                append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
+                append("exit code: ").append(if (r.timedOut) "killed (timeout)" else r.exit.toString()).append('\n')
+                if (r.stdout.isNotBlank()) append("stdout: ").append(r.stdout.trimEnd().take(4000)).append('\n')
+                if (r.stderr.isNotBlank()) append("stderr: ").append(r.stderr.trimEnd().take(4000)).append('\n')
+            }
+            VerificationCommandRun(!r.timedOut && r.exit == 0, out.trimEnd())
+        }
+    }
+
+    /** 作業場所のファイルを写す。大きすぎる作業場所は写さない。 */
+    private fun copy(source: ExecutorFs, target: ExecutorFs): Int {
+        var files = 0
+        var bytes = 0L
+        target.resolve(".").mkdirs()
+        for (node in source.walk(".")) {
+            if (node.relPath == ".") continue
+            if (node.isDirectory) { target.resolve(node.relPath).mkdirs(); continue }
+            if (!node.isFile) continue
+            val data = node.openInputStream().use { it.readBytes() }
+            bytes += data.size
+            if (++files > MAX_FILES || bytes > MAX_BYTES) error("作業場所が大きすぎます（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）")
+            target.resolve(node.relPath).writeBytes(data)
+        }
+        return files
+    }
+
+    companion object {
+        const val MAX_FILES = 2000
+        const val MAX_BYTES = 64L * 1024 * 1024
+    }
+}

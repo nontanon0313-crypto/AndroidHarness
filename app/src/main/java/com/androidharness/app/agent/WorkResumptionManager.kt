@@ -335,10 +335,15 @@ class WorkResumptionManager(
             // 新規セッションを作成して必要な状態のみを復元する。
             // 利用者が作業用のチャットを削除していたら、消えたセッションでは再開できないので新しく作る（T9B）。
             val sessionGone = task.sessionId?.let { runCatching { c.sessions.session(it) == null }.getOrDefault(false) } ?: false
-            val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null) || sessionGone
+            // 案A：実行用アプリが入っていれば、作業タスクは必ず隔離作業場所（実行用アプリの中）で行う。
+            // 既存のチャットが別の作業場所なら、新しいチャットを隔離作業場所に作って続ける。
+            val isolated = runCatching { c.workspace.ensureExecutorProject() }.getOrNull()
+            val wrongPlace = isolated != null && !sessionGone && task.sessionId != null &&
+                runCatching { c.sessions.session(task.sessionId)?.projectId != isolated.id }.getOrDefault(false)
+            val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null) || sessionGone || wrongPlace
             val sid: String = try {
                 if (forceNewSession) {
-                    val newSid = c.sessions.createSession(task.title, projectId = c.workspace.currentProjectOnce().id)
+                    val newSid = c.sessions.createSession(task.title, projectId = isolated?.id ?: c.workspace.currentProjectOnce().id)
                     c.workTimeline.associateWorkTaskSession(task.id, newSid)
                     newSid
                 } else {

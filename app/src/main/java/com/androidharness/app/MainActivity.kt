@@ -316,7 +316,7 @@ class MainActivity : AppCompatActivity() {
         val again = prefs.getString("offered", null) == key
         if (again && System.currentTimeMillis() - prefs.getLong("offered_at", 0L) < 5 * 60_000L) return
         prefs.edit().putString("offered", key).putLong("offered_at", System.currentTimeMillis()).apply()
-        val label = if (apk.name.startsWith("ci-")) "新しい版" else "実行用アプリ"
+        val label = when { apk.name.startsWith("ci-") -> "新しい版"; apk.name.startsWith("verifier") -> "確認用アプリ"; else -> "実行用アプリ" }
         val message = runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk)
             if (again) "前回の${label}のインストールが反映されていません。もう一度インストール画面を開きます" else "${label}のインストール画面を開きます" }
             .getOrElse { "インストール画面を開けませんでした: ${it.message}" }

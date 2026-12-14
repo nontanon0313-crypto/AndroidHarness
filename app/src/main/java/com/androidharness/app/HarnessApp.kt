@@ -465,6 +465,12 @@ class AppContainer(val appContext: Context) {
     /** 実行用アプリ（案A）へ道具一式を渡す。作業場所（ExecutorFs）のシェルからも使う。 */
     val executorEnvSync = com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv)
         .also { com.androidharness.app.executor.ExecutorRuntime.envSync = it }
+    /** 確認用アプリ（案A / A3）。完了の確認コマンドを、作業場所の写しに対して実行する。 */
+    val executorVerifier = com.androidharness.app.executor.ExecutorVerifier(
+        com.androidharness.app.executor.ExecutorClient(appContext, com.androidharness.app.executor.ExecutorClient.VERIFIER_PACKAGE),
+        com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv,
+            com.androidharness.app.executor.ExecutorClient(appContext, com.androidharness.app.executor.ExecutorClient.VERIFIER_PACKAGE)),
+    )
     val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
 
     val registry = ToolRegistry.default(
@@ -610,7 +616,10 @@ class AppContainer(val appContext: Context) {
         runManager.commandRunner = { ws, cmd ->
             com.androidharness.app.agent.OperationPolicy.denyReason("shell", cmd)?.let {
                 com.androidharness.app.agent.VerificationCommandRun(false, it)
-            } ?: run {
+            } ?: if (ws is com.androidharness.app.executor.ExecutorFs) {
+                // 案A：隔離作業場所の確認は、AI の届かない確認用アプリで、作業場所の写しに対して行う。
+                executorVerifier.run(ws, cmd)
+            } else run {
                 val shell = registry.get("shell")
                     ?: return@run com.androidharness.app.agent.VerificationCommandRun(false, "シェルのツールがありません")
                 val r = shell.execute(
