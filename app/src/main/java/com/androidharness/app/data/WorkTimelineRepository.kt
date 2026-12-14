@@ -55,6 +55,10 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         const val TASK_STATE_COMPLETED = "完了"
         const val TASK_STATE_PAUSED = "中断"
         const val TASK_STATE_FAILED = "失敗"
+        /** 計画の承認待ち（PlanApproval）。自動では動かず、親も再開しない。 */
+        const val TASK_STATE_AWAITING_APPROVAL = "計画の承認待ち"
+        /** 利用者が計画を却下した子タスク。親は計画を立て直す。 */
+        const val TASK_STATE_REJECTED = "却下"
 
         /**
          * API リクエスト 1 試行の結果文字列。

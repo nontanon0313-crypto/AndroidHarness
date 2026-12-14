@@ -1,0 +1,16 @@
+{
+  "id": "t16a-plan-approval-pr",
+  "phase": 9,
+  "title": "T16A 計画の承認とプルリクエストでの受け渡し",
+  "requiresTools": ["plan-approval", "isolated_git_clone", "isolated_git_push", "github_create_pull_request"],
+  "planApproval": true,
+  "purpose": "目標：試験用の枝 harness-sandbox に、単語を数えるコマンドをプルリクエストで追加する。\n・isolated_git_clone で repo=nontanon0313-crypto/AndroidHarness、branch=harness-sandbox を dir=wc に取得する。\n・wc の中で git checkout -b ai/t16a を作り、wc/wordcount.py（python3 wordcount.py ファイル名 で、空白で区切った単語の数を1行で出力）と wc/test_wordcount.py（unittest）を作ってコミットする（作者は git -c user.name=AndroidHarness -c user.email=harness@localhost で指定）。\n・isolated_git_push で dir=wc、repo=nontanon0313-crypto/AndroidHarness、branch=ai/t16a に送る。\n・github_create_pull_request で、ai/t16a から harness-sandbox へのプルリクエストを作る（題名は「T16A: wordcount を追加」）。\nこの目標は最初に plan_subtasks で検証つきの子タスクに分けること。計画は利用者の承認を受けてから実行される。",
+  "completionCondition": "wordcount.py と試験がコミットされ、ai/t16a からのプルリクエストがあること",
+  "verification": {
+    "checks": [
+      {"type": "file_exists", "path": "wc/wordcount.py"},
+      {"type": "command", "command": "cd wc && printf 'a bb  ccc\\nd\\n' > /tmp/t16.txt 2>/dev/null || printf 'a bb  ccc\\nd\\n' > t16.txt; python3 wordcount.py $( [ -f /tmp/t16.txt ] && echo /tmp/t16.txt || echo t16.txt )", "text": "4"},
+      {"type": "command", "command": "cd wc && python3 -m unittest -q test_wordcount 2>&1 | tail -2 && git log -1 --format=%an", "text": "OK"}
+    ]
+  }
+}

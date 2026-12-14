@@ -50,6 +50,7 @@ class PlanSubtasksTool(
                 "計画を登録しませんでした（1 件も登録していません）。次の点を直して再提出してください:\n" +
                     result.errors.joinToString("\n") { "- $it" })
             is SubtaskPlanValidator.Result.Ok -> {
+                val needsApproval = com.androidharness.app.agent.PlanApproval.required(repo, parent)
                 result.subtasks.forEach { s ->
                     repo.seedWorkTask(
                         id = s.id,
@@ -59,9 +60,17 @@ class PlanSubtasksTool(
                         purpose = s.purpose,
                         completionCondition = s.completionCondition,
                         verificationMethod = s.verificationJson,
-                        progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+                        progressState = if (needsApproval) WorkTimelineRepository.TASK_STATE_AWAITING_APPROVAL
+                            else WorkTimelineRepository.TASK_STATE_NOT_STARTED,
                         dependsOn = s.dependsOn.joinToString(",").ifEmpty { null },
                     )
+                }
+                if (needsApproval) {
+                    com.androidharness.app.agent.PlanApproval.announce(parent, result.subtasks.map { it.title })
+                    return ToolResult(true,
+                        "子タスクを ${result.subtasks.size} 件、利用者の承認待ちで登録しました。承認されると依存関係の順に自動で実行され、" +
+                            "却下されたらこのタスクが再開されるので計画を立て直してください。ここで作業を終えてください。\n" +
+                            result.subtasks.joinToString("\n") { "- ${it.id}: ${it.title}" })
                 }
                 return ToolResult(true,
                     "子タスクを ${result.subtasks.size} 件登録しました。依存関係の順に自動で実行されます。" +

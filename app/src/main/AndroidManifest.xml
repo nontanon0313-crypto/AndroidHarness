@@ -179,6 +179,8 @@
             android:name=".agent.NotificationActionReceiver"
             android:exported="false" />
         <receiver android:name=".automation.AutomationActionReceiver" android:exported="false" />
+        <!-- 計画の承認（通知の「承認」「却下」）。 -->
+        <receiver android:name=".agent.PlanApprovalReceiver" android:exported="false" />
         <receiver android:name=".reminders.ReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

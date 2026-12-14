@@ -257,6 +257,7 @@ class WorkResumptionManager(
             WorkTimelineRepository.TASK_STATE_NOT_STARTED,
             WorkTimelineRepository.TASK_STATE_IN_PROGRESS,
             WorkTimelineRepository.TASK_STATE_PAUSED,
+            WorkTimelineRepository.TASK_STATE_AWAITING_APPROVAL,
         )
 
         /**

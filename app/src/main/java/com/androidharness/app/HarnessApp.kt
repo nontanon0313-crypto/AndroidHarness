@@ -159,6 +159,8 @@ class HarnessApp : Application() {
         kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { container.workspace.ensureExecutorProject() }
             com.androidharness.app.diagnostics.ExitDiagnostics.record(this@HarnessApp)
+            com.androidharness.app.agent.PlanApproval.appContext = this@HarnessApp
+            com.androidharness.app.agent.PlanApproval.notifier = { ctx, parent, titles -> com.androidharness.app.agent.PlanApproval.post(ctx, parent, titles) }
             runCatching { container.taskInbox.sync() }
             runCatching { container.resultsReporter.report() }
         }

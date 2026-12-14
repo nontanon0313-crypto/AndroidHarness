@@ -73,6 +73,7 @@ object TaskContextGuard {
                 append('\n')
             }
             append("- 子タスクが失敗している場合は、原因を確認し、このタスクの中で直すか、条件を変えた子タスクを plan_subtasks で追加する。\n")
+            append("- 子タスクが「却下」の場合は、利用者がその計画を認めなかった。別の分け方の計画を plan_subtasks で出し直す。\n")
         } else {
             append("- 1 回の作業で終わらない大きさなら、plan_subtasks で検証仕様つきの子タスクに分けてから作業を終える。\n")
         }

@@ -78,7 +78,11 @@ class TaskInbox(
             title = title,
             purpose = s("purpose"),
             completionCondition = s("completionCondition"),
-            verificationMethod = (o["verification"] as? JsonObject)?.toString(),
+            // "planApproval": true（計画の承認を求める）は、確認の定義に入れて最上位のタスクに持たせる。
+            verificationMethod = (o["verification"] as? JsonObject)?.let { v ->
+                if (o["planApproval"]?.jsonPrimitive?.contentOrNull == "true")
+                    JsonObject(v + ("planApproval" to kotlinx.serialization.json.JsonPrimitive(true))) else v
+            }?.toString(),
             progressState = "未着手",
             dependsOn = s("dependsOn"),
             createdAt = now,
@@ -102,7 +106,7 @@ class TaskInbox(
          * 道具の名前では表せない、この版でできること。タスクの "requiresTools" に書ける。
          * verify-copies-git：確認用アプリへの写しに .git も含める（12/14）。
          */
-        val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace")
+        val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace", "plan-approval")
         const val KEY_IDS = "ids"
         const val DIR = "docs/autonomy/tasks"
         private const val API = "https://api.github.com"
