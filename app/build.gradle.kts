@@ -276,16 +276,19 @@ abstract class PrepareGpuRuntime @Inject constructor(private val execOps: ExecOp
     @get:OutputDirectory abstract val assetDirectory: DirectoryProperty
     @get:OutputDirectory abstract val packageDirectory: DirectoryProperty
     @get:OutputDirectory abstract val featureDirectory: DirectoryProperty
+    /** -PdebugAbi で 1 種類だけ作ったときは、その種類だけを扱う（この改造版の CI 短縮）。 */
+    @get:Optional @get:Input abstract val onlyAbi: Property<String>
 
     @TaskAction fun prepare() {
         listOf(assetDirectory, packageDirectory, featureDirectory).forEach { it.get().asFile.deleteRecursively(); it.get().asFile.mkdirs() }
-        for (abi in listOf("armeabi-v7a", "x86")) {
+        fun wanted(abi: String) = onlyAbi.orNull == null || onlyAbi.get() == abi
+        for (abi in listOf("armeabi-v7a", "x86").filter(::wanted)) {
             val stub = featureDirectory.file("$abi/libharness_gpu_unavailable.so").get().asFile
             stub.parentFile.mkdirs()
             nativeDirectory.file("$abi/libharness_gpu_unavailable.so").get().asFile.copyTo(stub, overwrite = true)
             execOps.exec { commandLine(stripTool.get().asFile, "--strip-unneeded", stub) }.assertNormalExitValue()
         }
-        for (abi in listOf("arm64-v8a", "x86_64")) {
+        for (abi in listOf("arm64-v8a", "x86_64").filter(::wanted)) {
             val source = nativeDirectory.file("$abi/libggml-vulkan.so").get().asFile
             val library = featureDirectory.file("$abi/libggml-vulkan.so").get().asFile
             library.parentFile.mkdirs()
@@ -323,6 +326,7 @@ if (hasNdk) androidComponents.onVariants { variant ->
         dependsOn(tasks.matching { it.name == "externalNativeBuild$capital" })
         nativeDirectory.set(layout.buildDirectory.dir("generated/gpuNative/${if (variant.buildType == "debug") "Debug" else "RelWithDebInfo"}"))
         providers.gradleProperty("gpuRuntimePackages").orNull?.let { externalPackages.set(file(it)) }
+        providers.gradleProperty("debugAbi").orNull?.let { onlyAbi.set(it) }
         stripTool.set(strip)
         assetDirectory.set(layout.buildDirectory.dir("generated/gpuDelivery/${variant.name}/assets"))
         packageDirectory.set(layout.buildDirectory.dir("outputs/gpuRuntime/${variant.name}"))
