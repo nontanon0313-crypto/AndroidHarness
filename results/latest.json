@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T17:00:32.490506+09:00",
+    "generatedAt": "2026-12-14T17:15:36.728060+09:00",
     "appSha": "18923d5",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797234488179,
+    "resumptionLastRun": 1797235974324,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -34,13 +34,31 @@
         {
             "id": "t12a-isolated-git",
             "title": "T12A 隔離作業場所での Git の取得と送信",
-            "state": "未着手",
+            "state": "進行中",
             "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797235232427,
-            "workspaceKind": null,
-            "verifications": [],
-            "errors": []
+            "resumptionAttempts": 3,
+            "updatedAt": 1797236134835,
+            "workspaceKind": "EXECUTOR",
+            "verifications": [
+                "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=false\n[確認用アプリで、作業場所の写し（36 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).",
+                "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=false\n[確認用アプリで、作業場所の写し（6 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set)."
+            ],
+            "errors": [
+                {
+                    "at": 1797235913299,
+                    "stage": "実行",
+                    "class": "VERIFICATION_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「T12A 隔離作業場所での Git の取得と送信」: 検証失敗: 合格: sb/hello.txt / 不合格: コマンド「cd sb && git log -1 --format=%s && test -z \"$(git status --p」（コマンドが失敗しました: [確認用アプリで、作業場所の写し（36 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).）"
+                },
+                {
+                    "at": 1797235638319,
+                    "stage": "実行",
+                    "class": "VERIFICATION_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「T12A 隔離作業場所での Git の取得と送信」: 検証失敗: 合格: sb/hello.txt / 不合格: コマンド「cd sb && git log -1 --format=%s && test -z \"$(git status --p」（コマンドが失敗しました: [確認用アプリで、作業場所の写し（6 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).）"
+                }
+            ]
         }
     ],
     "exits": [
