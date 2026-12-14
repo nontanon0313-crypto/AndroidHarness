@@ -274,3 +274,4 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
   ファイル操作（stat/list/read/write/mkdir/delete/rename、作業場所の外は実行用アプリ側でも拒否、書き込みは一時ファイル→置き換え）と shell を実行用アプリで行う（ExecutorFs）。
   shell の前に道具一式の版を軽く確かめ、変わっていれば渡し直す。shell 以外のコマンド系（shell_background・git_*）はこの作業場所では出さない。実行用アプリ v4。
   まだ：作業タスクを既定でこの作業場所にすること、完了確認のコマンドを判定側の写しで行うこと（A3）。
+- 2026-12-14: 実機 A2-1 合格：隔離作業場所を選んだチャットで write_file→shell python3 hello.py が実行用アプリ内で動作（出力 5、注記 separated executor app）。
