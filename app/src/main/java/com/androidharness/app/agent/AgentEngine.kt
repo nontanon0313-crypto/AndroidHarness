@@ -3322,6 +3322,9 @@ class AgentEngine(
                 emitEvent(AgentEvent.ApprovalNeeded(request))
                 request.response.await()
             }
+            // 利用者の決定（12/14）：隔離作業場所のパッケージ追加は承認なしでよい。取得と確認は本体が行い、
+            // 実行用アプリへは改ざんがないことを確かめて渡す（ExecutorEnvSync）。
+            call.name == "pkg_install" && workspace is com.androidharness.app.executor.ExecutorFs -> true
             isPkgInstall -> {
                 // Mandatory confirmation: even in FULL_ACCESS or FULL_AUTO mode,
                 // package installation ALWAYS requires explicit user confirmation (Decline or Allow).

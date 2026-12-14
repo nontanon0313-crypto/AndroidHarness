@@ -468,6 +468,11 @@ class AppContainer(val appContext: Context) {
     /** 実行用アプリ（案A）へ道具一式を渡す。作業場所（ExecutorFs）のシェルからも使う。 */
     val executorEnvSync = com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv)
         .also { com.androidharness.app.executor.ExecutorRuntime.envSync = it }
+        .also {
+            // 案A / A5：実行用アプリが入っていれば、本体の権限でのコマンド実行を止める。
+            com.androidharness.app.tools.WorkspaceToolRouting.executorInstalled =
+                { com.androidharness.app.executor.ExecutorClient(appContext).isInstalled() }
+        }
     /** 確認用アプリ（案A / A3）。完了の確認コマンドを、作業場所の写しに対して実行する。 */
     val executorVerifier = com.androidharness.app.executor.ExecutorVerifier(
         com.androidharness.app.executor.ExecutorClient(appContext, com.androidharness.app.executor.ExecutorClient.VERIFIER_PACKAGE),
@@ -628,6 +633,10 @@ class AppContainer(val appContext: Context) {
             } ?: if (ws is com.androidharness.app.executor.ExecutorFs) {
                 // 案A：隔離作業場所の確認は、AI の届かない確認用アプリで、作業場所の写しに対して行う。
                 executorVerifier.run(ws, cmd)
+            } else if (com.androidharness.app.executor.ExecutorClient(appContext).isInstalled()) {
+                // A5：AI が書いたファイルを本体の権限で動かさない。確認コマンドは隔離作業場所のタスクでだけ使える。
+                com.androidharness.app.agent.VerificationCommandRun(false,
+                    "確認コマンドは隔離作業場所のタスクでだけ実行できます（本体の権限では実行しません）。")
             } else run {
                 val shell = registry.get("shell")
                     ?: return@run com.androidharness.app.agent.VerificationCommandRun(false, "シェルのツールがありません")

@@ -22,7 +22,8 @@ private fun String.shellQuote(): String = "'" + replace("'", "'\\''") + "'"
  * the resulting "fatal: cannot exec 'maintenance'" noise made successful
  * commits look failed (on-device QA, 2026-08-28).
  */
-private const val GIT_BASE_ARGS = "-c 'safe.directory=*' -c gc.auto=0 -c maintenance.auto=false"
+// 案A：本体の git は AI が書いたかもしれないフックや監視の仕組みを動かさない（本体の権限でコードが動くのを防ぐ）。
+private const val GIT_BASE_ARGS = "-c 'safe.directory=*' -c gc.auto=0 -c maintenance.auto=false -c core.hooksPath=/dev/null -c core.fsmonitor=false"
 
 /**
  * Builds a shell command where every git step carries the safe.directory
@@ -188,6 +189,7 @@ private suspend fun runGit(
             "This workspace has no real filesystem path, so git cannot run here. " +
                 "Switch to a device folder or the app workspace (Settings → Workspace).",
         )
+    unsafeGitConfig(ctx.workspace)?.let { return ToolResult(false, it) }
     var res = router.runWorkspace(command, ctx.workspace, timeoutMs = 60_000, maxOutput = 24_000)
     val fullOutput = "${res.rawOutput}\n${res.rawStderr}"
     if (res.exitCode == 127 && (fullOutput.contains("not found") || fullOutput.contains("no such file", true))) {
@@ -220,6 +222,24 @@ private suspend fun runGit(
         }
     }
     return buildGitResult(res)
+}
+
+/**
+ * 案A：本体の git が、作業場所の .git/config に書かれたコマンド（フィルタ・認証の補助・外部 diff など）を
+ * 本体の権限で動かさないように、そうした設定があれば git を実行しない。AI はファイル操作で .git/config を書けるため。
+ */
+internal fun unsafeGitConfig(workspace: com.androidharness.app.workspace.WorkspaceFs): String? {
+    val text = runCatching {
+        val node = workspace.resolve(".git/config")
+        if (node.exists && node.isFile) node.readText() else null
+    }.getOrNull() ?: return null
+    val lower = text.lowercase()
+    val bad = listOf("[filter", "fsmonitor", "sshcommand", "askpass", "[credential", "helper =", "helper=", "pager",
+        "external", "textconv", "gpg", "program", "editor", "uploadpack", "receivepack", "[include", "includeif", "hookspath")
+        .filter { it in lower }
+    return if (bad.isEmpty()) null else
+        "This repository's .git/config contains settings that would make git run other programs (${bad.joinToString(", ")}). " +
+            "For safety the harness does not run git here. Remove those settings first."
 }
 
 internal fun buildGitResult(

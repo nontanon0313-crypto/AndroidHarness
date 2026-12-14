@@ -13,7 +13,20 @@ object WorkspaceToolRouting {
     private val independentTools = setOf("reference_read", "search_agent_knowledge", "read_chat_text", "zoom_chat_image", "offer_code_handoff", "create_artifact", "read_artifact", "read_tool_output", "ask_user", "request_storage_access", "task", "todo_write", "plan_subtasks", "request_user_decision", "resume_work_task", "ci_build_result", com.androidharness.app.executor.ExecutorCheckTool.NAME, com.androidharness.app.automation.LoopStatusTool.NAME, "web_fetch", "web_search", "http_request", "read_logcat", "browser_open_external", "remember", "recall", "github_api", "github_search", "github_file", "skill_view", "skills_list", "visual_guide", AppSettingsFindTool.NAME, AppSettingsChangeTool.NAME, AppPluginsTool.NAME)
     private fun requiresCommandPath(name: String) = name == "shell" || name == "shell_background" || name.startsWith("git_")
 
+    /**
+     * 案A / A5（利用者の決定 12/14）：コマンドは原則として隔離作業場所で動かす。実行用アプリが入っていれば、
+     * 本体の権限でコマンドを動かす道具は、隔離作業場所と SSH 以外では出さない（git 操作は本体の git_* が行う）。
+     */
+    private val judgeShellTools = setOf("shell", "shell_background", "device_owner_shell")
+
+    @Volatile var executorInstalled: () -> Boolean = { false }
+
+    fun judgeShellBlocked(toolName: String, workspace: com.androidharness.app.workspace.WorkspaceFs): Boolean =
+        toolName in judgeShellTools && executorInstalled() &&
+            workspace !is com.androidharness.app.executor.ExecutorFs && workspace !is com.androidharness.app.workspace.SshFs
+
     fun available(tool: Tool, ctx: ToolContext): Boolean {
+        if (ctx.workspace !is ChatWorkspaceFs && judgeShellBlocked(tool.name, ctx.workspace)) return false
         val selected = ctx.workspace as? ChatWorkspaceFs ?: return tool.isAvailable(ctx) &&
             (!requiresCommandPath(tool.name) || ctx.workspace.shellRoot != null || ctx.workspace is com.androidharness.app.workspace.SshFs ||
                 // 実行用アプリの作業場所（案A）では、まず shell だけを実行用アプリに通す。
@@ -70,6 +83,10 @@ object WorkspaceToolRouting {
      * run as the app user; commands pass when a privileged shell runs them or the call pins one.
      */
     suspend fun requireStorage(tool: Tool, args: JsonObject, route: Route) {
+        // 実行の直前にも、本体の権限でのコマンド実行を止める（道具の一覧に出さないだけでなく、呼ばれても拒否する）。
+        if (judgeShellBlocked(tool.name, route.binding?.fs ?: route.workspace)) throw ToolFailure(
+            "Commands do not run with the harness's own permissions here (user decision). " +
+                "Use a chat whose workspace is the isolated workspace to run commands; use the git_* tools for Git.")
         val root = (route.binding?.fs ?: route.workspace).shellRoot ?: return
         fun text(key: String) = (args[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
         when {
