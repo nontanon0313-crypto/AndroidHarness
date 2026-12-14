@@ -96,7 +96,7 @@ class ResultsReporter(
             })
             put("exits", buildJsonArray {
                 File(context.filesDir, "diagnostics").listFiles()?.sortedByDescending { it.name }?.take(3)?.forEach { f ->
-                    add(runCatching { f.readLines().take(40).joinToString("\n") }.getOrDefault(""))
+                    add(kotlinx.serialization.json.JsonPrimitive(runCatching { f.readLines().take(40).joinToString("\n") }.getOrDefault("")))
                 }
             })
         }
