@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Base64
 import com.androidharness.app.data.db.HarnessDao
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -73,6 +74,10 @@ class ResultsReporter(
             put("appSha", com.androidharness.app.BuildConfig.GIT_SHA)
             put("executorVersion", version("com.androidharness.executor"))
             put("verifierVersion", version("com.androidharness.verifier"))
+            val rw = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE)
+            put("resumptionLastRun", rw.getLong("last_run", 0L))
+            put("resumptionLastAllowed", rw.getBoolean("last_allowed", false))
+            put("runInBackground", runInBackground())
             put("tasks", buildJsonArray {
                 for (id in ids) {
                     val t = dao.getWorkTask(id) ?: continue
@@ -119,6 +124,10 @@ class ResultsReporter(
             })
         }
     }
+
+    private suspend fun runInBackground(): Boolean? = runCatching {
+        (context.applicationContext as com.androidharness.app.HarnessApp).container.settings.settings.first().runInBackground
+    }.getOrNull()
 
     /** 結果用のブランチがなければ、main から作る。 */
     private fun ensureBranch(auth: String): Boolean {

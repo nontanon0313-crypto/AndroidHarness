@@ -56,6 +56,8 @@ class TaskInbox(
         // 結果の書き戻し（ResultsReporter）で、受け取り口から来たタスクだけを報告するために覚えておく。
         if (seen.isNotEmpty()) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putStringSet(KEY_IDS, seen.toSet()).apply()
+        // 新しいタスクを登録したら、15 分を待たずに再開の判定を動かす。
+        if (added.isNotEmpty()) ResumptionWorker.scheduleNow(context)
         added
     }
 

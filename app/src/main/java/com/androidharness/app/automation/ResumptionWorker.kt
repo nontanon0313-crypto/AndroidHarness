@@ -24,7 +24,11 @@ class ResumptionWorker(context: Context, params: WorkerParameters) : CoroutineWo
 
     override suspend fun doWork(): Result {
         val app = applicationContext as? HarnessApp ?: return Result.failure()
-        if (!app.container.runtimePolicy.canRun()) return Result.failure()
+        val allowed = app.container.runtimePolicy.canRun()
+        // 結果の書き戻しで、再開の判定がいつ動いて実行できたかを見るため（12/14：未着手のまま動かなかった）。
+        applicationContext.getSharedPreferences("resumption_worker", android.content.Context.MODE_PRIVATE).edit()
+            .putLong("last_run", System.currentTimeMillis()).putBoolean("last_allowed", allowed).apply()
+        if (!allowed) return Result.failure()
         return try {
             // プロセス終了で残った期限切れ Lease や再開処理中フラグを回収する。
             app.container.workResumptionManager.recoverProcessState()
