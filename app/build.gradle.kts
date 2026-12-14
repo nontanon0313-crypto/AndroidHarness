@@ -69,7 +69,9 @@ android {
         buildConfigField("String", "GIT_SHA", "\"${System.getenv("GITHUB_SHA")?.take(7) ?: "local"}\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
-            ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
+            // この改造版の CI は -PdebugAbi=arm64-v8a で端末の 1 種類だけ作る（4 種類の作り分けで 10 分以上かかり、APK も大きくなるため）。
+            val onlyAbi = providers.gradleProperty("debugAbi").orNull
+            ndk { abiFilters += if (onlyAbi != null) listOf(onlyAbi) else listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
             externalNativeBuild {
                 cmake { arguments += listOf("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DHARNESS_GPU_OUTPUT=${layout.buildDirectory.dir("generated/gpuNative").get().asFile}") }
             }
