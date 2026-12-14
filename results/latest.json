@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T19:16:20.214819+09:00",
+    "generatedAt": "2026-12-14T19:31:25.234208+09:00",
     "appSha": "f6b1260",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797243293011,
+    "resumptionLastRun": 1797243567461,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -80,10 +80,10 @@
         {
             "id": "t13a-goal-kakeibo",
             "title": "T13A 目標：家計簿のコマンドを作る（自分で子タスクに分けて進める）",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797243373208,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797243567425,
             "workspaceKind": "EXECUTOR",
             "children": [
                 {
@@ -101,7 +101,10 @@
                     "errors": []
                 }
             ],
-            "verifications": [],
+            "verifications": [
+                "command=cd kakeibo && rm -f kakeibo.json && python3 -m unittest -q test_kakeibo 2>&1 | tail -3\nok=true\n[確認用アプリで、作業場所の写し（73 ファイル）に対して実行]\nexit code: 0\nstdout: Ran 3 tests in 0.311s\n\nOK",
+                "command=cd kakeibo && rm -f kakeibo.json && python3 kakeibo.py add 2026-12-05 5000 rent && python3 kakeibo.py add 2026-12-01 1200 food && python3 kakeibo.py summary 2026-12\nok=true\n[確認用アプリで、作業場所の写し（73 ファイル）に対して実行]\nexit code: 0\nstdout: food 1200\nrent 5000"
+            ],
             "errors": []
         }
     ],
