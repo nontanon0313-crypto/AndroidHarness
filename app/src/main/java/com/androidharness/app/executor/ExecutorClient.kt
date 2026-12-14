@@ -52,6 +52,12 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
      * ファイル操作の道具は同期で呼ばれるので、待つ版を用意する（メインスレッドからは呼ばないこと）。
      */
     fun fsBlocking(op: String, path: String, extra: Bundle.() -> Unit = {}): Bundle {
+        // 画面のスレッドで待つと、接続の知らせも同じスレッドに来るので固まる（12/14 実機で「応答していません」）。
+        // 画面のスレッドからは呼ばせず、失敗として返す。
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            android.util.Log.e("ExecutorClient", "fsBlocking on the main thread: $op $path", Throwable())
+            throw java.io.IOException("隔離作業場所のファイルは画面の処理中には読めません（$op $path）")
+        }
         val r = runBlocking {
             call(WHAT_FS, Bundle().apply { putString(KEY_OP, op); putString(KEY_PATH, path); extra() }, 60_000L)
         } ?: throw java.io.IOException("実行用アプリが応答しません（$op $path）")
@@ -68,13 +74,18 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
             override fun onServiceDisconnected(name: ComponentName?) {}
         }
         val intent = Intent().setComponent(ComponentName(pkg, SERVICE))
-        val ok = runCatching { context.bindService(intent, conn, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
+        // 接続の知らせは画面のスレッドではなく専用のスレッドで受ける（画面のスレッドが待っていても固まらない）。
+        val ok = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 29)
+                context.bindService(intent, Context.BIND_AUTO_CREATE, java.util.concurrent.Executor { replyHandler.post(it) }, conn)
+            else context.bindService(intent, conn, Context.BIND_AUTO_CREATE)
+        }.getOrDefault(false)
         if (!ok) { runCatching { context.unbindService(conn) }; return null }
         try {
             val messenger = withTimeoutOrNull(10_000L) { bound.await() } ?: return null
             val answer = CompletableDeferred<Bundle>()
             // 応答はメインスレッドではなく専用のスレッドで受ける（ファイル操作を待つ側がどのスレッドでも詰まらない）。
-            val replyTo = Messenger(object : Handler(replyThread.looper) {
+            val replyTo = Messenger(object : Handler(replyHandler.looper) {
                 override fun handleMessage(msg: Message) { answer.complete(msg.data ?: Bundle()) }
             })
             val request = Message.obtain(null, what)
@@ -91,6 +102,7 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
 
     companion object {
         private val replyThread: HandlerThread by lazy { HandlerThread("executor-replies").apply { start() } }
+        private val replyHandler: Handler by lazy { Handler(replyThread.looper) }
 
         const val PACKAGE = "com.androidharness.executor"
         /** 確認用アプリ（同じ作りの別アプリ。AI からは届かない）。 */

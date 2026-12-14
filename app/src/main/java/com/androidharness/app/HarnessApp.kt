@@ -158,6 +158,7 @@ class HarnessApp : Application() {
         // 実行用アプリ（案A）が入っていれば、その中の作業場所を一覧に用意する。
         kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { container.workspace.ensureExecutorProject() }
+            com.androidharness.app.diagnostics.ExitDiagnostics.record(this@HarnessApp)
         }
         // CI から取得した APK を端末へ残さない（入れた版のものは開いた時に消し、入れなかったものも 1 日で消す）。
         runCatching { com.androidharness.app.tools.CiBuildResultTool.cleanupDownloadedApks(this) }
