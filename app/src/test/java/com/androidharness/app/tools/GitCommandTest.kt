@@ -177,7 +177,7 @@ class GitCommandTest {
     }
 
     /** Prefix every git invocation must carry (see GitTools.GIT_BASE_ARGS). */
-    private val base = "git -c 'safe.directory=*' -c gc.auto=0 -c maintenance.auto=false"
+    private val base = "git -c 'safe.directory=*' -c gc.auto=0 -c maintenance.auto=false -c core.hooksPath=/dev/null -c core.fsmonitor=false"
 
     @Test
     fun `gitCmd puts the overrides on every step`() {
