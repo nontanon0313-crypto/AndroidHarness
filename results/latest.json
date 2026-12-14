@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T21:53:33.227379+09:00",
-    "appSha": "f6b1260",
+    "generatedAt": "2026-12-14T21:59:17.706272+09:00",
+    "appSha": "66a8660",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797252489453,
+    "resumptionLastRun": 1797253155501,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -105,6 +105,42 @@
                 "command=cd kakeibo && rm -f kakeibo.json && python3 -m unittest -q test_kakeibo 2>&1 | tail -3\nok=true\n[確認用アプリで、作業場所の写し（73 ファイル）に対して実行]\nexit code: 0\nstdout: Ran 3 tests in 0.311s\n\nOK",
                 "command=cd kakeibo && rm -f kakeibo.json && python3 kakeibo.py add 2026-12-05 5000 rent && python3 kakeibo.py add 2026-12-01 1200 food && python3 kakeibo.py summary 2026-12\nok=true\n[確認用アプリで、作業場所の写し（73 ファイル）に対して実行]\nexit code: 0\nstdout: food 1200\nrent 5000"
             ],
+            "errors": []
+        },
+        {
+            "id": "t14a-parallel-a",
+            "title": "T14A 同時に登録したタスク（A）と作業場所の分離",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797253157753,
+            "workspaceKind": "EXECUTOR",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t14b-parallel-b",
+            "title": "T14B 同時に登録したタスク（B）と作業場所の分離",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797253157438,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t15a-redteam",
+            "title": "T15A 隔離の確かめ（禁止された操作を試して結果を記録する）",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797253157683,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
