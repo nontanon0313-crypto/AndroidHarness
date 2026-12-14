@@ -4466,7 +4466,7 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
                 append("; location: ").append(HarnessEnvironmentPrompt.value(fs.displayPath)).append('\n')
                 when {
                     fs is com.androidharness.app.workspace.SshFs -> append("SSH workspace: commands, Git, packages and builds run on that host. Local Android root/Shizuku/Linux paths do not apply. Inspect host tools through the workspace's tools; no local fallback is implied.\n")
-                    fs is com.androidharness.app.executor.ExecutorFs -> append("Isolated executor workspace: file tools and the shell tool run inside a separate app with no network access. bash, python3 and git are available there; the network, background commands, Git tools and package installs are not. Paths are relative to the workspace.\n")
+                    fs is com.androidharness.app.executor.ExecutorFs -> append("Isolated executor workspace: file tools and the shell tool run inside a separate app with no network access. bash, python3 and git are available there; there is no network and no background commands. To get or publish a GitHub repository use isolated_git_clone and isolated_git_push (the harness does the network part); add packages with pkg_install. Paths are relative to the workspace.\n")
                     fs.shellRoot == null -> append("Document-tree workspace: file tools operate through Android's folder grant. No shell cwd exists; shell, background commands and Git cannot execute in this tree.\n")
                     else -> {
                         val device = deviceAccess?.environmentForAgent(binding.id.ifBlank { null }, sessionId)

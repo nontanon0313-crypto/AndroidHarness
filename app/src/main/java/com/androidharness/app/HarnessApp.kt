@@ -509,7 +509,10 @@ class AppContainer(val appContext: Context) {
         sessionRepository = sessions,
         // T2-5: CI の結果確認と成果物のインストール。github は下で宣言され、呼び出し時に解決する。
         extraTools = listOf(ciBuildResult, com.androidharness.app.executor.ExecutorCheckTool(appContext, executorEnvSync),
-            com.androidharness.app.automation.LoopStatusTool(appContext, taskInbox, resultsReporter)),
+            com.androidharness.app.automation.LoopStatusTool(appContext, taskInbox, resultsReporter),
+            // 案A / A4：隔離作業場所の Git の取得と送信は本体が仲介する。
+            com.androidharness.app.executor.IsolatedGitCloneTool(shellRouter, appContext.cacheDir, { github.accessToken() }),
+            com.androidharness.app.executor.IsolatedGitPushTool(shellRouter, appContext.cacheDir, { github.accessToken() })),
         // Declared below; resolved on each call, after construction.
         automations = com.androidharness.app.tools.AutomationToolHost(
             target = { sid ->
