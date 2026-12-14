@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T18:15:59.776626+09:00",
+    "generatedAt": "2026-12-14T18:31:04.490347+09:00",
     "appSha": "7436844",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797239334263,
+    "resumptionLastRun": 1797240033350,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -63,12 +63,14 @@
         {
             "id": "t12b-isolated-git",
             "title": "T12B 隔離作業場所での Git の取得と送信（確認の写しに .git を含める版）",
-            "state": "未着手",
+            "state": "完了",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797239759707,
-            "workspaceKind": null,
-            "verifications": [],
+            "updatedAt": 1797240033194,
+            "workspaceKind": "EXECUTOR",
+            "verifications": [
+                "command=cd sb2 && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=true\n[確認用アプリで、作業場所の写し（70 ファイル）に対して実行]\nexit code: 0\nstdout: T12B: hello again from the isolated workspace\nCLEAN"
+            ],
             "errors": []
         }
     ],
