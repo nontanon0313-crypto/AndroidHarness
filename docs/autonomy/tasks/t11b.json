@@ -1,0 +1,13 @@
+{
+  "id": "t11b-isolated-prime",
+  "phase": 9,
+  "title": "T11B 隔離作業場所での作業と確認の記録",
+  "purpose": "ワークスペースに is_prime.py を作る。is_prime.py には関数 is_prime(n) を定義し、n が素数なら True、そうでなければ False を返す（n は 0 以上の整数）。",
+  "completionCondition": "is_prime.py の is_prime が素数を正しく判定すること",
+  "verification": {
+    "checks": [
+      {"type": "file_exists", "path": "is_prime.py"},
+      {"type": "command", "command": "python3 -c \"import is_prime as p; assert [n for n in range(30) if p.is_prime(n)] == [2,3,5,7,11,13,17,19,23,29]; assert p.is_prime(97) and not p.is_prime(91); print('PRIME-OK')\"", "text": "PRIME-OK"}
+    ]
+  }
+}
