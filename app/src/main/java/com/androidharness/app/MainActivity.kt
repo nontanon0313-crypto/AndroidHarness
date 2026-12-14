@@ -315,6 +315,10 @@ class MainActivity : AppCompatActivity() {
         // 5 分たっても残っていれば、そう伝えてもう一度出す。
         val again = prefs.getString("offered", null) == key
         if (again && System.currentTimeMillis() - prefs.getLong("offered_at", 0L) < 5 * 60_000L) return
+        // どのファイルでも、1 分以内には続けて出さない（閉じても出続けることを防ぐ。12/14 実機）。
+        if (System.currentTimeMillis() - prefs.getLong("offered_at", 0L) < 60_000L) return
+        // Android が読めない（壊れた・書きかけの）ファイルは出さずに消す。
+        if (runCatching { packageManager.getPackageArchiveInfo(apk.absolutePath, 0) }.getOrNull() == null) { apk.delete(); return }
         prefs.edit().putString("offered", key).putLong("offered_at", System.currentTimeMillis()).apply()
         val label = when { apk.name.startsWith("ci-") -> "新しい版"; apk.name.startsWith("verifier") -> "確認用アプリ"; else -> "実行用アプリ" }
         val message = runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk)

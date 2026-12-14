@@ -254,12 +254,18 @@ class CiBuildResultTool(
                     val helper = HELPERS.firstOrNull { name.startsWith(it.prefix) }
                     if (helper != null) {
                         // 実行用・確認用アプリ（案A）。入っていないか古いときだけ残し、アプリを開いたときに差し出す。
+                        // 書き終えるまでは別の名前にしておく。書きかけをインストール画面に渡さない
+                        // （12/14 実機：取得中にアプリを開き「アプリのファイルに問題があります」が繰り返し出た）。
                         val exe = File(dir, helper.file)
-                        exe.outputStream().use { zip.copyTo(it) }
-                        if (!helperNeedsInstall(context, exe, helper.pkg)) exe.delete()
+                        val part = File(dir, helper.file + ".part")
+                        part.outputStream().use { zip.copyTo(it) }
+                        if (helperNeedsInstall(context, part, helper.pkg)) check(part.renameTo(exe)) else { part.delete(); exe.delete() }
                     } else if (appApk && !found) {
-                        out.outputStream().use { zip.copyTo(it) }
-                        found = true
+                        val part = File(dir, out.name + ".part")
+                        part.outputStream().use { zip.copyTo(it) }
+                        // 壊れていないか（Android が読めるか、このアプリか）を確かめてから本来の名前にする。
+                        val info = runCatching { context.packageManager.getPackageArchiveInfo(part.absolutePath, 0) }.getOrNull()
+                        if (info?.packageName == context.packageName) { check(part.renameTo(out)); found = true } else part.delete()
                     }
                 }
             }
@@ -349,7 +355,11 @@ class CiBuildResultTool(
         fun cleanupDownloadedApks(context: Context, olderThanMs: Long = 24 * 60 * 60 * 1000L): Int {
             val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
             val now = System.currentTimeMillis()
-            return dir.listFiles()?.filter { (it.name.startsWith("ci-") || HELPERS.any { h -> it.name == h.file }) && it.name.endsWith(".apk") && now - it.lastModified() > olderThanMs }
+            return dir.listFiles()?.filter {
+                // 書きかけ（.part）は 1 時間たてば消す（取得が途中で止まった残り）。
+                (it.name.endsWith(".part") && now - it.lastModified() > 60 * 60_000L) ||
+                    ((it.name.startsWith("ci-") || HELPERS.any { h -> it.name == h.file }) && it.name.endsWith(".apk") && now - it.lastModified() > olderThanMs)
+            }
                 ?.count { it.delete() } ?: 0
         }
         const val REPO = "nontanon0313-crypto/AndroidHarness"
