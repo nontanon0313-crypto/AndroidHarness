@@ -306,3 +306,4 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - 2026-12-14: A4 実装（未検証）：隔離作業場所の Git の取得（isolated_git_clone）と送信（isolated_git_push）を本体が仲介。
   取得：本体が自分の一時フォルダに新しく clone（認証は本体の非公開の一時設定ファイルだけ）→中身を作業場所へ写し、.git/config は本体が作る最小のもの（認証なし）。
   送信：AI のリポジトリから objects・refs・packed-refs・shallow だけを本体の新しい空のリポジトリに写し、フック無効・オブジェクト検査ありで push。強制 push なし。送信先は利用者のリポジトリだけ。
+- 2026-12-14: A4 の試験用に、main とは別の小さな枝 harness-sandbox（README だけ）を用意。T12A（取得→コミット→送信）を置いた。送信の成否は Claude が harness-sandbox を見て確かめる。
