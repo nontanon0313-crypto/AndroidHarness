@@ -58,7 +58,7 @@ class ExecutorVerifier(
             if (node.relPath == ".") continue
             if (node.isDirectory) { target.resolve(node.relPath).mkdirs(); continue }
             if (!node.isFile) continue
-            val data = node.openInputStream().use { it.readBytes() }
+            val data = (node.openInputStream() ?: error("読めません: ${node.relPath}")).use { it.readBytes() }
             bytes += data.size
             if (++files > MAX_FILES || bytes > MAX_BYTES) error("作業場所が大きすぎます（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）")
             target.resolve(node.relPath).writeBytes(data)
