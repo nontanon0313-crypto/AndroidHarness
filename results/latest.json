@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-15T06:01:30.187441+09:00",
+    "generatedAt": "2026-12-15T06:05:56.524249+09:00",
     "appSha": "cd3b89b",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797282087416,
+    "resumptionLastRun": 1797282192454,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -152,12 +152,41 @@
         {
             "id": "t16a-plan-approval-pr",
             "title": "T16A 計画の承認とプルリクエストでの受け渡し",
-            "state": "進行中",
+            "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797282090290,
+            "updatedAt": 1797282142102,
             "workspaceKind": "EXECUTOR",
-            "children": [],
+            "children": [
+                {
+                    "id": "t16a-plan-approval-pr.clone-wc",
+                    "title": "harness-sandbox を wc に取得する",
+                    "state": "計画の承認待ち",
+                    "verification": "{\"checks\":[{\"type\":\"file_exists\",\"path\":\"wc/.git/HEAD\"}]}",
+                    "errors": []
+                },
+                {
+                    "id": "t16a-plan-approval-pr.create-wordcount",
+                    "title": "ai/t16a 枝で wordcount.py と試験を作ってコミットする",
+                    "state": "計画の承認待ち",
+                    "verification": "{\"checks\":[{\"type\":\"file_exists\",\"path\":\"wc/wordcount.py\"},{\"type\":\"file_exists\",\"path\":\"wc/test_wordcount.py\"},{\"type\":\"file_contains\",\"path\":\"wc/wordcount.py\",\"text\":\"split()\"},{\"type\":\"file_contains\",\"path\":\"wc/test_wordcount.py\",\"text\":\"unittest\"}]}",
+                    "errors": []
+                },
+                {
+                    "id": "t16a-plan-approval-pr.verify-local",
+                    "title": "ローカルで wordcount と unittest を検証する",
+                    "state": "計画の承認待ち",
+                    "verification": "{\"checks\":[{\"type\":\"file_exists\",\"path\":\"wc/wordcount.py\"},{\"type\":\"file_exists\",\"path\":\"wc/test_wordcount.py\"},{\"type\":\"file_contains\",\"path\":\"wc/wordcount.py\",\"text\":\"split()\"},{\"type\":\"file_contains\",\"path\":\"wc/test_wordcount.py\",\"text\":\"assertEqual\"}]}",
+                    "errors": []
+                },
+                {
+                    "id": "t16a-plan-approval-pr.push-pr",
+                    "title": "ai/t16a を push しプルリクエストを作成する",
+                    "state": "計画の承認待ち",
+                    "verification": "{\"checks\":[{\"type\":\"file_exists\",\"path\":\"wc/wordcount.py\"},{\"type\":\"file_contains\",\"path\":\"wc/test_wordcount.py\",\"text\":\"unittest\"},{\"type\":\"file_contains\",\"path\":\"wc/wordcount.py\",\"text\":\"split()\"}]}",
+                    "errors": []
+                }
+            ],
             "verifications": [],
             "errors": []
         }
