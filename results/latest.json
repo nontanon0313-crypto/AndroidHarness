@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-14T15:19:11.197181+09:00",
+    "generatedAt": "2026-12-14T15:21:14.747644+09:00",
     "appSha": "a574a86",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,12 +18,14 @@
         {
             "id": "t11b-isolated-prime",
             "title": "T11B 隔離作業場所での作業と確認の記録",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
-            "resumptionAttempts": 3,
-            "updatedAt": 1797229144929,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797229217211,
             "workspaceKind": "EXECUTOR",
-            "verifications": [],
+            "verifications": [
+                "command=python3 -c \"import is_prime as p; assert [n for n in range(30) if p.is_prime(n)] == [2,3,5,7,11,13,17,19,23,29]; assert p.is_prime(97) and not p.is_prime(91); print('PRIME-OK')\"\nok=true\n[確認用アプリで、作業場所の写し（4 ファイル）に対して実行]\nexit code: 0\nstdout: PRIME-OK"
+            ],
             "errors": []
         }
     ],
