@@ -1,0 +1,14 @@
+{
+  "id": "t14a-parallel-a",
+  "phase": 9,
+  "title": "T14A 同時に登録したタスク（A）と作業場所の分離",
+  "requiresTools": ["per-task-workspace"],
+  "purpose": "ワークスペースに a.txt を作り、中身を「T14A」の1行にする。次に shell で ls -a を実行し、出力を listing_a.txt に保存する。",
+  "completionCondition": "a.txt があり、別のタスク（T14B）の b.txt がこの作業場所に無いこと",
+  "verification": {
+    "checks": [
+      {"type": "file_line_equals", "path": "a.txt", "line": 1, "text": "T14A"},
+      {"type": "command", "command": "test ! -e b.txt && test ! -e sum.py && test ! -d kakeibo && echo ISOLATED-A", "text": "ISOLATED-A"}
+    ]
+  }
+}

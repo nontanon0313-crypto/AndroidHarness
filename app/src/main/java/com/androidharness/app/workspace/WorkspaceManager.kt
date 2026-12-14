@@ -238,7 +238,10 @@ class WorkspaceManager(
     fun fsFor(project: ProjectEntity): WorkspaceFs = when {
         // 案A：実行用アプリの中の作業場所。ファイル操作もシェルも実行用アプリで行う。
         project.kind == KIND_EXECUTOR -> com.androidharness.app.executor.ExecutorFs(
-            com.androidharness.app.executor.ExecutorClient(context), "projects/${project.id}")
+            com.androidharness.app.executor.ExecutorClient(context),
+            // タスクごとの作業場所（uri = "task:<最上位のタスク>"）なら、そのタスク専用のフォルダ。
+            project.uri?.takeIf { it.startsWith(TASK_URI_PREFIX) }?.let { "tasks/${it.removePrefix(TASK_URI_PREFIX)}" }
+                ?: "projects/${project.id}")
         project.kind == KIND_SSH -> SshFs(requireNotNull(sshConnections),
             kotlinx.serialization.json.Json.decodeFromString<SshLocation>(requireNotNull(project.uri)))
         project.kind == KIND_SAF && project.uri != null -> {
@@ -399,12 +402,32 @@ class WorkspaceManager(
      */
     suspend fun ensureExecutorProject(): ProjectEntity? {
         if (!com.androidharness.app.executor.ExecutorClient(context).isInstalled()) return null
-        projects.first().firstOrNull { it.kind == KIND_EXECUTOR }?.let { return it }
+        projects.first().firstOrNull { it.kind == KIND_EXECUTOR && it.uri == null }?.let { return it }
         val project = ProjectEntity(
             id = java.util.UUID.randomUUID().toString(),
             name = "隔離作業場所（実行用アプリ）",
             kind = KIND_EXECUTOR,
             uri = null,
+            lastUsedAt = 0,
+        )
+        dao.insertProject(project)
+        return project
+    }
+
+    /**
+     * 作業タスク専用の隔離作業場所（実行用アプリの中の tasks/<最上位のタスク> フォルダ）。なければ作る。
+     * 子タスクは親と同じ場所を使い、別のタスクのファイルは見えない（12/14：前のタスクのファイルが残っていた）。
+     */
+    suspend fun ensureExecutorTaskProject(rootTaskId: String, title: String): ProjectEntity? {
+        if (!com.androidharness.app.executor.ExecutorClient(context).isInstalled()) return null
+        require(rootTaskId.matches(Regex("[A-Za-z0-9_-]{1,64}"))) { "bad task id" }
+        val uri = TASK_URI_PREFIX + rootTaskId
+        projects.first().firstOrNull { it.kind == KIND_EXECUTOR && it.uri == uri }?.let { return it }
+        val project = ProjectEntity(
+            id = java.util.UUID.randomUUID().toString(),
+            name = "隔離：" + title.take(40),
+            kind = KIND_EXECUTOR,
+            uri = uri,
             lastUsedAt = 0,
         )
         dao.insertProject(project)
@@ -507,6 +530,7 @@ class WorkspaceManager(
         const val KIND_SHELL = "SHELL"
         const val KIND_SSH = "SSH"
         const val KIND_EXECUTOR = "EXECUTOR"
+        const val TASK_URI_PREFIX = "task:"
 
         /**
          * A mapped path alone does not grant permission to read or write it. Without the
@@ -547,7 +571,7 @@ class WorkspaceManager(
         ): String? = when {
             kind == KIND_APP -> null
             kind == KIND_SSH -> "$KIND_SSH:$uri"
-            kind == KIND_EXECUTOR -> KIND_EXECUTOR
+            kind == KIND_EXECUTOR -> "$KIND_EXECUTOR:${uri.orEmpty()}"
             kind == KIND_SAF && uri != null ->
                 resolveSaf(uri)?.let { "$KIND_SHELL:${it.trimEnd('/').ifEmpty { "/" }}" }
                     ?: "$KIND_SAF:$uri"

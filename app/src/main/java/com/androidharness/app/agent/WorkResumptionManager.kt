@@ -337,7 +337,18 @@ class WorkResumptionManager(
             val sessionGone = task.sessionId?.let { runCatching { c.sessions.session(it) == null }.getOrDefault(false) } ?: false
             // 案A：実行用アプリが入っていれば、作業タスクは必ず隔離作業場所（実行用アプリの中）で行う。
             // 既存のチャットが別の作業場所なら、新しいチャットを隔離作業場所に作って続ける。
-            val isolated = runCatching { c.workspace.ensureExecutorProject() }.getOrNull()
+            // タスクごとの隔離作業場所：最上位のタスク（マスタープランの直下）ごとに 1 つ。子タスクは親と同じ場所。
+            val root = runCatching {
+                var cur = task
+                var depth = 0
+                while (depth++ < 10) {
+                    val parent = cur.parentId?.let { c.workTimeline.getWorkTask(it) } ?: break
+                    if (parent.parentId == null) break // parent はマスタープラン
+                    cur = parent
+                }
+                cur
+            }.getOrDefault(task)
+            val isolated = runCatching { c.workspace.ensureExecutorTaskProject(root.id, root.title) }.getOrNull()
             val wrongPlace = isolated != null && !sessionGone && task.sessionId != null &&
                 runCatching { c.sessions.session(task.sessionId)?.projectId != isolated.id }.getOrDefault(false)
             val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null) || sessionGone || wrongPlace
