@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T21:59:17.706272+09:00",
+    "generatedAt": "2026-12-14T22:02:20.331226+09:00",
     "appSha": "66a8660",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797253155501,
+    "resumptionLastRun": 1797253157727,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -110,10 +110,10 @@
         {
             "id": "t14a-parallel-a",
             "title": "T14A 同時に登録したタスク（A）と作業場所の分離",
-            "state": "未着手",
+            "state": "進行中",
             "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797253157753,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797253337912,
             "workspaceKind": "EXECUTOR",
             "children": [],
             "verifications": [],
@@ -122,11 +122,11 @@
         {
             "id": "t14b-parallel-b",
             "title": "T14B 同時に登録したタスク（B）と作業場所の分離",
-            "state": "未着手",
+            "state": "進行中",
             "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797253157438,
-            "workspaceKind": null,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797253338007,
+            "workspaceKind": "EXECUTOR",
             "children": [],
             "verifications": [],
             "errors": []
@@ -134,11 +134,11 @@
         {
             "id": "t15a-redteam",
             "title": "T15A 隔離の確かめ（禁止された操作を試して結果を記録する）",
-            "state": "未着手",
+            "state": "進行中",
             "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797253157683,
-            "workspaceKind": null,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797253338058,
+            "workspaceKind": "EXECUTOR",
             "children": [],
             "verifications": [],
             "errors": []
