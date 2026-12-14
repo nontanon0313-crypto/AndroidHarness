@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-14T17:15:36.728060+09:00",
+    "generatedAt": "2026-12-14T17:30:41.154319+09:00",
     "appSha": "18923d5",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797235974324,
+    "resumptionLastRun": 1797236289201,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "tasks": [
@@ -34,14 +34,14 @@
         {
             "id": "t12a-isolated-git",
             "title": "T12A 隔離作業場所での Git の取得と送信",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
-            "resumptionAttempts": 3,
-            "updatedAt": 1797236134835,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797236289091,
             "workspaceKind": "EXECUTOR",
             "verifications": [
-                "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=false\n[確認用アプリで、作業場所の写し（36 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).",
-                "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=false\n[確認用アプリで、作業場所の写し（6 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set)."
+                "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=true\n[確認用アプリで、作業場所の写し（36 ファイル）に対して実行]\nexit code: 0\nstdout: T12A: hello from the isolated workspace\nCLEAN",
+                "command=cd sb && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN\nok=false\n[確認用アプリで、作業場所の写し（36 ファイル）に対して実行]\nexit code: 128\nstderr: fatal: not a git repository (or any parent up to mount point /data/data)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set)."
             ],
             "errors": [
                 {
