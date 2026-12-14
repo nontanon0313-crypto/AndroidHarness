@@ -86,6 +86,19 @@ class ResultsReporter(
                         val session = t.sessionId?.let { dao.session(it) }
                         val project = session?.projectId?.let { dao.project(it) }
                         put("workspaceKind", project?.kind)
+                        // このタスクの確認コマンドを、確認用アプリで実行した記録（新しい順に 2 件まで）。
+                        val commands = runCatching {
+                            Json.parseToJsonElement(t.verificationMethod.orEmpty()).jsonObject["checks"]!!.let { it as kotlinx.serialization.json.JsonArray }
+                                .mapNotNull { (it as? JsonObject)?.get("command")?.jsonPrimitive?.contentOrNull }
+                        }.getOrDefault(emptyList())
+                        put("verifications", buildJsonArray {
+                            val logs = File(context.filesDir, "diagnostics/verify").listFiles()?.sortedByDescending { it.name }.orEmpty()
+                            for (f in logs) {
+                                val text = runCatching { f.readText() }.getOrNull() ?: continue
+                                if (commands.none { text.startsWith("command=$it\n") }) continue
+                                add(kotlinx.serialization.json.JsonPrimitive(text))
+                            }
+                        }.let { arr -> kotlinx.serialization.json.JsonArray(arr.take(2)) })
                         put("errors", buildJsonArray {
                             for (e in dao.getErrorRecordsByTask(id).take(8)) add(buildJsonObject {
                                 put("at", e.occurredAt)
@@ -100,7 +113,7 @@ class ResultsReporter(
                 }
             })
             put("exits", buildJsonArray {
-                File(context.filesDir, "diagnostics").listFiles()?.sortedByDescending { it.name }?.take(3)?.forEach { f ->
+                File(context.filesDir, "diagnostics").listFiles { f -> f.name.startsWith("exit-") }?.sortedByDescending { it.name }?.take(3)?.forEach { f ->
                     add(kotlinx.serialization.json.JsonPrimitive(runCatching { f.readLines().take(40).joinToString("\n") }.getOrDefault("")))
                 }
             })

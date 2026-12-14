@@ -19,11 +19,27 @@ import kotlinx.coroutines.withContext
 class ExecutorVerifier(
     private val verifier: ExecutorClient,
     private val envSync: ExecutorEnvSync,
+    /** 確認の記録の置き場（判定側の非公開領域）。結果の書き戻しで、受け取り口のタスクの分だけ読む。 */
+    private val logDir: java.io.File? = null,
 ) {
     private val lock = Mutex()
 
     suspend fun run(source: ExecutorFs, command: String, timeoutSec: Int = 120): VerificationCommandRun = lock.withLock {
-        withContext(Dispatchers.IO) {
+        withContext(Dispatchers.IO) { runUnlocked(source, command, timeoutSec) }.also { record(command, it) }
+    }
+
+    private fun record(command: String, r: VerificationCommandRun) {
+        val dir = logDir ?: return
+        runCatching {
+            dir.mkdirs()
+            java.io.File(dir, "verify-${System.currentTimeMillis()}.txt")
+                .writeText("command=$command\nok=${r.ok}\n${r.output.take(1500)}")
+            dir.listFiles { f -> f.name.startsWith("verify-") }?.sortedByDescending { it.name }?.drop(20)?.forEach { it.delete() }
+        }
+    }
+
+    private suspend fun runUnlocked(source: ExecutorFs, command: String, timeoutSec: Int): VerificationCommandRun {
+        return withContext(Dispatchers.IO) {
             if (!verifier.isInstalled()) {
                 return@withContext VerificationCommandRun(false,
                     "確認用アプリ（AH Verifier）が入っていないため、確認コマンドを実行できません。利用者にインストールを依頼してください。")

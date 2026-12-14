@@ -52,14 +52,17 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
      * ファイル操作の道具は同期で呼ばれるので、待つ版を用意する（メインスレッドからは呼ばないこと）。
      */
     fun fsBlocking(op: String, path: String, extra: Bundle.() -> Unit = {}): Bundle {
-        // 画面のスレッドで待つと、接続の知らせも同じスレッドに来るので固まる（12/14 実機で「応答していません」）。
-        // 画面のスレッドからは呼ばせず、失敗として返す。
-        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
-            android.util.Log.e("ExecutorClient", "fsBlocking on the main thread: $op $path", Throwable())
+        // 接続の知らせは専用のスレッドで受けるので（Android 10 以上）、画面のスレッドで待っても詰まらない。
+        // ただし画面のスレッドでは長く待たない（1.5 秒で失敗として返す。5 秒で「応答していません」になるため）。
+        // 12/14 実機：指示文を組み立てる処理が画面のスレッドで隔離作業場所の AGENTS.md を確かめて固まった。
+        val onMain = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+        if (onMain && android.os.Build.VERSION.SDK_INT < 29) {
             throw java.io.IOException("隔離作業場所のファイルは画面の処理中には読めません（$op $path）")
         }
         val r = runBlocking {
-            call(WHAT_FS, Bundle().apply { putString(KEY_OP, op); putString(KEY_PATH, path); extra() }, 60_000L)
+            withTimeoutOrNull(if (onMain) 1_500L else 75_000L) {
+                call(WHAT_FS, Bundle().apply { putString(KEY_OP, op); putString(KEY_PATH, path); extra() }, 60_000L)
+            }
         } ?: throw java.io.IOException("実行用アプリが応答しません（$op $path）")
         if (r.exit != 0) throw java.io.IOException(r.stderr.ifBlank { "実行用アプリのファイル操作に失敗しました（$op $path）" })
         return r.raw

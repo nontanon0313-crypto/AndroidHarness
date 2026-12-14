@@ -30,7 +30,7 @@ object ExitDiagnostics {
                     "reason=${info.reason} time=${info.timestamp} desc=${info.description}\n" + body.joinToString("\n"))
             }
             infos.maxOfOrNull { it.timestamp }?.let { prefs.edit().putLong("last", it).apply() }
-            dir.listFiles()?.sortedByDescending { it.name }?.drop(5)?.forEach { it.delete() }
+            dir.listFiles { f -> f.name.startsWith("exit-") }?.sortedByDescending { it.name }?.drop(5)?.forEach { it.delete() }
         }
     }
 }
