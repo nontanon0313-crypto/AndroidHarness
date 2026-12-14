@@ -70,7 +70,12 @@ class ExecutorVerifier(
         var files = 0
         var bytes = 0L
         target.resolve(".").mkdirs()
-        for (node in source.walk(".")) {
+        // 検索用の除外（.git など）は使わず、すべてを写す。確認で git を使うことがあるため（12/14 実機 T12A）。
+        fun all(node: com.androidharness.app.workspace.FsNode): Sequence<com.androidharness.app.workspace.FsNode> = sequence {
+            yield(node)
+            if (node.isDirectory) for (child in node.list()) yieldAll(all(child))
+        }
+        for (node in all(source.resolve("."))) {
             if (node.relPath == ".") continue
             if (node.isDirectory) { target.resolve(node.relPath).mkdirs(); continue }
             if (!node.isFile) continue

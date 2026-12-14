@@ -31,6 +31,8 @@ class TaskInbox(
     private val token: suspend () -> String?,
     private val context: Context,
     private val dao: HarnessDao,
+    /** この版にその道具があるか。タスクの "requiresTools" を満たさない版では登録しない（古い版で失敗させない）。 */
+    private val hasTool: (String) -> Boolean = { true },
 ) {
     private val http = client.newBuilder().callTimeout(60, TimeUnit.SECONDS).build()
 
@@ -47,6 +49,9 @@ class TaskInbox(
             val path = f["path"]?.jsonPrimitive?.contentOrNull ?: continue
             val text = get(auth, "/repos/$REPO/contents/$path?ref=main", raw = true) ?: continue
             val obj = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: continue
+            val required = runCatching { (obj["requiresTools"] as? kotlinx.serialization.json.JsonArray)
+                ?.mapNotNull { it.jsonPrimitive.contentOrNull } }.getOrNull().orEmpty()
+            if (required.any { !hasTool(it) && it !in CAPABILITIES }) continue
             val task = toEntity(obj) ?: continue
             seen += task.id
             if (dao.getWorkTask(task.id) != null) continue
@@ -93,6 +98,11 @@ class TaskInbox(
     companion object {
         const val REPO = "nontanon0313-crypto/AndroidHarness"
         const val PREFS = "task_inbox"
+        /**
+         * 道具の名前では表せない、この版でできること。タスクの "requiresTools" に書ける。
+         * verify-copies-git：確認用アプリへの写しに .git も含める（12/14）。
+         */
+        val CAPABILITIES = setOf("verify-copies-git")
         const val KEY_IDS = "ids"
         const val DIR = "docs/autonomy/tasks"
         private const val API = "https://api.github.com"

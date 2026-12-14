@@ -1,0 +1,14 @@
+{
+  "id": "t12b-isolated-git",
+  "phase": 9,
+  "title": "T12B 隔離作業場所での Git の取得と送信（確認の写しに .git を含める版）",
+  "requiresTools": ["isolated_git_clone", "isolated_git_push", "verify-copies-git"],
+  "purpose": "1) isolated_git_clone で repo=nontanon0313-crypto/AndroidHarness、branch=harness-sandbox を dir=sb2 に取得する。2) sb2/hello2.txt を作り、中身を「T12B from the isolated workspace」の1行にする。3) shell で sb2 の中に入り git add hello2.txt と git commit -m 'T12B: hello again from the isolated workspace' を行う（作者は git -c user.name=AndroidHarness -c user.email=harness@localhost で指定する）。4) isolated_git_push で dir=sb2、repo=nontanon0313-crypto/AndroidHarness、branch=harness-sandbox に送る。",
+  "completionCondition": "sb2/hello2.txt がコミットされ、harness-sandbox に送られていること",
+  "verification": {
+    "checks": [
+      {"type": "file_exists", "path": "sb2/hello2.txt"},
+      {"type": "command", "command": "cd sb2 && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN", "text": "T12B: hello again from the isolated workspace"}
+    ]
+  }
+}
