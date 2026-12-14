@@ -474,7 +474,7 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.executor.ExecutorClient(appContext, com.androidharness.app.executor.ExecutorClient.VERIFIER_PACKAGE)),
     )
     val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
-    /** 作業タスクの受け取り口（自動ループ）。main の docs/autonomy/tasks/*.json を拾って登録する。 */
+    /** 作業タスクの受け取り口（自動ループ）。main の docs/autonomy/tasks の JSON を拾って登録する。 */
     val taskInbox = com.androidharness.app.automation.TaskInbox(fetchClient, { github.accessToken() }, appContext, db.dao())
 
     val registry = ToolRegistry.default(
