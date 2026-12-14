@@ -1,0 +1,93 @@
+package com.androidharness.app.automation
+
+import android.content.Context
+import com.androidharness.app.data.db.HarnessDao
+import com.androidharness.app.data.db.WorkTaskEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.util.concurrent.TimeUnit
+
+/**
+ * 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、
+ * まだ登録されていないタスクだけを登録する。登録済みのタスクは一切変更しない。
+ *
+ * 利用者がチャットに登録用の文を貼らなくても、Claude が main に置いたタスクをハーネスが自分で拾う。
+ * デバッグ版で GitHub が連携されているときだけ動く。CiUpdateWorker（15 分ごと）と起動時に呼ぶ。
+ *
+ * 形式: {"id":"…","title":"…","purpose":"…","completionCondition":"…","verification":{"checks":[…]},
+ *        "parentId":"…"（省略可）,"phase":9（省略可）,"dependsOn":"…"（省略可）}
+ */
+class TaskInbox(
+    client: OkHttpClient,
+    private val token: suspend () -> String?,
+    private val context: Context,
+    private val dao: HarnessDao,
+) {
+    private val http = client.newBuilder().callTimeout(60, TimeUnit.SECONDS).build()
+
+    /** 登録したタスクの id の一覧を返す（何もしなければ空）。 */
+    suspend fun sync(): List<String> = withContext(Dispatchers.IO) {
+        if (!context.packageName.endsWith(".debug")) return@withContext emptyList()
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext emptyList()
+        val listing = get(auth, "/repos/$REPO/contents/$DIR?ref=main", raw = false) ?: return@withContext emptyList()
+        val files = runCatching { Json.parseToJsonElement(listing).jsonArray.map { it.jsonObject } }.getOrNull().orEmpty()
+            .filter { (it["name"]?.jsonPrimitive?.contentOrNull ?: "").endsWith(".json") }
+        val added = mutableListOf<String>()
+        for (f in files) {
+            val path = f["path"]?.jsonPrimitive?.contentOrNull ?: continue
+            val text = get(auth, "/repos/$REPO/contents/$path?ref=main", raw = true) ?: continue
+            val obj = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: continue
+            val task = toEntity(obj) ?: continue
+            if (dao.getWorkTask(task.id) != null) continue
+            if (task.parentId != null && dao.getWorkTask(task.parentId) == null) continue
+            if (dao.insertWorkTaskIfAbsent(task) >= 0) added += task.id
+        }
+        added
+    }
+
+    private fun toEntity(o: JsonObject): WorkTaskEntity? {
+        fun s(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+        val id = s("id")?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{3,64}")) } ?: return null
+        val title = s("title") ?: return null
+        val now = System.currentTimeMillis()
+        return WorkTaskEntity(
+            id = id,
+            parentId = s("parentId") ?: DEFAULT_PARENT,
+            phase = o["phase"]?.jsonPrimitive?.intOrNull,
+            title = title,
+            purpose = s("purpose"),
+            completionCondition = s("completionCondition"),
+            verificationMethod = (o["verification"] as? JsonObject)?.toString(),
+            progressState = "未着手",
+            dependsOn = s("dependsOn"),
+            createdAt = now,
+            updatedAt = now,
+        )
+    }
+
+    private fun get(auth: String, path: String, raw: Boolean): String? = runCatching {
+        http.newCall(Request.Builder().url(API + path)
+            .header("Accept", if (raw) "application/vnd.github.raw" else "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("Authorization", "Bearer $auth").get().build()).execute().use { r ->
+            if (r.isSuccessful) r.body?.string() else null
+        }
+    }.getOrNull()
+
+    companion object {
+        const val REPO = "nontanon0313-crypto/AndroidHarness"
+        const val DIR = "docs/autonomy/tasks"
+        private const val API = "https://api.github.com"
+        /** 親を書かなければマスタープランの下に置く。 */
+        const val DEFAULT_PARENT = "24ede8920430421295c2f6d20fde6c40"
+    }
+}
