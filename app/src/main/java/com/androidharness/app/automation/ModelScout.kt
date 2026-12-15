@@ -1,0 +1,164 @@
+package com.androidharness.app.automation
+
+import android.content.Context
+import com.androidharness.app.agent.LeanMode
+import com.androidharness.app.core.ChatMessage
+import com.androidharness.app.core.Role
+import com.androidharness.app.data.ProviderRepository
+import com.androidharness.app.data.SettingsRepository
+import com.androidharness.app.llm.FallbackPolicy
+import com.androidharness.app.llm.FallbackTarget
+import com.androidharness.app.llm.ProviderConfig
+import com.androidharness.app.llm.ProviderFactory
+import com.androidharness.app.llm.RequestOptions
+import com.androidharness.app.llm.StreamEvent
+import com.androidharness.app.llm.ToolSchema
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+
+/**
+ * 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。
+ *
+ * API キーが入っているサービスの一覧から候補を選び、それぞれに「道具を呼べるか」を小さな依頼で試す。
+ * 道具を呼べたモデルを強そうな順（名前の規模など）に並べ、1 番目を使うモデルに、続く最大 4 つを失敗時の切り替え先にする。
+ * 無料枠の上限に収まるよう、選んだモデルは軽量モード（LeanMode）で使う。
+ */
+class ModelScout(
+    private val context: Context,
+    private val providers: ProviderRepository,
+    private val settings: SettingsRepository,
+) {
+    @Serializable
+    data class Probe(val providerId: String, val provider: String, val model: String, val ok: Boolean,
+        val latencyMs: Long, val score: Double, val error: String? = null)
+
+    private val lock = Mutex()
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** 最後の結果（結果の書き戻しで使う）。 */
+    fun lastResults(): List<Probe> = runCatching {
+        json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), prefs().getString("results", "[]").orEmpty())
+    }.getOrDefault(emptyList())
+
+    fun lastRunAt(): Long = prefs().getLong("run_at", 0L)
+
+    private fun prefs() = context.getSharedPreferences("model_scout", Context.MODE_PRIVATE)
+
+    /** 試して選ぶ。[apply] が true なら、使うモデルと切り替え先を設定する。結果の要約を返す。 */
+    suspend fun run(apply: Boolean = true): String = lock.withLock {
+        withContext(Dispatchers.IO) {
+            val configs = providers.providers.first().filter { it.enabled && candidateProvider(it) }
+            val results = mutableListOf<Probe>()
+            for (cfg in configs) {
+                val key = providers.apiKey(cfg.id)?.takeIf { it.isNotBlank() } ?: continue
+                val models = runCatching { providers.catalog(cfg.id) }.getOrDefault(emptyList()).map { it.id }
+                    .let { (it + cfg.model).distinct() }
+                    .filter { candidateModel(cfg, it) }
+                    .sortedByDescending { score(it) }
+                    .take(PER_PROVIDER)
+                for (m in models) results += probe(cfg, key, m)
+            }
+            prefs().edit().putString("results", json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), results))
+                .putLong("run_at", System.currentTimeMillis()).apply()
+            val ok = results.filter { it.ok }.sortedWith(compareByDescending<Probe> { it.score }.thenBy { it.latencyMs })
+            if (ok.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
+                results.take(6).joinToString(" / ") { "${it.provider}:${it.model}=${it.error?.take(60)}" }
+            if (apply) {
+                LeanMode.setLean(context, ok.map { LeanMode.key(it.providerId, it.model) }.toSet())
+                val top = ok.first()
+                settings.setActiveSelection(top.providerId, top.model)
+                val targets = ok.drop(1).take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
+                if (targets.isNotEmpty()) settings.setFallbackPolicy(FallbackPolicy(enabled = true, targets = targets, retries = 2))
+            }
+            "使えるモデル ${ok.size} / 試した ${results.size}。選んだモデル: ${ok.first().provider}:${ok.first().model}" +
+                (if (ok.size > 1) "、切り替え先: " + ok.drop(1).take(4).joinToString(", ") { "${it.provider}:${it.model}" } else "")
+        }
+    }
+
+    private fun candidateProvider(cfg: ProviderConfig): Boolean {
+        val id = cfg.id.lowercase()
+        return !id.startsWith("local") && !cfg.baseUrl.startsWith("local://") &&
+            !com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(cfg.id) && cfg.id != com.androidharness.app.llm.HarnessProvider.ID
+    }
+
+    /** 道具を呼べる見込みのある、文章生成のモデルだけ。OpenRouter は無料のものだけ。 */
+    private fun candidateModel(cfg: ProviderConfig, model: String): Boolean {
+        val m = model.lowercase()
+        if (listOf("embed", "whisper", "tts", "speech", "audio", "image", "vision-only", "guard", "moderation", "rerank", "transcribe")
+                .any { it in m }) return false
+        if ("openrouter" in cfg.baseUrl.lowercase()) return m.endsWith(":free")
+        return true
+    }
+
+    /** 強さの目安：名前にある規模（例 70b・235b）。無いものは 30 とみなす。大きいほど上。 */
+    fun score(model: String): Double {
+        val m = model.lowercase()
+        val sizes = Regex("(\\d+(?:\\.\\d+)?)b(?![a-z])").findAll(m).map { it.groupValues[1].toDouble() }.toList()
+        // 例: 235b-a22b のような「全体-有効」は全体の規模を使う。
+        var s = sizes.maxOrNull() ?: 30.0
+        if ("lite" in m || "mini" in m || "nano" in m || "small" in m) s *= 0.6
+        if ("pro" in m || "large" in m || "max" in m) s *= 1.4
+        return s
+    }
+
+    private suspend fun probe(cfg: ProviderConfig, key: String, model: String): Probe {
+        val started = System.currentTimeMillis()
+        val tool = ToolSchema("add", "Add two integers and return the sum.", buildJsonObject {
+            put("type", "object")
+            putJsonObject("properties") {
+                putJsonObject("a") { put("type", "integer") }
+                putJsonObject("b") { put("type", "integer") }
+            }
+            put("required", kotlinx.serialization.json.JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive("a"), kotlinx.serialization.json.JsonPrimitive("b"))))
+        })
+        var called = false
+        var error: String? = null
+        fun handle(e: StreamEvent) {
+            when (e) {
+                is StreamEvent.ToolCallReady -> if (e.call.name == "add") called = true
+                is StreamEvent.ToolCallBatch -> if (e.calls.any { it.name == "add" }) called = true
+                is StreamEvent.Batch -> e.events.forEach { handle(it) }
+                is StreamEvent.Failure -> error = "${e.code ?: ""} ${e.message}".trim().take(200)
+                else -> Unit
+            }
+        }
+        val done = runCatching {
+            withTimeoutOrNull(PROBE_TIMEOUT_MS) {
+                ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, LeanMode.WORK_PROMPT,
+                    listOf(ChatMessage(Role.USER, "Use the add tool to add 2 and 3. Call the tool; do not answer in text.")),
+                    listOf(tool), RequestOptions(maxOutputTokens = 512, cacheKey = "model-scout"))
+                    .collect { handle(it) }
+                true
+            }
+        }.onFailure { error = "${it.javaClass.simpleName}: ${it.message}".take(200) }.getOrNull()
+        if (done == null && error == null) error = "応答が ${PROBE_TIMEOUT_MS / 1000} 秒以内に来ない"
+        return Probe(cfg.id, cfg.name, model, called, System.currentTimeMillis() - started, score(model),
+            if (called) null else (error ?: "道具を呼ばなかった"))
+    }
+
+    companion object {
+        const val PER_PROVIDER = 6
+        const val PROBE_TIMEOUT_MS = 45_000L
+    }
+}
+
+/** 使えるモデルを今すぐ探して選び直すツール。引数なし。 */
+class ModelScoutTool(private val scout: ModelScout) : com.androidharness.app.tools.Tool {
+    override val name = "model_scout"
+    override val description = "Find which configured AI models can call tools, then pick the strongest working one as the " +
+        "default and the next ones as fallbacks (they run in lean mode to fit free-tier limits). Takes a few minutes. No arguments."
+    override val parametersSchema = com.androidharness.app.tools.Schema.obj(emptyMap())
+    override val isReadOnly = false
+    override suspend fun execute(args: JsonObject, ctx: com.androidharness.app.tools.ToolContext) =
+        com.androidharness.app.tools.ToolResult(true, scout.run(apply = true))
+}

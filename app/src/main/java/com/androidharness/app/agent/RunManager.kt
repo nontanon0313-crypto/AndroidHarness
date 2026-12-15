@@ -58,6 +58,8 @@ import java.util.UUID
  * All message persistence for a run happens here (via [SessionRepository]) so
  * the DB stays the single source of truth and chat UIs just observe flows.
  */
+private const val LEAN_MAX_OUTPUT = 8_192
+
 class RunManager(
     private val context: Context,
     private val engine: AgentEngine,
@@ -737,7 +739,8 @@ class RunManager(
                     },
                     sessionAllowedTools = allowedTools[sid] ?: mutableSetOf(),
                     workspace = runWorkspace,
-                    options = RequestOptions(maxOutputTokens = maxOutputTokens, thinking = thinking,
+                    // 軽量モードのモデルは、返事の長さの上限も無料枠に収まる大きさにする（12/15 実測：OpenRouter が 32768 で 402）。
+                    options = RequestOptions(maxOutputTokens = if (LeanMode.isLean(runConfig.id, runConfig.model)) minOf(maxOutputTokens, LEAN_MAX_OUTPUT) else maxOutputTokens, thinking = thinking,
                         modelCatalogs = providers.catalogs.first(), customReasoning = reasoningPrefs.reasoningConfigs,
                         customThinkingLevels = customLevels),
                     maxContextTokens = contextLimit,

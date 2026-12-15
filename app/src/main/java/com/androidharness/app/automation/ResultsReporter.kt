@@ -78,6 +78,16 @@ class ResultsReporter(
             put("resumptionLastRun", rw.getLong("last_run", 0L))
             put("resumptionLastAllowed", rw.getBoolean("last_allowed", false))
             put("runInBackground", runInBackground())
+            // 使えるモデルの自動選択の結果（サービス名・モデル名・可否・誤りの要約だけ。キーは含めない）。
+            val app = context.applicationContext as? com.androidharness.app.HarnessApp
+            app?.container?.modelScout?.let { scout ->
+                put("modelScoutAt", scout.lastRunAt())
+                put("models", buildJsonArray {
+                    for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
+                        "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))
+                })
+                put("activeModel", runCatching { app.container.settings.settings.first().let { "${it.activeProviderId}:${it.activeModel}" } }.getOrNull())
+            }
             put("tasks", buildJsonArray {
                 for (id in ids) {
                     val t = dao.getWorkTask(id) ?: continue

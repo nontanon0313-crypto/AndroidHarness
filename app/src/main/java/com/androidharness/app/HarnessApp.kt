@@ -160,6 +160,11 @@ class HarnessApp : Application() {
             runCatching { container.workspace.ensureExecutorProject() }
             com.androidharness.app.diagnostics.ExitDiagnostics.record(this@HarnessApp)
             com.androidharness.app.agent.PlanApproval.appContext = this@HarnessApp
+            com.androidharness.app.agent.LeanMode.appContext = this@HarnessApp
+            // 1 日に 1 回、使えるモデルを探して選び直す（サービスの提供終了や無料枠の変更に追従する）。
+            if (System.currentTimeMillis() - container.modelScout.lastRunAt() > 24 * 60 * 60_000L) {
+                runCatching { container.modelScout.run(apply = true) }
+            }
             com.androidharness.app.agent.PlanApproval.notifier = { ctx, parent, titles -> com.androidharness.app.agent.PlanApproval.post(ctx, parent, titles) }
             runCatching { container.taskInbox.sync() }
             runCatching { container.resultsReporter.report() }
@@ -484,6 +489,8 @@ class AppContainer(val appContext: Context) {
     )
     val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
     /** 作業タスクの受け取り口（自動ループ）。main の docs/autonomy/tasks の JSON を拾って登録する。 */
+    /** 使えるモデルを探して自動で選ぶ（12/15）。 */
+    val modelScout: com.androidharness.app.automation.ModelScout = com.androidharness.app.automation.ModelScout(appContext, providers, settings)
     val taskInbox: com.androidharness.app.automation.TaskInbox = com.androidharness.app.automation.TaskInbox(fetchClient, { github.accessToken() }, appContext, db.dao(),
         hasTool = { name -> runCatching { registry.get(name) != null }.getOrDefault(false) })
     /** 結果の書き戻し（自動ループ）。harness-results ブランチに試験タスクの結果を書く。 */
@@ -513,6 +520,7 @@ class AppContainer(val appContext: Context) {
         // T2-5: CI の結果確認と成果物のインストール。github は下で宣言され、呼び出し時に解決する。
         extraTools = listOf(ciBuildResult, com.androidharness.app.executor.ExecutorCheckTool(appContext, executorEnvSync),
             com.androidharness.app.automation.LoopStatusTool(appContext, taskInbox, resultsReporter),
+            com.androidharness.app.automation.ModelScoutTool(modelScout),
             // 案A / A4：隔離作業場所の Git の取得と送信は本体が仲介する。
             com.androidharness.app.executor.IsolatedGitCloneTool(shellRouter, appContext.cacheDir, { github.accessToken() }),
             com.androidharness.app.executor.IsolatedGitPushTool(shellRouter, appContext.cacheDir, { github.accessToken() })),

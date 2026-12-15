@@ -462,8 +462,14 @@ class AgentEngine(
         val agentContextEnabled = !localChat || replySettings.localModelAgentContext
         var suppliedMemories = emptyList<com.androidharness.app.core.SuppliedMemory>()
         var memoryQuery = recentMemoryQuery(history)
+        // 軽量モード（LeanMode）：短い説明文だけを送る。タスクの文脈と利用者の固定指示は残す。
+        val leanRun = !localChat && LeanMode.isLean(config.id, config.model)
         suspend fun runSystemPrompt(fullAccess: Boolean): String =
-            if (!agentContextEnabled) "" else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery) { memories ->
+            if (!agentContextEnabled) "" else if (leanRun) {
+                (if (conversation.isChat) LeanMode.CHAT_PROMPT else LeanMode.WORK_PROMPT) +
+                    (if (pinnedInstructions.isBlank()) "" else "\n\nPinned user instructions:\n$pinnedInstructions") +
+                    taskContextPrompt(taskId)
+            } else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery) { memories ->
                 suppliedMemories = memories.map { com.androidharness.app.core.SuppliedMemory(it.id, it.text) }
             } else systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled) +
                 (if (pinnedInstructions.isBlank()) "" else "\n\nPinned user instructions:\n$pinnedInstructions") + startNotes +
@@ -1813,7 +1819,7 @@ class AgentEngine(
         val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
-        )
+        ).let { all -> if (LeanMode.isLean(config.id, config.model)) all.filter { it.name in LeanMode.CORE_TOOLS } else all }
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
                 modelIdentity(config, options.modelCatalogs) +
