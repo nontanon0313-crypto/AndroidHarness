@@ -1,0 +1,14 @@
+{
+  "id": "t17a-lean-model",
+  "phase": 9,
+  "title": "T17A 自動で選んだモデル（軽量モード）での作業",
+  "requiresTools": ["model_scout"],
+  "purpose": "ワークスペースに fizzbuzz.py を作る。python3 fizzbuzz.py 数 で、1 からその数までを1行ずつ出力する（3 の倍数は Fizz、5 の倍数は Buzz、両方の倍数は FizzBuzz、それ以外は数そのもの）。",
+  "completionCondition": "python3 fizzbuzz.py 15 の出力が正しいこと",
+  "verification": {
+    "checks": [
+      {"type": "file_exists", "path": "fizzbuzz.py"},
+      {"type": "command", "command": "python3 fizzbuzz.py 15 | tr '\\n' ' '", "text": "1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz"}
+    ]
+  }
+}
