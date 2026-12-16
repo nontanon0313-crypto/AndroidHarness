@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-16T23:53:05.682001+09:00",
+    "generatedAt": "2026-12-17T00:08:12.703846+09:00",
     "appSha": "d739f52",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797432760510,
+    "resumptionLastRun": 1797433660605,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797426330152,
@@ -221,13 +221,15 @@
         {
             "id": "t17a-lean-model",
             "title": "T17A 自動で選んだモデル（軽量モード）での作業",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797432785903,
+            "updatedAt": 1797432812291,
             "workspaceKind": "EXECUTOR",
             "children": [],
-            "verifications": [],
+            "verifications": [
+                "command=python3 fizzbuzz.py 15 | tr '\\n' ' '\nok=true\n[確認用アプリで、作業場所の写し（1 ファイル）に対して実行]\nexit code: 0\nstdout: 1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz"
+            ],
             "errors": []
         }
     ],
