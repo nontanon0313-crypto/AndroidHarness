@@ -82,6 +82,7 @@ class ResultsReporter(
             val app = context.applicationContext as? com.androidharness.app.HarnessApp
             app?.container?.modelScout?.let { scout ->
                 put("modelScoutAt", scout.lastRunAt())
+                put("modelLimits", com.androidharness.app.llm.ModelCooldown.summary())
                 put("models", buildJsonArray {
                     for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
                         "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))

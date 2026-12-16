@@ -81,6 +81,19 @@ class FallbackProvider(
             else factory(current).streamChat(current, key, systemPrompt, messages, tools, options).collect { emit(it) }
             return@flow
         }
+        // 使用量の上限などで休ませているモデルは飛ばし、休んでいない切り替え先から始める（12/16 利用者の決定：無料分を使い回して止まらない）。
+        if (ModelCooldown.enabled && ModelCooldown.isCooling(current.id, current.model)) {
+            for (target in initialPolicy.targets) {
+                if (target in tried || ModelCooldown.isCooling(target.providerId, target.model)) continue
+                val candidate = resolve(target) ?: continue
+                if (!allowed(candidate, initialPolicy) || keyFor(candidate).isBlank()) continue
+                current = candidate
+                managedChanged = true
+                tried += target
+                emit(StreamEvent.ProviderChanged(current, "Resting model skipped · using ${current.name} · ${current.model}", persistSelection = false))
+                break
+            }
+        }
         while (true) {
             coroutineContext[TaskBudget]?.check()
             if (lastFailure != null && consent.policy()?.enabled != true) {
@@ -143,13 +156,20 @@ class FallbackProvider(
             val failed = failure ?: return@flow
             lastFailure = failed
             val kind = fallbackFailureKind(failed, cause)
-            if (output || kind == FallbackFailureKind.TERMINAL) {
+            // 送る量や回数の上限（413・429）と使い切り（402 など）は、そのモデルをしばらく休ませる。
+            val rotate = ModelCooldown.enabled
+            val limited = rotate && (kind == FallbackFailureKind.QUOTA || failed.code == 413 || failed.code == 429)
+            if (limited) ModelCooldown.cool(current.id, current.model,
+                (failed.retryAfterSeconds?.times(1000))?.coerceIn(60_000L, 3_600_000L) ?: ModelCooldown.DEFAULT_MS)
+            // 返事が始まる前の失敗なら、モデル固有の失敗（提供終了・道具の非対応など）でも次のモデルへ進む。
+            if (output || (!rotate && kind == FallbackFailureKind.TERMINAL)) {
                 emit(failed.copy(retryable = false))
                 return@flow
             }
+            if (kind == FallbackFailureKind.TERMINAL && !limited) ModelCooldown.cool(current.id, current.model, ModelCooldown.BROKEN_MS)
             val policy = consent.policy()?.takeIf { it.enabled && it.valid() }
             if (policy == null) { emit(failed.copy(retryable = false)); return@flow }
-            if (kind == FallbackFailureKind.TRANSIENT && attempts < policy.retries) {
+            if (kind == FallbackFailureKind.TRANSIENT && !limited && attempts < policy.retries) {
                 attempts++
                 val wait = RetryPolicy.delayMs(attempts)
                 emit(StreamEvent.Retrying(attempts, wait, "${current.name}: ${failed.message.take(160)}"))
@@ -158,8 +178,11 @@ class FallbackProvider(
             }
             val currentIndex = if (managedChanged) policy.targets.indexOf(FallbackTarget(current.id, current.model)) else -1
             var next: ProviderConfig? = null
-            for (target in policy.targets.drop(currentIndex + 1)) {
-                if (target in tried) continue
+            // 順に回す：今のモデルの次から最後まで、続けて先頭から今のモデルの手前まで。休ませているものは飛ばす。
+            val ordered = if (rotate) policy.targets.drop(currentIndex + 1) + policy.targets.take((currentIndex + 1).coerceAtLeast(0))
+                else policy.targets.drop(currentIndex + 1)
+            for (target in ordered) {
+                if (target in tried || (rotate && ModelCooldown.isCooling(target.providerId, target.model))) continue
                 val livePolicy = consent.policy()?.takeIf { it.enabled && it.valid() } ?: break
                 if (target !in livePolicy.targets) continue
                 val candidate = resolve(target) ?: continue
@@ -171,6 +194,7 @@ class FallbackProvider(
             val livePolicy = consent.policy()?.takeIf { it.enabled && it.valid() }
             if (next == null || livePolicy == null || FallbackTarget(next.id, next.model) !in livePolicy.targets ||
                 !allowed(next, livePolicy)) {
+                if (limited) ModelCooldown.recordAllLimited()
                 emit(failed.copy(message = "${current.name}: ${failed.message}\nNo allowed fallback model could continue. Review Fallbacks in the model picker.", retryable = false))
                 return@flow
             }

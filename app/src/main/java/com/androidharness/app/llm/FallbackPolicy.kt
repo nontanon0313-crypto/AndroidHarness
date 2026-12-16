@@ -20,7 +20,8 @@ data class FallbackPolicy(
             it.providerId.isNotBlank() && it.providerId.length <= 500 && it.model.isNotBlank() && it.model.length <= 500
         }
     companion object {
-        const val MAX_TARGETS = 4
+        // 無料のモデルを順に回すため、切り替え先を増やす（12/16）。
+        const val MAX_TARGETS = 8
         private val json = Json { ignoreUnknownKeys = true }
         fun decode(raw: String?): FallbackPolicy = raw?.let {
             runCatching { json.decodeFromString(serializer(), it).also { policy -> require(policy.valid()) } }.getOrNull()

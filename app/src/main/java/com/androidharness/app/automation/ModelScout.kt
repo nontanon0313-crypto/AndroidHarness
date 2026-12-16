@@ -74,11 +74,14 @@ class ModelScout(
             val ok = results.filter { it.ok }.sortedWith(compareByDescending<Probe> { it.score }.thenBy { it.latencyMs })
             if (ok.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
                 results.take(6).joinToString(" / ") { "${it.provider}:${it.model}=${it.error?.take(60)}" }
+            // たまたま使用量の上限（429）だったものは外さず、使えるものの後ろに入れて回す（12/16 利用者の決定）。
+            val limited = results.filter { !it.ok && it.error.orEmpty().startsWith("429") }.sortedByDescending { it.score }
             if (apply) {
-                LeanMode.setLean(context, ok.map { LeanMode.key(it.providerId, it.model) }.toSet())
+                val rotation = ok + limited
+                LeanMode.setLean(context, rotation.map { LeanMode.key(it.providerId, it.model) }.toSet())
                 val top = ok.first()
                 settings.setActiveSelection(top.providerId, top.model)
-                val targets = ok.drop(1).take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
+                val targets = rotation.drop(1).take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
                 if (targets.isNotEmpty()) settings.setFallbackPolicy(FallbackPolicy(enabled = true, targets = targets, retries = 2))
             }
             "使えるモデル ${ok.size} / 試した ${results.size}。選んだモデル: ${ok.first().provider}:${ok.first().model}" +

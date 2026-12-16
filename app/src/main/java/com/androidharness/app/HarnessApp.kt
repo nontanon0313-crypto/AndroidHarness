@@ -161,6 +161,8 @@ class HarnessApp : Application() {
             com.androidharness.app.diagnostics.ExitDiagnostics.record(this@HarnessApp)
             com.androidharness.app.agent.PlanApproval.appContext = this@HarnessApp
             com.androidharness.app.agent.LeanMode.appContext = this@HarnessApp
+            com.androidharness.app.llm.ModelCooldown.appContext = this@HarnessApp
+            com.androidharness.app.llm.ModelCooldown.enabled = true
             // 1 日に 1 回、使えるモデルを探して選び直す（サービスの提供終了や無料枠の変更に追従する）。
             if (System.currentTimeMillis() - container.modelScout.lastRunAt() > 24 * 60 * 60_000L) {
                 runCatching { container.modelScout.run(apply = true) }
