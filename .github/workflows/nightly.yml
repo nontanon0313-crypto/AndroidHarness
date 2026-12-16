@@ -109,7 +109,7 @@ jobs:
           printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > signing-keys/debug.keystore
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug -PdebugAbi=arm64-v8a :executor:assembleRunDebug :executor:assembleVerifyDebug --no-daemon --stacktrace
+        run: ./gradlew :app:assembleDebug -PdebugAbi=arm64-v8a :executor:assembleRunDebug :executor:assembleRun2Debug :executor:assembleRun3Debug :executor:assembleVerifyDebug --no-daemon --stacktrace
 
       - name: Stamp APK with date + commit
         id: apk
@@ -122,6 +122,8 @@ jobs:
           # 実行用アプリ（案A）。ハーネスはこの名前で見分けて、別に取り出す。
           cp executor/build/outputs/apk/run/debug/executor-run-debug.apk dist/executor-debug.apk
           cp executor/build/outputs/apk/verify/debug/executor-verify-debug.apk dist/verifier-debug.apk
+          cp executor/build/outputs/apk/run2/debug/executor-run2-debug.apk dist/executor2-debug.apk
+          cp executor/build/outputs/apk/run3/debug/executor-run3-debug.apk dist/executor3-debug.apk
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Publish matching optional GPU packages

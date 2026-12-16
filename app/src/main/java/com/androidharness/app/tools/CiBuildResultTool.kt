@@ -339,6 +339,8 @@ class CiBuildResultTool(
         private val HELPERS = listOf(
             Helper("executor-", EXECUTOR_PACKAGE, "executor.apk"),
             Helper("verifier-", "com.androidharness.verifier", "verifier.apk"),
+            Helper("executor2-", "com.androidharness.executor2", "executor2.apk"),
+            Helper("executor3-", "com.androidharness.executor3", "executor3.apk"),
         )
 
         /** 取り出した実行用アプリの APK が、端末に入っていないか、入っているものより新しいか。 */

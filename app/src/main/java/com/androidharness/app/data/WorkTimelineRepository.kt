@@ -59,6 +59,8 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         const val TASK_STATE_AWAITING_APPROVAL = "計画の承認待ち"
         /** 利用者が計画を却下した子タスク。親は計画を立て直す。 */
         const val TASK_STATE_REJECTED = "却下"
+        /** 利用者が直接渡した目標の「確認の内容」の承認待ち（GoalIntake）。承認されるまで動かない。 */
+        const val TASK_STATE_AWAITING_CHECK_APPROVAL = "確認の承認待ち"
 
         /**
          * API リクエスト 1 試行の結果文字列。

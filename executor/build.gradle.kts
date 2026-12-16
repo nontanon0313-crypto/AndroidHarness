@@ -27,6 +27,17 @@ android {
             applicationId = "com.androidharness.executor"
             manifestPlaceholders["appLabel"] = "AH Executor"
         }
+        // タスク同士の隔離を強める（12/17）：作業タスクを 3 つの実行用アプリに振り分ける（別の利用者 ID）。
+        create("run2") {
+            dimension = "role"
+            applicationId = "com.androidharness.executor2"
+            manifestPlaceholders["appLabel"] = "AH Executor 2"
+        }
+        create("run3") {
+            dimension = "role"
+            applicationId = "com.androidharness.executor3"
+            manifestPlaceholders["appLabel"] = "AH Executor 3"
+        }
         create("verify") {
             dimension = "role"
             applicationId = "com.androidharness.verifier"

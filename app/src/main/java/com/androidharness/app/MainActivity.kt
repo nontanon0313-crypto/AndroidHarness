@@ -320,7 +320,8 @@ class MainActivity : AppCompatActivity() {
         // Android が読めない（壊れた・書きかけの）ファイルは出さずに消す。
         if (runCatching { packageManager.getPackageArchiveInfo(apk.absolutePath, 0) }.getOrNull() == null) { apk.delete(); return }
         prefs.edit().putString("offered", key).putLong("offered_at", System.currentTimeMillis()).apply()
-        val label = when { apk.name.startsWith("ci-") -> "新しい版"; apk.name.startsWith("verifier") -> "確認用アプリ"; else -> "実行用アプリ" }
+        val label = when { apk.name.startsWith("ci-") -> "新しい版"; apk.name.startsWith("verifier") -> "確認用アプリ"
+            apk.name.startsWith("executor2") -> "実行用アプリ 2"; apk.name.startsWith("executor3") -> "実行用アプリ 3"; else -> "実行用アプリ" }
         val message = runCatching { com.androidharness.app.data.update.UpdateIntents.installApk(this, apk)
             if (again) "前回の${label}のインストールが反映されていません。もう一度インストール画面を開きます" else "${label}のインストール画面を開きます" }
             .getOrElse { "インストール画面を開けませんでした: ${it.message}" }

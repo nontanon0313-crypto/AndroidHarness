@@ -19,6 +19,30 @@ import java.io.File
 /** 実行用アプリへの道具一式の受け渡しを、作業場所（ExecutorFs）から使えるようにする置き場。起動時に設定する。 */
 object ExecutorRuntime {
     @Volatile var envSync: ExecutorEnvSync? = null
+    /** 実行用アプリごとの道具一式の受け渡し（実行用アプリ 2・3 にも同じものを渡す）。 */
+    @Volatile var envSyncFactory: ((String) -> ExecutorEnvSync)? = null
+    private val syncs = java.util.concurrent.ConcurrentHashMap<String, ExecutorEnvSync>()
+
+    fun envSyncFor(pkg: String): ExecutorEnvSync? =
+        if (pkg == ExecutorClient.PACKAGE) envSync else syncs[pkg] ?: envSyncFactory?.invoke(pkg)?.also { syncs[pkg] = it }
+
+    val SLOT_PACKAGES = listOf(ExecutorClient.PACKAGE, "com.androidharness.executor2", "com.androidharness.executor3")
+
+    /**
+     * タスクごとの作業場所（uri = "task:<id>"）を、3 つの実行用アプリに振り分ける。別の実行用アプリのタスクには、シェルでも届かない。
+     * 振り分け先が入っていなければ、最初の実行用アプリを使う。
+     */
+    fun slotFor(context: android.content.Context, uri: String?): String {
+        val id = uri?.takeIf { it.startsWith("task:") } ?: return ExecutorClient.PACKAGE
+        // 一度決めた振り分けは変えない（後から実行用アプリ 2・3 を入れても、作業中のファイルの場所が変わらないように）。
+        val prefs = context.getSharedPreferences("executor_slots", android.content.Context.MODE_PRIVATE)
+        prefs.getString(id, null)?.let { return it }
+        val pkg = SLOT_PACKAGES[(id.hashCode() and 0x7fffffff) % SLOT_PACKAGES.size]
+        val installed = runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+        val chosen = if (installed) pkg else ExecutorClient.PACKAGE
+        prefs.edit().putString(id, chosen).apply()
+        return chosen
+    }
 }
 
 class ExecutorEnvSync(

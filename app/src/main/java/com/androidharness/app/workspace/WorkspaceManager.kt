@@ -238,7 +238,7 @@ class WorkspaceManager(
     fun fsFor(project: ProjectEntity): WorkspaceFs = when {
         // 案A：実行用アプリの中の作業場所。ファイル操作もシェルも実行用アプリで行う。
         project.kind == KIND_EXECUTOR -> com.androidharness.app.executor.ExecutorFs(
-            com.androidharness.app.executor.ExecutorClient(context),
+            com.androidharness.app.executor.ExecutorClient(context, com.androidharness.app.executor.ExecutorRuntime.slotFor(context, project.uri)),
             // タスクごとの作業場所（uri = "task:<最上位のタスク>"）なら、そのタスク専用のフォルダ。
             project.uri?.takeIf { it.startsWith(TASK_URI_PREFIX) }?.let { "tasks/${it.removePrefix(TASK_URI_PREFIX)}" }
                 ?: "projects/${project.id}")

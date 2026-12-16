@@ -1007,6 +1007,10 @@ interface HarnessDao {
     @Query("SELECT * FROM usage_events WHERE sessionId = :sessionId ORDER BY rowId")
     fun usageEventsForSession(sessionId: String): Flow<List<UsageEventEntity>>
 
+    /** 使用量の日次のまとめ用（12/17）。 */
+    @Query("SELECT * FROM usage_events WHERE createdAt >= :since ORDER BY rowId")
+    suspend fun usageEventsSince(since: Long): List<UsageEventEntity>
+
     // usage events (per-model attribution)
     @Insert
     suspend fun insertUsageEvent(event: UsageEventEntity)

@@ -47,7 +47,7 @@ class ExecutorFs(val client: ExecutorClient, val base: String) : WorkspaceFs {
     /** シェルのコマンドを実行用アプリで実行する。 */
     suspend fun run(command: String, cwd: String, timeoutSec: Int): ShellRunResult {
         // 道具一式が判定側と同じになるようにしてから実行する（変わっていなければすぐ戻る）。
-        val env = ExecutorRuntime.envSync?.ensureQuick()
+        val env = ExecutorRuntime.envSyncFor(client.pkg)?.ensureQuick()
         val r = client.run(command, timeoutSec, cwd)
             ?: return ShellRunResult(-1, false, "", "実行用アプリが応答しませんでした。", ExecutionTier.APP_LINUX, NOTE)
         val note = if (env != null && !env.startsWith("ENV OK")) "$NOTE\n[toolchain not ready in the executor: $env]" else NOTE

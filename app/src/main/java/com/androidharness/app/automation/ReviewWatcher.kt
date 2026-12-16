@@ -42,8 +42,10 @@ class ReviewWatcher(
         for (pr in runCatching { Json.parseToJsonElement(text).jsonArray.map { it.jsonObject } }.getOrDefault(emptyList())) {
             val number = pr["number"]?.jsonPrimitive?.intOrNull ?: continue
             val head = pr["head"]?.jsonObject?.get("ref")?.jsonPrimitive?.contentOrNull.orEmpty()
-            if (!head.startsWith("ai/")) continue
-            val id = "review-pr-$number"
+            val sha = pr["head"]?.jsonObject?.get("sha")?.jsonPrimitive?.contentOrNull.orEmpty().take(7)
+            if (!head.startsWith("ai/") || sha.isEmpty()) continue
+            // 新しいコミットが送られたら（直した後など）、その版をもう一度レビューする。
+            val id = reviewId(number, sha)
             if (dao.getWorkTask(id) != null) continue
             if (dao.getWorkTask(TaskInbox.DEFAULT_PARENT) == null) continue
             val title = pr["title"]?.jsonPrimitive?.contentOrNull.orEmpty().take(80)
@@ -77,5 +79,8 @@ class ReviewWatcher(
         added
     }
 
-    companion object { const val REPO = TaskInbox.REPO }
+    companion object {
+        const val REPO = TaskInbox.REPO
+        fun reviewId(number: Int, sha: String) = "review-pr-$number-$sha"
+    }
 }

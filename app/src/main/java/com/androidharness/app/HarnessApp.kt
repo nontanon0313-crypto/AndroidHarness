@@ -476,7 +476,12 @@ class AppContainer(val appContext: Context) {
     /** CI の結果確認と成果物のインストール（T2-5）。ツールと、nightly 後の自動確認（CiUpdateWorker）で共用する。 */
     /** 実行用アプリ（案A）へ道具一式を渡す。作業場所（ExecutorFs）のシェルからも使う。 */
     val executorEnvSync = com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv)
-        .also { com.androidharness.app.executor.ExecutorRuntime.envSync = it }
+        .also {
+            com.androidharness.app.executor.ExecutorRuntime.envSync = it
+            com.androidharness.app.executor.ExecutorRuntime.envSyncFactory = { pkg ->
+                com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv, com.androidharness.app.executor.ExecutorClient(appContext, pkg))
+            }
+        }
         .also {
             // 案A / A5：実行用アプリが入っていれば、本体の権限でのコマンド実行を止める。
             com.androidharness.app.tools.WorkspaceToolRouting.executorInstalled =
@@ -495,6 +500,9 @@ class AppContainer(val appContext: Context) {
     /** 自動レビュー（12/17）：AI のプルリクエストにレビューのタスクを作る。 */
     val reviewWatcher: com.androidharness.app.automation.ReviewWatcher =
         com.androidharness.app.automation.ReviewWatcher(fetchClient, { github.accessToken() }, appContext, db.dao())
+    /** 成果物の通知・通知でのマージ・使用量の日次のまとめ（12/17）。 */
+    val supervision: com.androidharness.app.automation.Supervision = com.androidharness.app.automation.Supervision(
+        fetchClient, { github.accessToken() }, appContext, db.dao(), workspace)
     val modelScout: com.androidharness.app.automation.ModelScout = com.androidharness.app.automation.ModelScout(appContext, providers, settings)
     val taskInbox: com.androidharness.app.automation.TaskInbox = com.androidharness.app.automation.TaskInbox(fetchClient, { github.accessToken() }, appContext, db.dao(),
         hasTool = { name -> runCatching { registry.get(name) != null }.getOrDefault(false) })
@@ -529,6 +537,7 @@ class AppContainer(val appContext: Context) {
             // 深い調査・グラフとダッシュボード（12/17）。
             com.androidharness.app.tools.ResearchCollectTool { registry },
             com.androidharness.app.tools.MakeDashboardTool(),
+            com.androidharness.app.automation.ProposeGoalTool(db.dao(), appContext),
             // 案A / A4：隔離作業場所の Git の取得と送信は本体が仲介する。
             com.androidharness.app.executor.IsolatedGitCloneTool(shellRouter, appContext.cacheDir, { github.accessToken() }),
             com.androidharness.app.executor.IsolatedGitPushTool(shellRouter, appContext.cacheDir, { github.accessToken() })),
