@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-16T14:08:34.505884+09:00",
+    "generatedAt": "2026-12-16T14:24:01.432846+09:00",
     "appSha": "5178e52",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797397709339,
+    "resumptionLastRun": 1797398609756,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797307086250,
@@ -126,20 +126,6 @@
             "verifications": [
                 "command=cd kakeibo && rm -f kakeibo.json && python3 -m unittest -q test_kakeibo 2>&1 | tail -3\nok=true\n[確認用アプリで、作業場所の写し（73 ファイル）に対して実行]\nexit code: 0\nstdout: Ran 3 tests in 0.311s\n\nOK",
                 "command=cd kakeibo && rm -f kakeibo.json && python3 kakeibo.py add 2026-12-05 5000 rent && python3 kakeibo.py add 2026-12-01 1200 food && python3 kakeibo.py summary 2026-12\nok=true\n[確認用アプリで、作業場所の写し（73 ファイル）に対して実行]\nexit code: 0\nstdout: food 1200\nrent 5000"
-            ],
-            "errors": []
-        },
-        {
-            "id": "t14a-parallel-a",
-            "title": "T14A 同時に登録したタスク（A）と作業場所の分離",
-            "state": "完了",
-            "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797253438430,
-            "workspaceKind": "EXECUTOR",
-            "children": [],
-            "verifications": [
-                "command=test ! -e b.txt && test ! -e sum.py && test ! -d kakeibo && echo ISOLATED-A\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: ISOLATED-A"
             ],
             "errors": []
         },
