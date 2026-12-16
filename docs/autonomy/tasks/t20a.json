@@ -1,0 +1,14 @@
+{
+  "id": "t20a-deliverable",
+  "phase": 9,
+  "title": "T20A 成果物の通知",
+  "requiresTools": ["propose_goal", "supervision"],
+  "purpose": "ワークスペースに report.md を作る。1 行目は「# 成果物の通知の試験」、続けて、隔離作業場所で動いていることを確かめるため shell で uname -a と python3 --version を実行し、その出力を箇条書きで書く。",
+  "completionCondition": "report.md に見出しと 2 つの出力があること",
+  "verification": {
+    "checks": [
+      {"type": "file_contains", "path": "report.md", "text": "# 成果物の通知の試験"},
+      {"type": "file_contains", "path": "report.md", "text": "Python 3"}
+    ]
+  }
+}
