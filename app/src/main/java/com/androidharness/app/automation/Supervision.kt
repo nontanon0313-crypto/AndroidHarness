@@ -69,6 +69,12 @@ class Supervision(
     private suspend fun deliverables() {
         val ids = context.getSharedPreferences(TaskInbox.PREFS, Context.MODE_PRIVATE).getStringSet(TaskInbox.KEY_IDS, emptySet()).orEmpty()
         val done = prefs().getStringSet("delivered", emptySet()).orEmpty().toMutableSet()
+        // 初回は、すでに完了しているタスクを通知しない（過去の試験タスクをまとめて通知しないため）。
+        if (!prefs().getBoolean("delivered_init", false)) {
+            for (id in ids) if (dao.getWorkTask(id)?.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED) done += id
+            prefs().edit().putStringSet("delivered", done).putBoolean("delivered_init", true).apply()
+            return
+        }
         for (id in ids) {
             if (id in done) continue
             val task = dao.getWorkTask(id) ?: continue
