@@ -60,7 +60,8 @@ class TaskInbox(
         }
         // 結果の書き戻し（ResultsReporter）で、受け取り口から来たタスクだけを報告するために覚えておく。
         if (seen.isNotEmpty()) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putStringSet(KEY_IDS, seen.toSet()).apply()
+            .putStringSet(KEY_IDS, seen.toSet() + context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getStringSet(KEY_IDS, emptySet()).orEmpty().filter { it.startsWith("review-pr-") }).apply()
         // 新しいタスクを登録したら、15 分を待たずに再開の判定を動かす。
         if (added.isNotEmpty()) ResumptionWorker.scheduleNow(context)
         added
@@ -106,7 +107,8 @@ class TaskInbox(
          * 道具の名前では表せない、この版でできること。タスクの "requiresTools" に書ける。
          * verify-copies-git：確認用アプリへの写しに .git も含める（12/14）。
          */
-        val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace", "plan-approval")
+        val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace", "plan-approval",
+            "auto-review", "research", "dashboard")
         const val KEY_IDS = "ids"
         const val DIR = "docs/autonomy/tasks"
         private const val API = "https://api.github.com"

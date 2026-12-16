@@ -22,6 +22,7 @@ object LeanMode {
         "isolated_git_clone", "isolated_git_push",
         "git_status", "git_diff", "git_log", "git_commit", "git_push", "git_pull", "git_branch", "git_checkout",
         "github_api", "github_create_pull_request", "ci_build_result",
+        "research_collect", "make_dashboard",
     )
 
     private const val PREFS = "lean_mode"

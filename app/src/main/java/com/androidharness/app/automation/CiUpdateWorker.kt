@@ -28,6 +28,7 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
         return try {
             // main に置かれた新しい作業タスクを拾う（自動ループ）。失敗しても CI の確認は続ける。
             runCatching { app.container.taskInbox.sync() }
+            runCatching { app.container.reviewWatcher.scan() }
             runCatching { app.container.resultsReporter.report() }
             val ci = app.container.ciBuildResult
             ci.backgroundCheck()

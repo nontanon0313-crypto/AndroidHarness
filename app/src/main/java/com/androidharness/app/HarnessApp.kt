@@ -492,13 +492,16 @@ class AppContainer(val appContext: Context) {
     val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
     /** 作業タスクの受け取り口（自動ループ）。main の docs/autonomy/tasks の JSON を拾って登録する。 */
     /** 使えるモデルを探して自動で選ぶ（12/15）。 */
+    /** 自動レビュー（12/17）：AI のプルリクエストにレビューのタスクを作る。 */
+    val reviewWatcher: com.androidharness.app.automation.ReviewWatcher =
+        com.androidharness.app.automation.ReviewWatcher(fetchClient, { github.accessToken() }, appContext, db.dao())
     val modelScout: com.androidharness.app.automation.ModelScout = com.androidharness.app.automation.ModelScout(appContext, providers, settings)
     val taskInbox: com.androidharness.app.automation.TaskInbox = com.androidharness.app.automation.TaskInbox(fetchClient, { github.accessToken() }, appContext, db.dao(),
         hasTool = { name -> runCatching { registry.get(name) != null }.getOrDefault(false) })
     /** 結果の書き戻し（自動ループ）。harness-results ブランチに試験タスクの結果を書く。 */
     val resultsReporter: com.androidharness.app.automation.ResultsReporter = com.androidharness.app.automation.ResultsReporter(fetchClient, { github.accessToken() }, appContext, db.dao())
 
-    val registry = ToolRegistry.default(
+    val registry: ToolRegistry = ToolRegistry.default(
         fetchClient, todoStore, backgroundProcesses, linuxEnv, shizuku, shellRouter, skills, codeGraph,
         imageStore = images,
         browserController = browser,
@@ -523,6 +526,9 @@ class AppContainer(val appContext: Context) {
         extraTools = listOf(ciBuildResult, com.androidharness.app.executor.ExecutorCheckTool(appContext, executorEnvSync),
             com.androidharness.app.automation.LoopStatusTool(appContext, taskInbox, resultsReporter),
             com.androidharness.app.automation.ModelScoutTool(modelScout),
+            // 深い調査・グラフとダッシュボード（12/17）。
+            com.androidharness.app.tools.ResearchCollectTool { registry },
+            com.androidharness.app.tools.MakeDashboardTool(),
             // 案A / A4：隔離作業場所の Git の取得と送信は本体が仲介する。
             com.androidharness.app.executor.IsolatedGitCloneTool(shellRouter, appContext.cacheDir, { github.accessToken() }),
             com.androidharness.app.executor.IsolatedGitPushTool(shellRouter, appContext.cacheDir, { github.accessToken() })),
