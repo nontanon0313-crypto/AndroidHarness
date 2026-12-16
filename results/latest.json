@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-17T04:06:23.104097+09:00",
+    "generatedAt": "2026-12-17T04:10:05.398748+09:00",
     "appSha": "979050c",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797447979509,
+    "resumptionLastRun": 1797448103348,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797426330152,
@@ -30,6 +30,18 @@
     ],
     "activeModel": "96b70f6d-6ad8-4538-a5ee-a01cedafa7a4:openai/gpt-oss-120b",
     "tasks": [
+        {
+            "id": "review-pr-1",
+            "title": "レビュー: PR #1 T16A: wordcount を追加",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797448205381,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
         {
             "id": "t11a-isolated-sum",
             "title": "T11A 隔離作業場所での作業",
@@ -235,23 +247,25 @@
         {
             "id": "t18a-deep-research",
             "title": "T18A 深い調査（出典つきの報告書）",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797447983159,
+            "updatedAt": 1797448103321,
             "workspaceKind": "EXECUTOR",
             "children": [],
-            "verifications": [],
+            "verifications": [
+                "command=grep -c '^## \\[' research/android-python-schedule/sources.md\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 9"
+            ],
             "errors": []
         },
         {
             "id": "t19a-dashboard",
             "title": "T19A 集計とダッシュボード",
-            "state": "未着手",
+            "state": "完了",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797447983098,
-            "workspaceKind": null,
+            "updatedAt": 1797448062055,
+            "workspaceKind": "EXECUTOR",
             "children": [],
             "verifications": [],
             "errors": []
