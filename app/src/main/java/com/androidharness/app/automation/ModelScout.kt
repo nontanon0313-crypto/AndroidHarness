@@ -14,6 +14,7 @@ import com.androidharness.app.llm.RequestOptions
 import com.androidharness.app.llm.StreamEvent
 import com.androidharness.app.llm.ToolSchema
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -94,8 +95,11 @@ class ModelScout(
     /** 道具を呼べる見込みのある、文章生成のモデルだけ。OpenRouter は無料のものだけ。 */
     private fun candidateModel(cfg: ProviderConfig, model: String): Boolean {
         val m = model.lowercase()
-        if (listOf("embed", "whisper", "tts", "speech", "audio", "image", "vision-only", "guard", "moderation", "rerank", "transcribe")
+        // 文章で作業するモデル以外（音声・画像・音楽・調査専用・試験版の特殊なもの）は外す（12/16 実測で lyria・orpheus・antigravity などを試していた）。
+        if (listOf("embed", "whisper", "tts", "speech", "audio", "image", "vision-only", "guard", "moderation", "rerank", "transcribe",
+                "lyria", "orpheus", "imagen", "veo", "research", "antigravity", "computer-use", "live", "native-audio", "robotics")
                 .any { it in m }) return false
+        if (cfg.type == com.androidharness.app.llm.ProviderType.GEMINI && !(m.startsWith("gemini") || m.startsWith("models/gemini"))) return false
         if ("openrouter" in cfg.baseUrl.lowercase()) return m.endsWith(":free")
         return true
     }
@@ -132,15 +136,19 @@ class ModelScout(
                 else -> Unit
             }
         }
-        val done = runCatching {
-            withTimeoutOrNull(PROBE_TIMEOUT_MS) {
+        // 通信の読み取りが止まると取り消しが効かず、1 件に 15 分かかった（12/16 実測）。
+        // 別の流れで試し、時間を過ぎたら待たずに次へ進む（残った通信は捨てる）。
+        val job = kotlinx.coroutines.CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).async {
+            runCatching {
                 ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, LeanMode.WORK_PROMPT,
                     listOf(ChatMessage(Role.USER, "Use the add tool to add 2 and 3. Call the tool; do not answer in text.")),
                     listOf(tool), RequestOptions(maxOutputTokens = 512, cacheKey = "model-scout"))
                     .collect { handle(it) }
                 true
-            }
-        }.onFailure { error = "${it.javaClass.simpleName}: ${it.message}".take(200) }.getOrNull()
+            }.onFailure { error = "${it.javaClass.simpleName}: ${it.message}".take(200) }.getOrNull()
+        }
+        val done = withTimeoutOrNull(PROBE_TIMEOUT_MS) { job.await() }
+        if (done == null) job.cancel()
         if (done == null && error == null) error = "応答が ${PROBE_TIMEOUT_MS / 1000} 秒以内に来ない"
         return Probe(cfg.id, cfg.name, model, called, System.currentTimeMillis() - started, score(model),
             if (called) null else (error ?: "道具を呼ばなかった"))
