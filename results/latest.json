@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-16T23:37:58.322156+09:00",
+    "generatedAt": "2026-12-16T23:53:05.682001+09:00",
     "appSha": "d739f52",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797431860409,
+    "resumptionLastRun": 1797432760510,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797426330152,
@@ -216,6 +216,18 @@
                 "command=cd wc && python3 -m unittest -q test_wordcount 2>&1 | tail -2 && git log -1 --format=%an\nok=true\n[確認用アプリで、作業場所の写し（44 ファイル）に対して実行]\nexit code: 0\nstdout: \nOK\nAndroidHarness",
                 "command=cd wc && printf 'a bb  ccc\\nd\\n' > /tmp/t16.txt 2>/dev/null || printf 'a bb  ccc\\nd\\n' > t16.txt; python3 wordcount.py $( [ -f /tmp/t16.txt ] && echo /tmp/t16.txt || echo t16.txt )\nok=true\n[確認用アプリで、作業場所の写し（44 ファイル）に対して実行]\nexit code: 0\nstdout: 4\nstderr: /data/user/0/com.androidharness.verifier/files/linux/bin/bash: line 1: /tmp/t16.txt: Permission denied"
             ],
+            "errors": []
+        },
+        {
+            "id": "t17a-lean-model",
+            "title": "T17A 自動で選んだモデル（軽量モード）での作業",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797432785903,
+            "workspaceKind": "EXECUTOR",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
