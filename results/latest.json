@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T03:26:54.467450+09:00",
+    "generatedAt": "2026-12-18T03:42:09.202097+09:00",
     "appSha": "15dbee5",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797531909056,
+    "resumptionLastRun": 1797532809114,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 30,
-    "learned": 7,
+    "learned": 8,
     "knowledge": [
+        "k-6c17b454 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW 時間とツール] レビュー作業の所要時間が 0 分でトークン使用が少なくても、http_request、list_dir、read_file、shell、write_file の全ツールが使用されていれば成功とみなす。",
+        "k-7af531c0 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW 初回合格] 初回の確認で合格 (true) だった場合、再レビューややり直しは不要と判断し、作業を SUCCESS と記録する。",
+        "k-746f93c4 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW ツール使用] PR のレビューでは、まず http_request で PR の diff を取得し、list_dir で変更されたファイルを列挙、read_file で対象コードを確認、必要に応じて shell でローカルテストを実行し、問題がなければ write_file でレビューコメントを残す。",
         "k-7468c4a8 ACTIVE PITFALL c=0.30 0/0 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。",
         "k-e06c2694 ACTIVE PITFALL c=0.30 0/0 [CODE python] ツール使用前に現在有効なツール一覧を確認せずに python を指定すると、許可外ツール呼び出しで失敗する。",
         "k-774f0215 ACTIVE PITFALL c=0.30 0/0 [CODE python] Python ツールが有効化されていない状態で呼び出すと、モデルが即座に TASK_FAILED で停止し、再実行できない。",
