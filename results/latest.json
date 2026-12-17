@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T03:11:39.706949+09:00",
+    "generatedAt": "2026-12-18T03:26:54.467450+09:00",
     "appSha": "15dbee5",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797531008962,
+    "resumptionLastRun": 1797531909056,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 30,
-    "learned": 6,
+    "learned": 7,
     "knowledge": [
+        "k-7468c4a8 ACTIVE PITFALL c=0.30 0/0 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。",
+        "k-e06c2694 ACTIVE PITFALL c=0.30 0/0 [CODE python] ツール使用前に現在有効なツール一覧を確認せずに python を指定すると、許可外ツール呼び出しで失敗する。",
+        "k-774f0215 ACTIVE PITFALL c=0.30 0/0 [CODE python] Python ツールが有効化されていない状態で呼び出すと、モデルが即座に TASK_FAILED で停止し、再実行できない。",
         "k-30fce199 ACTIVE PITFALL c=0.30 0/0 [CODE ツール呼び出し数] 初回のコード実行確認が合格でも、続くツール呼び出し（shell, list_dir, write_file 等）が重なると、すぐにレートリミットに達し失敗する。",
         "k-d2abc402 ACTIVE PITFALL c=0.30 0/0 [CODE トークン数] 1回のタスクで使用したトークンが約5万でも、クォータ超過で HTTP 429 が返りタスクが失敗することがある。",
         "k-d1441ddf ACTIVE PITFALL c=0.30 0/0 [CODE retry] レートリミットエラーが返った直後にすぐ再実行すると再度失敗するため、一定時間の待機（バックオフ）を入れるリトライロジックが必要。",
