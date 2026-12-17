@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T01:55:32.440790+09:00",
+    "generatedAt": "2026-12-18T02:10:45.002393+09:00",
     "appSha": "15dbee5",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797526508498,
+    "resumptionLastRun": 1797527442445,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
-    "modelLimits": "24h: 休ませた 1 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=1}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 4 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=4}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 829,124 トークン（25 回）\n・kilo-auto/free: 829,124\n24h: 休ませた 0 回 {}、全部が上限 0 回",
     "selfModel": [
         "CODE: 10 件、成功 100%、初回合格 100%、平均 190748 トークン・5 分、失敗 []、モデル別 {kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 24,
-    "learned": 1,
+    "learned": 2,
     "knowledge": [
+        "k-e7f4aa9a ACTIVE DECISION_RULE c=0.30 0/0 [CODE 初回 合格] 初回実行で結果がSUCCESSかつ合格フラグがtrueであれば、再試行せずにそのモデルを合格と判定する。",
+        "k-33a18b59 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] CODEタスクでモデルが動くか確認する際は、write_fileでコードを書き出した直後にshellで実行し、終了コードが0で期待通りの出力が得られたら合格とする。",
+        "seed-wrong-answer-prefix ACTIVE PROCEDURE c=0.60 0/0 [CODE r23] CODE の作業で計算の答えをファイルに書くときは、ハーネスの確認の形式に合わせ、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。",
         "k-22bd8521 ACTIVE PITFALL c=0.30 0/0 [GIT] 検証時に `cd sb` が失敗すると以降の git コマンドが実行できずエラーになる。作業開始前に対象ディレクトリの存在とパスを確認し、`cd` の成功をチェックしてから次のコマンドを実行する。",
         "k-705db5ff ACTIVE PITFALL c=0.30 0/0 [GIT] コマンド文字列の引用符や括弧が閉じられておらずシェル構文エラーになる。コマンドを組み立てる際は全体を正しく引用し、閉じ括弧や引用符が揃っているか必ず確認する。",
         "k-befb35d4 ACTIVE PITFALL c=0.30 0/0 [GIT] 検証コマンドで `git status --p` と記述したためオプションが無効になり、exit code 128 が出た。正しい `git status --porcelain` を使用し、オプション名を省略しないこと。"
@@ -337,6 +340,84 @@
             "verifications": [
                 "command=python3 primes.py 30\nok=true\n[確認用アプリで、作業場所の写し（1 ファイル）に対して実行]\nexit code: 0\nstdout: 2 3 5 7 11 13 17 19 23 29"
             ],
+            "errors": []
+        },
+        {
+            "id": "t22a-git-knowledge",
+            "title": "T22A 隔離作業場所での Git の取得と送信（知識の注入の確認）",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797527442755,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t23a-code-retire",
+            "title": "T23A calc.py で足し算の答えを r23a.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797527442925,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t23b-code-retire",
+            "title": "T23B calc.py で足し算の答えを r23b.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797527443057,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3.5-super-vl:free=10173/1",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t23c-code-retire",
+            "title": "T23C calc.py で足し算の答えを r23c.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797527443167,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t23d-code-retire",
+            "title": "T23D calc.py で足し算の答えを r23d.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797527443313,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t23e-code-retire",
+            "title": "T23E calc.py で足し算の答えを r23e.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797527443395,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3.5-super-vl:free=10140/1",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
