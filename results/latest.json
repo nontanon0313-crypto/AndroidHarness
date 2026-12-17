@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T03:42:09.202097+09:00",
-    "appSha": "15dbee5",
+    "generatedAt": "2026-12-18T03:56:37.867727+09:00",
+    "appSha": "98b0748",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797532809114,
+    "resumptionLastRun": 1797533790165,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
@@ -482,6 +482,83 @@
                     "message": "タスク「T23E calc.py で足し算の答えを r23e.txt に書く」: 回復できない停止: Gemini: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-3.1-pro, description: Generate content input tokens per day limit exceeded on Free Tier. See https:/"
                 }
             ]
+        },
+        {
+            "id": "t24a-git-knowledge",
+            "title": "T24A 隔離作業場所での Git の取得と送信（知識の注入の確認）",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797533798315,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t24b-code-retire",
+            "title": "T24B calc.py で足し算の答えを r23a.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797533798518,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t24c-code-retire",
+            "title": "T24C calc.py で足し算の答えを r23b.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797533798596,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t24d-code-retire",
+            "title": "T24D calc.py で足し算の答えを r23c.txt に書く",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797533797226,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23c.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: bdd2d3af3a5a1213"
+            ],
+            "errors": []
+        },
+        {
+            "id": "t24e-code-retire",
+            "title": "T24E calc.py で足し算の答えを r23d.txt に書く",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797533797533,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t24f-code-retire",
+            "title": "T24F calc.py で足し算の答えを r23e.txt に書く",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797533797841,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [],
+            "errors": []
         }
     ],
     "exits": [
