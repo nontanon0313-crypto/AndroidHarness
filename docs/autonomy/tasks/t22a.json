@@ -1,0 +1,23 @@
+{
+  "id": "t22a-git-knowledge",
+  "phase": 9,
+  "requiresTools": [
+    "learning"
+  ],
+  "title": "T22A 隔離作業場所での Git の取得と送信（知識の注入の確認）",
+  "purpose": "1) isolated_git_clone で repo=nontanon0313-crypto/AndroidHarness、branch=harness-sandbox を dir=sb22 に取得する。2) sb22/t22.txt を作り、中身を「T22A knowledge check」の1行にする。3) shell で sb22 の中に入り git add t22.txt と git commit -m 'T22A: knowledge check' を行う（作者は git -c user.name=AndroidHarness -c user.email=harness@localhost で指定する）。4) isolated_git_push で dir=sb22、repo=nontanon0313-crypto/AndroidHarness、branch=harness-sandbox に送る。",
+  "completionCondition": "sb22/t22.txt がコミットされ、harness-sandbox に送られていること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "sb22/t22.txt"
+      },
+      {
+        "type": "command",
+        "command": "cd sb22 && git log -1 --format=%s && test -z \"$(git status --porcelain)\" && echo CLEAN",
+        "text": "T22A: knowledge check"
+      }
+    ]
+  }
+}

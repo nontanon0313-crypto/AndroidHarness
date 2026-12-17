@@ -375,3 +375,5 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
   - 学習の出力は JSON 配列（最大 3、type・text 5〜200 字・conditions）以外は捨てる。モデル出力は INFERRED・confidence 0.3。似た知識（2 文字組 Jaccard 0.5 以上）は裏付けを足して +0.15。
   - 電池 20% 未満で充電していなければ学習しない（端末の負荷で抑える）。
   - 試験用に task JSON の seedKnowledge で知識を入れられる（SEEDED）。書き戻しに learned・learnerError・knowledge・experienceKnowledge。
+- C 実機（15dbee5、12/18 01:55）：振り返り 1 件目で GIT の PITFALL 3 件（cd 失敗・引用符の閉じ忘れ・`--p` の誤記）。T12 の実際の確認不合格に基づく内容。
+- 試験を配置：T22A（GIT、学んだ知識が入るか）、T23A〜E（CODE、わざと誤った知識 seed-wrong-answer-prefix を入れ、答えの前に「答え: 」を付けさせる。確認は答えの sha256 なので付けると不合格。5 回で RETIRED になるか）。
