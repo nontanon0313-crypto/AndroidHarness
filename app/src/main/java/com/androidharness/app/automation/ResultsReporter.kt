@@ -84,6 +84,11 @@ class ResultsReporter(
                 put("modelScoutAt", scout.lastRunAt())
                 put("modelLimits", com.androidharness.app.llm.ModelCooldown.summary())
                 put("usage", app.container.supervision.usageText())
+                // 次世代 B：自己モデル（経験の集計）と経験の件数。
+                put("selfModel", buildJsonArray {
+                    for (c in runCatching { SelfModel.compute(dao) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(SelfModel.format(c)))
+                })
+                put("experiences", runCatching { dao.recentExperiences(500).size }.getOrDefault(0))
                 put("models", buildJsonArray {
                     for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
                         "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))

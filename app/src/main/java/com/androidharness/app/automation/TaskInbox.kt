@@ -108,7 +108,7 @@ class TaskInbox(
          * verify-copies-git：確認用アプリへの写しに .git も含める（12/14）。
          */
         val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace", "plan-approval",
-            "auto-review", "research", "dashboard", "supervision", "report-models")
+            "auto-review", "research", "dashboard", "supervision", "report-models", "experience")
         const val KEY_IDS = "ids"
         const val DIR = "docs/autonomy/tasks"
         private const val API = "https://api.github.com"

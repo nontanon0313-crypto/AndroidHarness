@@ -1007,6 +1007,31 @@ interface HarnessDao {
     @Query("SELECT * FROM usage_events WHERE sessionId = :sessionId ORDER BY rowId")
     fun usageEventsForSession(sessionId: String): Flow<List<UsageEventEntity>>
 
+    // ── 次世代 B：経験・知識・タスクの評価 ──
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertExperience(e: ExperienceEntity): Long
+
+    @Query("SELECT * FROM experiences ORDER BY createdAt DESC LIMIT :limit")
+    suspend fun recentExperiences(limit: Int): List<ExperienceEntity>
+
+    @Query("SELECT COUNT(*) FROM experiences WHERE taskId = :taskId")
+    suspend fun experienceCount(taskId: String): Int
+
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun upsertKnowledge(k: KnowledgeEntity)
+
+    @Query("SELECT * FROM knowledge WHERE status != 'RETIRED' ORDER BY confidence DESC LIMIT :limit")
+    suspend fun activeKnowledge(limit: Int): List<KnowledgeEntity>
+
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun upsertTaskMeta(m: TaskMetaEntity)
+
+    @Query("SELECT * FROM task_meta WHERE taskId = :taskId")
+    suspend fun taskMeta(taskId: String): TaskMetaEntity?
+
+    @Query("SELECT * FROM work_tasks WHERE progressState IN ('完了', '失敗') ORDER BY updatedAt DESC LIMIT :limit")
+    suspend fun recentFinishedTasks(limit: Int): List<WorkTaskEntity>
+
     /** 使用量の日次のまとめ用（12/17）。 */
     @Query("SELECT * FROM usage_events WHERE createdAt >= :since ORDER BY rowId")
     suspend fun usageEventsSince(since: Long): List<UsageEventEntity>
@@ -1674,8 +1699,11 @@ interface HarnessDao {
         TaskExecutionEntity::class,
         ExecutionEventEntity::class,
         WorkTaskPermissionEntity::class,
+        TaskMetaEntity::class,
+        ExperienceEntity::class,
+        KnowledgeEntity::class,
     ],
-    version = 35,
+    version = 36,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -2256,8 +2284,92 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_work_tasks_progressState ON work_tasks(progressState)")
             }
         }
+
+        /** 次世代（フェーズ B）：タスクの評価・経験・知識の表を足す。既存の表は変えない。 */
+        val MIGRATION_35_36 = object : androidx.room.migration.Migration(35, 36) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS task_meta (taskId TEXT NOT NULL, kind TEXT NOT NULL, origin TEXT NOT NULL, " +
+                    "value REAL NOT NULL, urgency REAL NOT NULL, cost REAL NOT NULL, risk REAL NOT NULL, fingerprint TEXT, " +
+                    "createdAt INTEGER NOT NULL, PRIMARY KEY(taskId))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS experiences (id TEXT NOT NULL, taskId TEXT NOT NULL, goalId TEXT, " +
+                    "category TEXT NOT NULL, title TEXT NOT NULL, models TEXT, tokens INTEGER NOT NULL, minutes INTEGER NOT NULL, " +
+                    "attempts INTEGER NOT NULL, outcome TEXT NOT NULL, verifyPassedFirst INTEGER NOT NULL, errorClasses TEXT, " +
+                    "toolsUsed TEXT, knowledgeUsed TEXT, createdAt INTEGER NOT NULL, PRIMARY KEY(id))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS knowledge (id TEXT NOT NULL, type TEXT NOT NULL, text TEXT NOT NULL, " +
+                    "conditions TEXT NOT NULL, evidence TEXT NOT NULL, source TEXT NOT NULL, confidence REAL NOT NULL, " +
+                    "uses INTEGER NOT NULL, successesWhenUsed INTEGER NOT NULL, lastUsedAt INTEGER, status TEXT NOT NULL, " +
+                    "createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL, PRIMARY KEY(id))")
+            }
+        }
     }
 }
+
+/** タスクの種類・出どころ・評価（次世代 B）。work_tasks を変えずに横に持つ。 */
+@Entity(tableName = "task_meta")
+data class TaskMetaEntity(
+    @PrimaryKey val taskId: String,
+    /** GOAL_LONG／GOAL_MID／TASK／LEARNING／IMPROVEMENT */
+    val kind: String,
+    /** USER／CLAUDE／DISCOVERY／REVIEW */
+    val origin: String,
+    val value: Double,
+    val urgency: Double,
+    val cost: Double,
+    val risk: Double,
+    /** 重複防止の指紋。 */
+    val fingerprint: String?,
+    val createdAt: Long,
+)
+
+/** 経験：作業タスク 1 件の結果（次世代 B）。既存の記録からプログラムで作る。 */
+@Entity(tableName = "experiences")
+data class ExperienceEntity(
+    @PrimaryKey val id: String,
+    val taskId: String,
+    /** 最上位（マスタープラン直下）のタスク。 */
+    val goalId: String?,
+    /** 作業の種類（CODE／GIT／RESEARCH／DATA／REVIEW／OTHER）。 */
+    val category: String,
+    val title: String,
+    /** 使ったモデルと量（例 "gpt-oss-120b=7077/1, …"）。 */
+    val models: String?,
+    val tokens: Long,
+    val minutes: Long,
+    /** 再開・やり直しの回数。 */
+    val attempts: Int,
+    /** SUCCESS／FAIL */
+    val outcome: String,
+    /** 最初の完了確認で合格したか。 */
+    val verifyPassedFirst: Boolean,
+    val errorClasses: String?,
+    val toolsUsed: String?,
+    /** この作業の文脈に入れた知識の id（フェーズ C）。 */
+    val knowledgeUsed: String?,
+    val createdAt: Long,
+)
+
+/** 知識：経験から得た事実・手順・落とし穴・判断の決まり（次世代 C で使う）。 */
+@Entity(tableName = "knowledge")
+data class KnowledgeEntity(
+    @PrimaryKey val id: String,
+    /** FACT／PROCEDURE／PITFALL／DECISION_RULE */
+    val type: String,
+    val text: String,
+    /** 当てはまる条件（作業の種類・道具など）。 */
+    val conditions: String,
+    /** 元の経験の id（カンマ区切り）。 */
+    val evidence: String,
+    /** OBSERVED（記録で確認）／INFERRED（モデルの推測） */
+    val source: String,
+    val confidence: Double,
+    val uses: Int,
+    val successesWhenUsed: Int,
+    val lastUsedAt: Long?,
+    /** ACTIVE／SUSPECT／RETIRED */
+    val status: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
 
 /**
  * 作業タスクの権限・許可・禁止記録。
