@@ -103,6 +103,11 @@ class ResultsReporter(
                         val session = t.sessionId?.let { dao.session(it) }
                         val project = session?.projectId?.let { dao.project(it) }
                         put("workspaceKind", project?.kind)
+                        // このタスクで使われたモデルとトークン量（自動で選んだモデルで動いたかを確かめる）。
+                        t.sessionId?.let { sid ->
+                            val ev = runCatching { dao.usageEventsForSession(sid).first() }.getOrDefault(emptyList())
+                            put("models", ev.groupBy { it.model }.entries.joinToString(", ") { (m, v) -> "$m=${v.sumOf { it.inputTokens + it.outputTokens }}/${v.size}" })
+                        }
                         // AI が plan_subtasks で分けた子タスク（目標から自分で立てたタスク）。
                         put("children", buildJsonArray {
                             for (c in dao.getWorkTasks(id).take(20)) add(buildJsonObject {
