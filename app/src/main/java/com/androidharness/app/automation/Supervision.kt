@@ -193,11 +193,15 @@ class Supervision(
         fun action(act: String, code: Int) = PendingIntent.getBroadcast(context, number * 4 + code,
             Intent(context, MergeReceiver::class.java).setAction(act).putExtra(EXTRA_PR, number),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val text = "レビューは「承認」でした。マージしますか。\n「$title」\n\n" + verdict.take(1500)
+        val text = "レビューは「承認」でした。下の「マージ」「見送り」で決めてください（本文を押すと GitHub で中身を見られます）。\n「$title」\n\n" + verdict.take(1500)
         nm.notify(mergeNotificationId(number), Notification.Builder(context, AgentService.RESULTS_CHANNEL_ID)
             .setContentTitle("PR #$number をマージしますか").setContentText(text.replace('\n', ' ').take(180))
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            // 本文を押したら、プルリクエストの画面（GitHub）を開いて差分とレビューを見られるようにする（12/17 利用者：本文を押しても何も起きない）。
+            .setContentIntent(PendingIntent.getActivity(context, number * 4 + 3,
+                Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/${TaskInbox.REPO}/pull/$number")),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .addAction(Notification.Action.Builder(null, "マージ", action(ACTION_MERGE, 1)).build())
             .addAction(Notification.Action.Builder(null, "見送り", action(ACTION_SKIP, 2)).build())
             .setAutoCancel(true).build())
