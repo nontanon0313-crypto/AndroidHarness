@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-17T11:29:22.814613+09:00",
+    "generatedAt": "2026-12-17T11:36:14.714533+09:00",
     "appSha": "09c5408",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797474558620,
+    "resumptionLastRun": 1797474574285,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797426330152,
-    "modelLimits": "24h: 休ませた 0 回 {}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 1 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=1}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 829,124 トークン（25 回）\n・kilo-auto/free: 829,124\n24h: 休ませた 0 回 {}、全部が上限 0 回",
     "models": [
         "NG Gemini:deep-research-max-preview-04-2026 841ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https:",
@@ -313,14 +313,16 @@
         {
             "id": "t21a-active-model",
             "title": "T21A 選ばれているモデルで作業タスクが動くか",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797474562966,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797474574271,
             "workspaceKind": "EXECUTOR",
-            "models": "",
+            "models": "openai/gpt-oss-120b=7077/1, nvidia/nemotron-3.5-super-vl:free=20401/2",
             "children": [],
-            "verifications": [],
+            "verifications": [
+                "command=python3 primes.py 30\nok=true\n[確認用アプリで、作業場所の写し（1 ファイル）に対して実行]\nexit code: 0\nstdout: 2 3 5 7 11 13 17 19 23 29"
+            ],
             "errors": []
         }
     ],
