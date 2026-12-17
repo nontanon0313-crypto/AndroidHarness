@@ -21,8 +21,12 @@ class ExperienceRecorder(private val dao: HarnessDao) {
         for (t in dao.recentFinishedTasks(limit)) {
             if (t.parentId == null) continue // マスタープランそのものは除く
             if (dao.experienceCount(t.id) > 0) continue
-            dao.insertExperience(build(t))
-            made++
+            val e = build(t)
+            if (dao.insertExperience(e) >= 0) {
+                // 次世代 C：入れた知識の使用回数と成功を数え、成績を判定し直す。
+                runCatching { KnowledgeBase.applyOutcome(e) }
+                made++
+            }
         }
         return made
     }
@@ -47,7 +51,7 @@ class ExperienceRecorder(private val dao: HarnessDao) {
             verifyPassedFirst = errors.none { it.errorClass == "VERIFICATION_FAILED" },
             errorClasses = errors.map { it.errorClass }.distinct().joinToString(",").ifEmpty { null },
             toolsUsed = tools.entries.sortedByDescending { it.value }.joinToString(",") { "${it.key}=${it.value}" }.ifEmpty { null },
-            knowledgeUsed = null,
+            knowledgeUsed = KnowledgeBase.usedBy(t.id).joinToString(",").ifEmpty { null },
             createdAt = System.currentTimeMillis(),
         )
     }

@@ -89,6 +89,17 @@ class ResultsReporter(
                     for (c in runCatching { SelfModel.compute(dao) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(SelfModel.format(c)))
                 })
                 put("experiences", runCatching { dao.recentExperiences(500).size }.getOrDefault(0))
+                // 次世代 C：知識（種類・状態・確からしさ・使った回数／そのときの成功）と学習の状況。
+                put("learned", app.container.learner.learnedCount())
+                app.container.learner.lastError()?.let { put("learnerError", it) }
+                put("knowledge", buildJsonArray {
+                    for (k in runCatching { dao.allKnowledge(40) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(
+                        "${k.id} ${k.status} ${k.type} c=${"%.2f".format(k.confidence)} ${k.successesWhenUsed}/${k.uses} [${k.conditions}] ${k.text}".take(300)))
+                })
+                put("experienceKnowledge", buildJsonArray {
+                    for (e in runCatching { dao.recentExperiences(500) }.getOrDefault(emptyList()).filter { it.knowledgeUsed != null })
+                        add(kotlinx.serialization.json.JsonPrimitive("${e.taskId} ${e.outcome} first=${e.verifyPassedFirst} ${e.tokens}tok ${e.minutes}分 k=${e.knowledgeUsed}"))
+                })
                 put("models", buildJsonArray {
                     for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
                         "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))

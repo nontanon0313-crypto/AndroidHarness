@@ -56,7 +56,10 @@ class TaskInbox(
             seen += task.id
             if (dao.getWorkTask(task.id) != null) continue
             if (task.parentId != null && dao.getWorkTask(task.parentId) == null) continue
-            if (dao.insertWorkTaskIfAbsent(task) >= 0) added += task.id
+            if (dao.insertWorkTaskIfAbsent(task) >= 0) {
+                added += task.id
+                seedKnowledge(obj)
+            }
         }
         // 結果の書き戻し（ResultsReporter）で、受け取り口から来たタスクだけを報告するために覚えておく。
         if (seen.isNotEmpty()) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -65,6 +68,26 @@ class TaskInbox(
         // 新しいタスクを登録したら、15 分を待たずに再開の判定を動かす。
         if (added.isNotEmpty()) ResumptionWorker.scheduleNow(context)
         added
+    }
+
+    /**
+     * 次世代 C の試験用：タスクと一緒に置いた知識（"seedKnowledge": [{id,type,text,conditions}]）を入れる。
+     * main に置けるのは Claude だけなので、出どころは SEEDED として区別する（効果測定で RETIRED になるかを試す）。
+     */
+    private suspend fun seedKnowledge(o: JsonObject) {
+        val arr = o["seedKnowledge"] as? kotlinx.serialization.json.JsonArray ?: return
+        val now = System.currentTimeMillis()
+        for (el in arr) {
+            val k = el as? JsonObject ?: continue
+            fun s(n: String) = k[n]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+            val id = s("id")?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{3,64}")) } ?: continue
+            val type = s("type")?.takeIf { it in Learner.TYPES } ?: continue
+            val text = s("text")?.take(200) ?: continue
+            val cond = s("conditions")?.take(120) ?: continue
+            if (dao.knowledge(id) != null) continue
+            dao.upsertKnowledge(com.androidharness.app.data.db.KnowledgeEntity(id, type, text, cond, "", "SEEDED", 0.6, 0, 0, null,
+                "ACTIVE", now, now))
+        }
     }
 
     private fun toEntity(o: JsonObject): WorkTaskEntity? {
@@ -108,7 +131,7 @@ class TaskInbox(
          * verify-copies-git：確認用アプリへの写しに .git も含める（12/14）。
          */
         val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace", "plan-approval",
-            "auto-review", "research", "dashboard", "supervision", "report-models", "experience")
+            "auto-review", "research", "dashboard", "supervision", "report-models", "experience", "learning")
         const val KEY_IDS = "ids"
         const val DIR = "docs/autonomy/tasks"
         private const val API = "https://api.github.com"

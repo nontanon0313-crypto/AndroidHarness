@@ -163,6 +163,7 @@ class HarnessApp : Application() {
             com.androidharness.app.agent.LeanMode.appContext = this@HarnessApp
             com.androidharness.app.llm.ModelCooldown.appContext = this@HarnessApp
             com.androidharness.app.llm.ModelCooldown.enabled = true
+            com.androidharness.app.automation.KnowledgeBase.appContext = this@HarnessApp
             // 1 日に 1 回、使えるモデルを探して選び直す（サービスの提供終了や無料枠の変更に追従する）。
             if (System.currentTimeMillis() - container.modelScout.lastRunAt() > 24 * 60 * 60_000L) {
                 runCatching { container.modelScout.run(apply = true) }
@@ -502,6 +503,8 @@ class AppContainer(val appContext: Context) {
         com.androidharness.app.automation.ReviewWatcher(fetchClient, { github.accessToken() }, appContext, db.dao())
     /** 次世代 B：経験の記録（完了・失敗した作業タスクごとに 1 件）。 */
     val experienceRecorder = com.androidharness.app.automation.ExperienceRecorder(db.dao())
+    val learner: com.androidharness.app.automation.Learner = com.androidharness.app.automation.Learner(appContext, providers, settings, db.dao())
+        .also { com.androidharness.app.automation.KnowledgeBase.dao = db.dao() }
     /** 成果物の通知・通知でのマージ・使用量の日次のまとめ（12/17）。 */
     val supervision: com.androidharness.app.automation.Supervision = com.androidharness.app.automation.Supervision(
         fetchClient, { github.accessToken() }, appContext, db.dao(), workspace)

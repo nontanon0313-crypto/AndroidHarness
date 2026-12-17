@@ -1,0 +1,286 @@
+package com.androidharness.app.automation
+
+import android.content.Context
+import android.os.BatteryManager
+import com.androidharness.app.agent.LeanMode
+import com.androidharness.app.core.ChatMessage
+import com.androidharness.app.core.Role
+import com.androidharness.app.data.ProviderRepository
+import com.androidharness.app.data.SettingsRepository
+import com.androidharness.app.data.db.ExperienceEntity
+import com.androidharness.app.data.db.HarnessDao
+import com.androidharness.app.data.db.KnowledgeEntity
+import com.androidharness.app.data.db.WorkTaskEntity
+import com.androidharness.app.llm.ModelCooldown
+import com.androidharness.app.llm.ProviderFactory
+import com.androidharness.app.llm.RequestOptions
+import com.androidharness.app.llm.StreamEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * 次世代 C：知識の利用と効果測定。
+ *
+ * - 作業タスクの開始時に、作業の種類が合う知識を最大 [MAX_INJECT] 件、タスクの文脈に入れる（AgentEngine から呼ぶ）。
+ * - 入れた知識の id をタスクごとに覚え、経験ができたときに「使った回数・使ったときの成功」を数える。
+ * - 使ったときの成績が、使わなかった同じ種類の作業より悪いままなら SUSPECT、さらに続けば RETIRED にする。
+ *   「保存しただけで学習完了としない」を、この比較で判定する。
+ */
+object KnowledgeBase {
+    @Volatile var dao: HarnessDao? = null
+    @Volatile var appContext: Context? = null
+
+    const val MAX_INJECT = 5
+    /** これ未満の回数では成績を判定しない。 */
+    const val MIN_USES = 3
+    /** SUSPECT のまま、この回数まで悪ければ RETIRED。 */
+    const val RETIRE_USES = 5
+    const val MARGIN = 0.1
+
+    private fun prefs() = appContext?.getSharedPreferences("knowledge_used", Context.MODE_PRIVATE)
+
+    /** タスクに入れる知識を選び、使ったことを覚える。 */
+    suspend fun forTask(task: WorkTaskEntity): List<KnowledgeEntity> {
+        val d = dao ?: return emptyList()
+        val cat = ExperienceRecorder.categorize(task, emptySet())
+        val text = (task.title + " " + task.purpose.orEmpty()).lowercase()
+        val now = System.currentTimeMillis()
+        val all = runCatching { d.activeKnowledge(200) }.getOrDefault(emptyList())
+        val picked = all.filter { matches(it, cat, text) }
+            .sortedWith(compareBy<KnowledgeEntity> { if (it.status == "ACTIVE") 0 else 1 }
+                .thenByDescending { it.confidence / (1.0 + (now - it.updatedAt) / (30.0 * 86_400_000)) })
+            .take(MAX_INJECT)
+        if (picked.isNotEmpty()) recordUse(task.id, picked.map { it.id })
+        return picked
+    }
+
+    /** 条件の先頭は作業の種類（または ALL）。続く語が題名・目的に出ていれば、種類が違っても当てはまる。 */
+    fun matches(k: KnowledgeEntity, category: String, text: String): Boolean {
+        val tokens = k.conditions.split(' ', ',', '、').map { it.trim() }.filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return false
+        if (tokens.any { it.equals("ALL", true) || it.equals(category, true) }) return true
+        return tokens.drop(1).any { it.length >= 3 && it.lowercase() in text }
+    }
+
+    fun block(list: List<KnowledgeEntity>): List<String> = list.map { k ->
+        val tag = when (k.type) { "PITFALL" -> "注意"; "PROCEDURE" -> "手順"; "DECISION_RULE" -> "判断"; else -> "事実" }
+        "［$tag${if (k.status == "SUSPECT") "・効果を検証中" else ""}］${k.text}"
+    }
+
+    private fun recordUse(taskId: String, ids: List<String>) {
+        val p = prefs() ?: return
+        val now = p.getString(taskId, "").orEmpty().split(',').filter { it.isNotBlank() }
+        p.edit().putString(taskId, (now + ids).distinct().joinToString(",")).apply()
+    }
+
+    fun usedBy(taskId: String): List<String> =
+        prefs()?.getString(taskId, "").orEmpty().split(',').filter { it.isNotBlank() }
+
+    /** 経験が 1 件できたとき：使った知識の回数と成功を数え、成績を判定し直す。 */
+    suspend fun applyOutcome(e: ExperienceEntity) {
+        val d = dao ?: return
+        val ids = e.knowledgeUsed.orEmpty().split(',').filter { it.isNotBlank() }
+        if (ids.isEmpty()) return
+        val good = e.outcome == "SUCCESS" && e.verifyPassedFirst
+        val now = System.currentTimeMillis()
+        for (id in ids) {
+            val k = d.knowledge(id) ?: continue
+            d.upsertKnowledge(k.copy(uses = k.uses + 1, successesWhenUsed = k.successesWhenUsed + if (good) 1 else 0,
+                lastUsedAt = now))
+        }
+        evaluate(ids)
+    }
+
+    /** 使ったときの成績と、使わなかった同じ種類の作業の成績を比べる。 */
+    suspend fun evaluate(ids: List<String>) {
+        val d = dao ?: return
+        val ex = runCatching { d.recentExperiences(300) }.getOrDefault(emptyList())
+        val now = System.currentTimeMillis()
+        for (id in ids) {
+            val k = d.knowledge(id) ?: continue
+            if (k.uses < MIN_USES) continue
+            val usedRate = k.successesWhenUsed.toDouble() / k.uses
+            val cat = k.conditions.split(' ', ',', '、').firstOrNull { it.isNotBlank() }.orEmpty()
+            val base = ex.filter { (cat.equals("ALL", true) || it.category.equals(cat, true)) &&
+                id !in it.knowledgeUsed.orEmpty().split(',') }
+            if (base.size < MIN_USES) continue
+            val baseRate = base.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }.toDouble() / base.size
+            val status = when {
+                usedRate + MARGIN < baseRate && k.status == "SUSPECT" && k.uses >= RETIRE_USES -> "RETIRED"
+                usedRate + MARGIN < baseRate -> "SUSPECT"
+                k.status == "SUSPECT" && usedRate >= baseRate -> "ACTIVE"
+                else -> k.status
+            }
+            val conf = (0.5 * k.confidence + 0.5 * usedRate).coerceIn(0.0, 0.95)
+            d.upsertKnowledge(k.copy(status = status, confidence = conf, updatedAt = now))
+        }
+    }
+}
+
+/**
+ * 次世代 C：学習（振り返り→抽出→統合）。15 分ごとに経験を 1 件だけ振り返る（モデル 1 回）。
+ *
+ * - 失敗・やり直し・初回不合格の経験を先に選ぶ（原因と次の対策＝PITFALL を求める）。次に成功（効いた手順＝PROCEDURE）。
+ * - 出力は JSON の配列（最大 3 件）だけを受け付け、形が違えば捨てる。モデルの推測なので confidence 0.3 から始める。
+ * - 似た知識が既にあれば、新しく作らず裏付け（evidence）を足して confidence を上げる。
+ * - 端末の負荷で抑える（12/17 利用者の決定）：電池が少なく充電していないときは学習しない。
+ */
+class Learner(
+    private val context: Context,
+    private val providers: ProviderRepository,
+    private val settings: SettingsRepository,
+    private val dao: HarnessDao,
+) {
+    private fun prefs() = context.getSharedPreferences("learner", Context.MODE_PRIVATE)
+
+    fun learnedCount(): Int = prefs().getStringSet(KEY_DONE, emptySet()).orEmpty().size
+    fun lastError(): String? = prefs().getString(KEY_ERR, null)
+
+    suspend fun step(): String? = withContext(Dispatchers.IO) {
+        if (lowBattery()) return@withContext null
+        val done = prefs().getStringSet(KEY_DONE, emptySet()).orEmpty()
+        val e = dao.recentExperiences(200).filter { it.tokens > 0 && it.id !in done }
+            .sortedWith(compareBy<ExperienceEntity> { if (it.outcome != "SUCCESS" || !it.verifyPassedFirst || it.attempts > 0) 0 else 1 }
+                .thenBy { it.createdAt })
+            .firstOrNull() ?: return@withContext null
+        val reply = ask(prompt(e))
+        if (reply == null) return@withContext null // 全モデルが休み中など。次の回にやり直す。
+        val items = parse(reply)
+        val saved = items.count { integrate(it, e) }
+        prefs().edit().putStringSet(KEY_DONE, (done + e.id).toList().takeLast(2000).toSet())
+            .putString(KEY_ERR, if (items.isEmpty()) "形式が違う応答: ${reply.take(120)}" else null).apply()
+        "経験 ${e.id} から知識 $saved 件"
+    }
+
+    private fun lowBattery(): Boolean = runCatching {
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 0..19 && !bm.isCharging
+    }.getOrDefault(false)
+
+    private suspend fun prompt(e: ExperienceEntity): String {
+        val errors = runCatching { dao.getErrorRecordsByTask(e.taskId) }.getOrDefault(emptyList())
+            .take(3).joinToString("\n") { "- ${it.errorClass}: ${it.message.take(200)}" }
+        val sameCat = SelfModel.compute(dao).firstOrNull { it.name == e.category }?.let { SelfModel.format(it) }.orEmpty()
+        val existing = dao.activeKnowledge(200).filter { KnowledgeBase.matches(it, e.category, "") }
+            .take(10).joinToString("\n") { "- [${it.type}] ${it.text}" }
+        val wanted = if (e.outcome != "SUCCESS" || !e.verifyPassedFirst || e.attempts > 0)
+            "失敗・やり直しの原因と、次に同じ種類の作業で取るべき対策（type は PITFALL）"
+        else "同じ種類の作業で次も効く手順や判断の目安（type は PROCEDURE か DECISION_RULE）"
+        return buildString {
+            append("あなたは作業の振り返り係です。次の作業 1 件の記録から、次の作業に役立つ知識を最大 3 件だけ取り出してください。\n")
+            append("求めるもの: ").append(wanted).append("\n\n")
+            append("# 作業\n- 題名: ").append(e.title).append("\n- 種類: ").append(e.category)
+            append("\n- 結果: ").append(e.outcome).append("（初回の確認で合格: ").append(e.verifyPassedFirst).append("）")
+            append("\n- やり直し: ").append(e.attempts).append(" 回、時間: ").append(e.minutes).append(" 分、トークン: ").append(e.tokens)
+            append("\n- 使った道具: ").append(e.toolsUsed ?: "なし")
+            append("\n- 失敗の記録:\n").append(errors.ifEmpty { "なし" })
+            append("\n\n# 同じ種類の作業の成績\n").append(sameCat.ifEmpty { "なし" })
+            append("\n\n# 既にある知識（同じものは出さない）\n").append(existing.ifEmpty { "なし" })
+            append("\n\n# 出力の形（これ以外は書かない）\n")
+            append("JSON の配列だけ。例: [{\"type\":\"PITFALL\",\"text\":\"…（日本語で 120 字まで、具体的に）\",\"conditions\":\"")
+            append(e.category).append(" 道具名や語\"}]\n")
+            append("conditions の先頭は必ず作業の種類 ").append(e.category).append("。記録から言えないことは書かない。役立つものが無ければ [] を返す。")
+        }
+    }
+
+    /** 似た知識があれば裏付けを足す。無ければ INFERRED・confidence 0.3 で作る。 */
+    private suspend fun integrate(item: Item, e: ExperienceEntity): Boolean {
+        val now = System.currentTimeMillis()
+        // 条件の先頭は必ず経験の種類にそろえる（モデルが別の種類を書いても、経験から言える範囲に限る）。
+        val tokens = item.conditions.split(' ', ',', '、').filter { it.isNotBlank() }
+        val cond = (listOf(e.category) + tokens.filterNot { it.equals(e.category, true) }).joinToString(" ").take(120)
+        val similar = dao.activeKnowledge(500).firstOrNull { it.type == item.type &&
+            it.conditions.substringBefore(' ').equals(e.category, true) && similarity(it.text, item.text) >= 0.5 }
+        if (similar != null) {
+            if (e.id in similar.evidence.split(',')) return false
+            dao.upsertKnowledge(similar.copy(evidence = (similar.evidence.split(',').filter { it.isNotBlank() } + e.id).takeLast(20).joinToString(","),
+                confidence = (similar.confidence + 0.15).coerceAtMost(0.9), updatedAt = now))
+            return true
+        }
+        dao.upsertKnowledge(KnowledgeEntity(id = "k-" + java.util.UUID.randomUUID().toString().take(8), type = item.type,
+            text = item.text, conditions = cond, evidence = e.id, source = "INFERRED", confidence = 0.3, uses = 0,
+            successesWhenUsed = 0, lastUsedAt = null, status = "ACTIVE", createdAt = now, updatedAt = now))
+        return true
+    }
+
+    /** 使うモデル→切り替え先の順に、休み中でないものへ 1 回ずつ頼む。道具は渡さない。 */
+    private suspend fun ask(prompt: String): String? {
+        val s = settings.settings.first()
+        val order = buildList {
+            val p = s.activeProviderId; val m = s.activeModel
+            if (p != null && m != null) add(p to m)
+            s.fallbackPolicy.targets.forEach { add(it.providerId to it.model) }
+        }.distinct()
+        val configs = providers.providers.first()
+        for ((pid, model) in order) {
+            if (ModelCooldown.isCooling(pid, model)) continue
+            val cfg = configs.firstOrNull { it.id == pid && it.enabled } ?: continue
+            val key = providers.apiKey(pid)?.takeIf { it.isNotBlank() } ?: continue
+            val text = StringBuilder()
+            var failed: String? = null
+            fun handle(ev: StreamEvent) {
+                when (ev) {
+                    is StreamEvent.TextDelta -> text.append(ev.text)
+                    is StreamEvent.Batch -> ev.events.forEach { handle(it) }
+                    is StreamEvent.Failure -> failed = "${ev.code ?: ""} ${ev.message}".trim()
+                    else -> Unit
+                }
+            }
+            val job = CoroutineScope(Dispatchers.IO + SupervisorJob()).async {
+                runCatching {
+                    ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, LeanMode.WORK_PROMPT,
+                        listOf(ChatMessage(Role.USER, prompt)), emptyList(), RequestOptions(maxOutputTokens = 1024, cacheKey = "learner"))
+                        .collect { handle(it) }
+                }.onFailure { failed = it.message ?: it.javaClass.simpleName }
+            }
+            val ok = withTimeoutOrNull(TIMEOUT_MS) { job.await() }
+            if (ok == null) job.cancel()
+            val err = failed
+            if (ok != null && err == null && text.isNotBlank()) return text.toString()
+            if (err != null && (err.startsWith("429") || "quota" in err.lowercase())) ModelCooldown.cool(pid, model, 10 * 60_000L)
+            prefs().edit().putString(KEY_ERR, "$model: ${err ?: "応答なし"}".take(200)).apply()
+        }
+        return null
+    }
+
+    data class Item(val type: String, val text: String, val conditions: String)
+
+    companion object {
+        fun parse(reply: String): List<Item> {
+            val s = reply.indexOf('['); val t = reply.lastIndexOf(']')
+            if (s < 0 || t <= s) return emptyList()
+            val arr = runCatching { Json.parseToJsonElement(reply.substring(s, t + 1)) as? JsonArray }.getOrNull() ?: return emptyList()
+            return arr.mapNotNull { el ->
+                val o = el as? JsonObject ?: return@mapNotNull null
+                val type = o["type"]?.jsonPrimitive?.contentOrNull?.uppercase() ?: return@mapNotNull null
+                val text = o["text"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                val cond = o["conditions"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                if (type !in TYPES || text.length !in 5..200 || cond.isEmpty() || cond.length > 120) null
+                else Item(type, text, cond)
+            }.take(3)
+        }
+
+        val TYPES = setOf("FACT", "PROCEDURE", "PITFALL", "DECISION_RULE")
+        const val TIMEOUT_MS = 90_000L
+        const val KEY_DONE = "done"
+        const val KEY_ERR = "last_error"
+
+        /** 文字の 2 つ組の重なり（Jaccard）。日本語でも使える簡単な近さ。 */
+        fun similarity(a: String, b: String): Double {
+            fun grams(s: String) = s.lowercase().filterNot { it.isWhitespace() }.windowed(2).toSet()
+            val x = grams(a); val y = grams(b)
+            if (x.isEmpty() || y.isEmpty()) return 0.0
+            return (x intersect y).size.toDouble() / (x union y).size
+        }
+    }
+}

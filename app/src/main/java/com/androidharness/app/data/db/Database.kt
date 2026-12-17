@@ -1020,6 +1020,12 @@ interface HarnessDao {
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun upsertKnowledge(k: KnowledgeEntity)
 
+    @Query("SELECT * FROM knowledge WHERE id = :id")
+    suspend fun knowledge(id: String): KnowledgeEntity?
+
+    @Query("SELECT * FROM knowledge ORDER BY updatedAt DESC LIMIT :limit")
+    suspend fun allKnowledge(limit: Int): List<KnowledgeEntity>
+
     @Query("SELECT * FROM knowledge WHERE status != 'RETIRED' ORDER BY confidence DESC LIMIT :limit")
     suspend fun activeKnowledge(limit: Int): List<KnowledgeEntity>
 

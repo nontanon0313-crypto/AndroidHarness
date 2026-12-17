@@ -2407,7 +2407,10 @@ class AgentEngine(
         }.getOrNull().orEmpty()
         val rules = runCatching { workTimelineRepository.getBasicRules() }.getOrDefault(emptyList())
             .map { r -> r.title + (r.purpose?.let { "：$it" } ?: "") }
-        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons, rules)
+        val knowledge = runCatching {
+            com.androidharness.app.automation.KnowledgeBase.block(com.androidharness.app.automation.KnowledgeBase.forTask(task))
+        }.getOrDefault(emptyList())
+        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons, rules, knowledge)
     }
 
     /** 過去の失敗の参照先（T4-2）。null なら載せない。 */

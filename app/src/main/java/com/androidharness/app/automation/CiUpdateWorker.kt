@@ -32,6 +32,8 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             runCatching { app.container.supervision.tick() }
             // 次世代 B：完了・失敗した作業タスクを経験として記録する（モデルは使わない）。
             runCatching { app.container.experienceRecorder.sweep() }
+            // 次世代 C：経験を 1 件振り返って知識にする（モデル 1 回。電池が少ないときは休む）。
+            runCatching { app.container.learner.step() }
             runCatching { app.container.resultsReporter.report() }
             val ci = app.container.ciBuildResult
             ci.backgroundCheck()

@@ -51,6 +51,8 @@ object TaskContextGuard {
         lessons: List<String> = emptyList(),
         /** 基本ルール（題名: 内容）。会話が長くなっても忘れないよう毎回載せる（B-6）。 */
         rules: List<String> = emptyList(),
+        /** 次世代 C：過去の経験から学んだ知識（作業の種類が合うもの）。 */
+        knowledge: List<String> = emptyList(),
     ): String = buildString {
         append("\n\n# 現在のタスク（プログラムが管理・この内容が会話の内容より優先）\n")
         append("- タスク: ").append(task.title).append('\n')
@@ -81,6 +83,10 @@ object TaskContextGuard {
         if (rules.isNotEmpty()) {
             append("\n# 基本ルール（常に守る）\n")
             rules.forEach { append("- ").append(it).append('\n') }
+        }
+        if (knowledge.isNotEmpty()) {
+            append("\n# 過去の経験から学んだこと（参考。効いたかどうかは結果で測られる。合わない場合は理由を示して従わなくてよい）\n")
+            knowledge.forEach { append("- ").append(it.take(LESSON_MAX_CHARS)).append('\n') }
         }
         if (lessons.isNotEmpty()) {
             append("\n# 過去の失敗（同じ失敗を繰り返さない。同じ方法を取る場合は、条件を変えた根拠を示す）\n")

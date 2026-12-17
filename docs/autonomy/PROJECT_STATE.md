@@ -366,3 +366,12 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - 2026-12-17: T21A 合格（11:36）：Groq gpt-oss-120b で 1 回（7,077 トークン＝軽量モードが効いている）→上限に当たり休ませて、OpenRouter nemotron-3.5-super-vl:free に切り替えて 2 回（20,401）で完了。選ばれたモデルでの実行と、上限時の自動切り替えを実機で確認。
 - 2026-12-17: 次世代計画（高度自律・継続学習、利用者が ChatGPT に書かせた依頼文）を受領。フェーズ A（既存の評価）と設計・ロードマップを docs/autonomy/NEXTGEN_DESIGN.md に作成。コードは未変更。方針 3 点を利用者に確認中。
 - 2026-12-17 利用者の決定：中期・長期の目標は承認を求め、短期は求めない。自動タスクの件数の上限は設けない（端末の負荷で抑える）。最初の長期目標＝人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する。将来：自分で仮想世界を作りそこで生活する AI。フェーズ B 実装（DB 36：task_meta・experiences・knowledge、経験の記録、自己モデルの書き戻し）。
+
+## 2026-12-17 次世代 B の実機確認・C の実装
+- B 実機確認（e55ffd9）：移行 35→36 で落ちず起動。15:59 の書き戻しで experiences=24、selfModel に CODE 10・GIT 8・REVIEW 2・OTHER 2・DATA 1・RESEARCH 1。GIT は平均 45 万トークン・102 分で最も重い。
+- C 実装：automation/Knowledge.kt（KnowledgeBase＝注入・使用記録・効果判定、Learner＝15 分ごとに経験 1 件をモデル 1 回で振り返る）。
+  - 注入：AgentEngine.taskContextPrompt → TaskContextGuard.contextBlock(knowledge)。作業の種類が合う知識を最大 5 件。使った id はタスクごとに prefs knowledge_used に残し、経験の knowledgeUsed に入れる。
+  - 効果：使った回数 3 以上で、使わなかった同種の初回合格率より 0.1 以上低ければ SUSPECT、SUSPECT で 5 回以上なら RETIRED。良くなれば ACTIVE に戻す。
+  - 学習の出力は JSON 配列（最大 3、type・text 5〜200 字・conditions）以外は捨てる。モデル出力は INFERRED・confidence 0.3。似た知識（2 文字組 Jaccard 0.5 以上）は裏付けを足して +0.15。
+  - 電池 20% 未満で充電していなければ学習しない（端末の負荷で抑える）。
+  - 試験用に task JSON の seedKnowledge で知識を入れられる（SEEDED）。書き戻しに learned・learnerError・knowledge・experienceKnowledge。

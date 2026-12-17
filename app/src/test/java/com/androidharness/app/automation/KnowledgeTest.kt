@@ -1,0 +1,45 @@
+package com.androidharness.app.automation
+
+import com.androidharness.app.data.db.KnowledgeEntity
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class KnowledgeTest {
+    private fun k(cond: String) = KnowledgeEntity("k1", "PITFALL", "push の前に状態を確認する", cond, "", "INFERRED",
+        0.3, 0, 0, null, "ACTIVE", 0, 0)
+
+    @Test fun parseAcceptsOnlyTheStrictShape() {
+        val reply = "結果です\n[{\"type\":\"pitfall\",\"text\":\"push の前に git status を見る\",\"conditions\":\"GIT isolated_git_push\"}," +
+            "{\"type\":\"OPINION\",\"text\":\"よくない種類\",\"conditions\":\"GIT\"}," +
+            "{\"type\":\"FACT\",\"text\":\"短\",\"conditions\":\"GIT\"}," +
+            "{\"type\":\"FACT\",\"text\":\"条件が無いので捨てる\"}]"
+        val items = Learner.parse(reply)
+        assertEquals(1, items.size)
+        assertEquals("PITFALL", items[0].type)
+    }
+
+    @Test fun parseRejectsNonJson() {
+        assertTrue(Learner.parse("知識はありません").isEmpty())
+    }
+
+    @Test fun matchesByCategoryOrKeyword() {
+        assertTrue(KnowledgeBase.matches(k("GIT push"), "GIT", ""))
+        assertTrue(KnowledgeBase.matches(k("ALL"), "CODE", ""))
+        assertTrue(KnowledgeBase.matches(k("GIT kakeibo"), "CODE", "kakeibo.py を作る"))
+        assertFalse(KnowledgeBase.matches(k("GIT push"), "CODE", "合計を計算する"))
+    }
+
+    @Test fun similarityOfNearTexts() {
+        assertTrue(Learner.similarity("push の前に git status を確認する", "push の前に git status を確認すること") > 0.7)
+        assertTrue(Learner.similarity("push の前に git status を確認する", "CSV の列名を先に読む") < 0.2)
+    }
+
+    @Test fun contextBlockShowsKnowledge() {
+        val task = com.androidharness.app.data.db.WorkTaskEntity(id = "t", title = "題", progressState = "未着手", createdAt = 0, updatedAt = 0)
+        val text = com.androidharness.app.agent.TaskContextGuard.contextBlock(task, null, knowledge = listOf("［注意］push の前に確認"))
+        assertTrue("過去の経験から学んだこと" in text && "push の前に確認" in text)
+    }
+
+}
