@@ -1,16 +1,23 @@
 {
-    "generatedAt": "2026-12-17T15:48:57.390859+09:00",
+    "generatedAt": "2026-12-17T15:59:10.199685+09:00",
     "appSha": "e55ffd9",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797490133583,
+    "resumptionLastRun": 1797490505560,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797426330152,
     "modelLimits": "24h: 休ませた 1 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=1}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 829,124 トークン（25 回）\n・kilo-auto/free: 829,124\n24h: 休ませた 0 回 {}、全部が上限 0 回",
-    "selfModel": [],
-    "experiences": 0,
+    "selfModel": [
+        "CODE: 10 件、成功 100%、初回合格 100%、平均 190748 トークン・5 分、失敗 []、モデル別 {kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
+        "GIT: 8 件、成功 100%、初回合格 87%、平均 453220 トークン・102 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {kilo-auto/free=8/8}",
+        "OTHER: 2 件、成功 100%、初回合格 100%、平均 0 トークン・0 分、失敗 []、モデル別 {}",
+        "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}",
+        "DATA: 1 件、成功 100%、初回合格 100%、平均 197567 トークン・1 分、失敗 []、モデル別 {kilo-auto/free=1/1}",
+        "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
+    ],
+    "experiences": 24,
     "models": [
         "NG Gemini:deep-research-max-preview-04-2026 841ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https:",
         "NG Gemini:lyria-3-pro-preview 441ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
