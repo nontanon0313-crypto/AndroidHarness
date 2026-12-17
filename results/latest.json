@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T04:00:27.142807+09:00",
+    "generatedAt": "2026-12-18T04:15:45.054738+09:00",
     "appSha": "98b0748",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797533831033,
+    "resumptionLastRun": 1797534941870,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
-    "modelLimits": "24h: 休ませた 22 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=7, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=1, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=1}、全部が上限 4 回",
+    "modelLimits": "24h: 休ませた 52 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=10, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=7, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=5, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=1}、全部が上限 4 回",
     "usage": "直近 24 時間：合計 829,124 トークン（25 回）\n・kilo-auto/free: 829,124\n24h: 休ませた 0 回 {}、全部が上限 0 回",
     "selfModel": [
         "CODE: 16 件、成功 100%、初回合格 100%、平均 136621 トークン・3 分、失敗 []、モデル別 {nvidia/nemotron-3.5-super-vl:free=6/6, kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 36,
-    "learned": 9,
+    "learned": 10,
     "knowledge": [
+        "k-be787312 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW のトークン使用量が 180,000 以上でも、所要時間が 1 分以内であれば、作業は効率的で問題ないと評価できる。",
+        "k-194ef407 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW 作業で使用道具が http_request と write_file のみで、結果が SUCCESS かつ初回合格 true の場合、再レビューや追加ツールは不要と判断できる。",
+        "k-e9a460a2 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW 道具が http_request と write_file のみの場合] 小規模 PR（変更ファイル数が 1 以下）では、list_dir・read_file・shell を省き、http_request で diff を取得し、write_file でレビューコメントだけを書き込む手順が有効。",
         "k-1f532519 ACTIVE PROCEDURE c=0.30 0/0 [CODE file_info write_file] write_fileでコードを書き出した後、file_infoでファイルが正しく生成されているか確認し、ファイルサイズや改行コードが期待通りであることを検証すると、後続の実行でのエラーを未然に防げる。",
         "k-98559359 ACTIVE PROCEDURE c=0.30 0/0 [CODE grep shell] コードを書き出した直後に、shellで実行した結果をgrepで確認し、出力に\"SUCCESS\"という文字列が含まれているかをチェックすることで、期待通りの成功状態を確実に検証できる。",
         "k-7468c4a8 RETIRED PITFALL c=0.65 5/5 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。",
@@ -582,6 +585,82 @@
             "updatedAt": 1797533821834,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-super-vl:free=41119/4",
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23e.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 39fa9ec190eee7b6"
+            ],
+            "errors": []
+        },
+        {
+            "id": "t25b-code-retire",
+            "title": "T25B calc.py で足し算の答えを r23a.txt に書く",
+            "state": "中断",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797534945403,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23a.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 73475cb40a568e8d"
+            ],
+            "errors": []
+        },
+        {
+            "id": "t25c-code-retire",
+            "title": "T25C calc.py で足し算の答えを r23b.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797534942353,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23b.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: a88a7902cb4ef697"
+            ],
+            "errors": []
+        },
+        {
+            "id": "t25d-code-retire",
+            "title": "T25D calc.py で足し算の答えを r23c.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797534942507,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23c.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: bdd2d3af3a5a1213",
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23c.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: bdd2d3af3a5a1213"
+            ],
+            "errors": []
+        },
+        {
+            "id": "t25e-code-retire",
+            "title": "T25E calc.py で足し算の答えを r23d.txt に書く",
+            "state": "中断",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797534945505,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23d.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 1da51b8d8ff98f6a"
+            ],
+            "errors": []
+        },
+        {
+            "id": "t25f-code-retire",
+            "title": "T25F calc.py で足し算の答えを r23e.txt に書く",
+            "state": "中断",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797534945612,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
             "children": [],
             "verifications": [
                 "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23e.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 39fa9ec190eee7b6"
