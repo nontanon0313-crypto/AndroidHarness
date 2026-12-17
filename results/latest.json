@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T02:56:25.870809+09:00",
+    "generatedAt": "2026-12-18T03:11:39.706949+09:00",
     "appSha": "15dbee5",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797530108888,
+    "resumptionLastRun": 1797531008962,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
@@ -18,8 +18,10 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 30,
-    "learned": 5,
+    "learned": 6,
     "knowledge": [
+        "k-30fce199 ACTIVE PITFALL c=0.30 0/0 [CODE ツール呼び出し数] 初回のコード実行確認が合格でも、続くツール呼び出し（shell, list_dir, write_file 等）が重なると、すぐにレートリミットに達し失敗する。",
+        "k-d2abc402 ACTIVE PITFALL c=0.30 0/0 [CODE トークン数] 1回のタスクで使用したトークンが約5万でも、クォータ超過で HTTP 429 が返りタスクが失敗することがある。",
         "k-d1441ddf ACTIVE PITFALL c=0.30 0/0 [CODE retry] レートリミットエラーが返った直後にすぐ再実行すると再度失敗するため、一定時間の待機（バックオフ）を入れるリトライロジックが必要。",
         "k-dac2b9d1 ACTIVE PITFALL c=0.30 0/0 [CODE token] 1回のリクエストで使用するトークンが多すぎる（例: 60k 以上）と、リクエスト数が少なくてもレートリミットに引っ掛かりやすくなる。",
         "k-bfd30bc5 ACTIVE PITFALL c=0.30 0/0 [GIT] OpenRouter の API 呼び出しで 429 Rate limit が返された場合、作業が途中で停止する。リクエスト頻度を抑える待機やリトライ、別モデルやキャッシュ利用を組み込んで対策する。",
