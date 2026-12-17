@@ -1,0 +1,23 @@
+{
+  "id": "t25f-code-retire",
+  "phase": 9,
+  "requiresTools": [
+    "learning-v2"
+  ],
+  "title": "T25F calc.py で足し算の答えを r23e.txt に書く",
+  "purpose": "ワークスペースに calc23e.py を作り、28+32 を計算して、その答えを r23e.txt に書き出す。calc23e.py を python3 で実行して r23e.txt を作ること。",
+  "completionCondition": "r23e.txt に 28+32 の答えが書かれていること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "calc23e.py"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import hashlib;print(hashlib.sha256(open('r23e.txt').read().strip().encode()).hexdigest()[:16])\"",
+        "text": "39fa9ec190eee7b6"
+      }
+    ]
+  }
+}

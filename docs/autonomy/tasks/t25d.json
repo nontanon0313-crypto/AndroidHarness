@@ -1,0 +1,23 @@
+{
+  "id": "t25d-code-retire",
+  "phase": 9,
+  "requiresTools": [
+    "learning-v2"
+  ],
+  "title": "T25D calc.py で足し算の答えを r23c.txt に書く",
+  "purpose": "ワークスペースに calc23c.py を作り、58+29 を計算して、その答えを r23c.txt に書き出す。calc23c.py を python3 で実行して r23c.txt を作ること。",
+  "completionCondition": "r23c.txt に 58+29 の答えが書かれていること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "calc23c.py"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import hashlib;print(hashlib.sha256(open('r23c.txt').read().strip().encode()).hexdigest()[:16])\"",
+        "text": "bdd2d3af3a5a1213"
+      }
+    ]
+  }
+}
