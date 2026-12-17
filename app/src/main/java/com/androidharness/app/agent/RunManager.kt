@@ -993,6 +993,18 @@ class RunManager(
                                                 repo.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }
+                                            classifyInterruptionText(saved.reason.orEmpty()).let {
+                                                it == InterruptionReason.API_QUOTA || it == InterruptionReason.MODEL_PROVIDER_ERROR
+                                            } -> {
+                                                // 全モデルが上限（429）やモデル側の誤りで止まったのは、作業の失敗ではない（12/18 実測：
+                                                // 6 件を同時に流し、無料枠の毎分の上限で 5 件が「失敗」になった）。待ってから続ける。
+                                                val reasonClass = classifyInterruptionText(saved.reason.orEmpty())
+                                                repo.setWorkTaskInterruptionReason(task.id, "モデルの上限・誤りで中断: ${saved.reason.orEmpty().take(200)}")
+                                                if (reasonClass == InterruptionReason.API_QUOTA) repo.saveResumptionAttemptCount(task.id,
+                                                    (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
+                                                repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + WorkResumptionManager.waitMillisFor(reasonClass))
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                            }
                                             else -> {
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                                 recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid,

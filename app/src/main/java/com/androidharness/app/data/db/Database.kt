@@ -1020,6 +1020,9 @@ interface HarnessDao {
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun upsertKnowledge(k: KnowledgeEntity)
 
+    @Query("UPDATE experiences SET outcome = :outcome WHERE id = :id")
+    suspend fun setExperienceOutcome(id: String, outcome: String)
+
     @Query("SELECT * FROM knowledge WHERE id = :id")
     suspend fun knowledge(id: String): KnowledgeEntity?
 

@@ -505,7 +505,8 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             InterruptionReason.CONTEXT_LIMIT
         lower.contains("通信") || lower.contains("network") || lower.contains("接続") || lower.contains("connection") ||
             lower.contains("timeout") -> InterruptionReason.NETWORK_ERROR
-        lower.contains("モデル") || lower.contains("provider") || lower.contains("プロバイダ") || lower.contains("llm") ->
+        lower.contains("モデル") || lower.contains("provider") || lower.contains("プロバイダ") || lower.contains("llm") ||
+            lower.contains("not enabled for this request") ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->
             InterruptionReason.PROCESS_DEATH

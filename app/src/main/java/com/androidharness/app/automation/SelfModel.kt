@@ -21,13 +21,15 @@ class ExperienceRecorder(private val dao: HarnessDao) {
         for (t in dao.recentFinishedTasks(limit)) {
             if (t.parentId == null) continue // マスタープランそのものは除く
             if (dao.experienceCount(t.id) > 0) continue
-            val e = build(t)
-            if (dao.insertExperience(e) >= 0) {
-                // 次世代 C：入れた知識の使用回数と成功を数え、成績を判定し直す。
-                runCatching { KnowledgeBase.applyOutcome(e) }
-                made++
-            }
+            if (dao.insertExperience(build(t)) >= 0) made++
         }
+        // 既に FAIL として記録したもののうち、モデルの上限・誤りで止まったものは INFRA に直す（12/18）。
+        for (e in dao.recentExperiences(500).filter { it.outcome == "FAIL" }) {
+            val errors = runCatching { dao.getErrorRecordsByTask(e.taskId) }.getOrDefault(emptyList())
+            if (isInfraFailure(errors.map { it.message })) dao.setExperienceOutcome(e.id, "INFRA")
+        }
+        // 次世代 C：知識の使用回数・成功・状態を、経験から数え直す（何度動いても同じ結果）。
+        runCatching { KnowledgeBase.recount() }
         return made
     }
 
@@ -47,7 +49,11 @@ class ExperienceRecorder(private val dao: HarnessDao) {
             tokens = usage.sumOf { it.inputTokens + it.outputTokens },
             minutes = ((t.completedAt ?: t.updatedAt) - t.createdAt).coerceAtLeast(0) / 60_000,
             attempts = t.retryCount + t.resumptionAttemptCount,
-            outcome = if (t.progressState == "完了") "SUCCESS" else "FAIL",
+            outcome = when {
+                t.progressState == "完了" -> "SUCCESS"
+                isInfraFailure(errors.map { it.message }) -> "INFRA"
+                else -> "FAIL"
+            },
             verifyPassedFirst = errors.none { it.errorClass == "VERIFICATION_FAILED" },
             errorClasses = errors.map { it.errorClass }.distinct().joinToString(",").ifEmpty { null },
             toolsUsed = tools.entries.sortedByDescending { it.value }.joinToString(",") { "${it.key}=${it.value}" }.ifEmpty { null },
@@ -73,6 +79,18 @@ class ExperienceRecorder(private val dao: HarnessDao) {
     }.getOrDefault(emptyMap())
 
     companion object {
+        /**
+         * 作業そのものではなく、モデルの上限（429・クォータ）やモデル側の誤りで止まった失敗か。
+         * こうした失敗は作業の種類の成績にも、知識の効果の判定にも入れない（12/18 実測で、誤った判定の原因になった）。
+         */
+        fun isInfraFailure(messages: List<String>): Boolean {
+            val m = messages.joinToString("\n").lowercase()
+            if (m.isEmpty()) return false
+            return listOf("http 429", "rate limit", "quota", "too many requests", "not enabled for this request",
+                "http 500", "http 502", "http 503", "http 504", "overloaded").any { it in m } &&
+                "verification_failed" !in m && "検証失敗" !in m
+        }
+
         /** 題名・目的・使った道具から、作業の種類を決める（決まった規則。モデルは使わない）。 */
         fun categorize(t: WorkTaskEntity, tools: Set<String>): String {
             val text = (t.title + " " + t.purpose.orEmpty()).lowercase()
@@ -93,7 +111,7 @@ object SelfModel {
         val avgTokens: Long, val avgMinutes: Long, val commonErrors: List<String>, val modelSuccess: Map<String, String>)
 
     suspend fun compute(dao: HarnessDao, window: Int = 200): List<Category> {
-        val ex = dao.recentExperiences(window)
+        val ex = dao.recentExperiences(window).filter { it.outcome != "INFRA" }
         return ex.groupBy { it.category }.map { (cat, list) ->
             val main = { e: ExperienceEntity -> e.models?.substringBefore('=')?.substringBefore(',')?.trim().orEmpty() }
             Category(

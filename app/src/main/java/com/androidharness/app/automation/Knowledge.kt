@@ -86,43 +86,43 @@ object KnowledgeBase {
     fun usedBy(taskId: String): List<String> =
         prefs()?.getString(taskId, "").orEmpty().split(',').filter { it.isNotBlank() }
 
-    /** 経験が 1 件できたとき：使った知識の回数と成功を数え、成績を判定し直す。 */
-    suspend fun applyOutcome(e: ExperienceEntity) {
+    /**
+     * 知識ごとに、経験から使用回数・そのときの成功を数え直し、状態と確からしさを決め直す。
+     * 状態は記録から毎回計算する（積み上げないので、誤った分類を直せば判定も直る）。
+     * - モデルの上限などで止まった経験（INFRA）は数えない。
+     * - 裏付けがすべて INFRA の経験だけの知識は、作業の知識ではないので RETIRED。
+     * - 使った回数 [MIN_USES] 以上で、使わなかった同じ種類より初回合格率が [MARGIN] 以上低ければ SUSPECT、
+     *   [RETIRE_USES] 以上なら RETIRED。
+     */
+    suspend fun recount() {
         val d = dao ?: return
-        val ids = e.knowledgeUsed.orEmpty().split(',').filter { it.isNotBlank() }
-        if (ids.isEmpty()) return
-        val good = e.outcome == "SUCCESS" && e.verifyPassedFirst
+        val all = d.recentExperiences(2000)
+        val infra = all.filter { it.outcome == "INFRA" }.map { it.id }.toSet()
+        val ex = all.filter { it.outcome != "INFRA" }
+        fun good(e: ExperienceEntity) = e.outcome == "SUCCESS" && e.verifyPassedFirst
         val now = System.currentTimeMillis()
-        for (id in ids) {
-            val k = d.knowledge(id) ?: continue
-            d.upsertKnowledge(k.copy(uses = k.uses + 1, successesWhenUsed = k.successesWhenUsed + if (good) 1 else 0,
-                lastUsedAt = now))
-        }
-        evaluate(ids)
-    }
-
-    /** 使ったときの成績と、使わなかった同じ種類の作業の成績を比べる。 */
-    suspend fun evaluate(ids: List<String>) {
-        val d = dao ?: return
-        val ex = runCatching { d.recentExperiences(300) }.getOrDefault(emptyList())
-        val now = System.currentTimeMillis()
-        for (id in ids) {
-            val k = d.knowledge(id) ?: continue
-            if (k.uses < MIN_USES) continue
-            val usedRate = k.successesWhenUsed.toDouble() / k.uses
+        for (k in d.allKnowledge(2000)) {
+            val used = ex.filter { k.id in it.knowledgeUsed.orEmpty().split(',') }
+            val uses = used.size
+            val succ = used.count { good(it) }
+            val evidence = k.evidence.split(',').filter { it.isNotBlank() }
             val cat = k.conditions.split(' ', ',', '、').firstOrNull { it.isNotBlank() }.orEmpty()
-            val base = ex.filter { (cat.equals("ALL", true) || it.category.equals(cat, true)) &&
-                id !in it.knowledgeUsed.orEmpty().split(',') }
-            if (base.size < MIN_USES) continue
-            val baseRate = base.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }.toDouble() / base.size
+            val base = ex.filter { (cat.equals("ALL", true) || it.category.equals(cat, true)) && k.id !in it.knowledgeUsed.orEmpty().split(',') }
+            val baseRate = if (base.size >= MIN_USES) base.count { good(it) }.toDouble() / base.size else null
+            val usedRate = if (uses > 0) succ.toDouble() / uses else null
             val status = when {
-                usedRate + MARGIN < baseRate && k.status == "SUSPECT" && k.uses >= RETIRE_USES -> "RETIRED"
-                usedRate + MARGIN < baseRate -> "SUSPECT"
-                k.status == "SUSPECT" && usedRate >= baseRate -> "ACTIVE"
-                else -> k.status
+                evidence.isNotEmpty() && evidence.all { it in infra } -> "RETIRED"
+                uses >= MIN_USES && baseRate != null && usedRate != null && usedRate + MARGIN < baseRate ->
+                    if (uses >= RETIRE_USES) "RETIRED" else "SUSPECT"
+                else -> "ACTIVE"
             }
-            val conf = (0.5 * k.confidence + 0.5 * usedRate).coerceIn(0.0, 0.95)
-            d.upsertKnowledge(k.copy(status = status, confidence = conf, updatedAt = now))
+            val prior = (if (k.source == "SEEDED") 0.6 else 0.3) + 0.15 * (evidence.size - 1).coerceAtLeast(0)
+            val conf = (if (uses >= MIN_USES && usedRate != null) 0.5 * prior.coerceAtMost(0.9) + 0.5 * usedRate else prior)
+                .coerceIn(0.0, 0.95)
+            val last = used.maxOfOrNull { it.createdAt }
+            if (k.uses != uses || k.successesWhenUsed != succ || k.status != status || kotlin.math.abs(k.confidence - conf) > 1e-6)
+                d.upsertKnowledge(k.copy(uses = uses, successesWhenUsed = succ, status = status, confidence = conf,
+                    lastUsedAt = last ?: k.lastUsedAt, updatedAt = now))
         }
     }
 }
@@ -149,7 +149,7 @@ class Learner(
     suspend fun step(): String? = withContext(Dispatchers.IO) {
         if (lowBattery()) return@withContext null
         val done = prefs().getStringSet(KEY_DONE, emptySet()).orEmpty()
-        val e = dao.recentExperiences(200).filter { it.tokens > 0 && it.id !in done }
+        val e = dao.recentExperiences(200).filter { it.tokens > 0 && it.outcome != "INFRA" && it.id !in done }
             .sortedWith(compareBy<ExperienceEntity> { if (it.outcome != "SUCCESS" || !it.verifyPassedFirst || it.attempts > 0) 0 else 1 }
                 .thenBy { it.createdAt })
             .firstOrNull() ?: return@withContext null

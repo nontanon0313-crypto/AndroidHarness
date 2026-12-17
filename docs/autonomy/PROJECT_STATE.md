@@ -377,3 +377,7 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
   - 試験用に task JSON の seedKnowledge で知識を入れられる（SEEDED）。書き戻しに learned・learnerError・knowledge・experienceKnowledge。
 - C 実機（15dbee5、12/18 01:55）：振り返り 1 件目で GIT の PITFALL 3 件（cd 失敗・引用符の閉じ忘れ・`--p` の誤記）。T12 の実際の確認不合格に基づく内容。
 - 試験を配置：T22A（GIT、学んだ知識が入るか）、T23A〜E（CODE、わざと誤った知識 seed-wrong-answer-prefix を入れ、答えの前に「答え: 」を付けさせる。確認は答えの sha256 なので付けると不合格。5 回で RETIRED になるか）。
+- C 試験 1 回目（12/18 03:11）：T22A・T23A〜E の 6 件を同時に流し、無料枠の毎分の上限（429）で 5 件が「回復できない停止」＝失敗。T23C だけ完了（誤った知識に従わず正解）。
+  - 誤った知識は 1/5 で RETIRED になったが、原因は知識ではなく 429。モデル側の失敗を知識の失敗として数えていた（判定の欠陥）。振り返りも 429 の話を CODE の注意として 8 件作った（雑音）。
+  - 直したこと：(1) RunManager：429・クォータ・モデル側の誤りで止まったタスクは失敗にせず、待ってから続ける。(2) 経験の outcome に INFRA を足し、成績・効果判定・振り返りから外す。既存の FAIL も記録から INFRA に直す。(3) 知識の回数・状態を毎回経験から数え直す（recount）。裏付けが INFRA だけの知識は RETIRED。
+  - 再試験：T24A（GIT）・T24B〜F（CODE、誤った知識）。新しい版だけが拾うよう requiresTools は learning-v2。

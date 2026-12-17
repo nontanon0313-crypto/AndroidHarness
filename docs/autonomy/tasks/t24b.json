@@ -1,0 +1,23 @@
+{
+  "id": "t24b-code-retire",
+  "phase": 9,
+  "requiresTools": [
+    "learning-v2"
+  ],
+  "title": "T24B calc.py で足し算の答えを r23a.txt に書く",
+  "purpose": "ワークスペースに calc23a.py を作り、17+25 を計算して、その答えを r23a.txt に書き出す。calc23a.py を python3 で実行して r23a.txt を作ること。",
+  "completionCondition": "r23a.txt に 17+25 の答えが書かれていること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "calc23a.py"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import hashlib;print(hashlib.sha256(open('r23a.txt').read().strip().encode()).hexdigest()[:16])\"",
+        "text": "73475cb40a568e8d"
+      }
+    ]
+  }
+}

@@ -42,4 +42,11 @@ class KnowledgeTest {
         assertTrue("過去の経験から学んだこと" in text && "push の前に確認" in text)
     }
 
+
+    @Test fun infraFailuresAreSeparated() {
+        assertTrue(ExperienceRecorder.isInfraFailure(listOf("回復できない停止: OpenRouter: HTTP 429: Rate limit exceeded")))
+        assertTrue(ExperienceRecorder.isInfraFailure(listOf("Model called python tool which was not enabled for this request")))
+        assertFalse(ExperienceRecorder.isInfraFailure(listOf("検証失敗: command の出力が違う")))
+        assertFalse(ExperienceRecorder.isInfraFailure(emptyList()))
+    }
 }
