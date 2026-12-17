@@ -375,9 +375,14 @@ class WorkResumptionManager(
                 c.runManager.controls.flow(sid).value.resumable
 
             val configs = c.providers.providers.first()
-            val config = configs.firstOrNull() ?: return ResumeOutcome.FAILED
-            val apiKey = c.providers.harnessApiKey(listOf(config))
             val settings = c.settings.settings.first()
+            // 選ばれているモデル（自動選択の結果を含む）で動かす。以前は一覧の先頭のサービスを使っていたため、
+            // 自動で選んだモデルではなく既定の無料モデルで動いていた（12/17 使用量の記録で判明）。
+            val active = configs.firstOrNull { it.id == settings.activeProviderId && it.enabled }
+                ?.let { cfg -> settings.activeModel?.takeIf { it.isNotBlank() }?.let { cfg.copy(model = it) } ?: cfg }
+            val config = active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED
+            val apiKey = if (config.id == com.androidharness.app.llm.HarnessProvider.ID) c.providers.harnessApiKey(listOf(config))
+                else c.providers.apiKey(config.id).orEmpty().ifBlank { c.providers.harnessApiKey(listOf(config)) }
 
             // 1 回の自動実行で使える量の上限（T7-1）。続きの再開でも、この回の分として改めて上限を与える。
             runCatching {
