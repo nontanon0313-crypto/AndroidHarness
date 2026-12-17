@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T02:25:58.876112+09:00",
+    "generatedAt": "2026-12-18T02:41:11.809656+09:00",
     "appSha": "15dbee5",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797528308706,
+    "resumptionLastRun": 1797529208788,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
@@ -18,8 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 30,
-    "learned": 3,
+    "learned": 4,
     "knowledge": [
+        "k-bfd30bc5 ACTIVE PITFALL c=0.30 0/0 [GIT] OpenRouter の API 呼び出しで 429 Rate limit が返された場合、作業が途中で停止する。リクエスト頻度を抑える待機やリトライ、別モデルやキャッシュ利用を組み込んで対策する。",
         "k-e78f94a0 ACTIVE PITFALL c=0.30 0/0 [CODE エラー処理] レートリミットエラー時に再試行ロジックが無いため、エラー復帰できずに失敗した。",
         "k-8948b929 ACTIVE PITFALL c=0.30 0/0 [CODE tool 呼び出し] 短時間に多数のツール呼び出し（write_file、shell 等）を行うと、無料モデルの呼び出し上限に達しやすい。",
         "k-06cde17d ACTIVE PITFALL c=0.30 0/0 [CODE OpenRouter] OpenRouter の API で HTTP 429（レートリミット超過）が返り、タスクが即座に失敗した。",
