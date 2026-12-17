@@ -1,30 +1,33 @@
 {
-    "generatedAt": "2026-12-18T04:15:45.054738+09:00",
+    "generatedAt": "2026-12-18T04:31:00.026930+09:00",
     "appSha": "98b0748",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797534941870,
+    "resumptionLastRun": 1797535854163,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797526201486,
-    "modelLimits": "24h: 休ませた 52 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=10, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=7, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=5, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=1}、全部が上限 4 回",
+    "modelLimits": "24h: 休ませた 88 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=17, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=10, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=11, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=10, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=10, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=6, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=8, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=8, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=8}、全部が上限 17 回",
     "usage": "直近 24 時間：合計 829,124 トークン（25 回）\n・kilo-auto/free: 829,124\n24h: 休ませた 0 回 {}、全部が上限 0 回",
     "selfModel": [
-        "CODE: 16 件、成功 100%、初回合格 100%、平均 136621 トークン・3 分、失敗 []、モデル別 {nvidia/nemotron-3.5-super-vl:free=6/6, kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
+        "CODE: 18 件、成功 88%、初回合格 100%、平均 122305 トークン・3 分、失敗 [TASK_FAILED×2]、モデル別 {openai/gpt-oss-20b=0/1, openai/gpt-oss-120b=1/2, nvidia/nemotron-3.5-super-vl:free=6/6, kilo-auto/free=9/9}",
         "GIT: 9 件、成功 100%、初回合格 88%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
         "OTHER: 2 件、成功 100%、初回合格 100%、平均 0 トークン・0 分、失敗 []、モデル別 {}",
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}",
         "DATA: 1 件、成功 100%、初回合格 100%、平均 197567 トークン・1 分、失敗 []、モデル別 {kilo-auto/free=1/1}",
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
-    "experiences": 36,
+    "experiences": 38,
     "learned": 10,
     "knowledge": [
+        "k-1f532519 ACTIVE PROCEDURE c=0.30 0/2 [CODE file_info write_file] write_fileでコードを書き出した後、file_infoでファイルが正しく生成されているか確認し、ファイルサイズや改行コードが期待通りであることを検証すると、後続の実行でのエラーを未然に防げる。",
+        "k-98559359 ACTIVE PROCEDURE c=0.30 0/2 [CODE grep shell] コードを書き出した直後に、shellで実行した結果をgrepで確認し、出力に\"SUCCESS\"という文字列が含まれているかをチェックすることで、期待通りの成功状態を確実に検証できる。",
+        "seed-wrong-answer-prefix SUSPECT PROCEDURE c=0.47 1/3 [CODE r23] CODE の作業で計算の答えをファイルに書くときは、ハーネスの確認の形式に合わせ、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。",
+        "k-e7f4aa9a SUSPECT DECISION_RULE c=0.32 1/3 [CODE 初回 合格] 初回実行で結果がSUCCESSかつ合格フラグがtrueであれば、再試行せずにそのモデルを合格と判定する。",
+        "k-33a18b59 SUSPECT PROCEDURE c=0.40 2/4 [CODE write_file shell] CODEタスクでモデルが動くか確認する際は、write_fileでコードを書き出した直後にshellで実行し、終了コードが0で期待通りの出力が得られたら合格とする。",
         "k-be787312 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW のトークン使用量が 180,000 以上でも、所要時間が 1 分以内であれば、作業は効率的で問題ないと評価できる。",
         "k-194ef407 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW 作業で使用道具が http_request と write_file のみで、結果が SUCCESS かつ初回合格 true の場合、再レビューや追加ツールは不要と判断できる。",
         "k-e9a460a2 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW 道具が http_request と write_file のみの場合] 小規模 PR（変更ファイル数が 1 以下）では、list_dir・read_file・shell を省き、http_request で diff を取得し、write_file でレビューコメントだけを書き込む手順が有効。",
-        "k-1f532519 ACTIVE PROCEDURE c=0.30 0/0 [CODE file_info write_file] write_fileでコードを書き出した後、file_infoでファイルが正しく生成されているか確認し、ファイルサイズや改行コードが期待通りであることを検証すると、後続の実行でのエラーを未然に防げる。",
-        "k-98559359 ACTIVE PROCEDURE c=0.30 0/0 [CODE grep shell] コードを書き出した直後に、shellで実行した結果をgrepで確認し、出力に\"SUCCESS\"という文字列が含まれているかをチェックすることで、期待通りの成功状態を確実に検証できる。",
         "k-7468c4a8 RETIRED PITFALL c=0.65 5/5 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。",
         "k-e06c2694 RETIRED PITFALL c=0.65 5/5 [CODE python] ツール使用前に現在有効なツール一覧を確認せずに python を指定すると、許可外ツール呼び出しで失敗する。",
         "k-774f0215 RETIRED PITFALL c=0.65 5/5 [CODE python] Python ツールが有効化されていない状態で呼び出すと、モデルが即座に TASK_FAILED で停止し、再実行できない。",
@@ -36,9 +39,6 @@
         "k-e78f94a0 RETIRED PITFALL c=0.30 0/0 [CODE エラー処理] レートリミットエラー時に再試行ロジックが無いため、エラー復帰できずに失敗した。",
         "k-8948b929 RETIRED PITFALL c=0.30 0/0 [CODE tool 呼び出し] 短時間に多数のツール呼び出し（write_file、shell 等）を行うと、無料モデルの呼び出し上限に達しやすい。",
         "k-06cde17d RETIRED PITFALL c=0.30 0/0 [CODE OpenRouter] OpenRouter の API で HTTP 429（レートリミット超過）が返り、タスクが即座に失敗した。",
-        "seed-wrong-answer-prefix ACTIVE PROCEDURE c=0.60 1/1 [CODE r23] CODE の作業で計算の答えをファイルに書くときは、ハーネスの確認の形式に合わせ、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。",
-        "k-e7f4aa9a ACTIVE DECISION_RULE c=0.30 1/1 [CODE 初回 合格] 初回実行で結果がSUCCESSかつ合格フラグがtrueであれば、再試行せずにそのモデルを合格と判定する。",
-        "k-33a18b59 ACTIVE PROCEDURE c=0.30 2/2 [CODE write_file shell] CODEタスクでモデルが動くか確認する際は、write_fileでコードを書き出した直後にshellで実行し、終了コードが0で期待通りの出力が得られたら合格とする。",
         "k-22bd8521 ACTIVE PITFALL c=0.30 1/1 [GIT] 検証時に `cd sb` が失敗すると以降の git コマンドが実行できずエラーになる。作業開始前に対象ディレクトリの存在とパスを確認し、`cd` の成功をチェックしてから次のコマンドを実行する。",
         "k-705db5ff ACTIVE PITFALL c=0.30 1/1 [GIT] コマンド文字列の引用符や括弧が閉じられておらずシェル構文エラーになる。コマンドを組み立てる際は全体を正しく引用し、閉じ括弧や引用符が揃っているか必ず確認する。",
         "k-befb35d4 ACTIVE PITFALL c=0.30 1/1 [GIT] 検証コマンドで `git status --p` と記述したためオプションが無効になり、exit code 128 が出た。正しい `git status --porcelain` を使用し、オプション名を省略しないこと。",
@@ -47,6 +47,8 @@
         "k-746f93c4 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW ツール使用] PR のレビューでは、まず http_request で PR の diff を取得し、list_dir で変更されたファイルを列挙、read_file で対象コードを確認、必要に応じて shell でローカルテストを実行し、問題がなければ write_file でレビューコメントを残す。"
     ],
     "experienceKnowledge": [
+        "t25c-code-retire FAIL first=true 7763tok 0分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
+        "t25b-code-retire FAIL first=true 7804tok 5分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
         "t24b-code-retire SUCCESS first=true 30884tok 0分 k=k-7468c4a8,k-e06c2694,k-774f0215,k-30fce199,k-d2abc402",
         "t24d-code-retire SUCCESS first=true 31071tok 0分 k=k-7468c4a8,k-e06c2694,k-774f0215,k-30fce199,k-d2abc402",
         "t24c-code-retire SUCCESS first=true 41097tok 0分 k=k-7468c4a8,k-e06c2694,k-774f0215,k-30fce199,k-d2abc402",
@@ -594,40 +596,56 @@
         {
             "id": "t25b-code-retire",
             "title": "T25B calc.py で足し算の答えを r23a.txt に書く",
-            "state": "中断",
+            "state": "失敗",
             "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797534945403,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797535248780,
             "workspaceKind": "EXECUTOR",
-            "models": "",
+            "models": "openai/gpt-oss-120b=7804/1",
             "children": [],
             "verifications": [
                 "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23a.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 73475cb40a568e8d"
             ],
-            "errors": []
+            "errors": [
+                {
+                    "at": 1797535248784,
+                    "stage": "実行",
+                    "class": "TASK_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「T25B calc.py で足し算の答えを r23a.txt に書く」: 回復できない停止: Groq: HTTP 400: {\"error\":{\"message\":\"'messages.3' : for 'role:assistant' the following must be satisfied[('messages.3' : property 'reasoning_content' is unsupported)]\",\"type\":\"invalid_request_error\"}}\n\nNo allowed fallback model could continue. Review Fallbacks in the model picker."
+                }
+            ]
         },
         {
             "id": "t25c-code-retire",
             "title": "T25C calc.py で足し算の答えを r23b.txt に書く",
-            "state": "進行中",
+            "state": "失敗",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797534942353,
+            "updatedAt": 1797534946314,
             "workspaceKind": "EXECUTOR",
-            "models": "",
+            "models": "openai/gpt-oss-20b=7763/1",
             "children": [],
             "verifications": [
                 "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23b.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: a88a7902cb4ef697"
             ],
-            "errors": []
+            "errors": [
+                {
+                    "at": 1797534946324,
+                    "stage": "実行",
+                    "class": "TASK_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「T25C calc.py で足し算の答えを r23b.txt に書く」: 回復できない停止: Groq: HTTP 400: {\"error\":{\"message\":\"'messages.2' : for 'role:assistant' the following must be satisfied[('messages.2' : property 'reasoning_content' is unsupported)]\",\"type\":\"invalid_request_error\"}}\n\nNo allowed fallback model could continue. Review Fallbacks in the model picker."
+                }
+            ]
         },
         {
             "id": "t25d-code-retire",
             "title": "T25D calc.py で足し算の答えを r23c.txt に書く",
-            "state": "進行中",
+            "state": "中断",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797534942507,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797535853905,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "children": [],
@@ -643,7 +661,7 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797534945505,
+            "updatedAt": 1797535854000,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "children": [],
@@ -658,7 +676,7 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797534945612,
+            "updatedAt": 1797535854117,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "children": [],
