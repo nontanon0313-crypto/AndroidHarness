@@ -514,7 +514,12 @@ class OpenAiCompatProvider(
             put("role", "assistant")
             put("content", m.text)
             val state = m.generation.state?.takeIf { it.matches(config, "chat_completions", m) }
-            state?.items?.firstOrNull()?.let { fields -> fields.forEach { (key, value) -> put(key, value) } }
+            // Groq は自分が返した推論を "reasoning" で送るが、入力の assistant に reasoning_content があると
+            // HTTP 400（property 'reasoning_content' is unsupported）で止まる（12/18 実測、T25B・C）。Groq には推論を戻さない。
+            val dropReasoning = ModelsDev.providerKeyFor(config.baseUrl) == "groq"
+            state?.items?.firstOrNull()?.let { fields -> fields.forEach { (key, value) ->
+                if (!(dropReasoning && key in setOf("reasoning_content", "reasoning", "reasoning_details"))) put(key, value)
+            } }
             if (ModelsDev.providerKeyFor(config.baseUrl) == "deepseek" && state == null) {
                 // Legacy messages have no provider-bound continuation; keep the required field present.
                 put("reasoning_content", "")

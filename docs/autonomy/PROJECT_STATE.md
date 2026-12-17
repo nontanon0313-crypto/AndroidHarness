@@ -384,3 +384,6 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - C 再試験（98b0748、12/18 04:00）：分け直しは正しく動いた（T22A・T23A/B/D/E が INFRA、誤った知識は ACTIVE に戻り、429 の話だけの知識 11 件は RETIRED）。T24A〜F は 6 件とも初回合格で完了、上限で失敗したものは無し。
   - T24A（GIT）には学んだ Git の注意 3 件が入り、初回合格・7.4 万トークン（GIT の平均 41 万）。ただしモデルも時期も違うので、知識の効果とは言えない。
   - 誤った知識は T24B〜F に入らなかった（開始時点ではまだ RETIRED のまま。分け直しは次の 15 分の処理で起きたため）。T25B〜F で入れ直して試す。
+- C 再試験 T25（12/18 05:47）：T25B・C が Groq の HTTP 400（assistant の reasoning_content は受け付けない）で「回復できない停止」。この 2 件の失敗で誤った知識が SUSPECT（1/3）になったが、これも知識ではなくモデル API 側の失敗。
+  - 原因：Groq は推論を "reasoning" で返すのに、保存時に reasoning_content として持ち、同じ Groq へ戻していた。直した：Groq には推論を戻さない（OpenAiCompatProvider）。
+  - 「回復できない停止: <プロバイダ>: HTTP 4xx/5xx」も INFRA に分け、RunManager でも失敗にせず待って続ける（MODEL_PROVIDER_ERROR）。T25D〜F は上限待ちで中断中。

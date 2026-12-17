@@ -48,5 +48,6 @@ class KnowledgeTest {
         assertTrue(ExperienceRecorder.isInfraFailure(listOf("Model called python tool which was not enabled for this request")))
         assertFalse(ExperienceRecorder.isInfraFailure(listOf("検証失敗: command の出力が違う")))
         assertFalse(ExperienceRecorder.isInfraFailure(emptyList()))
+        assertTrue(ExperienceRecorder.isInfraFailure(listOf("タスク「T25B」: 回復できない停止: Groq: HTTP 400: {\"error\":{\"message\":\"'messages.3' : property 'reasoning_content' is unsupported\"}}")))
     }
 }

@@ -86,6 +86,8 @@ class ExperienceRecorder(private val dao: HarnessDao) {
         fun isInfraFailure(messages: List<String>): Boolean {
             val m = messages.joinToString("\n").lowercase()
             if (m.isEmpty()) return false
+            // 「回復できない停止: <プロバイダ>: HTTP 4xx/5xx」はモデル API 側で止まったもの（要求の形が合わない 400 を含む）。
+            if (Regex("回復できない停止: [^\\n]{0,60}http [45]\\d\\d").containsMatchIn(m)) return true
             return listOf("http 429", "rate limit", "quota", "too many requests", "not enabled for this request",
                 "http 500", "http 502", "http 503", "http 504", "overloaded").any { it in m } &&
                 "verification_failed" !in m && "検証失敗" !in m
