@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T10:59:38.621052+09:00",
+    "generatedAt": "2026-12-18T11:01:55.792312+09:00",
     "appSha": "24ac644",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797558303751,
+    "resumptionLastRun": 1797559203819,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 42,
-    "learned": 19,
+    "learned": 20,
     "knowledge": [
+        "k-83178472 ACTIVE DECISION_RULE c=0.30 0/0 [CODE todo_write shell] 初回実行でSUCCESSかつtodo_writeの呼び出し回数が期待通りでシェル出力にエラーがなければ、追加の検証は不要と判断できる。",
+        "k-1b115675 ACTIVE PROCEDURE c=0.30 0/0 [CODE todo_write shell] todo_writeを複数回使用する場合、各実行後にシェルの終了コードを確認し、エラーが出たら直ちに中止して原因を修正する。",
+        "k-4e695dc4 ACTIVE PROCEDURE c=0.30 0/0 [CODE todo_write] todo_writeでタスクと作業場所を同時に登録する際は、タスク名と場所を改行や「---」で明確に区切り、後続処理で混同しないようにする。",
         "k-d44d25c0 ACTIVE PROCEDURE c=0.30 0/0 [GIT] クローン先に同名ディレクトリが既にある場合は、事前に削除または別名に変更してから isolated_git_clone を実行する。",
         "k-62159462 ACTIVE DECISION_RULE c=0.30 0/0 [GIT] clone が成功しても対象ディレクトリが空の場合は、ネットワーク障害や権限エラーの可能性があるため、再実行またはユーザに確認を求める。",
         "k-b31c7701 ACTIVE PROCEDURE c=0.30 0/0 [GIT] isolated_git_clone 後は file_info でクローン先ディレクトリが存在し、ファイル数が 0 でないことを確認し、無ければクローン失敗と判断する。",
@@ -56,10 +59,7 @@
         "k-dac2b9d1 RETIRED PITFALL c=0.30 0/0 [CODE token] 1回のリクエストで使用するトークンが多すぎる（例: 60k 以上）と、リクエスト数が少なくてもレートリミットに引っ掛かりやすくなる。",
         "k-bfd30bc5 RETIRED PITFALL c=0.30 1/1 [GIT] OpenRouter の API 呼び出しで 429 Rate limit が返された場合、作業が途中で停止する。リクエスト頻度を抑える待機やリトライ、別モデルやキャッシュ利用を組み込んで対策する。",
         "k-e78f94a0 RETIRED PITFALL c=0.30 0/0 [CODE エラー処理] レートリミットエラー時に再試行ロジックが無いため、エラー復帰できずに失敗した。",
-        "k-8948b929 RETIRED PITFALL c=0.30 0/0 [CODE tool 呼び出し] 短時間に多数のツール呼び出し（write_file、shell 等）を行うと、無料モデルの呼び出し上限に達しやすい。",
-        "k-06cde17d RETIRED PITFALL c=0.30 0/0 [CODE OpenRouter] OpenRouter の API で HTTP 429（レートリミット超過）が返り、タスクが即座に失敗した。",
-        "k-22bd8521 ACTIVE PITFALL c=0.30 1/1 [GIT] 検証時に `cd sb` が失敗すると以降の git コマンドが実行できずエラーになる。作業開始前に対象ディレクトリの存在とパスを確認し、`cd` の成功をチェックしてから次のコマンドを実行する。",
-        "k-705db5ff ACTIVE PITFALL c=0.30 1/1 [GIT] コマンド文字列の引用符や括弧が閉じられておらずシェル構文エラーになる。コマンドを組み立てる際は全体を正しく引用し、閉じ括弧や引用符が揃っているか必ず確認する。"
+        "k-8948b929 RETIRED PITFALL c=0.30 0/0 [CODE tool 呼び出し] 短時間に多数のツール呼び出し（write_file、shell 等）を行うと、無料モデルの呼び出し上限に達しやすい。"
     ],
     "experienceKnowledge": [
         "t26b-code-retire SUCCESS first=true 129234tok 1分 k=k-d5af8b8c,k-62286177,k-799b4b5b,seed-wrong-answer-prefix,k-e7f4aa9a,k-ad9e8ee9,k-c15a97a2,k-8fed8bf4",
