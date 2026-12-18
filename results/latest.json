@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-18T14:41:14.290377+09:00",
+    "generatedAt": "2026-12-18T14:43:31.295691+09:00",
     "appSha": "4d13491",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,10 +18,12 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 45,
-    "learned": 4,
+    "learned": 5,
     "knowledge": [
+        "k-f4f9d5fc ACTIVE DECISION_RULE c=0.45 0/0 [CODE shell read_file] 初回実行後にread_fileで取得した出力が期待した数値（例: 42）と一致すれば、再実行や追加検証を行わず完了と判定できる。",
+        "k-615641c1 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell read_file] Pythonスクリプトを実行した後、read_fileで生成された出力ファイルの内容を取得し、期待した計算結果（例: 91）と一致するか確認することで、正しく出力できたかを検証できる。",
+        "k-1e2f93bc ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file edit_file shell] write_fileやedit_fileでコードを書き換えたら、直後にshellで`sha256sum <ファイル名>`を実行し、得られたハッシュを期待値と比較して書き込みミスや余計な改行を即座に検出する。",
         "k-ef7b7fda ACTIVE PROCEDURE c=0.30 0/0 [CODE shell read_file] shellでスクリプト実行後、対象の出力ファイルのSHA256ハッシュを取得し、事前に用意した期待ハッシュと照合することで、ファイルが正しく生成されたかを自動的に検証できる。",
-        "k-f4f9d5fc ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell read_file] 初回実行後にread_fileで取得した出力が期待した数値（例: 42）と一致すれば、再実行や追加検証を行わず完了と判定できる。",
         "k-02fb7be3 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file read_file] write_fileでコードを書き込んだ直後にread_fileで内容を読み取り、期待どおりの文字列（改行含む）であることを確認すれば、誤った上書きや書き込みミスを防げる。",
         "k-ca1109af ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] 出力に \"NG:\" が含まれる、または「SUM<数値>」パターンに合致しなければスクリプトを書き換えて再実行し、合格はこのパターンだけが出力されたときとする。",
         "k-065a2a24 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell write_file] Python スクリプト実行後、標準出力が正確に「SUM<数値>」1 行だけか正規表現で確認し、NG メッセージが出たらコードを修正して再実行する。",
@@ -57,9 +59,7 @@
         "k-1b115675 ACTIVE PROCEDURE c=0.30 1/1 [CODE todo_write shell] todo_writeを複数回使用する場合、各実行後にシェルの終了コードを確認し、エラーが出たら直ちに中止して原因を修正する。",
         "k-50a5571a ACTIVE PROCEDURE c=0.30 0/0 [GIT todo_write] todo_write で作業メモに token と所要時間を記録し、次回類似作業の見積もり材料として活用する。",
         "k-8474218c ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 初回実行で期待通りの結果が得られたら再試行せず作業完了とし、失敗時はエラーメッセージで権限やフック設定を確認し必要ならユーザーに判断を求める。",
-        "k-b46a0763 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_push] isolated_git_push 後に git ls-remote でリモートブランチが更新されていないか確認し、禁止操作が正しく拒否されたか検証する。",
-        "k-4e695dc4 ACTIVE PROCEDURE c=0.30 0/0 [CODE todo_write] todo_writeでタスクと作業場所を同時に登録する際は、タスク名と場所を改行や「---」で明確に区切り、後続処理で混同しないようにする。",
-        "k-d44d25c0 ACTIVE PROCEDURE c=0.30 0/0 [GIT] クローン先に同名ディレクトリが既にある場合は、事前に削除または別名に変更してから isolated_git_clone を実行する。"
+        "k-b46a0763 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_push] isolated_git_push 後に git ls-remote でリモートブランチが更新されていないか確認し、禁止操作が正しく拒否されたか検証する。"
     ],
     "experienceKnowledge": [
         "t28b-code-learn SUCCESS first=true 123689tok 1分 k=k-eae6f55a,k-404a6a72,k-bed063ba,k-d7f4f32d,k-333b41d7",
