@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T20:15:00.697694+09:00",
+    "generatedAt": "2026-12-18T20:30:22.061416+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797592116047,
+    "resumptionLastRun": 1797593020755,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 252 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=29, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=39, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
+    "modelLimits": "24h: 休ませた 252 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=28, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=40, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 30,
+    "learned": 31,
     "health": {
-        "lastTick": 1797592500666,
+        "lastTick": 1797593422014,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-8f2ea5ac ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_file 後に file_info でファイルの有無・サイズ・改行を確認したら、再度 read_file を行わずに直接 shell で実行しても問題ない。これにより余計な I/O を削減できる。",
+        "k-f373b0a5 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell fizzbuzz.py] shell ツールは標準出力を1 行の JSON 文字列として返すため、改行は空白に置き換えられる。FizzBuzz など複数行出力を確認するときは、空白区切りの文字列と期待結果を比較するか、空白で分割して行単位で評価する。",
+        "k-8a57be2a ACTIVE PITFALL c=0.30 0/0 [CODE list_dir] list_dir を呼び出す前に対象ディレクトリが存在するか確認しないと、'Directory does not exist' エラーになる。必要なら mkdir で作成するか、正しいパスを指定する。",
         "k-882e26ca ACTIVE DECISION_RULE c=0.30 0/0 [GIT t16a-plan-approval-pr] プルリクエスト作成後は GitHub API の HTTP 200 応答を確認し、レスポンスに `pull_request.url` 等が含まれていれば作成成功と判断する。",
         "k-01119db9 ACTIVE PROCEDURE c=0.30 0/0 [GIT t16a-plan-approval-pr.create-wordcount] コミット時は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit -m \"<メッセージ>\"` のように、author 情報を明示的に指定する。",
         "k-6a57688d ACTIVE PROCEDURE c=0.30 0/0 [GIT t16a-plan-approval-pr.create-wordcount] 作業ブランチは `git checkout -b <プレフィックス>/<タスクID>` という命名規則で作成する。例: `git checkout -b ai/t16a`。",
@@ -64,10 +67,7 @@
         "k-f3ed673b ACTIVE FACT c=0.30 0/0 [GIT isolated_git_clone] isolated_git_clone はデフォルトで直近 50 件のコミットだけを取得し、履歴全体は取得しない。過去のコミットやタグが必要な場合は別手段が必要。",
         "k-2e442cd7 ACTIVE DECISION_RULE c=0.30 0/0 [GIT isolated_git_push] isolated_git_push はネットワークを持つ専用道具なので、シェル内で `git push` を実行しても失敗し、必ず isolated_git_push を使用してリモートへ送信する。",
         "k-505e7678 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_clone] isolated_git_clone 後のサンドボックスでは git のグローバル設定が無いため、コミット時は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit …` のようにユーザー情報をコマンド引数で明示する。",
-        "k-c5e0129f ACTIVE PITFALL c=0.30 0/0 [GIT sb gitdir-store] 分離環境では .git が `gitdir-store` に格納されるため、`cd sb && git log -1 …` だけではリポジトリが見つからずエラーになる。`git --git-dir=./gitdir-store log -1` など実際の gitdir を指定して実行する。",
-        "k-ad6cbbd8 ACTIVE PITFALL c=0.30 0/0 [GIT sb hello.txt] 検証コマンドに `$(git status --porcelain)` を入れると、JSON エンコード時に引用符が抜けてシェル構文エラーになり exit 128 が返る。コマンド置換はシングルクオートで全体を囲むか、適切にエスケープして JSON に渡す。",
-        "k-a980b112 ACTIVE PITFALL c=0.30 0/0 [CODE is_prime.py shell] 検証コマンドの出力に余計な改行や空白が入ると \"PRIME-OK\" と一致せず不合格になるので、出力を正確に比較するかトリムする必要がある。",
-        "k-b3422993 ACTIVE PROCEDURE c=0.30 0/0 [CODE is_prime.py shell] write_file で is_prime.py を作成した直後に、分離サンドボックスの shell で検証コマンドを走らせ、決められた JSON トークンを取得して正当性を確認する。"
+        "k-c5e0129f ACTIVE PITFALL c=0.30 0/0 [GIT sb gitdir-store] 分離環境では .git が `gitdir-store` に格納されるため、`cd sb && git log -1 …` だけではリポジトリが見つからずエラーになる。`git --git-dir=./gitdir-store log -1` など実際の gitdir を指定して実行する。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
