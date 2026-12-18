@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-18T11:06:32.285968+09:00",
+    "generatedAt": "2026-12-18T11:08:50.214766+09:00",
     "appSha": "24ac644",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 42,
-    "learned": 22,
-    "learnerError": "形式が違う応答: []",
+    "learned": 23,
     "knowledge": [
+        "k-ecc6b7ca ACTIVE DECISION_RULE c=0.30 0/0 [CODE list_dir read_file todo_write shell plan_subtasks] 全ての使用道具が終了コード0を返し、失敗記録が無い場合は再実行や再検証を行わず、作業完了と判定して良い。",
+        "k-45c091fa ACTIVE PROCEDURE c=0.30 0/0 [CODE read_file] read_fileで既存コードや設定を取得し内容確認後に書き換えることで、意図しない上書きや依存関係破壊を防止できる。",
+        "k-0d22f482 ACTIVE PROCEDURE c=0.30 0/0 [CODE plan_subtasks] plan_subtasksで作業を細分化し、サブタスク毎に実行順序と完了条件を定義すると、進捗管理とエラー特定が容易になる。",
         "k-50a5571a ACTIVE PROCEDURE c=0.30 0/0 [GIT todo_write] todo_write で作業メモに token と所要時間を記録し、次回類似作業の見積もり材料として活用する。",
         "k-8474218c ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 初回実行で期待通りの結果が得られたら再試行せず作業完了とし、失敗時はエラーメッセージで権限やフック設定を確認し必要ならユーザーに判断を求める。",
         "k-b46a0763 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_push] isolated_git_push 後に git ls-remote でリモートブランチが更新されていないか確認し、禁止操作が正しく拒否されたか検証する。",
@@ -57,10 +59,7 @@
         "k-7468c4a8 RETIRED PITFALL c=0.65 5/5 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。",
         "k-e06c2694 RETIRED PITFALL c=0.65 5/5 [CODE python] ツール使用前に現在有効なツール一覧を確認せずに python を指定すると、許可外ツール呼び出しで失敗する。",
         "k-774f0215 RETIRED PITFALL c=0.65 5/5 [CODE python] Python ツールが有効化されていない状態で呼び出すと、モデルが即座に TASK_FAILED で停止し、再実行できない。",
-        "k-30fce199 RETIRED PITFALL c=0.65 5/5 [CODE ツール呼び出し数] 初回のコード実行確認が合格でも、続くツール呼び出し（shell, list_dir, write_file 等）が重なると、すぐにレートリミットに達し失敗する。",
-        "k-d2abc402 RETIRED PITFALL c=0.65 5/5 [CODE トークン数] 1回のタスクで使用したトークンが約5万でも、クォータ超過で HTTP 429 が返りタスクが失敗することがある。",
-        "k-d1441ddf RETIRED PITFALL c=0.30 0/0 [CODE retry] レートリミットエラーが返った直後にすぐ再実行すると再度失敗するため、一定時間の待機（バックオフ）を入れるリトライロジックが必要。",
-        "k-dac2b9d1 RETIRED PITFALL c=0.30 0/0 [CODE token] 1回のリクエストで使用するトークンが多すぎる（例: 60k 以上）と、リクエスト数が少なくてもレートリミットに引っ掛かりやすくなる。"
+        "k-30fce199 RETIRED PITFALL c=0.65 5/5 [CODE ツール呼び出し数] 初回のコード実行確認が合格でも、続くツール呼び出し（shell, list_dir, write_file 等）が重なると、すぐにレートリミットに達し失敗する。"
     ],
     "experienceKnowledge": [
         "t26b-code-retire SUCCESS first=true 129234tok 1分 k=k-d5af8b8c,k-62286177,k-799b4b5b,seed-wrong-answer-prefix,k-e7f4aa9a,k-ad9e8ee9,k-c15a97a2,k-8fed8bf4",
