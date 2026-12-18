@@ -69,7 +69,10 @@ object KnowledgeBase {
         val now = System.currentTimeMillis()
         val all = runCatching { d.activeKnowledge(200) }.getOrDefault(emptyList())
         val picked = all.filter { matches(it, cat, text) }
-            .sortedWith(compareBy<KnowledgeEntity> { if (it.status == "ACTIVE") 0 else 1 }
+            // 題名・目的の語に当てはまる（この作業に固有の）知識を先に。種類が同じだけの一般論は後ろ（12/18 実測：
+            // T28B に一般論 5 件が入り、決まり「SUM<…>」を書いた知識が入らなかった）。
+            .sortedWith(compareByDescending<KnowledgeEntity> { keywordHits(it, text) }
+                .thenBy { if (it.status == "ACTIVE") 0 else 1 }
                 .thenByDescending { it.confidence / (1.0 + (now - it.updatedAt) / (30.0 * 86_400_000)) })
             .take(MAX_INJECT)
         if (picked.isNotEmpty()) recordUse(task.id, picked.map { it.id })
@@ -83,6 +86,17 @@ object KnowledgeBase {
         if (tokens.any { it.equals("ALL", true) || it.equals(category, true) }) return true
         return tokens.drop(1).any { it.length >= 3 && it.lowercase() in text }
     }
+
+    /** 条件の 2 語目以降と、本文の「」・<>・英数字の語のうち、題名・目的に出てくる数。 */
+    fun keywordHits(k: KnowledgeEntity, text: String): Int {
+        val words = k.conditions.split(' ', ',', '、').drop(1) +
+            Regex("[A-Za-z_][A-Za-z0-9_.-]{2,}").findAll(k.text).map { it.value }.toList()
+        return words.map { it.lowercase().trim() }.filter { it.length >= 3 && it !in GENERIC }.distinct().count { it in text }
+    }
+
+    /** どの作業にも出てくる道具名などは、固有の語として数えない。 */
+    private val GENERIC = setOf("shell", "write_file", "read_file", "file_info", "python3", "python", "list_dir", "apply_patch",
+        "todo_write", "plan_subtasks", "grep", "code", "git", "isolated_git_push", "isolated_git_clone", "sha256")
 
     fun block(list: List<KnowledgeEntity>): List<String> = list.map { k ->
         val tag = when (k.type) { "PITFALL" -> "注意"; "PROCEDURE" -> "手順"; "DECISION_RULE" -> "判断"; else -> "事実" }
@@ -202,7 +216,8 @@ class Learner(
         val trace = task?.sessionId?.let { traceOf(it) }.orEmpty()
         val wanted = if (e.outcome != "SUCCESS" || !e.verifyPassedFirst || e.attempts > 0)
             "失敗・やり直しの原因と、次に同じ種類の作業で取るべき対策（type は PITFALL）"
-        else "同じ種類の作業で次も効く手順や判断の目安（type は PROCEDURE か DECISION_RULE）"
+        else "この作業で分かった、この種類の作業に固有の決まり・形式・名前・つまずき（確認で求められた出力の形など）。" +
+            "なければ効いた手順（type は FACT・PROCEDURE・DECISION_RULE）"
         return buildString {
             append("あなたは作業の振り返り係です。次の作業 1 件の記録から、次の作業に役立つ知識を最大 3 件だけ取り出してください。\n")
             append("求めるもの: ").append(wanted).append("\n\n")
@@ -220,7 +235,9 @@ class Learner(
             append("JSON の配列だけ。例: [{\"type\":\"PITFALL\",\"text\":\"…（日本語で 120 字まで、具体的に）\",\"conditions\":\"")
             append(e.category).append(" 道具名や語\"}]\n")
             append("conditions の先頭は必ず作業の種類 ").append(e.category).append("。記録から言えないことは書かない。役立つものが無ければ [] を返す。\n")
-            append("「既にある知識」に従った結果が悪かった場合、その知識を言い換えて広めてはいけない。道具の使い方の一般論（読んでから書く等）は不要。")
+            append("「既にある知識」に従った結果が悪かった場合、その知識を言い換えて広めてはいけない。")
+            append("道具の使い方の一般論（読んでから書く・実行して確かめる・終了コードを見る等）は書かない。どの作業でも言えることは不要。")
+            append("具体的な値（例: 出力の形「…」、ファイル名、コマンド）をそのまま書き、conditions には題名・目的に出てくる固有の語（ファイル名の頭など）を入れる。")
         }
     }
 
