@@ -303,7 +303,12 @@ class Learner(
             prefs().edit().putInt("tries_${e.id}", tries).putString(KEY_ERR, "形式が違う応答（${tries} 回目）: ${reply.take(120)}").apply()
             if (tries < 3) return@withContext null
         }
+        val before = dao.allKnowledge(5000).map { it.id }.toSet()
         val saved = items.count { integrate(it, e) }
+        // 記憶の設計 M3：新しく作った知識と、既存の近い知識が食い違っていないかを、まとめて 1 回だけ尋ねる。
+        val fresh = dao.allKnowledge(5000).filter { it.id !in before }
+        if (fresh.isNotEmpty()) runCatching { checkContradictions(fresh, e) }
+        linkSolutions(e)
         prefs().edit().putStringSet(KEY_DONE, (done + e.id).toList().takeLast(2000).toSet())
             .apply { if (items.isNotEmpty() || empty) remove(KEY_ERR) }.apply()
         "経験 ${e.id} から知識 $saved 件"
@@ -439,6 +444,44 @@ class Learner(
 
     /** 抜粋で短くしたことを明示する（12/18 実測：短くした引数を「途中で切れた引数」と誤って学んだ）。 */
     private fun clip(x: String, n: Int) = if (x.length <= n) x else x.take(n) + "〔以下は記録係が省略〕"
+
+    /**
+     * 新しい知識と、同じ種類で近い（文字の重なり 0.25 以上、または条件の語が共通）既存の知識を最大 6 件並べ、
+     * 食い違う組だけをモデルに答えさせて CONTRADICTS で結ぶ。どちらかを消すことはしない（成績の良い方を検索で選ぶ）。
+     */
+    private suspend fun checkContradictions(fresh: List<KnowledgeEntity>, e: ExperienceEntity) {
+        val others = dao.activeKnowledge(1000).filter { k -> k.id !in fresh.map { it.id } &&
+            k.conditions.substringBefore(' ').equals(e.category, true) && e.id !in k.evidence.split(',') }
+        fun words(k: KnowledgeEntity) = k.conditions.split(' ').drop(1).map { it.lowercase() }.filter { it.length >= 4 }.toSet()
+        val near = others.map { o -> o to fresh.maxOf { f -> similarity(f.text, o.text) + if ((words(f) intersect words(o)).isNotEmpty()) 0.3 else 0.0 } }
+            .filter { it.second >= 0.25 }.sortedByDescending { it.second }.take(6).map { it.first }
+        if (near.isEmpty()) return
+        val prompt = buildString {
+            append("次の「新しい知識」と「既存の知識」の組で、同じ状況について逆のこと・両立しないことを言っている組だけを挙げてください。\n")
+            append("言い方が違うだけ・別の状況の話・片方が詳しいだけ、は食い違いではありません。\n\n# 新しい知識\n")
+            fresh.forEachIndexed { i, k -> append("N").append(i + 1).append(": ").append(k.text).append("\n") }
+            append("\n# 既存の知識\n")
+            near.forEachIndexed { i, k -> append("E").append(i + 1).append(": ").append(k.text).append("\n") }
+            append("\n# 出力（これ以外は書かない）\nJSON だけ。例: {\"pairs\":[[\"N1\",\"E2\"]]}。無ければ {\"pairs\":[]}")
+        }
+        val reply = ask(prompt) ?: return
+        val obj = runCatching { Json.parseToJsonElement(reply.substring(reply.indexOf('{'), reply.lastIndexOf('}') + 1)) as? JsonObject }
+            .getOrNull() ?: return
+        val pairs = obj["pairs"] as? JsonArray ?: return
+        for (pair in pairs) {
+            val ids = (pair as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: continue
+            val n = ids.firstOrNull { it.startsWith("N") }?.drop(1)?.toIntOrNull()?.let { fresh.getOrNull(it - 1) } ?: continue
+            val o = ids.firstOrNull { it.startsWith("E") }?.drop(1)?.toIntOrNull()?.let { near.getOrNull(it - 1) } ?: continue
+            link(n.id, o.id, "CONTRADICTS", 0.8, e.id)
+        }
+    }
+
+    /** 失敗・やり直しの経験から出た注意（PITFALL）と、同じ経験から出た手順・決まりを「解決」（SOLVES）で結ぶ。 */
+    private suspend fun linkSolutions(e: ExperienceEntity) {
+        val fromExp = dao.allKnowledge(5000).filter { e.id in it.evidence.split(',') }
+        val pitfalls = fromExp.filter { it.type == "PITFALL" }
+        for (sol in fromExp.filter { it.type != "PITFALL" }) for (p in pitfalls) link(sol.id, p.id, "SOLVES", 0.7, e.id)
+    }
 
     private suspend fun link(from: String, to: String, relation: String, weight: Double, evidence: String?) {
         if (from == to) return
