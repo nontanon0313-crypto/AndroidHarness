@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T11:12:27.633115+09:00",
+    "generatedAt": "2026-12-18T11:12:59.583733+09:00",
     "appSha": "a966173",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797559938771,
+    "resumptionLastRun": 1797559947748,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 239 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=31, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=1}、全部が上限 61 回",
+    "modelLimits": "24h: 休ませた 240 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=32, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 60 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 20 件、成功 100%、初回合格 95%、平均 140454 トークン・47 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
@@ -18,8 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 42,
-    "learned": 23,
+    "learned": 24,
     "knowledge": [
+        "k-7bf949ab ACTIVE PITFALL c=0.30 0/0 [CODE write_file] 「答え: 」プレフィックスが欠けているとハッシュがずれ、検証で不合格になる。必ず1行目に「答え: 」を付けて書き込む。",
         "k-ecc6b7ca ACTIVE DECISION_RULE c=0.30 0/0 [CODE list_dir read_file todo_write shell plan_subtasks] 全ての使用道具が終了コード0を返し、失敗記録が無い場合は再実行や再検証を行わず、作業完了と判定して良い。",
         "k-45c091fa ACTIVE PROCEDURE c=0.30 0/0 [CODE read_file] read_fileで既存コードや設定を取得し内容確認後に書き換えることで、意図しない上書きや依存関係破壊を防止できる。",
         "k-0d22f482 ACTIVE PROCEDURE c=0.30 0/0 [CODE plan_subtasks] plan_subtasksで作業を細分化し、サブタスク毎に実行順序と完了条件を定義すると、進捗管理とエラー特定が容易になる。",
@@ -58,8 +59,7 @@
         "k-e9a460a2 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW 道具が http_request と write_file のみの場合] 小規模 PR（変更ファイル数が 1 以下）では、list_dir・read_file・shell を省き、http_request で diff を取得し、write_file でレビューコメントだけを書き込む手順が有効。",
         "k-7468c4a8 RETIRED PITFALL c=0.65 5/5 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。",
         "k-e06c2694 RETIRED PITFALL c=0.65 5/5 [CODE python] ツール使用前に現在有効なツール一覧を確認せずに python を指定すると、許可外ツール呼び出しで失敗する。",
-        "k-774f0215 RETIRED PITFALL c=0.65 5/5 [CODE python] Python ツールが有効化されていない状態で呼び出すと、モデルが即座に TASK_FAILED で停止し、再実行できない。",
-        "k-30fce199 RETIRED PITFALL c=0.65 5/5 [CODE ツール呼び出し数] 初回のコード実行確認が合格でも、続くツール呼び出し（shell, list_dir, write_file 等）が重なると、すぐにレートリミットに達し失敗する。"
+        "k-774f0215 RETIRED PITFALL c=0.65 5/5 [CODE python] Python ツールが有効化されていない状態で呼び出すと、モデルが即座に TASK_FAILED で停止し、再実行できない。"
     ],
     "experienceKnowledge": [
         "t26b-code-retire SUCCESS first=true 129234tok 1分 k=k-d5af8b8c,k-62286177,k-799b4b5b,seed-wrong-answer-prefix,k-e7f4aa9a,k-ad9e8ee9,k-c15a97a2,k-8fed8bf4",
@@ -736,9 +736,9 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797559948133,
+            "updatedAt": 1797559968140,
             "workspaceKind": "EXECUTOR",
-            "models": "",
+            "models": "openai/gpt-oss-120b=7756/1, openai/gpt-oss-20b=8047/1, kilo-auto/free=102980/5",
             "children": [],
             "verifications": [],
             "errors": []
