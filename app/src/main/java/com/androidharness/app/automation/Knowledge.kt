@@ -192,8 +192,13 @@ object KnowledgeBase {
     fun keywordHits(k: KnowledgeEntity, text: String): Int {
         val words = k.conditions.split(' ', ',', '、').drop(1) +
             Regex("[A-Za-z_][A-Za-z0-9_.-]{2,}").findAll(k.text).map { it.value }.toList()
-        return words.map { it.lowercase().trim() }.filter { it.length >= 3 && it !in GENERIC }.distinct().count { it in text }
+        val ws = words.map { it.lowercase().trim() }.filter { it.length >= 3 && it !in GENERIC }.distinct()
+        // 番号違いの同じ系統の名前（ledger30a.txt と ledger30b.txt）も当てはまるよう、数字の前までの語幹でも見る（4 文字以上）。
+        val stems = ws.mapNotNull { STEM.find(it)?.groupValues?.get(1) }.filter { it.length >= 4 && it !in GENERIC && it !in ws }.distinct()
+        return ws.count { it in text } + stems.count { it in text }
     }
+
+    private val STEM = Regex("^([a-z_]+)[0-9]")
 
     /** どの作業にも出てくる道具名などは、固有の語として数えない。 */
     private val GENERIC = setOf("shell", "write_file", "read_file", "file_info", "python3", "python", "list_dir", "apply_patch",

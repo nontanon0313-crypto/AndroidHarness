@@ -75,4 +75,11 @@ class KnowledgeTest {
         assertTrue(Learner.distinctive(a) != Learner.distinctive(b))
         assertEquals(Learner.distinctive(a), Learner.distinctive("合計は「SUM<合計>」の形で out28a.txt に書くこと"))
     }
+
+    @Test fun numberedFileFamilyMatches() {
+        val k = KnowledgeEntity("k2", "FACT", "ledger30a.txt には「GRAND(合計)」の形で書く", "CODE ledger30a.txt", "", "INFERRED",
+            0.3, 0, 0, null, "ACTIVE", 0, 0)
+        assertTrue(KnowledgeBase.keywordHits(k, "t30b ledger の作業：ledger30b.py で数の合計を ledger30b.txt に書く") > 0)
+        assertEquals(0, KnowledgeBase.keywordHits(k, "calc.py で足し算の答えを r.txt に書く"))
+    }
 }
