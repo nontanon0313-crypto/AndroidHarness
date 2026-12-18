@@ -38,6 +38,8 @@ class ExperienceRecorder(private val dao: HarnessDao) {
         }
         // 次世代 C：知識の使用回数・成功・状態を、経験から数え直す（何度動いても同じ結果）。
         runCatching { KnowledgeBase.recount() }
+        // 記憶 M4：判断の結果（モデルの選択の後の成績）を書き足す。
+        runCatching { Decisions.evaluate() }
         return made
     }
 

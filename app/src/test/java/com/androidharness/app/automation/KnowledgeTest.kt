@@ -82,4 +82,10 @@ class KnowledgeTest {
         assertTrue(KnowledgeBase.keywordHits(k, "t30b ledger の作業：ledger30b.py で数の合計を ledger30b.txt に書く") > 0)
         assertEquals(0, KnowledgeBase.keywordHits(k, "calc.py で足し算の答えを r.txt に書く"))
     }
+
+    @Test fun volatileContentGetsExpiry() {
+        assertTrue(Learner.VOLATILE.containsMatchIn("PR の差分は /pulls/{n}/files で取る"))
+        assertTrue(Learner.VOLATILE.containsMatchIn("Groq は HTTP 400 を返す"))
+        assertFalse(Learner.VOLATILE.containsMatchIn("ledger の作業では、結果は必ず 1 行で GRAND(合計) と書く"))
+    }
 }

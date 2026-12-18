@@ -83,7 +83,7 @@ object KnowledgeBase {
         val cat = ExperienceRecorder.categorize(task, emptySet())
         val text = (task.title + " " + task.purpose.orEmpty()).lowercase()
         val now = System.currentTimeMillis()
-        val all = runCatching { d.activeKnowledge(1000) }.getOrDefault(emptyList())
+        val all = runCatching { d.activeKnowledge(1000) }.getOrDefault(emptyList()).filter { it.type != Decisions.TYPE }
         val found = linkedMapOf<String, Candidate>()
         fun add(k: KnowledgeEntity, r: Route, sc: Double) {
             val c = found.getOrPut(k.id) { Candidate(k, mutableSetOf(), 0.0) }
@@ -238,7 +238,7 @@ object KnowledgeBase {
         val now = System.currentTimeMillis()
         val knowledge = d.allKnowledge(2000)
         val retired = knowledge.filter { it.status == "RETIRED" && it.source != "INFERRED" || it.status == "RETIRED" && it.uses >= RETIRE_USES }
-        for (k in knowledge) {
+        for (k in knowledge.filter { it.type != Decisions.TYPE }) {
             val used = ex.filter { k.id in it.knowledgeUsed.orEmpty().split(',') }
             val uses = used.size
             val succ = used.count { good(it) }
@@ -368,15 +368,21 @@ class Learner(
             distinctive(it.text) == distinctive(item.text) }
         if (similar != null) {
             if (e.id in similar.evidence.split(',')) return false
+            // 別の経験でも確かめられた：確認日時を更新し、期限のある知識は期限を延ばす。
             dao.upsertKnowledge(similar.copy(evidence = (similar.evidence.split(',').filter { it.isNotBlank() } + e.id).takeLast(20).joinToString(","),
-                confidence = (similar.confidence + 0.15).coerceAtMost(0.9), lastVerifiedAt = now, updatedAt = now))
+                confidence = (similar.confidence + 0.15).coerceAtMost(0.9), lastVerifiedAt = now, updatedAt = now,
+                validUntil = similar.validUntil?.let { now + VOLATILE_DAYS * 86_400_000L }))
             link(similar.id, e.id, "DERIVED_FROM", 1.0, e.id)
             return true
         }
         val id = "k-" + java.util.UUID.randomUUID().toString().take(8)
+        // 記憶 M4：時間や環境で変わりうる内容（API・版・モデル・外部サービス）は期限を付け、作った時の版を残す。
+        val volatile = VOLATILE.containsMatchIn(item.text + " " + cond)
         dao.upsertKnowledge(KnowledgeEntity(id = id, type = item.type,
             text = item.text, conditions = cond, evidence = e.id, source = "INFERRED", confidence = 0.3, uses = 0,
-            successesWhenUsed = 0, lastUsedAt = null, status = "ACTIVE", createdAt = now, updatedAt = now))
+            successesWhenUsed = 0, lastUsedAt = null, status = "ACTIVE", createdAt = now, updatedAt = now,
+            lastVerifiedAt = now, validUntil = if (volatile) now + VOLATILE_DAYS * 86_400_000L else null,
+            env = com.androidharness.app.BuildConfig.GIT_SHA))
         // 関連：元の経験、同じ経験から出た他の知識（同じ作業の決まりと手順は一緒に役立つ）、同じ種類で中身が近い知識。
         link(id, e.id, "DERIVED_FROM", 1.0, e.id)
         existing.filter { e.id in it.evidence.split(',') }.forEach { link(id, it.id, "SIMILAR", 0.8, e.id) }
@@ -514,6 +520,10 @@ class Learner(
         fun distinctive(x: String): Set<String> =
             (Regex("「([^」]{1,30})」|<[^>\\s]{1,30}>|\\[[^\\]\\s]{1,30}\\]|[A-Za-z0-9_-]+\\.[A-Za-z0-9]{1,5}|[A-Za-z_]+[0-9]+[A-Za-z0-9_]*")
                 .findAll(x).map { it.value.lowercase() }).toSet()
+
+        /** 時間や環境で変わりうる内容の目印。 */
+        val VOLATILE = Regex("(?i)http [0-9]{3}|api|エンドポイント|/repos/|/pulls|バージョン|version|v[0-9]+\\.[0-9]|モデル|model|gpt|gemini|groq|openrouter|kilo|android [0-9]|sdk|gradle|上限|429|quota")
+        const val VOLATILE_DAYS = 30L
 
         val TYPES = setOf("FACT", "PROCEDURE", "PITFALL", "DECISION_RULE")
         const val TIMEOUT_MS = 90_000L

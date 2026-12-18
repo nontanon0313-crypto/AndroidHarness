@@ -106,6 +106,10 @@ class Housekeeping(private val app: HarnessApp) {
         val dao = app.container.dao
         var removedK = 0
         for (k in dao.allKnowledge(5000)) {
+            if (k.status != "RETIRED" && k.type != Decisions.TYPE && k.validUntil != null && now - k.validUntil > UNUSED_KEEP_DAYS * DAY) {
+                // 期限が切れて 30 日たっても確かめ直されなかった知識は廃止（元の経験の記録は残る）。
+                dao.upsertKnowledge(k.copy(status = "RETIRED", updatedAt = now)); continue
+            }
             val old = when {
                 k.status == "RETIRED" -> now - k.updatedAt > RETIRED_KEEP_DAYS * DAY
                 k.uses == 0 && k.status != "RETIRED" -> now - k.createdAt > UNUSED_KEEP_DAYS * DAY

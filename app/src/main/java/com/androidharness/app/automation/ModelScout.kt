@@ -90,6 +90,11 @@ class ModelScout(
                 settings.setActiveSelection(top.providerId, top.model)
                 val targets = rotation.drop(1).take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
                 if (targets.isNotEmpty()) settings.setFallbackPolicy(FallbackPolicy(enabled = true, targets = targets, retries = 2))
+                // 記憶 M4：判断の記録。モデルの使える状況は日々変わるので 2 日で期限。
+                Decisions.record("モデルの選択", top.model, rotation.drop(1).map { it.model } +
+                    results.filter { !it.ok && !it.error.orEmpty().startsWith("429") }.take(3).map { "${it.model}（不可: ${it.error.orEmpty().take(30)}）" },
+                    if (top in ok) "道具呼び出しの試験に通り、大きさの見積もり ${"%.0f".format(top.score)} が最大" else "試験に通るモデルが無く、組み込みの無料を使う",
+                    "試した ${results.size} 件・使える ${ok.size} 件・上限 ${limited.size} 件", validDays = 2)
             }
             val first = (ok + harness).first()
             "使えるモデル ${ok.size}（ほかに組み込みの無料 ${harness.size}）/ 試した ${results.size}。選んだモデル: ${first.provider}:${first.model}" +

@@ -102,6 +102,13 @@ class PlanApprovalReceiver : BroadcastReceiver() {
                     PlanApproval.ACTION_APPROVE -> PlanApproval.approve(repo, parentId)
                     PlanApproval.ACTION_REJECT -> PlanApproval.reject(repo, parentId)
                 }
+                // 記憶 M4：利用者の判断を記録（何の計画を、承認したか却下したか）。
+                runCatching {
+                    val t = repo.getWorkTask(parentId)
+                    com.androidharness.app.automation.Decisions.record("計画の承認",
+                        if (intent.action == PlanApproval.ACTION_APPROVE) "承認" else "却下", listOf(if (intent.action == PlanApproval.ACTION_APPROVE) "却下" else "承認"),
+                        "利用者が通知で選んだ", "タスク「${t?.title.orEmpty().take(60)}」の計画", validDays = 3650, subject = parentId)
+                }
                 context.getSystemService(NotificationManager::class.java)?.cancel(PlanApproval.notificationId(parentId))
                 ResumptionWorker.scheduleNow(context)
             } finally {

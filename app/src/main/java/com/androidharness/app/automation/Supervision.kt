@@ -242,7 +242,12 @@ class MergeReceiver : BroadcastReceiver() {
         val sup = (context.applicationContext as? HarnessApp)?.container?.supervision ?: return
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try { sup.result(number, sup.merge(number)) } finally { pending.finish() }
+            try {
+                val r = sup.merge(number)
+                runCatching { Decisions.record("プルリクエストのマージ", "マージ", listOf("見送り"), "利用者が通知で選んだ（自動レビューは承認）",
+                    "PR #$number", validDays = 3650, subject = "PR$number") }
+                sup.result(number, r)
+            } finally { pending.finish() }
         }
     }
 }
@@ -338,6 +343,9 @@ class GoalApprovalReceiver : BroadcastReceiver() {
                     repo.updateWorkTaskProgress(id,
                         if (intent.action == GoalApproval.ACTION_APPROVE) WorkTimelineRepository.TASK_STATE_NOT_STARTED
                         else WorkTimelineRepository.TASK_STATE_REJECTED)
+                    val ok = intent.action == GoalApproval.ACTION_APPROVE
+                    runCatching { Decisions.record("目標の確認の承認", if (ok) "承認" else "却下", listOf(if (ok) "却下" else "承認"),
+                        "利用者が通知で選んだ", "目標「${task.title.take(60)}」の確認の方法", validDays = 3650, subject = id) }
                 }
                 context.getSystemService(NotificationManager::class.java)?.cancel(GoalApproval.notificationId(id))
                 ResumptionWorker.scheduleNow(context)
