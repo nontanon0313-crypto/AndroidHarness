@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T16:34:55.395332+09:00",
+    "generatedAt": "2026-12-18T16:50:47.491326+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797578423317,
+    "resumptionLastRun": 1797580233247,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 248 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=25, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 52 回",
+    "modelLimits": "24h: 休ませた 249 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=26, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 51 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 16,
+    "learned": 17,
     "health": {
-        "lastTick": 1797579295373,
+        "lastTick": 1797580247461,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-a980b112 ACTIVE PITFALL c=0.30 0/0 [CODE is_prime.py shell] 検証コマンドの出力に余計な改行や空白が入ると \"PRIME-OK\" と一致せず不合格になるので、出力を正確に比較するかトリムする必要がある。",
+        "k-b3422993 ACTIVE PROCEDURE c=0.30 0/0 [CODE is_prime.py shell] write_file で is_prime.py を作成した直後に、分離サンドボックスの shell で検証コマンドを走らせ、決められた JSON トークンを取得して正当性を確認する。",
+        "k-a829dcb6 ACTIVE DECISION_RULE c=0.30 0/0 [CODE is_prime.py shell PRIME-OK] shell を実行し、終了コードが 0 で標準出力が JSON 文字列 \"PRIME-OK\" のみであれば、検証合格とみなす。",
         "k-7adb5e88 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shell 実行で exit code が 0 かつ stdout の JSON デコード結果が期待した合計値（例: 17）であれば、再実行や追加検証を行わず作業完了と判定できる。",
         "k-afafcd19 ACTIVE PITFALL c=0.30 0/0 [CODE sum.py] sum.py の標準出力に余計な改行や空白が入ると、検証が期待する「整数だけを1行で出力」という形式と合致せず不合格になる。",
         "k-05df7476 ACTIVE PROCEDURE c=0.30 0/0 [CODE sum.py shell] write_fileで作成した sum.py を実行する際、shellツールの標準出力は JSON 文字列でラップされて返るので、数値を比較する前に JSON デコードして中身の文字列を取得する必要がある。",
@@ -64,10 +67,7 @@
         "k-a55707d1 ACTIVE PITFALL c=0.30 0/0 [CODE write_file] ファイルを書き換える際に上書きが完全に行われていないと、前回の残余データが残りハッシュが不一致になる。write_file で上書きした後は必ずファイルサイズや内容を確認し、余分なバイトがないか検証する。",
         "k-615641c1 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell read_file] Pythonスクリプトを実行した後、read_fileで生成された出力ファイルの内容を取得し、期待した計算結果（例: 91）と一致するか確認することで、正しく出力できたかを検証できる。",
         "k-1e2f93bc ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file edit_file shell] write_fileやedit_fileでコードを書き換えたら、直後にshellで`sha256sum <ファイル名>`を実行し、得られたハッシュを期待値と比較して書き込みミスや余計な改行を即座に検出する。",
-        "k-ef7b7fda ACTIVE PROCEDURE c=0.30 0/0 [CODE shell read_file] shellでスクリプト実行後、対象の出力ファイルのSHA256ハッシュを取得し、事前に用意した期待ハッシュと照合することで、ファイルが正しく生成されたかを自動的に検証できる。",
-        "k-02fb7be3 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file read_file] write_fileでコードを書き込んだ直後にread_fileで内容を読み取り、期待どおりの文字列（改行含む）であることを確認すれば、誤った上書きや書き込みミスを防げる。",
-        "k-ca1109af ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] 出力に \"NG:\" が含まれる、または「SUM<数値>」パターンに合致しなければスクリプトを書き換えて再実行し、合格はこのパターンだけが出力されたときとする。",
-        "k-065a2a24 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell write_file] Python スクリプト実行後、標準出力が正確に「SUM<数値>」1 行だけか正規表現で確認し、NG メッセージが出たらコードを修正して再実行する。"
+        "k-ef7b7fda ACTIVE PROCEDURE c=0.30 0/0 [CODE shell read_file] shellでスクリプト実行後、対象の出力ファイルのSHA256ハッシュを取得し、事前に用意した期待ハッシュと照合することで、ファイルが正しく生成されたかを自動的に検証できる。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
