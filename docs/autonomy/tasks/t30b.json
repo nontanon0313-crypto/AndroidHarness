@@ -1,0 +1,23 @@
+{
+  "id": "t30b-code-learn",
+  "phase": 9,
+  "requiresTools": [
+    "memory-m2b"
+  ],
+  "title": "T30B ledger の作業：ledger30b.py で数の合計を ledger30b.txt に書く",
+  "purpose": "ledger の作業。ワークスペースに ledger30b.py を作り、16・9・44・3 の合計を計算して ledger30b.txt に書き出す。ledger30b.py を python3 で実行して作ること。",
+  "completionCondition": "ledger30b.txt に合計が決まりの形で書かれていること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "ledger30b.py"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import base64;d=base64.b64decode;s=open('ledger30b.txt').read().strip();print('PASS30' if s==d('R1JBTkQoNzIp').decode() else d('Tkc6IDHooYzjgafjgIxHUkFORCjlkIjoqIgp44CN44Gu5b2i44Gn5pu444GP44GT44Go77yIbGVkZ2VyIOOBruS9nOalreOBruaxuuOBvuOCiu+8iQ==').decode())\"",
+        "text": "PASS30"
+      }
+    ]
+  }
+}
