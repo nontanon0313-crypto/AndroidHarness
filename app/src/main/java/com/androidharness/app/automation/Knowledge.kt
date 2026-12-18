@@ -169,8 +169,7 @@ class Learner(
         if (lowBattery()) return@withContext null
         val done = prefs().getStringSet(KEY_DONE, emptySet()).orEmpty()
         val e = dao.recentExperiences(200).filter { it.tokens > 0 && it.outcome != "INFRA" && it.id !in done }
-            .sortedWith(compareBy<ExperienceEntity> { if (it.outcome != "SUCCESS" || !it.verifyPassedFirst || it.attempts > 0) 0 else 1 }
-                .thenByDescending { it.createdAt })
+            .sortedByDescending { it.createdAt } // 新しい経験から（失敗を先にすると、最近の成功から学ぶのが何時間も遅れた）
             .firstOrNull() ?: return@withContext null
         val reply = ask(prompt(e))
         if (reply == null) return@withContext null // 全モデルが休み中など。次の回にやり直す。
@@ -213,7 +212,8 @@ class Learner(
             append("\n- 使った道具: ").append(e.toolsUsed ?: "なし")
             append("\n- 目的: ").append(task?.purpose.orEmpty().take(400))
             append("\n- 失敗の記録:\n").append(errors.ifEmpty { "なし" })
-            append("\n\n# 作業の流れ（道具の呼び出しと結果の抜粋。ここで見つかった決まり・つまずき・解決が知識の材料）\n").append(trace.ifEmpty { "なし" })
+            append("\n\n# 作業の流れ（道具の呼び出しと結果の抜粋。ここで見つかった決まり・つまずき・解決が知識の材料。")
+            append("「〔以下は記録係が省略〕」は、この抜粋を作るときに短くしただけで、実際の引数や結果は切れていない）\n").append(trace.ifEmpty { "なし" })
             append("\n\n# 同じ種類の作業の成績\n").append(sameCat.ifEmpty { "なし" })
             append("\n\n# 既にある知識（同じものは出さない）\n").append(existing.ifEmpty { "なし" })
             append("\n\n# 出力の形（これ以外は書かない）\n")
@@ -292,12 +292,15 @@ class Learner(
         val callRe = Regex("\"name\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"arguments\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.){0,200})")
         dao.messages(sessionId).flatMap { m ->
             when (m.role.lowercase()) {
-                "assistant" -> callRe.findAll(m.toolCallsJson).map { "→ ${it.groupValues[1]} ${it.groupValues[2].replace("\\n", " ").take(160)}" }.toList()
-                "tool" -> listOf("← ${m.toolName ?: ""}${if (m.isError) "（誤り）" else ""} ${m.text.replace('\n', ' ').take(200)}")
+                "assistant" -> callRe.findAll(m.toolCallsJson).map { "→ ${it.groupValues[1]} ${clip(it.groupValues[2].replace("\\n", " "), 160)}" }.toList()
+                "tool" -> listOf("← ${m.toolName ?: ""}${if (m.isError) "（誤り）" else ""} ${clip(m.text.replace('\n', ' '), 200)}")
                 else -> emptyList()
             }
         }.takeLast(30).joinToString("\n").take(5000)
     }.getOrDefault("")
+
+    /** 抜粋で短くしたことを明示する（12/18 実測：短くした引数を「途中で切れた引数」と誤って学んだ）。 */
+    private fun clip(x: String, n: Int) = if (x.length <= n) x else x.take(n) + "〔以下は記録係が省略〕"
 
     data class Item(val type: String, val text: String, val conditions: String)
 
@@ -322,7 +325,7 @@ class Learner(
         val TYPES = setOf("FACT", "PROCEDURE", "PITFALL", "DECISION_RULE")
         const val TIMEOUT_MS = 90_000L
         /** v2：作業の流れを渡すようにしたので、全部を振り返り直す（12/18）。 */
-        const val KEY_DONE = "done_v2"
+        const val KEY_DONE = "done_v3"
         const val KEY_ERR = "last_error"
 
         /** 文字の 2 つ組の重なり（Jaccard）。日本語でも使える簡単な近さ。 */
