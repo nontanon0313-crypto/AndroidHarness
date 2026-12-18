@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T18:09:22.286356+09:00",
+    "generatedAt": "2026-12-18T18:25:14.765175+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797584791320,
+    "resumptionLastRun": 1797585727287,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 251 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=31, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 49 回",
+    "modelLimits": "24h: 休ませた 252 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=32, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 22,
+    "learned": 23,
     "health": {
-        "lastTick": 1797584962258,
+        "lastTick": 1797585914731,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-7c49509a ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_file でテキストを書いた後、shell でコマンドを実行し取得した stdout をそのまま write_file で別ファイルに保存すれば、リダイレクトなしで出力を永続化できる。",
+        "k-0a1749b6 ACTIVE FACT c=0.30 0/0 [CODE shell] shell ツールの stdout は JSON 文字列で返され、改行は \"\\n\" とエスケープされる。ファイルに保存する際はこの文字列をそのまま書き込むか、デコードして実際の改行に変換する必要がある。",
+        "k-d488d671 ACTIVE PITFALL c=0.30 0/0 [CODE list_dir] list_dir を実行する前に対象ディレクトリが存在するか確認しないと、'Directory does not exist' エラーになる。特に作業開始直後の '.' はサンドボックス内に無いことがあるので注意。",
         "k-1058ef98 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell CLI 出力 format] shell ツールで実行した CLI の stdout が期待するフォーマット（list: \"YYYY-MM-DD 金額 分類\"、summary: \"分類 合計\"）を含んでいれば、追加の unittest 実行や再確認を行わずに検証合格と判断できる。",
         "k-4d0e62bc ACTIVE PITFALL c=0.30 0/0 [CODE subprocess Android sandbox] Android の隔離実行環境では、アプリデータ内のスクリプトを subprocess で起動しようとすると PermissionError が発生し、CLI のユニットテストで subprocess 呼び出しが失敗することがある。代替として直接 shell ツールでコマンドを実行するか、モジュール関数をインポートしてテストする。",
         "k-2859ba34 ACTIVE PROCEDURE c=0.30 0/0 [CODE plan_subtasks 子タスク] CODE 作業で plan_subtasks を使い大きなタスクを子タスクに分割すると、登録直後に「子タスクがすべて終わった後に再開されます」と表示され、親タスクは子タスク完了まで待機する必要がある。子タスクが全て SUCCESS になるまで、親タスクの実装は続けない。",
@@ -64,10 +67,7 @@
         "k-bc863e2e ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] shell の実行結果が exit code 0 で stdout が「<期待数値>\\n<ハッシュ>」の形式になり、ハッシュが r23e.txt の実際の SHA256 と一致すれば、read_file で再確認せずに完了と判定できる。",
         "k-ea1107c0 ACTIVE PROCEDURE c=0.30 1/1 [CODE write_file shell] script を実行した後、`sha256sum` で出力ファイル r23e.txt のハッシュを取得し、スクリプトが stdout に出したハッシュと比較すれば、ファイル内容の正当性を自動的に検証できる。",
         "k-73875d16 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] shell 実行で exit code が0 かつ取得した SHA256 ハッシュが期待値と一致すれば、再実行や追加検証は不要と判定できる。",
-        "k-f4f9d5fc ACTIVE DECISION_RULE c=0.45 1/1 [CODE shell read_file] 初回実行後にread_fileで取得した出力が期待した数値（例: 42）と一致すれば、再実行や追加検証を行わず完了と判定できる。",
-        "k-9c16c90d ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] 実行後に `sha256sum r23b.txt` で出力ファイルのハッシュを取得し、事前に期待したハッシュと比較して一致すれば、余計な空白や改行の影響を検証できる。",
-        "k-9c08ea5e ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] calc23b.py を書いたら、shellで `python3 calc23b.py` を実行し、終了コードが0かつ標準出力が期待通りか確認することで、実行失敗を早期に検出できる。",
-        "k-fe6c4671 ACTIVE DECISION_RULE c=0.30 0/0 [CODE write_file shell] stdout が期待数値かつハッシュ比較が一致したら、再実行や追加検証を行わずに作業完了と判断できる。"
+        "k-f4f9d5fc ACTIVE DECISION_RULE c=0.45 1/1 [CODE shell read_file] 初回実行後にread_fileで取得した出力が期待した数値（例: 42）と一致すれば、再実行や追加検証を行わず完了と判定できる。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
