@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T15:48:41.147910+09:00",
+    "generatedAt": "2026-12-18T16:04:06.819507+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797575952297,
+    "resumptionLastRun": 1797576610026,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 247 回 {9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=25, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=22, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 53 回",
+    "modelLimits": "24h: 休ませた 247 回 {9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=24, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 53 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 13,
+    "learned": 14,
     "health": {
-        "lastTick": 1797576521113,
+        "lastTick": 1797577446797,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-73b3d203 ACTIVE FACT c=0.30 0/0 [GIT isolated_git_push] `isolated_git_push` の出力に \"Pushed <hash> to <repo> <branch>\" が含まれていればプッシュ成功と判断できる。ハッシュとブランチ名を確認するだけで OK。",
+        "k-6862679b ACTIVE PROCEDURE c=0.30 0/0 [GIT commit] `git commit` 時に作者情報だけ一時的に設定したい場合は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit -m \"…\"` とオプションで上書きすれば、リポジトリ設定を変えずにコミットできる。",
+        "k-084e8a32 ACTIVE PITFALL c=0.30 0/0 [GIT shell isolated_git_clone] shell ツールは独立したサンドボックスで実行されるため、isolated_git_clone が作ったディレクトリは見えず `cd sb24` が失敗する。`shell` の `dir` パラメータで作業ディレクトリを指定すべき。",
         "k-d0ec2090 ACTIVE PITFALL c=0.30 0/0 [CODE calc23d.py shell] Python スクリプトを実行するときは必ず `python3` を指定する。環境によっては `python` が Python 2 を指すことがあり、構文エラーや期待外れの出力になる。",
         "k-f34a2695 ACTIVE DECISION_RULE c=0.30 0/0 [CODE calc23d.py r23d.txt shell] shell 実行が終了コード 0 を返し、出力された SHA256 ハッシュが r23d.txt の実際のハッシュと一致すれば、追加の read_file 確認は不要とみなす。",
         "k-e3735e68 ACTIVE PROCEDURE c=0.30 0/0 [CODE calc23d.py r23d.txt shell] calc23d.py を python3 で実行した際、標準出力は JSON 文字列で「数値\\nSHA256ハッシュ」の形になることを前提に、1 行目の数値と 2 行目のハッシュを取得して検証する。",
@@ -64,10 +67,7 @@
         "k-bed063ba ACTIVE PROCEDURE c=0.30 1/1 [CODE write_file shell] write_fileでスクリプトを作成したら、shellで実行し出力に「PASS28」など期待文字列が含まれるか確認すれば、計算結果と出力ファイル生成を一度に検証できる。",
         "k-d7f4f32d ACTIVE PROCEDURE c=0.30 1/1 [CODE shell write_file] 複数のシェル呼び出しがある場合、①期待出力確認、②出力ファイル生成確認、③検証コマンドで合格確認の順に実施するとエラーを防げる。",
         "k-333b41d7 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] シェル実行で期待出力が得られ、続く検証コマンドが \"PASS...\" を返したら再実行せず完了と判断できる。",
-        "k-9d5a219e ACTIVE PROCEDURE c=0.30 0/0 [CODE read_file] スクリプト実行後は read_file で出力ファイルを読み取り、期待する数値や文字列が含まれるか確認して合格判定に使う。",
-        "k-4b29f9a3 ACTIVE DECISION_RULE c=0.30 0/0 [CODE apply_patch] apply_patch 実行で「No file sections found」エラーが出たら、パッチ形式の誤りと判断し、write_file に切り替えてファイルを直接作成する。",
-        "k-fee13d49 ACTIVE PROCEDURE c=0.30 0/0 [CODE apply_patch] apply_patch を使うときは、パッチに必ず \"--- a/パス\" と \"+++ b/パス\" のヘッダー行を入れ、ファイルセクションが正しく認識される形式にする。",
-        "k-97d2f219 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] コードを書いたらすぐに `python3 script.py` をシェルで実行し、標準出力に期待する文字列（例: \"SUM<41>\"）が出るか確認する。"
+        "k-9d5a219e ACTIVE PROCEDURE c=0.30 0/0 [CODE read_file] スクリプト実行後は read_file で出力ファイルを読み取り、期待する数値や文字列が含まれるか確認して合格判定に使う。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
