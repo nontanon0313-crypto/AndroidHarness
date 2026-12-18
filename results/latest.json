@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T11:08:50.214766+09:00",
-    "appSha": "24ac644",
+    "generatedAt": "2026-12-18T11:12:27.633115+09:00",
+    "appSha": "a966173",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797559203819,
+    "resumptionLastRun": 1797559938771,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -728,6 +728,19 @@
                 "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23a.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 73475cb40a568e8d",
                 "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23a.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 73475cb40a568e8d"
             ],
+            "errors": []
+        },
+        {
+            "id": "t27a-code-learn",
+            "title": "T27A sum27a.py で 3 つの数の合計を out27a.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797559948133,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
