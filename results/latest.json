@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T14:48:07.199913+09:00",
+    "generatedAt": "2026-12-18T14:50:32.339683+09:00",
     "appSha": "4d13491",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797572094194,
+    "resumptionLastRun": 1797573008455,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -18,10 +18,13 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 45,
-    "learned": 7,
+    "learned": 8,
     "knowledge": [
+        "k-cb3ed451 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] 簡単な算術スクリプトは、write_file後に即座にshellで実行し、生成された出力ファイルが存在すれば追加のread_file検証を省略できる。",
+        "k-93b7fc9d ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shell実行の標準出力が期待したハッシュ文字列（例: 73475cb40a568e8d）と一致すれば、出力ファイルの内容が正しいと判定できる。",
+        "k-1657e356 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_fileでコードを書き出した直後に、shellでそのPythonスクリプトを実行し、終了コードが0であれば文法エラーはないと判断できる。",
+        "k-44cd24ac RETIRED DECISION_RULE c=0.30 0/0 [CODE shell] shellの終了コードが0かつ標準出力に期待する文字列（例: '答え: 60'）が含まれていれば、コードの更なる修正は不要と判断できる。",
         "k-6284b3de ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file] ファイルに書き込む際は文字列リテラルで記述し、b'...' のようなバイトリテラルを避けるとPython実行時のSyntaxErrorを防げる。",
-        "k-44cd24ac ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shellの終了コードが0かつ標準出力に期待する文字列（例: '答え: 60'）が含まれていれば、コードの更なる修正は不要と判断できる。",
         "k-f6616467 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell実行でエラーが出たら、stderrを確認し、SyntaxError等の原因行を特定してコードを修正し、再実行する。",
         "k-06746f45 ACTIVE PITFALL c=0.30 0/0 [CODE shell] 検証コマンドが参照するファイルパスが実際の生成場所とずれていると、正しいファイルのハッシュが取得できず不合格になる。シェル実行前に対象ファイルが期待通りのディレクトリに存在するか、絶対パス/相対パスを再確認する。",
         "k-c1760a9f ACTIVE PITFALL c=0.30 0/0 [CODE write_file] スクリプトが標準出力に余計な文字列（例: デバッグ用のプレフィックスや数字）を出力すると、期待した数値だけが書き込まれずハッシュがずれる。print 文は必要なデータだけを出すようにし、余計な文字列が混入しないことを事前に確認する。",
@@ -56,10 +59,7 @@
         "k-389032ce RETIRED PROCEDURE c=0.30 1/1 [CODE 使った道具: write_file read_file] write_fileでスクリプトを書き出した後、すぐにread_fileでその内容を取得し、必ず「答え:」プレフィックスと計算式（例：print(1+2)）が含まれているか確認することで、構文ミスや誤植を早期に検出できる。",
         "k-c5e488e0 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell read_file] 実行結果の標準出力が期待通りで、read_file の内容が正しい合計値と一致すれば、再実行や追加検証は不要と判断できる。",
         "k-1d2b29ff ACTIVE PROCEDURE c=0.30 1/1 [CODE apply_patch shell read_file] コードを書き出したら shell で実行し、出力ファイルを read_file で読み取って期待する結果と文字列比較し、合致すれば成功と判定する。",
-        "k-ecc6b7ca ACTIVE DECISION_RULE c=0.30 2/2 [CODE list_dir read_file todo_write shell plan_subtasks] 全ての使用道具が終了コード0を返し、失敗記録が無い場合は再実行や再検証を行わず、作業完了と判定して良い。",
-        "k-7bf949ab RETIRED PITFALL c=0.30 0/0 [CODE write_file] 「答え: 」プレフィックスが欠けているとハッシュがずれ、検証で不合格になる。必ず1行目に「答え: 」を付けて書き込む。",
-        "k-d5af8b8c RETIRED PITFALL c=0.30 1/1 [CODE format] ハーネスが要求する「答え: 」プレフィックスが欠けていると、ファイル内容が変わりハッシュがずれる。必ず「答え: 」を1行目に付けて書き込む。",
-        "k-45c091fa ACTIVE PROCEDURE c=0.30 1/1 [CODE read_file] read_fileで既存コードや設定を取得し内容確認後に書き換えることで、意図しない上書きや依存関係破壊を防止できる。"
+        "k-ecc6b7ca ACTIVE DECISION_RULE c=0.30 2/2 [CODE list_dir read_file todo_write shell plan_subtasks] 全ての使用道具が終了コード0を返し、失敗記録が無い場合は再実行や再検証を行わず、作業完了と判定して良い。"
     ],
     "experienceKnowledge": [
         "t28b-code-learn SUCCESS first=true 123689tok 1分 k=k-eae6f55a,k-404a6a72,k-bed063ba,k-d7f4f32d,k-333b41d7",
