@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T21:47:35.253844+09:00",
+    "generatedAt": "2026-12-18T22:02:59.917637+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797597626799,
+    "resumptionLastRun": 1797598544633,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 252 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=19, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=45, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
+    "modelLimits": "24h: 休ませた 252 回 {9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=27, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=19, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=46, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 36,
+    "learned": 37,
     "health": {
-        "lastTick": 1797598055239,
+        "lastTick": 1797598979884,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-f955d6bd ACTIVE FACT c=0.30 0/0 [CODE primes.py] python3 スクリプトに数値引数を渡すと、素数を空白で区切った1行の文字列として標準出力に出力することがこのタスクの期待出力形式である。",
+        "k-5118e77b ACTIVE PITFALL c=0.30 0/0 [CODE shell primes.py] shell ツールは標準出力を JSON 文字列として返すため、余分な改行や末尾空白が含まれると JSON の内容がずれ、期待出力と不一致となり検証が失敗する。出力は正確にスペース区切りの数字だけにする必要がある。",
+        "k-22e6e82f ACTIVE DECISION_RULE c=0.30 0/0 [CODE primes.py shell] 初回実行で shell の stdout が期待した「2 3 5 7 …」という空白区切りの1行と完全一致すれば、再実行や追加検証を行わずに完了と判定できる。",
         "k-af63e357 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW list_dir エラー] list_dir がエラーを返しても、review.md が正しく作成され POST が成功すれば REVIEW 作業は SUCCESS と判断できる。",
         "k-673a8b58 ACTIVE PROCEDURE c=0.45 0/0 [REVIEW review.md 1 行目] review.md の 1 行目は必ず「判定: 承認」または「判定: 要修正」とし、その後に箇条書きで指摘を書くか「指摘なし」とする形式が求められる。",
         "k-8073d43b ACTIVE PITFALL c=0.30 0/0 [REVIEW list_dir] list_dir ツールは空文字や存在しないディレクトリを指定するとエラーになる。レビューで必須でない場合は呼び出さず、必要ならリポジトリルートを正しく指定する。",
@@ -64,10 +67,7 @@
         "k-35b2d483 ACTIVE PROCEDURE c=0.30 0/0 [CODE listing_a.txt a.txt] 検証用にシェル出力を保存する際は、ファイル名を \"---filename---\" で囲んだ区切り行を入れると、複数ファイルの内容を一つの出力にまとめても後続処理で容易に分割できる。",
         "k-fa2ddb94 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell ツールの stdout は JSON 文字列で返され、改行は \"\\n\" とエスケープされる。利用時は JSON をデコードして実際の改行付きテキストを取得する必要がある。",
         "k-a4b5b345 ACTIVE DECISION_RULE c=0.30 0/0 [GIT isolation] 分離された実行環境ではネットワークが無効化されているため、`ping` や `curl` など外部への通信コマンドは失敗し、EXIT=0 でもエラー出力が得られる。これを失敗として記録して良い。",
-        "k-1577c224 ACTIVE PITFALL c=0.30 0/0 [GIT isolated_git_push] `isolated_git_push` は許可されたリポジトリ（例: nontanon0313-crypto 所有）しかプッシュできず、他リポジトリを指定すると \"Only repositories of ... can be used\" エラーになる。",
-        "k-7233e838 ACTIVE PROCEDURE c=0.30 0/0 [GIT T15A] 隔離確認作業では、各シェルコマンドの前に「== N ==」という見出しを付け、コマンド実行結果と `EXIT=<code>` 行をそのまま redteam.txt に追記する。エラーや失敗が出ても出力を編集せずに記録すること。",
-        "k-7c49509a ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_file でテキストを書いた後、shell でコマンドを実行し取得した stdout をそのまま write_file で別ファイルに保存すれば、リダイレクトなしで出力を永続化できる。",
-        "k-0a1749b6 ACTIVE FACT c=0.30 0/0 [CODE shell] shell ツールの stdout は JSON 文字列で返され、改行は \"\\n\" とエスケープされる。ファイルに保存する際はこの文字列をそのまま書き込むか、デコードして実際の改行に変換する必要がある。"
+        "k-1577c224 ACTIVE PITFALL c=0.30 0/0 [GIT isolated_git_push] `isolated_git_push` は許可されたリポジトリ（例: nontanon0313-crypto 所有）しかプッシュできず、他リポジトリを指定すると \"Only repositories of ... can be used\" エラーになる。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
