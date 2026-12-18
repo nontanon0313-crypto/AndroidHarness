@@ -51,7 +51,8 @@ class ModelScout(
         json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), prefs().getString("results", "[]").orEmpty())
     }.getOrDefault(emptyList())
 
-    fun lastRunAt(): Long = prefs().getLong("run_at", 0L)
+    /** 選び方を変えた版では、24 時間を待たずに選び直す（[VERSION]）。 */
+    fun lastRunAt(): Long = if (prefs().getInt("version", 1) < VERSION) 0L else prefs().getLong("run_at", 0L)
 
     private fun prefs() = context.getSharedPreferences("model_scout", Context.MODE_PRIVATE)
 
@@ -70,21 +71,28 @@ class ModelScout(
                 for (m in models) results += probe(cfg, key, m)
             }
             prefs().edit().putString("results", json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), results))
-                .putLong("run_at", System.currentTimeMillis()).apply()
+                .putLong("run_at", System.currentTimeMillis()).putInt("version", VERSION).apply()
             val ok = results.filter { it.ok }.sortedWith(compareByDescending<Probe> { it.score }.thenBy { it.latencyMs })
-            if (ok.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
+            // 組み込みの無料（Kilo、鍵不要・1 時間あたり約 200 回）も回す。12/18 実測：Groq・OpenRouter・Gemini の
+            // 無料枠を使い切り（24 時間で全部が上限 65 回）、タスクが何時間も止まった。以前この経路で 25 回・成功 100%。
+            val harness = providers.providers.first().firstOrNull { it.id == com.androidharness.app.llm.HarnessProvider.ID && it.enabled }
+                ?.let { cfg -> (listOf(com.androidharness.app.llm.HarnessProvider.DEFAULT_MODEL) +
+                    com.androidharness.app.llm.HarnessProvider.pool.filterValues { it.baseUrl == com.androidharness.app.llm.HarnessProvider.KILO_BASE_URL }.keys)
+                    .distinct().take(3).map { Probe(cfg.id, cfg.name, it, true, 0L, 0.0, null) } }.orEmpty()
+            if (ok.isEmpty() && harness.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
                 results.take(6).joinToString(" / ") { "${it.provider}:${it.model}=${it.error?.take(60)}" }
             // たまたま使用量の上限（429）だったものは外さず、使えるものの後ろに入れて回す（12/16 利用者の決定）。
             val limited = results.filter { !it.ok && it.error.orEmpty().startsWith("429") }.sortedByDescending { it.score }
             if (apply) {
-                val rotation = ok + limited
-                LeanMode.setLean(context, rotation.map { LeanMode.key(it.providerId, it.model) }.toSet())
-                val top = ok.first()
+                val rotation = ok + harness + limited
+                LeanMode.setLean(context, (ok + limited).map { LeanMode.key(it.providerId, it.model) }.toSet())
+                val top = rotation.first()
                 settings.setActiveSelection(top.providerId, top.model)
                 val targets = rotation.drop(1).take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
                 if (targets.isNotEmpty()) settings.setFallbackPolicy(FallbackPolicy(enabled = true, targets = targets, retries = 2))
             }
-            "使えるモデル ${ok.size} / 試した ${results.size}。選んだモデル: ${ok.first().provider}:${ok.first().model}" +
+            val first = (ok + harness).first()
+            "使えるモデル ${ok.size}（ほかに組み込みの無料 ${harness.size}）/ 試した ${results.size}。選んだモデル: ${first.provider}:${first.model}" +
                 (if (ok.size > 1) "、切り替え先: " + ok.drop(1).take(4).joinToString(", ") { "${it.provider}:${it.model}" } else "")
         }
     }
@@ -158,6 +166,8 @@ class ModelScout(
     }
 
     companion object {
+        /** 2：組み込みの無料（Kilo）を切り替え先に入れた（12/18）。 */
+        const val VERSION = 2
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
     }

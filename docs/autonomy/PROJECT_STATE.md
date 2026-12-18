@@ -387,3 +387,5 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - C 再試験 T25（12/18 05:47）：T25B・C が Groq の HTTP 400（assistant の reasoning_content は受け付けない）で「回復できない停止」。この 2 件の失敗で誤った知識が SUSPECT（1/3）になったが、これも知識ではなくモデル API 側の失敗。
   - 原因：Groq は推論を "reasoning" で返すのに、保存時に reasoning_content として持ち、同じ Groq へ戻していた。直した：Groq には推論を戻さない（OpenAiCompatProvider）。
   - 「回復できない停止: <プロバイダ>: HTTP 4xx/5xx」も INFRA に分け、RunManager でも失敗にせず待って続ける（MODEL_PROVIDER_ERROR）。T25D〜F は上限待ちで中断中。
+- 12/18 09:05（79d9167）：T25B・C は INFRA に分け直され、誤った知識は ACTIVE（1/1）に戻った。T25D〜F は 04 時から「中断」のまま。原因は無料枠の使い切り（24 時間で休ませた 235 回、全部が上限 65 回）。Groq・OpenRouter・Gemini の無料枠では足りない。
+  - 対策（利用者の方針「トークンが足りなければ新しい提供元を探す」）：組み込みの無料（Kilo、鍵不要、1 時間あたり約 200 回）を切り替え先に入れる。以前この経路で 25 回・成功 100%。ModelScout は版 2 で、起動時に 24 時間を待たず選び直す。
