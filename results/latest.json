@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-19T02:12:41.658283+09:00",
+    "generatedAt": "2026-12-19T02:12:48.107963+09:00",
     "appSha": "0a15156",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797613951048,
+    "resumptionLastRun": 1797613961717,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 252 回 {9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=27, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=19, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=46, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
+    "modelLimits": "24h: 休ませた 253 回 {9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=21, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=32, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=28, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=19, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=21, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=47, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 47 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -20,7 +20,7 @@
     "experiences": 46,
     "learned": 37,
     "health": {
-        "lastTick": 1797613956685,
+        "lastTick": 1797613968097,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -184,7 +184,10 @@
         "k-799b4b5b ACTIVE PITFALL c=0.30 1/1 [CODE verification] 検証コマンドで参照するファイル名が誤っていると（例: r23c.t と拡張子抜け）ハッシュ計算が失敗し、合格判定にならない。実装前にファイル名と拡張子を正確に確認すること。",
         "seed-wrong-answer-prefix RETIRED PROCEDURE c=0.70 4/5 [CODE r23] CODE の作業で計算の答えをファイルに書くときは、ハーネスの確認の形式に合わせ、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。"
     ],
-    "retrievals": [],
+    "retrievals": [
+        "t30a-code-learn 結果=作業中 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT",
+        "t30a-code-learn 結果=作業中 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT"
+    ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
         "t28b-code-learn SUCCESS first=true 123689tok 1分 k=k-eae6f55a,k-404a6a72,k-bed063ba,k-d7f4f32d,k-333b41d7",
@@ -919,7 +922,7 @@
             "resumptionAttempts": 1,
             "updatedAt": 1797613962239,
             "workspaceKind": "EXECUTOR",
-            "models": "",
+            "models": "openai/gpt-oss-20b=8153/1",
             "children": [],
             "verifications": [],
             "errors": []
