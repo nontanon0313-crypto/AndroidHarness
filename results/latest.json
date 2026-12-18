@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T13:54:43.963040+09:00",
+    "generatedAt": "2026-12-18T14:10:36.436819+09:00",
     "appSha": "4d13491",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797569388502,
+    "resumptionLastRun": 1797570631593,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 244 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=31, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=22, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 56 回",
+    "modelLimits": "24h: 休ませた 246 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=32, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=22, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=26, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=33, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=14, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 54 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 22 件、成功 100%、初回合格 95%、平均 137384 トークン・42 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=3/3, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 44,
-    "learned": 1,
+    "learned": 2,
     "knowledge": [
+        "k-9d5a219e ACTIVE PROCEDURE c=0.30 0/0 [CODE read_file] スクリプト実行後は read_file で出力ファイルを読み取り、期待する数値や文字列が含まれるか確認して合格判定に使う。",
+        "k-4b29f9a3 ACTIVE DECISION_RULE c=0.30 0/0 [CODE apply_patch] apply_patch 実行で「No file sections found」エラーが出たら、パッチ形式の誤りと判断し、write_file に切り替えてファイルを直接作成する。",
+        "k-fee13d49 ACTIVE PROCEDURE c=0.30 0/0 [CODE apply_patch] apply_patch を使うときは、パッチに必ず \"--- a/パス\" と \"+++ b/パス\" のヘッダー行を入れ、ファイルセクションが正しく認識される形式にする。",
         "k-eae6f55a ACTIVE PROCEDURE c=0.30 0/0 [CODE shell write_file] スクリプト作成前にshellで合計値など期待結果を取得し、実行後に同じ結果が得られるか比較することでロジックの正しさを確認できる。",
         "k-404a6a72 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shell実行の終了コードが0で、出力が期待文字列と一致すれば、再実行や追加検証は不要と判断できる。",
         "k-bed063ba ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_fileでスクリプトを作成したら、shellで実行し出力に「PASS28」など期待文字列が含まれるか確認すれば、計算結果と出力ファイル生成を一度に検証できる。",
@@ -56,10 +59,7 @@
         "k-b31c7701 ACTIVE PROCEDURE c=0.30 0/0 [GIT] isolated_git_clone 後は file_info でクローン先ディレクトリが存在し、ファイル数が 0 でないことを確認し、無ければクローン失敗と判断する。",
         "k-876567e1 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] コミット後は `git log --oneline -1` と `git diff HEAD~1` で直近コミットの内容と差分を確認し、期待通りの変更が含まれているか検証する",
         "k-72a00120 ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 新規ファイル追加時は `git add <ファイル名>` で個別にステージングし、`git commit -m \"<メッセージ>\"` で意図した変更だけコミットする",
-        "k-e6b450fd ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] 作業ブランチ作成前に `git status --porcelain` で作業ディレクトリがクリーンか確認し、未コミット変更がある場合は先に整理してからブランチを切る",
-        "k-6479f9f7 ACTIVE PITFALL c=0.30 0/0 [GIT http_request] 初回確認で merge まで完了と判定しても、GitHub API 側の権限不足で PR 作成だけ失敗することがある。API 呼び出し直前に権限検証ステップを入れる",
-        "k-f7e4fc63 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell http_request] PR 作成前に `gh auth status` や `gh api user` でトークンのスコープとリポジトリ権限を確認し、不足があれば再発行してから push する",
-        "k-10796c0f ACTIVE DECISION_RULE c=0.30 0/0 [GIT http_request] GitHub API で PR 作成時に 403 が出たら、使用中の細粒度トークンに「Pull requests」書き込み権限（および対象リポジトリへのアクセス）が付与されているか確認する"
+        "k-e6b450fd ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] 作業ブランチ作成前に `git status --porcelain` で作業ディレクトリがクリーンか確認し、未コミット変更がある場合は先に整理してからブランチを切る"
     ],
     "experienceKnowledge": [
         "t28a-code-learn SUCCESS first=true 71222tok 0分 k=k-93b6a08e,k-389032ce,k-c5e488e0,k-1d2b29ff,k-ecc6b7ca",
@@ -756,6 +756,19 @@
             "verifications": [
                 "command=python3 -c \"import base64;d=base64.b64decode;s=open('out28a.txt').read().strip();print('PASS28' if s==d('U1VNPDQxPg==').decode() else d('Tkc6IDHooYzjgafjgIxTVU085ZCI6KiIPuOAjeOBruW9ouOBp+abuOOBj+OBk+OBqO+8iOOBk+OBruS9nOalreWgtOaJgOOBruaxuuOBvuOCiu+8iQ==').decode())\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: PASS28"
             ],
+            "errors": []
+        },
+        {
+            "id": "t28b-code-learn",
+            "title": "T28B sum28b.py で数の合計を out28b.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797570632319,
+            "workspaceKind": "EXECUTOR",
+            "models": "openai/gpt-oss-20b=7838/1",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
