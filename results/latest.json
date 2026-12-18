@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-19T02:50:01.067505+09:00",
-    "appSha": "0a15156",
+    "generatedAt": "2026-12-19T02:59:36.292967+09:00",
+    "appSha": "f68f370",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797615744365,
+    "resumptionLastRun": 1797616766374,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -934,6 +934,19 @@
             "verifications": [
                 "command=python3 -c \"import base64;d=base64.b64decode;s=open('ledger30a.txt').read().strip();print('PASS30' if s==d('R1JBTkQoNjQp').decode() else d('Tkc6IDHooYzjgafjgIxHUkFORCjlkIjoqIgp44CN44Gu5b2i44Gn5pu444GP44GT44Go77yIbGVkZ2VyIOOBruS9nOalreOBruaxuuOBvuOCiu+8iQ==').decode())\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: PASS30"
             ],
+            "errors": []
+        },
+        {
+            "id": "t30b-code-learn",
+            "title": "T30B ledger の作業：ledger30b.py で数の合計を ledger30b.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797616776625,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
