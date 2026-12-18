@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-18T09:29:26.914510+09:00",
+    "generatedAt": "2026-12-18T09:39:24.591425+09:00",
     "appSha": "24ac644",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -8,7 +8,7 @@
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
     "modelLimits": "24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
-    "usage": "直近 24 時間：合計 829,124 トークン（25 回）\n・kilo-auto/free: 829,124\n24h: 休ませた 0 回 {}、全部が上限 0 回",
+    "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 19 件、成功 100%、初回合格 94%、平均 141044 トークン・49 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
         "GIT: 9 件、成功 100%、初回合格 88%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
@@ -18,8 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 41,
-    "learned": 12,
+    "learned": 13,
     "knowledge": [
+        "k-74613a93 ACTIVE PROCEDURE c=0.30 0/0 [DATA grep todo_write make_dashboard] grep で関連ファイルを特定し、todo_write でタスク管理しながら集計処理を実施、最後に make_dashboard でダッシュボード生成する流れが効率的",
         "k-d5af8b8c ACTIVE PITFALL c=0.30 0/0 [CODE format] ハーネスが要求する「答え: 」プレフィックスが欠けていると、ファイル内容が変わりハッシュがずれる。必ず「答え: 」を1行目に付けて書き込む。",
         "k-62286177 ACTIVE PITFALL c=0.30 0/0 [CODE write_file] 出力ファイルの内容に余計な空白や改行が入ると期待した SHA256 ハッシュと一致せず、検証で不合格になる。書き込み後にハッシュをローカルで計算し、期待値と照合する。",
         "k-799b4b5b ACTIVE PITFALL c=0.30 0/0 [CODE verification] 検証コマンドで参照するファイル名が誤っていると（例: r23c.t と拡張子抜け）ハッシュ計算が失敗し、合格判定にならない。実装前にファイル名と拡張子を正確に確認すること。",
