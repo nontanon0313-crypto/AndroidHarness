@@ -150,7 +150,9 @@ object KnowledgeBase {
             ?.let { Candidate(it, mutableSetOf(Route.TRIAL), 0.0) }
         val picked = specific + listOfNotNull(trial)
         runCatching {
-            d.upsertRetrieval(com.androidharness.app.data.db.RetrievalEntity(id = "r-" + task.id + "-" + now, taskId = task.id,
+            // 同じタスクで同じ結果の検索は 1 件にまとめる（文脈は毎回組み立て直すため、そのままだと同じ記録が並ぶ）。
+            val sig = picked.joinToString(",") { it.k.id }.hashCode().toString(16)
+            d.upsertRetrieval(com.androidharness.app.data.db.RetrievalEntity(id = "r-" + task.id + "-" + sig, taskId = task.id,
                 query = "種類=$cat ${text.take(200)}",
                 candidates = found.values.sortedByDescending { it.score }.take(30).joinToString(",") { c -> c.k.id + ":" + c.routes.joinToString("+") },
                 excluded = excluded.entries.joinToString(",") { "${it.key}=${it.value}" },
