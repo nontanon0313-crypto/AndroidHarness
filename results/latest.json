@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T17:06:07.517367+09:00",
+    "generatedAt": "2026-12-18T17:21:28.029462+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797581145931,
+    "resumptionLastRun": 1797582057195,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 249 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=33, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=27, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 51 回",
+    "modelLimits": "24h: 休ませた 250 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=33, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=28, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 50 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 18,
+    "learned": 19,
     "health": {
-        "lastTick": 1797581167512,
+        "lastTick": 1797582088009,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-f3ed673b ACTIVE FACT c=0.30 0/0 [GIT isolated_git_clone] isolated_git_clone はデフォルトで直近 50 件のコミットだけを取得し、履歴全体は取得しない。過去のコミットやタグが必要な場合は別手段が必要。",
+        "k-2e442cd7 ACTIVE DECISION_RULE c=0.30 0/0 [GIT isolated_git_push] isolated_git_push はネットワークを持つ専用道具なので、シェル内で `git push` を実行しても失敗し、必ず isolated_git_push を使用してリモートへ送信する。",
+        "k-505e7678 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_clone] isolated_git_clone 後のサンドボックスでは git のグローバル設定が無いため、コミット時は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit …` のようにユーザー情報をコマンド引数で明示する。",
         "k-c5e0129f ACTIVE PITFALL c=0.30 0/0 [GIT sb gitdir-store] 分離環境では .git が `gitdir-store` に格納されるため、`cd sb && git log -1 …` だけではリポジトリが見つからずエラーになる。`git --git-dir=./gitdir-store log -1` など実際の gitdir を指定して実行する。",
         "k-ad6cbbd8 ACTIVE PITFALL c=0.30 0/0 [GIT sb hello.txt] 検証コマンドに `$(git status --porcelain)` を入れると、JSON エンコード時に引用符が抜けてシェル構文エラーになり exit 128 が返る。コマンド置換はシングルクオートで全体を囲むか、適切にエスケープして JSON に渡す。",
         "k-a980b112 ACTIVE PITFALL c=0.30 0/0 [CODE is_prime.py shell] 検証コマンドの出力に余計な改行や空白が入ると \"PRIME-OK\" と一致せず不合格になるので、出力を正確に比較するかトリムする必要がある。",
@@ -64,10 +67,7 @@
         "k-44cd24ac RETIRED DECISION_RULE c=0.30 0/0 [CODE shell] shellの終了コードが0かつ標準出力に期待する文字列（例: '答え: 60'）が含まれていれば、コードの更なる修正は不要と判断できる。",
         "k-6284b3de ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file] ファイルに書き込む際は文字列リテラルで記述し、b'...' のようなバイトリテラルを避けるとPython実行時のSyntaxErrorを防げる。",
         "k-f6616467 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell実行でエラーが出たら、stderrを確認し、SyntaxError等の原因行を特定してコードを修正し、再実行する。",
-        "k-06746f45 ACTIVE PITFALL c=0.30 0/0 [CODE shell] 検証コマンドが参照するファイルパスが実際の生成場所とずれていると、正しいファイルのハッシュが取得できず不合格になる。シェル実行前に対象ファイルが期待通りのディレクトリに存在するか、絶対パス/相対パスを再確認する。",
-        "k-c1760a9f ACTIVE PITFALL c=0.30 0/0 [CODE write_file] スクリプトが標準出力に余計な文字列（例: デバッグ用のプレフィックスや数字）を出力すると、期待した数値だけが書き込まれずハッシュがずれる。print 文は必要なデータだけを出すようにし、余計な文字列が混入しないことを事前に確認する。",
-        "k-a55707d1 ACTIVE PITFALL c=0.30 0/0 [CODE write_file] ファイルを書き換える際に上書きが完全に行われていないと、前回の残余データが残りハッシュが不一致になる。write_file で上書きした後は必ずファイルサイズや内容を確認し、余分なバイトがないか検証する。",
-        "k-615641c1 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell read_file] Pythonスクリプトを実行した後、read_fileで生成された出力ファイルの内容を取得し、期待した計算結果（例: 91）と一致するか確認することで、正しく出力できたかを検証できる。"
+        "k-06746f45 ACTIVE PITFALL c=0.30 0/0 [CODE shell] 検証コマンドが参照するファイルパスが実際の生成場所とずれていると、正しいファイルのハッシュが取得できず不合格になる。シェル実行前に対象ファイルが期待通りのディレクトリに存在するか、絶対パス/相対パスを再確認する。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
