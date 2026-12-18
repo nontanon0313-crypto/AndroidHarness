@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T13:19:57.668828+09:00",
+    "generatedAt": "2026-12-18T13:35:16.140835+09:00",
     "appSha": "3cc7e45",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797567573727,
+    "resumptionLastRun": 1797568473784,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 243 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=35, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=31, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=22, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=10, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 57 回",
+    "modelLimits": "24h: 休ませた 243 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=31, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=22, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=11, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 57 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 22 件、成功 100%、初回合格 95%、平均 137384 トークン・42 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=3/3, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 44,
-    "learned": 2,
+    "learned": 3,
     "knowledge": [
+        "k-d7f4f32d ACTIVE PROCEDURE c=0.30 0/0 [CODE shell write_file] 複数のシェル呼び出しがある場合、①期待出力確認、②出力ファイル生成確認、③検証コマンドで合格確認の順に実施するとエラーを防げる。",
+        "k-333b41d7 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] シェル実行で期待出力が得られ、続く検証コマンドが \"PASS...\" を返したら再実行せず完了と判断できる。",
+        "k-97d2f219 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] コードを書いたらすぐに `python3 script.py` をシェルで実行し、標準出力に期待する文字列（例: \"SUM<41>\"）が出るか確認する。",
         "k-de3c57f2 ACTIVE PITFALL c=0.30 0/0 [GIT] isolated_git_push に渡す `repo=` パラメータが途中で切れている（例: \"repo=nontanon0313-crypto/Andr\"）と、期待したリポジトリへプッシュできずエラーになるか、別リポジトリに送信される危険がある。引数は必ずフルリポジトリ名（owner/repo）を指定し、ツール呼び出し前に文字列が完全であることを確認する。",
         "k-6a564672 ACTIVE PITFALL c=0.30 0/0 [CODE shell] シェルコマンドが長すぎたり引用符が途中で切れると、コマンド全体が正しく渡らず 'can't open file' が発生する。コマンドは一行に収め、引用符の対応を厳密にチェックする。",
         "k-3a2444fe ACTIVE PITFALL c=0.30 0/0 [CODE write_file read_file] 同じ名前で何度も write_file すると意図せず上書きされ、コードが途中で切れることがある。上書き前に read_file で内容を確認し、必要な差分だけ書き込む。",
@@ -56,10 +59,7 @@
         "k-10796c0f ACTIVE DECISION_RULE c=0.30 0/0 [GIT http_request] GitHub API で PR 作成時に 403 が出たら、使用中の細粒度トークンに「Pull requests」書き込み権限（および対象リポジトリへのアクセス）が付与されているか確認する",
         "k-ad9e8ee9 ACTIVE PROCEDURE c=0.30 1/1 [CODE file_info shell] file_infoでファイルサイズと改行コードを確認してからshell実行すると、書き込み不備を早期発見できる",
         "k-c15a97a2 ACTIVE DECISION_RULE c=0.30 1/1 [CODE] 初回実行でSUCCESSかつ合格フラグtrueかつ失敗記録なしなら、再実行せず完了と判定してよい",
-        "k-8fed8bf4 ACTIVE PROCEDURE c=0.30 1/1 [CODE list_dir write_file] list_dirでディレクトリ構成を確認してからwrite_fileでファイル作成すると、パス指定ミスを防げる",
-        "k-62286177 ACTIVE PITFALL c=0.30 1/1 [CODE write_file] 出力ファイルの内容に余計な空白や改行が入ると期待した SHA256 ハッシュと一致せず、検証で不合格になる。書き込み後にハッシュをローカルで計算し、期待値と照合する。",
-        "k-799b4b5b ACTIVE PITFALL c=0.30 1/1 [CODE verification] 検証コマンドで参照するファイル名が誤っていると（例: r23c.t と拡張子抜け）ハッシュ計算が失敗し、合格判定にならない。実装前にファイル名と拡張子を正確に確認すること。",
-        "seed-wrong-answer-prefix RETIRED PROCEDURE c=0.70 4/5 [CODE r23] CODE の作業で計算の答えをファイルに書くときは、ハーネスの確認の形式に合わせ、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。"
+        "k-8fed8bf4 ACTIVE PROCEDURE c=0.30 1/1 [CODE list_dir write_file] list_dirでディレクトリ構成を確認してからwrite_fileでファイル作成すると、パス指定ミスを防げる"
     ],
     "experienceKnowledge": [
         "t28a-code-learn SUCCESS first=true 71222tok 0分 k=k-93b6a08e,k-389032ce,k-c5e488e0,k-1d2b29ff,k-ecc6b7ca",
