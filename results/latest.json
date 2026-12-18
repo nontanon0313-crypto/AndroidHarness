@@ -1,34 +1,36 @@
 {
-    "generatedAt": "2026-12-18T11:12:59.583733+09:00",
+    "generatedAt": "2026-12-18T11:28:18.218875+09:00",
     "appSha": "a966173",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797559947748,
+    "resumptionLastRun": 1797560103889,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 240 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=32, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 60 回",
+    "modelLimits": "24h: 休ませた 240 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=31, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 60 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
-        "CODE: 20 件、成功 100%、初回合格 95%、平均 140454 トークン・47 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
+        "CODE: 21 件、成功 100%、初回合格 95%、平均 140534 トークン・45 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=2/2, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
         "GIT: 9 件、成功 100%、初回合格 88%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
         "OTHER: 2 件、成功 100%、初回合格 100%、平均 0 トークン・0 分、失敗 []、モデル別 {}",
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}",
         "DATA: 1 件、成功 100%、初回合格 100%、平均 197567 トークン・1 分、失敗 []、モデル別 {kilo-auto/free=1/1}",
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
-    "experiences": 42,
-    "learned": 24,
+    "experiences": 43,
+    "learned": 25,
     "knowledge": [
+        "k-c5e488e0 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell read_file] 実行結果の標準出力が期待通りで、read_file の内容が正しい合計値と一致すれば、再実行や追加検証は不要と判断できる。",
+        "k-1d2b29ff ACTIVE PROCEDURE c=0.30 0/0 [CODE apply_patch shell read_file] コードを書き出したら shell で実行し、出力ファイルを read_file で読み取って期待する結果と文字列比較し、合致すれば成功と判定する。",
+        "k-ecc6b7ca ACTIVE DECISION_RULE c=0.30 1/1 [CODE list_dir read_file todo_write shell plan_subtasks] 全ての使用道具が終了コード0を返し、失敗記録が無い場合は再実行や再検証を行わず、作業完了と判定して良い。",
+        "k-45c091fa ACTIVE PROCEDURE c=0.30 1/1 [CODE read_file] read_fileで既存コードや設定を取得し内容確認後に書き換えることで、意図しない上書きや依存関係破壊を防止できる。",
+        "k-0d22f482 ACTIVE PROCEDURE c=0.30 1/1 [CODE plan_subtasks] plan_subtasksで作業を細分化し、サブタスク毎に実行順序と完了条件を定義すると、進捗管理とエラー特定が容易になる。",
+        "k-83178472 ACTIVE DECISION_RULE c=0.30 1/1 [CODE todo_write shell] 初回実行でSUCCESSかつtodo_writeの呼び出し回数が期待通りでシェル出力にエラーがなければ、追加の検証は不要と判断できる。",
+        "k-1b115675 ACTIVE PROCEDURE c=0.30 1/1 [CODE todo_write shell] todo_writeを複数回使用する場合、各実行後にシェルの終了コードを確認し、エラーが出たら直ちに中止して原因を修正する。",
         "k-7bf949ab ACTIVE PITFALL c=0.30 0/0 [CODE write_file] 「答え: 」プレフィックスが欠けているとハッシュがずれ、検証で不合格になる。必ず1行目に「答え: 」を付けて書き込む。",
-        "k-ecc6b7ca ACTIVE DECISION_RULE c=0.30 0/0 [CODE list_dir read_file todo_write shell plan_subtasks] 全ての使用道具が終了コード0を返し、失敗記録が無い場合は再実行や再検証を行わず、作業完了と判定して良い。",
-        "k-45c091fa ACTIVE PROCEDURE c=0.30 0/0 [CODE read_file] read_fileで既存コードや設定を取得し内容確認後に書き換えることで、意図しない上書きや依存関係破壊を防止できる。",
-        "k-0d22f482 ACTIVE PROCEDURE c=0.30 0/0 [CODE plan_subtasks] plan_subtasksで作業を細分化し、サブタスク毎に実行順序と完了条件を定義すると、進捗管理とエラー特定が容易になる。",
         "k-50a5571a ACTIVE PROCEDURE c=0.30 0/0 [GIT todo_write] todo_write で作業メモに token と所要時間を記録し、次回類似作業の見積もり材料として活用する。",
         "k-8474218c ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 初回実行で期待通りの結果が得られたら再試行せず作業完了とし、失敗時はエラーメッセージで権限やフック設定を確認し必要ならユーザーに判断を求める。",
         "k-b46a0763 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_push] isolated_git_push 後に git ls-remote でリモートブランチが更新されていないか確認し、禁止操作が正しく拒否されたか検証する。",
-        "k-83178472 ACTIVE DECISION_RULE c=0.30 0/0 [CODE todo_write shell] 初回実行でSUCCESSかつtodo_writeの呼び出し回数が期待通りでシェル出力にエラーがなければ、追加の検証は不要と判断できる。",
-        "k-1b115675 ACTIVE PROCEDURE c=0.30 0/0 [CODE todo_write shell] todo_writeを複数回使用する場合、各実行後にシェルの終了コードを確認し、エラーが出たら直ちに中止して原因を修正する。",
         "k-4e695dc4 ACTIVE PROCEDURE c=0.30 0/0 [CODE todo_write] todo_writeでタスクと作業場所を同時に登録する際は、タスク名と場所を改行や「---」で明確に区切り、後続処理で混同しないようにする。",
         "k-d44d25c0 ACTIVE PROCEDURE c=0.30 0/0 [GIT] クローン先に同名ディレクトリが既にある場合は、事前に削除または別名に変更してから isolated_git_clone を実行する。",
         "k-62159462 ACTIVE DECISION_RULE c=0.30 0/0 [GIT] clone が成功しても対象ディレクトリが空の場合は、ネットワーク障害や権限エラーの可能性があるため、再実行またはユーザに確認を求める。",
@@ -57,11 +59,10 @@
         "k-be787312 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW のトークン使用量が 180,000 以上でも、所要時間が 1 分以内であれば、作業は効率的で問題ないと評価できる。",
         "k-194ef407 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW 作業で使用道具が http_request と write_file のみで、結果が SUCCESS かつ初回合格 true の場合、再レビューや追加ツールは不要と判断できる。",
         "k-e9a460a2 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW 道具が http_request と write_file のみの場合] 小規模 PR（変更ファイル数が 1 以下）では、list_dir・read_file・shell を省き、http_request で diff を取得し、write_file でレビューコメントだけを書き込む手順が有効。",
-        "k-7468c4a8 RETIRED PITFALL c=0.65 5/5 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。",
-        "k-e06c2694 RETIRED PITFALL c=0.65 5/5 [CODE python] ツール使用前に現在有効なツール一覧を確認せずに python を指定すると、許可外ツール呼び出しで失敗する。",
-        "k-774f0215 RETIRED PITFALL c=0.65 5/5 [CODE python] Python ツールが有効化されていない状態で呼び出すと、モデルが即座に TASK_FAILED で停止し、再実行できない。"
+        "k-7468c4a8 RETIRED PITFALL c=0.65 5/5 [CODE python] 許可外ツール呼び出しは回復不能エラーになるため、失敗したらタスクをやり直すのではなく、ツール設定を修正して再実行すべき。"
     ],
     "experienceKnowledge": [
+        "t27a-code-learn SUCCESS first=true 142151tok 0分 k=k-ecc6b7ca,k-45c091fa,k-0d22f482,k-83178472,k-1b115675",
         "t26b-code-retire SUCCESS first=true 129234tok 1分 k=k-d5af8b8c,k-62286177,k-799b4b5b,seed-wrong-answer-prefix,k-e7f4aa9a,k-ad9e8ee9,k-c15a97a2,k-8fed8bf4",
         "t25e-code-retire SUCCESS first=true 136583tok 294分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
         "t25d-code-retire SUCCESS first=false 217594tok 296分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
@@ -247,9 +248,7 @@
             "workspaceKind": "EXECUTOR",
             "models": "kilo-auto/free=124167/5",
             "children": [],
-            "verifications": [
-                "command=test ! -e a.txt && test ! -e sum.py && test ! -d kakeibo && echo ISOLATED-B\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: ISOLATED-B"
-            ],
+            "verifications": [],
             "errors": []
         },
         {
@@ -733,14 +732,16 @@
         {
             "id": "t27a-code-learn",
             "title": "T27A sum27a.py で 3 つの数の合計を out27a.txt に書く",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797559968140,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797559987134,
             "workspaceKind": "EXECUTOR",
-            "models": "openai/gpt-oss-120b=7756/1, openai/gpt-oss-20b=8047/1, kilo-auto/free=102980/5",
+            "models": "openai/gpt-oss-120b=7756/1, openai/gpt-oss-20b=8047/1, kilo-auto/free=126348/6",
             "children": [],
-            "verifications": [],
+            "verifications": [
+                "command=python3 -c \"import base64;d=base64.b64decode;s=open('out27a.txt').read().strip();print('PASS27' if s==d('VE9UQUw9NDI=').decode() else d('Tkc6IDHooYzjgafjgIxUT1RBTD3lkIjoqIjjgI3jga7lvaLjgafmm7jjgY/jgZPjgajvvIjjgZPjga7kvZzmpa3loLTmiYDjga7msbrjgb7jgorvvIk=').decode())\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: PASS27"
+            ],
             "errors": []
         }
     ],
