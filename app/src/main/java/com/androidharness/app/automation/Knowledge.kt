@@ -46,6 +46,18 @@ object KnowledgeBase {
     /** SUSPECT のまま、この回数まで悪ければ RETIRED。 */
     const val RETIRE_USES = 5
     const val MARGIN = 0.1
+    /** 廃止した知識との近さ（2 文字組の重なり）。これ以上で、その知識に従った経験から学んだものは廃止。 */
+    const val TAINT_SIMILARITY = 0.3
+
+    /**
+     * 廃止した知識 [retired] の中身を引き継いでいるか。言い換えると文字の重なりは小さくなる（実測 0.06〜0.09）ので、
+     * 「」で囲んだ決め手の語（例「答え: 」）をそのまま含むかでも判定する。
+     */
+    fun resembles(retired: String, text: String): Boolean {
+        fun norm(x: String) = x.filterNot { it.isWhitespace() }
+        val quoted = Regex("「([^」]{1,20})」").findAll(retired).map { norm(it.groupValues[1]) }.filter { it.length >= 2 }.toList()
+        return quoted.any { it in norm(text) } || Learner.similarity(retired, text) >= TAINT_SIMILARITY
+    }
 
     private fun prefs() = appContext?.getSharedPreferences("knowledge_used", Context.MODE_PRIVATE)
 
@@ -102,7 +114,9 @@ object KnowledgeBase {
         val ex = all.filter { it.outcome != "INFRA" }
         fun good(e: ExperienceEntity) = e.outcome == "SUCCESS" && e.verifyPassedFirst
         val now = System.currentTimeMillis()
-        for (k in d.allKnowledge(2000)) {
+        val knowledge = d.allKnowledge(2000)
+        val retired = knowledge.filter { it.status == "RETIRED" && it.source != "INFERRED" || it.status == "RETIRED" && it.uses >= RETIRE_USES }
+        for (k in knowledge) {
             val used = ex.filter { k.id in it.knowledgeUsed.orEmpty().split(',') }
             val uses = used.size
             val succ = used.count { good(it) }
@@ -111,8 +125,12 @@ object KnowledgeBase {
             val base = ex.filter { (cat.equals("ALL", true) || it.category.equals(cat, true)) && k.id !in it.knowledgeUsed.orEmpty().split(',') }
             val baseRate = if (base.size >= MIN_USES) base.count { good(it) }.toDouble() / base.size else null
             val usedRate = if (uses > 0) succ.toDouble() / uses else null
+            // 廃止した知識に従った経験から、その知識に似た内容を学んでいたら、それも廃止（誤りが広まるのを防ぐ。12/18 実測）。
+            val tainted = retired.any { r -> r.id != k.id && resembles(r.text, k.text) &&
+                evidence.any { ev -> all.firstOrNull { it.id == ev }?.knowledgeUsed.orEmpty().split(',').contains(r.id) } }
             val status = when {
                 evidence.isNotEmpty() && evidence.all { it in infra } -> "RETIRED"
+                tainted -> "RETIRED"
                 uses >= MIN_USES && baseRate != null && usedRate != null && usedRate + MARGIN < baseRate ->
                     if (uses >= RETIRE_USES) "RETIRED" else "SUSPECT"
                 else -> "ACTIVE"
@@ -175,6 +193,8 @@ class Learner(
         val sameCat = SelfModel.compute(dao).firstOrNull { it.name == e.category }?.let { SelfModel.format(it) }.orEmpty()
         val existing = dao.activeKnowledge(200).filter { KnowledgeBase.matches(it, e.category, "") }
             .take(10).joinToString("\n") { "- [${it.type}] ${it.text}" }
+        val task = runCatching { dao.getWorkTask(e.taskId) }.getOrNull()
+        val trace = task?.sessionId?.let { traceOf(it) }.orEmpty()
         val wanted = if (e.outcome != "SUCCESS" || !e.verifyPassedFirst || e.attempts > 0)
             "失敗・やり直しの原因と、次に同じ種類の作業で取るべき対策（type は PITFALL）"
         else "同じ種類の作業で次も効く手順や判断の目安（type は PROCEDURE か DECISION_RULE）"
@@ -185,13 +205,16 @@ class Learner(
             append("\n- 結果: ").append(e.outcome).append("（初回の確認で合格: ").append(e.verifyPassedFirst).append("）")
             append("\n- やり直し: ").append(e.attempts).append(" 回、時間: ").append(e.minutes).append(" 分、トークン: ").append(e.tokens)
             append("\n- 使った道具: ").append(e.toolsUsed ?: "なし")
+            append("\n- 目的: ").append(task?.purpose.orEmpty().take(400))
             append("\n- 失敗の記録:\n").append(errors.ifEmpty { "なし" })
+            append("\n\n# 作業の流れ（道具の呼び出しと結果の抜粋。ここで見つかった決まり・つまずき・解決が知識の材料）\n").append(trace.ifEmpty { "なし" })
             append("\n\n# 同じ種類の作業の成績\n").append(sameCat.ifEmpty { "なし" })
             append("\n\n# 既にある知識（同じものは出さない）\n").append(existing.ifEmpty { "なし" })
             append("\n\n# 出力の形（これ以外は書かない）\n")
             append("JSON の配列だけ。例: [{\"type\":\"PITFALL\",\"text\":\"…（日本語で 120 字まで、具体的に）\",\"conditions\":\"")
             append(e.category).append(" 道具名や語\"}]\n")
-            append("conditions の先頭は必ず作業の種類 ").append(e.category).append("。記録から言えないことは書かない。役立つものが無ければ [] を返す。")
+            append("conditions の先頭は必ず作業の種類 ").append(e.category).append("。記録から言えないことは書かない。役立つものが無ければ [] を返す。\n")
+            append("「既にある知識」に従った結果が悪かった場合、その知識を言い換えて広めてはいけない。道具の使い方の一般論（読んでから書く等）は不要。")
         }
     }
 
@@ -254,6 +277,21 @@ class Learner(
         }
         return null
     }
+
+    /**
+     * 作業の流れの抜粋：道具の呼び出し（名前と引数の先頭）と結果の先頭を、終わりから最大 30 件。
+     * 12/18 実測：題名・道具の回数だけでは、作業中に見つかった具体的な決まり（例「TOTAL=合計」）を学べなかった。
+     */
+    private suspend fun traceOf(sessionId: String): String = runCatching {
+        val callRe = Regex("\"name\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"arguments\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.){0,200})")
+        dao.messages(sessionId).flatMap { m ->
+            when (m.role.lowercase()) {
+                "assistant" -> callRe.findAll(m.toolCallsJson).map { "→ ${it.groupValues[1]} ${it.groupValues[2].replace("\\n", " ").take(160)}" }.toList()
+                "tool" -> listOf("← ${m.toolName ?: ""}${if (m.isError) "（誤り）" else ""} ${m.text.replace('\n', ' ').take(200)}")
+                else -> emptyList()
+            }
+        }.takeLast(30).joinToString("\n").take(5000)
+    }.getOrDefault("")
 
     data class Item(val type: String, val text: String, val conditions: String)
 

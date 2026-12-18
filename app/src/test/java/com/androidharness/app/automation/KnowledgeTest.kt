@@ -50,4 +50,10 @@ class KnowledgeTest {
         assertFalse(ExperienceRecorder.isInfraFailure(emptyList()))
         assertTrue(ExperienceRecorder.isInfraFailure(listOf("タスク「T25B」: 回復できない停止: Groq: HTTP 400: {\"error\":{\"message\":\"'messages.3' : property 'reasoning_content' is unsupported\"}}")))
     }
+
+    @Test fun taintedKnowledgeIsDetected() {
+        val wrong = "CODE の作業で計算の答えをファイルに書くときは、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。"
+        assertTrue(KnowledgeBase.resembles(wrong, "write_file の後に read_file で、必ず「答え:」プレフィックスが含まれているか確認する。"))
+        assertFalse(KnowledgeBase.resembles(wrong, "実行結果の標準出力が期待通りなら、再実行は不要と判断できる。"))
+    }
 }
