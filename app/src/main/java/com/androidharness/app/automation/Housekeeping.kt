@@ -48,7 +48,7 @@ class Housekeeping(private val app: HarnessApp) {
 
     private suspend fun recoverStalls(now: Long) {
         val c = app.container
-        val dao = c.db.dao()
+        val dao = c.dao
         val tasks = dao.getAllWorkTasks()
         for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS && it.sessionId != null }) {
             val sid = t.sessionId ?: continue
