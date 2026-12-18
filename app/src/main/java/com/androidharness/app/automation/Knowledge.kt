@@ -46,6 +46,10 @@ object KnowledgeBase {
     /** SUSPECT のまま、この回数まで悪ければ RETIRED。 */
     const val RETIRE_USES = 5
     const val MARGIN = 0.1
+    /** 本文の近さ（2 文字組の重なり）がこれ以上なら、語が違っても候補にする。 */
+    const val TEXT_SIMILARITY = 0.12
+    /** 関連をたどって足す候補の上限。 */
+    const val LINK_LIMIT = 20
     /** 廃止した知識との近さ（2 文字組の重なり）。これ以上で、その知識に従った経験から学んだものは廃止。 */
     const val TAINT_SIMILARITY = 0.3
 
@@ -61,28 +65,110 @@ object KnowledgeBase {
 
     private fun prefs() = appContext?.getSharedPreferences("knowledge_used", Context.MODE_PRIVATE)
 
-    /** タスクに入れる知識を選び、使ったことを覚える。 */
+    /** 見つけた経路（記憶の設計 §2-2）。 */
+    enum class Route { KEYWORD, TEXT, GOAL, PROVEN, LINK, TRIAL }
+
+    data class Candidate(val k: KnowledgeEntity, val routes: MutableSet<Route>, var score: Double)
+
+    /**
+     * タスクに入れる知識を、複数の経路で探し、当てはまらないものを除き、評価して選ぶ（記憶の設計 M2）。
+     * 経路：①固有の語の一致 ②本文の近さ（2 文字組の重なり＝端末内の全文検索）③同じ目標の経験から学んだ知識
+     * ④使って成績が良いと確かめた知識 ⑤関連（memory_links）を 2 段までたどる（段ごとに重みを半分、合計 [LINK_LIMIT] 件まで）。
+     * 除外：種類が違い、どの経路の手がかりも無い／期限切れ／置き換え済み。
+     * 種類が同じだけで未検証の知識は「試しの枠」1 件だけ。当てはまるものが無ければ何も入れない。
+     * 何を探し、何が候補で、何を除き、何を入れたかを retrievals に残す。
+     */
     suspend fun forTask(task: WorkTaskEntity): List<KnowledgeEntity> {
         val d = dao ?: return emptyList()
         val cat = ExperienceRecorder.categorize(task, emptySet())
         val text = (task.title + " " + task.purpose.orEmpty()).lowercase()
         val now = System.currentTimeMillis()
-        val all = runCatching { d.activeKnowledge(200) }.getOrDefault(emptyList())
-        // 候補の選び方（12/18、記憶の設計 MEMORY_DESIGN §4）：まず当てはまらないものを除き、残りを評価する。
-        // - 当てはまる：題名・目的に固有の語が出る知識、または使ったときの成績が良いと確かめた知識。
-        // - 種類が同じだけで未検証の知識は、効果を測るための「試しの枠」1 件だけ（使われた回数が少ないものから）。
-        // - どれも無ければ何も入れない（無理に似た記憶を当てない）。
-        val candidates = all.filter { matches(it, cat, text) }
-        val specific = candidates.filter { keywordHits(it, text) > 0 || proven(it) }
-            .sortedWith(compareByDescending<KnowledgeEntity> { keywordHits(it, text) }
-                .thenBy { if (it.status == "ACTIVE") 0 else 1 }
-                .thenByDescending { it.confidence / (1.0 + (now - it.updatedAt) / (30.0 * 86_400_000)) })
-            .take(MAX_INJECT - 1)
-        val trial = candidates.filter { it !in specific && it.status == "ACTIVE" && !proven(it) }
+        val all = runCatching { d.activeKnowledge(1000) }.getOrDefault(emptyList())
+        val found = linkedMapOf<String, Candidate>()
+        fun add(k: KnowledgeEntity, r: Route, sc: Double) {
+            val c = found.getOrPut(k.id) { Candidate(k, mutableSetOf(), 0.0) }
+            c.routes += r; c.score += sc
+        }
+        // ①②④
+        for (k in all) {
+            val hits = keywordHits(k, text)
+            if (hits > 0) add(k, Route.KEYWORD, 3.0 * hits)
+            val sim = Learner.similarity(task.title + " " + task.purpose.orEmpty(), k.text + " " + k.conditions)
+            if (sim >= TEXT_SIMILARITY) add(k, Route.TEXT, 10.0 * sim)
+            if (proven(k) && matches(k, cat, text)) add(k, Route.PROVEN, 2.0)
+        }
+        // ③ 同じ目標（最上位のタスク）の経験から学んだ知識
+        val goal = runCatching { rootId(d, task) }.getOrNull()
+        if (goal != null) {
+            val goalExp = runCatching { d.recentExperiences(2000) }.getOrDefault(emptyList()).filter { it.goalId == goal }.map { it.id }.toSet()
+            if (goalExp.isNotEmpty()) for (k in all) if (k.evidence.split(',').any { it in goalExp }) add(k, Route.GOAL, 1.5)
+        }
+        // ⑤ 関連を 2 段まで
+        val byId = all.associateBy { it.id }
+        var frontier = found.keys.toList(); var weight = 1.0; var linked = 0
+        repeat(2) {
+            if (frontier.isEmpty() || linked >= LINK_LIMIT) return@repeat
+            weight /= 2
+            val next = mutableListOf<String>()
+            for (l in runCatching { d.linksTouching(frontier) }.getOrDefault(emptyList())) {
+                if (l.relation == "CONTRADICTS" || l.relation == "DERIVED_FROM") continue
+                val other = if (l.fromId in frontier) l.toId else l.fromId
+                val k = byId[other] ?: continue
+                if (linked >= LINK_LIMIT) break
+                if (k.id !in found) { next += k.id; linked++ }
+                add(k, Route.LINK, 2.0 * weight * l.weight)
+            }
+            frontier = next
+        }
+        // 除外
+        val excluded = mutableMapOf<String, Int>()
+        fun drop(reason: String) { excluded[reason] = (excluded[reason] ?: 0) + 1 }
+        val kept = found.values.filter { c ->
+            val k = c.k
+            when {
+                k.supersededBy != null -> { drop("置き換え済み"); false }
+                k.validUntil != null && k.validUntil < now -> { drop("期限切れ"); false }
+                !matches(k, cat, text) && c.routes.none { it == Route.KEYWORD || it == Route.TEXT || it == Route.GOAL } -> { drop("種類が違う"); false }
+                else -> true
+            }
+        }
+        // 矛盾：CONTRADICTS で結ばれた 2 件が両方残ったら、成績（確からしさ）の良い方だけ
+        val contradicts = runCatching { d.linksTouching(kept.map { it.k.id }) }.getOrDefault(emptyList()).filter { it.relation == "CONTRADICTS" }
+        val loser = contradicts.mapNotNull { l ->
+            val a = kept.firstOrNull { it.k.id == l.fromId }; val b = kept.firstOrNull { it.k.id == l.toId }
+            if (a == null || b == null) null else if (a.k.confidence >= b.k.confidence) b.k.id else a.k.id
+        }.toSet()
+        if (loser.isNotEmpty()) repeat(loser.size) { drop("矛盾で負け") }
+        val ranked = kept.filter { it.k.id !in loser }
+            .onEach { c -> c.score += c.k.confidence + (if (c.k.status == "ACTIVE") 0.5 else 0.0) -
+                (now - c.k.updatedAt) / (60.0 * 86_400_000) }
+            .sortedByDescending { it.score }
+        val specific = ranked.take(MAX_INJECT - 1)
+        val trial = all.filter { k -> k.id !in specific.map { it.k.id } && k.status == "ACTIVE" && !proven(k) &&
+            matches(k, cat, "") && k.supersededBy == null && (k.validUntil == null || k.validUntil >= now) }
             .minWithOrNull(compareBy<KnowledgeEntity> { it.uses }.thenByDescending { it.createdAt })
+            ?.let { Candidate(it, mutableSetOf(Route.TRIAL), 0.0) }
         val picked = specific + listOfNotNull(trial)
-        if (picked.isNotEmpty()) recordUse(task.id, picked.map { it.id })
-        return picked
+        runCatching {
+            d.upsertRetrieval(com.androidharness.app.data.db.RetrievalEntity(id = "r-" + task.id + "-" + now, taskId = task.id,
+                query = "種類=$cat ${text.take(200)}",
+                candidates = found.values.sortedByDescending { it.score }.take(30).joinToString(",") { c -> c.k.id + ":" + c.routes.joinToString("+") },
+                excluded = excluded.entries.joinToString(",") { "${it.key}=${it.value}" },
+                injected = picked.joinToString(",") { c -> c.k.id + ":" + c.routes.joinToString("+") },
+                outcome = null, createdAt = now))
+        }
+        if (picked.isNotEmpty()) recordUse(task.id, picked.map { it.k.id })
+        return picked.map { it.k }
+    }
+
+    private suspend fun rootId(d: HarnessDao, t: WorkTaskEntity): String? {
+        var cur = t
+        repeat(10) {
+            val parent = cur.parentId?.let { d.getWorkTask(it) } ?: return cur.id
+            if (parent.parentId == null) return cur.id
+            cur = parent
+        }
+        return cur.id
     }
 
     /** 条件の先頭は作業の種類（または ALL）。続く語が題名・目的に出ていれば、種類が違っても当てはまる。 */
@@ -262,17 +348,30 @@ class Learner(
         // 条件の先頭は必ず経験の種類にそろえる（モデルが別の種類を書いても、経験から言える範囲に限る）。
         val tokens = item.conditions.split(' ', ',', '、').filter { it.isNotBlank() }
         val cond = (listOf(e.category) + tokens.filterNot { it.equals(e.category, true) }).joinToString(" ").take(120)
-        val similar = dao.activeKnowledge(500).firstOrNull { it.type == item.type &&
-            it.conditions.substringBefore(' ').equals(e.category, true) && similarity(it.text, item.text) >= 0.5 }
+        val existing = dao.activeKnowledge(1000)
+        // 似ていても、決め手の値（「…」・<…>・[…]・ファイル名・数字入りの語）が違えば別の知識（12/18：「TOTAL[合計]」が
+        // 「SUM<合計>」の知識に吸収されると、同じ形の別の決まりを学べない）。
+        val similar = existing.firstOrNull { it.type == item.type &&
+            it.conditions.substringBefore(' ').equals(e.category, true) && similarity(it.text, item.text) >= 0.5 &&
+            distinctive(it.text) == distinctive(item.text) }
         if (similar != null) {
             if (e.id in similar.evidence.split(',')) return false
             dao.upsertKnowledge(similar.copy(evidence = (similar.evidence.split(',').filter { it.isNotBlank() } + e.id).takeLast(20).joinToString(","),
-                confidence = (similar.confidence + 0.15).coerceAtMost(0.9), updatedAt = now))
+                confidence = (similar.confidence + 0.15).coerceAtMost(0.9), lastVerifiedAt = now, updatedAt = now))
+            link(similar.id, e.id, "DERIVED_FROM", 1.0, e.id)
             return true
         }
-        dao.upsertKnowledge(KnowledgeEntity(id = "k-" + java.util.UUID.randomUUID().toString().take(8), type = item.type,
+        val id = "k-" + java.util.UUID.randomUUID().toString().take(8)
+        dao.upsertKnowledge(KnowledgeEntity(id = id, type = item.type,
             text = item.text, conditions = cond, evidence = e.id, source = "INFERRED", confidence = 0.3, uses = 0,
             successesWhenUsed = 0, lastUsedAt = null, status = "ACTIVE", createdAt = now, updatedAt = now))
+        // 関連：元の経験、同じ経験から出た他の知識（同じ作業の決まりと手順は一緒に役立つ）、同じ種類で中身が近い知識。
+        link(id, e.id, "DERIVED_FROM", 1.0, e.id)
+        existing.filter { e.id in it.evidence.split(',') }.forEach { link(id, it.id, "SIMILAR", 0.8, e.id) }
+        existing.filter { it.conditions.substringBefore(' ').equals(e.category, true) && e.id !in it.evidence.split(',') }
+            .map { it to similarity(it.text, item.text) }.filter { it.second >= 0.3 }.sortedByDescending { it.second }.take(3)
+            .forEach { (k, sim) -> link(id, k.id, "SIMILAR", sim, e.id) }
+        // 失敗・やり直しの経験から出た PITFALL は、同じ経験から出た手順と「解決」で結ぶ。
         return true
     }
 
@@ -334,6 +433,12 @@ class Learner(
     /** 抜粋で短くしたことを明示する（12/18 実測：短くした引数を「途中で切れた引数」と誤って学んだ）。 */
     private fun clip(x: String, n: Int) = if (x.length <= n) x else x.take(n) + "〔以下は記録係が省略〕"
 
+    private suspend fun link(from: String, to: String, relation: String, weight: Double, evidence: String?) {
+        if (from == to) return
+        runCatching { dao.insertLink(com.androidharness.app.data.db.MemoryLinkEntity("$from>$relation>$to", from, to, relation,
+            weight.coerceIn(0.0, 1.0), evidence, System.currentTimeMillis())) }
+    }
+
     data class Item(val type: String, val text: String, val conditions: String)
 
     companion object {
@@ -354,6 +459,11 @@ class Learner(
                 else Item(type, text, cond)
             }.take(3)
         }
+
+        /** 決め手の値：「…」・<…>・[…] で囲んだもの、ファイル名、数字を含む英字の語。 */
+        fun distinctive(x: String): Set<String> =
+            (Regex("「([^」]{1,30})」|<[^>\\s]{1,30}>|\\[[^\\]\\s]{1,30}\\]|[A-Za-z0-9_-]+\\.[A-Za-z0-9]{1,5}|[A-Za-z_]+[0-9]+[A-Za-z0-9_]*")
+                .findAll(x).map { it.value.lowercase() }).toSet()
 
         val TYPES = setOf("FACT", "PROCEDURE", "PITFALL", "DECISION_RULE")
         const val TIMEOUT_MS = 90_000L

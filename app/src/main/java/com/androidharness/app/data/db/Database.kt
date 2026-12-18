@@ -1020,6 +1020,27 @@ interface HarnessDao {
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun upsertKnowledge(k: KnowledgeEntity)
 
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertLink(l: MemoryLinkEntity): Long
+
+    @Query("SELECT * FROM memory_links WHERE fromId IN (:ids) OR toId IN (:ids)")
+    suspend fun linksTouching(ids: List<String>): List<MemoryLinkEntity>
+
+    @Query("SELECT COUNT(*) FROM memory_links")
+    suspend fun linkCount(): Int
+
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun upsertRetrieval(r: RetrievalEntity)
+
+    @Query("SELECT * FROM retrievals WHERE taskId = :taskId ORDER BY createdAt DESC LIMIT 1")
+    suspend fun lastRetrieval(taskId: String): RetrievalEntity?
+
+    @Query("UPDATE retrievals SET outcome = :outcome WHERE taskId = :taskId AND outcome IS NULL")
+    suspend fun setRetrievalOutcome(taskId: String, outcome: String)
+
+    @Query("SELECT * FROM retrievals ORDER BY createdAt DESC LIMIT :limit")
+    suspend fun recentRetrievals(limit: Int): List<RetrievalEntity>
+
     @Query("UPDATE experiences SET outcome = :outcome WHERE id = :id")
     suspend fun setExperienceOutcome(id: String, outcome: String)
 
@@ -1714,8 +1735,10 @@ interface HarnessDao {
         TaskMetaEntity::class,
         ExperienceEntity::class,
         KnowledgeEntity::class,
+        MemoryLinkEntity::class,
+        RetrievalEntity::class,
     ],
-    version = 36,
+    version = 37,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -2313,6 +2336,24 @@ abstract class AppDatabase : RoomDatabase() {
                     "createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL, PRIMARY KEY(id))")
             }
         }
+
+        /** 記憶の設計 M2：関連・検索の記録の表と、知識の時間・環境の列。既存の表の行は変えない。 */
+        val MIGRATION_36_37 = object : androidx.room.migration.Migration(36, 37) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE knowledge ADD COLUMN lastVerifiedAt INTEGER")
+                db.execSQL("ALTER TABLE knowledge ADD COLUMN validUntil INTEGER")
+                db.execSQL("ALTER TABLE knowledge ADD COLUMN env TEXT")
+                db.execSQL("ALTER TABLE knowledge ADD COLUMN supersededBy TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS memory_links (id TEXT NOT NULL, fromId TEXT NOT NULL, toId TEXT NOT NULL, " +
+                    "relation TEXT NOT NULL, weight REAL NOT NULL, evidence TEXT, createdAt INTEGER NOT NULL, PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_memory_links_fromId ON memory_links (fromId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_memory_links_toId ON memory_links (toId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS retrievals (id TEXT NOT NULL, taskId TEXT NOT NULL, query TEXT NOT NULL, " +
+                    "candidates TEXT NOT NULL, excluded TEXT NOT NULL, injected TEXT NOT NULL, outcome TEXT, createdAt INTEGER NOT NULL, " +
+                    "PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_retrievals_taskId ON retrievals (taskId)")
+            }
+        }
     }
 }
 
@@ -2381,6 +2422,46 @@ data class KnowledgeEntity(
     val status: String,
     val createdAt: Long,
     val updatedAt: Long,
+    /** 記憶の設計 M2（DB 37）：最後に記録で確かめた時刻。 */
+    val lastVerifiedAt: Long? = null,
+    /** これを過ぎたら使わない（環境や仕様が変わりうる知識）。 */
+    val validUntil: Long? = null,
+    /** 当てはまる環境（アプリの版・モデルなど）。 */
+    val env: String? = null,
+    /** 新しい知識に置き換えられたらその id。置き換えられた知識は使わない（元の記録は残す）。 */
+    val supersededBy: String? = null,
+)
+
+/**
+ * 記憶の設計 M2：記憶同士の関連（経験・知識の両方を結ぶ）。
+ * relation：DERIVED_FROM（知識→元の経験）・SIMILAR・SOLVES（解決策→問題）・CAUSE・CONTRADICTS・REQUIRES・ALTERNATIVE。
+ */
+@Entity(tableName = "memory_links", indices = [Index("fromId"), Index("toId")])
+data class MemoryLinkEntity(
+    @PrimaryKey val id: String,
+    val fromId: String,
+    val toId: String,
+    val relation: String,
+    val weight: Double,
+    /** 結んだ根拠（経験 id など）。 */
+    val evidence: String?,
+    val createdAt: Long,
+)
+
+/** 記憶の設計 M2：検索の記録。何を探し、候補は何で、何を除き、何を入れ、結果はどうだったか。 */
+@Entity(tableName = "retrievals", indices = [Index("taskId")])
+data class RetrievalEntity(
+    @PrimaryKey val id: String,
+    val taskId: String,
+    val query: String,
+    /** 候補 id と見つけた経路（id:経路+経路,…）。 */
+    val candidates: String,
+    /** 除いた候補の数と理由の内訳。 */
+    val excluded: String,
+    val injected: String,
+    /** 作業の結果（SUCCESS・FAIL・INFRA）。作業が終わってから書く。 */
+    val outcome: String?,
+    val createdAt: Long,
 )
 
 /**

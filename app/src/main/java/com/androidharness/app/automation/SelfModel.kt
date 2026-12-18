@@ -21,12 +21,20 @@ class ExperienceRecorder(private val dao: HarnessDao) {
         for (t in dao.recentFinishedTasks(limit)) {
             if (t.parentId == null) continue // マスタープランそのものは除く
             if (dao.experienceCount(t.id) > 0) continue
-            if (dao.insertExperience(build(t)) >= 0) made++
+            val e = build(t)
+            if (dao.insertExperience(e) >= 0) {
+                made++
+                // 記憶の設計 M2：この作業で行った検索に、結果を書く（検索の当たり外れの評価に使う）。
+                runCatching { dao.setRetrievalOutcome(t.id, e.outcome) }
+            }
         }
         // 既に FAIL として記録したもののうち、モデルの上限・誤りで止まったものは INFRA に直す（12/18）。
         for (e in dao.recentExperiences(500).filter { it.outcome == "FAIL" }) {
             val errors = runCatching { dao.getErrorRecordsByTask(e.taskId) }.getOrDefault(emptyList())
-            if (isInfraFailure(errors.map { it.message })) dao.setExperienceOutcome(e.id, "INFRA")
+            if (isInfraFailure(errors.map { it.message })) {
+                dao.setExperienceOutcome(e.id, "INFRA")
+                runCatching { dao.setRetrievalOutcome(e.taskId, "INFRA") }
+            }
         }
         // 次世代 C：知識の使用回数・成功・状態を、経験から数え直す（何度動いても同じ結果）。
         runCatching { KnowledgeBase.recount() }

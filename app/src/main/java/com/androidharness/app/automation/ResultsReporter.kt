@@ -93,9 +93,18 @@ class ResultsReporter(
                 put("learned", app.container.learner.learnedCount())
                 put("health", com.androidharness.app.automation.Housekeeping(app).health())
                 app.container.learner.lastError()?.let { put("learnerError", it) }
+                val allK = runCatching { dao.allKnowledge(5000) }.getOrDefault(emptyList())
+                put("knowledgeCount", allK.size)
+                put("knowledgeByStatus", allK.groupingBy { it.status }.eachCount().entries.joinToString(" ") { "${it.key}=${it.value}" })
+                put("linkCount", runCatching { dao.linkCount() }.getOrDefault(0))
                 put("knowledge", buildJsonArray {
-                    for (k in runCatching { dao.allKnowledge(40) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(
-                        "${k.id} ${k.status} ${k.type} c=${"%.2f".format(k.confidence)} ${k.successesWhenUsed}/${k.uses} [${k.conditions}] ${k.text}".take(300)))
+                    for (k in allK.take(150)) add(kotlinx.serialization.json.JsonPrimitive(
+                        "${k.id} ${k.status} ${k.type} c=${"%.2f".format(k.confidence)} ${k.successesWhenUsed}/${k.uses} [${k.conditions}] ${k.text}".take(260)))
+                })
+                // 記憶の設計 M2：最近の検索（候補と経路、除外の内訳、入れたもの、結果）。
+                put("retrievals", buildJsonArray {
+                    for (r in runCatching { dao.recentRetrievals(10) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(
+                        "${r.taskId} 結果=${r.outcome ?: "作業中"} 入れた=${r.injected.ifEmpty { "なし" }} 除外=${r.excluded.ifEmpty { "なし" }} 候補=${r.candidates.take(300)}"))
                 })
                 put("experienceKnowledge", buildJsonArray {
                     for (e in runCatching { dao.recentExperiences(500) }.getOrDefault(emptyList()).filter { it.knowledgeUsed != null })

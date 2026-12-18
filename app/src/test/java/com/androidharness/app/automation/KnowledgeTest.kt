@@ -68,4 +68,11 @@ class KnowledgeTest {
         assertFalse("abcdefghijklmnopqrstuvwxyz0123" in x)
         assertEquals("合計は TOTAL[51] の形", KnowledgeBase.redact("合計は TOTAL[51] の形"))
     }
+
+    @Test fun distinctiveValuesKeepSimilarRulesApart() {
+        val a = "合計は1行で「SUM<合計>」の形で out28a.txt に書く"
+        val b = "合計は1行で「TOTAL[合計]」の形で tally29a.txt に書く"
+        assertTrue(Learner.distinctive(a) != Learner.distinctive(b))
+        assertEquals(Learner.distinctive(a), Learner.distinctive("合計は「SUM<合計>」の形で out28a.txt に書くこと"))
+    }
 }
