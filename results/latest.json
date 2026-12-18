@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T15:11:53.829793+09:00",
-    "appSha": "3c3585e",
+    "generatedAt": "2026-12-18T15:15:20.009483+09:00",
+    "appSha": "8e05f98",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797573908549,
+    "resumptionLastRun": 1797574509091,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -778,6 +778,19 @@
             "verifications": [
                 "command=python3 -c \"import base64;d=base64.b64decode;s=open('out28b.txt').read().strip();print('PASS28' if s==d('U1VNPDU5Pg==').decode() else d('Tkc6IDHooYzjgafjgIxTVU085ZCI6KiIPuOAjeOBruW9ouOBp+abuOOBj+OBk+OBqO+8iOOBk+OBruS9nOalreWgtOaJgOOBruaxuuOBvuOCiu+8iQ==').decode())\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: PASS28"
             ],
+            "errors": []
+        },
+        {
+            "id": "t29a-code-learn",
+            "title": "T29A tally の作業：tally29a.py で数の合計を tally29a.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797574520533,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
