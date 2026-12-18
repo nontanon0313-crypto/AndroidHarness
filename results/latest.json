@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T21:01:10.100733+09:00",
+    "generatedAt": "2026-12-18T21:16:40.355381+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797594876122,
+    "resumptionLastRun": 1797595793914,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 252 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=42, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
+    "modelLimits": "24h: 休ませた 252 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=43, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 33,
+    "learned": 34,
     "health": {
-        "lastTick": 1797595270055,
+        "lastTick": 1797596200322,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-35f6719d ACTIVE PITFALL c=0.30 0/0 [REVIEW POST URL] POST でレビューを送信するとき、URL がリポジトリ直下 (/repos/.../A) になっていると失敗する。正しいエンドポイントは /pulls/{number}/reviews である。",
+        "k-ab7e5085 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW /pulls/{number}/files] PR の内容確認では、/pulls/{number} に加えて /pulls/{number}/files エンドポイントで変更ファイル一覧と diff を取得する必要がある。",
+        "k-673a8b58 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW review.md 1 行目] review.md の 1 行目は必ず「判定: 承認」または「判定: 要修正」とし、その後に箇条書きで指摘を書くか「指摘なし」とする形式が求められる。",
         "k-d978ce8a ACTIVE FACT c=0.30 0/0 [RESEARCH T18A 深い調査（出典つきの報告書）] 取得したソースは research/<topic>/sources.md に保存し、報告は同ディレクトリの report.md に書き出すのが慣例である。",
         "k-bbbf2972 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH T18A 深い調査（出典つきの報告書）] research_collect を使用する際は、topic を設定し、4〜6 個の異なる検索語で多角的に情報を収集する。",
         "k-566c3549 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH T18A 深い調査（出典つきの報告書）] RESEARCH の報告書は、最初に結論を書き、次に各方法を出典番号[1]形式で比較し、最後に出典一覧を付ける構成で作成する。",
@@ -64,10 +67,7 @@
         "k-1058ef98 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell CLI 出力 format] shell ツールで実行した CLI の stdout が期待するフォーマット（list: \"YYYY-MM-DD 金額 分類\"、summary: \"分類 合計\"）を含んでいれば、追加の unittest 実行や再確認を行わずに検証合格と判断できる。",
         "k-4d0e62bc ACTIVE PITFALL c=0.30 0/0 [CODE subprocess Android sandbox] Android の隔離実行環境では、アプリデータ内のスクリプトを subprocess で起動しようとすると PermissionError が発生し、CLI のユニットテストで subprocess 呼び出しが失敗することがある。代替として直接 shell ツールでコマンドを実行するか、モジュール関数をインポートしてテストする。",
         "k-2859ba34 ACTIVE PROCEDURE c=0.30 0/0 [CODE plan_subtasks 子タスク] CODE 作業で plan_subtasks を使い大きなタスクを子タスクに分割すると、登録直後に「子タスクがすべて終わった後に再開されます」と表示され、親タスクは子タスク完了まで待機する必要がある。子タスクが全て SUCCESS になるまで、親タスクの実装は続けない。",
-        "k-7685d569 ACTIVE DECISION_RULE c=0.30 0/0 [CODE summary test_kakeibo.py] summary の結果は対象月のエントリだけを含み、カテゴリ名がアルファベット順（日本語の場合はかな順）に並んでいれば合格と判定する。",
-        "k-657e30f0 ACTIVE FACT c=0.30 0/0 [CODE test_kakeibo.py list 出力 形式] list コマンドの出力は日付順にソートされ、1 行 1 件の形式（YYYY-MM-DD 金額 カテゴリ）であることを正規表現でチェックする。",
-        "k-6085b13d ACTIVE PROCEDURE c=0.30 0/0 [CODE shell unittest setUp tearDown kakeibo.json] unittest の setUp/tearDown でテスト開始前に kakeibo.json を削除し、tearDown でも同様に削除して、テスト実行後にファイルが残っていないことを shell の 'ls' で確認する。",
-        "k-9eba225a ACTIVE PROCEDURE c=0.30 0/0 [CODE kakeibo.py summary] summary コマンドは引数の \"YYYY-MM\" と一致する日付のエントリだけを抽出し、分類ごとに金額を整数で合計し、分類名の昇順で \"分類 合計\" と出力する。"
+        "k-7685d569 ACTIVE DECISION_RULE c=0.30 0/0 [CODE summary test_kakeibo.py] summary の結果は対象月のエントリだけを含み、カテゴリ名がアルファベット順（日本語の場合はかな順）に並んでいれば合格と判定する。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
