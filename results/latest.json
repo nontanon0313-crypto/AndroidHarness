@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T19:43:26.783670+09:00",
+    "generatedAt": "2026-12-18T19:59:41.070799+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797590298811,
+    "resumptionLastRun": 1797591207160,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 252 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=37, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
+    "modelLimits": "24h: 休ませた 252 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=26, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=25, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=38, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 48 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 28,
+    "learned": 29,
     "health": {
-        "lastTick": 1797590606733,
+        "lastTick": 1797591581037,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-ab3fca8a ACTIVE PROCEDURE c=0.30 0/0 [GIT PR 403 Resource not accessible] PR 作成で 403 が返ったら、トークンに `pull_requests` の書き込み権限が付いているか再確認し、権限が不足していれば新たに権限付与済みの PAT を発行してから再試行する。",
+        "k-677dfad1 ACTIVE PITFALL c=0.30 0/0 [GIT 403 Pull requests fine-grained PAT] 細粒度 PAT は Authorization ヘッダーでスコープを返さないため、API だけで権限を確認できず 403 が出ることがある。GitHub 設定画面で `pull_requests: write` を付与したトークンを使用する。",
+        "k-78c268c2 ACTIVE FACT c=0.30 0/0 [GIT isolated_git_push ai/t16a] isolated_git_push ツールは指定ブランチへプッシュするだけで PR は作成しない。リモートから PR 作成用 URL が出力されるので別途 API 呼び出しが必要。",
         "k-a7340eeb ACTIVE PROCEDURE c=0.30 0/0 [GIT log] 最新コミットの作者名は `git log -1 --format=%an` で取得でき、取得した文字列が期待する \"AndroidHarness\" と一致するかで自動化側のコミットかを検証する。",
         "k-70471ef1 ACTIVE FACT c=0.30 0/0 [GIT wordcount] `printf 'a bb  ccc\nd\n' > t16.txt` は、スペースが連続していても単語数は 4 とカウントされる入力ファイルを作成できる。",
         "k-db4acfb1 ACTIVE PROCEDURE c=0.30 0/0 [GIT wordcount unittest] unittest の成功判定は、標準出力に \"OK\" が含まれることだけでなく、サブプロセスの終了コードが 0 であることも確認する。",
@@ -64,10 +67,7 @@
         "k-b3422993 ACTIVE PROCEDURE c=0.30 0/0 [CODE is_prime.py shell] write_file で is_prime.py を作成した直後に、分離サンドボックスの shell で検証コマンドを走らせ、決められた JSON トークンを取得して正当性を確認する。",
         "k-a829dcb6 ACTIVE DECISION_RULE c=0.30 0/0 [CODE is_prime.py shell PRIME-OK] shell を実行し、終了コードが 0 で標準出力が JSON 文字列 \"PRIME-OK\" のみであれば、検証合格とみなす。",
         "k-7adb5e88 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shell 実行で exit code が 0 かつ stdout の JSON デコード結果が期待した合計値（例: 17）であれば、再実行や追加検証を行わず作業完了と判定できる。",
-        "k-afafcd19 ACTIVE PITFALL c=0.30 0/0 [CODE sum.py] sum.py の標準出力に余計な改行や空白が入ると、検証が期待する「整数だけを1行で出力」という形式と合致せず不合格になる。",
-        "k-05df7476 ACTIVE PROCEDURE c=0.30 0/0 [CODE sum.py shell] write_fileで作成した sum.py を実行する際、shellツールの標準出力は JSON 文字列でラップされて返るので、数値を比較する前に JSON デコードして中身の文字列を取得する必要がある。",
-        "k-cd65d20f RETIRED PITFALL c=0.30 0/0 [CODE calc23c.py] Pythonスクリプトが「答え: 87」のように余計な文字列を出力すると、r23c.txt に書き込む際に期待した数値だけが残らず、SHA256 検証で不合格になる。スクリプトは数値だけ（例: 87）を出力するようにする。",
-        "k-225b9a7c ACTIVE FACT c=0.30 0/0 [CODE calc23c.py r23c.txt] この種の課題では、計算スクリプトは \"calc<番号>c.py\"、結果ファイルは \"r<番号>c.txt\" という名前規則に従うことが期待される。検証システムはファイル名からタスク ID を推測し、正しいハッシュを比較する。"
+        "k-afafcd19 ACTIVE PITFALL c=0.30 0/0 [CODE sum.py] sum.py の標準出力に余計な改行や空白が入ると、検証が期待する「整数だけを1行で出力」という形式と合致せず不合格になる。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
