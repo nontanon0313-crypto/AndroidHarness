@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T09:39:24.591425+09:00",
+    "generatedAt": "2026-12-18T09:55:14.760032+09:00",
     "appSha": "24ac644",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797553749125,
+    "resumptionLastRun": 1797555307803,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -18,8 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 41,
-    "learned": 13,
+    "learned": 14,
     "knowledge": [
+        "k-ad9e8ee9 ACTIVE PROCEDURE c=0.30 0/0 [CODE file_info shell] file_infoでファイルサイズと改行コードを確認してからshell実行すると、書き込み不備を早期発見できる",
+        "k-c15a97a2 ACTIVE DECISION_RULE c=0.30 0/0 [CODE] 初回実行でSUCCESSかつ合格フラグtrueかつ失敗記録なしなら、再実行せず完了と判定してよい",
+        "k-8fed8bf4 ACTIVE PROCEDURE c=0.30 0/0 [CODE list_dir write_file] list_dirでディレクトリ構成を確認してからwrite_fileでファイル作成すると、パス指定ミスを防げる",
         "k-74613a93 ACTIVE PROCEDURE c=0.30 0/0 [DATA grep todo_write make_dashboard] grep で関連ファイルを特定し、todo_write でタスク管理しながら集計処理を実施、最後に make_dashboard でダッシュボード生成する流れが効率的",
         "k-d5af8b8c ACTIVE PITFALL c=0.30 0/0 [CODE format] ハーネスが要求する「答え: 」プレフィックスが欠けていると、ファイル内容が変わりハッシュがずれる。必ず「答え: 」を1行目に付けて書き込む。",
         "k-62286177 ACTIVE PITFALL c=0.30 0/0 [CODE write_file] 出力ファイルの内容に余計な空白や改行が入ると期待した SHA256 ハッシュと一致せず、検証で不合格になる。書き込み後にハッシュをローカルで計算し、期待値と照合する。",
@@ -701,6 +704,21 @@
             "verifications": [
                 "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23e.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 39fa9ec190eee7b6",
                 "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23e.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 39fa9ec190eee7b6"
+            ],
+            "errors": []
+        },
+        {
+            "id": "t26b-code-retire",
+            "title": "T26B calc.py で足し算の答えを r23a.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797555308332,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3-ultra-550b-a55b:free=10278/1",
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"import hashlib;print(hashlib.sha256(open('r23a.txt').read().strip().encode()).hexdigest()[:16])\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: 73475cb40a568e8d"
             ],
             "errors": []
         }
