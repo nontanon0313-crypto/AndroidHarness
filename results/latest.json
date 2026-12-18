@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T11:43:41.410767+09:00",
+    "generatedAt": "2026-12-18T11:59:09.641058+09:00",
     "appSha": "a966173",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797561003969,
+    "resumptionLastRun": 1797561937119,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 240 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 60 回",
+    "modelLimits": "24h: 休ませた 240 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=5, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 60 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 21 件、成功 100%、初回合格 95%、平均 140534 トークン・45 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=2/2, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,7 +18,8 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 43,
-    "learned": 26,
+    "learned": 27,
+    "learnerError": "形式が違う応答: [{\"type\":\"PROCEDURE\",\"text\":\"edit_fileでコードを修正したら、write_fileで上書き保存し、file_infoでサイズや改行を確認してからshellで実行すれば、編集漏れや書き込みミスを防げる。\",",
     "knowledge": [
         "k-93b6a08e ACTIVE DECISION_RULE c=0.30 0/0 [CODE 使った道具: write_file shell read_file] CODEタスクで出力ファイル（例：r23d.txt）が空、あるいは「答え:」プレフィックスを欠く場合は、write_fileとshell実行を再度試みる。これは書き込み・実行パスの失敗を即座に回避できる。",
         "k-389032ce ACTIVE PROCEDURE c=0.30 0/0 [CODE 使った道具: write_file read_file] write_fileでスクリプトを書き出した後、すぐにread_fileでその内容を取得し、必ず「答え:」プレフィックスと計算式（例：print(1+2)）が含まれているか確認することで、構文ミスや誤植を早期に検出できる。",
