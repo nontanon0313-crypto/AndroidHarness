@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-18T12:33:18.654246+09:00",
+    "generatedAt": "2026-12-18T12:36:16.779537+09:00",
     "appSha": "d301776",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 44,
-    "learned": 29,
-    "learnerError": "形式が違う応答: [",
+    "learned": 30,
     "knowledge": [
+        "k-33d75b50 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell 実行の stdout は JSON 文字列で返るため、そのまま文字列比較で数値やハッシュを取得すれば余計なパース処理が不要になる。",
+        "k-c2cc7ddb ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] 標準出力が期待値と一致し、かつハッシュ検証が合格した場合は、再実行せずに作業完了と判定してよい。",
+        "k-6484abc9 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell write_file] pythonスクリプトを実行したら、まず標準出力で期待する計算結果（例: 58+29 の結果 87）が得られるか確認し、続けて出力ファイルの SHA256 ハッシュを計算し期待値と照合することで、計算結果とファイル内容の両方を検証する。",
         "k-93b6a08e RETIRED DECISION_RULE c=0.30 1/1 [CODE 使った道具: write_file shell read_file] CODEタスクで出力ファイル（例：r23d.txt）が空、あるいは「答え:」プレフィックスを欠く場合は、write_fileとshell実行を再度試みる。これは書き込み・実行パスの失敗を即座に回避できる。",
         "k-389032ce RETIRED PROCEDURE c=0.30 1/1 [CODE 使った道具: write_file read_file] write_fileでスクリプトを書き出した後、すぐにread_fileでその内容を取得し、必ず「答え:」プレフィックスと計算式（例：print(1+2)）が含まれているか確認することで、構文ミスや誤植を早期に検出できる。",
         "k-c5e488e0 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell read_file] 実行結果の標準出力が期待通りで、read_file の内容が正しい合計値と一致すれば、再実行や追加検証は不要と判断できる。",
@@ -57,10 +59,7 @@
         "k-98559359 SUSPECT PROCEDURE c=0.48 2/3 [CODE grep shell] コードを書き出した直後に、shellで実行した結果をgrepで確認し、出力に\"SUCCESS\"という文字列が含まれているかをチェックすることで、期待通りの成功状態を確実に検証できる。",
         "k-33a18b59 RETIRED PROCEDURE c=0.55 4/5 [CODE write_file shell] CODEタスクでモデルが動くか確認する際は、write_fileでコードを書き出した直後にshellで実行し、終了コードが0で期待通りの出力が得られたら合格とする。",
         "k-dc4b342f ACTIVE DECISION_RULE c=0.30 0/0 [RESEARCH 平均作業時間: 2 分 平均トークン: 190888] 作業時間が 2 分以内、トークン消費が 200,000 以下であれば、リソース使用は適切とみなす。",
-        "k-45c399da ACTIVE DECISION_RULE c=0.30 0/0 [RESEARCH 初回の確認で合格: true] 初回確認で合格 (true) が得られた場合、やり直しは不要と判断し、作業をそのまま完了させる。",
-        "k-29d3b8c3 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH 使用した道具: research_collect read_file write_file shell] 研究作業では、まず research_collect を実行し、次に read_file、write_file、最後に必要に応じて shell を使用する順序で進めると成功しやすい。",
-        "k-be787312 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW のトークン使用量が 180,000 以上でも、所要時間が 1 分以内であれば、作業は効率的で問題ないと評価できる。",
-        "k-194ef407 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW 作業で使用道具が http_request と write_file のみで、結果が SUCCESS かつ初回合格 true の場合、再レビューや追加ツールは不要と判断できる。"
+        "k-45c399da ACTIVE DECISION_RULE c=0.30 0/0 [RESEARCH 初回の確認で合格: true] 初回確認で合格 (true) が得られた場合、やり直しは不要と判断し、作業をそのまま完了させる。"
     ],
     "experienceKnowledge": [
         "t28a-code-learn SUCCESS first=true 71222tok 0分 k=k-93b6a08e,k-389032ce,k-c5e488e0,k-1d2b29ff,k-ecc6b7ca",
