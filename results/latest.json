@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T14:56:33.141486+09:00",
+    "generatedAt": "2026-12-18T15:11:53.829793+09:00",
     "appSha": "3c3585e",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797573379630,
+    "resumptionLastRun": 1797573908549,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 246 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=22, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=26, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=33, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=18, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=4}、全部が上限 54 回",
+    "modelLimits": "24h: 休ませた 246 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=31, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=22, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=27, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=26, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=33, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=27, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=19, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=4}、全部が上限 54 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 23 件、成功 100%、初回合格 95%、平均 136788 トークン・41 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-20b=1/1, openai/gpt-oss-120b=3/3, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 45,
-    "learned": 10,
+    "learned": 11,
     "health": {
-        "lastTick": 1797573393087,
+        "lastTick": 1797574313822,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-4d27b555 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] Python スクリプト内で計算結果を書き込む直前に `print(result, hashlib.sha256(str(result).encode()).hexdigest())` と出力させ、外部からその数値とハッシュを取得して検証すれば、書き込み失敗や余計な改行を早期に検出できる。",
+        "k-bc863e2e ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shell の実行結果が exit code 0 で stdout が「<期待数値>\\n<ハッシュ>」の形式になり、ハッシュが r23e.txt の実際の SHA256 と一致すれば、read_file で再確認せずに完了と判定できる。",
+        "k-ea1107c0 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] script を実行した後、`sha256sum` で出力ファイル r23e.txt のハッシュを取得し、スクリプトが stdout に出したハッシュと比較すれば、ファイル内容の正当性を自動的に検証できる。",
         "k-73875d16 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shell 実行で exit code が0 かつ取得した SHA256 ハッシュが期待値と一致すれば、再実行や追加検証は不要と判定できる。",
         "k-9c16c90d ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] 実行後に `sha256sum r23b.txt` で出力ファイルのハッシュを取得し、事前に期待したハッシュと比較して一致すれば、余計な空白や改行の影響を検証できる。",
         "k-9c08ea5e ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] calc23b.py を書いたら、shellで `python3 calc23b.py` を実行し、終了コードが0かつ標準出力が期待通りか確認することで、実行失敗を早期に検出できる。",
@@ -64,10 +67,7 @@
         "k-3a2444fe ACTIVE PITFALL c=0.30 0/0 [CODE write_file read_file] 同じ名前で何度も write_file すると意図せず上書きされ、コードが途中で切れることがある。上書き前に read_file で内容を確認し、必要な差分だけ書き込む。",
         "k-4de84547 ACTIVE PITFALL c=0.30 0/0 [CODE write_file shell] write_file 後にファイルのパスや存在を確認せずに python3 を実行すると、'can't open file' エラーになる。file_info でパスとサイズを確認してから実行すべき。",
         "k-1a742ccc ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] スクリプト実行時に標準出力が無くても、read_fileやfile_infoで生成されたファイルの内容を確認し、ハッシュ計算で整合性を確かめる手順を入れると安全。",
-        "k-3e54f042 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shellコマンドが終了コード0で終了し、かつ出力ファイルのSHA256ハッシュが期待値と一致すれば、追加の出力チェックは不要と判断できる。",
-        "k-dad0bfdc ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_fileでPythonスクリプトを書いた後、`python3 <script>`で実行し、期待する出力ファイルが生成されたかfile_infoで確認すれば、実行失敗を早期に検出できる。",
-        "k-33d75b50 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell 実行の stdout は JSON 文字列で返るため、そのまま文字列比較で数値やハッシュを取得すれば余計なパース処理が不要になる。",
-        "k-c2cc7ddb ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] 標準出力が期待値と一致し、かつハッシュ検証が合格した場合は、再実行せずに作業完了と判定してよい。"
+        "k-3e54f042 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shellコマンドが終了コード0で終了し、かつ出力ファイルのSHA256ハッシュが期待値と一致すれば、追加の出力チェックは不要と判断できる。"
     ],
     "experienceKnowledge": [
         "t28b-code-learn SUCCESS first=true 123689tok 1分 k=k-eae6f55a,k-404a6a72,k-bed063ba,k-d7f4f32d,k-333b41d7",
