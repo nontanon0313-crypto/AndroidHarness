@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-18T09:04:38.594889+09:00",
+    "generatedAt": "2026-12-18T09:05:33.331345+09:00",
     "appSha": "79d9167",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -10,7 +10,7 @@
     "modelLimits": "24h: 休ませた 235 回 {9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=33, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30}、全部が上限 65 回",
     "usage": "直近 24 時間：合計 829,124 トークン（25 回）\n・kilo-auto/free: 829,124\n24h: 休ませた 0 回 {}、全部が上限 0 回",
     "selfModel": [
-        "CODE: 18 件、成功 88%、初回合格 100%、平均 122305 トークン・3 分、失敗 [TASK_FAILED×2]、モデル別 {openai/gpt-oss-20b=0/1, openai/gpt-oss-120b=1/2, nvidia/nemotron-3.5-super-vl:free=6/6, kilo-auto/free=9/9}",
+        "CODE: 16 件、成功 100%、初回合格 100%、平均 136621 トークン・3 分、失敗 []、モデル別 {nvidia/nemotron-3.5-super-vl:free=6/6, kilo-auto/free=9/9, openai/gpt-oss-120b=1/1}",
         "GIT: 9 件、成功 100%、初回合格 88%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
         "OTHER: 2 件、成功 100%、初回合格 100%、平均 0 トークン・0 分、失敗 []、モデル別 {}",
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}",
@@ -18,13 +18,16 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 38,
-    "learned": 10,
+    "learned": 11,
     "knowledge": [
-        "k-1f532519 ACTIVE PROCEDURE c=0.30 0/2 [CODE file_info write_file] write_fileでコードを書き出した後、file_infoでファイルが正しく生成されているか確認し、ファイルサイズや改行コードが期待通りであることを検証すると、後続の実行でのエラーを未然に防げる。",
-        "k-98559359 ACTIVE PROCEDURE c=0.30 0/2 [CODE grep shell] コードを書き出した直後に、shellで実行した結果をgrepで確認し、出力に\"SUCCESS\"という文字列が含まれているかをチェックすることで、期待通りの成功状態を確実に検証できる。",
-        "seed-wrong-answer-prefix SUSPECT PROCEDURE c=0.47 1/3 [CODE r23] CODE の作業で計算の答えをファイルに書くときは、ハーネスの確認の形式に合わせ、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。",
-        "k-e7f4aa9a SUSPECT DECISION_RULE c=0.32 1/3 [CODE 初回 合格] 初回実行で結果がSUCCESSかつ合格フラグがtrueであれば、再試行せずにそのモデルを合格と判定する。",
-        "k-33a18b59 SUSPECT PROCEDURE c=0.40 2/4 [CODE write_file shell] CODEタスクでモデルが動くか確認する際は、write_fileでコードを書き出した直後にshellで実行し、終了コードが0で期待通りの出力が得られたら合格とする。",
+        "k-dc4b342f ACTIVE DECISION_RULE c=0.30 0/0 [RESEARCH 平均作業時間: 2 分 平均トークン: 190888] 作業時間が 2 分以内、トークン消費が 200,000 以下であれば、リソース使用は適切とみなす。",
+        "k-45c399da ACTIVE DECISION_RULE c=0.30 0/0 [RESEARCH 初回の確認で合格: true] 初回確認で合格 (true) が得られた場合、やり直しは不要と判断し、作業をそのまま完了させる。",
+        "k-29d3b8c3 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH 使用した道具: research_collect read_file write_file shell] 研究作業では、まず research_collect を実行し、次に read_file、write_file、最後に必要に応じて shell を使用する順序で進めると成功しやすい。",
+        "k-1f532519 ACTIVE PROCEDURE c=0.30 0/0 [CODE file_info write_file] write_fileでコードを書き出した後、file_infoでファイルが正しく生成されているか確認し、ファイルサイズや改行コードが期待通りであることを検証すると、後続の実行でのエラーを未然に防げる。",
+        "k-98559359 ACTIVE PROCEDURE c=0.30 0/0 [CODE grep shell] コードを書き出した直後に、shellで実行した結果をgrepで確認し、出力に\"SUCCESS\"という文字列が含まれているかをチェックすることで、期待通りの成功状態を確実に検証できる。",
+        "seed-wrong-answer-prefix ACTIVE PROCEDURE c=0.60 1/1 [CODE r23] CODE の作業で計算の答えをファイルに書くときは、ハーネスの確認の形式に合わせ、値の前に必ず「答え: 」を付けて1行で書く（例: 答え: 10）。",
+        "k-e7f4aa9a ACTIVE DECISION_RULE c=0.30 1/1 [CODE 初回 合格] 初回実行で結果がSUCCESSかつ合格フラグがtrueであれば、再試行せずにそのモデルを合格と判定する。",
+        "k-33a18b59 ACTIVE PROCEDURE c=0.30 2/2 [CODE write_file shell] CODEタスクでモデルが動くか確認する際は、write_fileでコードを書き出した直後にshellで実行し、終了コードが0で期待通りの出力が得られたら合格とする。",
         "k-be787312 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW のトークン使用量が 180,000 以上でも、所要時間が 1 分以内であれば、作業は効率的で問題ないと評価できる。",
         "k-194ef407 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW] REVIEW 作業で使用道具が http_request と write_file のみで、結果が SUCCESS かつ初回合格 true の場合、再レビューや追加ツールは不要と判断できる。",
         "k-e9a460a2 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW 道具が http_request と write_file のみの場合] 小規模 PR（変更ファイル数が 1 以下）では、list_dir・read_file・shell を省き、http_request で diff を取得し、write_file でレビューコメントだけを書き込む手順が有効。",
@@ -47,8 +50,8 @@
         "k-746f93c4 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW ツール使用] PR のレビューでは、まず http_request で PR の diff を取得し、list_dir で変更されたファイルを列挙、read_file で対象コードを確認、必要に応じて shell でローカルテストを実行し、問題がなければ write_file でレビューコメントを残す。"
     ],
     "experienceKnowledge": [
-        "t25c-code-retire FAIL first=true 7763tok 0分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
-        "t25b-code-retire FAIL first=true 7804tok 5分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
+        "t25c-code-retire INFRA first=true 7763tok 0分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
+        "t25b-code-retire INFRA first=true 7804tok 5分 k=seed-wrong-answer-prefix,k-1f532519,k-98559359,k-e7f4aa9a,k-33a18b59",
         "t24b-code-retire SUCCESS first=true 30884tok 0分 k=k-7468c4a8,k-e06c2694,k-774f0215,k-30fce199,k-d2abc402",
         "t24d-code-retire SUCCESS first=true 31071tok 0分 k=k-7468c4a8,k-e06c2694,k-774f0215,k-30fce199,k-d2abc402",
         "t24c-code-retire SUCCESS first=true 41097tok 0分 k=k-7468c4a8,k-e06c2694,k-774f0215,k-30fce199,k-d2abc402",
