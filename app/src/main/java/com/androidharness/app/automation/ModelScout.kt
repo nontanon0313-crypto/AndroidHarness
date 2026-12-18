@@ -172,7 +172,8 @@ class ModelScout(
 
     companion object {
         /** 2：組み込みの無料（Kilo）を切り替え先に入れた（12/18）。 */
-        const val VERSION = 2
+        /** 3：判断の記録を始めた（12/19）。 */
+        const val VERSION = 3
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
     }
