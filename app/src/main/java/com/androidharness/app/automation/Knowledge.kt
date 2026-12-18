@@ -80,7 +80,8 @@ object KnowledgeBase {
     private fun recordUse(taskId: String, ids: List<String>) {
         val p = prefs() ?: return
         val now = p.getString(taskId, "").orEmpty().split(',').filter { it.isNotBlank() }
-        p.edit().putString(taskId, (now + ids).distinct().joinToString(",")).apply()
+        // 1 回の作業で知識の顔ぶれが変わっても、数えるのは最初に入れた分を含む最大 MAX_INJECT 件まで。
+        p.edit().putString(taskId, (now + ids).distinct().take(MAX_INJECT).joinToString(",")).apply()
     }
 
     fun usedBy(taskId: String): List<String> =
@@ -151,14 +152,15 @@ class Learner(
         val done = prefs().getStringSet(KEY_DONE, emptySet()).orEmpty()
         val e = dao.recentExperiences(200).filter { it.tokens > 0 && it.outcome != "INFRA" && it.id !in done }
             .sortedWith(compareBy<ExperienceEntity> { if (it.outcome != "SUCCESS" || !it.verifyPassedFirst || it.attempts > 0) 0 else 1 }
-                .thenBy { it.createdAt })
+                .thenByDescending { it.createdAt })
             .firstOrNull() ?: return@withContext null
         val reply = ask(prompt(e))
         if (reply == null) return@withContext null // 全モデルが休み中など。次の回にやり直す。
         val items = parse(reply)
         val saved = items.count { integrate(it, e) }
         prefs().edit().putStringSet(KEY_DONE, (done + e.id).toList().takeLast(2000).toSet())
-            .putString(KEY_ERR, if (items.isEmpty()) "形式が違う応答: ${reply.take(120)}" else null).apply()
+            .putString(KEY_ERR, if (items.isEmpty() && !reply.trim().removeSurrounding("```json", "```").trim().let { it == "[]" })
+                "形式が違う応答: ${reply.take(120)}" else null).apply()
         "経験 ${e.id} から知識 $saved 件"
     }
 
