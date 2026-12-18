@@ -1023,6 +1023,9 @@ interface HarnessDao {
     @Query("UPDATE experiences SET outcome = :outcome WHERE id = :id")
     suspend fun setExperienceOutcome(id: String, outcome: String)
 
+    @Query("DELETE FROM knowledge WHERE id = :id")
+    suspend fun deleteKnowledge(id: String)
+
     @Query("SELECT * FROM knowledge WHERE id = :id")
     suspend fun knowledge(id: String): KnowledgeEntity?
 

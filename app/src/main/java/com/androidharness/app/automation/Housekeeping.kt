@@ -1,0 +1,162 @@
+package com.androidharness.app.automation
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Context
+import android.os.StatFs
+import com.androidharness.app.HarnessApp
+import com.androidharness.app.R
+import com.androidharness.app.AgentService
+import com.androidharness.app.RunResultNotifications
+import com.androidharness.app.data.WorkTimelineRepository
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/**
+ * 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。
+ *
+ * 1. 止まりの検知と自動の立て直し（通知はしない）
+ *    - 「進行中」なのに [STALL_MINUTES] 分、会話に何も増えていない作業は、止めて「中断」に戻し、自動再開に任せる。
+ *    - 再開できるタスクがあるのに、自動再開が [RESUME_LATE_MINUTES] 分動いていなければ、すぐ動かす。
+ *    - 15 分ごとの見回りの間隔が大きく空いたら（省電力で待たされた）、その長さを記録する。
+ * 2. 利用者でなければ直せない問題だけ通知する（同じ種類は 1 日 1 回）
+ *    - 結果の書き戻しが認証で拒まれる（GitHub の権限・期限切れ）。
+ *    - あるモデル提供元のどのモデルも認証の誤り（401・403）で使えない（キーの無効・期限切れ）。
+ *    - 端末の空き容量が [MIN_FREE_MB] MB 未満。
+ * 3. 1 日 1 回の掃除（使われないものを溜めない）
+ *    - 廃止して [RETIRED_KEEP_DAYS] 日たった知識、作って [UNUSED_KEEP_DAYS] 日たっても一度も使われない知識を消す。
+ *    - 終わったタスクの「入れた知識」の控え、振り返りのやり直し回数の控え、[DIAG_KEEP_DAYS] 日より古い診断ファイルを消す。
+ */
+class Housekeeping(private val app: HarnessApp) {
+    private val context: Context get() = app
+    private fun prefs() = context.getSharedPreferences("housekeeping", Context.MODE_PRIVATE)
+
+    suspend fun tick() {
+        val now = System.currentTimeMillis()
+        val p = prefs()
+        val last = p.getLong(KEY_LAST_TICK, 0L)
+        if (last > 0 && now - last > GAP_NOTE_MINUTES * 60_000L) note("見回りの間隔が ${(now - last) / 60_000} 分空いた（省電力で待たされた可能性）")
+        p.edit().putLong(KEY_LAST_TICK, now).apply()
+        runCatching { recoverStalls(now) }.onFailure { note("止まりの検知で誤り: ${it.message}") }
+        runCatching { checkNeedsUser(now) }
+        if (now - p.getLong(KEY_LAST_CLEAN, 0L) > 24 * 60 * 60_000L) {
+            runCatching { clean(now) }.onSuccess { p.edit().putLong(KEY_LAST_CLEAN, now).putString(KEY_CLEAN_SUMMARY, it).apply() }
+        }
+    }
+
+    private suspend fun recoverStalls(now: Long) {
+        val c = app.container
+        val dao = c.db.dao()
+        val tasks = dao.getAllWorkTasks()
+        for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS && it.sessionId != null }) {
+            val sid = t.sessionId ?: continue
+            // 子タスクの終わりを待っている親は、会話が増えなくて当然なので対象外。
+            if (tasks.any { it.parentId == t.id && it.progressState !in setOf(WorkTimelineRepository.TASK_STATE_COMPLETED,
+                    WorkTimelineRepository.TASK_STATE_FAILED, WorkTimelineRepository.TASK_STATE_REJECTED) }) continue
+            val lastMsg = runCatching { dao.messages(sid).maxOfOrNull { it.createdAt } }.getOrNull() ?: t.updatedAt
+            val idle = now - maxOf(lastMsg, t.updatedAt)
+            if (idle < STALL_MINUTES * 60_000L) continue
+            runCatching { c.runManager.stop(sid) }
+            c.workTimeline.setWorkTaskInterruptionReason(t.id, "長く進まなかったため止めて再開（${idle / 60_000} 分、会話の増加なし）")
+            c.workTimeline.updateWorkTaskProgress(t.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+            note("「${t.title.take(40)}」が ${idle / 60_000} 分進まず、止めて中断に戻した")
+        }
+        val resumable = tasks.any { it.phase != null && it.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+            WorkTimelineRepository.TASK_STATE_PAUSED) && (it.retryAfter == null || it.retryAfter <= now) }
+        val lastResume = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE).getLong("last_run", 0L)
+        if (resumable && now - lastResume > RESUME_LATE_MINUTES * 60_000L) {
+            ResumptionWorker.scheduleNow(context)
+            note("再開できるタスクがあるのに自動再開が ${(now - lastResume) / 60_000} 分動いていなかったので、すぐ動かした")
+        }
+    }
+
+    private fun checkNeedsUser(now: Long) {
+        val reporterErr = app.container.resultsReporter.lastError.orEmpty()
+        if (Regex("→ (401|403)").containsMatchIn(reporterErr))
+            needsUser("github", "結果の書き戻しが GitHub に拒まれています", "GitHub の連携（トークンの権限・期限）を確認してください。\n$reporterErr")
+        val probes = app.container.modelScout.lastResults()
+        probes.groupBy { it.provider }.forEach { (provider, list) ->
+            if (list.isNotEmpty() && list.all { !it.ok && Regex("^(401|403)").containsMatchIn(it.error.orEmpty()) })
+                needsUser("auth-$provider", "$provider のキーが使えません", "$provider のどのモデルも認証の誤りで使えません。キーの再設定が必要です。\n" +
+                    list.first().error.orEmpty().take(300))
+        }
+        val freeMb = runCatching { StatFs(context.filesDir.path).availableBytes / (1024 * 1024) }.getOrDefault(Long.MAX_VALUE)
+        if (freeMb < MIN_FREE_MB) needsUser("disk", "端末の空き容量が少なくなっています", "空きが ${freeMb} MB です。作業を続けるには空きが必要です。")
+    }
+
+    /** 利用者が対応しなければ直らない問題だけを通知する。同じ種類は 1 日 1 回。 */
+    private fun needsUser(kind: String, title: String, text: String) {
+        val p = prefs()
+        val key = "notified_$kind"
+        val now = System.currentTimeMillis()
+        if (now - p.getLong(key, 0L) < 24 * 60 * 60_000L) return
+        p.edit().putLong(key, now).apply()
+        note("要対応の通知: $title")
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        RunResultNotifications.createChannels(context, nm)
+        nm.notify(0x6A00 + (kind.hashCode() and 0xFF), Notification.Builder(context, AgentService.RESULTS_CHANNEL_ID)
+            .setContentTitle(title).setContentText(text.replace('\n', ' ').take(180))
+            .setStyle(Notification.BigTextStyle().bigText(text.take(2000)))
+            .setSmallIcon(R.drawable.ic_launcher_monochrome).setAutoCancel(true).build())
+    }
+
+    private suspend fun clean(now: Long): String {
+        val dao = app.container.dao
+        var removedK = 0
+        for (k in dao.allKnowledge(5000)) {
+            val old = when {
+                k.status == "RETIRED" -> now - k.updatedAt > RETIRED_KEEP_DAYS * DAY
+                k.uses == 0 && k.status != "RETIRED" -> now - k.createdAt > UNUSED_KEEP_DAYS * DAY
+                else -> false
+            }
+            if (old) { dao.deleteKnowledge(k.id); removedK++ }
+        }
+        val finished = dao.getAllWorkTasks().filter { it.progressState in setOf(WorkTimelineRepository.TASK_STATE_COMPLETED,
+            WorkTimelineRepository.TASK_STATE_FAILED) && now - it.updatedAt > 7 * DAY }.map { it.id }.toSet()
+        val used = context.getSharedPreferences("knowledge_used", Context.MODE_PRIVATE)
+        val usedKeys = used.all.keys.filter { it in finished }
+        used.edit().apply { usedKeys.forEach { remove(it) } }.apply()
+        val learner = context.getSharedPreferences("learner", Context.MODE_PRIVATE)
+        val tries = learner.all.keys.filter { it.startsWith("tries_") }
+        learner.edit().apply { tries.forEach { remove(it) }; remove("done"); remove("done_v2") }.apply()
+        var files = 0
+        java.io.File(context.filesDir, "diagnostics").walkBottomUp().filter { it.isFile && now - it.lastModified() > DIAG_KEEP_DAYS * DAY }
+            .forEach { if (it.delete()) files++ }
+        val summary = "知識 $removedK 件・知識の控え ${usedKeys.size} 件・やり直しの控え ${tries.size} 件・診断ファイル $files 件を削除"
+        note("掃除: $summary")
+        return summary
+    }
+
+    private fun note(text: String) {
+        val p = prefs()
+        val list = p.getString(KEY_NOTES, "").orEmpty().split('\n').filter { it.isNotBlank() }
+        val line = "${java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.JAPAN).format(java.util.Date())} $text"
+        p.edit().putString(KEY_NOTES, (list + line).takeLast(30).joinToString("\n")).apply()
+    }
+
+    /** 書き戻しに入れる見回りの状況。 */
+    fun health() = buildJsonObject {
+        val p = prefs()
+        put("lastTick", p.getLong(KEY_LAST_TICK, 0L))
+        put("lastClean", p.getLong(KEY_LAST_CLEAN, 0L))
+        p.getString(KEY_CLEAN_SUMMARY, null)?.let { put("cleanSummary", it) }
+        put("notes", JsonArray(p.getString(KEY_NOTES, "").orEmpty().split('\n').filter { it.isNotBlank() }.map { JsonPrimitive(it) }))
+    }
+
+    companion object {
+        const val STALL_MINUTES = 45L
+        const val RESUME_LATE_MINUTES = 20L
+        const val GAP_NOTE_MINUTES = 40L
+        const val MIN_FREE_MB = 500L
+        const val RETIRED_KEEP_DAYS = 7L
+        const val UNUSED_KEEP_DAYS = 30L
+        const val DIAG_KEEP_DAYS = 14L
+        private const val DAY = 24 * 60 * 60_000L
+        private const val KEY_LAST_TICK = "last_tick"
+        private const val KEY_LAST_CLEAN = "last_clean"
+        private const val KEY_CLEAN_SUMMARY = "clean_summary"
+        private const val KEY_NOTES = "notes"
+    }
+}

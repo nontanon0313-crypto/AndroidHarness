@@ -91,6 +91,7 @@ class ResultsReporter(
                 put("experiences", runCatching { dao.recentExperiences(500).size }.getOrDefault(0))
                 // 次世代 C：知識（種類・状態・確からしさ・使った回数／そのときの成功）と学習の状況。
                 put("learned", app.container.learner.learnedCount())
+                put("health", com.androidharness.app.automation.Housekeeping(app).health())
                 app.container.learner.lastError()?.let { put("learnerError", it) }
                 put("knowledge", buildJsonArray {
                     for (k in runCatching { dao.allKnowledge(40) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(

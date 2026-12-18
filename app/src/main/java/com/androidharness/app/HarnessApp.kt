@@ -503,6 +503,8 @@ class AppContainer(val appContext: Context) {
         com.androidharness.app.automation.ReviewWatcher(fetchClient, { github.accessToken() }, appContext, db.dao())
     /** 次世代 B：経験の記録（完了・失敗した作業タスクごとに 1 件）。 */
     val experienceRecorder = com.androidharness.app.automation.ExperienceRecorder(db.dao())
+    /** 見回り（Housekeeping）などが DB を直接使うための入口。 */
+    val dao: com.androidharness.app.data.db.HarnessDao get() = db.dao()
     val learner: com.androidharness.app.automation.Learner = com.androidharness.app.automation.Learner(appContext, providers, settings, db.dao())
         .also { com.androidharness.app.automation.KnowledgeBase.dao = db.dao() }
     /** 成果物の通知・通知でのマージ・使用量の日次のまとめ（12/17）。 */

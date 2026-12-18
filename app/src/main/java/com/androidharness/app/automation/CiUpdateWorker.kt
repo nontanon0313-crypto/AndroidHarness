@@ -34,6 +34,8 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             runCatching { app.container.experienceRecorder.sweep() }
             // 次世代 C：経験を 1 件振り返って知識にする（モデル 1 回。電池が少ないときは休む）。
             runCatching { app.container.learner.step() }
+            // 見回り：止まりの検知と立て直し、利用者が直すべき問題だけの通知、1 日 1 回の掃除（12/18）。
+            runCatching { com.androidharness.app.automation.Housekeeping(app).tick() }
             runCatching { app.container.resultsReporter.report() }
             val ci = app.container.ciBuildResult
             ci.backgroundCheck()
