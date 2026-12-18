@@ -68,13 +68,19 @@ object KnowledgeBase {
         val text = (task.title + " " + task.purpose.orEmpty()).lowercase()
         val now = System.currentTimeMillis()
         val all = runCatching { d.activeKnowledge(200) }.getOrDefault(emptyList())
-        val picked = all.filter { matches(it, cat, text) }
-            // 題名・目的の語に当てはまる（この作業に固有の）知識を先に。種類が同じだけの一般論は後ろ（12/18 実測：
-            // T28B に一般論 5 件が入り、決まり「SUM<…>」を書いた知識が入らなかった）。
+        // 候補の選び方（12/18、記憶の設計 MEMORY_DESIGN §4）：まず当てはまらないものを除き、残りを評価する。
+        // - 当てはまる：題名・目的に固有の語が出る知識、または使ったときの成績が良いと確かめた知識。
+        // - 種類が同じだけで未検証の知識は、効果を測るための「試しの枠」1 件だけ（使われた回数が少ないものから）。
+        // - どれも無ければ何も入れない（無理に似た記憶を当てない）。
+        val candidates = all.filter { matches(it, cat, text) }
+        val specific = candidates.filter { keywordHits(it, text) > 0 || proven(it) }
             .sortedWith(compareByDescending<KnowledgeEntity> { keywordHits(it, text) }
                 .thenBy { if (it.status == "ACTIVE") 0 else 1 }
                 .thenByDescending { it.confidence / (1.0 + (now - it.updatedAt) / (30.0 * 86_400_000)) })
-            .take(MAX_INJECT)
+            .take(MAX_INJECT - 1)
+        val trial = candidates.filter { it !in specific && it.status == "ACTIVE" && !proven(it) }
+            .minWithOrNull(compareBy<KnowledgeEntity> { it.uses }.thenByDescending { it.createdAt })
+        val picked = specific + listOfNotNull(trial)
         if (picked.isNotEmpty()) recordUse(task.id, picked.map { it.id })
         return picked
     }
@@ -86,6 +92,15 @@ object KnowledgeBase {
         if (tokens.any { it.equals("ALL", true) || it.equals(category, true) }) return true
         return tokens.drop(1).any { it.length >= 3 && it.lowercase() in text }
     }
+
+    /** 使ったときの初回合格が、十分な回数で良かった知識。 */
+    fun proven(k: KnowledgeEntity): Boolean = k.uses >= MIN_USES && k.successesWhenUsed.toDouble() / k.uses >= 0.8
+
+    /** 鍵・トークンらしい文字列を伏せる。振り返りに渡す作業の流れと、知識に保存する文に使う。 */
+    fun redact(x: String): String = SECRET.replace(x) { "〔秘密を伏せた〕" }
+
+    private val SECRET = Regex("(ghp_|gho_|ghs_|github_pat_|glpat-|xox[abp]-|gsk_|sk-(?:or-|ant-|proj-)?)[A-Za-z0-9_-]{16,}|" +
+        "AIza[0-9A-Za-z_-]{30,}|(?i)bearer\\s+[A-Za-z0-9._~+/=-]{16,}|(?i)(api[_-]?key|token|password|secret)[\"']?\\s*[:=]\\s*[\"']?[^\\s\"',}]{8,}")
 
     /** 条件の 2 語目以降と、本文の「」・<>・英数字の語のうち、題名・目的に出てくる数。 */
     fun keywordHits(k: KnowledgeEntity, text: String): Int {
@@ -313,7 +328,7 @@ class Learner(
                 "tool" -> listOf("← ${m.toolName ?: ""}${if (m.isError) "（誤り）" else ""} ${clip(m.text.replace('\n', ' '), 200)}")
                 else -> emptyList()
             }
-        }.takeLast(30).joinToString("\n").take(5000)
+        }.takeLast(30).joinToString("\n").take(5000).let { KnowledgeBase.redact(it) }
     }.getOrDefault("")
 
     /** 抜粋で短くしたことを明示する（12/18 実測：短くした引数を「途中で切れた引数」と誤って学んだ）。 */
@@ -334,7 +349,8 @@ class Learner(
                 val type = o["type"]?.jsonPrimitive?.contentOrNull?.uppercase() ?: return@mapNotNull null
                 val text = o["text"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
                 val cond = o["conditions"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-                if (type !in TYPES || text.length !in 5..200 || cond.isEmpty() || cond.length > 120) null
+                if (type !in TYPES || text.length !in 5..200 || cond.isEmpty() || cond.length > 120 ||
+                KnowledgeBase.redact(text) != text) null
                 else Item(type, text, cond)
             }.take(3)
         }

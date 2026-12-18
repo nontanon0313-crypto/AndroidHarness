@@ -61,4 +61,11 @@ class KnowledgeTest {
         val reply = "[{\"type\":\"PITFALL\",\"text\":\"合計は SUM<合計> の形で書く\",\"conditions\":\"CODE out28\"},{\"type\":\"PROCEDURE\",\"text\":\"途中で切"
         assertEquals(1, Learner.parse(reply).size)
     }
+
+    @Test fun secretsAreRedacted() {
+        val x = KnowledgeBase.redact("token=ghp_ABCDEFGHIJKLMNOPQRSTUVWX12 と Authorization: Bearer abcdefghijklmnopqrstuvwxyz0123")
+        assertFalse("ghp_ABCDEFGHIJ" in x)
+        assertFalse("abcdefghijklmnopqrstuvwxyz0123" in x)
+        assertEquals("合計は TOTAL[51] の形", KnowledgeBase.redact("合計は TOTAL[51] の形"))
+    }
 }
