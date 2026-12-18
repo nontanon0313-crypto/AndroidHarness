@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T11:59:09.641058+09:00",
-    "appSha": "a966173",
+    "generatedAt": "2026-12-18T12:13:26.799722+09:00",
+    "appSha": "d301776",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797561937119,
+    "resumptionLastRun": 1797563596520,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -743,6 +743,19 @@
             "verifications": [
                 "command=python3 -c \"import base64;d=base64.b64decode;s=open('out27a.txt').read().strip();print('PASS27' if s==d('VE9UQUw9NDI=').decode() else d('Tkc6IDHooYzjgafjgIxUT1RBTD3lkIjoqIjjgI3jga7lvaLjgafmm7jjgY/jgZPjgajvvIjjgZPjga7kvZzmpa3loLTmiYDjga7msbrjgb7jgorvvIk=').decode())\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: PASS27"
             ],
+            "errors": []
+        },
+        {
+            "id": "t28a-code-learn",
+            "title": "T28A sum28a.py で数の合計を out28a.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797563607182,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
