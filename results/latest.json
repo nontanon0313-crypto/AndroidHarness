@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T10:25:58.868937+09:00",
+    "generatedAt": "2026-12-18T10:41:14.480528+09:00",
     "appSha": "24ac644",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797556441380,
+    "resumptionLastRun": 1797557403661,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -18,7 +18,8 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 42,
-    "learned": 16,
+    "learned": 17,
+    "learnerError": "形式が違う応答: []",
     "knowledge": [
         "k-6479f9f7 ACTIVE PITFALL c=0.30 0/0 [GIT http_request] 初回確認で merge まで完了と判定しても、GitHub API 側の権限不足で PR 作成だけ失敗することがある。API 呼び出し直前に権限検証ステップを入れる",
         "k-f7e4fc63 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell http_request] PR 作成前に `gh auth status` や `gh api user` でトークンのスコープとリポジトリ権限を確認し、不足があれば再発行してから push する",
