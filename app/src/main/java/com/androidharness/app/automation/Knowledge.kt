@@ -175,10 +175,16 @@ class Learner(
         val reply = ask(prompt(e))
         if (reply == null) return@withContext null // 全モデルが休み中など。次の回にやり直す。
         val items = parse(reply)
+        val empty = reply.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim() == "[]"
+        if (items.isEmpty() && !empty) {
+            // 形が崩れた（途中で切れた等）ときは済みにせず、次の回にやり直す。3 回までで諦める。
+            val tries = prefs().getInt("tries_${e.id}", 0) + 1
+            prefs().edit().putInt("tries_${e.id}", tries).putString(KEY_ERR, "形式が違う応答（${tries} 回目）: ${reply.take(120)}").apply()
+            if (tries < 3) return@withContext null
+        }
         val saved = items.count { integrate(it, e) }
         prefs().edit().putStringSet(KEY_DONE, (done + e.id).toList().takeLast(2000).toSet())
-            .putString(KEY_ERR, if (items.isEmpty() && !reply.trim().removeSurrounding("```json", "```").trim().let { it == "[]" })
-                "形式が違う応答: ${reply.take(120)}" else null).apply()
+            .apply { if (items.isNotEmpty() || empty) remove(KEY_ERR) }.apply()
         "経験 ${e.id} から知識 $saved 件"
     }
 
@@ -264,7 +270,7 @@ class Learner(
             val job = CoroutineScope(Dispatchers.IO + SupervisorJob()).async {
                 runCatching {
                     ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, LeanMode.WORK_PROMPT,
-                        listOf(ChatMessage(Role.USER, prompt)), emptyList(), RequestOptions(maxOutputTokens = 1024, cacheKey = "learner"))
+                        listOf(ChatMessage(Role.USER, prompt)), emptyList(), RequestOptions(maxOutputTokens = 4096, cacheKey = "learner"))
                         .collect { handle(it) }
                 }.onFailure { failed = it.message ?: it.javaClass.simpleName }
             }
@@ -298,8 +304,11 @@ class Learner(
     companion object {
         fun parse(reply: String): List<Item> {
             val s = reply.indexOf('['); val t = reply.lastIndexOf(']')
-            if (s < 0 || t <= s) return emptyList()
-            val arr = runCatching { Json.parseToJsonElement(reply.substring(s, t + 1)) as? JsonArray }.getOrNull() ?: return emptyList()
+            // 配列が途中で切れていても、閉じた {…} だけは拾う（12/18 実測：出力の上限で切れて全部捨てていた）。
+            val arr: List<kotlinx.serialization.json.JsonElement> =
+                (if (s >= 0 && t > s) runCatching { Json.parseToJsonElement(reply.substring(s, t + 1)) as? JsonArray }.getOrNull() else null)
+                    ?: Regex("\\{[^{}]*\\}").findAll(if (s >= 0) reply.substring(s) else reply)
+                        .mapNotNull { runCatching { Json.parseToJsonElement(it.value) }.getOrNull() }.toList()
             return arr.mapNotNull { el ->
                 val o = el as? JsonObject ?: return@mapNotNull null
                 val type = o["type"]?.jsonPrimitive?.contentOrNull?.uppercase() ?: return@mapNotNull null
@@ -312,7 +321,8 @@ class Learner(
 
         val TYPES = setOf("FACT", "PROCEDURE", "PITFALL", "DECISION_RULE")
         const val TIMEOUT_MS = 90_000L
-        const val KEY_DONE = "done"
+        /** v2：作業の流れを渡すようにしたので、全部を振り返り直す（12/18）。 */
+        const val KEY_DONE = "done_v2"
         const val KEY_ERR = "last_error"
 
         /** 文字の 2 つ組の重なり（Jaccard）。日本語でも使える簡単な近さ。 */

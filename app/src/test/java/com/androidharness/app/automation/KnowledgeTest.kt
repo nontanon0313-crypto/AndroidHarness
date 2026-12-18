@@ -56,4 +56,9 @@ class KnowledgeTest {
         assertTrue(KnowledgeBase.resembles(wrong, "write_file の後に read_file で、必ず「答え:」プレフィックスが含まれているか確認する。"))
         assertFalse(KnowledgeBase.resembles(wrong, "実行結果の標準出力が期待通りなら、再実行は不要と判断できる。"))
     }
+
+    @Test fun parseSalvagesTruncatedArray() {
+        val reply = "[{\"type\":\"PITFALL\",\"text\":\"合計は SUM<合計> の形で書く\",\"conditions\":\"CODE out28\"},{\"type\":\"PROCEDURE\",\"text\":\"途中で切"
+        assertEquals(1, Learner.parse(reply).size)
+    }
 }
