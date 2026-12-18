@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-18T17:36:56.836582+09:00",
+    "generatedAt": "2026-12-18T17:52:34.707975+09:00",
     "appSha": "8294117",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797582976105,
+    "resumptionLastRun": 1797583887260,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
-    "modelLimits": "24h: 休ませた 250 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=32, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=29, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 50 回",
+    "modelLimits": "24h: 休ませた 251 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=32, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=21, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=24, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=23, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=5}、全部が上限 49 回",
     "usage": "直近 24 時間：合計 1,165,979 トークン（95 回）\n・nvidia/nemotron-3.5-super-vl:free: 1,026,577\n・recursive/flint-v1.1:free: 87,410\n・openai/gpt-oss-120b: 22,486\n・nvidia/nemotron-3.5-lightning:free: 21,743\n・openai/gpt-oss-20b: 7,763\n24h: 休ませた 237 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=36, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=28, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=30, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=30, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=25, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview=30, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-pro-preview-customtools=29}、全部が上限 63 回",
     "selfModel": [
         "CODE: 24 件、成功 100%、初回合格 95%、平均 134690 トークン・39 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=4/4, openai/gpt-oss-20b=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 46,
-    "learned": 20,
+    "learned": 21,
     "health": {
-        "lastTick": 1797583016802,
+        "lastTick": 1797583954661,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -28,6 +28,9 @@
         ]
     },
     "knowledge": [
+        "k-7685d569 ACTIVE DECISION_RULE c=0.30 0/0 [CODE summary test_kakeibo.py] summary の結果は対象月のエントリだけを含み、カテゴリ名がアルファベット順（日本語の場合はかな順）に並んでいれば合格と判定する。",
+        "k-657e30f0 ACTIVE FACT c=0.30 0/0 [CODE test_kakeibo.py list 出力 形式] list コマンドの出力は日付順にソートされ、1 行 1 件の形式（YYYY-MM-DD 金額 カテゴリ）であることを正規表現でチェックする。",
+        "k-6085b13d ACTIVE PROCEDURE c=0.30 0/0 [CODE shell unittest setUp tearDown kakeibo.json] unittest の setUp/tearDown でテスト開始前に kakeibo.json を削除し、tearDown でも同様に削除して、テスト実行後にファイルが残っていないことを shell の 'ls' で確認する。",
         "k-9eba225a ACTIVE PROCEDURE c=0.30 0/0 [CODE kakeibo.py summary] summary コマンドは引数の \"YYYY-MM\" と一致する日付のエントリだけを抽出し、分類ごとに金額を整数で合計し、分類名の昇順で \"分類 合計\" と出力する。",
         "k-96c7080c ACTIVE PROCEDURE c=0.30 0/0 [CODE kakeibo.py list] list コマンドは kakeibo.json を読み込み（ファイルが無ければ空配列とみなす）、'date' キーで昇順にソートし、各項目を \"YYYY-MM-DD 金額 分類\" の形式で1行ずつ出力する。",
         "k-e10bece1 ACTIVE PROCEDURE c=0.30 0/0 [CODE kakeibo.py kakeibo.json] add コマンドは、kakeibo.json が存在しない場合は空の JSON 配列 [] を作成し、読み込んだ後に {'date':日付,'amount':int(金額),'category':分類} を配列に追加して上書き保存する。",
@@ -64,10 +67,7 @@
         "k-fe6c4671 ACTIVE DECISION_RULE c=0.30 0/0 [CODE write_file shell] stdout が期待数値かつハッシュ比較が一致したら、再実行や追加検証を行わずに作業完了と判断できる。",
         "k-b21c603c ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] shellで sha256sum などを実行し、生成された出力ファイルのハッシュを取得し、期待ハッシュと比較して内容の正確性を検証する。",
         "k-9a378442 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] Pythonスクリプト実行後、shellの stdout が期待する数値（例: 87）と一致するか確認し、一致すれば次のハッシュ検証へ進む。",
-        "k-cb3ed451 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] 簡単な算術スクリプトは、write_file後に即座にshellで実行し、生成された出力ファイルが存在すれば追加のread_file検証を省略できる。",
-        "k-93b7fc9d ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shell実行の標準出力が期待したハッシュ文字列（例: 73475cb40a568e8d）と一致すれば、出力ファイルの内容が正しいと判定できる。",
-        "k-1657e356 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_fileでコードを書き出した直後に、shellでそのPythonスクリプトを実行し、終了コードが0であれば文法エラーはないと判断できる。",
-        "k-44cd24ac RETIRED DECISION_RULE c=0.30 0/0 [CODE shell] shellの終了コードが0かつ標準出力に期待する文字列（例: '答え: 60'）が含まれていれば、コードの更なる修正は不要と判断できる。"
+        "k-cb3ed451 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] 簡単な算術スクリプトは、write_file後に即座にshellで実行し、生成された出力ファイルが存在すれば追加のread_file検証を省略できる。"
     ],
     "experienceKnowledge": [
         "t29a-code-learn SUCCESS first=true 86430tok 0分 k=k-f4f9d5fc,k-4d27b555,k-bc863e2e,k-ea1107c0,k-73875d16",
