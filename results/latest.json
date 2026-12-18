@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T14:52:54.985650+09:00",
-    "appSha": "4d13491",
+    "generatedAt": "2026-12-18T14:56:28.909094+09:00",
+    "appSha": "3c3585e",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797573008455,
+    "resumptionLastRun": 1797573379630,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -19,6 +19,11 @@
     ],
     "experiences": 45,
     "learned": 9,
+    "health": {
+        "lastTick": 0,
+        "lastClean": 0,
+        "notes": []
+    },
     "knowledge": [
         "k-fe6c4671 ACTIVE DECISION_RULE c=0.30 0/0 [CODE write_file shell] stdout が期待数値かつハッシュ比較が一致したら、再実行や追加検証を行わずに作業完了と判断できる。",
         "k-b21c603c ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] shellで sha256sum などを実行し、生成された出力ファイルのハッシュを取得し、期待ハッシュと比較して内容の正確性を検証する。",
