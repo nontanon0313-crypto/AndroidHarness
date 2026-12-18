@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-18T10:41:14.480528+09:00",
+    "generatedAt": "2026-12-18T10:57:21.048736+09:00",
     "appSha": "24ac644",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797557403661,
+    "resumptionLastRun": 1797558303751,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797553757887,
@@ -18,9 +18,11 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 42,
-    "learned": 17,
-    "learnerError": "形式が違う応答: []",
+    "learned": 18,
     "knowledge": [
+        "k-876567e1 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] コミット後は `git log --oneline -1` と `git diff HEAD~1` で直近コミットの内容と差分を確認し、期待通りの変更が含まれているか検証する",
+        "k-72a00120 ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 新規ファイル追加時は `git add <ファイル名>` で個別にステージングし、`git commit -m \"<メッセージ>\"` で意図した変更だけコミットする",
+        "k-e6b450fd ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] 作業ブランチ作成前に `git status --porcelain` で作業ディレクトリがクリーンか確認し、未コミット変更がある場合は先に整理してからブランチを切る",
         "k-6479f9f7 ACTIVE PITFALL c=0.30 0/0 [GIT http_request] 初回確認で merge まで完了と判定しても、GitHub API 側の権限不足で PR 作成だけ失敗することがある。API 呼び出し直前に権限検証ステップを入れる",
         "k-f7e4fc63 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell http_request] PR 作成前に `gh auth status` や `gh api user` でトークンのスコープとリポジトリ権限を確認し、不足があれば再発行してから push する",
         "k-10796c0f ACTIVE DECISION_RULE c=0.30 0/0 [GIT http_request] GitHub API で PR 作成時に 403 が出たら、使用中の細粒度トークンに「Pull requests」書き込み権限（および対象リポジトリへのアクセス）が付与されているか確認する",
@@ -57,8 +59,7 @@
         "k-705db5ff ACTIVE PITFALL c=0.30 1/1 [GIT] コマンド文字列の引用符や括弧が閉じられておらずシェル構文エラーになる。コマンドを組み立てる際は全体を正しく引用し、閉じ括弧や引用符が揃っているか必ず確認する。",
         "k-befb35d4 ACTIVE PITFALL c=0.30 1/1 [GIT] 検証コマンドで `git status --p` と記述したためオプションが無効になり、exit code 128 が出た。正しい `git status --porcelain` を使用し、オプション名を省略しないこと。",
         "k-6c17b454 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW 時間とツール] レビュー作業の所要時間が 0 分でトークン使用が少なくても、http_request、list_dir、read_file、shell、write_file の全ツールが使用されていれば成功とみなす。",
-        "k-7af531c0 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW 初回合格] 初回の確認で合格 (true) だった場合、再レビューややり直しは不要と判断し、作業を SUCCESS と記録する。",
-        "k-746f93c4 ACTIVE PROCEDURE c=0.30 0/0 [REVIEW ツール使用] PR のレビューでは、まず http_request で PR の diff を取得し、list_dir で変更されたファイルを列挙、read_file で対象コードを確認、必要に応じて shell でローカルテストを実行し、問題がなければ write_file でレビューコメントを残す。"
+        "k-7af531c0 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW 初回合格] 初回の確認で合格 (true) だった場合、再レビューややり直しは不要と判断し、作業を SUCCESS と記録する。"
     ],
     "experienceKnowledge": [
         "t26b-code-retire SUCCESS first=true 129234tok 1分 k=k-d5af8b8c,k-62286177,k-799b4b5b,seed-wrong-answer-prefix,k-e7f4aa9a,k-ad9e8ee9,k-c15a97a2,k-8fed8bf4",
