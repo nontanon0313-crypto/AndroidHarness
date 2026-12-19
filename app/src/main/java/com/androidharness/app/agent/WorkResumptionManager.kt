@@ -384,6 +384,17 @@ class WorkResumptionManager(
             val apiKey = if (config.id == com.androidharness.app.llm.HarnessProvider.ID) c.providers.harnessApiKey(listOf(config))
                 else c.providers.apiKey(config.id).orEmpty().ifBlank { c.providers.harnessApiKey(listOf(config)) }
 
+            // 12/20 定期点検：再開の間にモデルの選び直しで選ばれたモデルが変わると、前の回の fallbackPrimary が残り、
+            // 新しいモデルが「許された切り替え先の外」として回復できない停止→失敗になっていた。利用者の再開（#118）と同じく、
+            // 選ばれたモデルが前の回のものと違えば、それを新しい起点にする（切り替え先の許可の決まり自体は変えない）。
+            if (resume) runCatching {
+                val saved = c.runManager.controls.flow(sid).value
+                val resolved = runCatching { c.providers.resolveHarnessConfig(config).model }.getOrNull()
+                if (!com.androidharness.app.ui.chat.ResumeSelection.matches(config, resolved, saved.provider) &&
+                    !com.androidharness.app.ui.chat.ResumeSelection.matches(config, resolved, saved.fallbackPrimary)) {
+                    c.runManager.controls.update(sid) { it.copy(provider = config, fallbackPrimary = null) }
+                }
+            }
             // 1 回の自動実行で使える量の上限（T7-1）。続きの再開でも、この回の分として改めて上限を与える。
             runCatching {
                 c.runManager.controls.update(sid) {
