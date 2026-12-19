@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-20T06:18:53.892022+09:00",
+    "generatedAt": "2026-12-20T06:34:03.116032+09:00",
     "appSha": "0a53654",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797714518420,
+    "resumptionLastRun": 1797715418527,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 62,
-    "learned": 52,
+    "learned": 53,
     "health": {
-        "lastTick": 1797715133813,
+        "lastTick": 1797716043004,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -85,10 +85,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 228,
-    "knowledgeByStatus": "ACTIVE=202 SUSPECT=6 RETIRED=20",
-    "linkCount": 106,
-    "linksByRelation": "CONTRADICTS=9 DERIVED_FROM=43 SIMILAR=46 SOLVES=8",
+    "knowledgeCount": 231,
+    "knowledgeByStatus": "ACTIVE=205 SUSPECT=6 RETIRED=20",
+    "linkCount": 117,
+    "linksByRelation": "CONTRADICTS=9 DERIVED_FROM=46 SIMILAR=52 SOLVES=10",
     "contradictions": [
         "k-851db0ab ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）",
         "k-87ea1c52 ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）",
@@ -101,6 +101,9 @@
         "k-145f737c ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "k-c53b377e ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file self-diagnosis-selfdiag-12200548.md] 失敗タスクの列挙は、番号・タスク名（「」で囲む）・バックティックで囲んだエラーコード、さらに「（AI返答XX / ツール結果YY / ターンZ）」と括弧書きで詳細を添える書式で記述する（例: 1. 「World/Entity基底クラスとステップ実行ループの実装」：`repeated_status_answer_suppressed`",
+        "k-c5957daf ACTIVE FACT c=0.30 0/0 [CODE self-diagnosis-selfdiag-12200548.md write_file] 自己診断レポートは `self-diagnosis-selfdiag-<ID>.md` という名前で作成し、必ず「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の4つの見出しを入れる形式が求められる。",
+        "k-01208665 ACTIVE PITFALL c=0.30 0/0 [CODE repeated_status_answer_suppressed write_file] `repeated_status_answer_suppressed` は、AI の返答が連続して抑制された結果、作業が回復不能な停止になるエラーコード。ツール呼び出しが過剰になると発生しやすく、途中で一時停止や出力サイズ確認を入れないと止まってしまう。",
         "k-9238876c ACTIVE PITFALL c=0.30 0/0 [CODE shell mkdir .harness-scratch log_emotion] テスト実行時に書き込み先ディレクトリが存在しないとエラーになるので、事前に `mkdir -p <dir>`（例: .harness-scratch）でディレクトリを作成しておく必要がある。",
         "k-10d070ea ACTIVE PROCEDURE c=0.30 0/0 [CODE shell python3 -c sys.path emotion_state.py] `python3 -c` でモジュールを実行する際は、`sys.path.insert(0, '.')` を最初に書き、ワークスペースのルートをインポートパスに追加する。",
         "k-92a9eb34 ACTIVE PROCEDURE c=0.30 0/0 [CODE log_emotion emotion_state.py grep shell] log_emotion を実装したら、`grep` で `def log_emotion` が emotion_state.py に存在することを確認してから `python3 -c` で呼び出す。",
@@ -247,10 +250,7 @@
         "k-bc863e2e ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] shell の実行結果が exit code 0 で stdout が「<期待数値>\\n<ハッシュ>」の形式になり、ハッシュが r23e.txt の実際の SHA256 と一致すれば、read_file で再確認せずに完了と判定できる。",
         "k-ea1107c0 ACTIVE PROCEDURE c=0.30 1/1 [CODE write_file shell] script を実行した後、`sha256sum` で出力ファイル r23e.txt のハッシュを取得し、スクリプトが stdout に出したハッシュと比較すれば、ファイル内容の正当性を自動的に検証できる。",
         "k-73875d16 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] shell 実行で exit code が0 かつ取得した SHA256 ハッシュが期待値と一致すれば、再実行や追加検証は不要と判定できる。",
-        "k-f4f9d5fc ACTIVE DECISION_RULE c=0.45 1/1 [CODE shell read_file] 初回実行後にread_fileで取得した出力が期待した数値（例: 42）と一致すれば、再実行や追加検証を行わず完了と判定できる。",
-        "k-9c16c90d ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] 実行後に `sha256sum r23b.txt` で出力ファイルのハッシュを取得し、事前に期待したハッシュと比較して一致すれば、余計な空白や改行の影響を検証できる。",
-        "k-9c08ea5e ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] calc23b.py を書いたら、shellで `python3 calc23b.py` を実行し、終了コードが0かつ標準出力が期待通りか確認することで、実行失敗を早期に検出できる。",
-        "k-fe6c4671 ACTIVE DECISION_RULE c=0.30 0/0 [CODE write_file shell] stdout が期待数値かつハッシュ比較が一致したら、再実行や追加検証を行わずに作業完了と判断できる。"
+        "k-f4f9d5fc ACTIVE DECISION_RULE c=0.45 1/1 [CODE shell read_file] 初回実行後にread_fileで取得した出力が期待した数値（例: 42）と一致すれば、再実行や追加検証を行わず完了と判定できる。"
     ],
     "retrievals": [
         "selfdiag-12200548 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-98464168:KEYWORD,k-8a57be2a:KEYWORD,k-d488d671:KEYWORD,k-ed50e1c2:TRIAL 除外=矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-98464168:KEYWORD,k-8a57be2a:KEYWORD,k-d488d671:KEYWORD,k-b341ae44:KEYWORD+GOAL,k-b128664b:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-7adb5e88:KEYWORD,k-ab3fca8a:KEYWORD,k-ad6cbbd8:KEYWORD,k-e10bece1:KEYWORD,k-9c485b29:KEYWORD+GOAL+LINK,k-452c7980:KEYWORD+G",
