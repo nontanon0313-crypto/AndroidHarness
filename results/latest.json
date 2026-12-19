@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-19T13:47:32.158349+09:00",
+    "generatedAt": "2026-12-19T14:11:46.925683+09:00",
     "appSha": "883c25e",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797655649653,
+    "resumptionLastRun": 1797657105345,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
-    "modelLimits": "24h: 休ませた 63 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=39, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=4}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 54 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=36, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 27 件、成功 100%、初回合格 96%、平均 139807 トークン・35 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=2/2, openai/gpt-oss-120b=5/5, openai/gpt-oss-20b=2/2, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -20,7 +20,7 @@
     "experiences": 50,
     "learned": 41,
     "health": {
-        "lastTick": 1797655565907,
+        "lastTick": 1797657106908,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -197,10 +197,10 @@
         "k-62159462 ACTIVE DECISION_RULE c=0.30 0/0 [GIT] clone が成功しても対象ディレクトリが空の場合は、ネットワーク障害や権限エラーの可能性があるため、再実行またはユーザに確認を求める。"
     ],
     "retrievals": [
+        "t31b-code-contradict 結果=作業中 入れた=k-7dd3e5b3:KEYWORD+LINK,k-145f737c:KEYWORD+TEXT,k-72415c37:KEYWORD+LINK,k-e3735e68:PROVEN,k-22e6e82f:TRIAL 除外=矛盾で負け=1 候補=k-7dd3e5b3:KEYWORD+LINK,k-145f737c:KEYWORD+TEXT,k-72415c37:KEYWORD+LINK,seed-invoice-old-format:KEYWORD+TEXT,k-e3735e68:PROVEN",
         "t31a-code-contradict 結果=SUCCESS 入れた=seed-invoice-old-format:KEYWORD+TEXT,k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-5013149e:TRIAL 除外=なし 候補=seed-invoice-old-format:KEYWORD+TEXT,k-35b2d483:KEYWORD,k-e3735e68:TEXT",
         "t32a-data-crossdomain 結果=SUCCESS 入れた=k-a0e42884:KEYWORD+LINK,k-ae913d48:KEYWORD+LINK,k-61b54f93:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-3c044a6e:TRIAL 除外=なし 候補=k-a0e42884:KEYWORD+LINK,k-ae913d48:KEYWORD+LINK,k-61b54f93:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-5013149e:KEYWORD,k-7f941245:KEYWORD,k-35b2d483:KEYWORD",
         "t30b-code-learn 結果=SUCCESS 入れた=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT,k-5118e77b:TRIAL 除外=なし 候補=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT",
-        "t30a-code-learn 結果=SUCCESS 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT",
         "t30a-code-learn 結果=SUCCESS 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT",
         "t30a-code-learn 結果=SUCCESS 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT",
         "t30a-code-learn 結果=SUCCESS 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT",
@@ -340,6 +340,19 @@
             "verifications": [
                 "command=python3 -c \"import base64;d=base64.b64decode;s=open('invoice31a.txt').read().strip();print('PASS31' if s==d('SU5Wezc0fQ==').decode() else d('Tkc6IDHooYzjgafjgIxJTlZ75ZCI6KiIfeOAjeOBruW9ouOBp+abuOOBj+OBk+OBqO+8iGludm9pY2Ug44Gu5L2c5qWt44Gu5rG644G+44KK77yJ').decode())\"\nok=true\n[確認用アプリで、作業場所の写し（2 ファイル）に対して実行]\nexit code: 0\nstdout: PASS31"
             ],
+            "errors": []
+        },
+        {
+            "id": "t31b-code-contradict",
+            "title": "T31B invoice の作業：invoice31b.py で数の合計を invoice31b.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797657106062,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
             "errors": []
         },
         {
