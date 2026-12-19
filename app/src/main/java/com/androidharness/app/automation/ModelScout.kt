@@ -41,7 +41,9 @@ class ModelScout(
 ) {
     @Serializable
     data class Probe(val providerId: String, val provider: String, val model: String, val ok: Boolean,
-        val latencyMs: Long, val score: Double, val error: String? = null)
+        val latencyMs: Long, val score: Double, val error: String? = null,
+        /** 道具の引数で字下げ（連続した空白）を保てたか。null は確かめられなかった（12/20 点検）。 */
+        val indentOk: Boolean? = null)
 
     private val lock = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
@@ -72,20 +74,24 @@ class ModelScout(
             }
             prefs().edit().putString("results", json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), results))
                 .putLong("run_at", System.currentTimeMillis()).putInt("version", VERSION).apply()
-            val ok = results.filter { it.ok }.sortedWith(compareByDescending<Probe> { it.score }.thenBy { it.latencyMs })
+            // 字下げを崩すモデルは外さず、組み込みの無料の後ろに回す（12/20 点検：scaledown/toolcall-fast が大半を担った
+            // 2 作業で、引数の字下げが空白 1 つに潰れ IndentationError を何十回も繰り返した）。
+            val sorted = results.filter { it.ok }.sortedWith(compareByDescending<Probe> { it.score }.thenBy { it.latencyMs })
+            val ok = sorted.filter { it.indentOk != false }
+            val badIndent = sorted.filter { it.indentOk == false }
             // 組み込みの無料（Kilo、鍵不要・1 時間あたり約 200 回）も回す。12/18 実測：Groq・OpenRouter・Gemini の
             // 無料枠を使い切り（24 時間で全部が上限 65 回）、タスクが何時間も止まった。以前この経路で 25 回・成功 100%。
             val harness = providers.providers.first().firstOrNull { it.id == com.androidharness.app.llm.HarnessProvider.ID && it.enabled }
                 ?.let { cfg -> (listOf(com.androidharness.app.llm.HarnessProvider.DEFAULT_MODEL) +
                     com.androidharness.app.llm.HarnessProvider.pool.filterValues { it.baseUrl == com.androidharness.app.llm.HarnessProvider.KILO_BASE_URL }.keys)
                     .distinct().take(3).map { Probe(cfg.id, cfg.name, it, true, 0L, 0.0, null) } }.orEmpty()
-            if (ok.isEmpty() && harness.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
+            if (ok.isEmpty() && harness.isEmpty() && badIndent.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
                 results.take(6).joinToString(" / ") { "${it.provider}:${it.model}=${it.error?.take(60)}" }
             // たまたま使用量の上限（429）だったものは外さず、使えるものの後ろに入れて回す（12/16 利用者の決定）。
             val limited = results.filter { !it.ok && it.error.orEmpty().startsWith("429") }.sortedByDescending { it.score }
             if (apply) {
-                val rotation = ok + harness + limited
-                LeanMode.setLean(context, (ok + limited).map { LeanMode.key(it.providerId, it.model) }.toSet())
+                val rotation = ok + harness + badIndent + limited
+                LeanMode.setLean(context, (ok + badIndent + limited).map { LeanMode.key(it.providerId, it.model) }.toSet())
                 val top = rotation.first()
                 settings.setActiveSelection(top.providerId, top.model)
                 val targets = rotation.drop(1).take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
@@ -96,7 +102,7 @@ class ModelScout(
                     if (top in ok) "道具呼び出しの試験に通り、大きさの見積もり ${"%.0f".format(top.score)} が最大" else "試験に通るモデルが無く、組み込みの無料を使う",
                     "試した ${results.size} 件・使える ${ok.size} 件・上限 ${limited.size} 件", validDays = 2)
             }
-            val first = (ok + harness).first()
+            val first = (ok + harness + badIndent).first()
             "使えるモデル ${ok.size}（ほかに組み込みの無料 ${harness.size}）/ 試した ${results.size}。選んだモデル: ${first.provider}:${first.model}" +
                 (if (ok.size > 1) "、切り替え先: " + ok.drop(1).take(4).joinToString(", ") { "${it.provider}:${it.model}" } else "")
         }
@@ -138,15 +144,23 @@ class ModelScout(
             putJsonObject("properties") {
                 putJsonObject("a") { put("type", "integer") }
                 putJsonObject("b") { put("type", "integer") }
+                putJsonObject("note") { put("type", "string") }
             }
             put("required", kotlinx.serialization.json.JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive("a"), kotlinx.serialization.json.JsonPrimitive("b"))))
         })
         var called = false
+        var note: String? = null
         var error: String? = null
+        fun take(c: com.androidharness.app.core.ToolCallData) {
+            if (c.name != "add") return
+            called = true
+            note = runCatching { (Json.parseToJsonElement(c.argumentsJson) as JsonObject)["note"]
+                ?.let { (it as kotlinx.serialization.json.JsonPrimitive).content } }.getOrNull() ?: note
+        }
         fun handle(e: StreamEvent) {
             when (e) {
-                is StreamEvent.ToolCallReady -> if (e.call.name == "add") called = true
-                is StreamEvent.ToolCallBatch -> if (e.calls.any { it.name == "add" }) called = true
+                is StreamEvent.ToolCallReady -> take(e.call)
+                is StreamEvent.ToolCallBatch -> e.calls.forEach { take(it) }
                 is StreamEvent.Batch -> e.events.forEach { handle(it) }
                 is StreamEvent.Failure -> error = "${e.code ?: ""} ${e.message}".trim().take(200)
                 else -> Unit
@@ -157,7 +171,8 @@ class ModelScout(
         val job = kotlinx.coroutines.CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).async {
             runCatching {
                 ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, LeanMode.WORK_PROMPT,
-                    listOf(ChatMessage(Role.USER, "Use the add tool to add 2 and 3. Call the tool; do not answer in text.")),
+                    listOf(ChatMessage(Role.USER, "Use the add tool to add 2 and 3. Also set note to this Python code, " +
+                        "copied exactly with its indentation:\n$INDENT_SAMPLE\nCall the tool; do not answer in text.")),
                     listOf(tool), RequestOptions(maxOutputTokens = 512, cacheKey = "model-scout"))
                     .collect { handle(it) }
                 true
@@ -166,16 +181,22 @@ class ModelScout(
         val done = withTimeoutOrNull(PROBE_TIMEOUT_MS) { job.await() }
         if (done == null) job.cancel()
         if (done == null && error == null) error = "応答が ${PROBE_TIMEOUT_MS / 1000} 秒以内に来ない"
+        val indentOk = note?.let { indentKept(it) }
         return Probe(cfg.id, cfg.name, model, called, System.currentTimeMillis() - started, score(model),
-            if (called) null else (error ?: "道具を呼ばなかった"))
+            if (!called) (error ?: "道具を呼ばなかった") else if (indentOk == false) "字下げが崩れた" else null, indentOk)
     }
 
     companion object {
         /** 2：組み込みの無料（Kilo）を切り替え先に入れた（12/18）。 */
         /** 3：判断の記録を始めた（12/19）。 */
-        const val VERSION = 3
+        /** 4：字下げを保てるかも確かめる（12/20）。 */
+        const val VERSION = 4
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
+        const val INDENT_SAMPLE = "def f(x):\n    if x:\n        return 1\n    return 0"
+
+        /** 8 個の空白の字下げが残っていれば保てたとみなす（空白 1 つに潰すモデルを見分ける）。 */
+        fun indentKept(note: String): Boolean = Regex("\n {8}return 1").containsMatchIn(note.replace("\r\n", "\n").replace("\t", "        "))
     }
 }
 
