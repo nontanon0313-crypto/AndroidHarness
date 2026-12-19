@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-19T14:45:16.251415+09:00",
+    "generatedAt": "2026-12-19T15:01:09.906102+09:00",
     "appSha": "883c25e",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797659112654,
+    "resumptionLastRun": 1797660065670,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
-    "modelLimits": "24h: 休ませた 52 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=34, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 50 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=32, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 28 件、成功 100%、初回合格 96%、平均 136776 トークン・33 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=3/3, openai/gpt-oss-120b=5/5, openai/gpt-oss-20b=2/2, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -20,13 +20,14 @@
     "experiences": 51,
     "learned": 42,
     "health": {
-        "lastTick": 1797659116246,
-        "lastClean": 1797573393087,
+        "lastTick": 1797660069818,
+        "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
             "12/18 14:56 掃除: 知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
             "12/19 02:12 見回りの間隔が 48 分空いた（省電力で待たされた可能性）",
-            "12/19 02:12 止まりの検知で誤り: Job was cancelled"
+            "12/19 02:12 止まりの検知で誤り: Job was cancelled",
+            "12/19 15:01 掃除: 知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除"
         ]
     },
     "autoInstall": [
