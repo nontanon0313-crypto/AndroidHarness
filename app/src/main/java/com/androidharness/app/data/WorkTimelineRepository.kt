@@ -806,11 +806,16 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
         val all = dao.getAllWorkTasks()
         val byId = all.associateBy { it.id }
         val completedIds = all.filter { it.progressState == TASK_STATE_COMPLETED }.map { it.id }.toSet()
+        // 次世代 E：優先順位の式（value・urgency・目標への寄与・cost・risk）の高い順に並べる（task_meta が無いものは 0.5）。
+        // 実行中のタスクは止めない。次に動かすものを選ぶときだけ効く。
+        val goalIds = all.filter { it.phase == null }.map { it.id }.toSet()
         return all.filter { it.progressState != TASK_STATE_COMPLETED }
             .filter { task ->
                 val deps = (task.dependsOn ?: "").split(",").map { it.trim() }.filter { it.isNotEmpty() }
                 deps.all { it in completedIds }
             }
+            .sortedByDescending { t -> com.androidharness.app.automation.Discovery.score(
+                runCatching { dao.taskMeta(t.id) }.getOrNull(), t.parentId in goalIds) }
     }
 
     /**

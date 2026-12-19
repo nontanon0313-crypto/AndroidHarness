@@ -415,7 +415,7 @@ class Learner(
     }
 
     /** 使うモデル→切り替え先の順に、休み中でないものへ 1 回ずつ頼む。道具は渡さない。 */
-    private suspend fun ask(prompt: String): String? {
+    suspend fun ask(prompt: String): String? {
         val s = settings.settings.first()
         val order = buildList {
             val p = s.activeProviderId; val m = s.activeModel

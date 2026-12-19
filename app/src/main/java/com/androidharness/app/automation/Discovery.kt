@@ -1,0 +1,188 @@
+package com.androidharness.app.automation
+
+import android.content.Context
+import android.os.BatteryManager
+import com.androidharness.app.HarnessApp
+import com.androidharness.app.data.WorkTimelineRepository
+import com.androidharness.app.data.db.TaskMetaEntity
+import com.androidharness.app.data.db.WorkTaskEntity
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。
+ *
+ * 目標の階層（12/17 利用者の決定）：
+ * - 長期目標（GOAL_LONG）：利用者が決める／承認する。最初の長期目標は「人間のように自発的に考え、最終的に RSI を実現する」。
+ * - 中期目標（GOAL_MID）：ハーネスが提案し、利用者の承認（通知の 承認／却下）を待つ。承認されるまで子は作らない。
+ * - 短期のタスク（TASK・LEARNING・IMPROVEMENT）：承認なしで作り、すぐ動かす。
+ * 目標そのもの（長期・中期）は phase を持たず、自動再開の対象にならない（子タスクの入れ物）。
+ *
+ * 発見：1 日 1 回と、目標の下の作業が全部終わって手が空いたときに、観測した事実（目標・その下の作業の結果・自己点検・
+ * 最近の失敗）を入れてモデルに 1 回だけ候補を出させ、アプリが検査して登録する。
+ * 歯止め（コードで強制）：
+ * - 件数の上限は設けない（利用者の決定）。代わりに端末の負荷で抑える：電池 30% 未満で充電していない、
+ *   または自分で作った未完了のタスクが [MAX_OPEN] 件以上なら、発見しない。
+ * - 指紋（題名の正規化）が既存・過去 30 日の却下と同じものは登録しない。題名が似すぎる（2 文字組 0.6 以上）ものも。
+ * - value×(1−risk) が [MIN_WORTH] 未満は登録しない。確認（checks）の無い候補は登録しない（完了を判定できないため）。
+ * - 親は承認済みの目標だけ。ハーネスのプログラムの変更は、隔離した作業場所と ai/ ブランチ→プルリクエスト→レビュー→
+ *   利用者のマージでしか本体に入らない（道具の許可リストで強制済み）。
+ */
+class Discovery(private val app: HarnessApp) {
+    private val context: Context get() = app
+    private fun prefs() = context.getSharedPreferences("discovery", Context.MODE_PRIVATE)
+
+    companion object {
+        const val LONG_GOAL_ID = "goal-rsi"
+        const val MAX_OPEN = 3
+        const val MIN_WORTH = 0.2
+        val DONE = setOf(WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED,
+            WorkTimelineRepository.TASK_STATE_REJECTED)
+
+        fun fingerprint(title: String) = title.lowercase().replace(Regex("[\\s\\p{Punct}「」（）、。・：:]"), "")
+            .replace(Regex("[0-9]+"), "#").take(60)
+
+        /** 優先順位の式（設計 §4-6）。すべて 0〜1。 */
+        fun score(m: TaskMetaEntity?, underGoal: Boolean, successProb: Double = 0.8): Double {
+            if (m == null) return 0.5
+            return 0.35 * m.value + 0.25 * m.urgency + 0.15 * (if (underGoal) 1.0 else 0.0) + 0.1 * successProb -
+                0.1 * m.cost - 0.05 * m.risk
+        }
+    }
+
+    /** 最初の長期目標を登録する（12/17 に利用者が決めたもの。承認済みとして入れる）。 */
+    suspend fun ensureLongGoal() {
+        val dao = app.container.dao
+        if (dao.getWorkTask(LONG_GOAL_ID) != null) return
+        val now = System.currentTimeMillis()
+        dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = LONG_GOAL_ID, parentId = TaskInbox.DEFAULT_PARENT, phase = null,
+            title = "長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
+            purpose = "12/17 利用者が決めた最初の長期目標。将来の期待：自分で仮想世界を作り、そこで生活し、すべての行動を自分で考えて動くシミュレーションを行う AI。" +
+                "ハーネス自身のプログラムを変える改善は、プルリクエスト＋自動レビュー＋利用者のマージを通す。",
+            completionCondition = "利用者が達成と判断すること（長期目標なので自動では完了にしない）",
+            verificationMethod = null, progressState = WorkTimelineRepository.TASK_STATE_IN_PROGRESS, dependsOn = null,
+            createdAt = now, updatedAt = now))
+        dao.upsertTaskMeta(TaskMetaEntity(LONG_GOAL_ID, "GOAL_LONG", "USER", 1.0, 0.5, 1.0, 0.5, fingerprint("rsi"), now))
+        Decisions.record("長期目標の登録", "人間のように自発的に考え、最終的に RSI を実現する", emptyList(),
+            "12/17 利用者の決定", "中期は承認、短期は承認なし、件数の上限なし（端末の負荷で抑える）", validDays = 3650, subject = LONG_GOAL_ID)
+    }
+
+    suspend fun maybeRun() {
+        val now = System.currentTimeMillis()
+        val dao = app.container.dao
+        val tasks = dao.getAllWorkTasks()
+        val goals = tasks.filter { it.phase == null && it.progressState !in DONE &&
+            dao.taskMeta(it.id)?.kind in setOf("GOAL_LONG", "GOAL_MID") && it.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL }
+        if (goals.isEmpty()) return
+        val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
+        val idle = mine.isEmpty()
+        val daily = now - prefs().getLong("last_run", 0L) > 24 * 60 * 60_000L
+        // 手が空いたとき（自分で作った作業が全部終わった）は、前回から 2 時間あけて発見する。
+        if (!daily && !(idle && now - prefs().getLong("last_run", 0L) > 2 * 60 * 60_000L)) return
+        if (mine.size >= MAX_OPEN) return note("負荷：自分で作った未完了の作業が ${mine.size} 件あるので発見しない")
+        if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")
+        prefs().edit().putLong("last_run", now).apply()
+        val reply = app.container.learner.ask(prompt(goals, tasks)) ?: return note("モデルが使えず発見できなかった")
+        val made = register(reply, goals, tasks, now)
+        note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
+        if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
+    }
+
+    private fun lowBattery(): Boolean = runCatching {
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 0..29 && !bm.isCharging
+    }.getOrDefault(false)
+
+    private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>): String {
+        val dao = app.container.dao
+        val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
+        val check = SelfCheck(app).lastReport().orEmpty()
+        return buildString {
+            append("あなたは自律エージェント（Android 上のハーネス）の計画係です。次の目標を前に進めるために、次にやるべきことを最大 3 件提案してください。\n\n")
+            append("# 目標（承認済み）\n")
+            for (g in goals) {
+                val kind = dao.taskMeta(g.id)?.kind
+                append("- id=").append(g.id).append(" [").append(if (kind == "GOAL_LONG") "長期" else "中期").append("] ").append(g.title).append("\n  ")
+                    .append(g.purpose.orEmpty().take(300)).append("\n")
+                val children = tasks.filter { it.parentId == g.id }.sortedByDescending { it.updatedAt }.take(8)
+                for (c in children) append("  - 下の作業：").append(c.title.take(60)).append("（").append(c.progressState).append("）\n")
+            }
+            append("\n# 自分の成績\n").append(selfModel.ifEmpty { "なし" })
+            append("\n\n# 自己点検\n").append(check.ifEmpty { "なし" })
+            append("\n\n# 決まり\n")
+            append("- 長期目標の直下には「中期目標」（level=MID）を提案できる。中期目標は利用者の承認を待つ。中期目標は、数日〜数週で達成を確かめられる具体的なもの。\n")
+            append("- 承認済みの中期目標の下、または長期目標の下の学習・自己改善には「短期の作業」（level=SHORT）を提案できる。短期の作業はすぐ実行される。1 回の作業（数十分）で終わる大きさにする。\n")
+            append("- 作業はスマートフォン上の隔離した作業場所で、Python・シェル・調査・Git（ai/ ブランチへの送信とプルリクエストまで）でできることだけ。ハーネス本体のプログラムは、プルリクエストを出すところまで（取り込みは利用者）。\n")
+            append("- 既にある作業と同じものは出さない。\n")
+            append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。\n")
+            append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
+            append("# 出力（これ以外は書かない）\nJSON の配列だけ：[{\"level\":\"MID|SHORT\",\"parent\":\"目標の id\",\"kind\":\"TASK|LEARNING|IMPROVEMENT\",")
+            append("\"title\":\"…（40 字まで）\",\"purpose\":\"…（具体的な手順。400 字まで）\",\"completion\":\"…\",\"checks\":[…],")
+            append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0}]。提案が無ければ []。")
+        }
+    }
+
+    private suspend fun register(reply: String, goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, now: Long): List<String> {
+        val dao = app.container.dao
+        val s = reply.indexOf('['); val e = reply.lastIndexOf(']')
+        if (s < 0 || e <= s) { note("発見の応答の形が違う: ${reply.take(100)}"); return emptyList() }
+        val arr = runCatching { Json.parseToJsonElement(reply.substring(s, e + 1)) as? JsonArray }.getOrNull() ?: return emptyList()
+        val rejected = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_REJECTED && now - it.updatedAt < 30 * 86_400_000L }
+        val made = mutableListOf<String>()
+        for (el in arr.take(3)) {
+            val o = el as? JsonObject ?: continue
+            fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            fun num(k: String) = (o[k]?.jsonPrimitive?.doubleOrNull ?: 0.5).coerceIn(0.0, 1.0)
+            val level = str("level").uppercase(); val parent = goals.firstOrNull { it.id == str("parent") } ?: continue
+            val parentKind = dao.taskMeta(parent.id)?.kind
+            val kind = str("kind").uppercase().takeIf { it in setOf("TASK", "LEARNING", "IMPROVEMENT") } ?: "TASK"
+            val title = str("title").take(60); val purpose = KnowledgeBase.redact(str("purpose")).take(1200)
+            val checks = (o["checks"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { c ->
+                when (c["type"]?.jsonPrimitive?.contentOrNull) {
+                    "file_exists" -> !c["path"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()
+                    "file_contains", "command" -> !c["text"]?.jsonPrimitive?.contentOrNull.isNullOrBlank() &&
+                        !(c["path"] ?: c["command"])?.jsonPrimitive?.contentOrNull.isNullOrBlank()
+                    else -> false
+                }
+            }
+            val reason = when {
+                title.length < 4 || purpose.length < 10 -> "題名か目的が短い"
+                level !in setOf("MID", "SHORT") -> "level が不正"
+                level == "MID" && parentKind != "GOAL_LONG" -> "中期目標の親は長期目標だけ"
+                level == "SHORT" && parentKind == "GOAL_LONG" && kind == "TASK" -> "長期目標の直下の短期は学習・自己改善だけ"
+                checks.isEmpty() -> "確認の方法が無い"
+                num("value") * (1 - num("risk")) < MIN_WORTH -> "価値が低い"
+                (tasks.map { it.title } + made).any { fingerprint(it) == fingerprint(title) } ||
+                    rejected.any { Learner.similarity(it.title, title) >= 0.6 } -> "重複"
+                tasks.any { Learner.similarity(it.title, title) >= 0.6 } -> "似た作業がある"
+                else -> null
+            }
+            if (reason != null) { note("候補「${title.take(30)}」を登録しない：$reason"); continue }
+            val id = (if (level == "MID") "goal-mid-" else "auto-") + java.util.UUID.randomUUID().toString().take(8)
+            val checksJson = """{"checks":${JsonArray(checks)}}"""
+            dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = parent.id, phase = if (level == "MID") null else 9,
+                title = title, purpose = purpose, completionCondition = str("completion").take(400).ifEmpty { "確認がすべて通ること" },
+                verificationMethod = checksJson,
+                progressState = if (level == "MID") WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL else WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+                dependsOn = null, createdAt = now, updatedAt = now))
+            dao.upsertTaskMeta(TaskMetaEntity(id, if (level == "MID") "GOAL_MID" else kind, "DISCOVERY", num("value"), num("urgency"),
+                num("cost"), num("risk"), fingerprint(title), now))
+            if (level == "MID") GoalApproval.post(context, id, "中期目標の提案：$title", checks)
+            made += title
+        }
+        return made
+    }
+
+    fun note(text: String) {
+        val p = prefs()
+        val list = p.getString("log", "").orEmpty().split('\n').filter { it.isNotBlank() }
+        val line = "${java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.JAPAN).format(java.util.Date())} $text"
+        p.edit().putString("log", (list + line).takeLast(30).joinToString("\n")).apply()
+    }
+
+    fun log(): List<String> = prefs().getString("log", "").orEmpty().split('\n').filter { it.isNotBlank() }
+}

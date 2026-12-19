@@ -94,6 +94,16 @@ class ResultsReporter(
                 put("health", com.androidharness.app.automation.Housekeeping(app).health())
                 put("autoInstall", buildJsonArray { com.androidharness.app.automation.SilentInstaller.log(app).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 com.androidharness.app.automation.SelfCheck(app).lastReport()?.let { put("selfCheck", it) }
+                put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                put("goals", buildJsonArray {
+                    val all = runCatching { dao.getAllWorkTasks() }.getOrDefault(emptyList())
+                    for (g in all) {
+                        val m = runCatching { dao.taskMeta(g.id) }.getOrNull() ?: continue
+                        if (m.kind !in setOf("GOAL_LONG", "GOAL_MID") && m.origin != "DISCOVERY") continue
+                        add(kotlinx.serialization.json.JsonPrimitive("${m.kind} ${g.id} ${g.progressState} 親=${g.parentId} " +
+                            "点=${"%.2f".format(com.androidharness.app.automation.Discovery.score(m, true))} ${g.title.take(60)}"))
+                    }
+                })
                 put("textSimilarity", com.androidharness.app.automation.KnowledgeBase.textSimilarity())
                 app.container.learner.lastError()?.let { put("learnerError", it) }
                 val allK = runCatching { dao.allKnowledge(5000) }.getOrDefault(emptyList())

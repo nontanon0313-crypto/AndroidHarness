@@ -1047,6 +1047,9 @@ interface HarnessDao {
     @Query("SELECT * FROM retrievals ORDER BY createdAt DESC LIMIT :limit")
     suspend fun recentRetrievals(limit: Int): List<RetrievalEntity>
 
+    @Query("UPDATE experiences SET verifyPassedFirst = :value WHERE id = :id")
+    suspend fun setExperienceFirstPass(id: String, value: Boolean)
+
     @Query("UPDATE experiences SET outcome = :outcome WHERE id = :id")
     suspend fun setExperienceOutcome(id: String, outcome: String)
 

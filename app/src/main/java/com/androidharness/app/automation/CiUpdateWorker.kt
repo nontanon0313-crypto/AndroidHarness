@@ -36,6 +36,8 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             runCatching { app.container.learner.step() }
             // 記憶 M5・次世代 D：1 日 1 回の自己点検（探し方の評価と調整、苦手の発見と振り返りの作業）。
             runCatching { com.androidharness.app.automation.SelfCheck(app).maybeRun() }
+            // 次世代 E：長期目標の登録と、やることの発見（1 日 1 回と、手が空いたとき。端末の負荷で抑える）。
+            runCatching { com.androidharness.app.automation.Discovery(app).apply { ensureLongGoal(); maybeRun() } }
             // 見回り：止まりの検知と立て直し、利用者が直すべき問題だけの通知、1 日 1 回の掃除（12/18）。
             runCatching { com.androidharness.app.automation.Housekeeping(app).tick() }
             runCatching { app.container.resultsReporter.report() }

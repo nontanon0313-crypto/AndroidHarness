@@ -28,6 +28,12 @@ class ExperienceRecorder(private val dao: HarnessDao) {
                 runCatching { dao.setRetrievalOutcome(t.id, e.outcome) }
             }
         }
+        // 12/19：途中で確認の NG を出していた経験は「初回合格」から外す（アプリの起動ごとに 1 回、最近 200 件を見直す）。
+        if (!recheckedThisProcess) for (e in dao.recentExperiences(200).filter { it.verifyPassedFirst && it.outcome == "SUCCESS" }) {
+            val t = dao.getWorkTask(e.taskId) ?: continue
+            if (failedCheckDuringRun(t)) dao.setExperienceFirstPass(e.id, false)
+        }
+        recheckedThisProcess = true
         // 既に FAIL として記録したもののうち、モデルの上限・誤りで止まったものは INFRA に直す（12/18）。
         for (e in dao.recentExperiences(500).filter { it.outcome == "FAIL" }) {
             val errors = runCatching { dao.getErrorRecordsByTask(e.taskId) }.getOrDefault(emptyList())
@@ -64,13 +70,45 @@ class ExperienceRecorder(private val dao: HarnessDao) {
                 isInfraFailure(errors.map { it.message }) -> "INFRA"
                 else -> "FAIL"
             },
-            verifyPassedFirst = errors.none { it.errorClass == "VERIFICATION_FAILED" },
+            verifyPassedFirst = errors.none { it.errorClass == "VERIFICATION_FAILED" } && !failedCheckDuringRun(t),
             errorClasses = errors.map { it.errorClass }.distinct().joinToString(",").ifEmpty { null },
             toolsUsed = tools.entries.sortedByDescending { it.value }.joinToString(",") { "${it.key}=${it.value}" }.ifEmpty { null },
             knowledgeUsed = KnowledgeBase.usedBy(t.id).joinToString(",").ifEmpty { null },
             createdAt = System.currentTimeMillis(),
         )
     }
+
+    /**
+     * 作業の途中で、確認と同じコマンドを自分で走らせて不合格の出力を得ていたか（12/19：最後の確認だけ見ると、
+     * 途中で NG を出して直した作業も「初回合格」になり、知識の効果が甘く出た。T31A）。
+     * 確認のコマンドの中の長い語（12 文字以上）を含む shell の呼び出しで、結果に期待の文字が無いものがあれば true。
+     */
+    suspend fun failedCheckDuringRun(t: WorkTaskEntity): Boolean = runCatching {
+        val sid = t.sessionId ?: return false
+        val spec = t.verificationMethod?.let { kotlinx.serialization.json.Json.parseToJsonElement(it) as? kotlinx.serialization.json.JsonObject }
+            ?: return false
+        val checks = (spec["checks"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+            .filter { it["type"]?.toString()?.trim('"') == "command" }
+            .mapNotNull { c ->
+                val cmd = c["command"]?.toString()?.let { kotlinx.serialization.json.Json.decodeFromString<String>(it) } ?: return@mapNotNull null
+                val text = c["text"]?.toString()?.let { kotlinx.serialization.json.Json.decodeFromString<String>(it) } ?: return@mapNotNull null
+                val key = Regex("[A-Za-z0-9+/=_.-]{12,}").findAll(cmd).map { it.value }.maxByOrNull { it.length } ?: return@mapNotNull null
+                key to text
+            }
+        if (checks.isEmpty()) return false
+        val msgs = dao.messages(sid)
+        val argsById = mutableMapOf<String, String>()
+        val idRe = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"")
+        for (m in msgs.filter { it.role.equals("assistant", true) && it.toolCallsJson.length > 2 }) {
+            val arr = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(m.toolCallsJson) as? kotlinx.serialization.json.JsonArray }.getOrNull()
+            arr?.forEach { el -> val o = el as? kotlinx.serialization.json.JsonObject ?: return@forEach
+                val id = o["id"]?.toString()?.trim('"') ?: return@forEach
+                argsById[id] = o.toString() }
+            if (arr == null) idRe.findAll(m.toolCallsJson).forEach { argsById[it.groupValues[1]] = m.toolCallsJson }
+        }
+        msgs.any { m -> m.role.equals("tool", true) && m.toolCallId != null &&
+            checks.any { (key, text) -> argsById[m.toolCallId]?.contains(key) == true && text !in m.text } }
+    }.getOrDefault(false)
 
     private suspend fun rootOf(t: WorkTaskEntity): WorkTaskEntity? {
         var cur = t
@@ -89,6 +127,8 @@ class ExperienceRecorder(private val dao: HarnessDao) {
     }.getOrDefault(emptyMap())
 
     companion object {
+        @Volatile private var recheckedThisProcess = false
+
         /**
          * 作業そのものではなく、モデルの上限（429・クォータ）やモデル側の誤りで止まった失敗か。
          * こうした失敗は作業の種類の成績にも、知識の効果の判定にも入れない（12/18 実測で、誤った判定の原因になった）。
