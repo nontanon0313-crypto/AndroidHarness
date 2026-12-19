@@ -1002,6 +1002,16 @@ class RunManager(
                                                 repo.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }
+                                            saved.reason.orEmpty().let { r -> "output_loop_aborted" in r || "repeated_status_answer_suppressed" in r } -> {
+                                                // 12/20：モデルが同じ返答・道具の呼び出しを繰り返して打ち切られた。作業そのものの失敗とは限らない
+                                                // （同じ時間帯に 3 件がこれで即「失敗」になり、何時間も作業が無くなった）。30 分あけて再開する。
+                                                // 再開の回数は自動再開の上限で数えるので、何度も続けば失敗になる。
+                                                repo.setWorkTaskInterruptionReason(task.id, "返答の繰り返しで打ち切り（${saved.reason.orEmpty().take(80)}）。30 分後に別の回として再開")
+                                                repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 30 * 60_000L)
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                                recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid,
+                                                    "返答の繰り返しで打ち切り: ${saved.reason.orEmpty().take(120)}")
+                                            }
                                             classifyInterruptionText(saved.reason.orEmpty()).let {
                                                 it == InterruptionReason.API_QUOTA || it == InterruptionReason.MODEL_PROVIDER_ERROR
                                             } -> {

@@ -1,0 +1,100 @@
+package com.androidharness.app.automation
+
+import android.content.Context
+import com.androidharness.app.HarnessApp
+import com.androidharness.app.data.WorkTimelineRepository
+import com.androidharness.app.data.db.TaskMetaEntity
+import com.androidharness.app.data.db.WorkTaskEntity
+
+/**
+ * 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。
+ * 15 分ごとの見回りから呼ぶ。決まった計算だけで異常を見つけ（モデル不要）、見つけたら自己診断の作業を作る。
+ *
+ * 見つける異常：
+ * - 同じ原因の失敗が 6 時間に 2 件以上（例：output_loop_aborted・許可外の切り替え先）
+ * - 自分で作った作業の失敗率が 12 時間で 50% 以上（3 件以上）
+ * - 1 件で 100 万トークンを超えた作業
+ * - 承認済みの目標があるのに、動ける作業が 60 分以上 1 件も無い（手が止まっている）→ すぐ発見をやり直す
+ *
+ * 自己診断の作業（IMPROVEMENT、長期目標の下、承認なし）は、失敗の記録と作業の流れの抜粋を添えて、
+ * 原因・対策・プログラムの提案を self-diagnosis-*.md に書かせる。ハーネス本体を直す必要があれば、
+ * ai/ ブランチへのプルリクエストまで（取り込みは自動レビュー＋利用者のマージ）。同じ原因は 1 日 1 回まで。
+ */
+class SelfDiagnosis(private val app: HarnessApp) {
+    private val context: Context get() = app
+    private fun prefs() = context.getSharedPreferences("self_diagnosis", Context.MODE_PRIVATE)
+
+    suspend fun tick(now: Long = System.currentTimeMillis()) {
+        val dao = app.container.dao
+        val tasks = dao.getAllWorkTasks()
+        val goal = tasks.firstOrNull { it.id == Discovery.LONG_GOAL_ID } ?: return
+        val auto = tasks.filter { t -> t.phase != null && dao.taskMeta(t.id)?.origin in setOf("DISCOVERY", "SELFDIAG") }
+
+        // 手が止まっている：動ける作業が無い
+        val active = tasks.any { it.phase != null && it.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+            WorkTimelineRepository.TASK_STATE_IN_PROGRESS, WorkTimelineRepository.TASK_STATE_PAUSED) }
+        if (!active) {
+            val since = prefs().getLong("idle_since", 0L).takeIf { it > 0 } ?: now.also { prefs().edit().putLong("idle_since", it).apply() }
+            if (now - since > 60 * 60_000L && now - prefs().getLong("idle_kick", 0L) > 60 * 60_000L) {
+                prefs().edit().putLong("idle_kick", now).apply()
+                Discovery(app).run { note("手が止まっている（動ける作業が ${(now - since) / 60_000} 分ない）ので発見をやり直す"); maybeRun(force = true) }
+            }
+        } else prefs().edit().remove("idle_since").apply()
+
+        // 失敗の原因ごとの件数
+        val failed = auto.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED && now - it.updatedAt < 6 * 60 * 60_000L }
+        val causes = mutableMapOf<String, MutableList<WorkTaskEntity>>()
+        for (t in failed) {
+            val msg = runCatching { dao.getErrorRecordsByTask(t.id) }.getOrDefault(emptyList()).lastOrNull()?.message.orEmpty()
+            causes.getOrPut(cause(msg)) { mutableListOf() } += t
+        }
+        val findings = mutableListOf<Pair<String, List<WorkTaskEntity>>>()
+        causes.filter { it.value.size >= 2 }.forEach { (c, ts) -> findings += "同じ原因の失敗が ${ts.size} 件（$c）" to ts }
+        val recent = auto.filter { now - it.updatedAt < 12 * 60 * 60_000L && it.progressState in setOf(
+            WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED) }
+        val failRate = recent.count { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED }.toDouble() / recent.size.coerceAtLeast(1)
+        if (recent.size >= 3 && failRate >= 0.5) findings += "自分で作った作業の失敗率が ${(failRate * 100).toInt()}%（${recent.size} 件中）" to
+            recent.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED }
+        val heavy = runCatching { dao.recentExperiences(200) }.getOrDefault(emptyList()).filter { it.tokens > 1_000_000 && now - it.createdAt < 24 * 60 * 60_000L }
+        if (heavy.isNotEmpty()) findings += "1 件で 100 万トークンを超えた作業が ${heavy.size} 件" to tasks.filter { t -> heavy.any { it.taskId == t.id } }
+
+        for ((what, evidence) in findings) createDiagnosis(goal, what, evidence, now)
+    }
+
+    fun cause(msg: String): String = SelfDiagnosisCause.of(msg)
+
+    private suspend fun createDiagnosis(goal: WorkTaskEntity, what: String, evidence: List<WorkTaskEntity>, now: Long) {
+        val dao = app.container.dao
+        val key = "diag_" + what.replace(Regex("[0-9]+"), "#").hashCode()
+        if (now - prefs().getLong(key, 0L) < 24 * 60 * 60_000L) return
+        val open = dao.getAllWorkTasks().any { it.id.startsWith("selfdiag-") && it.progressState !in Discovery.DONE }
+        if (open) return // 端末の負荷：自己診断は同時に 1 件
+        prefs().edit().putLong(key, now).apply()
+        val id = "selfdiag-" + java.text.SimpleDateFormat("MMddHHmm", java.util.Locale.JAPAN).format(java.util.Date(now))
+        val detail = buildString {
+            for (t in evidence.take(4)) {
+                val errs = runCatching { dao.getErrorRecordsByTask(t.id) }.getOrDefault(emptyList()).takeLast(3).joinToString(" / ") { it.message.take(200) }
+                append("- 作業「").append(t.title.take(50)).append("」（").append(t.progressState).append("）\n  誤り：").append(KnowledgeBase.redact(errs).ifEmpty { "記録なし" }).append('\n')
+                t.sessionId?.let { sid -> append("  作業の流れの終わり：\n").append(app.container.learner.traceOf(sid).lines().takeLast(8).joinToString("\n") { "    $it" }.take(1200)).append('\n') }
+            }
+        }.take(5000)
+        val file = "self-diagnosis-$id.md"
+        dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = goal.id, phase = 9,
+            title = "自己診断：$what",
+            purpose = "見回りが異常を見つけました：$what。\n以下の記録から、なぜ起きたか（モデルの性質・作業の大きさ・ハーネスの仕組みのどれか）を確かめ、" +
+                "ワークスペースの $file に「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の見出しで書く。" +
+                "ハーネス本体を直す必要があれば、提案に直す場所と理由を書く（本体への反映はプルリクエストと利用者のマージを通す）。\n\n$detail",
+            completionCondition = "$file に原因と対策が書かれていること",
+            verificationMethod = """{"checks":[{"type":"file_contains","path":"$file","text":"## 原因"},{"type":"file_contains","path":"$file","text":"## 対策"}]}""",
+            progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, dependsOn = null, createdAt = now, updatedAt = now))
+        dao.upsertTaskMeta(TaskMetaEntity(id, "IMPROVEMENT", "SELFDIAG", 0.9, 0.8, 0.3, 0.1, Discovery.fingerprint(what), now))
+        Discovery(app).note("自己診断：$what → 作業 $id を作った")
+        ResumptionWorker.scheduleNow(context)
+    }
+}
+
+object SelfDiagnosisCause {
+    /** 失敗の文から原因の種類を取り出す（「回復できない停止: 」の後ろ。題名と数字は落とす）。 */
+    fun of(msg: String): String = msg.substringAfter("」: ").substringAfter("回復できない停止: ")
+        .replace(Regex("[0-9]+"), "#").take(60).ifBlank { "理由不明" }
+}

@@ -79,7 +79,7 @@ class Discovery(private val app: HarnessApp) {
             "12/17 利用者の決定", "中期は承認、短期は承認なし、件数の上限なし（端末の負荷で抑える）", validDays = 3650, subject = LONG_GOAL_ID)
     }
 
-    suspend fun maybeRun() {
+    suspend fun maybeRun(force: Boolean = false) {
         val now = System.currentTimeMillis()
         val dao = app.container.dao
         val tasks = dao.getAllWorkTasks()
@@ -99,7 +99,7 @@ class Discovery(private val app: HarnessApp) {
         val idle = mine.isEmpty()
         val daily = now - prefs().getLong("last_run", 0L) > 24 * 60 * 60_000L
         // 手が空いたとき（自分で作った作業が全部終わった）は、前回から 2 時間あけて発見する。
-        if (!daily && !(idle && now - prefs().getLong("last_run", 0L) > 2 * 60 * 60_000L)) return
+        if (!force && !daily && !(idle && now - prefs().getLong("last_run", 0L) > 2 * 60 * 60_000L)) return
         if (mine.size >= MAX_OPEN) return note("負荷：自分で作った未完了の作業が ${mine.size} 件あるので発見しない")
         if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")
         prefs().edit().putLong("last_run", now).apply()
@@ -135,9 +135,19 @@ class Discovery(private val app: HarnessApp) {
             }
             append("\n# 自分の成績\n").append(selfModel.ifEmpty { "なし" })
             append("\n\n# 自己点検\n").append(check.ifEmpty { "なし" })
+            val failedRecent = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED &&
+                System.currentTimeMillis() - it.updatedAt < 48 * 60 * 60_000L }.take(6)
+            if (failedRecent.isNotEmpty()) {
+                append("\n\n# 最近失敗した作業（同じ大きさ・同じやり方で出し直さない。小さく分けるか、別の方法にする）\n")
+                for (f in failedRecent) {
+                    val why = runCatching { dao.getErrorRecordsByTask(f.id) }.getOrDefault(emptyList()).lastOrNull()?.message.orEmpty()
+                    append("- ").append(f.title.take(50)).append("：").append(why.substringAfter("」: ").take(100)).append("\n")
+                }
+            }
             append("\n\n# 決まり\n")
             append("- 長期目標の直下には「中期目標」（level=MID）を提案できる。中期目標は利用者の承認を待つ。中期目標は、数日〜数週で達成を確かめられる具体的なもの。\n")
-            append("- 承認済みの中期目標の下、または長期目標の下の学習・自己改善には「短期の作業」（level=SHORT）を提案できる。短期の作業はすぐ実行される。1 回の作業（数十分）で終わる大きさにする。\n")
+            append("- 承認済みの中期目標の下、または長期目標の下の学習・自己改善には「短期の作業」（level=SHORT）を提案できる。短期の作業はすぐ実行される。1 回の作業（数十分）で終わる大きさにする。" +
+                "ファイルは 1〜2 個・各 100 行以内、確認は 1〜2 個で済む大きさ。大きい機能は、最初の小さな一歩だけを出す。\n")
             append("- 作業はスマートフォン上の隔離した作業場所で、Python・シェル・調査・Git（ai/ ブランチへの送信とプルリクエストまで）でできることだけ。ハーネス本体のプログラムは、プルリクエストを出すところまで（取り込みは利用者）。\n")
             append("- 既にある作業と同じものは出さない。\n")
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。\n")
