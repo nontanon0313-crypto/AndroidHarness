@@ -458,7 +458,7 @@ class Learner(
      * 作業の流れの抜粋：道具の呼び出し（名前と引数の先頭）と結果の先頭を、終わりから最大 30 件。
      * 12/18 実測：題名・道具の回数だけでは、作業中に見つかった具体的な決まり（例「TOTAL=合計」）を学べなかった。
      */
-    private suspend fun traceOf(sessionId: String): String = runCatching {
+    suspend fun traceOf(sessionId: String): String = runCatching {
         val callRe = Regex("\"name\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"arguments\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.){0,200})")
         dao.messages(sessionId).flatMap { m ->
             when (m.role.lowercase()) {

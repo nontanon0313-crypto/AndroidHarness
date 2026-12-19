@@ -152,6 +152,10 @@ class ResultsReporter(
                             val ev = runCatching { dao.usageEventsForSession(sid).first() }.getOrDefault(emptyList())
                             put("models", ev.groupBy { it.model }.entries.joinToString(", ") { (m, v) -> "$m=${v.sumOf { it.inputTokens + it.outputTokens }}/${v.size}" })
                         }
+                        // 止まっている・失敗した作業は、作業の流れの終わり 15 件を出す（遠くから原因を調べるため。秘密は伏せる）。
+                        if (t.progressState in setOf("中断", "失敗", "進行中")) t.sessionId?.let { sid ->
+                            put("trace", (context.applicationContext as com.androidharness.app.HarnessApp).container.learner.traceOf(sid).lines().takeLast(15).joinToString("\n").take(3000))
+                        }
                         // AI が plan_subtasks で分けた子タスク（目標から自分で立てたタスク）。
                         put("children", buildJsonArray {
                             for (c in dao.getWorkTasks(id).take(20)) add(buildJsonObject {
