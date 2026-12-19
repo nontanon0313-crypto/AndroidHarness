@@ -305,16 +305,19 @@ object GoalApproval {
     const val ACTION_APPROVE = "com.androidharness.app.GOAL_APPROVE"
     const val ACTION_REJECT = "com.androidharness.app.GOAL_REJECT"
     const val EXTRA_ID = "goalId"
+    /** 通知の本文を押したときに MainActivity へ渡す、詳しく見る目標の id（12/19：本文を押しても何も起きなかった）。 */
+    const val EXTRA_REVIEW = "goal_review_id"
     fun notificationId(id: String) = 0x5800 + (id.hashCode() and 0xFFF)
 
-    fun post(context: Context, id: String, title: String, checks: List<JsonObject>) {
+    fun post(context: Context, id: String, title: String, checks: List<JsonObject>, purpose: String = "") {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         RunResultNotifications.createChannels(context, nm)
         fun action(act: String, code: Int) = PendingIntent.getBroadcast(context, id.hashCode() * 4 + code,
             Intent(context, GoalApprovalReceiver::class.java).setAction(act).putExtra(EXTRA_ID, id),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         fun c(o: JsonObject, k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
-        val text = "目標「$title」の完了の確認：\n" + checks.joinToString("\n") { o ->
+        val text = (if (purpose.isNotBlank()) "目標「$title」\n内容：${purpose.take(400)}\n\n完了の確認：\n" else "目標「$title」の完了の確認：\n") +
+            checks.joinToString("\n") { o ->
             when (c(o, "type")) {
                 "file_exists" -> "・${c(o, "path")} がある"
                 "file_contains" -> "・${c(o, "path")} に「${c(o, "text")}」がある"
@@ -325,6 +328,10 @@ object GoalApproval {
             .setContentTitle("目標の確認の承認をお願いします").setContentText(text.replace('\n', ' ').take(180))
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentIntent(PendingIntent.getActivity(context, id.hashCode() * 4 + 3,
+                Intent(context, com.androidharness.app.MainActivity::class.java).putExtra(EXTRA_REVIEW, id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .addAction(Notification.Action.Builder(null, "承認", action(ACTION_APPROVE, 1)).build())
             .addAction(Notification.Action.Builder(null, "却下", action(ACTION_REJECT, 2)).build())
             .setAutoCancel(true).build())

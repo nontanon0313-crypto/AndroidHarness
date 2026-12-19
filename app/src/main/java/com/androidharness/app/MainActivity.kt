@@ -328,7 +328,33 @@ class MainActivity : AppCompatActivity() {
         android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
     }
 
+    /** 目標の確認の通知の本文から来たら、目標の内容と確認の方法を見せて、承認・却下を選べるようにする（12/19）。 */
+    private fun handleGoalReview(intent: Intent?): Boolean {
+        val id = intent?.getStringExtra(com.androidharness.app.automation.GoalApproval.EXTRA_REVIEW) ?: return false
+        intent.removeExtra(com.androidharness.app.automation.GoalApproval.EXTRA_REVIEW)
+        lifecycleScope.launch {
+            val t = runCatching { container.workTimeline.getWorkTask(id) }.getOrNull()
+            if (t == null || t.progressState != com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL) {
+                android.widget.Toast.makeText(this@MainActivity, "この目標はもう承認・却下が済んでいます", android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            fun send(action: String) = sendBroadcast(Intent(this@MainActivity, com.androidharness.app.automation.GoalApprovalReceiver::class.java)
+                .setAction(action).putExtra(com.androidharness.app.automation.GoalApproval.EXTRA_ID, id))
+            android.app.AlertDialog.Builder(this@MainActivity)
+                .setTitle(t.title)
+                .setMessage("内容：\n${t.purpose.orEmpty()}\n\n完了の条件：\n${t.completionCondition.orEmpty()}\n\n確認の方法：\n${t.verificationMethod.orEmpty()}")
+                .setPositiveButton("承認") { _, _ -> send(com.androidharness.app.automation.GoalApproval.ACTION_APPROVE)
+                    android.widget.Toast.makeText(this@MainActivity, "承認しました", android.widget.Toast.LENGTH_SHORT).show() }
+                .setNegativeButton("却下") { _, _ -> send(com.androidharness.app.automation.GoalApproval.ACTION_REJECT)
+                    android.widget.Toast.makeText(this@MainActivity, "却下しました", android.widget.Toast.LENGTH_SHORT).show() }
+                .setNeutralButton("あとで", null)
+                .show()
+        }
+        return true
+    }
+
     private fun handleSessionIntent(intent: Intent?) {
+        if (handleGoalReview(intent)) return
         // CI の成果物の通知から来たら、画面が前面にある今、インストール画面を開く（T2-5）。
         intent?.getStringExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)?.let { path ->
             intent.removeExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)

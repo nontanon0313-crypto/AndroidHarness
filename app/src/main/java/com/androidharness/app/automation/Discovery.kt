@@ -75,6 +75,15 @@ class Discovery(private val app: HarnessApp) {
         val now = System.currentTimeMillis()
         val dao = app.container.dao
         val tasks = dao.getAllWorkTasks()
+        // 本文を押せるようにした版で、承認待ちの中期目標の通知を 1 回だけ出し直す（12/19）。
+        if (!prefs().getBoolean("reposted_v1", false)) {
+            for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && dao.taskMeta(it.id)?.kind == "GOAL_MID" }) {
+                val checks = runCatching { ((Json.parseToJsonElement(t.verificationMethod.orEmpty()) as JsonObject)["checks"] as JsonArray).map { it as JsonObject } }
+                    .getOrDefault(emptyList())
+                GoalApproval.post(context, t.id, "中期目標の提案：${t.title}", checks, t.purpose.orEmpty())
+            }
+            prefs().edit().putBoolean("reposted_v1", true).apply()
+        }
         val goals = tasks.filter { it.phase == null && it.progressState !in DONE &&
             dao.taskMeta(it.id)?.kind in setOf("GOAL_LONG", "GOAL_MID") && it.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL }
         if (goals.isEmpty()) return
@@ -171,7 +180,7 @@ class Discovery(private val app: HarnessApp) {
                 dependsOn = null, createdAt = now, updatedAt = now))
             dao.upsertTaskMeta(TaskMetaEntity(id, if (level == "MID") "GOAL_MID" else kind, "DISCOVERY", num("value"), num("urgency"),
                 num("cost"), num("risk"), fingerprint(title), now))
-            if (level == "MID") GoalApproval.post(context, id, "中期目標の提案：$title", checks)
+            if (level == "MID") GoalApproval.post(context, id, "中期目標の提案：$title", checks, purpose)
             made += title
         }
         return made
