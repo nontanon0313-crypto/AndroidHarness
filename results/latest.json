@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-20T06:49:13.470923+09:00",
-    "appSha": "0a53654",
+    "generatedAt": "2026-12-20T06:50:00.806711+09:00",
+    "appSha": "bdc6449",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797716318640,
+    "resumptionLastRun": 1797717000306,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
@@ -33,8 +33,6 @@
         ]
     },
     "autoInstall": [
-        "12/19 22:48 本体 edd395d を自動インストールに出した",
-        "12/19 22:48 本体 edd395d を確認なしでインストールした",
         "12/19 23:27 本体 c370c6a を自動インストールに出した",
         "12/19 23:27 本体 c370c6a を確認なしでインストールした",
         "12/19 23:39 本体 9401db8 を自動インストールに出した",
@@ -52,7 +50,9 @@
         "12/20 04:46 本体 80079fb を自動インストールに出した",
         "12/20 04:46 本体 80079fb を確認なしでインストールした",
         "12/20 05:09 本体 0a53654 を自動インストールに出した",
-        "12/20 05:09 本体 0a53654 を確認なしでインストールした"
+        "12/20 05:09 本体 0a53654 を確認なしでインストールした",
+        "12/20 06:49 本体 bdc6449 を自動インストールに出した",
+        "12/20 06:50 本体 bdc6449 を確認なしでインストールした"
     ],
     "selfCheck": "知識なしの初回合格率=95%（24 件）\n経路 KEYWORD：2 件・初回合格 100%\n経路 LINK：1 件・初回合格 100%\n経路 TEXT：2 件・初回合格 100%\n経路 TRIAL：2 件・初回合格 100%\n該当なし 0/2 件・取りこぼし 0 件・誤適用 0 件",
     "discovery": [
@@ -584,6 +584,45 @@
                     "message": "repeated_status_answer_suppressed: AI返答44(ツール付44) ツール結果48(エラー15) ターン1"
                 }
             ]
+        },
+        {
+            "id": "selfdiag-12200548",
+            "title": "自己診断：1 件で 100 万トークンを超えた作業が 3 件",
+            "state": "完了",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797713381567,
+            "workspaceKind": "EXECUTOR",
+            "models": "kilo-auto/free=252103/7",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "selfdiag-12200533",
+            "title": "自己診断：自分で作った作業の失敗率が 71%（7 件中）",
+            "state": "完了",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797712499275,
+            "workspaceKind": "EXECUTOR",
+            "models": "kilo-auto/free=145840/5",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "selfdiag-12200518",
+            "title": "自己診断：同じ原因の失敗が 2 件（output_loop_aborted（hard-cap-#）: AI返答#(ツール付#) ツール結果#(エラー#) タ）",
+            "state": "完了",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797711591151,
+            "workspaceKind": "EXECUTOR",
+            "models": "kilo-auto/free=235121/8",
+            "children": [],
+            "verifications": [],
+            "errors": []
         }
     ],
     "exits": [
