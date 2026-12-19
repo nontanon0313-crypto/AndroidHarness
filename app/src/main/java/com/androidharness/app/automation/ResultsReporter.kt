@@ -141,7 +141,12 @@ class ResultsReporter(
                         .filter { g -> dao.taskMeta(g.id)?.let { it.origin == "DISCOVERY" && it.kind !in setOf("GOAL_LONG", "GOAL_MID") } == true }
                         .sortedByDescending { it.updatedAt }.take(10).map { it.id }
                 }.getOrDefault(emptyList())
-                for (id in ids + autoIds) {
+                // 自己診断の作業（origin=SELFDIAG）は状態を問わず直近 3 件を出す（成果・失敗を定期点検で確かめるため）。
+                val selfDiagIds = runCatching {
+                    dao.getAllWorkTasks().filter { it.id.startsWith("selfdiag-") && it.id !in ids && it.id !in autoIds }
+                        .sortedByDescending { it.updatedAt }.take(3).map { it.id }
+                }.getOrDefault(emptyList())
+                for (id in ids + autoIds + selfDiagIds) {
                     val t = dao.getWorkTask(id) ?: continue
                     add(buildJsonObject {
                         put("id", t.id)
