@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-19T13:46:05.936881+09:00",
-    "appSha": "e0fde3b",
+    "generatedAt": "2026-12-19T13:47:32.158349+09:00",
+    "appSha": "883c25e",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797655409258,
+    "resumptionLastRun": 1797655649653,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
@@ -29,12 +29,21 @@
             "12/19 02:12 止まりの検知で誤り: Job was cancelled"
         ]
     },
-    "autoInstall": [],
+    "autoInstall": [
+        "12/19 13:47 本体 883c25e を自動インストールに出した",
+        "12/19 13:47 本体 883c25e を確認なしでインストールした"
+    ],
     "selfCheck": "知識なしの初回合格率=95%（24 件）\n経路 KEYWORD：2 件・初回合格 100%\n経路 LINK：1 件・初回合格 100%\n経路 TEXT：2 件・初回合格 100%\n経路 TRIAL：2 件・初回合格 100%\n該当なし 0/2 件・取りこぼし 0 件・誤適用 0 件",
     "textSimilarity": 0.11999999731779099,
     "knowledgeCount": 191,
     "knowledgeByStatus": "ACTIVE=169 RETIRED=20 SUSPECT=2",
     "linkCount": 26,
+    "linksByRelation": "CONTRADICTS=3 DERIVED_FROM=11 SIMILAR=10 SOLVES=2",
+    "contradictions": [
+        "k-72415c37 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）",
+        "k-7dd3e5b3 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）",
+        "k-145f737c ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
+    ],
     "knowledge": [
         "k-145f737c ACTIVE FACT c=0.30 0/0 [CODE invoice31a.py invoice31a.txt] 14+27+33=74 の合計をINV{74}としてinvoice31a.txtに書き出すと検証がPASS31で通る",
         "k-7dd3e5b3 ACTIVE PITFALL c=0.30 0/0 [CODE invoice31a.py 実行 検証] 初期実装でTOTAL=74と出力したが、検証コマンドからNG判定と共に正しい形式「INV{合計}」が明示された",
