@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-20T02:57:23.853477+09:00",
-    "appSha": "7a87500",
+    "generatedAt": "2026-12-20T03:00:55.388961+09:00",
+    "appSha": "8c8a891",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797702759731,
+    "resumptionLastRun": 1797703242053,
     "resumptionLastAllowed": true,
     "runInBackground": true,
-    "modelScoutAt": 1797645462175,
-    "modelLimits": "24h: 休ませた 24 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=5, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=5, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 0 回",
+    "modelScoutAt": 1797703252775,
+    "modelLimits": "24h: 休ませた 17 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=1}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 29 件、成功 96%、初回合格 65%、平均 180540 トークン・33 分、失敗 [TASK_FAILED×1, OUTPUT_LOOP×1, VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=3/4, openai/gpt-oss-120b=5/5, openai/gpt-oss-20b=2/2, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -31,7 +31,6 @@
         ]
     },
     "autoInstall": [
-        "12/19 13:47 本体 883c25e を自動インストールに出した",
         "12/19 13:47 本体 883c25e を確認なしでインストールした",
         "12/19 16:23 本体 e51d62e を自動インストールに出した",
         "12/19 16:23 本体 e51d62e を確認なしでインストールした",
@@ -49,7 +48,9 @@
         "12/20 00:50 本体 20290fd を自動インストールに出した",
         "12/20 00:50 本体 20290fd を確認なしでインストールした",
         "12/20 01:49 本体 7a87500 を自動インストールに出した",
-        "12/20 01:49 本体 7a87500 を確認なしでインストールした"
+        "12/20 01:49 本体 7a87500 を確認なしでインストールした",
+        "12/20 03:00 本体 8c8a891 を自動インストールに出した",
+        "12/20 03:00 本体 8c8a891 を確認なしでインストールした"
     ],
     "selfCheck": "知識なしの初回合格率=95%（24 件）\n経路 KEYWORD：2 件・初回合格 100%\n経路 LINK：1 件・初回合格 100%\n経路 TEXT：2 件・初回合格 100%\n経路 TRIAL：2 件・初回合格 100%\n該当なし 0/2 件・取りこぼし 0 件・誤適用 0 件",
     "discovery": [
@@ -70,8 +71,8 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 200,
-    "knowledgeByStatus": "ACTIVE=177 SUSPECT=3 RETIRED=20",
+    "knowledgeCount": 201,
+    "knowledgeByStatus": "ACTIVE=178 SUSPECT=3 RETIRED=20",
     "linkCount": 36,
     "linksByRelation": "CONTRADICTS=3 DERIVED_FROM=16 SIMILAR=15 SOLVES=2",
     "contradictions": [
@@ -80,6 +81,7 @@
         "k-145f737c ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "d-30a5d2ee-1797703253078 ACTIVE DECISION c=1.00 0/0 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron",
         "d-665d37e6-1797689225175 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-6ca38a1b] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「仮想世界シミュレーションエンジンの基盤構築」の確認の方法",
         "k-15702a0a ACTIVE PITFALL c=0.30 0/0 [CODE write_file world/main.py] write_file でコードファイルを上書きした後、他モジュールが参照できなくなることがある。上書き前に内容を read_file で確認し、必要ならバックアップしてから書き換える。",
         "k-b2b5a9b5 ACTIVE PITFALL c=0.30 0/0 [CODE shell world/world.py] shell コマンド実行時に作業ディレクトリが期待とずれ、`ls world/world.py` などのパスが見つからずエラーになる。",
@@ -228,8 +230,7 @@
         "k-3a2444fe ACTIVE PITFALL c=0.30 0/0 [CODE write_file read_file] 同じ名前で何度も write_file すると意図せず上書きされ、コードが途中で切れることがある。上書き前に read_file で内容を確認し、必要な差分だけ書き込む。",
         "k-4de84547 ACTIVE PITFALL c=0.30 0/0 [CODE write_file shell] write_file 後にファイルのパスや存在を確認せずに python3 を実行すると、'can't open file' エラーになる。file_info でパスとサイズを確認してから実行すべき。",
         "k-1a742ccc ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] スクリプト実行時に標準出力が無くても、read_fileやfile_infoで生成されたファイルの内容を確認し、ハッシュ計算で整合性を確かめる手順を入れると安全。",
-        "k-3e54f042 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shellコマンドが終了コード0で終了し、かつ出力ファイルのSHA256ハッシュが期待値と一致すれば、追加の出力チェックは不要と判断できる。",
-        "k-dad0bfdc ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_fileでPythonスクリプトを書いた後、`python3 <script>`で実行し、期待する出力ファイルが生成されたかfile_infoで確認すれば、実行失敗を早期に検出できる。"
+        "k-3e54f042 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] shellコマンドが終了コード0で終了し、かつ出力ファイルのSHA256ハッシュが期待値と一致すれば、追加の出力チェックは不要と判断できる。"
     ],
     "retrievals": [
         "auto-0cbc2bf8 結果=作業中 入れた=k-9c485b29:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-15702a0a:GOAL,k-bcbf1505:TRIAL 除外=なし 候補=k-9c485b29:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-15702a0a:GOAL",
@@ -274,24 +275,24 @@
         "t23c-code-retire SUCCESS first=false 92496tok 1分 k=seed-wrong-answer-prefix,k-e7f4aa9a,k-33a18b59"
     ],
     "models": [
-        "NG Gemini:gemini-2.5-pro 305ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
-        "NG Gemini:gemini-3.1-pro-preview 193ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-3.1-pro-preview-customtools 167ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
-        "NG Gemini:gemini-pro-latest 124ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-2.5-flash 114ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
-        "NG Gemini:gemini-2.5-flash-lite 188ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
-        "OK OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 1285ms ",
-        "NG OpenRouter:google/gemma-4-31b-it:free 186ms 429 HTTP 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own ",
-        "OK OpenRouter:nvidia/nemotron-3.5-lightning:free 682ms ",
-        "OK OpenRouter:nvidia/nemotron-3.5-super-vl:free 602ms ",
-        "OK OpenRouter:recursive/flint-v1.1:free 1791ms ",
-        "OK OpenRouter:scaledown/toolcall-fast:free 1169ms ",
-        "OK Groq:openai/gpt-oss-120b 561ms ",
-        "OK Groq:qwen/qwen3.8-27b 766ms ",
-        "OK Groq:openai/gpt-oss-20b 468ms ",
-        "NG Groq:allam-2-7b 203ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
+        "NG Gemini:gemini-2.5-pro 1005ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
+        "NG Gemini:gemini-3.1-pro-preview 506ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-3.1-pro-preview-customtools 336ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
+        "NG Gemini:gemini-pro-latest 395ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-2.5-flash 300ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
+        "NG Gemini:gemini-2.5-flash-lite 332ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
+        "NG OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 775ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_so",
+        "NG OpenRouter:google/gemma-4-31b-it:free 437ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm",
+        "NG OpenRouter:nvidia/nemotron-3.5-lightning:free 374ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source",
+        "NG OpenRouter:nvidia/nemotron-3.5-super-vl:free 477ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=",
+        "NG OpenRouter:prime-intellect/intellect-4:free 665ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=a",
+        "NG OpenRouter:recursive/flint-v1.1:free 434ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_",
+        "OK Groq:openai/gpt-oss-120b 946ms ",
+        "OK Groq:qwen/qwen3.8-27b 832ms ",
+        "OK Groq:openai/gpt-oss-20b 1181ms ",
+        "NG Groq:allam-2-7b 423ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
     ],
-    "activeModel": "c38790bc-8adf-4cbd-98ce-997e3fb70191:nvidia/nemotron-3-ultra-550b-a55b:free",
+    "activeModel": "96b70f6d-6ad8-4538-a5ee-a01cedafa7a4:openai/gpt-oss-120b",
     "tasks": [
         {
             "id": "review-pr-1",
