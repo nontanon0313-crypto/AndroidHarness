@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-19T17:42:53.365216+09:00",
+    "generatedAt": "2026-12-19T17:58:31.782724+09:00",
     "appSha": "79b1f89",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797669608563,
+    "resumptionLastRun": 1797670552409,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
-    "modelLimits": "24h: 休ませた 33 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=21, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 32 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=20, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 28 件、成功 100%、初回合格 67%、平均 136776 トークン・33 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=3/3, openai/gpt-oss-120b=5/5, openai/gpt-oss-20b=2/2, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -20,7 +20,7 @@
     "experiences": 51,
     "learned": 42,
     "health": {
-        "lastTick": 1797669773349,
+        "lastTick": 1797670711770,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -44,7 +44,7 @@
         "12/19 17:42 発見：候補から 2 件を登録（感情・内省モジュールの設計と実装・仮想世界シミュレーションエンジンの基盤構築）"
     ],
     "goals": [
-        "GOAL_LONG goal-rsi 進行中 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
+        "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
         "GOAL_MID goal-mid-30008258 確認の承認待ち 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
         "GOAL_MID goal-mid-6ca38a1b 確認の承認待ち 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築"
     ],
