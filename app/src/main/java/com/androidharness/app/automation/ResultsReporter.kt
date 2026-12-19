@@ -135,7 +135,13 @@ class ResultsReporter(
                 put("activeModel", runCatching { app.container.settings.settings.first().let { "${it.activeProviderId}:${it.activeModel}" } }.getOrNull())
             }
             put("tasks", buildJsonArray {
-                for (id in ids) {
+                // 自分で作った作業（発見）のうち、止まっている・失敗したものも出す（流れの終わりで原因を調べるため。最大 10 件）。
+                val autoIds = runCatching {
+                    dao.getAllWorkTasks().filter { it.progressState in setOf("中断", "失敗", "進行中") && it.id !in ids }
+                        .filter { g -> dao.taskMeta(g.id)?.let { it.origin == "DISCOVERY" && it.kind !in setOf("GOAL_LONG", "GOAL_MID") } == true }
+                        .sortedByDescending { it.updatedAt }.take(10).map { it.id }
+                }.getOrDefault(emptyList())
+                for (id in ids + autoIds) {
                     val t = dao.getWorkTask(id) ?: continue
                     add(buildJsonObject {
                         put("id", t.id)
