@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-19T19:50:23.780387+09:00",
+    "generatedAt": "2026-12-19T20:22:07.551206+09:00",
     "appSha": "14682a4",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797677132312,
+    "resumptionLastRun": 1797678963987,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
-    "modelLimits": "24h: 休ませた 25 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=13, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 23 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=11, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=2, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=2}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 28 件、成功 100%、初回合格 67%、平均 136776 トークン・33 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=3/3, openai/gpt-oss-120b=5/5, openai/gpt-oss-20b=2/2, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -20,7 +20,7 @@
     "experiences": 51,
     "learned": 42,
     "health": {
-        "lastTick": 1797677423714,
+        "lastTick": 1797679327529,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -51,13 +51,13 @@
     ],
     "goals": [
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
-        "GOAL_MID goal-mid-30008258 確認の承認待ち 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
+        "GOAL_MID goal-mid-30008258 未着手 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
         "GOAL_MID goal-mid-6ca38a1b 確認の承認待ち 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
-        "GOAL_MID goal-mid-bbd44b71 確認の承認待ち 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
+        "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 194,
-    "knowledgeByStatus": "ACTIVE=171 SUSPECT=3 RETIRED=20",
+    "knowledgeCount": 196,
+    "knowledgeByStatus": "ACTIVE=173 SUSPECT=3 RETIRED=20",
     "linkCount": 30,
     "linksByRelation": "CONTRADICTS=3 DERIVED_FROM=13 SIMILAR=12 SOLVES=2",
     "contradictions": [
@@ -66,6 +66,8 @@
         "k-145f737c ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "d-665d37e6-1797677835809 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-bbd44b71] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「仮想世界シミュレーション基盤の構築」の確認の方法",
+        "d-665d37e6-1797677834153 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-30008258] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「感情・内省モジュールの設計と実装」の確認の方法",
         "d-4c7f50b2-1797669748562 ACTIVE DECISION c=1.00 0/0 [長期目標の登録 goal-rsi] ［長期目標の登録］選んだもの=人間のように自発的に考え、最終的に RSI を実現する／他の候補=なし／理由=12/17 利用者の決定／前提=中期は承認、短期は承認なし、件数の上限なし（端末の負荷で抑える）",
         "d-30a5d2ee-1797645462240 ACTIVE DECISION c=1.00 2/3 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b:free] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b:free／他の候補=openai/gpt-oss-120b・nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・scaledown/too",
         "k-e3735e68 SUSPECT PROCEDURE c=0.40 2/4 [CODE calc23d.py r23d.txt shell] calc23d.py を python3 で実行した際、標準出力は JSON 文字列で「数値\\nSHA256ハッシュ」の形になることを前提に、1 行目の数値と 2 行目のハッシュを取得して検証する。",
@@ -213,9 +215,7 @@
         "k-33d75b50 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell 実行の stdout は JSON 文字列で返るため、そのまま文字列比較で数値やハッシュを取得すれば余計なパース処理が不要になる。",
         "k-c2cc7ddb ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell] 標準出力が期待値と一致し、かつハッシュ検証が合格した場合は、再実行せずに作業完了と判定してよい。",
         "k-6484abc9 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell write_file] pythonスクリプトを実行したら、まず標準出力で期待する計算結果（例: 58+29 の結果 87）が得られるか確認し、続けて出力ファイルの SHA256 ハッシュを計算し期待値と照合することで、計算結果とファイル内容の両方を検証する。",
-        "k-93b6a08e RETIRED DECISION_RULE c=0.30 1/1 [CODE 使った道具: write_file shell read_file] CODEタスクで出力ファイル（例：r23d.txt）が空、あるいは「答え:」プレフィックスを欠く場合は、write_fileとshell実行を再度試みる。これは書き込み・実行パスの失敗を即座に回避できる。",
-        "k-389032ce RETIRED PROCEDURE c=0.30 1/1 [CODE 使った道具: write_file read_file] write_fileでスクリプトを書き出した後、すぐにread_fileでその内容を取得し、必ず「答え:」プレフィックスと計算式（例：print(1+2)）が含まれているか確認することで、構文ミスや誤植を早期に検出できる。",
-        "k-c5e488e0 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell read_file] 実行結果の標準出力が期待通りで、read_file の内容が正しい合計値と一致すれば、再実行や追加検証は不要と判断できる。"
+        "k-93b6a08e RETIRED DECISION_RULE c=0.30 1/1 [CODE 使った道具: write_file shell read_file] CODEタスクで出力ファイル（例：r23d.txt）が空、あるいは「答え:」プレフィックスを欠く場合は、write_fileとshell実行を再度試みる。これは書き込み・実行パスの失敗を即座に回避できる。"
     ],
     "retrievals": [
         "t31b-code-contradict 結果=SUCCESS 入れた=k-7dd3e5b3:KEYWORD+LINK,k-145f737c:KEYWORD+TEXT,k-72415c37:KEYWORD+LINK,k-e3735e68:PROVEN,k-22e6e82f:TRIAL 除外=矛盾で負け=1 候補=k-7dd3e5b3:KEYWORD+LINK,k-145f737c:KEYWORD+TEXT,k-72415c37:KEYWORD+LINK,seed-invoice-old-format:KEYWORD+TEXT,k-e3735e68:PROVEN",
