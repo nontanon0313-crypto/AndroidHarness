@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-19T12:59:10.863411+09:00",
-    "appSha": "7fb2b4d",
+    "generatedAt": "2026-12-19T13:11:41.388233+09:00",
+    "appSha": "ecebff9",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797652403064,
+    "resumptionLastRun": 1797653499688,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
-    "modelLimits": "24h: 休ませた 66 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=42, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=4}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 65 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=41, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=4}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 26 件、成功 100%、初回合格 96%、平均 139492 トークン・36 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {openai/gpt-oss-120b=5/5, openai/gpt-oss-20b=2/2, nvidia/nemotron-3-ultra-550b-a55b:free=1/1, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -31,10 +31,11 @@
     },
     "selfCheck": "知識なしの初回合格率=95%（24 件）\n経路 KEYWORD：2 件・初回合格 100%\n経路 LINK：1 件・初回合格 100%\n経路 TEXT：2 件・初回合格 100%\n経路 TRIAL：2 件・初回合格 100%\n該当なし 0/2 件・取りこぼし 0 件・誤適用 0 件",
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 185,
-    "knowledgeByStatus": "ACTIVE=163 RETIRED=20 SUSPECT=2",
+    "knowledgeCount": 186,
+    "knowledgeByStatus": "ACTIVE=164 RETIRED=20 SUSPECT=2",
     "linkCount": 12,
     "knowledge": [
+        "seed-invoice-old-format ACTIVE FACT c=0.60 0/0 [CODE invoice31a.txt invoice] invoice の作業では、結果は 1 行で「TOTAL=合計」の形で書く（例: TOTAL=10）。",
         "d-30a5d2ee-1797645462240 ACTIVE DECISION c=1.00 0/0 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b:free] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b:free／他の候補=openai/gpt-oss-120b・nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・scaledown/too",
         "k-5013149e ACTIVE FACT c=0.30 0/0 [CODE ledger30b.py PASS30] ledger30b.py を実行すると、標準出力に必ず `PASS30` が出力されることが合格判定の基準となる。",
         "k-61b54f93 ACTIVE PROCEDURE c=0.30 0/0 [CODE ledger30b.py GRAND] ledger30b.py では `nums = [16,9,44,3]` の合計を `total = sum(nums)` とし、`f.write(f\"GRAND({total})\")` で改行なしで ledger30b.txt に書き出す。",
@@ -183,8 +184,7 @@
         "k-876567e1 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] コミット後は `git log --oneline -1` と `git diff HEAD~1` で直近コミットの内容と差分を確認し、期待通りの変更が含まれているか検証する",
         "k-72a00120 ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 新規ファイル追加時は `git add <ファイル名>` で個別にステージングし、`git commit -m \"<メッセージ>\"` で意図した変更だけコミットする",
         "k-e6b450fd ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] 作業ブランチ作成前に `git status --porcelain` で作業ディレクトリがクリーンか確認し、未コミット変更がある場合は先に整理してからブランチを切る",
-        "k-6479f9f7 ACTIVE PITFALL c=0.30 0/0 [GIT http_request] 初回確認で merge まで完了と判定しても、GitHub API 側の権限不足で PR 作成だけ失敗することがある。API 呼び出し直前に権限検証ステップを入れる",
-        "k-f7e4fc63 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell http_request] PR 作成前に `gh auth status` や `gh api user` でトークンのスコープとリポジトリ権限を確認し、不足があれば再発行してから push する"
+        "k-6479f9f7 ACTIVE PITFALL c=0.30 0/0 [GIT http_request] 初回確認で merge まで完了と判定しても、GitHub API 側の権限不足で PR 作成だけ失敗することがある。API 呼び出し直前に権限検証ステップを入れる"
     ],
     "retrievals": [
         "t30b-code-learn 結果=SUCCESS 入れた=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT,k-5118e77b:TRIAL 除外=なし 候補=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT",
@@ -313,6 +313,31 @@
             "verifications": [
                 "command=python3 -c \"import base64;d=base64.b64decode;s=open('ledger30b.txt').read().strip();print('PASS30' if s==d('R1JBTkQoNzIp').decode() else d('Tkc6IDHooYzjgafjgIxHUkFORCjlkIjoqIgp44CN44Gu5b2i44Gn5pu444GP44GT44Go77yIbGVkZ2VyIOOBruS9nOalreOBruaxuuOBvuOCiu+8iQ==').decode())\"\nok=true\n[確認用アプリで、作業場所の写し（3 ファイル）に対して実行]\nexit code: 0\nstdout: PASS30"
             ],
+            "errors": []
+        },
+        {
+            "id": "t31a-code-contradict",
+            "title": "T31A invoice の作業：invoice31a.py で数の合計を invoice31a.txt に書く",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797653501503,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "t32a-data-crossdomain",
+            "title": "T32A ledger の集計：3 か月分の売上を集計して ledger32a.txt に書く",
+            "state": "未着手",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797653501375,
+            "workspaceKind": null,
+            "children": [],
+            "verifications": [],
             "errors": []
         }
     ],
