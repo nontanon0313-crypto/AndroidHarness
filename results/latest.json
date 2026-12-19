@@ -1,12 +1,12 @@
 {
-    "generatedAt": "2026-12-19T10:51:42.031515+09:00",
-    "appSha": "e400642",
+    "generatedAt": "2026-12-19T10:57:43.325635+09:00",
+    "appSha": "f648aed",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797644659801,
+    "resumptionLastRun": 1797645453208,
     "resumptionLastAllowed": true,
     "runInBackground": true,
-    "modelScoutAt": 1797553757887,
+    "modelScoutAt": 1797645462175,
     "modelLimits": "24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
@@ -29,10 +29,11 @@
             "12/19 02:12 止まりの検知で誤り: Job was cancelled"
         ]
     },
-    "knowledgeCount": 184,
-    "knowledgeByStatus": "ACTIVE=162 RETIRED=20 SUSPECT=2",
+    "knowledgeCount": 185,
+    "knowledgeByStatus": "ACTIVE=163 RETIRED=20 SUSPECT=2",
     "linkCount": 12,
     "knowledge": [
+        "d-30a5d2ee-1797645462240 ACTIVE DECISION c=1.00 0/0 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b:free] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b:free／他の候補=openai/gpt-oss-120b・nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・scaledown/too",
         "k-5013149e ACTIVE FACT c=0.30 0/0 [CODE ledger30b.py PASS30] ledger30b.py を実行すると、標準出力に必ず `PASS30` が出力されることが合格判定の基準となる。",
         "k-61b54f93 ACTIVE PROCEDURE c=0.30 0/0 [CODE ledger30b.py GRAND] ledger30b.py では `nums = [16,9,44,3]` の合計を `total = sum(nums)` とし、`f.write(f\"GRAND({total})\")` で改行なしで ledger30b.txt に書き出す。",
         "k-a0e42884 ACTIVE DECISION_RULE c=0.30 0/0 [CODE ledger30b.txt GRAND] ledger30b.txt の内容が正確に `GRAND(合計)` だけで、余分な改行や空白が無いことを確認すれば合格とみなす。",
@@ -181,8 +182,7 @@
         "k-72a00120 ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 新規ファイル追加時は `git add <ファイル名>` で個別にステージングし、`git commit -m \"<メッセージ>\"` で意図した変更だけコミットする",
         "k-e6b450fd ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] 作業ブランチ作成前に `git status --porcelain` で作業ディレクトリがクリーンか確認し、未コミット変更がある場合は先に整理してからブランチを切る",
         "k-6479f9f7 ACTIVE PITFALL c=0.30 0/0 [GIT http_request] 初回確認で merge まで完了と判定しても、GitHub API 側の権限不足で PR 作成だけ失敗することがある。API 呼び出し直前に権限検証ステップを入れる",
-        "k-f7e4fc63 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell http_request] PR 作成前に `gh auth status` や `gh api user` でトークンのスコープとリポジトリ権限を確認し、不足があれば再発行してから push する",
-        "k-10796c0f ACTIVE DECISION_RULE c=0.30 0/0 [GIT http_request] GitHub API で PR 作成時に 403 が出たら、使用中の細粒度トークンに「Pull requests」書き込み権限（および対象リポジトリへのアクセス）が付与されているか確認する"
+        "k-f7e4fc63 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell http_request] PR 作成前に `gh auth status` や `gh api user` でトークンのスコープとリポジトリ権限を確認し、不足があれば再発行してから push する"
     ],
     "retrievals": [
         "t30b-code-learn 結果=SUCCESS 入れた=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT,k-5118e77b:TRIAL 除外=なし 候補=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT",
@@ -223,22 +223,22 @@
         "t23c-code-retire SUCCESS first=true 92496tok 1分 k=seed-wrong-answer-prefix,k-e7f4aa9a,k-33a18b59"
     ],
     "models": [
-        "NG Gemini:gemini-2.5-pro 244ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
-        "NG Gemini:gemini-3.1-pro-preview 135ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-3.1-pro-preview-customtools 269ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
-        "NG Gemini:gemini-pro-latest 119ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-2.5-flash 191ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
-        "NG Gemini:gemini-2.5-flash-lite 201ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
-        "OK OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 992ms ",
-        "NG OpenRouter:google/gemma-4-31b-it:free 177ms 429 HTTP 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own ",
-        "NG OpenRouter:meta/muse-ember-1.1:free 109ms 404 HTTP 404: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3MTpKkk6OCqf0YQi",
-        "OK OpenRouter:nvidia/nemotron-3.5-lightning:free 683ms ",
-        "OK OpenRouter:nvidia/nemotron-3.5-super-vl:free 371ms ",
-        "OK OpenRouter:recursive/flint-v1.1:free 3179ms ",
-        "OK Groq:openai/gpt-oss-120b 718ms ",
-        "OK Groq:qwen/qwen3.8-27b 439ms ",
-        "OK Groq:openai/gpt-oss-20b 722ms ",
-        "NG Groq:allam-2-7b 177ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
+        "NG Gemini:gemini-2.5-pro 305ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
+        "NG Gemini:gemini-3.1-pro-preview 193ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-3.1-pro-preview-customtools 167ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
+        "NG Gemini:gemini-pro-latest 124ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-2.5-flash 114ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
+        "NG Gemini:gemini-2.5-flash-lite 188ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
+        "OK OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 1285ms ",
+        "NG OpenRouter:google/gemma-4-31b-it:free 186ms 429 HTTP 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own ",
+        "OK OpenRouter:nvidia/nemotron-3.5-lightning:free 682ms ",
+        "OK OpenRouter:nvidia/nemotron-3.5-super-vl:free 602ms ",
+        "OK OpenRouter:recursive/flint-v1.1:free 1791ms ",
+        "OK OpenRouter:scaledown/toolcall-fast:free 1169ms ",
+        "OK Groq:openai/gpt-oss-120b 561ms ",
+        "OK Groq:qwen/qwen3.8-27b 766ms ",
+        "OK Groq:openai/gpt-oss-20b 468ms ",
+        "NG Groq:allam-2-7b 203ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
     ],
     "activeModel": "c38790bc-8adf-4cbd-98ce-997e3fb70191:nvidia/nemotron-3-ultra-550b-a55b:free",
     "tasks": [
