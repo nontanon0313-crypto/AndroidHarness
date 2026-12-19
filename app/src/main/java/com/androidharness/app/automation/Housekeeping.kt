@@ -63,6 +63,15 @@ class Housekeeping(private val app: HarnessApp) {
             c.workTimeline.updateWorkTaskProgress(t.id, WorkTimelineRepository.TASK_STATE_PAUSED)
             note("「${t.title.take(40)}」が ${idle / 60_000} 分進まず、止めて中断に戻した")
         }
+        // 12/20：前の版で「使用量の上限→利用者の判断待ち」のまま止まった作業は、新しい決まり（6 時間あけて自動で続ける）に移す。
+        for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_PAUSED && it.retryAfter == Long.MAX_VALUE &&
+                it.interruptionReason.orEmpty().contains("使用量の上限に達しました") }) {
+            val p = context.getSharedPreferences("budget_resumes", Context.MODE_PRIVATE)
+            p.edit().putInt(t.id, p.getInt(t.id, 0) + 1).apply()
+            c.workTimeline.setWorkTaskInterruptionReason(t.id, "使用量の上限で止まっていたので、自動で続けます（判断待ちをやめた）")
+            c.workTimeline.setWorkTaskRetryAfter(t.id, now)
+            note("「${t.title.take(40)}」：使用量の上限の判断待ちをやめ、自動で続ける")
+        }
         val resumable = tasks.any { it.phase != null && it.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED,
             WorkTimelineRepository.TASK_STATE_PAUSED) && (it.retryAfter == null || it.retryAfter <= now) }
         val lastResume = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE).getLong("last_run", 0L)

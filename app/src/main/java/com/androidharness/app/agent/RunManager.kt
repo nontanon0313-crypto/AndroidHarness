@@ -915,14 +915,23 @@ class RunManager(
                                         val saved = controls.flow(sid).value
                                         when {
                                             saved.reason in TaskBudget.LIMIT_REASONS -> {
-                                                // 1 回の実行の使用量の上限に達した（T7-1）。続けるかは利用者が決める。
-                                                repo.setWorkTaskInterruptionReason(task.id, UserDecisionGate.waitingReason(
-                                                    "使用量の上限に達しました（${saved.reason}、${saved.usedTokens / 1000}k トークン・${saved.elapsedMs / 60_000} 分）",
-                                                    "続けてよければ再開を指示してください（次の回にも同じ上限が付きます）"))
-                                                repo.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
-                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
-                                                recordTaskFailure(com.androidharness.app.data.ErrorClass.NEEDS_USER_DECISION, task, sid,
-                                                    "使用量の上限（${saved.reason}）")
+                                                // 1 回の実行の使用量の上限に達した（T7-1）。12/20 利用者：見ていない間に止まったままになるので、
+                                                // 利用者の判断は待たない。6 時間あけて（モデルの選び直し・学習が進むのを待って）新しい上限で
+                                                // 自動で続け、それが [BUDGET_AUTO_RESUMES] 回を超えたら失敗にして、発見に計画し直させる。
+                                                val prefs = context.getSharedPreferences("budget_resumes", Context.MODE_PRIVATE)
+                                                val n = prefs.getInt(task.id, 0) + 1
+                                                prefs.edit().putInt(task.id, n).apply()
+                                                val what = "使用量の上限に達しました（${saved.reason}、${saved.usedTokens / 1000}k トークン・${saved.elapsedMs / 60_000} 分）"
+                                                if (n <= BUDGET_AUTO_RESUMES) {
+                                                    repo.setWorkTaskInterruptionReason(task.id, "$what。6 時間後に自動で続けます（$n/$BUDGET_AUTO_RESUMES 回目）")
+                                                    repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 6 * 60 * 60_000L)
+                                                    repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                                } else {
+                                                    repo.setWorkTaskInterruptionReason(task.id, "$what。自動で続ける回数（$BUDGET_AUTO_RESUMES 回）を使い切ったので失敗にしました")
+                                                    repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
+                                                }
+                                                recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid,
+                                                    "使用量の上限（${saved.reason}）$n 回目")
                                             }
                                             UserDecisionGate.isWaiting(task) -> {
                                                 // 利用者の判断待ち（T4-4）。検証や自動再開にかけず、利用者の指示まで中断のまま残す。
@@ -2060,6 +2069,8 @@ class RunManager(
     }
 
     companion object {
+        /** 使用量の上限で止まった作業を、利用者の判断を待たずに自動で続ける回数（12/20）。 */
+        const val BUDGET_AUTO_RESUMES = 2
         /** Usage rows of side questions; never a real turn, so no main footer picks them up. */
         const val SIDE_TURN_PREFIX = "btw:"
 
