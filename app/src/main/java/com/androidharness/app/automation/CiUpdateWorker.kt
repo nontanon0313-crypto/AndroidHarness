@@ -83,6 +83,13 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
         }
 
+        fun scheduleSoon(context: Context) {
+            runCatching {
+                WorkManager.getInstance(context).enqueueUniqueWork("ci-update-soon", ExistingWorkPolicy.KEEP,
+                    OneTimeWorkRequest.Builder(CiUpdateWorker::class.java).setInitialDelay(1, java.util.concurrent.TimeUnit.MINUTES).build())
+            }
+        }
+
         fun schedulePeriodic(context: Context) {
             runCatching {
                 WorkManager.getInstance(context).enqueueUniquePeriodicWork(

@@ -263,6 +263,7 @@ class MainActivity : AppCompatActivity() {
         container.dhizuku.refresh()
         promptShownThisResume = false
         offerPendingCiInstall()
+        offerPendingGoalReview()
         if (isUnlocked && lastPausedTimestamp > 0L) {
             val settings = runCatching {
                 kotlinx.coroutines.runBlocking { container.settings.settings.first() }
@@ -326,6 +327,24 @@ class MainActivity : AppCompatActivity() {
             if (again) "前回の${label}のインストールが反映されていません。もう一度インストール画面を開きます" else "${label}のインストール画面を開きます" }
             .getOrElse { "インストール画面を開けませんでした: ${it.message}" }
         android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+    }
+
+    /**
+     * アプリを開いたとき、承認待ちの目標があれば 1 件ずつ見せる（12/19：通知の本文を押してもアプリが開くだけだった。
+     * 古い通知には本文の動きが無く、出し直しも定期の回を待っていたため）。同じ目標は 10 分に 1 回まで。
+     */
+    private fun offerPendingGoalReview() {
+        lifecycleScope.launch {
+            val dao = container.dao
+            val pending = runCatching { dao.getAllWorkTasks() }.getOrDefault(emptyList()).filter {
+                it.progressState == com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL
+            }.sortedBy { it.createdAt }
+            val prefs = getSharedPreferences("goal_review", MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            val next = pending.firstOrNull { now - prefs.getLong(it.id, 0L) > 10 * 60_000L } ?: return@launch
+            prefs.edit().putLong(next.id, now).apply()
+            handleGoalReview(Intent().putExtra(com.androidharness.app.automation.GoalApproval.EXTRA_REVIEW, next.id))
+        }
     }
 
     /** 目標の確認の通知の本文から来たら、目標の内容と確認の方法を見せて、承認・却下を選べるようにする（12/19）。 */

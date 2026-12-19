@@ -155,6 +155,9 @@ class HarnessApp : Application() {
         com.androidharness.app.automation.ResumptionWorker.schedulePeriodic(this)
         // nightly の後に新しい版を自分で確かめて取ってくる（デバッグ版のみ）。
         com.androidharness.app.automation.CiUpdateWorker.schedulePeriodic(this)
+        // 起動（インストール直後を含む）のあと 1 分で 1 回まわす。定期の回が省電力で遅れても、新しい版の初回の処理
+        // （通知の出し直し・記録の見直し）を待たせない（12/19：インストール後 25 分、定期の回が来なかった）。
+        com.androidharness.app.automation.CiUpdateWorker.scheduleSoon(this)
         // 実行用アプリ（案A）が入っていれば、その中の作業場所を一覧に用意する。
         kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { container.workspace.ensureExecutorProject() }
