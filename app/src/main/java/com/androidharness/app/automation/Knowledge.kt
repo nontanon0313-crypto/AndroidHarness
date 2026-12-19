@@ -142,12 +142,13 @@ object KnowledgeBase {
         }
         // 矛盾：CONTRADICTS で結ばれた 2 件が両方残ったら、成績（確からしさ）の良い方だけ
         val contradicts = runCatching { d.linksTouching(kept.map { it.k.id }) }.getOrDefault(emptyList()).filter { it.relation == "CONTRADICTS" }
-        // 勝ち負け：片方を入れた作業が初回不合格になり、その作業からもう片方を学んだなら、学んだ方が勝ち
-        // （失敗から直した知識が、失敗させた知識に負けないように）。それ以外は確からしさの高い方。
+        // 勝ち負け：片方を入れた作業から、もう片方を学んだなら、学んだ方が勝ち（入れた知識を実際に試した後の、
+        // 確認で分かったことなので）。12/19 実測 T31A：古い決まりに従って書き、作業中の確認で NG になって直したが、
+        // 最終の確認は初回合格のため、初回不合格を条件にすると古い知識（確からしさ 0.6）が勝ってしまう。
+        // それ以外は確からしさの高い方。
         val exps = if (contradicts.isEmpty()) emptyList() else runCatching { d.recentExperiences(2000) }.getOrDefault(emptyList())
         fun correctedBy(wrong: KnowledgeEntity, fix: KnowledgeEntity) = fix.evidence.split(',').any { ev ->
-            exps.firstOrNull { it.id == ev }?.let { e -> !(e.outcome == "SUCCESS" && e.verifyPassedFirst) &&
-                wrong.id in e.knowledgeUsed.orEmpty().split(',') } == true }
+            exps.firstOrNull { it.id == ev }?.let { e -> wrong.id in e.knowledgeUsed.orEmpty().split(',') } == true }
         val loser = contradicts.mapNotNull { l ->
             val a = kept.firstOrNull { it.k.id == l.fromId }; val b = kept.firstOrNull { it.k.id == l.toId }
             when {

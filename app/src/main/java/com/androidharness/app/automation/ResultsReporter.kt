@@ -100,6 +100,11 @@ class ResultsReporter(
                 put("knowledgeCount", allK.size)
                 put("knowledgeByStatus", allK.groupingBy { it.status }.eachCount().entries.joinToString(" ") { "${it.key}=${it.value}" })
                 put("linkCount", runCatching { dao.linkCount() }.getOrDefault(0))
+                put("linksByRelation", runCatching { dao.linkCountsByRelation().joinToString(" ") }.getOrDefault(""))
+                put("contradictions", buildJsonArray {
+                    for (l in runCatching { dao.linksByRelation("CONTRADICTS", 10) }.getOrDefault(emptyList()))
+                        add(kotlinx.serialization.json.JsonPrimitive("${l.fromId} ⇔ ${l.toId}（根拠 ${l.evidence}）"))
+                })
                 put("knowledge", buildJsonArray {
                     for (k in allK.take(150)) add(kotlinx.serialization.json.JsonPrimitive(
                         "${k.id} ${k.status} ${k.type} c=${"%.2f".format(k.confidence)} ${k.successesWhenUsed}/${k.uses} [${k.conditions}] ${k.text}".take(260)))

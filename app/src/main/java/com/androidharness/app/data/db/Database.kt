@@ -1029,6 +1029,12 @@ interface HarnessDao {
     @Query("SELECT COUNT(*) FROM memory_links")
     suspend fun linkCount(): Int
 
+    @Query("SELECT * FROM memory_links WHERE relation = :relation ORDER BY createdAt DESC LIMIT :limit")
+    suspend fun linksByRelation(relation: String, limit: Int): List<MemoryLinkEntity>
+
+    @Query("SELECT relation || '=' || COUNT(*) FROM memory_links GROUP BY relation")
+    suspend fun linkCountsByRelation(): List<String>
+
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun upsertRetrieval(r: RetrievalEntity)
 
