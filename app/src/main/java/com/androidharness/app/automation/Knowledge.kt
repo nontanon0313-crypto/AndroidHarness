@@ -46,8 +46,15 @@ object KnowledgeBase {
     /** SUSPECT のまま、この回数まで悪ければ RETIRED。 */
     const val RETIRE_USES = 5
     const val MARGIN = 0.1
-    /** 本文の近さ（2 文字組の重なり）がこれ以上なら、語が違っても候補にする。 */
+    /** 本文の近さ（2 文字組の重なり）がこれ以上なら、語が違っても候補にする（初期値。自己点検で調整する）。 */
     const val TEXT_SIMILARITY = 0.12
+
+    fun textSimilarity(): Double = appContext?.getSharedPreferences("memory_tuning", Context.MODE_PRIVATE)
+        ?.getFloat("text_similarity", TEXT_SIMILARITY.toFloat())?.toDouble() ?: TEXT_SIMILARITY
+
+    fun setTextSimilarity(v: Double) {
+        appContext?.getSharedPreferences("memory_tuning", Context.MODE_PRIVATE)?.edit()?.putFloat("text_similarity", v.toFloat())?.apply()
+    }
     /** 関連をたどって足す候補の上限。 */
     const val LINK_LIMIT = 20
     /** 廃止した知識との近さ（2 文字組の重なり）。これ以上で、その知識に従った経験から学んだものは廃止。 */
@@ -90,11 +97,12 @@ object KnowledgeBase {
             c.routes += r; c.score += sc
         }
         // ①②④
+        val textThreshold = textSimilarity()
         for (k in all) {
             val hits = keywordHits(k, text)
             if (hits > 0) add(k, Route.KEYWORD, 3.0 * hits)
             val sim = Learner.similarity(task.title + " " + task.purpose.orEmpty(), k.text + " " + k.conditions)
-            if (sim >= TEXT_SIMILARITY) add(k, Route.TEXT, 10.0 * sim)
+            if (sim >= textThreshold) add(k, Route.TEXT, 10.0 * sim)
             if (proven(k) && matches(k, cat, text)) add(k, Route.PROVEN, 2.0)
         }
         // ③ 同じ目標（最上位のタスク）の経験から学んだ知識

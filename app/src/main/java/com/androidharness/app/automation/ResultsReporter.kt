@@ -92,6 +92,8 @@ class ResultsReporter(
                 // 次世代 C：知識（種類・状態・確からしさ・使った回数／そのときの成功）と学習の状況。
                 put("learned", app.container.learner.learnedCount())
                 put("health", com.androidharness.app.automation.Housekeeping(app).health())
+                com.androidharness.app.automation.SelfCheck(app).lastReport()?.let { put("selfCheck", it) }
+                put("textSimilarity", com.androidharness.app.automation.KnowledgeBase.textSimilarity())
                 app.container.learner.lastError()?.let { put("learnerError", it) }
                 val allK = runCatching { dao.allKnowledge(5000) }.getOrDefault(emptyList())
                 put("knowledgeCount", allK.size)
