@@ -180,6 +180,22 @@ class CiBuildResultTool(
             runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(INSTALL_NOTIFICATION_ID) }
             return@withContext null
         }
+        // 12/19：確認なしの自動インストール。安全の仕組みに関わる変更が含まれるとき・差分を確かめられないときは従来どおり。
+        val changed = runCatching { changedFiles(auth, com.androidharness.app.BuildConfig.GIT_SHA, sha) }.getOrNull()
+        val silent = com.androidharness.app.automation.SilentInstaller.supported() && changed != null &&
+            !com.androidharness.app.automation.SilentInstaller.touchesSafety(changed)
+        if (silent) {
+            runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(INSTALL_NOTIFICATION_ID) }
+            // 補助アプリを先に、本体を最後に（本体が入るとこのアプリは終了するため）。
+            for (h in HELPERS) {
+                val f = File(apk.parentFile, h.file)
+                if (f.exists() && helperNeedsInstall(context, f, h.pkg)) com.androidharness.app.automation.SilentInstaller.install(context, f, h.pkg)
+            }
+            if (com.androidharness.app.automation.SilentInstaller.install(context, apk, "本体 $sha")) return@withContext sha
+        } else {
+            com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha は確認が必要：" +
+                (if (changed == null) "差分を確かめられない" else if (!com.androidharness.app.automation.SilentInstaller.supported()) "Android 11 以前" else "安全の仕組みに関わる変更を含む"))
+        }
         offerInstall(apk)
         sha
     }
@@ -272,6 +288,15 @@ class CiBuildResultTool(
         }
         if (!appApk) return HELPERS.map { File(dir, it.file) }.firstOrNull { it.exists() }
         return out.takeIf { found }
+    }
+
+    /** 入っている版から新しい版までに変わったファイル（GitHub の比較）。取れなければ例外。 */
+    private fun changedFiles(auth: String, from: String, to: String): List<String> {
+        val cmp = getJson(auth, "/repos/$REPO/compare/$from...$to")
+        check(cmp.str("status") == "ahead") { "比較の状態が ${cmp.str("status")}" }
+        val files = cmp["files"]?.jsonArray?.map { it.jsonObject.str("filename") }.orEmpty()
+        check(files.size < 300) { "変更が多すぎて全部を確かめられない" } // 比較 API は 300 件で切れる
+        return files
     }
 
     private fun request(auth: String, url: String) = http.newCall(

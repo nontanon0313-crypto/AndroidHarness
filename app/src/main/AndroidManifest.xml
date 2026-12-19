@@ -22,6 +22,8 @@
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <!-- In-app updates: request the install session for downloaded release APKs. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 確認なしの自動更新（Android 12 以降、自分が入れたアプリの更新だけ）。12/19 利用者の承認 -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Wireless ADB pairing talks to the device's own adbd over loopback. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
@@ -103,6 +105,7 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Maintain the user-enabled on-device ADB shell connection with an explicit disconnect action" />
         </service>
+        <receiver android:name=".automation.SilentInstallReceiver" android:exported="false" />
         <receiver android:name=".data.env.adb.WirelessAdbReconnectReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>

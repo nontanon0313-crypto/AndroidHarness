@@ -447,3 +447,9 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - 完成条件の確認のため試験を追加：
   - T31A（矛盾）：invoice の作業。わざと古い決まり「TOTAL=合計」を入れておき、実際の決まりは「INV{合計}」。失敗から学んだ新しい知識と古い知識が CONTRADICTS で結ばれ、次の検索で新しい方が勝つか。勝ち負けの決まりを直した：片方を入れた作業が初回不合格で、その作業からもう片方を学んだなら学んだ方が勝ち。
   - T32A（領域をまたぐ再利用）：ledger の「集計」（DATA）に、コード作業（CODE）で学んだ「GRAND(合計)」が入るか。
+
+## 2026-12-19 確認なしの自動インストール（利用者の承認）
+- automation/SilentInstaller.kt：PackageInstaller に USER_ACTION_NOT_REQUIRED（Android 12 以降、自分が入れたアプリの更新・自己更新だけ確認なし）。権限 UPDATE_PACKAGES_WITHOUT_USER_ACTION。結果は SilentInstallReceiver で記録し、書き戻しの autoInstall に出す。
+- 補助アプリを先に、本体を最後に入れる。条件を満たさないと Android が確認を求めるので、従来の通知に任せる。
+- 約束：入っている版から新しい版までの差分（GitHub の比較）に安全の仕組みのファイル（executor/・AndroidManifest・WorkspaceToolRouting・GitTools・承認・インストール経路・CI の手順）が含まれる、または差分を確かめられないときは、確認なしにしない。
+- この変更自体が AndroidManifest とインストール経路を含むので、今回の版は利用者のインストールが必要（次から自動）。
