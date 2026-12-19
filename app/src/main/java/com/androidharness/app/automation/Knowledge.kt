@@ -459,10 +459,11 @@ class Learner(
      * 12/18 実測：題名・道具の回数だけでは、作業中に見つかった具体的な決まり（例「TOTAL=合計」）を学べなかった。
      */
     suspend fun traceOf(sessionId: String): String = runCatching {
-        val callRe = Regex("\"name\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"arguments\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.){0,200})")
+        // 保存形式の鍵は argumentsJson（ToolCallData）。"arguments" だけを探していたため、呼び出し側（→）の行が一度も出ていなかった（12/20 点検）。
+        val callRe = Regex("\"name\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"arguments(?:Json)?\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.){0,300})")
         dao.messages(sessionId).flatMap { m ->
             when (m.role.lowercase()) {
-                "assistant" -> callRe.findAll(m.toolCallsJson).map { "→ ${it.groupValues[1]} ${clip(it.groupValues[2].replace("\\n", " "), 160)}" }.toList()
+                "assistant" -> callRe.findAll(m.toolCallsJson).map { "→ ${it.groupValues[1]} ${clip(it.groupValues[2].replace(Regex("(\\\\)+n"), "⏎"), 240)}" }.toList()
                 "tool" -> listOf("← ${m.toolName ?: ""}${if (m.isError) "（誤り）" else ""} ${clip(m.text.replace('\n', ' '), 200)}")
                 else -> emptyList()
             }
