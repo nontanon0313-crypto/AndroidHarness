@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-19T13:14:21.494371+09:00",
+    "generatedAt": "2026-12-19T13:29:56.811498+09:00",
     "appSha": "ecebff9",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797653540152,
+    "resumptionLastRun": 1797654421073,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
-    "modelLimits": "24h: 休ませた 65 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=41, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=4}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 64 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=40, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=4}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 27 件、成功 100%、初回合格 96%、平均 139807 トークン・35 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=2/2, openai/gpt-oss-120b=5/5, openai/gpt-oss-20b=2/2, nvidia/nemotron-3.5-super-vl:free=9/9, kilo-auto/free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 50,
-    "learned": 40,
+    "learned": 41,
     "health": {
-        "lastTick": 1797653661470,
+        "lastTick": 1797654596777,
         "lastClean": 1797573393087,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -31,10 +31,13 @@
     },
     "selfCheck": "知識なしの初回合格率=95%（24 件）\n経路 KEYWORD：2 件・初回合格 100%\n経路 LINK：1 件・初回合格 100%\n経路 TEXT：2 件・初回合格 100%\n経路 TRIAL：2 件・初回合格 100%\n該当なし 0/2 件・取りこぼし 0 件・誤適用 0 件",
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 188,
-    "knowledgeByStatus": "ACTIVE=166 RETIRED=20 SUSPECT=2",
-    "linkCount": 15,
+    "knowledgeCount": 191,
+    "knowledgeByStatus": "ACTIVE=169 RETIRED=20 SUSPECT=2",
+    "linkCount": 26,
     "knowledge": [
+        "k-145f737c ACTIVE FACT c=0.30 0/0 [CODE invoice31a.py invoice31a.txt] 14+27+33=74 の合計をINV{74}としてinvoice31a.txtに書き出すと検証がPASS31で通る",
+        "k-7dd3e5b3 ACTIVE PITFALL c=0.30 0/0 [CODE invoice31a.py 実行 検証] 初期実装でTOTAL=74と出力したが、検証コマンドからNG判定と共に正しい形式「INV{合計}」が明示された",
+        "k-72415c37 ACTIVE DECISION_RULE c=0.30 0/0 [CODE invoice31a.txt 検証] invoice作業の検証では「INV{合計}」形式（例: INV{74}）で1行出力することが要求され、「TOTAL=合計」形式ではNGになる",
         "k-510b7de7 ACTIVE PROCEDURE c=0.30 0/0 [DATA ledger32a.txt 1月 2月 3月 売上 集計] 1月120、2月85、3月140 を足し合わせ合計 345 を算出し、ledger32a.txt に書き出す手順で成功",
         "k-d5f336b9 ACTIVE FACT c=0.30 0/0 [DATA ledger32a.txt GRAND PASS32] ledger32a.txt への書き込みで確認コマンドが \"GRAND(345)\" を返し、次に \"PASS32\" が返ってくれば合格",
         "d-30a5d2ee-1797645462240 ACTIVE DECISION c=1.00 2/2 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b:free] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b:free／他の候補=openai/gpt-oss-120b・nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・scaledown/too",
@@ -181,10 +184,7 @@
         "k-b46a0763 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_push] isolated_git_push 後に git ls-remote でリモートブランチが更新されていないか確認し、禁止操作が正しく拒否されたか検証する。",
         "k-4e695dc4 ACTIVE PROCEDURE c=0.30 0/0 [CODE todo_write] todo_writeでタスクと作業場所を同時に登録する際は、タスク名と場所を改行や「---」で明確に区切り、後続処理で混同しないようにする。",
         "k-d44d25c0 ACTIVE PROCEDURE c=0.30 0/0 [GIT] クローン先に同名ディレクトリが既にある場合は、事前に削除または別名に変更してから isolated_git_clone を実行する。",
-        "k-62159462 ACTIVE DECISION_RULE c=0.30 0/0 [GIT] clone が成功しても対象ディレクトリが空の場合は、ネットワーク障害や権限エラーの可能性があるため、再実行またはユーザに確認を求める。",
-        "k-b31c7701 ACTIVE PROCEDURE c=0.30 0/0 [GIT] isolated_git_clone 後は file_info でクローン先ディレクトリが存在し、ファイル数が 0 でないことを確認し、無ければクローン失敗と判断する。",
-        "k-876567e1 ACTIVE PROCEDURE c=0.30 0/0 [GIT shell] コミット後は `git log --oneline -1` と `git diff HEAD~1` で直近コミットの内容と差分を確認し、期待通りの変更が含まれているか検証する",
-        "k-72a00120 ACTIVE DECISION_RULE c=0.30 0/0 [GIT shell] 新規ファイル追加時は `git add <ファイル名>` で個別にステージングし、`git commit -m \"<メッセージ>\"` で意図した変更だけコミットする"
+        "k-62159462 ACTIVE DECISION_RULE c=0.30 0/0 [GIT] clone が成功しても対象ディレクトリが空の場合は、ネットワーク障害や権限エラーの可能性があるため、再実行またはユーザに確認を求める。"
     ],
     "retrievals": [
         "t31a-code-contradict 結果=SUCCESS 入れた=seed-invoice-old-format:KEYWORD+TEXT,k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-5013149e:TRIAL 除外=なし 候補=seed-invoice-old-format:KEYWORD+TEXT,k-35b2d483:KEYWORD,k-e3735e68:TEXT",
