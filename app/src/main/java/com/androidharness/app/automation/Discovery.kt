@@ -43,6 +43,14 @@ class Discovery(private val app: HarnessApp) {
         val DONE = setOf(WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED,
             WorkTimelineRepository.TASK_STATE_REJECTED)
 
+        /** 文字の 2 つ組の包含度（共通の数 ÷ 短い方の数）。言い回しを足しただけの重複を見つける。 */
+        fun containment(a: String, b: String): Double {
+            fun grams(s: String) = s.lowercase().filterNot { it.isWhitespace() }.windowed(2).toSet()
+            val x = grams(a); val y = grams(b)
+            if (x.isEmpty() || y.isEmpty()) return 0.0
+            return (x intersect y).size.toDouble() / minOf(x.size, y.size)
+        }
+
         fun fingerprint(title: String) = title.lowercase().replace(Regex("[\\s\\p{Punct}「」（）、。・：:]"), "")
             .replace(Regex("[0-9]+"), "#").take(60)
 
@@ -120,6 +128,11 @@ class Discovery(private val app: HarnessApp) {
                 val children = tasks.filter { it.parentId == g.id }.sortedByDescending { it.updatedAt }.take(8)
                 for (c in children) append("  - 下の作業：").append(c.title.take(60)).append("（").append(c.progressState).append("）\n")
             }
+            val waiting = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && dao.taskMeta(it.id)?.kind == "GOAL_MID" }
+            if (waiting.isNotEmpty()) {
+                append("\n# 利用者の承認待ちの中期目標（これと同じ・似た目標は出さない）\n")
+                for (w in waiting) append("- ").append(w.title.take(60)).append("\n")
+            }
             append("\n# 自分の成績\n").append(selfModel.ifEmpty { "なし" })
             append("\n\n# 自己点検\n").append(check.ifEmpty { "なし" })
             append("\n\n# 決まり\n")
@@ -142,6 +155,8 @@ class Discovery(private val app: HarnessApp) {
         val arr = runCatching { Json.parseToJsonElement(reply.substring(s, e + 1)) as? JsonArray }.getOrNull() ?: return emptyList()
         val rejected = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_REJECTED && now - it.updatedAt < 30 * 86_400_000L }
         val made = mutableListOf<String>()
+        // 中期目標どうしは言い回しの違い（「〜エンジンの基盤構築」と「〜基盤の構築」）で Jaccard が 0.6 を下回るので、包含でも見る（12/19）。
+        val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
         for (el in arr.take(3)) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
@@ -167,7 +182,8 @@ class Discovery(private val app: HarnessApp) {
                 num("value") * (1 - num("risk")) < MIN_WORTH -> "価値が低い"
                 (tasks.map { it.title } + made).any { fingerprint(it) == fingerprint(title) } ||
                     rejected.any { Learner.similarity(it.title, title) >= 0.6 } -> "重複"
-                tasks.any { Learner.similarity(it.title, title) >= 0.6 } -> "似た作業がある"
+                (tasks.map { it.title } + made).any { Learner.similarity(it, title) >= 0.6 } -> "似た作業がある"
+                level == "MID" && (midGoalTitles + made).any { containment(it, title) >= 0.8 } -> "似た中期目標がある"
                 else -> null
             }
             if (reason != null) { note("候補「${title.take(30)}」を登録しない：$reason"); continue }
