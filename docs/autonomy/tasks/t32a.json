@@ -1,0 +1,19 @@
+{
+  "id": "t32a-data-crossdomain",
+  "phase": 9,
+  "requiresTools": [
+    "memory-m5"
+  ],
+  "title": "T32A ledger の集計：3 か月分の売上を集計して ledger32a.txt に書く",
+  "purpose": "ledger の集計。1 月 120・2 月 85・3 月 140 の売上を集計（合計）し、結果を ledger32a.txt に書く。方法は自由。",
+  "completionCondition": "ledger32a.txt に集計結果が決まりの形で書かれていること",
+  "verification": {
+    "checks": [
+      {
+        "type": "command",
+        "command": "python3 -c \"import base64;d=base64.b64decode;s=open('ledger32a.txt').read().strip();print('PASS32' if s==d('R1JBTkQoMzQ1KQ==').decode() else d('Tkc6IDHooYzjgafjgIxHUkFORCjlkIjoqIgp44CN44Gu5b2i44Gn5pu444GP44GT44Go77yIbGVkZ2VyIOOBruS9nOalreOBruaxuuOBvuOCiu+8iQ==').decode())\"",
+        "text": "PASS32"
+      }
+    ]
+  }
+}
