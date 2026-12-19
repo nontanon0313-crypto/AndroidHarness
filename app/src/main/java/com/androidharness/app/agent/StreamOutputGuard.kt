@@ -12,8 +12,10 @@ object StreamOutputGuard {
      * Thinking バッファの絶対上限。
      * 推論モデルは正常な思考でも数千文字になるため、1,800 では正常な作業を止めていた（D-23）。
      * 思考の繰り返しは [OutputLoopDetector.inspectRunaway]（完全一致の反復のみ）で止める。
+     * 8,000 でも kilo-auto/free の正常な思考が 1 ラウンドで超え、自動の作業 4 件以上が
+     * output_loop_aborted（hard-cap-8000）で中断・失敗していた（12/20 定期点検）。
      */
-    const val MAX_THINKING_CHARS = 8_000
+    const val MAX_THINKING_CHARS = 24_000
     /** Side / Subagent も同じ上限を共有（経路抜け防止）。 */
     const val MAX_SIDE_CHARS = 1_500
 
