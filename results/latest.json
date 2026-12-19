@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-20T06:03:43.783937+09:00",
+    "generatedAt": "2026-12-20T06:18:53.892022+09:00",
     "appSha": "0a53654",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797713618323,
+    "resumptionLastRun": 1797714518420,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 62,
-    "learned": 51,
+    "learned": 52,
     "health": {
-        "lastTick": 1797714223639,
+        "lastTick": 1797715133813,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -85,10 +85,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 225,
-    "knowledgeByStatus": "ACTIVE=199 SUSPECT=6 RETIRED=20",
-    "linkCount": 98,
-    "linksByRelation": "CONTRADICTS=9 DERIVED_FROM=40 SIMILAR=43 SOLVES=6",
+    "knowledgeCount": 228,
+    "knowledgeByStatus": "ACTIVE=202 SUSPECT=6 RETIRED=20",
+    "linkCount": 106,
+    "linksByRelation": "CONTRADICTS=9 DERIVED_FROM=43 SIMILAR=46 SOLVES=8",
     "contradictions": [
         "k-851db0ab ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）",
         "k-87ea1c52 ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）",
@@ -101,6 +101,9 @@
         "k-145f737c ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "k-9238876c ACTIVE PITFALL c=0.30 0/0 [CODE shell mkdir .harness-scratch log_emotion] テスト実行時に書き込み先ディレクトリが存在しないとエラーになるので、事前に `mkdir -p <dir>`（例: .harness-scratch）でディレクトリを作成しておく必要がある。",
+        "k-10d070ea ACTIVE PROCEDURE c=0.30 0/0 [CODE shell python3 -c sys.path emotion_state.py] `python3 -c` でモジュールを実行する際は、`sys.path.insert(0, '.')` を最初に書き、ワークスペースのルートをインポートパスに追加する。",
+        "k-92a9eb34 ACTIVE PROCEDURE c=0.30 0/0 [CODE log_emotion emotion_state.py grep shell] log_emotion を実装したら、`grep` で `def log_emotion` が emotion_state.py に存在することを確認してから `python3 -c` で呼び出す。",
         "k-a8999061 ACTIVE FACT c=0.30 0/0 [CODE world.py] World クラスの最小実装は、コンストラクタで width, height を受け取り `agents=[]`、`turn_counter=0` を初期化し、`tick()` で `self.turn_counter += 1` だけを行うこと。",
         "k-87ea1c52 ACTIVE DECISION_RULE c=0.30 0/0 [CODE grep pattern class World def tick] `grep` で `class World` と `def tick` が見つかったら、初回確認として追加テストや再実行を行わずに作業完了と判定できる。",
         "k-851db0ab ACTIVE PROCEDURE c=0.30 0/0 [CODE grep pattern class World def tick] 新規に Python ファイルを書き込んだら、`grep \"(class World|def tick)\"` でクラス定義とメソッドが正しく記述されているか確認する。期待した行が出れば実装が目的どおりか即座に判断できる。",
@@ -247,10 +250,7 @@
         "k-f4f9d5fc ACTIVE DECISION_RULE c=0.45 1/1 [CODE shell read_file] 初回実行後にread_fileで取得した出力が期待した数値（例: 42）と一致すれば、再実行や追加検証を行わず完了と判定できる。",
         "k-9c16c90d ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] 実行後に `sha256sum r23b.txt` で出力ファイルのハッシュを取得し、事前に期待したハッシュと比較して一致すれば、余計な空白や改行の影響を検証できる。",
         "k-9c08ea5e ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] calc23b.py を書いたら、shellで `python3 calc23b.py` を実行し、終了コードが0かつ標準出力が期待通りか確認することで、実行失敗を早期に検出できる。",
-        "k-fe6c4671 ACTIVE DECISION_RULE c=0.30 0/0 [CODE write_file shell] stdout が期待数値かつハッシュ比較が一致したら、再実行や追加検証を行わずに作業完了と判断できる。",
-        "k-b21c603c ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] shellで sha256sum などを実行し、生成された出力ファイルのハッシュを取得し、期待ハッシュと比較して内容の正確性を検証する。",
-        "k-9a378442 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] Pythonスクリプト実行後、shellの stdout が期待する数値（例: 87）と一致するか確認し、一致すれば次のハッシュ検証へ進む。",
-        "k-cb3ed451 ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] 簡単な算術スクリプトは、write_file後に即座にshellで実行し、生成された出力ファイルが存在すれば追加のread_file検証を省略できる。"
+        "k-fe6c4671 ACTIVE DECISION_RULE c=0.30 0/0 [CODE write_file shell] stdout が期待数値かつハッシュ比較が一致したら、再実行や追加検証を行わずに作業完了と判断できる。"
     ],
     "retrievals": [
         "selfdiag-12200548 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-98464168:KEYWORD,k-8a57be2a:KEYWORD,k-d488d671:KEYWORD,k-ed50e1c2:TRIAL 除外=矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-98464168:KEYWORD,k-8a57be2a:KEYWORD,k-d488d671:KEYWORD,k-b341ae44:KEYWORD+GOAL,k-b128664b:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-7adb5e88:KEYWORD,k-ab3fca8a:KEYWORD,k-ad6cbbd8:KEYWORD,k-e10bece1:KEYWORD,k-9c485b29:KEYWORD+GOAL+LINK,k-452c7980:KEYWORD+G",
