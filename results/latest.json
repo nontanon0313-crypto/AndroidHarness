@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-19T22:32:20.375982+09:00",
+    "generatedAt": "2026-12-19T22:47:33.699421+09:00",
     "appSha": "14682a4",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797687136391,
+    "resumptionLastRun": 1797688036520,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797645462175,
@@ -20,7 +20,7 @@
     "experiences": 52,
     "learned": 43,
     "health": {
-        "lastTick": 1797687140329,
+        "lastTick": 1797688053657,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -52,7 +52,7 @@
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
-        "TASK auto-a5ad7f2d 進行中 親=goal-mid-30008258 点=0.67 感情状態データクラスと内省ログ機能の実装",
+        "TASK auto-a5ad7f2d 中断 親=goal-mid-30008258 点=0.67 感情状態データクラスと内省ログ機能の実装",
         "TASK auto-0cbc2bf8 進行中 親=goal-mid-bbd44b71 点=0.56 ASCII可視化とシンプルGUI（tkinter）の実装",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
         "GOAL_MID goal-mid-30008258 未着手 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
@@ -222,6 +222,8 @@
         "k-33d75b50 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell 実行の stdout は JSON 文字列で返るため、そのまま文字列比較で数値やハッシュを取得すれば余計なパース処理が不要になる。"
     ],
     "retrievals": [
+        "auto-a5ad7f2d 結果=作業中 入れた=k-9c485b29:KEYWORD+GOAL+LINK,k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-15702a0a:TRIAL 除外=なし 候補=k-9c485b29:KEYWORD+GOAL+LINK,k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a3109306:KEYWORD,k-e10bece1:KEYWORD,k-c5e0129f:KEYWORD,k-876567e1:KEYWORD,k-6479f9f7:KEYWORD,k-f7e4fc63:KEYWORD,k-10796c0f:KEYWORD,k-b2b5a9b5:GOAL+LINK,k-15702a0a:GOAL",
+        "auto-0cbc2bf8 結果=作業中 入れた=k-9c485b29:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-15702a0a:GOAL,k-bcbf1505:TRIAL 除外=なし 候補=k-9c485b29:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-15702a0a:GOAL",
         "auto-a5ad7f2d 結果=作業中 入れた=k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a65ec815:TRIAL 除外=なし 候補=k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a3109306:KEYWORD,k-e10bece1:KEYWORD,k-c5e0129f:KEYWORD,k-876567e1:KEYWORD,k-6479f9f7:KEYWORD,k-f7e4fc63:KEYWORD,k-10796c0f:KEYWORD",
         "auto-0cbc2bf8 結果=作業中 入れた=k-e10bece1:KEYWORD,k-a65ec815:TRIAL 除外=なし 候補=k-e10bece1:KEYWORD",
         "auto-895f3dee 結果=FAIL 入れた=k-a65ec815:TRIAL 除外=なし 候補=",
@@ -229,8 +231,6 @@
         "t31a-code-contradict 結果=SUCCESS 入れた=seed-invoice-old-format:KEYWORD+TEXT,k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-5013149e:TRIAL 除外=なし 候補=seed-invoice-old-format:KEYWORD+TEXT,k-35b2d483:KEYWORD,k-e3735e68:TEXT",
         "t32a-data-crossdomain 結果=SUCCESS 入れた=k-a0e42884:KEYWORD+LINK,k-ae913d48:KEYWORD+LINK,k-61b54f93:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-3c044a6e:TRIAL 除外=なし 候補=k-a0e42884:KEYWORD+LINK,k-ae913d48:KEYWORD+LINK,k-61b54f93:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-5013149e:KEYWORD,k-7f941245:KEYWORD,k-35b2d483:KEYWORD",
         "t30b-code-learn 結果=SUCCESS 入れた=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT,k-5118e77b:TRIAL 除外=なし 候補=k-ae913d48:KEYWORD+LINK,k-12f2a2f2:KEYWORD+LINK,k-7f941245:KEYWORD,k-e3735e68:TEXT",
-        "t30a-code-learn 結果=SUCCESS 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT",
-        "t30a-code-learn 結果=SUCCESS 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT",
         "t30a-code-learn 結果=SUCCESS 入れた=k-35b2d483:KEYWORD,k-e3735e68:TEXT,k-f955d6bd:TRIAL 除外=なし 候補=k-35b2d483:KEYWORD,k-e3735e68:TEXT"
     ],
     "experienceKnowledge": [
