@@ -1,26 +1,26 @@
 {
-    "generatedAt": "2026-12-20T05:18:11.804463+09:00",
+    "generatedAt": "2026-12-20T05:33:21.572592+09:00",
     "appSha": "0a53654",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797711136554,
+    "resumptionLastRun": 1797711818112,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
     "modelLimits": "24h: 休ませた 24 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=4, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=3}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
-        "CODE: 34 件、成功 85%、初回合格 64%、平均 320641 トークン・48 分、失敗 [TASK_FAILED×5, OUTPUT_LOOP×3, NEEDS_USER_DECISION×2]、モデル別 {kilo-auto/free=10/11, openai/gpt-oss-20b=2/3, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
+        "CODE: 35 件、成功 85%、初回合格 65%、平均 318198 トークン・47 分、失敗 [TASK_FAILED×5, OUTPUT_LOOP×3, NEEDS_USER_DECISION×2]、モデル別 {kilo-auto/free=11/12, openai/gpt-oss-20b=2/3, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
         "GIT: 9 件、成功 100%、初回合格 77%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
         "DATA: 2 件、成功 100%、初回合格 100%、平均 120436 トークン・0 分、失敗 []、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=1/1, kilo-auto/free=1/1}",
         "OTHER: 2 件、成功 100%、初回合格 100%、平均 0 トークン・0 分、失敗 []、モデル別 {}",
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}",
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
-    "experiences": 57,
-    "learned": 48,
+    "experiences": 58,
+    "learned": 49,
     "health": {
-        "lastTick": 1797711491517,
+        "lastTick": 1797712401196,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -65,7 +65,8 @@
         "12/20 03:39 候補「ASCII 可視化と tkinter GUI の実装」を登録しない：似た作業がある",
         "12/20 03:39 発見：候補から 2 件を登録（感情状態データクラスの実装・World クラスとシミュレーションループ実装）",
         "12/20 05:11 自己診断：同じ原因の失敗が 2 件（使用量の上限（Token limit reached）） → 作業 selfdiag-12200511 を作った",
-        "12/20 05:18 自己診断：同じ原因の失敗が 2 件（output_loop_aborted（hard-cap-#）: AI返答#(ツール付#) ツール結果#(エラー#) タ） → 作業 selfdiag-12200518 を作った"
+        "12/20 05:18 自己診断：同じ原因の失敗が 2 件（output_loop_aborted（hard-cap-#）: AI返答#(ツール付#) ツール結果#(エラー#) タ） → 作業 selfdiag-12200518 を作った",
+        "12/20 05:33 自己診断：自分で作った作業の失敗率が 71%（7 件中） → 作業 selfdiag-12200533 を作った"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
@@ -79,11 +80,12 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 216,
-    "knowledgeByStatus": "ACTIVE=191 SUSPECT=5 RETIRED=20",
-    "linkCount": 69,
-    "linksByRelation": "CONTRADICTS=6 DERIVED_FROM=31 SIMILAR=30 SOLVES=2",
+    "knowledgeCount": 219,
+    "knowledgeByStatus": "ACTIVE=193 SUSPECT=6 RETIRED=20",
+    "linkCount": 79,
+    "linksByRelation": "CONTRADICTS=7 DERIVED_FROM=34 SIMILAR=34 SOLVES=4",
     "contradictions": [
+        "k-b128664b ⇔ k-6d4dc958（根拠 selfdiag-12200518@1797711591151）",
         "k-2721cc48 ⇔ k-f6616467（根拠 auto-0cbc2bf8@1797705496737）",
         "k-452c7980 ⇔ k-b2b5a9b5（根拠 auto-0cbc2bf8@1797705496737）",
         "k-2b6f827b ⇔ k-404a6a72（根拠 auto-0cbc2bf8@1797705496737）",
@@ -92,23 +94,26 @@
         "k-145f737c ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
-        "k-17cb6129 ACTIVE PROCEDURE c=0.30 0/0 [CODE self-diagnosis-selfdiag file_info write_file grep] self-diagnosis-selfdiag-12200511.md が無い場合はfile_infoでエラーになり、write_fileで作成後にgrepで見出しを確認する。",
+        "k-b128664b ACTIVE PITFALL c=0.30 0/0 [CODE output_loop_aborted token limit] トークン使用量が上限に達すると output_loop_aborted（hard-cap-####） エラーが発生し、作業が中断される。",
+        "k-6c27e86d ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file grep] write_file で自己診断レポートを書き出した後、grep で \"^## (起きたこと|原因|対策（作業の進め方）|プログラムの提案)\" を検索し、全ての見出しが存在することを確認する。",
+        "k-4ebeabba ACTIVE FACT c=0.30 0/0 [CODE self-diagnosis] 自己診断レポートの Markdown では必ず「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の見出しを使用する。",
+        "k-17cb6129 ACTIVE PROCEDURE c=0.30 1/1 [CODE self-diagnosis-selfdiag file_info write_file grep] self-diagnosis-selfdiag-12200511.md が無い場合はfile_infoでエラーになり、write_fileで作成後にgrepで見出しを確認する。",
+        "k-b341ae44 ACTIVE PITFALL c=0.30 2/2 [CODE test_world.py import] テストファイル `test_world.py` が `from world import World` と書いているが、実際の実装は `world/world.py` にあるためインポートエラーになる。テスト側か実装側のパスを統一し、必要なら PYTHONPATH を設定するかインポート文を `from world.world import World` に修正する。",
+        "k-1ef0c0c5 ACTIVE PITFALL c=0.30 2/2 [CODE emotion state introspection emotion_state] emotion/state.py と emotion/introspection.py に EmotionState/IntrospectionLog が既に存在するのに、ルートに emotion_state.py を重複作成し import パスを誤らせた。",
+        "k-47396bc7 ACTIVE PITFALL c=0.30 1/1 [CODE write_file pytest.py edit_file pytest.py shell pytest -q] pytest 用のシェルスクリプトを作成したが、shebang が実行環境に合っていないか実行権限が不足していたため、`pytest -q` が exit code 126 で失敗した。作成後は `chmod +x` と shebang を実際の Python 実行ファイル（例: /system/bin/sh → p",
+        "k-e3735e68 SUSPECT PROCEDURE c=0.40 2/4 [CODE calc23d.py r23d.txt shell] calc23d.py を python3 で実行した際、標準出力は JSON 文字列で「数値\\nSHA256ハッシュ」の形になることを前提に、1 行目の数値と 2 行目のハッシュを取得して検証する。",
+        "k-6d8e3125 ACTIVE PITFALL c=0.30 1/1 [CODE pytest emotion_state pip_install pkg_install] pytest が無い環境で emotion_state.py のテストを pytest 前提で作成し、pip install pytest や pkg_install を繰り返してもインストールできず output_loop_aborted に陥った。",
         "k-e8522a5f ACTIVE DECISION_RULE c=0.30 0/0 [CODE self-diagnosis-selfdiag grep] grepで「^## (原因|対策|起きたこと|プログラムの提案)」が4件ヒットすれば自己診断ファイルの確認は完了。",
         "k-278b5205 ACTIVE FACT c=0.30 0/0 [CODE self-diagnosis-selfdiag write_file] 自己診断レポートは self-diagnosis-selfdiag-12200511.md に「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の4見出しを書く。",
-        "k-b341ae44 ACTIVE PITFALL c=0.30 1/1 [CODE test_world.py import] テストファイル `test_world.py` が `from world import World` と書いているが、実際の実装は `world/world.py` にあるためインポートエラーになる。テスト側か実装側のパスを統一し、必要なら PYTHONPATH を設定するかインポート文を `from world.world import World` に修正する。",
         "k-e10bece1 SUSPECT PROCEDURE c=0.28 1/4 [CODE kakeibo.py kakeibo.json] add コマンドは、kakeibo.json が存在しない場合は空の JSON 配列 [] を作成し、読み込んだ後に {'date':日付,'amount':int(金額),'category':分類} を配列に追加して上書き保存する。",
-        "k-1ef0c0c5 ACTIVE PITFALL c=0.30 1/1 [CODE emotion state introspection emotion_state] emotion/state.py と emotion/introspection.py に EmotionState/IntrospectionLog が既に存在するのに、ルートに emotion_state.py を重複作成し import パスを誤らせた。",
         "k-452c7980 ACTIVE PITFALL c=0.30 1/1 [CODE shell] shell 実行時に separate sandbox でネットワークが無く、コードのインデント確認や実行結果の読み取りができず、エラー原因の切り分けが困難になる。",
         "k-7adb5e88 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] shell 実行で exit code が 0 かつ stdout の JSON デコード結果が期待した合計値（例: 17）であれば、再実行や追加検証を行わず作業完了と判定できる。",
         "k-37243cd0 ACTIVE PITFALL c=0.30 0/0 [CODE shell \"python3 -m pytest -q\"] Android のサンドボックスでは pytest ラッパーより `python3 -m pytest` を直接呼び出す方が確実。ラッパーが機能しない場合は、`python3 -m pytest -q` に切り替えて実行し、パスやモジュール検索が正しく行われるか確認する。",
-        "k-47396bc7 ACTIVE PITFALL c=0.30 0/0 [CODE write_file pytest.py edit_file pytest.py shell pytest -q] pytest 用のシェルスクリプトを作成したが、shebang が実行環境に合っていないか実行権限が不足していたため、`pytest -q` が exit code 126 で失敗した。作成後は `chmod +x` と shebang を実際の Python 実行ファイル（例: /system/bin/sh → p",
         "k-b35e5100 ACTIVE PITFALL c=0.30 0/2 [CODE write_file] write_file でコードを上書きした直後に内容を確認せずに次のステップへ進むと、文字化けや構文エラーが残りコンパイルが失敗する。",
         "k-9c485b29 SUSPECT PITFALL c=0.15 0/3 [CODE shell world/__init__.py] world ディレクトリに __init__.py が無いと、`import world.xxx` がモジュール探索エラーになり、実行が停止する。",
         "k-348bb49c ACTIVE PITFALL c=0.30 0/1 [CODE token] トークン使用量が上限に達するとタスクが強制終了するため、作業はトークン上限を意識して小分けにし、進行中に残量をモニタリングする必要がある。",
         "k-b2b5a9b5 ACTIVE PITFALL c=0.30 0/2 [CODE shell world/world.py] shell コマンド実行時に作業ディレクトリが期待とずれ、`ls world/world.py` などのパスが見つからずエラーになる。",
-        "k-e3735e68 ACTIVE PROCEDURE c=0.40 2/4 [CODE calc23d.py r23d.txt shell] calc23d.py を python3 で実行した際、標準出力は JSON 文字列で「数値\\nSHA256ハッシュ」の形になることを前提に、1 行目の数値と 2 行目のハッシュを取得して検証する。",
         "k-6d4dc958 ACTIVE PITFALL c=0.30 0/0 [CODE pkg_search search_files pytest output_loop_aborted] pkg_search/search_files で pytest が無くネットワークも無いと確認した後も pytest 依存のテスト方針を変えず output_loop_aborted となった。",
-        "k-6d8e3125 ACTIVE PITFALL c=0.30 0/0 [CODE pytest emotion_state pip_install pkg_install] pytest が無い環境で emotion_state.py のテストを pytest 前提で作成し、pip install pytest や pkg_install を繰り返してもインストールできず output_loop_aborted に陥った。",
         "k-677dfad1 ACTIVE PITFALL c=0.30 0/2 [GIT 403 Pull requests fine-grained PAT] 細粒度 PAT は Authorization ヘッダーでスコープを返さないため、API だけで権限を確認できず 403 が出ることがある。GitHub 設定画面で `pull_requests: write` を付与したトークンを使用する。",
         "k-2b6f827b ACTIVE PITFALL c=0.30 0/0 [CODE ask_user] ask_user でユーザー回答が 5 分以内に来ないと自動で「タスク完了」にするため、意図せず不完全な実装で終了するリスクがある。",
         "k-2721cc48 ACTIVE PITFALL c=0.30 0/0 [CODE write_file 文字列] 文字列を heredoc で書く際、改行やインデントで Python の構文エラー（IndentationError）が発生しやすく、トークン数が膨らんでしまう。",
@@ -238,12 +243,10 @@
         "k-44cd24ac RETIRED DECISION_RULE c=0.30 0/0 [CODE shell] shellの終了コードが0かつ標準出力に期待する文字列（例: '答え: 60'）が含まれていれば、コードの更なる修正は不要と判断できる。",
         "k-6284b3de ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file] ファイルに書き込む際は文字列リテラルで記述し、b'...' のようなバイトリテラルを避けるとPython実行時のSyntaxErrorを防げる。",
         "k-f6616467 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell] shell実行でエラーが出たら、stderrを確認し、SyntaxError等の原因行を特定してコードを修正し、再実行する。",
-        "k-06746f45 ACTIVE PITFALL c=0.30 0/0 [CODE shell] 検証コマンドが参照するファイルパスが実際の生成場所とずれていると、正しいファイルのハッシュが取得できず不合格になる。シェル実行前に対象ファイルが期待通りのディレクトリに存在するか、絶対パス/相対パスを再確認する。",
-        "k-c1760a9f ACTIVE PITFALL c=0.30 0/0 [CODE write_file] スクリプトが標準出力に余計な文字列（例: デバッグ用のプレフィックスや数字）を出力すると、期待した数値だけが書き込まれずハッシュがずれる。print 文は必要なデータだけを出すようにし、余計な文字列が混入しないことを事前に確認する。",
-        "k-a55707d1 ACTIVE PITFALL c=0.30 0/0 [CODE write_file] ファイルを書き換える際に上書きが完全に行われていないと、前回の残余データが残りハッシュが不一致になる。write_file で上書きした後は必ずファイルサイズや内容を確認し、余分なバイトがないか検証する。",
-        "k-615641c1 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell read_file] Pythonスクリプトを実行した後、read_fileで生成された出力ファイルの内容を取得し、期待した計算結果（例: 91）と一致するか確認することで、正しく出力できたかを検証できる。"
+        "k-06746f45 ACTIVE PITFALL c=0.30 0/0 [CODE shell] 検証コマンドが参照するファイルパスが実際の生成場所とずれていると、正しいファイルのハッシュが取得できず不合格になる。シェル実行前に対象ファイルが期待通りのディレクトリに存在するか、絶対パス/相対パスを再確認する。"
     ],
     "retrievals": [
+        "selfdiag-12200518 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL,k-47396bc7:KEYWORD+GOAL+LINK,k-17cb6129:TRIAL 除外=矛盾で負け=1 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL,k-47396bc7:KEYWORD+GOAL+LINK,k-37243cd0:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-6d4dc958:KEYWORD+GOAL,k-7adb5e88:KEYWORD,k-e10bece1:KEYWORD,k-9c485b29:KEYWORD+GOAL+LINK,k-452c7980:KEYWORD+GOAL+LINK,k-278b5205:",
         "selfdiag-12200511 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-7adb5e88:KEYWORD,k-e10bece1:KEYWORD,k-452c7980:KEYWORD+GOAL+LINK,k-b341ae44:TRIAL 除外=矛盾で負け=2 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-7adb5e88:KEYWORD,k-e10bece1:KEYWORD,k-452c7980:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-677dfad1:KEYWORD,k-01119db9:KEYWORD,k-fa2ddb94:KEYWORD,k-0a1749b6:KEYWORD,k-1058ef98:KEYWORD,k-4d0e62bc:KEYWORD,k-96c7080c:KEYWORD,k-505e7678:KE",
         "auto-24012bf6 結果=FAIL 入れた=k-9c485b29:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-6d8e3125:GOAL+LINK,k-b35e5100:GOAL+LINK,k-6d4dc958:TRIAL 除外=矛盾で負け=1 候補=k-b2b5a9b5:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-6d8e3125:GOAL+LINK,k-b35e5100:GOAL+LINK,k-2721cc48:GOAL+LINK,k-1058ef98:KEYWORD,k-657e30f0:KEYWORD,k-96c7080c:KEYWORD,k-72a00120:KEYWORD,k-1ef0c0c5:GOAL+LINK,k-452c7980:GOAL+LINK,k-fb9d2d57:GOAL+LINK,k-6d4dc958:GOAL,k-2b6",
         "auto-24012bf6 結果=FAIL 入れた=k-9c485b29:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-b35e5100:GOAL+LINK,k-2721cc48:GOAL+LINK,k-2b6f827b:TRIAL 除外=矛盾で負け=1 候補=k-b2b5a9b5:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-b35e5100:GOAL+LINK,k-2721cc48:GOAL+LINK,k-1058ef98:KEYWORD,k-657e30f0:KEYWORD,k-96c7080c:KEYWORD,k-72a00120:KEYWORD,k-452c7980:GOAL+LINK,k-fb9d2d57:GOAL+LINK,k-2b6f827b:GOAL,k-348bb49c:GOAL,k-15702a0a:GOAL",
@@ -252,10 +255,10 @@
         "auto-b37fa18f 結果=FAIL 入れた=k-e10bece1:KEYWORD,k-b35e5100:GOAL+LINK,k-9c485b29:GOAL+LINK,k-677dfad1:KEYWORD 除外=種類が違う=2 候補=k-e10bece1:KEYWORD,k-b35e5100:GOAL+LINK,k-9c485b29:GOAL+LINK,k-677dfad1:KEYWORD,k-a7340eeb:KEYWORD,k-5118e77b:KEYWORD,k-f373b0a5:KEYWORD,k-ab3fca8a:KEYWORD,k-a3109306:KEYWORD,k-fa2ddb94:KEYWORD,k-0a1749b6:KEYWORD,k-96c7080c:KEYWORD,k-c5e0129f:KEYWORD,k-ad6cbbd8:KEYWORD,k-b3422993:KEYWORD,k-a829dcb6:",
         "auto-0cbc2bf8 結果=FAIL 入れた=k-9c485b29:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-15702a0a:GOAL,k-bcbf1505:TRIAL 除外=なし 候補=k-9c485b29:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-15702a0a:GOAL",
         "auto-a5ad7f2d 結果=FAIL 入れた=k-9c485b29:KEYWORD+GOAL+LINK,k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-15702a0a:TRIAL 除外=なし 候補=k-9c485b29:KEYWORD+GOAL+LINK,k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a3109306:KEYWORD,k-e10bece1:KEYWORD,k-c5e0129f:KEYWORD,k-876567e1:KEYWORD,k-6479f9f7:KEYWORD,k-f7e4fc63:KEYWORD,k-10796c0f:KEYWORD,k-b2b5a9b5:GOAL+LINK,k-15702a0a:GOAL",
-        "auto-a5ad7f2d 結果=FAIL 入れた=k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a65ec815:TRIAL 除外=なし 候補=k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a3109306:KEYWORD,k-e10bece1:KEYWORD,k-c5e0129f:KEYWORD,k-876567e1:KEYWORD,k-6479f9f7:KEYWORD,k-f7e4fc63:KEYWORD,k-10796c0f:KEYWORD",
-        "auto-0cbc2bf8 結果=FAIL 入れた=k-e10bece1:KEYWORD,k-a65ec815:TRIAL 除外=なし 候補=k-e10bece1:KEYWORD"
+        "auto-a5ad7f2d 結果=FAIL 入れた=k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a65ec815:TRIAL 除外=なし 候補=k-882e26ca:KEYWORD,k-677dfad1:KEYWORD,k-78c268c2:KEYWORD,k-a7340eeb:KEYWORD,k-a3109306:KEYWORD,k-e10bece1:KEYWORD,k-c5e0129f:KEYWORD,k-876567e1:KEYWORD,k-6479f9f7:KEYWORD,k-f7e4fc63:KEYWORD,k-10796c0f:KEYWORD"
     ],
     "experienceKnowledge": [
+        "selfdiag-12200518 SUCCESS first=true 235121tok 1分 k=k-1ef0c0c5,k-6d8e3125,k-b341ae44,k-47396bc7,k-17cb6129",
         "selfdiag-12200511 SUCCESS first=true 156581tok 1分 k=k-1ef0c0c5,k-7adb5e88,k-e10bece1,k-452c7980,k-b341ae44",
         "auto-24012bf6 FAIL first=true 886119tok 3分 k=k-b2b5a9b5,k-9c485b29,k-e10bece1,k-b35e5100,k-348bb49c",
         "auto-b37fa18f FAIL first=true 280754tok 2分 k=k-e10bece1,k-b35e5100,k-9c485b29,k-677dfad1",
