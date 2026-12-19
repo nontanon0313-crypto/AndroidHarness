@@ -2668,10 +2668,52 @@ class AgentEngine(
      * ツールラウンド後の無進捗・同一判断を評価する。
      * run() の channelFlow から分離し、JVM の Method too large を避ける。
      */
+    /** 会話ごとの「同じ種類の誤り」の回数（12/20：書き方を変えても IndentationError が続き、1 作業で 272 万トークン）。 */
+    private val repeatedErrors = java.util.concurrent.ConcurrentHashMap<String, MutableMap<String, Int>>()
+    private val ERROR_CLASS = Regex("\\b([A-Z][A-Za-z]*(?:Error|Exception))\\b|exit code ([1-9][0-9]*)")
+
+    /**
+     * 道具の結果に同じ種類の誤り（IndentationError・exit code 2 など）が続いたら、やり方を変えさせる。
+     * 4 回目：同じ直し方を続けず、実際の中身を確かめるか別の書き方にする、と伝える。
+     * 6 回目（自動の作業）：今のモデルを 2 時間休ませ、別のモデルに切り替える（字下げを崩すモデルの繰り返しを断つ）。
+     * 8 回目（自動の作業）：作業を終えて、試したことと原因の見立てを書かせる（確認不合格→中断→後で再開）。
+     * 誤りの無い回があれば、回数を 1 つずつ減らす。
+     */
+    private fun repeatedErrorGuard(sessionId: String, calls: List<ToolCallData>, results: Map<String, ToolResult>,
+                                   background: Boolean, config: ProviderConfig): String? {
+        val counts = repeatedErrors.getOrPut(sessionId) { mutableMapOf() }
+        val failing = calls.mapNotNull { results[it.id] }.filter { !it.ok }
+        if (failing.isEmpty()) {
+            counts.keys.toList().forEach { k -> counts[k] = (counts.getValue(k) - 1).also { if (it <= 0) counts.remove(k) } }
+            return null
+        }
+        val classes = failing.flatMap { r -> ERROR_CLASS.findAll(r.output.take(4000)).map { m -> m.groupValues[1].ifEmpty { "exit code " + m.groupValues[2] } }.toList() }.toSet()
+        var note: String? = null
+        for (c in classes) {
+            val n = (counts[c] ?: 0) + 1
+            counts[c] = n
+            note = when {
+                n == 4 -> "SYSTEM: 同じ種類の誤り（$c）が $n 回続いています。同じ直し方を繰り返さないでください。" +
+                    "まず実際の中身を 1 回で確かめる（例：python3 -c \"print(repr(open('対象').read()[:400]))\" で字下げや改行を見る）か、" +
+                    "書き方そのものを変える（ファイル全体を Python の文字列から書き出す、短い部分に分ける、別の道具を使う）。"
+                n == 6 && background -> {
+                    com.androidharness.app.llm.ModelCooldown.cool(config.id, config.model, 2 * 60 * 60_000L)
+                    "SYSTEM: 同じ種類の誤り（$c）が $n 回続いたため、今のモデル（${config.model}）を 2 時間休ませ、別のモデルに切り替えます。" +
+                        "これまでのやり方を引き継がず、原因を確かめ直してください。"
+                }
+                n >= 8 && background && n % 2 == 0 -> "SYSTEM: 同じ種類の誤り（$c）が $n 回続いています。これ以上同じ作業を続けず、ここで作業を終えてください。" +
+                    "最後の返答に、試したこと・実際の出力・推定した原因・次に試すべき別の方法を書いてください（作業は中断として残り、後で別の方法で再開されます）。"
+                else -> note
+            }
+        }
+        return note
+    }
+
     private fun evaluateToolRoundProgress(
         track: ProgressTrack,
         calls: List<ToolCallData>,
         results: Map<String, ToolResult>,
+        background: Boolean = false,
     ): ProgressEvaluation {
         val currentSignatures = calls.map { toolCallSignature(it) }.toSet()
         val currentOutputs = calls.associate { call -> toolCallSignature(call) to (results[call.id]?.output ?: "") }
@@ -2715,8 +2757,14 @@ class AgentEngine(
                         append(currentOutcome.take(200))
                     }
                     append(" 人手での確認または別方針の指示が必要です。")
-                    append(" 自律再開は禁止です。ユーザーの判断を仰いでください（ask_user）。")
+                    append(if (background) " 作業を終え、試したこと・推定した原因・次の方法を書いてください（中断として残り、後で別の方法で再開されます）。" else " 自律再開は禁止です。ユーザーの判断を仰いでください（ask_user）。")
                 }
+            } else if (!track.strategyChangeRequested && track.sameJudgmentRounds >= 2 && background) {
+                // 自動の作業では利用者に聞けない（質問の道具も渡していない）。やり方を変えさせ、だめなら書いて終えさせる。
+                track.strategyChangeRequested = true
+                pivotMessage = "SYSTEM: 直前と同じ判断・同じ調査を繰り返しています。同じ仮説の再確認は禁止です。" +
+                    "別の方法を 1 つ選んで試すか、試したこと・推定した原因・次の方法を書いて作業を終えてください。"
+                pivotNotice = "同じ判断の繰り返しを検知したため、方法の変更を求めました。"
             } else if (!track.strategyChangeRequested && track.sameJudgmentRounds >= 2) {
                 track.strategyChangeRequested = true
                 track.forceAskUser = true
@@ -2829,11 +2877,17 @@ class AgentEngine(
         else if (calls.any { it.name != "todo_write" }) roundsWithoutTodoUpdate++
 
         // 無進捗・同一判断ループ検出
+        val background = isBackgroundWorkSession(sessionId)
         val progress = evaluateToolRoundProgress(
             progressTrack,
             calls,
             results,
+            background,
         )
+        repeatedErrorGuard(sessionId, calls, results, background, config)?.let { note ->
+            working += ChatMessage(role = Role.USER, text = note)
+            emit(AgentEvent.Notice(note.lineSequence().first().take(160)))
+        }
 
         progress.stopAlert?.let { alert ->
             emit(AgentEvent.Error(alert, recoverable = false))

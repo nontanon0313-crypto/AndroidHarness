@@ -84,7 +84,7 @@ class ModelScout(
             val harness = providers.providers.first().firstOrNull { it.id == com.androidharness.app.llm.HarnessProvider.ID && it.enabled }
                 ?.let { cfg -> (listOf(com.androidharness.app.llm.HarnessProvider.DEFAULT_MODEL) +
                     com.androidharness.app.llm.HarnessProvider.pool.filterValues { it.baseUrl == com.androidharness.app.llm.HarnessProvider.KILO_BASE_URL }.keys)
-                    .distinct().take(3).map { Probe(cfg.id, cfg.name, it, true, 0L, 0.0, null) } }.orEmpty()
+                    .distinct().take(6).map { Probe(cfg.id, cfg.name, it, true, 0L, 0.0, null) } }.orEmpty()
             if (ok.isEmpty() && harness.isEmpty() && badIndent.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
                 results.take(6).joinToString(" / ") { "${it.provider}:${it.model}=${it.error?.take(60)}" }
             // たまたま使用量の上限（429）だったものは外さず、使えるものの後ろに入れて回す（12/16 利用者の決定）。

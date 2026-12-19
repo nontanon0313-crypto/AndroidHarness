@@ -41,6 +41,7 @@ class Housekeeping(private val app: HarnessApp) {
         p.edit().putLong(KEY_LAST_TICK, now).apply()
         runCatching { recoverStalls(now) }.onFailure { note("止まりの検知で誤り: ${it.message}") }
         runCatching { checkNeedsUser(now) }
+        runCatching { watchQuota(now) }
         if (now - p.getLong(KEY_LAST_CLEAN, 0L) > 24 * 60 * 60_000L) {
             runCatching { clean(now) }.onSuccess { p.edit().putLong(KEY_LAST_CLEAN, now).putString(KEY_CLEAN_SUMMARY, it).apply() }
         }
@@ -93,6 +94,29 @@ class Housekeeping(private val app: HarnessApp) {
         }
         val freeMb = runCatching { StatFs(context.filesDir.path).availableBytes / (1024 * 1024) }.getOrDefault(Long.MAX_VALUE)
         if (freeMb < MIN_FREE_MB) needsUser("disk", "端末の空き容量が少なくなっています", "空きが ${freeMb} MB です。作業を続けるには空きが必要です。")
+    }
+
+    /**
+     * 使えるトークンが尽きたら、新しく使えるモデルを探す（12/20 利用者）。
+     * 直近 1 時間に「全部が上限」が 3 回以上あれば、モデル選び（試験つき）をすぐやり直す（1 時間に 1 回まで）。
+     * 設定済みの提供元の一覧は日々変わる（新しい無料モデル・上限の戻ったモデル）ので、それを拾う。鍵の要らない組み込みの無料も回す。
+     * 選び直しても使えるモデルが 1 つも無く、それが 6 時間続いたら、新しい提供元のキーの登録が要る＝利用者にしかできないので通知する。
+     */
+    private suspend fun watchQuota(now: Long) {
+        val p = prefs()
+        if (com.androidharness.app.llm.ModelCooldown.allLimitedSince(60 * 60_000L) < 3) {
+            p.edit().remove("quota_dry_since").apply(); return
+        }
+        if (now - p.getLong("quota_rescout", 0L) < 60 * 60_000L) return
+        p.edit().putLong("quota_rescout", now).apply()
+        val result = runCatching { app.container.modelScout.run() }.getOrElse { "失敗: ${it.message}" }
+        note("トークンが尽きたので、使えるモデルを探し直した：${result.take(160)}")
+        val usable = app.container.modelScout.lastResults().count { it.ok }
+        if (usable > 0) { p.edit().remove("quota_dry_since").apply(); return }
+        val since = p.getLong("quota_dry_since", 0L).takeIf { it > 0 } ?: now.also { p.edit().putLong("quota_dry_since", it).apply() }
+        if (now - since > 6 * 60 * 60_000L) needsUser("quota", "無料のモデルを使い切りました",
+            "6 時間、設定済みの提供元のどのモデルも上限で使えません。新しい提供元のキーを登録すると作業を続けられます。" +
+                "候補（無料枠の条件は登録のときに確認）：Cerebras・Mistral・GitHub Models・NVIDIA（build.nvidia.com）・Cloudflare Workers AI・Google AI Studio。")
     }
 
     /** 利用者が対応しなければ直らない問題だけを通知する。同じ種類は 1 日 1 回。 */

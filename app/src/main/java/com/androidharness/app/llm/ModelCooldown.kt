@@ -30,6 +30,14 @@ object ModelCooldown {
 
     fun recordAllLimited() = record("all_limited", "")
 
+    /** 直近 [ms] ミリ秒に「全部が上限」だった回数。 */
+    fun allLimitedSince(ms: Long): Int {
+        val p = appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE) ?: return 0
+        val from = System.currentTimeMillis() - ms
+        return p.getString("events", "").orEmpty().lines().count { l ->
+            val parts = l.split('\t'); parts.size >= 2 && parts[1] == "all_limited" && (parts[0].toLongOrNull() ?: 0L) > from }
+    }
+
     /** 結果の書き戻し用：直近 24 時間に休ませた回数と、全部が上限だった回数。 */
     fun summary(): String {
         val p = appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE) ?: return ""
