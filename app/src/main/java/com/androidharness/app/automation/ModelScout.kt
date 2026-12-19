@@ -195,8 +195,14 @@ class ModelScout(
         const val PROBE_TIMEOUT_MS = 45_000L
         const val INDENT_SAMPLE = "def f(x):\n    if x:\n        return 1\n    return 0"
 
-        /** 8 個の空白の字下げが残っていれば保てたとみなす（空白 1 つに潰すモデルを見分ける）。 */
-        fun indentKept(note: String): Boolean = Regex("\n {8}return 1").containsMatchIn(note.replace("\r\n", "\n").replace("\t", "        "))
+        /** 「return 1」の行が「if x:」の行より深く、それが 0 より深ければ保てたとみなす（空白 1 つに潰すモデルを見分ける）。 */
+        fun indentKept(note: String): Boolean {
+            val lines = note.replace("\r\n", "\n").replace("\t", "    ").split("\n")
+            fun depth(key: String) = lines.firstOrNull { it.trim().startsWith(key) }?.let { it.length - it.trimStart().length } ?: -1
+            val ifDepth = depth("if x")
+            val retDepth = depth("return 1")
+            return ifDepth > 0 && retDepth > ifDepth
+        }
     }
 }
 
