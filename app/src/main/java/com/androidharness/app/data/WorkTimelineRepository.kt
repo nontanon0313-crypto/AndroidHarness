@@ -786,6 +786,10 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
 
     open suspend fun getWorkTask(id: String): WorkTaskEntity? = dao.getWorkTask(id)
 
+    /** この会話が、自動で動く作業タスク（phase を持つ）の会話か。 */
+    open suspend fun isBackgroundTaskSession(sessionId: String): Boolean =
+        dao.getAllWorkTasks().any { it.sessionId == sessionId && it.phase != null }
+
     /** セッションID に紐付く最新の作業タスクを取得する。 */
     open suspend fun getWorkTaskBySessionId(sessionId: String): WorkTaskEntity? =
         dao.getWorkTaskBySessionId(sessionId)

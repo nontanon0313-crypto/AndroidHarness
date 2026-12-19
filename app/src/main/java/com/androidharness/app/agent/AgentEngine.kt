@@ -1790,6 +1790,13 @@ class AgentEngine(
         .let { if (settings.subagentsEnabled) it else it.without(SUBAGENT_TOOLS) }
         .let { if (settings.storageAccessCards) it else it.without(setOf(com.androidharness.app.tools.StorageAccessTool.NAME)) }
 
+    private val BACKGROUND_DENIED = setOf("ask_user", "request_user_decision")
+
+    /** この会話が、自動で動く作業タスク（phase を持つ）の会話か。 */
+    private suspend fun isBackgroundWorkSession(sessionId: String): Boolean = runCatching {
+        workTimelineRepository.isBackgroundTaskSession(sessionId)
+    }.getOrDefault(false)
+
     private suspend fun roundRequest(
         runRegistry: ToolRegistry,
         conversation: com.androidharness.app.data.ConversationConfig,
@@ -1820,6 +1827,9 @@ class AgentEngine(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
         ).let { all -> if (LeanMode.isLean(config.id, config.model)) all.filter { it.name in LeanMode.CORE_TOOLS } else all }
+            // 12/19：自動で動く作業（利用者の見ていないタスク）では質問の道具を渡さない。止まって再開するたびに同じ質問の
+            // 通知が何度も届いた（3〜4 回）。判断して進めるか、試したことを書いて終える（中断として残り、後で再開される）。
+            .let { all -> if (isBackgroundWorkSession(sessionId)) all.filter { it.name !in BACKGROUND_DENIED } else all }
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
                 modelIdentity(config, options.modelCatalogs) +
