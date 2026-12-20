@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-20T09:00:02.090365+09:00",
+    "generatedAt": "2026-12-20T09:10:27.314664+09:00",
     "appSha": "a06f481",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797724801464,
+    "resumptionLastRun": 1797725418622,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
-    "modelLimits": "24h: 休ませた 43 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=13, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=11, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=8}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 45 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=8}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
     "selfModel": [
         "CODE: 41 件、成功 82%、初回合格 70%、平均 310044 トークン・45 分、失敗 [TASK_FAILED×7, OUTPUT_LOOP×5, EXCEPTION×2]、モデル別 {openai/gpt-oss-20b=3/5, kilo-auto/free=14/16, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 64,
-    "learned": 54,
+    "learned": 55,
     "health": {
-        "lastTick": 1797724297284,
+        "lastTick": 1797725427031,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -90,11 +90,13 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 234,
-    "knowledgeByStatus": "ACTIVE=208 SUSPECT=6 RETIRED=20",
-    "linkCount": 124,
-    "linksByRelation": "CONTRADICTS=9 DERIVED_FROM=49 SIMILAR=56 SOLVES=10",
+    "knowledgeCount": 240,
+    "knowledgeByStatus": "ACTIVE=214 SUSPECT=6 RETIRED=20",
+    "linkCount": 147,
+    "linksByRelation": "CONTRADICTS=11 DERIVED_FROM=55 SIMILAR=71 SOLVES=10",
     "contradictions": [
+        "k-832e7e7b ⇔ k-a8999061（根拠 auto-f1ed7e33@1797724291739）",
+        "k-04def083 ⇔ k-a8999061（根拠 auto-f1ed7e33@1797724291739）",
         "k-851db0ab ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）",
         "k-87ea1c52 ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）",
         "k-b128664b ⇔ k-6d4dc958（根拠 selfdiag-12200518@1797711591151）",
@@ -102,10 +104,15 @@
         "k-452c7980 ⇔ k-b2b5a9b5（根拠 auto-0cbc2bf8@1797705496737）",
         "k-2b6f827b ⇔ k-404a6a72（根拠 auto-0cbc2bf8@1797705496737）",
         "k-72415c37 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）",
-        "k-7dd3e5b3 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）",
-        "k-145f737c ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
+        "k-7dd3e5b3 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "k-b92f0448 ACTIVE PITFALL c=0.30 0/0 [CODE visualizer.py render_grid] `visualizer.py` に `render_grid` を実装したか確認せずに pytest を走らせると、関数未定義でテスト失敗し出力ループが起きる。実装後は `grep -c \"def render_grid\"` 等で存在を検証し、無ければすぐに追加実装する。",
+        "k-ae9ae20e ACTIVE PITFALL c=0.30 0/0 [CODE test_visualizer.py world.py importlib] テストで `importlib.util.spec_from_file_location` を使って `world.py` をロードすると、同名モジュールが二重に作成され属性が期待とずれることがある。標準の `import world` か PYTHONPATH を調整し、モジュールは一度だけ読み込むようにする。",
+        "k-04def083 ACTIVE PITFALL c=0.30 0/0 [CODE visualizer.py world.py render_grid] World クラスに `entities` 属性が無いと、visualizer が `world.entities` で位置取得を試みて AttributeError が発生する。実装前に `world.py` の属性名（例: `agents`）を確認し、コードかテストを合わせること。",
+        "k-7dd8c8f5 ACTIVE PITFALL c=0.30 0/0 [CODE test_visualizer.py read_file edit_file] importlib でモジュールをロードした後、期待属性が無いことが判明したら `hasattr` でチェックし、欠如なら実装を修正してからテストを走らせる。",
+        "k-7bfc6bbb ACTIVE PITFALL c=0.30 0/0 [CODE pytest.py shell] pytest 実行中に repeated_status_answer_suppressed が出るのは、AI がツール結果を無視して同じステータス回答を繰り返すため。ツール出力を必ず確認し次の操作を決めること。",
+        "k-832e7e7b ACTIVE PITFALL c=0.30 0/0 [CODE world.py grep] World クラスに `entities` 属性が無いとテストで \"'World' object has no attribute 'entities'\" が発生し失敗する。実装側で属性名をテストと合わせる必要がある。",
         "k-42837dce ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell で unittest を走らせた際にエラーが出たら、標準出力の最後にインポートエラーや例外が記載されていることが多い。テスト実行前に `python -c \"import world; print(world.__file__)\"` でパスを確認し、必要なら PYTHONPATH を設定してから再実行する。",
         "k-8c942c17 ACTIVE PITFALL c=0.30 0/0 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
         "k-b2a4d4c8 ACTIVE PITFALL c=0.30 0/0 [CODE write_file] write_file が途中で中断されると結果が不明になる。大きな内容を書き込む前にサイズを確認し、書き込み後は read_file で実際に上書きされたか検証する。",
@@ -249,13 +256,7 @@
         "k-73b3d203 ACTIVE FACT c=0.30 0/0 [GIT isolated_git_push] `isolated_git_push` の出力に \"Pushed <hash> to <repo> <branch>\" が含まれていればプッシュ成功と判断できる。ハッシュとブランチ名を確認するだけで OK。",
         "k-6862679b ACTIVE PROCEDURE c=0.30 0/0 [GIT commit] `git commit` 時に作者情報だけ一時的に設定したい場合は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit -m \"…\"` とオプションで上書きすれば、リポジトリ設定を変えずにコミットできる。",
         "k-084e8a32 ACTIVE PITFALL c=0.30 0/0 [GIT shell isolated_git_clone] shell ツールは独立したサンドボックスで実行されるため、isolated_git_clone が作ったディレクトリは見えず `cd sb24` が失敗する。`shell` の `dir` パラメータで作業ディレクトリを指定すべき。",
-        "k-d0ec2090 ACTIVE PITFALL c=0.30 0/0 [CODE calc23d.py shell] Python スクリプトを実行するときは必ず `python3` を指定する。環境によっては `python` が Python 2 を指すことがあり、構文エラーや期待外れの出力になる。",
-        "k-f34a2695 ACTIVE DECISION_RULE c=0.30 0/0 [CODE calc23d.py r23d.txt shell] shell 実行が終了コード 0 を返し、出力された SHA256 ハッシュが r23d.txt の実際のハッシュと一致すれば、追加の read_file 確認は不要とみなす。",
-        "k-fcd8cd18 ACTIVE PROCEDURE c=0.30 0/0 [CODE tally29a.py tally29a.txt] Python スクリプト実行後、read_file で tally29a.txt の内容を確認し、続けて shell で検証コマンドを走らせ、出力が \"PASS29\" という JSON 文字列になることをチェックする手順を取る。",
-        "k-0f7d5998 ACTIVE FACT c=0.30 0/0 [CODE tally29a.txt] tally29a.txt に書かれるべき正しい内容は、12・30・9 の合計である整数「51」だけで、余計な文字や改行を含めてはいけない。",
-        "k-d22275c4 ACTIVE DECISION_RULE c=0.30 0/0 [CODE tally29a.py PASS29] シェル実行で exit code が 0 かつ検証コマンドの出力が JSON 文字列 \"PASS29\" であれば、追加の read_file 確認なしで作業完了と判定できる。",
-        "k-4d27b555 ACTIVE PROCEDURE c=0.30 1/1 [CODE write_file shell] Python スクリプト内で計算結果を書き込む直前に `print(result, hashlib.sha256(str(result).encode()).hexdigest())` と出力させ、外部からその数値とハッシュを取得して検証すれば、書き込み失敗や余計な改行を早期に検出できる。",
-        "k-bc863e2e ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] shell の実行結果が exit code 0 で stdout が「<期待数値>\\n<ハッシュ>」の形式になり、ハッシュが r23e.txt の実際の SHA256 と一致すれば、read_file で再確認せずに完了と判定できる。"
+        "k-d0ec2090 ACTIVE PITFALL c=0.30 0/0 [CODE calc23d.py shell] Python スクリプトを実行するときは必ず `python3` を指定する。環境によっては `python` が Python 2 を指すことがあり、構文エラーや期待外れの出力になる。"
     ],
     "retrievals": [
         "auto-f1ed7e33 結果=FAIL 入れた=k-a8999061:KEYWORD+GOAL,k-c53b377e:KEYWORD+GOAL,k-b341ae44:KEYWORD+PROVEN+GOAL,k-851db0ab:KEYWORD+GOAL+LINK,k-c5957daf:TRIAL 除外=矛盾で負け=2 候補=k-a8999061:KEYWORD+GOAL,k-c53b377e:KEYWORD+GOAL,k-b341ae44:KEYWORD+PROVEN+GOAL,k-851db0ab:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-87ea1c52:KEYWORD+GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-ed50e1c2:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,",
