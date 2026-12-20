@@ -1,14 +1,14 @@
 {
-    "generatedAt": "2026-12-20T09:29:34.226947+09:00",
+    "generatedAt": "2026-12-20T10:05:19.751451+09:00",
     "appSha": "a06f481",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797726567699,
+    "resumptionLastRun": 1797728713862,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
     "modelLimits": "24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
-    "usage": "直近 24 時間：合計 946,967 トークン（59 回）\n・kilo-auto/free: 746,533\n・nvidia/nemotron-3-ultra-550b-a55b:free: 129,234\n・openai/gpt-oss-20b: 39,558\n・openai/gpt-oss-120b: 31,642\n24h: 休ませた 94 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=50, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=6, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=7, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=7}、全部が上限 0 回",
+    "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 43 件、成功 83%、初回合格 72%、平均 303968 トークン・43 分、失敗 [TASK_FAILED×7, OUTPUT_LOOP×5, EXCEPTION×2]、モデル別 {kilo-auto/free=16/18, openai/gpt-oss-20b=3/5, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
         "GIT: 9 件、成功 100%、初回合格 77%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 66,
-    "learned": 56,
+    "learned": 57,
     "health": {
-        "lastTick": 1797726574178,
+        "lastTick": 1797728719606,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -94,10 +94,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 242,
-    "knowledgeByStatus": "ACTIVE=216 SUSPECT=6 RETIRED=20",
-    "linkCount": 151,
-    "linksByRelation": "CONTRADICTS=11 DERIVED_FROM=57 SIMILAR=72 SOLVES=11",
+    "knowledgeCount": 245,
+    "knowledgeByStatus": "ACTIVE=219 SUSPECT=6 RETIRED=20",
+    "linkCount": 157,
+    "linksByRelation": "CONTRADICTS=11 DERIVED_FROM=60 SIMILAR=75 SOLVES=11",
     "contradictions": [
         "k-832e7e7b ⇔ k-a8999061（根拠 auto-f1ed7e33@1797724291739）",
         "k-04def083 ⇔ k-a8999061（根拠 auto-f1ed7e33@1797724291739）",
@@ -111,6 +111,9 @@
         "k-7dd3e5b3 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "k-5d75e7d2 ACTIVE FACT c=0.30 0/0 [CODE log emotion_log.jsonl] log(state) は `emotion_log.jsonl` に 1 行 JSON 形式で `{\"timestamp\":\"...\",\"curiosity\":...,\"boredom\":...,\"satisfaction\":...}` を追記する。",
+        "k-fb1e7d73 ACTIVE PROCEDURE c=0.30 0/0 [CODE src/emotion_state.py] テストファイルから src 配下のモジュールをインポートする際は、`sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), \"..\", \"src\"))` で src ディレクトリをパス先頭に追加する。",
+        "k-95ec7a46 ACTIVE PROCEDURE c=0.30 0/0 [CODE pytest.py] pytest が利用できない環境では、同梱の minimal pytest shim (pytest.py) を用意し、`python3 pytest.py <test_file> -q` で単体テストを実行する。",
         "k-22db037c ACTIVE FACT c=0.30 0/0 [CODE World step] `World.step()` は必ず `list` 型を返すことが求められる。最小実装では `return []` として空リストを返せば合格になる。",
         "k-b09f8837 ACTIVE PITFALL c=0.30 0/0 [CODE src/world.py] 実装ファイルを `src/` 配下に作成した場合、テストやスクリプトからは `from src.world import World` のようにパッケージパスを付けてインポートしないと ImportError が起きる。必要に応じて PYTHONPATH に `src` を追加するか、インポート文を修正する必要がある。",
         "k-b92f0448 ACTIVE PITFALL c=0.30 2/2 [CODE visualizer.py render_grid] `visualizer.py` に `render_grid` を実装したか確認せずに pytest を走らせると、関数未定義でテスト失敗し出力ループが起きる。実装後は `grep -c \"def render_grid\"` 等で存在を検証し、無ければすぐに追加実装する。",
@@ -257,10 +260,7 @@
         "k-afafcd19 ACTIVE PITFALL c=0.30 0/0 [CODE sum.py] sum.py の標準出力に余計な改行や空白が入ると、検証が期待する「整数だけを1行で出力」という形式と合致せず不合格になる。",
         "k-05df7476 ACTIVE PROCEDURE c=0.30 0/0 [CODE sum.py shell] write_fileで作成した sum.py を実行する際、shellツールの標準出力は JSON 文字列でラップされて返るので、数値を比較する前に JSON デコードして中身の文字列を取得する必要がある。",
         "k-cd65d20f RETIRED PITFALL c=0.30 0/0 [CODE calc23c.py] Pythonスクリプトが「答え: 87」のように余計な文字列を出力すると、r23c.txt に書き込む際に期待した数値だけが残らず、SHA256 検証で不合格になる。スクリプトは数値だけ（例: 87）を出力するようにする。",
-        "k-225b9a7c ACTIVE FACT c=0.30 0/0 [CODE calc23c.py r23c.txt] この種の課題では、計算スクリプトは \"calc<番号>c.py\"、結果ファイルは \"r<番号>c.txt\" という名前規則に従うことが期待される。検証システムはファイル名からタスク ID を推測し、正しいハッシュを比較する。",
-        "k-8a04f5b1 ACTIVE PROCEDURE c=0.30 0/0 [CODE shell write_file r23c.txt] calc23c.py を実行した後、shell の標準出力を直接 write_file で r23c.txt に書き込む。write_file は出力文字列をそのまま保存し、余計な改行や空白が付かないようにすることで、ハッシュ検証が確実になる。",
-        "k-73b3d203 ACTIVE FACT c=0.30 0/0 [GIT isolated_git_push] `isolated_git_push` の出力に \"Pushed <hash> to <repo> <branch>\" が含まれていればプッシュ成功と判断できる。ハッシュとブランチ名を確認するだけで OK。",
-        "k-6862679b ACTIVE PROCEDURE c=0.30 0/0 [GIT commit] `git commit` 時に作者情報だけ一時的に設定したい場合は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit -m \"…\"` とオプションで上書きすれば、リポジトリ設定を変えずにコミットできる。"
+        "k-225b9a7c ACTIVE FACT c=0.30 0/0 [CODE calc23c.py r23c.txt] この種の課題では、計算スクリプトは \"calc<番号>c.py\"、結果ファイルは \"r<番号>c.txt\" という名前規則に従うことが期待される。検証システムはファイル名からタスク ID を推測し、正しいハッシュを比較する。"
     ],
     "retrievals": [
         "auto-59a8fa97 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+TEXT+PROVEN+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-832e7e7b:GOAL+LINK,k-b92f0448:TRIAL 除外=矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+TEXT+PROVEN+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-832e7e7b:GOAL+LINK,k-10d070ea:KEYWORD+GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-ed50e1c2:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-347b9abc:",
