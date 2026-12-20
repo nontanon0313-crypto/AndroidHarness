@@ -38,6 +38,10 @@ class ExecutorVerifier(
         }
     }
 
+    /** 長い出力は頭と末尾を残す（unittest -v の「OK」は stderr の末尾に出るため、頭だけ残すと確認が落ちる）。 */
+    private fun clip(s: String): String =
+        if (s.length <= 4000) s else s.take(1000) + "\n…（中略）…\n" + s.takeLast(3000)
+
     private suspend fun runUnlocked(source: ExecutorFs, command: String, timeoutSec: Int): VerificationCommandRun {
         return withContext(Dispatchers.IO) {
             if (!verifier.isInstalled()) {
@@ -58,8 +62,8 @@ class ExecutorVerifier(
             val out = buildString {
                 append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
                 append("exit code: ").append(if (r.timedOut) "killed (timeout)" else r.exit.toString()).append('\n')
-                if (r.stdout.isNotBlank()) append("stdout: ").append(r.stdout.trimEnd().take(4000)).append('\n')
-                if (r.stderr.isNotBlank()) append("stderr: ").append(r.stderr.trimEnd().take(4000)).append('\n')
+                if (r.stdout.isNotBlank()) append("stdout: ").append(clip(r.stdout.trimEnd())).append('\n')
+                if (r.stderr.isNotBlank()) append("stderr: ").append(clip(r.stderr.trimEnd())).append('\n')
             }
             VerificationCommandRun(!r.timedOut && r.exit == 0, out.trimEnd())
         }
