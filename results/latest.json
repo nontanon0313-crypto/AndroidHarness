@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-20T12:21:56.462447+09:00",
+    "generatedAt": "2026-12-20T12:37:02.971070+09:00",
     "appSha": "a06f481",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797736854835,
+    "resumptionLastRun": 1797737822822,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
@@ -20,7 +20,7 @@
     "experiences": 68,
     "learned": 59,
     "health": {
-        "lastTick": 1797736916338,
+        "lastTick": 1797737822767,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -54,7 +54,7 @@
         "12/20 08:54 本体 a06f481 を自動インストールに出した",
         "12/20 09:00 本体 a06f481 を確認なしでインストールした"
     ],
-    "selfCheck": "知識なしの初回合格率=95%（24 件）\n経路 KEYWORD：2 件・初回合格 100%\n経路 LINK：1 件・初回合格 100%\n経路 TEXT：2 件・初回合格 100%\n経路 TRIAL：2 件・初回合格 100%\n該当なし 0/2 件・取りこぼし 0 件・誤適用 0 件",
+    "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：20 件・初回合格 55%\n経路 PROVEN：9 件・初回合格 66%\n経路 GOAL：16 件・初回合格 56%\n経路 LINK：19 件・初回合格 63%\n経路 TRIAL：21 件・初回合格 57%\n経路 TEXT：8 件・初回合格 62%\n該当なし 0/22 件・取りこぼし 6 件・誤適用 14 件\n本文の近さの閾値を 0.12→0.15 に変えた\n苦手：CODE の初回合格 71%（45 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-code-20261220 を作った",
     "discovery": [
         "12/19 17:42 候補「感情モジュールの雛形作成とテスト」を登録しない：長期目標の直下の短期は学習・自己改善だけ",
         "12/19 17:42 発見：候補から 2 件を登録（感情・内省モジュールの設計と実装・仮想世界シミュレーションエンジンの基盤構築）",
@@ -103,9 +103,9 @@
         "GOAL_MID goal-mid-6ca38a1b 未着手 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
-    "textSimilarity": 0.11999999731779099,
-    "knowledgeCount": 250,
-    "knowledgeByStatus": "ACTIVE=224 SUSPECT=6 RETIRED=20",
+    "textSimilarity": 0.14999999105930328,
+    "knowledgeCount": 251,
+    "knowledgeByStatus": "ACTIVE=225 SUSPECT=6 RETIRED=20",
     "linkCount": 169,
     "linksByRelation": "CONTRADICTS=12 DERIVED_FROM=65 SIMILAR=79 SOLVES=13",
     "contradictions": [
@@ -121,6 +121,7 @@
         "k-72415c37 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "d-2d7523d-1797737822685 ACTIVE DECISION c=1.00 0/0 [検索の調整 text_similarity] ［検索の調整］選んだもの=本文の近さの閾値 0.12→0.15／他の候補=据え置き／理由=本文の近さで入れた知識の作業が、知識なしより成績が悪い／前提=知識なしの初回合格率=87%（24 件） / 経路 KEYWORD：20 件・初回合格 55% / 経路 PROVEN：9 件・初回合格 66% / 経路 GOAL：16 件・初回合格 56% / 経路 LINK：19",
         "k-b2323657 ACTIVE PITFALL c=0.30 0/0 [CODE read_file tests/test_world.py] テストファイルのパスが実装と合致していないと File does not exist エラーになる。テストを書き込む前に tests ディレクトリ構成とファイル名 (例: tests/test_world.py) を確認し、必要ならディレクトリを作成またはパスを統一してから read/write を行う。",
         "k-826b7ed5 ACTIVE PITFALL c=0.30 0/0 [CODE list_dir src/simulation] 実装前に対象ディレクトリが存在しないと、list_dir や write_file が失敗する。作業開始時に必要なパス (例: src/simulation) が無い場合は、まず create_dir で作成し、存在を確認してからファイル操作を行うべきです。",
         "k-787d9340 ACTIVE PROCEDURE c=0.30 0/1 [CODE SimpleAgent step random] SimpleAgent の step() は `random.choice([(0,1),(0,-1),(1,0),(-1,0)])` で上下左右のオフセットを選び、現在の position タプルに加算して位置を更新する実装が標準的。",
@@ -269,8 +270,7 @@
         "k-505e7678 ACTIVE PROCEDURE c=0.30 0/0 [GIT isolated_git_clone] isolated_git_clone 後のサンドボックスでは git のグローバル設定が無いため、コミット時は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit …` のようにユーザー情報をコマンド引数で明示する。",
         "k-c5e0129f ACTIVE PITFALL c=0.30 0/0 [GIT sb gitdir-store] 分離環境では .git が `gitdir-store` に格納されるため、`cd sb && git log -1 …` だけではリポジトリが見つからずエラーになる。`git --git-dir=./gitdir-store log -1` など実際の gitdir を指定して実行する。",
         "k-ad6cbbd8 ACTIVE PITFALL c=0.30 0/0 [GIT sb hello.txt] 検証コマンドに `$(git status --porcelain)` を入れると、JSON エンコード時に引用符が抜けてシェル構文エラーになり exit 128 が返る。コマンド置換はシングルクオートで全体を囲むか、適切にエスケープして JSON に渡す。",
-        "k-a980b112 ACTIVE PITFALL c=0.30 0/0 [CODE is_prime.py shell] 検証コマンドの出力に余計な改行や空白が入ると \"PRIME-OK\" と一致せず不合格になるので、出力を正確に比較するかトリムする必要がある。",
-        "k-b3422993 ACTIVE PROCEDURE c=0.30 0/0 [CODE is_prime.py shell] write_file で is_prime.py を作成した直後に、分離サンドボックスの shell で検証コマンドを走らせ、決められた JSON トークンを取得して正当性を確認する。"
+        "k-a980b112 ACTIVE PITFALL c=0.30 0/0 [CODE is_prime.py shell] 検証コマンドの出力に余計な改行や空白が入ると \"PRIME-OK\" と一致せず不合格になるので、出力を正確に比較するかトリムする必要がある。"
     ],
     "retrievals": [
         "auto-20dbaca8 結果=SUCCESS 入れた=k-832e7e7b:KEYWORD+PROVEN+GOAL+LINK,k-04def083:KEYWORD+GOAL+LINK,k-22db037c:KEYWORD+GOAL,k-b09f8837:KEYWORD+GOAL+LINK,k-787d9340:TRIAL 除外=矛盾で負け=3 候補=k-832e7e7b:KEYWORD+PROVEN+GOAL+LINK,k-04def083:KEYWORD+GOAL+LINK,k-22db037c:KEYWORD+GOAL,k-b09f8837:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-c53b377e:KEYWORD+GOAL,k-a8999061:KEYWORD+GOAL,k-851db0ab:KEYWORD+GOAL",
