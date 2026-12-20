@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-21T08:49:48.286380+09:00",
+    "generatedAt": "2026-12-21T08:54:56.515594+09:00",
     "appSha": "5df5c9f",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797810526836,
+    "resumptionLastRun": 1797810835698,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797807560269,
-    "modelLimits": "24h: 休ませた 158 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=50, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=38, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=6, harness|liquid/lfm-3-1.7b:free=5, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=4, harness|nvidia/nemotron-3-ultra-550b-a55b:free=5, harness|nvidia/nemotron-3.5-lightning:free=4, harness|nvidia/nemotron-3.5-super-vl:free=4}、全部が上限 13 回",
+    "modelLimits": "24h: 休ませた 167 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=51, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=39, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=35, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=7, harness|liquid/lfm-3-1.7b:free=6, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=5, harness|nvidia/nemotron-3-ultra-550b-a55b:free=6, harness|nvidia/nemotron-3.5-lightning:free=5, harness|nvidia/nemotron-3.5-super-vl:free=5}、全部が上限 15 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 76 件、成功 81%、初回合格 52%、平均 371924 トークン・29 分、失敗 [TASK_FAILED×15, OUTPUT_LOOP×12, VERIFICATION_FAILED×8]、モデル別 {kilo-auto/free=28/32, nvidia/nemotron-3.5-lightning:free=1/1, nvidia/nemotron-3.5-super-vl:free=13/14, openai/gpt-oss-20b=12/17, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5}",
@@ -20,7 +20,7 @@
     "experiences": 101,
     "learned": 90,
     "health": {
-        "lastTick": 1797810588125,
+        "lastTick": 1797810896360,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -531,7 +531,7 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797810526776,
+            "updatedAt": 1797810835674,
             "workspaceKind": "EXECUTOR",
             "models": "openai/gpt-oss-120b=7323/1",
             "trace": "→ list_dir {\\\"limit\\\":100,\\\"offset\\\":1,\\\"path\\\":\\\".\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕",
@@ -545,10 +545,10 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797810525699,
+            "updatedAt": 1797810834021,
             "workspaceKind": "EXECUTOR",
-            "models": "openai/gpt-oss-20b=6966/1",
-            "trace": "→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕",
+            "models": "openai/gpt-oss-20b=14435/2",
+            "trace": "→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕\n→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"ai/virtual_world\\\"}\n← list_dir（誤り） Directory does not exist: ai/virtual_world [took 0.0s]",
             "children": [],
             "verifications": [],
             "errors": []
