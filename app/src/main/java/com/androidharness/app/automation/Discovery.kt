@@ -174,6 +174,8 @@ class Discovery(private val app: HarnessApp) {
         if (s < 0 || e <= s) { note("発見の応答の形が違う: ${reply.take(100)}"); return emptyList() }
         val arr = runCatching { Json.parseToJsonElement(reply.substring(s, e + 1)) as? JsonArray }.getOrNull() ?: return emptyList()
         val rejected = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_REJECTED && now - it.updatedAt < 30 * 86_400_000L }
+        val failed = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED }
+        val live = tasks - failed.toSet()
         val made = mutableListOf<String>()
         val rejectedNow = mutableListOf<String>()
         // 中期目標どうしは言い回しの違い（「〜エンジンの基盤構築」と「〜基盤の構築」）で Jaccard が 0.6 を下回るので、包含でも見る（12/19）。
@@ -204,9 +206,11 @@ class Discovery(private val app: HarnessApp) {
                 level == "SHORT" && parentKind == "GOAL_LONG" && kind == "TASK" -> "長期目標の直下の短期は学習・自己改善だけ"
                 checks.isEmpty() -> "確認の方法が無い"
                 num("value") * (1 - num("risk")) < MIN_WORTH -> "価値が低い"
-                (tasks.map { it.title } + made).any { fingerprint(it) == fingerprint(title) } ||
+                // 失敗した作業は 1 回だけ出し直せる（12/21：確認の不具合で落ちた作業がすべて「重複」で弾かれ、2 時間以上手が止まった）。
+                failed.count { Learner.similarity(it.title, title) >= 0.6 } >= 2 -> "同じ作業が 2 回失敗"
+                (live.map { it.title } + made).any { fingerprint(it) == fingerprint(title) } ||
                     rejected.any { Learner.similarity(it.title, title) >= 0.6 } -> "重複"
-                (tasks.map { it.title } + made).any { Learner.similarity(it, title) >= 0.6 } -> "似た作業がある"
+                (live.map { it.title } + made).any { Learner.similarity(it, title) >= 0.6 } -> "似た作業がある"
                 level == "MID" && (midGoalTitles + made).any { containment(it, title) >= 0.8 } -> "似た中期目標がある"
                 else -> null
             }
