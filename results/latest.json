@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-20T22:33:09.857515+09:00",
+    "generatedAt": "2026-12-20T22:34:21.410781+09:00",
     "appSha": "6bdf294",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 80,
-    "learned": 69,
+    "learned": 70,
     "health": {
-        "lastTick": 1797773431889,
+        "lastTick": 1797773661132,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -119,10 +119,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "knowledgeCount": 274,
-    "knowledgeByStatus": "ACTIVE=239 SUSPECT=10 RETIRED=25",
-    "linkCount": 223,
-    "linksByRelation": "CONTRADICTS=13 DERIVED_FROM=88 SIMILAR=105 SOLVES=17",
+    "knowledgeCount": 276,
+    "knowledgeByStatus": "ACTIVE=241 SUSPECT=10 RETIRED=25",
+    "linkCount": 226,
+    "linksByRelation": "CONTRADICTS=13 DERIVED_FROM=90 SIMILAR=106 SOLVES=17",
     "contradictions": [
         "k-246e190c ⇔ k-4b29f9a3（根拠 auto-f8f42ad5@1797772312552）",
         "k-432cc26c ⇔ k-4b29f9a3（根拠 auto-075e2afb@1797730603498）",
@@ -136,6 +136,8 @@
         "k-2b6f827b ⇔ k-404a6a72（根拠 auto-0cbc2bf8@1797705496737）"
     ],
     "knowledge": [
+        "k-cc205f9e ACTIVE PITFALL c=0.30 0/0 [CODE delete_file write_file] 既存の `src/emotion.py` を削除して同名パッケージ `src/emotion/` を作成すると、他モジュールの `import emotion` が失敗する。対策は削除前に全インポート箇所を修正し、パッケージ構成に合わせて `from emotion.state import …` へ統一する。",
+        "k-9393e346 ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell コマンドで長い一行実行するとクオートや改行が崩れ、`unexpected EOF` エラーになることがある。対策はコマンドを分割して個別に実行確認し、必要ならシェルスクリプトや `&&` で安全に接続する。",
         "k-5d411a29 ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell の executor サンドボックスの cwd は /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi であり、cd /workspace は失敗する。cd せずそのまま python3 -m unittest … を実行する。",
         "k-246e190c ACTIVE PITFALL c=0.30 0/0 [CODE apply_patch] apply_patch で「*** Add File:」形式を書くと「No file sections found...use --- a/path / +++ b/path headers?」とエラー。必ず「--- a/パス」「+++ b/パス」ヘッダー形式にする。",
         "k-3763a6d9 ACTIVE PITFALL c=0.30 0/2 [CODE World.step test_world.py] step メソッドが位置更新やラップアラウンドを実装せずにテストを走らせると AssertionError が出る。実装前に期待する座標変化を紙に書き、実装後に unittest で検証する。",
@@ -283,9 +285,7 @@
         "k-70471ef1 ACTIVE FACT c=0.30 0/0 [GIT wordcount] `printf 'a bb  ccc\nd\n' > t16.txt` は、スペースが連続していても単語数は 4 とカウントされる入力ファイルを作成できる。",
         "k-db4acfb1 ACTIVE PROCEDURE c=0.30 0/0 [GIT wordcount unittest] unittest の成功判定は、標準出力に \"OK\" が含まれることだけでなく、サブプロセスの終了コードが 0 であることも確認する。",
         "k-a3109306 ACTIVE FACT c=0.30 0/0 [GIT status] コミット後 `git status` が \"nothing to commit, working tree clean\" を示し、`git log -1` にハッシュとメッセージが表示されれば正常に反映されたと判断できる。",
-        "k-4966f22b ACTIVE PROCEDURE c=0.30 0/0 [GIT -c user.name commit] `git -c user.name=... -c user.email=... commit -m \"<msg>\"` とすれば、ローカル設定が無くても一時的に作者情報を指定してコミットできる。",
-        "k-fdb2faad ACTIVE PROCEDURE c=0.30 0/0 [GIT checkout -b] `git checkout -b <branch>` は実行後に標準出力に \"Switched to a new branch '<branch>'\" が出るので、これでブランチ作成成功を判定できる。",
-        "k-5c787640 ACTIVE PROCEDURE c=0.30 0/0 [GIT file_info] isolated_git_clone 後に file_info で .git/HEAD の行数が 1、末尾に改行があることを確認すればクローン成功を検証できる。"
+        "k-4966f22b ACTIVE PROCEDURE c=0.30 0/0 [GIT -c user.name commit] `git -c user.name=... -c user.email=... commit -m \"<msg>\"` とすれば、ローカル設定が無くても一時的に作者情報を指定してコミットできる。"
     ],
     "retrievals": [
         "auto-764be089 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-d58b9ff5:KEYWORD+TEXT+GOAL+LINK,k-205b6031:KEYWORD+TEXT+GOAL,k-3763a6d9:TRIAL 除外=矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-d58b9ff5:KEYWORD+TEXT+GOAL+LINK,k-205b6031:KEYWORD+TEXT+GOAL,k-c1bb244f:KEYWORD+GOAL+LINK,k-5d75e7d2:KEYWORD+GOAL,k-02c26ffe:KEYWORD+GOAL,k-432cc26c:KEYWORD+GOAL+LINK,k-d5ae1b54:KEYWORD+GOAL,k-9e1333d3:KEYWORD+GOAL+LINK,k-8c942c17:KE",
