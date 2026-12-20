@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-20T22:30:32.051852+09:00",
-    "appSha": "676aadb",
+    "generatedAt": "2026-12-20T22:33:09.857515+09:00",
+    "appSha": "6bdf294",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797773293729,
+    "resumptionLastRun": 1797773589354,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
-    "modelLimits": "24h: 休ませた 84 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=2, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=1, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=28, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=23}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 83 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=29, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=1, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=28, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=23}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 56 件、成功 85%、初回合格 62%、平均 316462 トークン・35 分、失敗 [TASK_FAILED×10, OUTPUT_LOOP×8, EXCEPTION×3]、モデル別 {openai/gpt-oss-20b=10/13, kilo-auto/free=21/23, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
@@ -34,8 +34,6 @@
         ]
     },
     "autoInstall": [
-        "12/20 00:50 本体 20290fd を自動インストールに出した",
-        "12/20 00:50 本体 20290fd を確認なしでインストールした",
         "12/20 01:49 本体 7a87500 を自動インストールに出した",
         "12/20 01:49 本体 7a87500 を確認なしでインストールした",
         "12/20 03:00 本体 8c8a891 を自動インストールに出した",
@@ -53,7 +51,9 @@
         "12/20 08:54 本体 a06f481 を自動インストールに出した",
         "12/20 09:00 本体 a06f481 を確認なしでインストールした",
         "12/20 14:50 本体 676aadb を自動インストールに出した",
-        "12/20 14:50 本体 676aadb を確認なしでインストールした"
+        "12/20 14:50 本体 676aadb を確認なしでインストールした",
+        "12/20 22:33 本体 6bdf294 を自動インストールに出した",
+        "12/20 22:33 本体 6bdf294 を確認なしでインストールした"
     ],
     "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：20 件・初回合格 55%\n経路 PROVEN：9 件・初回合格 66%\n経路 GOAL：16 件・初回合格 56%\n経路 LINK：19 件・初回合格 63%\n経路 TRIAL：21 件・初回合格 57%\n経路 TEXT：8 件・初回合格 62%\n該当なし 0/22 件・取りこぼし 6 件・誤適用 14 件\n本文の近さの閾値を 0.12→0.15 に変えた\n苦手：CODE の初回合格 71%（45 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-code-20261220 を作った",
     "discovery": [
