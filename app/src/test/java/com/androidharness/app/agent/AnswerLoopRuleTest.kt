@@ -21,4 +21,28 @@ class AnswerLoopRuleTest {
         assertTrue(OutputLoopDetector.inspectRunaway(List(4) { line }.joinToString("\n")).detected)
         assertTrue(OutputLoopDetector.inspectRunaway(line.repeat(4)).detected)
     }
+
+    @Test
+    fun 思考の中のテストコードの下書きは止めない() {
+        val draft = """
+            class TestEmotionState(unittest.TestCase):
+                def test_negative_joy(self):
+                    with self.assertRaises(ValueError):
+                        EmotionState(joy=-0.1)
+                def test_large_anger(self):
+                    with self.assertRaises(ValueError):
+                        EmotionState(anger=1.5)
+                def test_none_fear(self):
+                    with self.assertRaises(ValueError):
+                        EmotionState(fear=None)
+        """.trimIndent()
+        assertFalse(OutputLoopDetector.inspectRunaway(draft).detected)
+    }
+
+    @Test
+    fun 離れていても同じ文が6回なら止める() {
+        val line = "ローカル検証を実行可能な範囲で実施します。まずGradle Wrapperの状態を確認します。"
+        val text = (1..6).joinToString("\n") { "考え $it をまとめる。\n$line" }
+        assertTrue(OutputLoopDetector.inspectRunaway(text).detected)
+    }
 }

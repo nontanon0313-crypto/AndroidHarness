@@ -43,6 +43,8 @@ object OutputLoopDetector {
     /** [inspectRunaway] の反復回数と行の最小長。 */
     private const val RUNAWAY_REPEATS = 3
     private const val RUNAWAY_MIN_LINE = 20
+    /** 離れた位置の同一行は、この回数で暴走とみなす（コードの下書きの正常な重複を避ける）。 */
+    private const val RUNAWAY_SCATTERED_REPEATS = 6
     private const val LINE_REPEAT_THRESHOLD = 2
     private const val BLOCK_REPEAT_THRESHOLD = 2
     private const val SHORT_RUN_THRESHOLD = 4
@@ -134,9 +136,19 @@ object OutputLoopDetector {
             unitLen += step(unitLen)
         }
         val lines = significantLines(raw).map { normalize(it) }
-        // 同一行の多発
+        // 同一行の多発: 連続して 3 回、または離れていても 6 回。
+        // 思考の中のコードの下書き（テストの `with self.assertRaises(ValueError):` が 3 か所など）は
+        // 離れた同一行を正常に含むので、離れた 3 回では止めない（12/20 auto-e4efacca の誤検知）。
+        var runKey = ""
+        var run = 0
+        for (l in lines) {
+            if (l.length >= RUNAWAY_MIN_LINE && l == runKey) run++ else { runKey = l; run = 1 }
+            if (run >= RUNAWAY_REPEATS && l.length >= RUNAWAY_MIN_LINE) {
+                return Result(true, run, l.length + 1, "runaway-line x$run: ${l.take(60)}")
+            }
+        }
         lines.filter { it.length >= RUNAWAY_MIN_LINE }.groupBy { it }.maxByOrNull { it.value.size }?.let { (key, hits) ->
-            if (hits.size >= RUNAWAY_REPEATS) return Result(true, hits.size, key.length + 1, "runaway-line x${hits.size}: ${key.take(60)}")
+            if (hits.size >= RUNAWAY_SCATTERED_REPEATS) return Result(true, hits.size, key.length + 1, "runaway-line x${hits.size}: ${key.take(60)}")
         }
         // 行の並びの周回
         for (period in 2..CYCLE_PERIODS) {

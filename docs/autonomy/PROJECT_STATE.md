@@ -491,3 +491,4 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - 今の課題の残り：(1) 次世代 E の 48 時間観察（12/19 17:36 開始→12/21 17:36 まで。自分で作業を作り片づけ、重複・作りすぎが無いこと）(2) 記憶の完成条件 #3（GOAL 経路が実機で使われる）・#12（探し方の調整が起き、前後を比べる）(3) 次世代 F（18 項目を記録で確認）(4) 最終報告。
 - 06:34 時点：自己診断が 3 件の異常（output_loop_aborted の繰り返し・失敗率 71%・100 万トークン超）を見つけて作業を作り、小さく分けた作業 2 件（内省ログ・World の基本構造）が完了。
 - 12/20 14:35 定期点検：自動の作業 auto-4c92208e（World.step）が確認「pytest -q test_world_step.py」で exit 127（確認用アプリに pytest が無い）になり失敗。発見が pytest の確認を作っていた。→ 発見の決まりに「確認は標準ライブラリだけ（python3 -m unittest / python3 -c）」と書き、pytest で始まる確認は登録しない（Discovery）。
+- 12/20 18:35 定期点検：自動の作業 auto-e4efacca（EmotionState）が output_loop_aborted（runaway-line x3: with self.assertRaises(ValueError):）で中断。思考の上限を上げた後、思考の中のテストコードの下書きに離れた同一行が 3 回あるだけで暴走と判定していた。→ 同一行は「連続 3 回」または「離れて 6 回」で暴走とする（OutputLoopDetector.inspectRunaway、ブロック・周期の判定はそのまま）。
