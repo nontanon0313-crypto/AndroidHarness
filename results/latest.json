@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-21T05:52:54.307429+09:00",
+    "generatedAt": "2026-12-21T06:08:12.627059+09:00",
     "appSha": "e8830fd",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797799409972,
+    "resumptionLastRun": 1797800310128,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797792850195,
@@ -20,7 +20,7 @@
     "experiences": 91,
     "learned": 80,
     "health": {
-        "lastTick": 1797799974131,
+        "lastTick": 1797800881178,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -57,11 +57,6 @@
     ],
     "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：20 件・初回合格 55%\n経路 PROVEN：9 件・初回合格 66%\n経路 GOAL：16 件・初回合格 56%\n経路 LINK：19 件・初回合格 63%\n経路 TRIAL：21 件・初回合格 57%\n経路 TEXT：8 件・初回合格 62%\n該当なし 0/22 件・取りこぼし 6 件・誤適用 14 件\n本文の近さの閾値を 0.12→0.15 に変えた\n苦手：CODE の初回合格 71%（45 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-code-20261220 を作った",
     "discovery": [
-        "12/21 01:35 候補「ASCII 可視化関数の実装」を登録しない：重複",
-        "12/21 01:35 発見：候補から 1 件を登録（World.step 基本ロジック実装）",
-        "12/21 01:50 発見：候補から 0 件を登録（）",
-        "12/21 02:21 候補「Entity 基底クラスの実装」を登録しない：重複",
-        "12/21 02:21 候補「World.step の基本ロジック実装」を登録しない：似た作業がある",
         "12/21 02:21 発見：候補から 1 件を登録（ASCII グリッド描画関数の単体テスト追加）",
         "12/21 02:36 発見：候補から 0 件を登録（）",
         "12/21 03:06 候補「World.step の基本ロジック実装と単体テスト」を登録しない：似た作業がある",
@@ -86,7 +81,12 @@
         "12/21 05:07 候補「World.step の基本ロジック実装」を登録しない：似た作業がある",
         "12/21 05:07 候補「World.step の単体テスト作成」を登録しない：重複",
         "12/21 05:07 候補「ASCII 可視化関数の実装」を登録しない：重複",
-        "12/21 05:07 発見：候補から 0 件を登録（）"
+        "12/21 05:07 発見：候補から 0 件を登録（）",
+        "12/21 06:08 手が止まっている（動ける作業が 132 分ない）ので発見をやり直す",
+        "12/21 06:08 候補「EmotionState 値範囲バリデーション実装」を登録しない：似た作業がある",
+        "12/21 06:08 候補「World.step の単体テスト作成」を登録しない：重複",
+        "12/21 06:08 候補「World マップ文字列化ユーティリティ実装」を登録しない：重複",
+        "12/21 06:08 発見：候補から 0 件を登録（）"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
@@ -129,7 +129,7 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "learnerError": "openai/gpt-oss-120b: 429 HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m82mx6qcer7thm7vv82qxnxn` service tier `on_demand` on tokens per minut",
+    "learnerError": "openai/gpt-oss-120b: Tool choice is none, but model called a tool",
     "knowledgeCount": 301,
     "knowledgeByStatus": "ACTIVE=260 SUSPECT=15 RETIRED=26",
     "linkCount": 278,
