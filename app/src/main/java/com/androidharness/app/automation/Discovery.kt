@@ -150,7 +150,8 @@ class Discovery(private val app: HarnessApp) {
                 "ファイルは 1〜2 個・各 100 行以内、確認は 1〜2 個で済む大きさ。大きい機能は、最初の小さな一歩だけを出す。\n")
             append("- 作業はスマートフォン上の隔離した作業場所で、Python・シェル・調査・Git（ai/ ブランチへの送信とプルリクエストまで）でできることだけ。ハーネス本体のプログラムは、プルリクエストを出すところまで（取り込みは利用者）。\n")
             append("- 既にある作業と同じものは出さない。\n")
-            append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。\n")
+            append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
+                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
             append("# 出力（これ以外は書かない）\nJSON の配列だけ：[{\"level\":\"MID|SHORT\",\"parent\":\"目標の id\",\"kind\":\"TASK|LEARNING|IMPROVEMENT\",")
             append("\"title\":\"…（40 字まで）\",\"purpose\":\"…（具体的な手順。400 字まで）\",\"completion\":\"…\",\"checks\":[…],")
@@ -179,7 +180,10 @@ class Discovery(private val app: HarnessApp) {
                 when (c["type"]?.jsonPrimitive?.contentOrNull) {
                     "file_exists" -> !c["path"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()
                     "file_contains", "command" -> !c["text"]?.jsonPrimitive?.contentOrNull.isNullOrBlank() &&
-                        !(c["path"] ?: c["command"])?.jsonPrimitive?.contentOrNull.isNullOrBlank()
+                        !(c["path"] ?: c["command"])?.jsonPrimitive?.contentOrNull.isNullOrBlank() &&
+                        // 確認用アプリに pytest は無く exit 127 で必ず不合格になる（12/20 auto-4c92208e）。
+                        !(c["type"]?.jsonPrimitive?.contentOrNull == "command" &&
+                            Regex("^\\s*(python3?\\s+-m\\s+)?(py\\.test|pytest)\\b").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty()))
                     else -> false
                 }
             }
