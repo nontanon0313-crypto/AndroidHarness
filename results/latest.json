@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-21T02:27:05.846709+09:00",
+    "generatedAt": "2026-12-21T02:36:15.253287+09:00",
     "appSha": "6bdf294",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797787518904,
+    "resumptionLastRun": 1797787696760,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
-    "modelLimits": "24h: 休ませた 106 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=38, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=37, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=31}、全部が上限 0 回",
+    "modelLimits": "24h: 休ませた 107 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=39, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=37, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=31}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 64 件、成功 84%、初回合格 57%、平均 328647 トークン・33 分、失敗 [TASK_FAILED×14, OUTPUT_LOOP×12, EXCEPTION×5]、モデル別 {openai/gpt-oss-20b=12/17, kilo-auto/free=25/27, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 88,
-    "learned": 77,
+    "learned": 78,
     "health": {
-        "lastTick": 1797787625790,
+        "lastTick": 1797788175183,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -57,7 +57,6 @@
     ],
     "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：20 件・初回合格 55%\n経路 PROVEN：9 件・初回合格 66%\n経路 GOAL：16 件・初回合格 56%\n経路 LINK：19 件・初回合格 63%\n経路 TRIAL：21 件・初回合格 57%\n経路 TEXT：8 件・初回合格 62%\n該当なし 0/22 件・取りこぼし 6 件・誤適用 14 件\n本文の近さの閾値を 0.12→0.15 に変えた\n苦手：CODE の初回合格 71%（45 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-code-20261220 を作った",
     "discovery": [
-        "12/20 17:10 候補「World の ASCII 可視化関数実装」を登録しない：似た作業がある",
         "12/20 17:10 発見：候補から 0 件を登録（）",
         "12/20 18:11 手が止まっている（動ける作業が 121 分ない）ので発見をやり直す",
         "12/20 18:11 候補「World.step 基本実装とテスト」を登録しない：似た作業がある",
@@ -86,7 +85,8 @@
         "12/21 01:50 発見：候補から 0 件を登録（）",
         "12/21 02:21 候補「Entity 基底クラスの実装」を登録しない：重複",
         "12/21 02:21 候補「World.step の基本ロジック実装」を登録しない：似た作業がある",
-        "12/21 02:21 発見：候補から 1 件を登録（ASCII グリッド描画関数の単体テスト追加）"
+        "12/21 02:21 発見：候補から 1 件を登録（ASCII グリッド描画関数の単体テスト追加）",
+        "12/21 02:36 発見：候補から 0 件を登録（）"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
@@ -126,12 +126,13 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "learnerError": "形式が違う応答（1 回目）: <tool_call>\n<function=shell>\n<parameter=command>\ncat /data/data/com/androidharness/workspace/src/visualization/ascii_ren",
-    "knowledgeCount": 291,
-    "knowledgeByStatus": "ACTIVE=253 SUSPECT=11 RETIRED=27",
-    "linkCount": 258,
-    "linksByRelation": "CONTRADICTS=17 DERIVED_FROM=105 SIMILAR=119 SOLVES=17",
+    "learnerError": "openai/gpt-oss-120b: 429 HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m82mx6qcer7thm7vv82qxnxn` service tier `on_demand` on tokens per minut",
+    "knowledgeCount": 294,
+    "knowledgeByStatus": "ACTIVE=256 SUSPECT=11 RETIRED=27",
+    "linkCount": 266,
+    "linksByRelation": "CONTRADICTS=18 DERIVED_FROM=108 SIMILAR=123 SOLVES=17",
     "contradictions": [
+        "k-aef7608b ⇔ k-02c26ffe（根拠 auto-2b346b6f@1797787518866）",
         "k-359d5e30 ⇔ k-ae9ae20e（根拠 auto-3b990fa8@1797783139668）",
         "k-a1ba900c ⇔ k-3a2444fe（根拠 auto-a04e51e1@1797774171134）",
         "k-2e636fb0 ⇔ k-3a2444fe（根拠 auto-a04e51e1@1797774171134）",
@@ -140,10 +141,12 @@
         "k-432cc26c ⇔ k-4b29f9a3（根拠 auto-075e2afb@1797730603498）",
         "k-832e7e7b ⇔ k-a8999061（根拠 auto-f1ed7e33@1797724291739）",
         "k-04def083 ⇔ k-a8999061（根拠 auto-f1ed7e33@1797724291739）",
-        "k-851db0ab ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）",
-        "k-87ea1c52 ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）"
+        "k-851db0ab ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）"
     ],
     "knowledge": [
+        "k-aef7608b ACTIVE PITFALL c=0.30 0/0 [CODE python -m unittest src/visualization/test_ascii_renderer.py] `python -m unittest` をプロジェクトルート以外で実行すると、モジュール探索パスが変わりテストファイル内のインポートが失敗することがある。テストは必ずプロジェクトのルートディレクトリから実行し、相対パスでテストモジュールを指定する。",
+        "k-a86d1621 ACTIVE PITFALL c=0.30 0/0 [CODE src/visualization __init__.py] パッケージディレクトリに __init__.py が無いと、`from src.visualization import render_ascii` などのインポートが失敗しテストが走らない。ディレクトリをパッケージ化する際は必ず __init__.py を作成する。",
+        "k-0d6fc431 ACTIVE PITFALL c=0.30 0/0 [CODE src/visualization.py src/visualization ディレクトリ] src/visualization.py と src/visualization/ ディレクトリが同時に存在すると、モジュール名が衝突し `import src.visualization` が期待したパッケージではなくファイルを参照して ImportError が起きる。不要なファイルは削除するか、名前を変更して衝突を防ぐ。",
         "k-ad025b3d ACTIVE PITFALL c=0.30 0/1 [CODE write_file tests/test_world_step.py read_file world/engine.py] テスト側が `from world import World` など固定パスでインポートする場合、実装ファイルの配置が違うとテストが対象外のクラスを読み込んで失敗する。テストと実装のモジュールパスを揃えるか、テストのインポート文を実装位置に合わせて修正する。",
         "k-759d211f ACTIVE PITFALL c=0.30 0/1 [CODE list_dir src read_file world/engine.py] world ディレクトリと同名の top‑level module (world.py) が混在すると、`from world import World` 系のインポートが誤ったファイルを参照し、モジュールエラーや属性欠如が起きやすい。実装ファイルはパッケージ内に統一し、__init__.py でエクスポートするかインポート文を明示的に修正する。",
         "k-832e7e7b ACTIVE PITFALL c=0.40 5/10 [CODE world.py grep] World クラスに `entities` 属性が無いとテストで \"'World' object has no attribute 'entities'\" が発生し失敗する。実装側で属性名をテストと合わせる必要がある。",
@@ -290,10 +293,7 @@
         "k-5118e77b ACTIVE PITFALL c=0.30 1/1 [CODE shell primes.py] shell ツールは標準出力を JSON 文字列として返すため、余分な改行や末尾空白が含まれると JSON の内容がずれ、期待出力と不一致となり検証が失敗する。出力は正確にスペース区切りの数字だけにする必要がある。",
         "k-af63e357 ACTIVE DECISION_RULE c=0.30 0/0 [REVIEW list_dir エラー] list_dir がエラーを返しても、review.md が正しく作成され POST が成功すれば REVIEW 作業は SUCCESS と判断できる。",
         "k-673a8b58 ACTIVE PROCEDURE c=0.45 0/0 [REVIEW review.md 1 行目] review.md の 1 行目は必ず「判定: 承認」または「判定: 要修正」とし、その後に箇条書きで指摘を書くか「指摘なし」とする形式が求められる。",
-        "k-8073d43b ACTIVE PITFALL c=0.30 0/0 [REVIEW list_dir] list_dir ツールは空文字や存在しないディレクトリを指定するとエラーになる。レビューで必須でない場合は呼び出さず、必要ならリポジトリルートを正しく指定する。",
-        "k-11986a45 ACTIVE FACT c=0.30 0/0 [CODE report.md file_info] file_info の結果で trailing_newline が 'present' であることを確認すると、Markdown が末尾改行なしで失格になるリスクを回避できる。",
-        "k-78d15c59 ACTIVE PROCEDURE c=0.30 0/0 [CODE report.md 箇条書き] シェルで取得した uname -a や python3 --version の結果は、マークダウンの箇条書き「- コマンド: 出力」の形で記述し、grep でコマンド名と期待キーワード（例: 'Python 3'）が含まれることを検証する。",
-        "k-fd27faad ACTIVE PROCEDURE c=0.30 0/0 [CODE report.md ヘッダー] report.md の先頭行は正確に「# 成成果物の通知の試験」と記述し、grep '^# 成果物の通知の試験' で存在を確認する。"
+        "k-8073d43b ACTIVE PITFALL c=0.30 0/0 [REVIEW list_dir] list_dir ツールは空文字や存在しないディレクトリを指定するとエラーになる。レビューで必須でない場合は呼び出さず、必要ならリポジトリルートを正しく指定する。"
     ],
     "retrievals": [
         "auto-2b346b6f 結果=SUCCESS 入れた=k-2e636fb0:KEYWORD+TEXT+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-ad025b3d:TRIAL 除外=矛盾で負け=6 候補=k-2e636fb0:KEYWORD+TEXT+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-544f8afd:KEYWORD+TEXT+GOAL,k-8c942c17:KEYWORD+GOAL+LINK,k-9e1333d3:KEYWORD+GOAL+LINK,k-d58b9ff5:KEYWORD+GOAL+LINK,k-6d8",
