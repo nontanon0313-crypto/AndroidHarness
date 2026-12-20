@@ -1,26 +1,26 @@
 {
-    "generatedAt": "2026-12-21T00:40:22.098403+09:00",
+    "generatedAt": "2026-12-21T00:50:04.883945+09:00",
     "appSha": "6bdf294",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797781166089,
+    "resumptionLastRun": 1797781395627,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
     "modelLimits": "24h: 休ませた 96 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=34, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=34, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=28}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
-        "CODE: 60 件、成功 86%、初回合格 60%、平均 320797 トークン・34 分、失敗 [TASK_FAILED×12, OUTPUT_LOOP×10, EXCEPTION×3]、モデル別 {kilo-auto/free=24/26, openai/gpt-oss-20b=11/14, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
+        "CODE: 61 件、成功 85%、初回合格 59%、平均 319891 トークン・34 分、失敗 [TASK_FAILED×13, OUTPUT_LOOP×11, EXCEPTION×4]、モデル別 {openai/gpt-oss-20b=11/15, kilo-auto/free=24/26, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
         "GIT: 9 件、成功 100%、初回合格 77%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
         "OTHER: 3 件、成功 66%、初回合格 100%、平均 0 トークン・0 分、失敗 [TASK_FAILED×1]、モデル別 {}",
         "DATA: 2 件、成功 100%、初回合格 100%、平均 120436 トークン・0 分、失敗 []、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=1/1, kilo-auto/free=1/1}",
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}",
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
-    "experiences": 84,
-    "learned": 74,
+    "experiences": 85,
+    "learned": 75,
     "health": {
-        "lastTick": 1797781221763,
+        "lastTick": 1797781804520,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -124,10 +124,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "knowledgeCount": 284,
-    "knowledgeByStatus": "ACTIVE=246 RETIRED=27 SUSPECT=11",
-    "linkCount": 243,
-    "linksByRelation": "CONTRADICTS=16 DERIVED_FROM=98 SIMILAR=112 SOLVES=17",
+    "knowledgeCount": 285,
+    "knowledgeByStatus": "ACTIVE=246 RETIRED=28 SUSPECT=11",
+    "linkCount": 244,
+    "linksByRelation": "CONTRADICTS=16 DERIVED_FROM=99 SIMILAR=112 SOLVES=17",
     "contradictions": [
         "k-a1ba900c ⇔ k-3a2444fe（根拠 auto-a04e51e1@1797774171134）",
         "k-2e636fb0 ⇔ k-3a2444fe（根拠 auto-a04e51e1@1797774171134）",
@@ -141,8 +141,13 @@
         "k-b128664b ⇔ k-6d4dc958（根拠 selfdiag-12200518@1797711591151）"
     ],
     "knowledge": [
+        "k-d3b88250 ACTIVE PITFALL c=0.30 0/0 [CODE emotion/logging.py unittest discover] emotion/logging.py を新規作成しても tests/test_logging.py が discovery されず、既存テストの進捗後でエラーの混入があり真因が見えにくい。同種の作業では discover 前に該当テストを単体 execution で切り分ける",
+        "k-84502a83 ACTIVE PITFALL c=0.30 1/2 [CODE tests/test_entity.py] テストからルートモジュールをインポートする場合、PYTHONPATH を設定するか sys.path にプロジェクトルートを追加しないと import が失敗する。",
+        "k-8c7ac66a RETIRED PITFALL c=0.15 0/5 [CODE test_emotion.py import] テストで `from emotion import EmotionState` と書くと、実際の実装は `src/emotion.py` にあるためインポートエラーになる。テスト側は `from src.emotion import EmotionState` など正しいモジュールパスに修正するか、PYTHONPATH を調整してインポート先を統一する。",
+        "k-1ef0c0c5 ACTIVE PITFALL c=0.47 9/14 [CODE emotion state introspection emotion_state] emotion/state.py と emotion/introspection.py に EmotionState/IntrospectionLog が既に存在するのに、ルートに emotion_state.py を重複作成し import パスを誤らせた。",
+        "k-c1bb244f SUSPECT PROCEDURE c=0.15 0/3 [CODE emotion import state introspection] サブパッケージ内のモジュールをテストからインポートできるか確認するには、対象ディレクトリに移動して `python3 -c \"import <module>; print('OK')\"` を実行し、エラーが出なければインポートパスは正しい。インポートエラーが出たら PYTHONPATH を調整するか、`__init__.py` を追加する。",
+        "k-d5ae1b54 SUSPECT DECISION_RULE c=0.15 0/4 [CODE emotion_state.py] `grep` が `def to_dict(self) -> dict:` と `def log_state(self, path: str) -> None:` の両方を検出できたら、実装は完了と見なして再度コード変更や追加テストを書かずに終了できる。",
         "k-d4dbd45b ACTIVE PITFALL c=0.30 0/0 [CODE テストファイル名やインポート文のパス統一] 同名モジュールとディレクトリが混在し、import エラーになる可能性があるので、実装とテストのパスを統一して PYTHONPATH を調整する必要がある。",
-        "k-84502a83 ACTIVE PITFALL c=0.30 1/1 [CODE tests/test_entity.py] テストからルートモジュールをインポートする場合、PYTHONPATH を設定するか sys.path にプロジェクトルートを追加しないと import が失敗する。",
         "k-832e7e7b ACTIVE PITFALL c=0.40 4/8 [CODE world.py grep] World クラスに `entities` 属性が無いとテストで \"'World' object has no attribute 'entities'\" が発生し失敗する。実装側で属性名をテストと合わせる必要がある。",
         "k-2e636fb0 ACTIVE PITFALL c=0.30 1/1 [CODE src/simulation/visualization.py src/test_visualization.py] ASCII 可視化では src/visualization.py と src/simulation/visualization.py が混在しうる。書き込み前に src/simulation 配下の visualization.py と test_visualization.py の実在・中身を確認し、編集対象を ",
         "k-2721cc48 ACTIVE PITFALL c=0.30 1/2 [CODE write_file 文字列] 文字列を heredoc で書く際、改行やインデントで Python の構文エラー（IndentationError）が発生しやすく、トークン数が膨らんでしまう。",
@@ -154,10 +159,7 @@
         "k-02c26ffe ACTIVE PITFALL c=0.30 0/2 [CODE src/test_emotion.py unittest] テストファイルを `src/` 配下に置いたまま `python3 -m unittest src/test_emotion.py` と実行すると、モジュール検索パスが期待通りにならずインポート失敗することがある。テストは `tests/` ディレクトリに置くか、`PYTHONPATH=src` を設定してから実行することで回避できる。",
         "k-2c576208 ACTIVE PROCEDURE c=0.30 0/1 [CODE tests test_emotion_state.py unittest] テスト追加後は `python3 -m unittest discover -s tests` を実行し、終了コードが 0 で出力にドット（.）が多数表示されればテストはすべて成功したと判定できる。",
         "k-e10bece1 RETIRED PROCEDURE c=0.25 1/5 [CODE kakeibo.py kakeibo.json] add コマンドは、kakeibo.json が存在しない場合は空の JSON 配列 [] を作成し、読み込んだ後に {'date':日付,'amount':int(金額),'category':分類} を配列に追加して上書き保存する。",
-        "k-8c7ac66a SUSPECT PITFALL c=0.15 0/4 [CODE test_emotion.py import] テストで `from emotion import EmotionState` と書くと、実際の実装は `src/emotion.py` にあるためインポートエラーになる。テスト側は `from src.emotion import EmotionState` など正しいモジュールパスに修正するか、PYTHONPATH を調整してインポート先を統一する。",
-        "k-1ef0c0c5 ACTIVE PITFALL c=0.50 9/13 [CODE emotion state introspection emotion_state] emotion/state.py と emotion/introspection.py に EmotionState/IntrospectionLog が既に存在するのに、ルートに emotion_state.py を重複作成し import パスを誤らせた。",
         "k-5d75e7d2 RETIRED FACT c=0.35 2/5 [CODE log emotion_log.jsonl] log(state) は `emotion_log.jsonl` に 1 行 JSON 形式で `{\"timestamp\":\"...\",\"curiosity\":...,\"boredom\":...,\"satisfaction\":...}` を追記する。",
-        "k-c1bb244f ACTIVE PROCEDURE c=0.30 0/2 [CODE emotion import state introspection] サブパッケージ内のモジュールをテストからインポートできるか確認するには、対象ディレクトリに移動して `python3 -c \"import <module>; print('OK')\"` を実行し、エラーが出なければインポートパスは正しい。インポートエラーが出たら PYTHONPATH を調整するか、`__init__.py` を追加する。",
         "k-544f8afd ACTIVE PITFALL c=0.30 0/0 [CODE output_loop_aborted test_emotion_state.py test_visualization.py] 可視化作業の記録で output_loop_aborted が test_emotion_state.py の runaway-line x3 として出た。対象外テストの出力を反復して読まず、render_ascii と test_visualization.py に限定して確認する。",
         "k-a1ba900c ACTIVE PITFALL c=0.30 0/0 [CODE read_file Interrupted outcome unknown] read_file が「Interrupted: outcome unknown」を返したら同じ操作を繰り返さず、list_dir や read_file で現在の状態を確認してから次に進む。",
         "k-3763a6d9 SUSPECT PITFALL c=0.15 0/3 [CODE World.step test_world.py] step メソッドが位置更新やラップアラウンドを実装せずにテストを走らせると AssertionError が出る。実装前に期待する座標変化を紙に書き、実装後に unittest で検証する。",
@@ -170,7 +172,6 @@
         "k-205b6031 SUSPECT PITFALL c=0.32 1/3 [CODE list_dir src/emotion.py emotion_state.py] src に emotion_state.py が既に存在する中で src/emotion.py を作成しようとし、file_info で「Path does not exist」となり混乱した。write_file 前に list_dir で対象ディレクトリと既存ファイル名を確認し、作成パスを確定する。",
         "k-9dced3ca ACTIVE PITFALL c=0.30 0/0 [CODE src/world.py] world.py を上書き保存すると既存のクラスやインポートが消えることがある。部分的に edit_file で差分だけ変更し、変更後は unittest で即確認する。",
         "k-f99b53c1 ACTIVE PITFALL c=0.30 0/0 [CODE shell command] シェルコマンドで `cd /workspace` を実行すると、実行環境にそのディレクトリが存在せず `No such file` エラーになる。作業ディレクトリは相対パス（例: `cd .` や `pwd` の結果）で指定し、絶対パスは避ける。",
-        "k-d5ae1b54 SUSPECT DECISION_RULE c=0.15 0/3 [CODE emotion_state.py] `grep` が `def to_dict(self) -> dict:` と `def log_state(self, path: str) -> None:` の両方を検出できたら、実装は完了と見なして再度コード変更や追加テストを書かずに終了できる。",
         "k-b09f8837 RETIRED PITFALL c=0.25 1/5 [CODE src/world.py] 実装ファイルを `src/` 配下に作成した場合、テストやスクリプトからは `from src.world import World` のようにパッケージパスを付けてインポートしないと ImportError が起きる。必要に応じて PYTHONPATH に `src` を追加するか、インポート文を修正する必要がある。",
         "k-22db037c RETIRED FACT c=0.25 1/5 [CODE World step] `World.step()` は必ず `list` 型を返すことが求められる。最小実装では `return []` として空リストを返せば合格になる。",
         "k-8c942c17 ACTIVE PITFALL c=0.48 2/3 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
@@ -289,13 +290,12 @@
         "k-d978ce8a ACTIVE FACT c=0.30 0/0 [RESEARCH T18A 深い調査（出典つきの報告書）] 取得したソースは research/<topic>/sources.md に保存し、報告は同ディレクトリの report.md に書き出すのが慣例である。",
         "k-bbbf2972 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH T18A 深い調査（出典つきの報告書）] research_collect を使用する際は、topic を設定し、4〜6 個の異なる検索語で多角的に情報を収集する。",
         "k-566c3549 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH T18A 深い調査（出典つきの報告書）] RESEARCH の報告書は、最初に結論を書き、次に各方法を出典番号[1]形式で比較し、最後に出典一覧を付ける構成で作成する。",
-        "k-d4619f6b ACTIVE FACT c=0.30 0/0 [DATA shell] shell ツールの出力は “key=value” の改行区切りテキストとし、数値はそのまま整数や小数で出す。profit_rate は小数第1位までの数値（例: 36.0）で出力し、% 記号は make_dashboard が付加するので含めない。",
-        "k-8f2ea5ac ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_file 後に file_info でファイルの有無・サイズ・改行を確認したら、再度 read_file を行わずに直接 shell で実行しても問題ない。これにより余計な I/O を削減できる。"
+        "k-d4619f6b ACTIVE FACT c=0.30 0/0 [DATA shell] shell ツールの出力は “key=value” の改行区切りテキストとし、数値はそのまま整数や小数で出す。profit_rate は小数第1位までの数値（例: 36.0）で出力し、% 記号は make_dashboard が付加するので含めない。"
     ],
     "retrievals": [
         "auto-3b990fa8 結果=作業中 入れた=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK 除外=種類が違う=1,矛盾で負け=4 候補=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-a8999061:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-826b7ed5:KEYWORD+GOAL+LINK,k-9dced3ca:KEYWORD+G",
         "auto-b372ea54 結果=SUCCESS 入れた=k-2e636fb0:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-84502a83:TRIAL 除外=矛盾で負け=5 候補=k-2e636fb0:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-87ea1c52:",
-        "auto-142ab036 結果=作業中 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-d5ae1b54:KEYWORD+GOAL,k-84502a83:TRIAL 除外=矛盾で負け=5 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-d5ae1b54:KEYWORD+GOAL,k-2721cc48:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-87ea1c52:KEYWORD+GOAL+LINK,k-c758365e:KEYWO",
+        "auto-142ab036 結果=FAIL 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-d5ae1b54:KEYWORD+GOAL,k-84502a83:TRIAL 除外=矛盾で負け=5 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-d5ae1b54:KEYWORD+GOAL,k-2721cc48:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-87ea1c52:KEYWORD+GOAL+LINK,k-c758365e:KEYWO",
         "auto-7dd0d5a3 結果=SUCCESS 入れた=k-2c576208:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL,k-9e1333d3:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-28a446ec:TRIAL 除外=矛盾で負け=4 候補=k-2c576208:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL,k-9e1333d3:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-6d8e3125:PROVEN+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-826b7ed5:KEYWORD+GOAL+LINK,k-9dced3ca:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-3368b9d4:KEYWORD+GOAL+LINK,k-432cc26c:GOAL+LINK,k-278",
         "auto-0f69c209 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-5d75e7d2:KEYWORD+GOAL 除外=種類が違う=3,矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-5d75e7d2:KEYWORD+GOAL,k-c758365e:KEYWORD+GOAL+LINK,k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-cc205f9e:KEYWORD+GOAL,k-01208665:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-60e84482:GOAL+LINK,k-ad61c4b1",
         "auto-a04e51e1 結果=SUCCESS 入れた=k-826b7ed5:KEYWORD+GOAL+LINK,k-9e1333d3:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-cc205f9e:TRIAL 除外=矛盾で負け=2 候補=k-826b7ed5:KEYWORD+GOAL+LINK,k-9e1333d3:KEYWORD+GOAL+LINK,k-8c7ac66a:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-d58b9ff5:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-fb1e7d73:KEYWORD+GOAL+LINK,k-ae9ae20e:",
@@ -305,6 +305,7 @@
         "auto-af6dedec 結果=SUCCESS 入れた=k-b09f8837:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-22db037c:KEYWORD+GOAL,k-d5ae1b54:TRIAL 除外=矛盾で負け=2 候補=k-b09f8837:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-22db037c:KEYWORD+GOAL,k-ae9ae20e:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-c53b377e:KEYWORD+GOAL,k-a8999061:KEYWORD+GOAL,k-d58b9ff5:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k"
     ],
     "experienceKnowledge": [
+        "auto-142ab036 FAIL first=false 265500tok 34分 k=k-1ef0c0c5,k-c1bb244f,k-8c7ac66a,k-d5ae1b54,k-84502a83",
         "auto-b372ea54 SUCCESS first=true 582407tok 34分 k=k-2e636fb0,k-832e7e7b,k-2721cc48,k-9c485b29,k-84502a83",
         "auto-7dd0d5a3 SUCCESS first=false 250395tok 1分 k=k-2c576208,k-02c26ffe,k-9e1333d3,k-e10bece1,k-28a446ec",
         "auto-0f69c209 SUCCESS first=false 513247tok 2分 k=k-1ef0c0c5,k-8c7ac66a,k-c1bb244f,k-5d75e7d2",
