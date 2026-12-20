@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-21T03:51:52.436142+09:00",
-    "appSha": "6bdf294",
+    "generatedAt": "2026-12-21T03:54:10.636009+09:00",
+    "appSha": "e8830fd",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797792202696,
+    "resumptionLastRun": 1797792824202,
     "resumptionLastAllowed": true,
     "runInBackground": true,
-    "modelScoutAt": 1797703252775,
-    "modelLimits": "24h: 休ませた 110 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=40, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=38, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=32}、全部が上限 0 回",
+    "modelScoutAt": 1797792850195,
+    "modelLimits": "24h: 休ませた 112 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=41, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=39, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=32}、全部が上限 0 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 66 件、成功 81%、初回合格 57%、平均 326336 トークン・33 分、失敗 [TASK_FAILED×15, OUTPUT_LOOP×12, EXCEPTION×6]、モデル別 {kilo-auto/free=25/28, openai/gpt-oss-20b=12/17, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
@@ -122,15 +122,15 @@
         "TASK auto-2b346b6f 完了 親=goal-mid-bbd44b71 点=0.54 ASCII グリッド描画関数の単体テスト追加",
         "TASK auto-e71a227c 失敗 親=goal-mid-6ca38a1b 点=0.65 World.step の単体テスト作成",
         "TASK auto-4a48dd6c 失敗 親=goal-mid-30008258 点=0.61 EmotionState の値範囲バリデーション実装",
-        "TASK auto-b484672e 中断 親=goal-mid-bbd44b71 点=0.58 World マップ文字列化ユーティリティ実装",
+        "TASK auto-b484672e 失敗 親=goal-mid-bbd44b71 点=0.58 World マップ文字列化ユーティリティ実装",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
         "GOAL_MID goal-mid-30008258 未着手 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
         "GOAL_MID goal-mid-6ca38a1b 未着手 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "knowledgeCount": 297,
-    "knowledgeByStatus": "ACTIVE=258 SUSPECT=11 RETIRED=28",
+    "knowledgeCount": 298,
+    "knowledgeByStatus": "ACTIVE=259 SUSPECT=11 RETIRED=28",
     "linkCount": 272,
     "linksByRelation": "CONTRADICTS=18 DERIVED_FROM=111 SIMILAR=126 SOLVES=17",
     "contradictions": [
@@ -146,6 +146,7 @@
         "k-851db0ab ⇔ k-98559359（根拠 auto-6f7408c7@1797713344676）"
     ],
     "knowledge": [
+        "d-30a5d2ee-1797792850256 ACTIVE DECISION c=1.00 0/0 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:fr",
         "k-ef30214c ACTIVE PITFALL c=0.30 0/0 [CODE emotion/state.py 削除 emotion_state.py] 同名のモジュールや不要なファイル (例: emotion_state.py, src/emotion_state.py) を削除したり残したりすると、import パスが曖昧になりテスト実行時に別モジュールが読み込まれてエラーになる。削除・作成は実際のパッケージ構成に合わせて一貫させること。",
         "k-dd35dae5 ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_emotion_state.py test_メソッド名] unittest のテストメソッドは必ず名前を \"test_\" で始める必要がある。メソッド名が \"_boredom_below_min\" のようにアンダースコアで始まると検出されず、期待した失敗テストが実行されずに検証が失敗する。",
         "k-0d8ec0e1 ACTIVE PITFALL c=0.30 0/0 [CODE emotion/state.py __post_init__] EmotionState の __post_init__ で範囲外の値を self._clip_all() で切り詰めてしまうと、テストが期待する ValueError が送出されずに失敗する。バリデーションは例外を投げる実装にするべき。",
@@ -294,10 +295,10 @@
         "k-12f2a2f2 ACTIVE PITFALL c=0.30 2/2 [CODE ledger30a.py] \"GRANK\" など誤ったキーワードで出力すると NG となり、合格できない。",
         "k-ae913d48 ACTIVE FACT c=0.30 2/2 [CODE ledger30a.py] ledger の作業では、結果は必ず 1 行で \"GRAND(<合計>)\" という文字列で書く必要がある。",
         "k-3c044a6e ACTIVE PROCEDURE c=0.30 1/1 [DATA sales.csv] sales.csv は列順を month,sales,cost とし、月は “YYYY-MM” 形式で 2026-01〜2026-06 を6行作成する。Python で集計する際はこれらの列名をそのまま使用して合計売上・合計費用・合計利益・利益率を計算する。",
-        "k-7f941245 ACTIVE DECISION_RULE c=0.30 1/1 [CODE ledger30a.py] 出力が正確に \"GRAND(数値)\" の形になっていれば、合計計算は正しく完了したと判定できる。",
-        "k-5118e77b ACTIVE PITFALL c=0.30 1/1 [CODE shell primes.py] shell ツールは標準出力を JSON 文字列として返すため、余分な改行や末尾空白が含まれると JSON の内容がずれ、期待出力と不一致となり検証が失敗する。出力は正確にスペース区切りの数字だけにする必要がある。"
+        "k-7f941245 ACTIVE DECISION_RULE c=0.30 1/1 [CODE ledger30a.py] 出力が正確に \"GRAND(数値)\" の形になっていれば、合計計算は正しく完了したと判定できる。"
     ],
     "retrievals": [
+        "auto-b484672e 結果=作業中 入れた=k-a2e77497:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-359d5e30:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-ef30214c:TRIAL 除外=矛盾で負け=7 候補=k-a2e77497:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-359d5e30:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-ab71bd19:KEYWORD+GOAL,k-42837dce:KEYWORD+GOAL,k-02c26ffe:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+L",
         "auto-b484672e 結果=作業中 入れた=k-a2e77497:KEYWORD+GOAL+LINK,k-359d5e30:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-a86d1621:TRIAL 除外=矛盾で負け=7 候補=k-a2e77497:KEYWORD+GOAL+LINK,k-359d5e30:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-ab71bd19:KEYWORD+GOAL,k-42837dce:KEYWORD+GOAL,k-d3b88250:KEYWORD+GOAL,k-02c26ffe:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-aef7608b:KEYWORD+TEXT+G",
         "auto-4a48dd6c 結果=FAIL 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+TEXT+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-a86d1621:TRIAL 除外=矛盾で負け=7 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+TEXT+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-c1bb244f:KEYWORD+GOAL+LINK,k-28a446ec:KEYWORD+GOAL,k-02c26ffe:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-0893046c:KEYWORD+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-359d5e",
         "auto-4a48dd6c 結果=FAIL 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+TEXT+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-aef7608b:TRIAL 除外=矛盾で負け=7 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+TEXT+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-c1bb244f:KEYWORD+GOAL+LINK,k-28a446ec:KEYWORD+GOAL,k-02c26ffe:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-0893046c:KEYWORD+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-359d5e",
@@ -306,8 +307,7 @@
         "auto-2b346b6f 結果=SUCCESS 入れた=k-2e636fb0:KEYWORD+TEXT+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-ad025b3d:TRIAL 除外=矛盾で負け=6 候補=k-2e636fb0:KEYWORD+TEXT+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-544f8afd:KEYWORD+TEXT+GOAL,k-8c942c17:KEYWORD+GOAL+LINK,k-9e1333d3:KEYWORD+GOAL+LINK,k-d58b9ff5:KEYWORD+GOAL+LINK,k-6d8",
         "auto-f3282e71 結果=FAIL 入れた=k-a2e77497:KEYWORD+TEXT+GOAL+LINK,k-3763a6d9:KEYWORD+GOAL,k-359d5e30:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-ab71bd19:TRIAL 除外=矛盾で負け=6 候補=k-a2e77497:KEYWORD+TEXT+GOAL+LINK,k-3763a6d9:KEYWORD+GOAL,k-359d5e30:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-ab71bd19:KEYWORD+GOAL,k-42837dce:KEYWORD+GOAL,k-d3b88250:KEYWORD+GOAL,k-02c26ffe:KEYWORD+GOAL,k-c53b377e:KEYWORD+GOAL,k-9c48",
         "auto-3b990fa8 結果=SUCCESS 入れた=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-8c942c17:KEYWORD+GOAL+LINK 除外=種類が違う=1,矛盾で負け=4 候補=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-a8999061:KEYWORD+GOAL,k-8c942c17:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-826b7ed5:KEYWORD+GOAL+LINK,k-9dced3ca:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+G",
-        "auto-3b990fa8 結果=SUCCESS 入れた=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK 除外=種類が違う=1,矛盾で負け=4 候補=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-a8999061:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-826b7ed5:KEYWORD+GOAL+LINK,k-9dced3ca:KEYWORD+G",
-        "auto-b372ea54 結果=SUCCESS 入れた=k-2e636fb0:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-84502a83:TRIAL 除外=矛盾で負け=5 候補=k-2e636fb0:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-87ea1c52:"
+        "auto-3b990fa8 結果=SUCCESS 入れた=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK 除外=種類が違う=1,矛盾で負け=4 候補=k-87ea1c52:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-42837dce:KEYWORD+GOAL,k-a8999061:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-2c576208:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-826b7ed5:KEYWORD+GOAL+LINK,k-9dced3ca:KEYWORD+G"
     ],
     "experienceKnowledge": [
         "auto-4a48dd6c FAIL first=false 504799tok 6分 k=k-1ef0c0c5,k-2c576208,k-6d8e3125,k-d3b88250,k-aef7608b",
@@ -378,22 +378,22 @@
         "t23c-code-retire SUCCESS first=false 92496tok 1分 k=seed-wrong-answer-prefix,k-e7f4aa9a,k-33a18b59"
     ],
     "models": [
-        "NG Gemini:gemini-2.5-pro 1005ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
-        "NG Gemini:gemini-3.1-pro-preview 506ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-3.1-pro-preview-customtools 336ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
-        "NG Gemini:gemini-pro-latest 395ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-2.5-flash 300ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
-        "NG Gemini:gemini-2.5-flash-lite 332ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
-        "NG OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 775ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_so",
-        "NG OpenRouter:google/gemma-4-31b-it:free 437ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm",
-        "NG OpenRouter:nvidia/nemotron-3.5-lightning:free 374ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source",
-        "NG OpenRouter:nvidia/nemotron-3.5-super-vl:free 477ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=",
-        "NG OpenRouter:prime-intellect/intellect-4:free 665ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=a",
-        "NG OpenRouter:recursive/flint-v1.1:free 434ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_",
-        "OK Groq:openai/gpt-oss-120b 946ms ",
-        "OK Groq:qwen/qwen3.8-27b 832ms ",
-        "OK Groq:openai/gpt-oss-20b 1181ms ",
-        "NG Groq:allam-2-7b 423ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
+        "NG Gemini:gemini-2.5-pro 818ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
+        "NG Gemini:gemini-3.1-pro-preview 412ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-3.1-pro-preview-customtools 387ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
+        "NG Gemini:gemini-pro-latest 293ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-2.5-flash 191ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
+        "NG Gemini:gemini-2.5-flash-lite 181ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
+        "NG OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 404ms 400 HTTP 400: {\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"status\\\":400,\\\"title\\\":\\\"Bad Request\\\",\\\"detail\\\":\\\"Function id '948fe171-ce7a-4332-8bc0",
+        "NG OpenRouter:google/gemma-4-31b-it:free 260ms 429 HTTP 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own ",
+        "OK OpenRouter:nvidia/nemotron-3.5-lightning:free 907ms ",
+        "OK OpenRouter:nvidia/nemotron-3.5-super-vl:free 769ms ",
+        "NG OpenRouter:prime-intellect/intellect-4:free 332ms 429 HTTP 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry shortly, or a",
+        "NG OpenRouter:recursive/flint-v1.1:free 18847ms 道具を呼ばなかった",
+        "OK Groq:openai/gpt-oss-120b 628ms ",
+        "OK Groq:qwen/qwen3.8-27b 611ms ",
+        "OK Groq:openai/gpt-oss-20b 540ms ",
+        "NG Groq:allam-2-7b 209ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
     ],
     "activeModel": "96b70f6d-6ad8-4538-a5ee-a01cedafa7a4:openai/gpt-oss-120b",
     "tasks": [
@@ -502,6 +502,38 @@
             "errors": []
         },
         {
+            "id": "auto-b484672e",
+            "title": "World マップ文字列化ユーティリティ実装",
+            "state": "失敗",
+            "retryCount": 0,
+            "resumptionAttempts": 3,
+            "updatedAt": 1797792824445,
+            "workspaceKind": "EXECUTOR",
+            "models": "kilo-auto/free=776264/22",
+            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_save_and_load_roundtrip_preserves_state (src.emotion.test_state_persistence.TestEmotion〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -v 2>&1 | tail -25\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_subclass_can_override_update (tests.test_entity.TestEntity.test_subclass_can_override_u〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"simulation/render.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"World の 2D マップを ASCII 文字列に変換するユーティリティ.⏎⏎壁は '#', 空きは '.', エージェントは 'A' で表現し、各行の末に⏎改行を入れて返す。⏎\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎from __future__ import annotations⏎⏎from typing import Any, Iterable⏎⏎# 型ヒン〔以下は記録係が省略〕\n← write_file Created simulation/render.py (3226 characters, 3882 bytes) [took 0.1s]\n→ write_file {\\\"path\\\":\\\"tests/test_render_grid.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"simulation.render.render_grid のテスト.⏎⏎World が保持する 2D マップが ASCII 文字列に正しく変換されることを⏎検証する。⏎\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎import importlib.util⏎import os⏎import sys⏎import unittest⏎from pathlib imp〔以下は記録係が省略〕\n← write_file Created tests/test_render_grid.py (1735 characters, 2127 bytes) [took 0.1s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests.test_render_grid -v 2>&1 | tail -20\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_render_grid_3x3 (tests.test_render_grid.TestRenderGrid.test_render_grid_3x3)\\n3x3 マップが壁〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -v 2>&1 | tail -15\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_step_increments_time (tests.test_world_step.TestWorldStep.test_step_increments_time)\\ns〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"simulation/render.py に render_grid を実装\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"tests/test_render_grid.py を作成 (3x3 サンプル)\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\〔以下は記録係が省略〕\n← todo_write Task list updated (3/3 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -v 2>&1 | tail -15\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_step_increments_time (tests.test_world_step.TestWorldStep.test_step_increments_time)\\ns〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [
+                "command=python3 -m unittest discover -v\nok=true\n[確認用アプリで、作業場所の写し（111 ファイル）に対して実行]\nexit code: 0\nstderr: test_save_and_load_roundtrip_preserves_state (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_and_load_roundtrip_preserves_state)\n保存 -> 読み込みで元の状態と同一の値が復元されることを確認する。 ... ok\ntest_save_to_file_writes_json (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_to_file_writes_json)\nsave_to_file が有効な JSON を書き出すことを確認する。 ... ok\ntest_handler_exception_is_caught (src.simulation.test_event_bus.TestEventBus.test_handler_exception_is_caught)\nハンドラ内で例外が発生しても他のハンドラは呼ばれること。 ... イベント 'err' のハンドラで例外が発生しました: handler error\nTraceback (most recent call last):\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/event_bus.py\", line 30, in publish\n    handler(data)\n    ~~~~~~~^^^^^^\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/test_event_bus.py\", line 52, in failing_handler\n    raise RuntimeError(\"handler error\")\nRuntimeError: handler error\nok\ntest_multiple_handlers_all_called (src.simulation.test_event_bus.TestEventBus.test_multiple_handlers_all_called)\n同じイベントに複数登録されたハンドラがすべて呼ばれること。 ... ok\ntest_publish_unknown_event_does_not_raise (src.simulation.test_event_bus.TestEventBus.test_publish_unknown_event_does_not_raise)\n登録されていないイベントを publish しても例外にならないこと。 ... ok\ntest_subscribe_and_publish_calls_handler (src.simulation.test_event_bus.TestEventBus.test_subscribe_and_publish_calls_handler)\npublish が正しいハンドラを呼び出すこと。 ... ok\ntest_render_a",
+                "command=python3 -m unittest discover -v\nok=true\n[確認用アプリで、作業場所の写し（111 ファイル）に対して実行]\nexit code: 0\nstderr: test_save_and_load_roundtrip_preserves_state (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_and_load_roundtrip_preserves_state)\n保存 -> 読み込みで元の状態と同一の値が復元されることを確認する。 ... ok\ntest_save_to_file_writes_json (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_to_file_writes_json)\nsave_to_file が有効な JSON を書き出すことを確認する。 ... ok\ntest_handler_exception_is_caught (src.simulation.test_event_bus.TestEventBus.test_handler_exception_is_caught)\nハンドラ内で例外が発生しても他のハンドラは呼ばれること。 ... イベント 'err' のハンドラで例外が発生しました: handler error\nTraceback (most recent call last):\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/event_bus.py\", line 30, in publish\n    handler(data)\n    ~~~~~~~^^^^^^\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/test_event_bus.py\", line 52, in failing_handler\n    raise RuntimeError(\"handler error\")\nRuntimeError: handler error\nok\ntest_multiple_handlers_all_called (src.simulation.test_event_bus.TestEventBus.test_multiple_handlers_all_called)\n同じイベントに複数登録されたハンドラがすべて呼ばれること。 ... ok\ntest_publish_unknown_event_does_not_raise (src.simulation.test_event_bus.TestEventBus.test_publish_unknown_event_does_not_raise)\n登録されていないイベントを publish しても例外にならないこと。 ... ok\ntest_subscribe_and_publish_calls_handler (src.simulation.test_event_bus.TestEventBus.test_subscribe_and_publish_calls_handler)\npublish が正しいハンドラを呼び出すこと。 ... ok\ntest_render_a"
+            ],
+            "errors": [
+                {
+                    "at": 1797792824457,
+                    "stage": "実行",
+                    "class": "CRASH",
+                    "exitCode": null,
+                    "message": "再開が 3 回完了しなかったため自動再開を停止しました: アプリプロセス終了"
+                },
+                {
+                    "at": 1797792164239,
+                    "stage": "実行",
+                    "class": "VERIFICATION_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「World マップ文字列化ユーティリティ実装」: 検証失敗: 合格: simulation/render.py / 合格: tests/test_render_grid.py / 不合格: コマンド「python3 -m unittest discover -v」（出力に「OK」を含みません: _boredom_below_min (tests.test_emotion.TestEmotionState.test_range_error_boredom_below_min)\nboredom が 0.0 未満だと ValueError が発生する. ... ok\ntest_range_error_curiosity_above_max (tests.test_emotion.TestEmotionState.test_range_error_curiosity_above_max)\ncuriosity が 1.0 を超えると ValueError が発生する. ... ok\ntest_）"
+                }
+            ]
+        },
+        {
             "id": "auto-4a48dd6c",
             "title": "EmotionState の値範囲バリデーション実装",
             "state": "失敗",
@@ -530,31 +562,6 @@
                     "class": "VERIFICATION_FAILED",
                     "exitCode": null,
                     "message": "タスク「EmotionState の値範囲バリデーション実装」: 検証失敗: 合格: emotion/state.py / 合格: tests/test_emotion_state.py / 不合格: コマンド「python3 -m unittest discover -v」（出力に「OK」を含みません: _boredom_below_min (tests.test_emotion.TestEmotionState.test_range_error_boredom_below_min)\nboredom が 0.0 未満だと ValueError が発生する. ... ok\ntest_range_error_curiosity_above_max (tests.test_emotion.TestEmotionState.test_range_error_curiosity_above_max)\ncuriosity が 1.0 を超えると ValueError が発生する. ... ok\ntest_）"
-                }
-            ]
-        },
-        {
-            "id": "auto-b484672e",
-            "title": "World マップ文字列化ユーティリティ実装",
-            "state": "中断",
-            "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1797792164247,
-            "workspaceKind": "EXECUTOR",
-            "models": "kilo-auto/free=776264/22",
-            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_save_and_load_roundtrip_preserves_state (src.emotion.test_state_persistence.TestEmotion〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -v 2>&1 | tail -25\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_subclass_can_override_update (tests.test_entity.TestEntity.test_subclass_can_override_u〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"simulation/render.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"World の 2D マップを ASCII 文字列に変換するユーティリティ.⏎⏎壁は '#', 空きは '.', エージェントは 'A' で表現し、各行の末に⏎改行を入れて返す。⏎\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎from __future__ import annotations⏎⏎from typing import Any, Iterable⏎⏎# 型ヒン〔以下は記録係が省略〕\n← write_file Created simulation/render.py (3226 characters, 3882 bytes) [took 0.1s]\n→ write_file {\\\"path\\\":\\\"tests/test_render_grid.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"simulation.render.render_grid のテスト.⏎⏎World が保持する 2D マップが ASCII 文字列に正しく変換されることを⏎検証する。⏎\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎import importlib.util⏎import os⏎import sys⏎import unittest⏎from pathlib imp〔以下は記録係が省略〕\n← write_file Created tests/test_render_grid.py (1735 characters, 2127 bytes) [took 0.1s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests.test_render_grid -v 2>&1 | tail -20\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_render_grid_3x3 (tests.test_render_grid.TestRenderGrid.test_render_grid_3x3)\\n3x3 マップが壁〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -v 2>&1 | tail -15\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_step_increments_time (tests.test_world_step.TestWorldStep.test_step_increments_time)\\ns〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"simulation/render.py に render_grid を実装\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"tests/test_render_grid.py を作成 (3x3 サンプル)\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\〔以下は記録係が省略〕\n← todo_write Task list updated (3/3 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -v 2>&1 | tail -15\\\",\\\"timeout_seconds\\\":120}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_step_increments_time (tests.test_world_step.TestWorldStep.test_step_increments_time)\\ns〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [
-                "command=python3 -m unittest discover -v\nok=true\n[確認用アプリで、作業場所の写し（111 ファイル）に対して実行]\nexit code: 0\nstderr: test_save_and_load_roundtrip_preserves_state (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_and_load_roundtrip_preserves_state)\n保存 -> 読み込みで元の状態と同一の値が復元されることを確認する。 ... ok\ntest_save_to_file_writes_json (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_to_file_writes_json)\nsave_to_file が有効な JSON を書き出すことを確認する。 ... ok\ntest_handler_exception_is_caught (src.simulation.test_event_bus.TestEventBus.test_handler_exception_is_caught)\nハンドラ内で例外が発生しても他のハンドラは呼ばれること。 ... イベント 'err' のハンドラで例外が発生しました: handler error\nTraceback (most recent call last):\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/event_bus.py\", line 30, in publish\n    handler(data)\n    ~~~~~~~^^^^^^\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/test_event_bus.py\", line 52, in failing_handler\n    raise RuntimeError(\"handler error\")\nRuntimeError: handler error\nok\ntest_multiple_handlers_all_called (src.simulation.test_event_bus.TestEventBus.test_multiple_handlers_all_called)\n同じイベントに複数登録されたハンドラがすべて呼ばれること。 ... ok\ntest_publish_unknown_event_does_not_raise (src.simulation.test_event_bus.TestEventBus.test_publish_unknown_event_does_not_raise)\n登録されていないイベントを publish しても例外にならないこと。 ... ok\ntest_subscribe_and_publish_calls_handler (src.simulation.test_event_bus.TestEventBus.test_subscribe_and_publish_calls_handler)\npublish が正しいハンドラを呼び出すこと。 ... ok\ntest_render_a",
-                "command=python3 -m unittest discover -v\nok=true\n[確認用アプリで、作業場所の写し（111 ファイル）に対して実行]\nexit code: 0\nstderr: test_save_and_load_roundtrip_preserves_state (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_and_load_roundtrip_preserves_state)\n保存 -> 読み込みで元の状態と同一の値が復元されることを確認する。 ... ok\ntest_save_to_file_writes_json (src.emotion.test_state_persistence.TestEmotionStatePersistence.test_save_to_file_writes_json)\nsave_to_file が有効な JSON を書き出すことを確認する。 ... ok\ntest_handler_exception_is_caught (src.simulation.test_event_bus.TestEventBus.test_handler_exception_is_caught)\nハンドラ内で例外が発生しても他のハンドラは呼ばれること。 ... イベント 'err' のハンドラで例外が発生しました: handler error\nTraceback (most recent call last):\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/event_bus.py\", line 30, in publish\n    handler(data)\n    ~~~~~~~^^^^^^\n  File \"/data/data/com.androidharness.verifier/files/workspace/verify/w/src/simulation/test_event_bus.py\", line 52, in failing_handler\n    raise RuntimeError(\"handler error\")\nRuntimeError: handler error\nok\ntest_multiple_handlers_all_called (src.simulation.test_event_bus.TestEventBus.test_multiple_handlers_all_called)\n同じイベントに複数登録されたハンドラがすべて呼ばれること。 ... ok\ntest_publish_unknown_event_does_not_raise (src.simulation.test_event_bus.TestEventBus.test_publish_unknown_event_does_not_raise)\n登録されていないイベントを publish しても例外にならないこと。 ... ok\ntest_subscribe_and_publish_calls_handler (src.simulation.test_event_bus.TestEventBus.test_subscribe_and_publish_calls_handler)\npublish が正しいハンドラを呼び出すこと。 ... ok\ntest_render_a"
-            ],
-            "errors": [
-                {
-                    "at": 1797792164239,
-                    "stage": "実行",
-                    "class": "VERIFICATION_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「World マップ文字列化ユーティリティ実装」: 検証失敗: 合格: simulation/render.py / 合格: tests/test_render_grid.py / 不合格: コマンド「python3 -m unittest discover -v」（出力に「OK」を含みません: _boredom_below_min (tests.test_emotion.TestEmotionState.test_range_error_boredom_below_min)\nboredom が 0.0 未満だと ValueError が発生する. ... ok\ntest_range_error_curiosity_above_max (tests.test_emotion.TestEmotionState.test_range_error_curiosity_above_max)\ncuriosity が 1.0 を超えると ValueError が発生する. ... ok\ntest_）"
                 }
             ]
         },
