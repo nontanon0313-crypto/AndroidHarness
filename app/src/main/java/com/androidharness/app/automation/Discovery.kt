@@ -175,6 +175,7 @@ class Discovery(private val app: HarnessApp) {
         val arr = runCatching { Json.parseToJsonElement(reply.substring(s, e + 1)) as? JsonArray }.getOrNull() ?: return emptyList()
         val rejected = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_REJECTED && now - it.updatedAt < 30 * 86_400_000L }
         val made = mutableListOf<String>()
+        val rejectedNow = mutableListOf<String>()
         // 中期目標どうしは言い回しの違い（「〜エンジンの基盤構築」と「〜基盤の構築」）で Jaccard が 0.6 を下回るので、包含でも見る（12/19）。
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
         for (el in arr.take(3)) {
@@ -226,6 +227,7 @@ class Discovery(private val app: HarnessApp) {
             if (level == "MID") GoalApproval.post(context, id, "中期目標の提案：$title", checks, purpose)
             made += title
         }
+        prefs().edit().putString("last_rejected", rejectedNow.joinToString("・").ifEmpty { null }).apply()
         return made
     }
 
