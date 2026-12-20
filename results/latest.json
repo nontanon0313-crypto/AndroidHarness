@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-20T23:07:36.231702+09:00",
+    "generatedAt": "2026-12-20T23:19:07.185144+09:00",
     "appSha": "6bdf294",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797775546890,
+    "resumptionLastRun": 1797775994316,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 83,
-    "learned": 72,
+    "learned": 73,
     "health": {
-        "lastTick": 1797775655919,
+        "lastTick": 1797776346890,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -57,7 +57,6 @@
     ],
     "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：20 件・初回合格 55%\n経路 PROVEN：9 件・初回合格 66%\n経路 GOAL：16 件・初回合格 56%\n経路 LINK：19 件・初回合格 63%\n経路 TRIAL：21 件・初回合格 57%\n経路 TEXT：8 件・初回合格 62%\n該当なし 0/22 件・取りこぼし 6 件・誤適用 14 件\n本文の近さの閾値を 0.12→0.15 に変えた\n苦手：CODE の初回合格 71%（45 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-code-20261220 を作った",
     "discovery": [
-        "12/20 11:36 候補「ASCII 可視化関数の最小実装」を登録しない：似た作業がある",
         "12/20 11:36 発見：候補から 1 件を登録（World.step メソッドのシンプル実装）",
         "12/20 13:37 候補「EmotionState データクラスの実装とログ」を登録しない：似た作業がある",
         "12/20 13:37 発見：候補から 2 件を登録（World.step の基本実装・World の ASCII 可視化関数）",
@@ -86,7 +85,8 @@
         "12/20 22:45 発見：候補から 1 件を登録（感情状態データクラス実装（簡易））",
         "12/20 23:03 候補「World.step の基本実装」を登録しない：重複",
         "12/20 23:03 候補「ASCII可視化関数の実装」を登録しない：重複",
-        "12/20 23:03 発見：候補から 1 件を登録（Entity基底クラスの実装）"
+        "12/20 23:03 発見：候補から 1 件を登録（Entity基底クラスの実装）",
+        "12/20 23:19 負荷：電池が少なく充電していないので発見しない"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
@@ -121,11 +121,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "learnerError": "形式が違う応答（1 回目）: <tool_call>\n<function=shell>\n<parameter=command>\ncd /home/user/workspace && cat simulation/entity.py\n</parameter>\n</func",
-    "knowledgeCount": 280,
-    "knowledgeByStatus": "ACTIVE=242 SUSPECT=12 RETIRED=26",
-    "linkCount": 236,
-    "linksByRelation": "CONTRADICTS=16 DERIVED_FROM=94 SIMILAR=109 SOLVES=17",
+    "knowledgeCount": 283,
+    "knowledgeByStatus": "ACTIVE=245 SUSPECT=12 RETIRED=26",
+    "linkCount": 242,
+    "linksByRelation": "CONTRADICTS=16 DERIVED_FROM=97 SIMILAR=112 SOLVES=17",
     "contradictions": [
         "k-a1ba900c ⇔ k-3a2444fe（根拠 auto-a04e51e1@1797774171134）",
         "k-2e636fb0 ⇔ k-3a2444fe（根拠 auto-a04e51e1@1797774171134）",
@@ -139,6 +138,9 @@
         "k-b128664b ⇔ k-6d4dc958（根拠 selfdiag-12200518@1797711591151）"
     ],
     "knowledge": [
+        "k-84502a83 ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_entity.py] テストからルートモジュールをインポートする場合、PYTHONPATH を設定するか sys.path にプロジェクトルートを追加しないと import が失敗する。",
+        "k-d99f2133 ACTIVE PITFALL c=0.30 0/0 [CODE simulation/entity.py] 新規モジュールを package 配下に置く際は、必ず __init__.py を作成してパッケージ化しないとインポートエラーになる。",
+        "k-b133615a ACTIVE PITFALL c=0.30 0/0 [CODE shell] シェルコマンドは成功を前提せず、終了コードを必ず確認しエラー時は対処する必要がある。",
         "k-28a446ec ACTIVE PITFALL c=0.30 0/1 [CODE tests/test_emotion_state.py] テストファイルを emotion_state.py のインポートを前提に作成し、PYTHONPATH が設定されていない環境で pytest が実行できずインポートエラーが発生した。",
         "k-9e1333d3 SUSPECT PITFALL c=0.15 0/3 [CODE src/test_world.py src/entity.py] src/ 配下に test_world.py や entity.py が存在しないと read_file が失敗する。作業前に実ファイルの場所を ls で確認し、正しい相対パスを指定すること。",
         "k-02c26ffe ACTIVE PITFALL c=0.30 0/2 [CODE src/test_emotion.py unittest] テストファイルを `src/` 配下に置いたまま `python3 -m unittest src/test_emotion.py` と実行すると、モジュール検索パスが期待通りにならずインポート失敗することがある。テストは `tests/` ディレクトリに置くか、`PYTHONPATH=src` を設定してから実行することで回避できる。",
@@ -285,10 +287,7 @@
         "k-566c3549 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH T18A 深い調査（出典つきの報告書）] RESEARCH の報告書は、最初に結論を書き、次に各方法を出典番号[1]形式で比較し、最後に出典一覧を付ける構成で作成する。",
         "k-d4619f6b ACTIVE FACT c=0.30 0/0 [DATA shell] shell ツールの出力は “key=value” の改行区切りテキストとし、数値はそのまま整数や小数で出す。profit_rate は小数第1位までの数値（例: 36.0）で出力し、% 記号は make_dashboard が付加するので含めない。",
         "k-8f2ea5ac ACTIVE PROCEDURE c=0.30 0/0 [CODE write_file shell] write_file 後に file_info でファイルの有無・サイズ・改行を確認したら、再度 read_file を行わずに直接 shell で実行しても問題ない。これにより余計な I/O を削減できる。",
-        "k-f373b0a5 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell fizzbuzz.py] shell ツールは標準出力を1 行の JSON 文字列として返すため、改行は空白に置き換えられる。FizzBuzz など複数行出力を確認するときは、空白区切りの文字列と期待結果を比較するか、空白で分割して行単位で評価する。",
-        "k-01119db9 ACTIVE PROCEDURE c=0.30 0/0 [GIT t16a-plan-approval-pr.create-wordcount] コミット時は `git -c user.name=AndroidHarness -c user.email=harness@localhost commit -m \"<メッセージ>\"` のように、author 情報を明示的に指定する。",
-        "k-6a57688d ACTIVE PROCEDURE c=0.30 0/0 [GIT t16a-plan-approval-pr.create-wordcount] 作業ブランチは `git checkout -b <プレフィックス>/<タスクID>` という命名規則で作成する。例: `git checkout -b ai/t16a`。",
-        "k-ab3fca8a ACTIVE PROCEDURE c=0.30 0/0 [GIT PR 403 Resource not accessible] PR 作成で 403 が返ったら、トークンに `pull_requests` の書き込み権限が付いているか再確認し、権限が不足していれば新たに権限付与済みの PAT を発行してから再試行する。"
+        "k-f373b0a5 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell fizzbuzz.py] shell ツールは標準出力を1 行の JSON 文字列として返すため、改行は空白に置き換えられる。FizzBuzz など複数行出力を確認するときは、空白区切りの文字列と期待結果を比較するか、空白で分割して行単位で評価する。"
     ],
     "retrievals": [
         "auto-7dd0d5a3 結果=SUCCESS 入れた=k-2c576208:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL,k-9e1333d3:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-28a446ec:TRIAL 除外=矛盾で負け=4 候補=k-2c576208:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL,k-9e1333d3:KEYWORD+GOAL+LINK,k-e10bece1:KEYWORD,k-6d8e3125:PROVEN+GOAL+LINK,k-2e636fb0:KEYWORD+GOAL+LINK,k-826b7ed5:KEYWORD+GOAL+LINK,k-9dced3ca:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-3368b9d4:KEYWORD+GOAL+LINK,k-432cc26c:GOAL+LINK,k-278",
