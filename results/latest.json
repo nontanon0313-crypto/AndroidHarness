@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-21T08:43:37.533345+09:00",
+    "generatedAt": "2026-12-21T08:44:45.161553+09:00",
     "appSha": "5df5c9f",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797810217371,
+    "resumptionLastRun": 1797810235660,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797807560269,
-    "modelLimits": "24h: 休ませた 143 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=48, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=36, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=33, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=5, harness|liquid/lfm-3-1.7b:free=3, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=3, harness|nvidia/nemotron-3-ultra-550b-a55b:free=3, harness|nvidia/nemotron-3.5-lightning:free=2, harness|nvidia/nemotron-3.5-super-vl:free=2}、全部が上限 9 回",
+    "modelLimits": "24h: 休ませた 156 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=48, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=38, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=34, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=6, harness|liquid/lfm-3-1.7b:free=5, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=4, harness|nvidia/nemotron-3-ultra-550b-a55b:free=5, harness|nvidia/nemotron-3.5-lightning:free=4, harness|nvidia/nemotron-3.5-super-vl:free=4}、全部が上限 11 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 76 件、成功 81%、初回合格 52%、平均 371924 トークン・29 分、失敗 [TASK_FAILED×15, OUTPUT_LOOP×12, VERIFICATION_FAILED×8]、モデル別 {kilo-auto/free=28/32, nvidia/nemotron-3.5-lightning:free=1/1, nvidia/nemotron-3.5-super-vl:free=13/14, openai/gpt-oss-20b=12/17, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5}",
@@ -20,7 +20,7 @@
     "experiences": 101,
     "learned": 90,
     "health": {
-        "lastTick": 1797810217297,
+        "lastTick": 1797810284991,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -133,8 +133,8 @@
         "TASK auto-30bff9ba 完了 親=goal-mid-30008258 点=0.72 EmotionState 値範囲バリデーション実装",
         "TASK auto-7af11eba 完了 親=goal-mid-30008258 点=0.66 内省ログJSON追記関数実装",
         "TASK auto-a9bd4577 完了 親=goal-mid-6ca38a1b 点=0.77 World.step 基本ロジック実装",
-        "TASK auto-f3826b4a 進行中 親=goal-mid-bbd44b71 点=0.66 WorldのJSONマッパー実装",
-        "TASK auto-09ca663e 未着手 親=goal-mid-30008258 点=0.53 感情ログCSVエクスポート実装",
+        "TASK auto-f3826b4a 中断 親=goal-mid-bbd44b71 点=0.66 WorldのJSONマッパー実装",
+        "TASK auto-09ca663e 中断 親=goal-mid-30008258 点=0.53 感情ログCSVエクスポート実装",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
         "GOAL_MID goal-mid-30008258 未着手 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
         "GOAL_MID goal-mid-6ca38a1b 未着手 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
@@ -311,6 +311,8 @@
         "k-404a6a72 ACTIVE DECISION_RULE c=0.30 0/1 [CODE shell] shell実行の終了コードが0で、出力が期待文字列と一致すれば、再実行や追加検証は不要と判断できる。"
     ],
     "retrievals": [
+        "auto-09ca663e 結果=作業中 入れた=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-9fa6921b:KEYWORD+GOAL,k-510b7de7:TRIAL 除外=種類が違う=4,矛盾で負け=8 候補=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-9fa6921b:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-60e84482:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-eac1608f:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-b74f29bb:GOAL+LINK,k-b",
+        "auto-f3826b4a 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=4,矛盾で負け=8 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-359d5e30:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-ad025b3d:KEYWORD+GOAL,k-14fa291d:KEYWORD+GOAL,k-b341ae44:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+L",
         "auto-7af11eba 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-29003f5d:TRIAL 除外=矛盾で負け=9 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-2b10652c:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-c758365e:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL+LINK,k-432cc26c",
         "auto-7af11eba 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-ddcb7af8:TRIAL 除外=矛盾で負け=8 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-2b10652c:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-c758365e:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL+LINK,k-432cc26c",
         "auto-a9bd4577 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-ddcb7af8:TRIAL 除外=矛盾で負け=8 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-359d5e30",
@@ -318,9 +320,7 @@
         "auto-a9bd4577 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-06239399:TRIAL 除外=矛盾で負け=7 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-359d5e30",
         "auto-7af11eba 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-06239399:TRIAL 除外=矛盾で負け=7 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-2b10652c:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-c758365e:KEYWORD+GOAL+LINK,k-02c26ffe:",
         "auto-30bff9ba 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-0d8ec0e1:KEYWORD+TEXT+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-06239399:TRIAL 除外=矛盾で負け=7 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-0d8ec0e1:KEYWORD+TEXT+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-60e84482:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-a",
-        "selfdiag-12210737 結果=SUCCESS 入れた=k-eac1608f:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-880cd02a:TRIAL 除外=矛盾で負け=8 候補=k-5d411a29:KEYWORD+GOAL,k-eac1608f:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-60e84482:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-f99b53c1:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-b341ae44:KEYW",
-        "auto-594b4b35 結果=FAIL 入れた=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-8c942c17:GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=2,矛盾で負け=5 候補=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-8c942c17:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-60e84482:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-b128664b:GOAL+LINK,k-b2a4d4c8:GOAL+LINK,k-9c485b29:GOAL+LINK,k-b8a9",
-        "auto-594b4b35 結果=FAIL 入れた=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=1,矛盾で負け=5 候補=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-60e84482:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-b128664b:GOAL+LINK,k-b2a4d4c8:GOAL+LINK,k-8c942c17:GOAL+LINK,k-9c485b29:GOAL+LINK,k-b8a9"
+        "selfdiag-12210737 結果=SUCCESS 入れた=k-eac1608f:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-880cd02a:TRIAL 除外=矛盾で負け=8 候補=k-5d411a29:KEYWORD+GOAL,k-eac1608f:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-60e84482:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-f99b53c1:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-b341ae44:KEYW"
     ],
     "experienceKnowledge": [
         "auto-7af11eba SUCCESS first=false 1086905tok 21分 k=k-1ef0c0c5,k-dd35dae5,k-82c4a12b,k-a2e77497,k-06239399",
@@ -526,12 +526,12 @@
             "errors": []
         },
         {
-            "id": "auto-09ca663e",
-            "title": "感情ログCSVエクスポート実装",
-            "state": "進行中",
+            "id": "auto-f3826b4a",
+            "title": "WorldのJSONマッパー実装",
+            "state": "中断",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797810218045,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797810223064,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "trace": "",
@@ -540,15 +540,15 @@
             "errors": []
         },
         {
-            "id": "auto-f3826b4a",
-            "title": "WorldのJSONマッパー実装",
-            "state": "進行中",
+            "id": "auto-09ca663e",
+            "title": "感情ログCSVエクスポート実装",
+            "state": "中断",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797810217685,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797810222916,
             "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
+            "models": "openai/gpt-oss-20b=6966/1",
+            "trace": "→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
