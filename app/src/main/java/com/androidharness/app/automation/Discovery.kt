@@ -160,7 +160,7 @@ class Discovery(private val app: HarnessApp) {
             append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
             prefs().getString("last_rejected", null)?.let { append("- 前回「似た作業がある」で断った候補（出し直さない）：").append(it).append("\n") }
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
-                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く。\n")
+                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く。text はその出力に現れる文字なので、grep -q や > /dev/null で出力を消さない。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
             append("# 出力（これ以外は書かない）\nJSON の配列だけ：[{\"level\":\"MID|SHORT\",\"parent\":\"目標の id\",\"kind\":\"TASK|LEARNING|IMPROVEMENT\",")
             append("\"title\":\"…（40 字まで）\",\"purpose\":\"…（具体的な手順。400 字まで）\",\"completion\":\"…\",\"checks\":[…],")
@@ -195,7 +195,10 @@ class Discovery(private val app: HarnessApp) {
                         !(c["path"] ?: c["command"])?.jsonPrimitive?.contentOrNull.isNullOrBlank() &&
                         // 確認用アプリに pytest は無く exit 127 で必ず不合格になる（12/20 auto-4c92208e）。
                         !(c["type"]?.jsonPrimitive?.contentOrNull == "command" &&
-                            Regex("^\\s*(python3?\\s+-m\\s+)?(py\\.test|pytest)\\b").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty()))
+                            Regex("^\\s*(python3?\\s+-m\\s+)?(py\\.test|pytest)\\b").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
+                        // 出力を消す書き方（grep -q・> /dev/null）では text が出力に現れず、exit 0 でも必ず不合格になる（12/21 auto-594b4b35）。
+                        !(c["type"]?.jsonPrimitive?.contentOrNull == "command" &&
+                            Regex("\\bgrep\\s+(-\\w*q\\w*|--quiet|--silent)\\b|(?<![2&])>\\s*/dev/null\\s*$").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty()))
                     else -> false
                 }
             }
