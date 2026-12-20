@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-20T12:37:02.971070+09:00",
+    "generatedAt": "2026-12-20T12:52:09.439197+09:00",
     "appSha": "a06f481",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797737822822,
+    "resumptionLastRun": 1797738655108,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797703252775,
@@ -12,15 +12,15 @@
     "selfModel": [
         "CODE: 45 件、成功 84%、初回合格 71%、平均 298533 トークン・41 分、失敗 [TASK_FAILED×7, OUTPUT_LOOP×5, EXCEPTION×2]、モデル別 {openai/gpt-oss-20b=5/7, kilo-auto/free=16/18, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5, nvidia/nemotron-3.5-super-vl:free=9/9}",
         "GIT: 9 件、成功 100%、初回合格 77%、平均 411032 トークン・91 分、失敗 [VERIFICATION_FAILED×1, NEEDS_USER_DECISION×1]、モデル別 {openai/gpt-oss-120b=1/1, kilo-auto/free=8/8}",
+        "OTHER: 3 件、成功 66%、初回合格 100%、平均 0 トークン・0 分、失敗 [TASK_FAILED×1]、モデル別 {}",
         "DATA: 2 件、成功 100%、初回合格 100%、平均 120436 トークン・0 分、失敗 []、モデル別 {nvidia/nemotron-3-ultra-550b-a55b:free=1/1, kilo-auto/free=1/1}",
-        "OTHER: 2 件、成功 100%、初回合格 100%、平均 0 トークン・0 分、失敗 []、モデル別 {}",
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}",
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
-    "experiences": 68,
+    "experiences": 69,
     "learned": 59,
     "health": {
-        "lastTick": 1797737822767,
+        "lastTick": 1797738729297,
         "lastClean": 1797660069818,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -121,12 +121,14 @@
         "k-72415c37 ⇔ seed-invoice-old-format（根拠 t31a-code-contradict@1797653540094）"
     ],
     "knowledge": [
+        "k-832e7e7b ACTIVE PITFALL c=0.45 3/5 [CODE world.py grep] World クラスに `entities` 属性が無いとテストで \"'World' object has no attribute 'entities'\" が発生し失敗する。実装側で属性名をテストと合わせる必要がある。",
+        "k-22db037c ACTIVE FACT c=0.30 0/2 [CODE World step] `World.step()` は必ず `list` 型を返すことが求められる。最小実装では `return []` として空リストを返せば合格になる。",
+        "k-ed50e1c2 ACTIVE PITFALL c=0.53 3/4 [CODE output_loop_aborted token limit] 出力が token 上限（例: hard‑cap‑8000）に達すると output_loop_aborted が発生し作業が中断される。入力・出力サイズを事前に確認し、上限以下に収めることが必須。",
+        "k-b128664b ACTIVE PITFALL c=0.30 1/2 [CODE output_loop_aborted token limit] トークン使用量が上限に達すると output_loop_aborted（hard-cap-####） エラーが発生し、作業が中断される。",
         "d-2d7523d-1797737822685 ACTIVE DECISION c=1.00 0/0 [検索の調整 text_similarity] ［検索の調整］選んだもの=本文の近さの閾値 0.12→0.15／他の候補=据え置き／理由=本文の近さで入れた知識の作業が、知識なしより成績が悪い／前提=知識なしの初回合格率=87%（24 件） / 経路 KEYWORD：20 件・初回合格 55% / 経路 PROVEN：9 件・初回合格 66% / 経路 GOAL：16 件・初回合格 56% / 経路 LINK：19",
         "k-b2323657 ACTIVE PITFALL c=0.30 0/0 [CODE read_file tests/test_world.py] テストファイルのパスが実装と合致していないと File does not exist エラーになる。テストを書き込む前に tests ディレクトリ構成とファイル名 (例: tests/test_world.py) を確認し、必要ならディレクトリを作成またはパスを統一してから read/write を行う。",
         "k-826b7ed5 ACTIVE PITFALL c=0.30 0/0 [CODE list_dir src/simulation] 実装前に対象ディレクトリが存在しないと、list_dir や write_file が失敗する。作業開始時に必要なパス (例: src/simulation) が無い場合は、まず create_dir で作成し、存在を確認してからファイル操作を行うべきです。",
         "k-787d9340 ACTIVE PROCEDURE c=0.30 0/1 [CODE SimpleAgent step random] SimpleAgent の step() は `random.choice([(0,1),(0,-1),(1,0),(-1,0)])` で上下左右のオフセットを選び、現在の position タプルに加算して位置を更新する実装が標準的。",
-        "k-832e7e7b ACTIVE PITFALL c=0.53 3/4 [CODE world.py grep] World クラスに `entities` 属性が無いとテストで \"'World' object has no attribute 'entities'\" が発生し失敗する。実装側で属性名をテストと合わせる必要がある。",
-        "k-22db037c ACTIVE FACT c=0.30 0/1 [CODE World step] `World.step()` は必ず `list` 型を返すことが求められる。最小実装では `return []` として空リストを返せば合格になる。",
         "k-b09f8837 ACTIVE PITFALL c=0.30 0/1 [CODE src/world.py] 実装ファイルを `src/` 配下に作成した場合、テストやスクリプトからは `from src.world import World` のようにパッケージパスを付けてインポートしないと ImportError が起きる。必要に応じて PYTHONPATH に `src` を追加するか、インポート文を修正する必要がある。",
         "k-04def083 ACTIVE PITFALL c=0.30 1/2 [CODE visualizer.py world.py render_grid] World クラスに `entities` 属性が無いと、visualizer が `world.entities` で位置取得を試みて AttributeError が発生する。実装前に `world.py` の属性名（例: `agents`）を確認し、コードかテストを合わせること。",
         "k-3368b9d4 ACTIVE FACT c=0.30 0/0 [CODE Entity id UUID] Entity クラスの id は `uuid.uuid4()` で生成し、各インスタンスで一意であることをテストで確認する必要がある。",
@@ -153,7 +155,6 @@
         "k-01208665 ACTIVE PITFALL c=0.30 0/0 [CODE repeated_status_answer_suppressed write_file] `repeated_status_answer_suppressed` は、AI の返答が連続して抑制された結果、作業が回復不能な停止になるエラーコード。ツール呼び出しが過剰になると発生しやすく、途中で一時停止や出力サイズ確認を入れないと止まってしまう。",
         "k-9238876c ACTIVE PITFALL c=0.30 0/0 [CODE shell mkdir .harness-scratch log_emotion] テスト実行時に書き込み先ディレクトリが存在しないとエラーになるので、事前に `mkdir -p <dir>`（例: .harness-scratch）でディレクトリを作成しておく必要がある。",
         "k-10d070ea ACTIVE PROCEDURE c=0.30 0/0 [CODE shell python3 -c sys.path emotion_state.py] `python3 -c` でモジュールを実行する際は、`sys.path.insert(0, '.')` を最初に書き、ワークスペースのルートをインポートパスに追加する。",
-        "k-ed50e1c2 ACTIVE PITFALL c=0.65 3/3 [CODE output_loop_aborted token limit] 出力が token 上限（例: hard‑cap‑8000）に達すると output_loop_aborted が発生し作業が中断される。入力・出力サイズを事前に確認し、上限以下に収めることが必須。",
         "k-4ebeabba ACTIVE FACT c=0.30 1/1 [CODE self-diagnosis] 自己診断レポートの Markdown では必ず「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の見出しを使用する。",
         "k-278b5205 ACTIVE FACT c=0.30 2/2 [CODE self-diagnosis-selfdiag write_file] 自己診断レポートは self-diagnosis-selfdiag-12200511.md に「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の4見出しを書く。",
         "k-9c485b29 SUSPECT PITFALL c=0.28 1/4 [CODE shell world/__init__.py] world ディレクトリに __init__.py が無いと、`import world.xxx` がモジュール探索エラーになり、実行が停止する。",
@@ -162,7 +163,6 @@
         "k-d488d671 ACTIVE PITFALL c=0.30 1/1 [CODE list_dir] list_dir を実行する前に対象ディレクトリが存在するか確認しないと、'Directory does not exist' エラーになる。特に作業開始直後の '.' はサンドボックス内に無いことがあるので注意。",
         "k-347b9abc ACTIVE PITFALL c=0.30 0/0 [CODE repeated_status_answer_suppressed] 同一タスクで同じステータス回答を繰り返すと、AI が repeated_status_answer_suppressed エラーで停止する。プロンプト内容を変えるか間隔を空ける必要がある。",
         "k-ad61c4b1 ACTIVE PROCEDURE c=0.30 0/0 [CODE self-diagnosis-selfdiag-*.md] 自己診断レポートでは、必ず見出し「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」を含めること。",
-        "k-b128664b ACTIVE PITFALL c=0.30 1/1 [CODE output_loop_aborted token limit] トークン使用量が上限に達すると output_loop_aborted（hard-cap-####） エラーが発生し、作業が中断される。",
         "k-6c27e86d ACTIVE PROCEDURE c=0.30 1/1 [CODE write_file grep] write_file で自己診断レポートを書き出した後、grep で \"^## (起きたこと|原因|対策（作業の進め方）|プログラムの提案)\" を検索し、全ての見出しが存在することを確認する。",
         "k-47396bc7 ACTIVE PITFALL c=0.30 2/2 [CODE write_file pytest.py edit_file pytest.py shell pytest -q] pytest 用のシェルスクリプトを作成したが、shebang が実行環境に合っていないか実行権限が不足していたため、`pytest -q` が exit code 126 で失敗した。作成後は `chmod +x` と shebang を実際の Python 実行ファイル（例: /system/bin/sh → p",
         "k-17cb6129 ACTIVE PROCEDURE c=0.30 1/1 [CODE self-diagnosis-selfdiag file_info write_file grep] self-diagnosis-selfdiag-12200511.md が無い場合はfile_infoでエラーになり、write_fileで作成後にgrepで見出しを確認する。",
@@ -273,6 +273,7 @@
         "k-a980b112 ACTIVE PITFALL c=0.30 0/0 [CODE is_prime.py shell] 検証コマンドの出力に余計な改行や空白が入ると \"PRIME-OK\" と一致せず不合格になるので、出力を正確に比較するかトリムする必要がある。"
     ],
     "retrievals": [
+        "selfcheck-code-20261220 結果=FAIL 入れた=k-ed50e1c2:KEYWORD+PROVEN+LINK,k-22db037c:KEYWORD,k-b128664b:KEYWORD+LINK,k-832e7e7b:KEYWORD+LINK 除外=種類が違う=15,矛盾で負け=3 候補=k-ed50e1c2:KEYWORD+PROVEN+LINK,k-22db037c:KEYWORD,k-b128664b:KEYWORD+LINK,k-832e7e7b:KEYWORD+LINK,k-c53b377e:KEYWORD+LINK,k-af63e357:KEYWORD,k-7af531c0:KEYWORD,k-7bfc6bbb:KEYWORD+LINK,k-01208665:KEYWORD+LINK,k-347b9abc:KEYWORD+LINK,k-851db0ab:KEYWORD+LINK,k-6d8e3125:KEYWORD+LINK,k-b09f8837:KEYWORD+L",
         "auto-20dbaca8 結果=SUCCESS 入れた=k-832e7e7b:KEYWORD+PROVEN+GOAL+LINK,k-04def083:KEYWORD+GOAL+LINK,k-22db037c:KEYWORD+GOAL,k-b09f8837:KEYWORD+GOAL+LINK,k-787d9340:TRIAL 除外=矛盾で負け=3 候補=k-832e7e7b:KEYWORD+PROVEN+GOAL+LINK,k-04def083:KEYWORD+GOAL+LINK,k-22db037c:KEYWORD+GOAL,k-b09f8837:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-c53b377e:KEYWORD+GOAL,k-a8999061:KEYWORD+GOAL,k-851db0ab:KEYWORD+GOAL",
         "auto-075e2afb 結果=SUCCESS 入れた=k-832e7e7b:GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-5d75e7d2:TRIAL 除外=矛盾で負け=3 候補=k-832e7e7b:GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-ed50e1c2:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,k-22db037c:KEYWORD+GOAL,k-c53b377e:KEYWORD+GOAL,k-01208665:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-347b9abc:GOAL+LINK,k-b128664b:GOAL+LINK,",
         "auto-59a8fa97 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+TEXT+PROVEN+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-832e7e7b:GOAL+LINK,k-b92f0448:TRIAL 除外=矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+TEXT+PROVEN+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-832e7e7b:GOAL+LINK,k-10d070ea:KEYWORD+GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-ed50e1c2:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-347b9abc:",
@@ -281,10 +282,10 @@
         "auto-64fa22b5 結果=FAIL 入れた=k-b341ae44:KEYWORD+PROVEN+GOAL,k-a8999061:KEYWORD+TEXT+GOAL,k-851db0ab:KEYWORD+GOAL+LINK,k-87ea1c52:KEYWORD+GOAL+LINK,k-c53b377e:TRIAL 除外=矛盾で負け=2 候補=k-b341ae44:KEYWORD+PROVEN+GOAL,k-a8999061:KEYWORD+TEXT+GOAL,k-851db0ab:KEYWORD+GOAL+LINK,k-87ea1c52:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-c53b377e:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-ed50e1c2:PROVEN+GOAL+LINK,k-278b5205:GOAL+",
         "selfdiag-12200548 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-98464168:KEYWORD,k-8a57be2a:KEYWORD,k-d488d671:KEYWORD,k-ed50e1c2:TRIAL 除外=矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+PROVEN+GOAL+LINK,k-98464168:KEYWORD,k-8a57be2a:KEYWORD,k-d488d671:KEYWORD,k-b341ae44:KEYWORD+GOAL,k-b128664b:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-7adb5e88:KEYWORD,k-ab3fca8a:KEYWORD,k-ad6cbbd8:KEYWORD,k-e10bece1:KEYWORD,k-9c485b29:KEYWORD+GOAL+LINK,k-452c7980:KEYWORD+G",
         "auto-fd36ea19 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+TEXT+PROVEN+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-278b5205:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-ed50e1c2:TRIAL 除外=矛盾で負け=2 候補=k-1ef0c0c5:KEYWORD+TEXT+PROVEN+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-278b5205:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-b128664b:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-47396bc7:GOAL+LINK,k-b35e5100:GOAL+LINK,k-2721cc48:GOAL+LINK,k-347b9abc:GOAL+LINK,k-7adb5e88:KEYWORD,k-677dfad1:KEYWORD,k-a7340eeb:KEYWORD,k-511",
-        "auto-6f7408c7 結果=SUCCESS 入れた=k-b341ae44:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,k-ed50e1c2:TRIAL 除外=矛盾で負け=2 候補=k-b2b5a9b5:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-b128664b:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-47396bc7:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-b35e5100:GOAL+LINK,k-2721cc48:GOAL+LINK,k-347b9abc:GOAL+LINK,k",
-        "selfdiag-12200533 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-b128664b:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-6c27e86d:TRIAL 除外=矛盾で負け=3 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-b128664b:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-98464168:KEYWORD,k-8a57be2a:KEYWORD,k-d488d671:KEYWORD,k-37243cd0:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL,k-6d4dc958:KEYWORD+GOAL,k-7adb5e88:KEYWORD,k-ab3fca8a:KEYWORD,k-ad6cbbd8:K"
+        "auto-6f7408c7 結果=SUCCESS 入れた=k-b341ae44:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,k-ed50e1c2:TRIAL 除外=矛盾で負け=2 候補=k-b2b5a9b5:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL,k-9c485b29:KEYWORD+GOAL+LINK,k-1ef0c0c5:PROVEN+GOAL+LINK,k-278b5205:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-b128664b:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-47396bc7:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-b35e5100:GOAL+LINK,k-2721cc48:GOAL+LINK,k-347b9abc:GOAL+LINK,k"
     ],
     "experienceKnowledge": [
+        "selfcheck-code-20261220 FAIL first=true 0tok 0分 k=k-ed50e1c2,k-22db037c,k-b128664b,k-832e7e7b",
         "auto-20dbaca8 SUCCESS first=false 255672tok 1分 k=k-832e7e7b,k-04def083,k-22db037c,k-b09f8837,k-787d9340",
         "auto-075e2afb SUCCESS first=true 107666tok 0分 k=k-832e7e7b,k-6d8e3125,k-7bfc6bbb,k-1ef0c0c5,k-5d75e7d2",
         "auto-74ab24d0 SUCCESS first=true 128072tok 0分 k=k-832e7e7b,k-04def083,k-ae9ae20e,k-8c942c17,k-b92f0448",
