@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-21T08:04:19.664473+09:00",
+    "generatedAt": "2026-12-21T08:09:24.998034+09:00",
     "appSha": "5df5c9f",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797807800387,
+    "resumptionLastRun": 1797808104802,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797807560269,
-    "modelLimits": "24h: 休ませた 128 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=45, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=35, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=32, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=3, harness|liquid/lfm-3-1.7b:free=1, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=1, harness|nvidia/nemotron-3-ultra-550b-a55b:free=1, harness|nvidia/nemotron-3.5-lightning:free=1, harness|nvidia/nemotron-3.5-super-vl:free=1}、全部が上限 6 回",
+    "modelLimits": "24h: 休ませた 133 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=46, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=35, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=32, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=4, harness|liquid/lfm-3-1.7b:free=2, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=2, harness|nvidia/nemotron-3-ultra-550b-a55b:free=2, harness|nvidia/nemotron-3.5-lightning:free=1, harness|nvidia/nemotron-3.5-super-vl:free=1}、全部が上限 9 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 73 件、成功 80%、初回合格 53%、平均 351764 トークン・30 分、失敗 [TASK_FAILED×15, OUTPUT_LOOP×12, EXCEPTION×7]、モデル別 {kilo-auto/free=26/30, nvidia/nemotron-3.5-super-vl:free=13/14, openai/gpt-oss-20b=12/17, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5}",
@@ -20,7 +20,7 @@
     "experiences": 98,
     "learned": 87,
     "health": {
-        "lastTick": 1797807859469,
+        "lastTick": 1797808164815,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -309,8 +309,8 @@
         "k-c15a97a2 ACTIVE DECISION_RULE c=0.30 0/1 [CODE] 初回実行でSUCCESSかつ合格フラグtrueかつ失敗記録なしなら、再実行せず完了と判定してよい"
     ],
     "retrievals": [
-        "auto-a9bd4577 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-06239399:TRIAL 除外=矛盾で負け=7 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-359d5e30",
         "auto-7af11eba 結果=作業中 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-06239399:TRIAL 除外=矛盾で負け=7 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-6d8e3125:PROVEN+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-2b10652c:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-c758365e:KEYWORD+GOAL+LINK,k-02c26ffe:",
+        "auto-a9bd4577 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-06239399:TRIAL 除外=矛盾で負け=7 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-359d5e30",
         "auto-30bff9ba 結果=作業中 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-0d8ec0e1:KEYWORD+TEXT+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-06239399:TRIAL 除外=矛盾で負け=7 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+PROVEN+GOAL+LINK,k-0d8ec0e1:KEYWORD+TEXT+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-60e84482:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-92a9eb34:KEYWORD+GOAL+LINK,k-a",
         "selfdiag-12210737 結果=SUCCESS 入れた=k-eac1608f:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-880cd02a:TRIAL 除外=矛盾で負け=8 候補=k-5d411a29:KEYWORD+GOAL,k-eac1608f:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-60e84482:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-f99b53c1:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-b341ae44:KEYW",
         "auto-594b4b35 結果=FAIL 入れた=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-8c942c17:GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=2,矛盾で負け=5 候補=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-8c942c17:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-60e84482:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-b128664b:GOAL+LINK,k-b2a4d4c8:GOAL+LINK,k-9c485b29:GOAL+LINK,k-b8a9",
@@ -521,29 +521,29 @@
             "errors": []
         },
         {
-            "id": "auto-a9bd4577",
-            "title": "World.step 基本ロジック実装",
-            "state": "中断",
-            "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797807800345,
-            "workspaceKind": "EXECUTOR",
-            "models": "kilo-auto/free=8562/1, openai/gpt-oss-120b=7663/1",
-            "trace": "→ list_dir {\\\"path\\\": \\\".\\\"}\n→ search_files {\\\"pattern\\\": \\\"world*.py\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py entity.py pytest.py self-diagnosis-selfdiag-1〔以下は記録係が省略〕\n← search_files simulation/world.py src/simulation/world.py src/world.py world.py world/world.py [took 0.6s]\n→ read_file {\\\"line_end\\\":400,\\\"line_start\\\":1,\\\"path\\\":\\\"world.py\\\"}\n← read_file 1\t\"\"\"World: simulation world core. 2\t 3\tThe World class is the foundation of the simulation. It holds the world 4\tdimensions, the list of entities and a step counter that advances on each tick. 5\t\"\"\" 〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [],
-            "errors": []
-        },
-        {
             "id": "auto-7af11eba",
             "title": "内省ログJSON追記関数実装",
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797807798833,
+            "updatedAt": 1797808104754,
             "workspaceKind": "EXECUTOR",
             "models": "kilo-auto/free=8425/1",
             "trace": "→ list_dir {\\\"path\\\": \\\".\\\"}\n→ shell {\\\"command\\\": \\\"pwd && ls -la\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py entity.py pytest.py self-diagnosis-selfdiag-1〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\ntotal 142\\ndrwxr-xr-x〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "auto-a9bd4577",
+            "title": "World.step 基本ロジック実装",
+            "state": "中断",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797808104372,
+            "workspaceKind": "EXECUTOR",
+            "models": "kilo-auto/free=8562/1, openai/gpt-oss-120b=7663/1",
+            "trace": "→ list_dir {\\\"path\\\": \\\".\\\"}\n→ search_files {\\\"pattern\\\": \\\"world*.py\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py entity.py pytest.py self-diagnosis-selfdiag-1〔以下は記録係が省略〕\n← search_files simulation/world.py src/simulation/world.py src/world.py world.py world/world.py [took 0.6s]\n→ read_file {\\\"line_end\\\":400,\\\"line_start\\\":1,\\\"path\\\":\\\"world.py\\\"}\n← read_file 1\t\"\"\"World: simulation world core. 2\t 3\tThe World class is the foundation of the simulation. It holds the world 4\tdimensions, the list of entities and a step counter that advances on each tick. 5\t\"\"\" 〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
@@ -554,7 +554,7 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797807797244,
+            "updatedAt": 1797808102713,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "trace": "",
