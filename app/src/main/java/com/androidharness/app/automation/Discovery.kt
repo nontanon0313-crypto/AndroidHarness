@@ -98,13 +98,17 @@ class Discovery(private val app: HarnessApp) {
         val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
         val idle = mine.isEmpty()
         val daily = now - prefs().getLong("last_run", 0L) > 24 * 60 * 60_000L
-        // 手が空いたとき（自分で作った作業が全部終わった）は、前回から 2 時間あけて発見する。
-        if (!force && !daily && !(idle && now - prefs().getLong("last_run", 0L) > 2 * 60 * 60_000L)) return
+        // 手が空いたとき（自分で作った作業が全部終わった）は、すぐ発見する（12/20：2 時間あけていたので、作業の間が
+        // 1〜2 時間空いた）。ただし前回の発見で 1 件も登録できなかったら、10→20→40→80→120 分と間をあけて
+        // モデルの呼び出しを抑える（登録できたら 10 分に戻す）。
+        val wait = (10L shl prefs().getInt("empty_runs", 0).coerceAtMost(4)).coerceAtMost(120L) * 60_000L
+        if (!force && !daily && !(idle && now - prefs().getLong("last_run", 0L) > wait)) return
         if (mine.size >= MAX_OPEN) return note("負荷：自分で作った未完了の作業が ${mine.size} 件あるので発見しない")
         if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")
         prefs().edit().putLong("last_run", now).apply()
         val reply = app.container.learner.ask(prompt(goals, tasks)) ?: return note("モデルが使えず発見できなかった")
         val made = register(reply, goals, tasks, now)
+        prefs().edit().putInt("empty_runs", if (made.isEmpty()) prefs().getInt("empty_runs", 0) + 1 else 0).apply()
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
         if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
     }
@@ -125,8 +129,12 @@ class Discovery(private val app: HarnessApp) {
                 val kind = dao.taskMeta(g.id)?.kind
                 append("- id=").append(g.id).append(" [").append(if (kind == "GOAL_LONG") "長期" else "中期").append("] ").append(g.title).append("\n  ")
                     .append(g.purpose.orEmpty().take(300)).append("\n")
-                val children = tasks.filter { it.parentId == g.id }.sortedByDescending { it.updatedAt }.take(8)
-                for (c in children) append("  - 下の作業：").append(c.title.take(60)).append("（").append(c.progressState).append("）\n")
+                val children = tasks.filter { it.parentId == g.id }.sortedByDescending { it.updatedAt }.take(20)
+                val done = children.filter { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED }
+                val other = children - done.toSet()
+                if (done.isNotEmpty()) append("  - 完了済み（同じものや言い換えを出さない。これらの次の段階を出す）：")
+                    .append(done.joinToString("・") { it.title.take(40) }).append("\n")
+                for (c in other) append("  - 下の作業：").append(c.title.take(60)).append("（").append(c.progressState).append("）\n")
             }
             val waiting = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && dao.taskMeta(it.id)?.kind == "GOAL_MID" }
             if (waiting.isNotEmpty()) {
@@ -149,7 +157,8 @@ class Discovery(private val app: HarnessApp) {
             append("- 承認済みの中期目標の下、または長期目標の下の学習・自己改善には「短期の作業」（level=SHORT）を提案できる。短期の作業はすぐ実行される。1 回の作業（数十分）で終わる大きさにする。" +
                 "ファイルは 1〜2 個・各 100 行以内、確認は 1〜2 個で済む大きさ。大きい機能は、最初の小さな一歩だけを出す。\n")
             append("- 作業はスマートフォン上の隔離した作業場所で、Python・シェル・調査・Git（ai/ ブランチへの送信とプルリクエストまで）でできることだけ。ハーネス本体のプログラムは、プルリクエストを出すところまで（取り込みは利用者）。\n")
-            append("- 既にある作業と同じものは出さない。\n")
+            append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
+            prefs().getString("last_rejected", null)?.let { append("- 前回「似た作業がある」で断った候補（出し直さない）：").append(it).append("\n") }
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
                 "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
@@ -200,7 +209,11 @@ class Discovery(private val app: HarnessApp) {
                 level == "MID" && (midGoalTitles + made).any { containment(it, title) >= 0.8 } -> "似た中期目標がある"
                 else -> null
             }
-            if (reason != null) { note("候補「${title.take(30)}」を登録しない：$reason"); continue }
+            if (reason != null) {
+                note("候補「${title.take(30)}」を登録しない：$reason")
+                if (reason == "似た作業がある" || reason == "重複") rejectedNow += title.take(40)
+                continue
+            }
             val id = (if (level == "MID") "goal-mid-" else "auto-") + java.util.UUID.randomUUID().toString().take(8)
             val checksJson = """{"checks":${JsonArray(checks)}}"""
             dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = parent.id, phase = if (level == "MID") null else 9,
