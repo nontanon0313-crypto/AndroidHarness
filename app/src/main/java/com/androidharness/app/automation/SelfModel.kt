@@ -24,6 +24,8 @@ class ExperienceRecorder(private val dao: HarnessDao) {
             val e = build(t)
             if (dao.insertExperience(e) >= 0) {
                 made++
+                // 次の課題 K：始める前の予測に結果を書く。
+                runCatching { Predictor.evaluate(dao, e) }
                 // 記憶の設計 M2：この作業で行った検索に、結果を書く（検索の当たり外れの評価に使う）。
                 runCatching { dao.setRetrievalOutcome(t.id, e.outcome) }
             }

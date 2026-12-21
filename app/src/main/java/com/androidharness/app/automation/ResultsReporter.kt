@@ -94,6 +94,7 @@ class ResultsReporter(
                 put("health", com.androidharness.app.automation.Housekeeping(app).health())
                 put("autoInstall", buildJsonArray { com.androidharness.app.automation.SilentInstaller.log(app).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 com.androidharness.app.automation.SelfCheck(app).lastReport()?.let { put("selfCheck", it) }
+                put("predictions", buildJsonArray { runCatching { com.androidharness.app.automation.Predictor.summary(dao) }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("idleMinutes", buildJsonArray { com.androidharness.app.automation.SelfDiagnosis(app).idleByDay().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("goals", buildJsonArray {

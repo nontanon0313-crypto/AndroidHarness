@@ -356,6 +356,8 @@ class WorkResumptionManager(
             // 新規セッションを作成して必要な状態のみを復元する。
             // 利用者が作業用のチャットを削除していたら、消えたセッションでは再開できないので新しく作る（T9B）。
             val sessionGone = task.sessionId?.let { runCatching { c.sessions.session(it) == null }.getOrDefault(false) } ?: false
+            // 次の課題 A：作業を始める前に結果を予測して保存する（最初の 1 回だけ。後から書き換えない）。
+            runCatching { com.androidharness.app.automation.Predictor.predict(c.dao, task) }
             // 案A：実行用アプリが入っていれば、作業タスクは必ず隔離作業場所（実行用アプリの中）で行う。
             // 既存のチャットが別の作業場所なら、新しいチャットを隔離作業場所に作って続ける。
             // タスクごとの隔離作業場所：最上位のタスク（マスタープランの直下）ごとに 1 つ。子タスクは親と同じ場所。

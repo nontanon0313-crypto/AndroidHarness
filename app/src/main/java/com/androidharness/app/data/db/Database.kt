@@ -1023,6 +1023,20 @@ interface HarnessDao {
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertLink(l: MemoryLinkEntity): Long
 
+    /** 予測は追加だけ（同じ id は無視）。予測の列を変える更新は置かない。 */
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertPrediction(p: PredictionEntity): Long
+
+    @Query("SELECT * FROM predictions WHERE taskId = :taskId")
+    suspend fun predictionsForTask(taskId: String): List<PredictionEntity>
+
+    /** 結果は 1 回だけ書く（actual が空のときだけ）。 */
+    @Query("UPDATE predictions SET actual = :actual, evaluatedAt = :at WHERE id = :id AND actual IS NULL")
+    suspend fun setPredictionActual(id: String, actual: Double, at: Long)
+
+    @Query("SELECT * FROM predictions ORDER BY madeAt DESC LIMIT :limit")
+    suspend fun recentPredictions(limit: Int): List<PredictionEntity>
+
     @Query("SELECT * FROM memory_links WHERE fromId IN (:ids) OR toId IN (:ids)")
     suspend fun linksTouching(ids: List<String>): List<MemoryLinkEntity>
 
@@ -1746,8 +1760,9 @@ interface HarnessDao {
         KnowledgeEntity::class,
         MemoryLinkEntity::class,
         RetrievalEntity::class,
+        PredictionEntity::class,
     ],
-    version = 37,
+    version = 38,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -2346,6 +2361,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** 次の課題 A：予測の記録の表。既存の表は変えない。 */
+        val MIGRATION_37_38 = object : androidx.room.migration.Migration(37, 38) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS predictions (id TEXT NOT NULL, taskId TEXT NOT NULL, target TEXT NOT NULL, " +
+                    "predicted REAL, low REAL, high REAL, basis TEXT NOT NULL, method TEXT NOT NULL, madeAt INTEGER NOT NULL, " +
+                    "actual REAL, evaluatedAt INTEGER, PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_predictions_taskId ON predictions (taskId)")
+            }
+        }
+
         /** 記憶の設計 M2：関連・検索の記録の表と、知識の時間・環境の列。既存の表の行は変えない。 */
         val MIGRATION_36_37 = object : androidx.room.migration.Migration(36, 37) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
@@ -2455,6 +2480,28 @@ data class MemoryLinkEntity(
     /** 結んだ根拠（経験 id など）。 */
     val evidence: String?,
     val createdAt: Long,
+)
+
+/**
+ * 予測の記録（次の課題 A・K、DB 38）。作業を始める前に保存し、予測の列は後から書き換えない
+ * （DAO に予測を更新する手段を置かない。結果は actual が空のときに 1 回だけ書く）。
+ * predicted が null の行は「根拠不足で予測しない」（根拠のない数値を作らない）。
+ */
+@Entity(tableName = "predictions", indices = [Index("taskId")])
+data class PredictionEntity(
+    @PrimaryKey val id: String,
+    val taskId: String,
+    /** SUCCESS・FIRST_PASS（確率）、TOKENS・MINUTES（中央値と範囲）。 */
+    val target: String,
+    val predicted: Double?,
+    val low: Double?,
+    val high: Double?,
+    /** 根拠：使った記録の件数・作業の種類・方法。 */
+    val basis: String,
+    val method: String,
+    val madeAt: Long,
+    val actual: Double?,
+    val evaluatedAt: Long?,
 )
 
 /** 記憶の設計 M2：検索の記録。何を探し、候補は何で、何を除き、何を入れ、結果はどうだったか。 */
