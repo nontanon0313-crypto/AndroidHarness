@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T05:43:50.098359+09:00",
+    "generatedAt": "2026-12-22T05:44:57.333239+09:00",
     "appSha": "b7b28b9",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 6 件、成功 33%、初回合格 100%、平均 6813 トークン・1 分、失敗 [TASK_FAILED×4, OUTPUT_LOOP×1]、モデル別 {nvidia/nemotron-3.5-super-vl:free=0/1}"
     ],
     "experiences": 217,
-    "learned": 201,
+    "learned": 202,
     "health": {
-        "lastTick": 1797885829802,
+        "lastTick": 1797885897021,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -295,11 +295,12 @@
         "GOAL_MID goal-mid-e473cc7d 未着手 親=goal-rsi 点=0.61 自律行動ループの統合テスト套件作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 585,
-    "knowledgeByStatus": "ACTIVE=517 SUSPECT=32 RETIRED=36",
-    "linkCount": 925,
-    "linksByRelation": "CONTRADICTS=57 DERIVED_FROM=380 SIMILAR=418 SOLVES=70",
+    "knowledgeCount": 588,
+    "knowledgeByStatus": "ACTIVE=520 SUSPECT=32 RETIRED=36",
+    "linkCount": 933,
+    "linksByRelation": "CONTRADICTS=58 DERIVED_FROM=383 SIMILAR=422 SOLVES=70",
     "contradictions": [
+        "k-798abc5d ⇔ k-11ebca9a（根拠 auto-4e21b045@1797885206369）",
         "k-cfee5ed6 ⇔ k-205b6031（根拠 auto-af171eea@1797882300327）",
         "k-9746c87e ⇔ k-4ec3468f（根拠 auto-51395a89@1797874018533）",
         "k-39034084 ⇔ k-32743fac（根拠 auto-f1b72ad8@1797874686258）",
@@ -308,10 +309,12 @@
         "k-aebe3a42 ⇔ k-82c4a12b（根拠 auto-48ebd46a@1797873987647）",
         "k-2b5a222c ⇔ k-82c4a12b（根拠 auto-48ebd46a@1797873987647）",
         "k-cb8af106 ⇔ k-ae9ae20e（根拠 auto-7a5c1f0c@1797871475766）",
-        "k-19909560 ⇔ k-f894f3b2（根拠 auto-7a5c1f0c@1797871475766）",
-        "k-dd263e11 ⇔ k-9c485b29（根拠 auto-89aae317@1797870895042）"
+        "k-19909560 ⇔ k-f894f3b2（根拠 auto-7a5c1f0c@1797871475766）"
     ],
     "knowledge": [
+        "k-b7e964f3 ACTIVE PITFALL c=0.30 0/0 [CODE create_dir] `create_dir` が既に存在すると \"Directory already exists\" でエラーになる。再実行時は存在を確認してスキップするか、`--force` オプションを使う。",
+        "k-798abc5d ACTIVE PITFALL c=0.30 0/0 [CODE shell] `python3 -m unittest tests/test_event_bus_simple.py` で実行すると `ImportError` が起きやすい。テストディレクトリを PYTHONPATH に含めるか、`-m unittest tests.test_event_bus_simple` を使う。",
+        "k-d3c5b406 ACTIVE PITFALL c=0.30 0/0 [CODE read_file create_dir] `read_file` はディレクトリを対象にすると \"Not a file\" エラーになる。テストディレクトリの存在確認は `list_dir` で行い、必要なら `create_dir` で作成する。",
         "k-88f10327 ACTIVE PITFALL c=0.30 0/0 [DATA EmotionState emotion.py shell] sandbox の shell はネットワーク無しで実行されるため、パス解決が不完全になることがある。モジュールはカレントディレクトリにあるか確認し、絶対パスを利用する。",
         "k-8c5d2f61 ACTIVE PITFALL c=0.30 0/0 [DATA EmotionState emotion.py write_file] write_file でファイルを上書きした後、内容が期待通りに保存されているか確認しないと後続の import が失敗する。書き込み後に read_file で確認する。",
         "k-5df0a4d7 ACTIVE PITFALL c=0.30 0/0 [DATA EmotionState emotion.py python3 -c] python3 -c で長いコードや多量のインポートを実行するとトークン制限に達し失敗する。次は最小限のコードにまとめるか、ファイルを作成して実行する。",
@@ -458,10 +461,7 @@
         "k-1e4a8649 RETIRED PITFALL c=0.25 1/5 [RESEARCH grep event_bus] grep で EventBus|event_bus のような広範な正規表現を実行すると pathological backtracking で 2 秒タイムアウトする。パターンを単純化するか検索範囲を絞る。",
         "k-02c701d0 ACTIVE PITFALL c=0.30 0/0 [DATA read_file re] 正規表現でパターンを検索する際に改行コードが入らないよう文字列前後にstrip()をかけないと、複数行にまたがるエラー種別が正しく検知できない。",
         "k-40c4e383 ACTIVE PITFALL c=0.30 0/0 [DATA glob.glob read_file] glob.globで取得した複数のmdファイルを1つの文字列に結合し、行単位でパターンを検索するとToken limit reached等の出力が途中で切れ、正しく集計できない。",
-        "k-2f0444ab ACTIVE PITFALL c=0.30 0/1 [DATA emotion.py shell] 失敗したコマンドを同じまま繰り返し実行し、`shell` の終了コードを確認せずに再試行したため、同一エラーが続きタスクが自動停止した。対策は `shell` の戻り値を必ずチェックし、失敗時は別手段（例: importlib でロード）に切り替えるロジックを入れること。",
-        "k-945d2b3e RETIRED PITFALL c=0.25 1/5 [CODE grep event_bus.py] CODE で grep に「def publish|def subscribe|def unsubscribe」のような広い交互パターンを . 全体へ指定すると 2 秒でタイムアウトする。対象ファイルを絞るか単純パターンにする。",
-        "k-337cc2f7 ACTIVE PITFALL c=0.32 2/6 [CODE write_file agent.py 100行] agent.py の 106 行版が「100 行以内」を超えていた。再試行前に wc -l で 100 以下か確認し、超えるなら実装を削る。",
-        "k-b8341ef7 ACTIVE PITFALL c=0.30 0/0 [CODE run_ci.sh スクリプト作成] executor 環境はネットワークにアクセスできないため、`which python3` などのコマンドで外部リポジトリやサーバーに問い合わせようとすると `NETWORK_ERROR` が発生し自動再開が停止する。ネットワーク不要なローカルパス探索やファイル確認に限定し、外部アクセス系コマンドは使用しないことが必要。"
+        "k-2f0444ab ACTIVE PITFALL c=0.30 0/1 [DATA emotion.py shell] 失敗したコマンドを同じまま繰り返し実行し、`shell` の終了コードを確認せずに再試行したため、同一エラーが続きタスクが自動停止した。対策は `shell` の戻り値を必ずチェックし、失敗時は別手段（例: importlib でロード）に切り替えるロジックを入れること。"
     ],
     "retrievals": [
         "auto-40a19bc2 結果=作業中 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-f9a4d780:KEYWORD+GOAL+LINK,k-421ffe8e:GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=3,矛盾で負け=33 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-f9a4d780:KEYWORD+GOAL+LINK,k-421ffe8e:GOAL+LINK,k-5916c4fe:KEYWORD+GOAL,k-e3114bc4:KEYWORD+GOAL,k-e57b3fc3:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-4599b6a1:KEYWORD+GOAL+LINK,k-08e3744f:KEYWORD+GOAL+LINK,k-8e888",
