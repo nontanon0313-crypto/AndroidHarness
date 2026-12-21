@@ -44,6 +44,16 @@ class Discovery(private val app: HarnessApp) {
             WorkTimelineRepository.TASK_STATE_REJECTED)
 
         /** 文字の 2 つ組の包含度（共通の数 ÷ 短い方の数）。言い回しを足しただけの重複を見つける。 */
+        /**
+         * すぐ動ける（または 5 分以内に動ける）作業か。長く待つ中断（上限の 6 時間待ちなど）は数えない。
+         * 12/21 利用者：止まっている時間を減らしたい。1 件が待っている間も、ほかの作業を作って進める。
+         */
+        fun readySoon(t: WorkTaskEntity, now: Long): Boolean = t.phase != null && when (t.progressState) {
+            WorkTimelineRepository.TASK_STATE_NOT_STARTED, WorkTimelineRepository.TASK_STATE_IN_PROGRESS -> true
+            WorkTimelineRepository.TASK_STATE_PAUSED -> (t.retryAfter ?: 0L) <= now + 5 * 60_000L
+            else -> false
+        }
+
         fun containment(a: String, b: String): Double {
             fun grams(s: String) = s.lowercase().filterNot { it.isWhitespace() }.windowed(2).toSet()
             val x = grams(a); val y = grams(b)
@@ -96,12 +106,13 @@ class Discovery(private val app: HarnessApp) {
             dao.taskMeta(it.id)?.kind in setOf("GOAL_LONG", "GOAL_MID") && it.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL }
         if (goals.isEmpty()) return
         val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
-        val idle = mine.isEmpty()
+        // 手が空いた＝すぐ動ける自分の作業が無い（待っている中断だけなら空いているとみなす。件数の上限 MAX_OPEN はそのまま）。
+        val idle = mine.none { readySoon(it, now) }
         val daily = now - prefs().getLong("last_run", 0L) > 24 * 60 * 60_000L
         // 手が空いたとき（自分で作った作業が全部終わった）は、すぐ発見する（12/20：2 時間あけていたので、作業の間が
         // 1〜2 時間空いた）。ただし前回の発見で 1 件も登録できなかったら、10→20→40→80→120 分と間をあけて
-        // モデルの呼び出しを抑える（登録できたら 10 分に戻す）。
-        val wait = (10L shl prefs().getInt("empty_runs", 0).coerceAtMost(4)).coerceAtMost(120L) * 60_000L
+        // モデルの呼び出しを抑える（12/21：止まる時間を減らすため 5→10→20→30 分に縮めた。登録できたら 5 分に戻す）。
+        val wait = (5L shl prefs().getInt("empty_runs", 0).coerceAtMost(3)).coerceAtMost(30L) * 60_000L
         if (!force && !daily && !(idle && now - prefs().getLong("last_run", 0L) > wait)) return
         if (mine.size >= MAX_OPEN) return note("負荷：自分で作った未完了の作業が ${mine.size} 件あるので発見しない")
         if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")

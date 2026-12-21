@@ -10,6 +10,19 @@ class DiscoveryTest {
         assertEquals(Discovery.fingerprint("T30A ledger の作業：合計を書く"), Discovery.fingerprint("T31A ledger の作業、合計を書く"))
     }
 
+    @Test fun readySoonIgnoresLongWaits() {
+        fun t(state: String, retryAfter: Long? = null, phase: Int? = 1) = com.androidharness.app.data.db.WorkTaskEntity(
+            id = "t", title = "題", progressState = state, createdAt = 0, updatedAt = 0, retryAfter = retryAfter, phase = phase)
+        val now = 1_000_000_000L
+        assertTrue(Discovery.readySoon(t("未着手"), now))
+        assertTrue(Discovery.readySoon(t("進行中"), now))
+        assertTrue(Discovery.readySoon(t("中断", now + 60_000L), now))
+        assertTrue(!Discovery.readySoon(t("中断", now + 6 * 60 * 60_000L), now))
+        assertTrue(!Discovery.readySoon(t("中断", Long.MAX_VALUE), now))
+        assertTrue(!Discovery.readySoon(t("失敗"), now))
+        assertTrue(!Discovery.readySoon(t("未着手", phase = null), now))
+    }
+
     @Test fun priorityPrefersValuableCheapUnderGoal() {
         val good = TaskMetaEntity("a", "TASK", "DISCOVERY", 0.9, 0.6, 0.2, 0.1, null, 0)
         val poor = TaskMetaEntity("b", "TASK", "DISCOVERY", 0.3, 0.2, 0.8, 0.6, null, 0)

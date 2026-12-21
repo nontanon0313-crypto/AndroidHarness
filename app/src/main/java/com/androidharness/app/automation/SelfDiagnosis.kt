@@ -31,11 +31,11 @@ class SelfDiagnosis(private val app: HarnessApp) {
         val auto = tasks.filter { t -> t.phase != null && dao.taskMeta(t.id)?.origin in setOf("DISCOVERY", "SELFDIAG") }
 
         // 手が止まっている：動ける作業が無い
-        val active = tasks.any { it.phase != null && it.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED,
-            WorkTimelineRepository.TASK_STATE_IN_PROGRESS, WorkTimelineRepository.TASK_STATE_PAUSED) }
+        // 長く待つ中断だけなら動ける作業は無いとみなす（12/21：60 分→20 分）。
+        val active = tasks.any { Discovery.readySoon(it, now) }
         if (!active) {
             val since = prefs().getLong("idle_since", 0L).takeIf { it > 0 } ?: now.also { prefs().edit().putLong("idle_since", it).apply() }
-            if (now - since > 60 * 60_000L && now - prefs().getLong("idle_kick", 0L) > 60 * 60_000L) {
+            if (now - since > 20 * 60_000L && now - prefs().getLong("idle_kick", 0L) > 20 * 60_000L) {
                 prefs().edit().putLong("idle_kick", now).apply()
                 Discovery(app).run { note("手が止まっている（動ける作業が ${(now - since) / 60_000} 分ない）ので発見をやり直す"); maybeRun(force = true) }
             }
