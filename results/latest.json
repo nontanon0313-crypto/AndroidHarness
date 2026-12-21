@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T19:43:34.366232+09:00",
+    "generatedAt": "2026-12-21T19:43:40.180821+09:00",
     "appSha": "20910a8",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 155,
-    "learned": 140,
+    "learned": 141,
     "health": {
-        "lastTick": 1797849743069,
+        "lastTick": 1797849819579,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -215,10 +215,10 @@
         "GOAL_MID goal-mid-873d7287 未着手 親=goal-rsi 点=0.60 自動テスト CI スクリプト作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 448,
-    "knowledgeByStatus": "ACTIVE=387 RETIRED=38 SUSPECT=23",
-    "linkCount": 627,
-    "linksByRelation": "CONTRADICTS=41 DERIVED_FROM=252 SIMILAR=285 SOLVES=49",
+    "knowledgeCount": 449,
+    "knowledgeByStatus": "ACTIVE=388 RETIRED=38 SUSPECT=23",
+    "linkCount": 628,
+    "linksByRelation": "CONTRADICTS=41 DERIVED_FROM=253 SIMILAR=285 SOLVES=49",
     "contradictions": [
         "k-82259e66 ⇔ k-5d411a29（根拠 auto-59a7c59d@1797847041316）",
         "k-c87f39ff ⇔ k-30061cdb（根拠 auto-8868db77@1797832015521）",
@@ -232,6 +232,7 @@
         "k-4b9ca481 ⇔ k-c8410f4e（根拠 auto-cfc7933b@1797831977249）"
     ],
     "knowledge": [
+        "k-cce4c12e ACTIVE PITFALL c=0.30 0/0 [GIT run_ci.sh python3 linker64] AndroidHarness エグゼキュータ環境では標準の python3 バイナリが直接実行できない（exit code 126）場合がある。ローカルでのテスト実行用スクリプトでは /system/bin/linker64 を経由して絶対パスのインタプリタを呼び出すよう記述すること。",
         "d-30a5d2ee-1797849813866 ACTIVE DECISION c=1.00 0/0 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・gemini-flash-lite-latest・gemini-3.5-flash-lite・gemini-3.1-flash-lite-preview・gemini-3-flash-preview／理由=道",
         "k-30e73c00 ACTIVE PITFALL c=0.30 0/0 [DATA 自己診断データ 分析スクリプト] 自己診断データから特定の失敗パターンを集計する際、複雑な処理が必要ない場合はPythonスクリプトを書かずに `grep -c` や `grep -rn` を優先的に試す。スクリプト作成はオーバーエンジニアリングになりやすく工数が増大する。",
         "k-16f2a6e9 ACTIVE PITFALL c=0.37 10/23 [CODE unittest discover test file pattern] unittest discover は '*_test.py' というパターンに一致するファイルしか検出しない。test_world_proto.py では名前が一致しないため 0 テストが走った。",
@@ -380,14 +381,13 @@
         "k-24e1ec67 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell command import emotion json roundtrip] `python3 -c \"...\"` でインポートとラウンドトリップ検証を実行し、終了コードが 0 かつ標準出力に期待文字列（例: 'OK'）が出たら、モジュールは初回合格とみなし、追加の単体テストは省略できる。",
         "k-993841ce ACTIVE PROCEDURE c=0.30 0/0 [CODE EmotionState to_dict from_dict] データクラスのシリアライズ整合性は、インスタンス → `to_dict` → `json.dumps` → `json.loads` → `from_dict` のラウンドトリップを実行し、元の JSON 文字列と再生成した文字列が一致することを `assert` で確認することで簡易的に検証できる。",
         "k-0f050ada ACTIVE DECISION_RULE c=0.30 0/0 [CODE read_file world.py] read_file で世界ファイルを読み出した最初の実行の出力が期待文字（例：'A','#'）と一致したら、そのまま SUCCESS と判定する。",
-        "k-52a4af52 ACTIVE PITFALL c=0.30 0/0 [CODE list_dir . → read_file world.py → grep class World] world.py と world/ パッケージが同居すると from world import World が ImportError になる。__init__.py を追加してパッケージ化するか、from world.world import World に修正する。",
-        "k-c1bb244f RETIRED PROCEDURE c=0.25 1/5 [CODE emotion import state introspection] サブパッケージ内のモジュールをテストからインポートできるか確認するには、対象ディレクトリに移動して `python3 -c \"import <module>; print('OK')\"` を実行し、エラーが出なければインポートパスは正しい。インポートエラーが出たら PYTHONPATH を調整するか、`__init__.py` を追加する。"
+        "k-52a4af52 ACTIVE PITFALL c=0.30 0/0 [CODE list_dir . → read_file world.py → grep class World] world.py と world/ パッケージが同居すると from world import World が ImportError になる。__init__.py を追加してパッケージ化するか、from world.world import World に修正する。"
     ],
     "retrievals": [
+        "auto-6fa029ab 結果=作業中 入れた=k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=18 候補=k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-beb89a00:KEYWORD+GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-2699422a:GOAL+LINK,k-247c6885:GOAL+LINK,k-82259e66:KEYWORD+GOAL,k-c72b0886:KEYWORD+GOAL,k-95bcc79c:GOAL+LINK,k-4ebeabba:GOAL+LI",
         "auto-7d849f70 結果=作業中 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-b06ff4f5:KEYWORD+GOAL+LINK,k-2699422a:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=18 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-b06ff4f5:KEYWORD+GOAL+LINK,k-2699422a:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-1a61dbfd:KEYWORD+GOAL+LINK,k-b7369564:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a8cda498:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-30061cdb:KEYWORD+GOAL+LINK,k-63bac3b0:KEYWORD+GOAL+LI",
         "auto-cfeb058f 結果=作業中 入れた=k-ed50e1c2:KEYWORD+GOAL+LINK,k-b128664b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-942eceac:KEYWORD+GOAL,k-30e73c00:TRIAL 除外=種類が違う=3,矛盾で負け=18 候補=k-ed50e1c2:KEYWORD+GOAL+LINK,k-b128664b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-942eceac:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-945d2b3e:GOAL+LINK,k-77d956cd:KEYWORD+GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-2699422a:GOAL+LINK,k-247c6885:GOAL+LINK,k-30e73c00:KEYWORD+GOAL,k-95bcc79c:GOAL+LINK,k-54d878b3:KEYWORD",
         "auto-0e6d42fe 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-df5b30c6:TRIAL 除外=種類が違う=1,矛盾で負け=20 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL+LI",
-        "auto-6fa029ab 結果=作業中 入れた=k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=18 候補=k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-beb89a00:KEYWORD+GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-2699422a:GOAL+LINK,k-247c6885:GOAL+LINK,k-82259e66:KEYWORD+GOAL,k-c72b0886:KEYWORD+GOAL,k-95bcc79c:GOAL+LINK,k-4ebeabba:GOAL+LI",
         "auto-cfeb058f 結果=作業中 入れた=k-ed50e1c2:KEYWORD+GOAL+LINK,k-b128664b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-942eceac:KEYWORD+GOAL,k-9294c927:TRIAL 除外=種類が違う=3,矛盾で負け=18 候補=k-ed50e1c2:KEYWORD+GOAL+LINK,k-b128664b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-942eceac:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-945d2b3e:GOAL+LINK,k-77d956cd:KEYWORD+GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-2699422a:GOAL+LINK,k-247c6885:GOAL+LINK,k-95bcc79c:GOAL+LINK,k-54d878b3:KEYWORD+GOAL,k-348bb49c:KEYWORD",
         "auto-4e985236 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=18 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LI",
         "auto-4e985236 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=3,矛盾で負け=18 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LI",
