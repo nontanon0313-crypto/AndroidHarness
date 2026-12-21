@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T06:44:51.355045+09:00",
+    "generatedAt": "2026-12-22T06:45:52.558345+09:00",
     "appSha": "57d1bb1",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 4 件、成功 0%、初回合格 100%、平均 10220 トークン・1 分、失敗 [TASK_FAILED×4, OUTPUT_LOOP×1]、モデル別 {nvidia/nemotron-3.5-super-vl:free=0/1}"
     ],
     "experiences": 224,
-    "learned": 206,
+    "learned": 207,
     "health": {
-        "lastTick": 1797889491046,
+        "lastTick": 1797889552243,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -299,11 +299,10 @@
         "GOAL_MID goal-mid-e473cc7d 未着手 親=goal-rsi 点=0.61 自律行動ループの統合テスト套件作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "learnerError": "liquid/lfm-3-1.7b:free: 429 Harness free quota limit has been exhausted.\nThe free allowance renews over an hourly window. Please wait for it to reset, or switch providers to continue.",
-    "knowledgeCount": 598,
-    "knowledgeByStatus": "ACTIVE=527 RETIRED=38 SUSPECT=33",
-    "linkCount": 951,
-    "linksByRelation": "CONTRADICTS=59 DERIVED_FROM=392 SIMILAR=430 SOLVES=70",
+    "knowledgeCount": 599,
+    "knowledgeByStatus": "ACTIVE=528 RETIRED=38 SUSPECT=33",
+    "linkCount": 952,
+    "linksByRelation": "CONTRADICTS=59 DERIVED_FROM=393 SIMILAR=430 SOLVES=70",
     "contradictions": [
         "k-1d515d33 ⇔ k-9393e346（根拠 auto-4541476b@1797887767003）",
         "k-798abc5d ⇔ k-11ebca9a（根拠 auto-4e21b045@1797885206369）",
@@ -317,6 +316,7 @@
         "k-cb8af106 ⇔ k-ae9ae20e（根拠 auto-7a5c1f0c@1797871475766）"
     ],
     "knowledge": [
+        "k-0c5a5d30 ACTIVE PITFALL c=0.30 0/0 [CODE plan_subtasks] plan_subtasks の各タスクの key は英小文字・数字・ハイフンのみで構成し、40文字以内に収めること。制約違反があると計画が登録されず再提出が必要になる。",
         "d-30a5d2ee-1797887221986 ACTIVE DECISION c=1.00 2/2 [モデルの選択 gemini-3.1-flash-lite] ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-flash-preview・gemini-3.6-flash・gemini-4-hydrogen・gemini-4-helium／理由=道具呼び出しの試験に通り、大きさの見積もり 18 が最大／前提",
         "d-30a5d2ee-1797883548947 ACTIVE DECISION c=1.00 2/6 [モデルの選択 gemini-3.1-flash-lite] ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-flash-preview・gemini-3.6-flash・gemini-4-hydrogen・openai/gpt-oss-20b／理由=道具呼び出しの試験に通り、大きさの見積もり 18 が最大",
         "k-801c9190 RETIRED PITFALL c=0.30 0/0 [CODE write_file read_logcat] ツール結果や exit code を無視して同じ内容を繰り返すと output_loop_aborted になる。実行結果と標準エラーを必ず確認し、次ステップを判断する。",
@@ -465,8 +465,7 @@
         "k-b205eafc ACTIVE PITFALL c=0.30 1/1 [DATA scripts/analyze_failures.py] テスト実行時に `scripts/analyze_failures.py` が `csv.writer(sys.stdout)` を使用すると、プラットフォーム依存の改行 (`\\r\\n` 等) が出力に混入し、期待文字列と不一致になる。対策は `csv.writer(sys.stdout, lineterminator='\\n')` を指定して改行を統一すること。",
         "k-32169a0a ACTIVE PITFALL c=0.30 0/2 [CODE test_event_bus_multicall.py write_file overwrite] テストファイルを `write_file` で上書きした際、古いコードが残っていると実行時エラーになることがある。内容を完全に置き換えるか、事前に `delete_file` で削除してから書き込むと、意図しない残存コードによる失敗を防げる。",
         "k-2732de14 RETIRED PITFALL c=0.15 0/5 [CODE emotion.py emotion/__init__.py EmotionState validate_emotion_range] ルートに emotion.py、パッケージに emotion/ が併存する場合、`python3 -m unittest emotion.py` はパッケージを読み込むため、ルート側のテストや関数を検証するには `__init__.py` で再エクスポートする必要がある。",
-        "d-665d37e6-1797857450571 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-cdfb9ac4] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「感情モジュールの減衰機能と CSV エクスポート統合」の確認の方法",
-        "k-14a593d9 ACTIVE PITFALL c=0.30 0/0 [CODE test_event_bus_multicall.py publish without payload] EventBus.publish のシグネチャが `publish(event_name, payload)` だけだと、ペイロードを省略して呼び出したときに TypeError が発生する。ハンドラが引数を取らない場合でも `payload=None` をデフォルト引数にしておくか、呼び出し側で必ず第2引数を渡す必要がある。"
+        "d-665d37e6-1797857450571 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-cdfb9ac4] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「感情モジュールの減衰機能と CSV エクスポート統合」の確認の方法"
     ],
     "retrievals": [
         "selfdiag-12220643 結果=SUCCESS 入れた=なし 除外=種類が違う=1,矛盾で負け=39,対照群=1 候補=k-32743fac:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-d370f248:KEYWORD+GOAL+LINK,k-59f41932:KEYWORD+GOAL,k-c21c91c3:KEYWORD+GOAL+LINK,k-4599b6a1:KEYWORD+GOAL+LINK,k-39034084:KEYWORD+GOAL+LINK,k-b2323657:KEYWORD+GOAL,k-34b39ebd:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-e7c548bb:KEYWORD+G",
