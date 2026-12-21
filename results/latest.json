@@ -1,25 +1,25 @@
 {
-    "generatedAt": "2026-12-22T06:25:37.272238+09:00",
+    "generatedAt": "2026-12-22T06:26:52.057305+09:00",
     "appSha": "57d1bb1",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797888316146,
+    "resumptionLastRun": 1797888348492,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797887221818,
     "modelLimits": "24h: 休ませた 272 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-26b-a4b-it:free=13, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=8, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3-flash-preview=8, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.6-flash=9, 8f273b6b-fe9d-4aed-a4ba-e95e21d0e45f|gpt-6-luna=8, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-flash-lite=11, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=8, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=8, harness|liquid/lfm-3-1.7b:free=12, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=11, harness|nvidia/nemotron-3-ultra-550b-a55b:free=11, harness|nvidia/nemotron-3.5-lightning:free=12, harness|nvidia/nemotron-3.5-super-vl:free=12, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|google/gemma-4-31b-it:free=13, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=12, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=12, c38790bc-8adf-4cbd-98ce-997e3fb70191|prime-intellect/intellect-4:free=13, c38790bc-8adf-4cbd-98ce-997e3fb70191|z-ai/glm-5.3:free=9, c38790bc-8adf-4cbd-98ce-997e3fb70191|~recursive/flint-latest:free=13, c38790bc-8adf-4cbd-98ce-997e3fb70191|~z-ai/glm-latest:free=12, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=13, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=13, c38790bc-8adf-4cbd-98ce-997e3fb70191|liquid/lfm-3-1.7b:free=12, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-4-hydrogen=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.5-flash-lite=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-flash-lite-latest=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-3.1-flash-lite-preview=1, harness|kilo-auto/free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|scaledown/toolcall:free=1, c38790bc-8adf-4cbd-98ce-997e3fb70191|scaledown/toolcall-fast:free=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-4-helium=1, 9cd334f2-d232-45f9-bdd3-94ae9ee75528|gemini-helium=1}、全部が上限 28 回",
     "usage": "直近 24 時間：合計 18,596,045 トークン（657 回）\n・kilo-auto/free: 15,459,626\n・nvidia/nemotron-3.5-lightning:free: 2,455,477\n・nvidia/nemotron-3.5-super-vl:free: 535,290\n・openai/gpt-oss-20b: 122,976\n・openai/gpt-oss-120b: 22,676\n24h: 休ませた 192 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=58, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=43, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=37, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=8, harness|liquid/lfm-3-1.7b:free=9, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=7, harness|nvidia/nemotron-3-ultra-550b-a55b:free=8, harness|nvidia/nemotron-3.5-lightning:free=7, harness|nvidia/nemotron-3.5-super-vl:free=7}、全部が上限 21 回",
     "selfModel": [
-        "CODE: 154 件、成功 73%、初回合格 48%、平均 490278 トークン・30 分、失敗 [TASK_FAILED×41, OUTPUT_LOOP×27, VERIFICATION_FAILED×23]、モデル別 {openai/gpt-oss-120b=8/9, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=1/1, gemini-3.1-flash-lite=6/8, liquid/lfm-3-1.7b:free=1/1, scaledown/toolcall:free=1/2, kilo-auto/free=47/64, gpt-6-luna=0/3, openai/gpt-oss-20b=19/25, gemini-3-flash-preview=1/2, gemini-3.5-flash-lite=2/3, gemini-flash-lite-latest=2/4, scaledown/toolcall-fast:free=1/2, gemini-3.1-flash-lite-preview=6/7, nvidia/nemotron-3.5-super-vl:free=14/15, nvidia/nemotron-3.5-lightning:free=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=3/6}",
-        "DATA: 20 件、成功 70%、初回合格 35%、平均 451584 トークン・31 分、失敗 [TASK_FAILED×7, VERIFICATION_FAILED×2, EXCEPTION×1]、モデル別 {openai/gpt-oss-20b=0/2, gemini-3.1-flash-lite=0/1, gemini-3-flash-preview=2/2, openai/gpt-oss-120b=1/1, gemini-3.5-flash-lite=1/2, gemini-flash-lite-latest=1/2, scaledown/toolcall-fast:free=1/1, gemini-3.1-flash-lite-preview=2/2, kilo-auto/free=4/4, nvidia/nemotron-3.5-super-vl:free=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1}",
+        "CODE: 153 件、成功 73%、初回合格 48%、平均 492190 トークン・31 分、失敗 [TASK_FAILED×41, OUTPUT_LOOP×27, VERIFICATION_FAILED×23]、モデル別 {openai/gpt-oss-120b=8/9, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=1/1, gemini-3.1-flash-lite=6/8, liquid/lfm-3-1.7b:free=1/1, scaledown/toolcall:free=1/2, kilo-auto/free=46/63, gpt-6-luna=0/3, openai/gpt-oss-20b=19/25, gemini-3-flash-preview=1/2, gemini-3.5-flash-lite=2/3, gemini-flash-lite-latest=2/4, scaledown/toolcall-fast:free=1/2, gemini-3.1-flash-lite-preview=6/7, nvidia/nemotron-3.5-super-vl:free=14/15, nvidia/nemotron-3.5-lightning:free=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=3/6}",
+        "DATA: 21 件、成功 71%、初回合格 38%、平均 431630 トークン・30 分、失敗 [TASK_FAILED×7, VERIFICATION_FAILED×2, EXCEPTION×1]、モデル別 {gemini-3.1-flash-lite=1/2, openai/gpt-oss-20b=0/2, gemini-3-flash-preview=2/2, openai/gpt-oss-120b=1/1, gemini-3.5-flash-lite=1/2, gemini-flash-lite-latest=1/2, scaledown/toolcall-fast:free=1/1, gemini-3.1-flash-lite-preview=2/2, kilo-auto/free=4/4, nvidia/nemotron-3.5-super-vl:free=1/1, nvidia/nemotron-3-ultra-550b-a55b:free=1/1}",
         "RESEARCH: 7 件、成功 85%、初回合格 100%、平均 415844 トークン・20 分、失敗 [TASK_FAILED×1]、モデル別 {gemini-3-flash-preview=1/1, gemini-3.5-flash-lite=1/1, kilo-auto/free=2/2, openai/gpt-oss-120b=1/1, openai/gpt-oss-20b=0/1, nvidia/nemotron-3.5-super-vl:free=1/1}",
         "GIT: 6 件、成功 50%、初回合格 66%、平均 704007 トークン・28 分、失敗 [TASK_FAILED×4, EXCEPTION×2, VERIFICATION_FAILED×2]、モデル別 {gemini-3-flash-preview=0/1, gpt-6-luna=0/1, scaledown/toolcall-fast:free=1/1, kilo-auto/free=1/1, openai/gpt-oss-20b=0/1, openai/gpt-oss-120b=1/1}",
         "OTHER: 6 件、成功 33%、初回合格 100%、平均 6813 トークン・1 分、失敗 [TASK_FAILED×4, OUTPUT_LOOP×1]、モデル別 {nvidia/nemotron-3.5-super-vl:free=0/1}"
     ],
-    "experiences": 220,
+    "experiences": 221,
     "learned": 204,
     "health": {
-        "lastTick": 1797888336817,
+        "lastTick": 1797888411770,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -72,15 +72,15 @@
     ],
     "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：66 件・初回合格 34%\n経路 GOAL：62 件・初回合格 33%\n経路 LINK：66 件・初回合格 36%\n経路 TRIAL：63 件・初回合格 36%\n経路 TEXT：25 件・初回合格 32%\n経路 PROVEN：16 件・初回合格 43%\n該当なし 0/69 件・取りこぼし 40 件・誤適用 126 件\n本文の近さの閾値を 0.15→0.18 に変えた\n苦手：DATA の初回合格 50%（4 件）\n苦手：CODE の初回合格 53%（88 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-data-20261221 を作った",
     "predictions": [
-        "SUCCESS：71 件 ブライア 0.272（予測なし＝全体平均 0.272） → 予測の方が良い",
-        "  校正 予測 33〜67%：実際 52%（23 件） / 予測 67〜100%：実際 64%（48 件）",
-        "FIRST_PASS：71 件 ブライア 0.203（予測なし＝全体平均 0.234） → 予測の方が良い",
-        "  校正 予測 0〜33%：実際 14%（7 件） / 予測 33〜67%：実際 22%（57 件） / 予測 67〜100%：実際 57%（7 件）",
-        "TOKENS：範囲（25〜75%）に入った 20/71（よく校正されていれば約 50%）",
-        "MINUTES：範囲（25〜75%）に入った 33/71（よく校正されていれば約 50%）"
+        "SUCCESS：72 件 ブライア 0.269（予測なし＝全体平均 0.269） → 予測の方が良い",
+        "  校正 予測 33〜67%：実際 52%（23 件） / 予測 67〜100%：実際 65%（49 件）",
+        "FIRST_PASS：72 件 ブライア 0.209（予測なし＝全体平均 0.235） → 予測の方が良い",
+        "  校正 予測 0〜33%：実際 25%（8 件） / 予測 33〜67%：実際 22%（57 件） / 予測 67〜100%：実際 57%（7 件）",
+        "TOKENS：範囲（25〜75%）に入った 20/72（よく校正されていれば約 50%）",
+        "MINUTES：範囲（25〜75%）に入った 33/72（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/22 完了 16/29・初回合格 31%・同時 平均 0.5 最大 3・提供元 平均 0.4・成功 1 件 1516k トークン・止まり 83 分",
+        "12/22 完了 17/30・初回合格 33%・同時 平均 0.5 最大 3・提供元 平均 0.4・成功 1 件 1429k トークン・止まり 83 分",
         "12/21 完了 75/108・初回合格 32%・同時 平均 0.4 最大 5・提供元 平均 0.2・成功 1 件 670k トークン・止まり 41 分",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分",
@@ -317,6 +317,8 @@
         "k-cb8af106 ⇔ k-ae9ae20e（根拠 auto-7a5c1f0c@1797871475766）"
     ],
     "knowledge": [
+        "d-30a5d2ee-1797883548947 ACTIVE DECISION c=1.00 1/5 [モデルの選択 gemini-3.1-flash-lite] ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-flash-preview・gemini-3.6-flash・gemini-4-hydrogen・openai/gpt-oss-20b／理由=道具呼び出しの試験に通り、大きさの見積もり 18 が最大",
+        "d-30a5d2ee-1797887221986 ACTIVE DECISION c=1.00 1/1 [モデルの選択 gemini-3.1-flash-lite] ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-flash-preview・gemini-3.6-flash・gemini-4-hydrogen・gemini-4-helium／理由=道具呼び出しの試験に通り、大きさの見積もり 18 が最大／前提",
         "k-1ef0c0c5 ACTIVE PITFALL c=0.37 16/36 [CODE emotion state introspection emotion_state] emotion/state.py と emotion/introspection.py に EmotionState/IntrospectionLog が既に存在するのに、ルートに emotion_state.py を重複作成し import パスを誤らせた。",
         "k-0b7f75c1 ACTIVE PITFALL c=0.30 0/2 [DATA emotion.py 減衰メソッド実装 python3 -c test_emotion_decay.py] emotion.py へ _decay 実装後、初回の動作確認で合格しなかった。次は実装直後に python3 -c で import と _decay の存在を確認し、欠落を補ってから test_emotion_decay.py を回す。",
         "k-5c23a943 ACTIVE FACT c=0.30 0/2 [DATA test_export_emotion_csv_decay.py EmotionState decay] 感情減衰後の状態を CSV に追記するテストは、`EmotionState.decay()` を呼び出した後に `export_emotion_csv.py` の `append_emotion_csv` を実行し、CSV にヘッダーと減衰後の数値が正しく記録されていればテストは `exported-decay-verified` ",
@@ -349,7 +351,6 @@
         "k-c9da0044 ACTIVE PITFALL c=0.30 0/1 [CODE World reset test_world_reset.py] World クラスの reset 実装と単体テストでトークン使用量上限に達した。不要な todo_write や shell の繰り返しを避け、ファイル確認と実装・テスト実行に集中する。",
         "k-d86666ea ACTIVE PITFALL c=0.30 0/1 [CODE todo_write World reset test_world_reset.py] todo_write の引数が不正な JSON（todos キーを入れ子にするなど）だと「Invalid todos JSON」となり、同じ不正操作を繰り返して出力ループに陥る。World の reset 実装とテスト作業では、送信前に JSON 構造を確認し、配列の中身が {content, status} オブジェクトだけか確かめる。",
         "k-878adce9 ACTIVE PITFALL c=0.30 0/1 [CODE World reset テスト] 中断後の shell や todo_write は 'outcome unknown' で実行されない。中断後のファイル状態を確認し、安全な次のステップを選ぶ。",
-        "d-30a5d2ee-1797887221986 ACTIVE DECISION c=1.00 0/0 [モデルの選択 gemini-3.1-flash-lite] ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-flash-preview・gemini-3.6-flash・gemini-4-hydrogen・gemini-4-helium／理由=道具呼び出しの試験に通り、大きさの見積もり 18 が最大／前提",
         "k-217f1000 ACTIVE PITFALL c=0.30 0/0 [CODE unittest World reset] テスト対象クラスに状態リセット用のメソッドが不足している場合、テストコード内でそのクラスを継承またはモンキーパッチして、テストに必要な変数の初期化を行う reset メソッド等の実装を追加する必要がある。",
         "k-5bb5cf22 ACTIVE PITFALL c=0.30 0/0 [CODE unittest discover] python3 -m unittest discover で ImportError になる場合、単にディレクトリ名を指定するのではなく -s <ディレクトリ> -p <ファイルパターン> を明示的に指定すると、探索範囲と対象が正しく定義され実行できることがある。",
         "k-b7e964f3 ACTIVE PITFALL c=0.30 0/0 [CODE create_dir] `create_dir` が既に存在すると \"Directory already exists\" でエラーになる。再実行時は存在を確認してスキップするか、`--force` オプションを使う。",
@@ -359,7 +360,6 @@
         "k-8c5d2f61 ACTIVE PITFALL c=0.30 0/0 [DATA EmotionState emotion.py write_file] write_file でファイルを上書きした後、内容が期待通りに保存されているか確認しないと後続の import が失敗する。書き込み後に read_file で確認する。",
         "k-5df0a4d7 ACTIVE PITFALL c=0.30 0/0 [DATA EmotionState emotion.py python3 -c] python3 -c で長いコードや多量のインポートを実行するとトークン制限に達し失敗する。次は最小限のコードにまとめるか、ファイルを作成して実行する。",
         "k-da369306 ACTIVE PITFALL c=0.30 0/0 [CODE plan_subtasks key create_scripts_dir] plan_subtasksのキーは英小文字・数字・ハイフンのみ（40文字以内）。アンダースコア含む'create_scripts_dir'は登録拒否され、同じ計画を6回繰り返して無駄になる。keyは'create-scripts-dir'等のハイフン表記に固定する。",
-        "d-30a5d2ee-1797883548947 ACTIVE DECISION c=1.00 0/4 [モデルの選択 gemini-3.1-flash-lite] ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-flash-preview・gemini-3.6-flash・gemini-4-hydrogen・openai/gpt-oss-20b／理由=道具呼び出しの試験に通り、大きさの見積もり 18 が最大",
         "k-247c6885 ACTIVE PITFALL c=0.32 4/12 [CODE emotion.py emotion] トップレベルの `emotion.py` と同名のパッケージディレクトリ `emotion/` が同時に存在すると、`import emotion` はパッケージを優先して読み込み、期待した関数やクラスが見つからず AttributeError が発生する。",
         "k-4cb88aa3 SUSPECT PITFALL c=0.15 0/3 [CODE emotion.py EmotionState] EmotionState.__post_init__ は 0〜1 範囲外で ValueError を送出するが、テスト側が AssertionError を想定すると不一致になり失敗する。実際の例外型を確認してから検証する。",
         "k-4867882a ACTIVE FACT c=0.30 1/2 [CODE event_bus tests/test_eventbus_history from event_bus import EventBus] tests/test_eventbus_history.py では `from event_bus import EventBus` でプロジェクトルート直下の event_bus.py をインポートする。",
@@ -469,6 +469,7 @@
         "k-e600a9a5 ACTIVE PITFALL c=0.30 0/0 [CODE output_loop] AI が同一のツール呼び出しや同一の回答を繰り返すと output_loop_aborted が発生する。対策は、各ツール呼び出しの結果を必ず検証し、前回と同じ引数で再実行しないようにプロンプトやロジックを分岐させること。"
     ],
     "retrievals": [
+        "selfdiag-12220625 結果=SUCCESS 入れた=なし 除外=種類が違う=7,矛盾で負け=38,対照群=1 候補=k-942eceac:KEYWORD+GOAL,k-a81cbfff:KEYWORD+GOAL+LINK,k-6f1fe6e9:KEYWORD+GOAL+LINK,k-d86666ea:KEYWORD+GOAL+LINK,k-8f210929:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-13902168:KEYWORD+GOAL,k-a1ba900c:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-8e02b543:KEYWORD+GOAL+LINK,k-66d48a98:KEYWORD+G",
         "auto-4f62eaca 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-d86666ea:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=9,矛盾で負け=35 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-d86666ea:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-19909560:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+GOAL,k-217f1000:KEYWORD+GOAL,k-421ffe8e:GOAL+LINK,k-80aab",
         "auto-211869eb 結果=作業中 入れた=なし 除外=種類が違う=1,矛盾で負け=37,対照群=1 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+TEXT+GOAL+LINK,k-e3114bc4:KEYWORD+TEXT+GOAL,k-5916c4fe:KEYWORD+TEXT+GOAL,k-61b83eef:KEYWORD+TEXT+GOAL+LINK,k-c8410f4e:KEYWORD+TEXT+GOAL+LINK,k-b7369564:KEYWORD+TEXT+GOAL+LINK,k-aebe3a42:KEYWORD+TEXT+GOAL+LINK,k-82c4a12b:KEYWORD+TEXT+GOAL+LINK,k-d3b8825",
         "auto-7419749a 結果=作業中 入れた=なし 除外=種類が違う=3,矛盾で負け=35,対照群=1 候補=k-35ff1ecc:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-ae383371:KEYWORD+GOAL+LINK,k-e600a9a5:KEYWORD+GOAL+LINK,k-31c5cc5d:KEYWORD+GOAL+LINK,k-421ffe8e:GOAL+LINK,k-8c942c17:GOAL+LINK,k-f9a4d780:KEYWORD+GOAL+LINK,k-5902cdf8:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-8db",
@@ -477,8 +478,7 @@
         "auto-4541476b 結果=FAIL 入れた=k-16f2a6e9:GOAL+LINK,k-421ffe8e:GOAL+LINK,k-8c942c17:GOAL+LINK,k-ddd2a8aa:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=3,矛盾で負け=34 候補=k-16f2a6e9:GOAL+LINK,k-421ffe8e:GOAL+LINK,k-8c942c17:GOAL+LINK,k-ddd2a8aa:KEYWORD+GOAL+LINK,k-49a17bff:KEYWORD+GOAL+LINK,k-19909560:GOAL+LINK,k-abc3ebda:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-95bcc79c:GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-832e7e7b:GOAL+LINK,k-278b5205:GOAL+LINK,k-247c6885:GOAL+LINK,k-679eb0b5:",
         "auto-40a19bc2 結果=作業中 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-f9a4d780:KEYWORD+GOAL+LINK,k-421ffe8e:GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=3,矛盾で負け=34 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-f9a4d780:KEYWORD+GOAL+LINK,k-421ffe8e:GOAL+LINK,k-5916c4fe:KEYWORD+GOAL,k-e3114bc4:KEYWORD+GOAL,k-e57b3fc3:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-4599b6a1:KEYWORD+GOAL+LINK,k-08e3744f:KEYWORD+GOAL+LINK,k-8e888",
         "auto-bd590da6 結果=SUCCESS 入れた=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-217f1000:TRIAL 除外=種類が違う=1,矛盾で負け=36 候補=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+TEXT+GOAL+LINK,k-c87f39ff:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-189fc5f8:KEYWORD+GOAL,k-dd263e11",
-        "auto-bd590da6 結果=SUCCESS 入れた=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-b7e964f3:TRIAL 除外=種類が違う=1,矛盾で負け=36 候補=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+TEXT+GOAL+LINK,k-c87f39ff:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-189fc5f8:KEYWORD+GOAL,k-dd263e11",
-        "auto-bd590da6 結果=SUCCESS 入れた=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-da369306:TRIAL 除外=種類が違う=1,矛盾で負け=35 候補=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+TEXT+GOAL+LINK,k-c87f39ff:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-189fc5f8:KEYWORD+GOAL,k-dd263e11"
+        "auto-bd590da6 結果=SUCCESS 入れた=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-b7e964f3:TRIAL 除外=種類が違う=1,矛盾で負け=36 候補=k-f9a4d780:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c9da0044:KEYWORD+TEXT+GOAL,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+TEXT+GOAL+LINK,k-c87f39ff:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-189fc5f8:KEYWORD+GOAL,k-dd263e11"
     ],
     "experienceKnowledge": [
         "auto-7a4e0f73 FAIL first=false 1622357tok 409分 k=k-a81cbfff,k-1ef0c0c5,k-5c23a943,k-cde8f41b,k-0b7f75c1",
@@ -1120,13 +1120,12 @@
         {
             "id": "selfdiag-12220625",
             "title": "自己診断：同じ原因の失敗が 2 件（使用量の上限（Token limit reached）# 回目）",
-            "state": "進行中",
+            "state": "完了",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797888338078,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797888348407,
             "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
+            "models": "gemini-3.1-flash-lite=32533/3",
             "children": [],
             "verifications": [],
             "errors": []
