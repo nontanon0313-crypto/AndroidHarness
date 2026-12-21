@@ -169,7 +169,12 @@ object KnowledgeBase {
             matches(k, cat, "") && k.supersededBy == null && (k.validUntil == null || k.validUntil >= now) }
             .minWithOrNull(compareBy<KnowledgeEntity> { it.uses }.thenByDescending { it.createdAt })
             ?.let { Candidate(it, mutableSetOf(Route.TRIAL), 0.0) }
-        val picked = specific + listOfNotNull(trial)
+        // 12/21：知識の効果を公平に測るための対照群。タスクの id から決まる 4 件に 1 件は知識を入れない（候補は記録する）。
+        // 知識を入れた作業と入れなかった作業が同じ時期・同じ種類の作業になるので、作業の難しさの違いで効果を見誤らない
+        // （それまでの比較は「知識なし＝初期の簡単な試験」「知識あり＝最近の難しい作業」で、知識が害に見えていた）。
+        val control = Math.floorMod(task.id.hashCode(), 4) == 0
+        if (control) excluded["対照群"] = 1
+        val picked = if (control) emptyList() else specific + listOfNotNull(trial)
         runCatching {
             // 同じタスクで同じ結果の検索は 1 件にまとめる（文脈は毎回組み立て直すため、そのままだと同じ記録が並ぶ）。
             val sig = picked.joinToString(",") { it.k.id }.hashCode().toString(16)

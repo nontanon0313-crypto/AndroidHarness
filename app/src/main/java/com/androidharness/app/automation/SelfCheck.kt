@@ -65,6 +65,11 @@ class SelfCheck(private val app: HarnessApp) {
         lines += "知識なしの初回合格率=${baseRate?.let { pct(it) } ?: "－"}（${baseline.size} 件）"
         routeStats.forEach { (route, p) -> lines += "経路 $route：${p.first} 件・初回合格 ${pct(p.second.toDouble() / p.first)}" }
         lines += "該当なし ${none}/${retrievals.size} 件・取りこぼし $misses 件・誤適用 $misapplied 件"
+        // 対照群との比較（同じ時期・同じ選び方の作業で、知識を入れた／わざと入れなかった）。
+        val ctl = retrievals.filter { "対照群" in it.excluded }.mapNotNull { good(it.taskId) }
+        val trt = retrievals.filter { it.injected.isNotBlank() && "対照群" !in it.excluded }.mapNotNull { good(it.taskId) }
+        if (ctl.isNotEmpty() && trt.isNotEmpty()) lines += "対照群との比較：知識あり 初回合格 ${pct(trt.count { it }.toDouble() / trt.size)}（${trt.size} 件）／" +
+            "対照群（入れない）${pct(ctl.count { it }.toDouble() / ctl.size)}（${ctl.size} 件）" + if (ctl.size < 10 || trt.size < 10) "　※件数が少なく結論は出せない" else ""
 
         // 2. 探し方の調整
         val text = routeStats["TEXT"]
