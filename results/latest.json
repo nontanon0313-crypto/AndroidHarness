@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-21T12:36:06.161121+09:00",
+    "generatedAt": "2026-12-21T12:51:37.942065+09:00",
     "appSha": "01a2460",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797823775312,
+    "resumptionLastRun": 1797825097671,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797811205010,
@@ -20,7 +20,7 @@
     "experiences": 115,
     "learned": 104,
     "health": {
-        "lastTick": 1797824165988,
+        "lastTick": 1797825097577,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -57,7 +57,7 @@
         "12/21 12:05 本体 01a2460 を自動インストールに出した",
         "12/21 12:05 本体 01a2460 を確認なしでインストールした"
     ],
-    "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：20 件・初回合格 55%\n経路 PROVEN：9 件・初回合格 66%\n経路 GOAL：16 件・初回合格 56%\n経路 LINK：19 件・初回合格 63%\n経路 TRIAL：21 件・初回合格 57%\n経路 TEXT：8 件・初回合格 62%\n該当なし 0/22 件・取りこぼし 6 件・誤適用 14 件\n本文の近さの閾値を 0.12→0.15 に変えた\n苦手：CODE の初回合格 71%（45 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-code-20261220 を作った",
+    "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：66 件・初回合格 34%\n経路 GOAL：62 件・初回合格 33%\n経路 LINK：66 件・初回合格 36%\n経路 TRIAL：63 件・初回合格 36%\n経路 TEXT：25 件・初回合格 32%\n経路 PROVEN：16 件・初回合格 43%\n該当なし 0/69 件・取りこぼし 40 件・誤適用 126 件\n本文の近さの閾値を 0.15→0.18 に変えた\n苦手：DATA の初回合格 50%（4 件）\n苦手：CODE の初回合格 53%（88 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-data-20261221 を作った",
     "discovery": [
         "12/21 06:08 候補「World.step の単体テスト作成」を登録しない：重複",
         "12/21 06:08 候補「World マップ文字列化ユーティリティ実装」を登録しない：重複",
@@ -153,9 +153,9 @@
         "GOAL_MID goal-mid-6ca38a1b 未着手 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
-    "textSimilarity": 0.14999999105930328,
-    "knowledgeCount": 354,
-    "knowledgeByStatus": "ACTIVE=301 SUSPECT=19 RETIRED=34",
+    "textSimilarity": 0.17999999225139618,
+    "knowledgeCount": 355,
+    "knowledgeByStatus": "ACTIVE=302 SUSPECT=19 RETIRED=34",
     "linkCount": 409,
     "linksByRelation": "CONTRADICTS=30 DERIVED_FROM=168 SIMILAR=188 SOLVES=23",
     "contradictions": [
@@ -171,6 +171,7 @@
         "k-ddcb7af8 ⇔ k-3a2444fe（根拠 auto-30bff9ba@1797808502140）"
     ],
     "knowledge": [
+        "d-2d7523d-1797825097433 ACTIVE DECISION c=1.00 0/0 [検索の調整 text_similarity] ［検索の調整］選んだもの=本文の近さの閾値 0.15→0.18／他の候補=据え置き／理由=本文の近さで入れた知識の作業が、知識なしより成績が悪い／前提=知識なしの初回合格率=87%（24 件） / 経路 KEYWORD：66 件・初回合格 34% / 経路 GOAL：62 件・初回合格 33% / 経路 LINK：66 件・初回合格 36% / 経路 TRIAL：63",
         "k-eb31fb84 ACTIVE PITFALL c=0.30 0/0 [CODE ASCII可視化関数実装 ascii_visualizer print render works] ascii_visualizer.py のトップレベルに `print(\"render works\")` を残すと検証コマンド実行時に不要出力が混入する。デバッグ出力は削除してから検証する。",
         "k-71ee2c7c ACTIVE PITFALL c=0.30 0/0 [CODE ASCII可視化関数実装 ascii_visualizer render_ascii_grid 100行以内] ascii_visualizer.py が 110 行で 100行以内制約を超え、`def render_ascii_grid(world: Any) -> str:` が `def render_ascii_grid(world):` と一致せず検証失敗。行数と関数シグネチャを仕様に合わせる。",
         "k-d1b290d8 ACTIVE PITFALL c=0.30 0/0 [CODE ASCII可視化関数実装 ascii_visualizer grep] grep のパターンに `ascii_visualizer|render_ascii_grid|render works` のような alternation を使うと pathological backtracking で 2 秒タイムアウトする。単純なパターンにするか検索範囲を絞る。",
@@ -319,8 +320,7 @@
         "k-98464168 ACTIVE PITFALL c=0.30 1/1 [DATA list_dir] list_dir を使用する前に、対象ディレクトリが実在することを確認しないと “Directory does not exist” エラーになる。相対パスや作業ディレクトリを正しく指定する必要がある。",
         "k-8a57be2a ACTIVE PITFALL c=0.30 1/1 [CODE list_dir] list_dir を呼び出す前に対象ディレクトリが存在するか確認しないと、'Directory does not exist' エラーになる。必要なら mkdir で作成するか、正しいパスを指定する。",
         "k-d488d671 ACTIVE PITFALL c=0.30 1/1 [CODE list_dir] list_dir を実行する前に対象ディレクトリが存在するか確認しないと、'Directory does not exist' エラーになる。特に作業開始直後の '.' はサンドボックス内に無いことがあるので注意。",
-        "k-347b9abc ACTIVE PITFALL c=0.30 0/0 [CODE repeated_status_answer_suppressed] 同一タスクで同じステータス回答を繰り返すと、AI が repeated_status_answer_suppressed エラーで停止する。プロンプト内容を変えるか間隔を空ける必要がある。",
-        "k-ad61c4b1 ACTIVE PROCEDURE c=0.30 0/0 [CODE self-diagnosis-selfdiag-*.md] 自己診断レポートでは、必ず見出し「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」を含めること。"
+        "k-347b9abc ACTIVE PITFALL c=0.30 0/0 [CODE repeated_status_answer_suppressed] 同一タスクで同じステータス回答を繰り返すと、AI が repeated_status_answer_suppressed エラーで停止する。プロンプト内容を変えるか間隔を空ける必要がある。"
     ],
     "retrievals": [
         "auto-4d577202 結果=FAIL 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-149e0318:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=2,矛盾で負け=11 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-149e0318:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-5e9250a1:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-87ea1c52",
