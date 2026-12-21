@@ -18,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
@@ -62,15 +63,29 @@ class ModelScout(
     suspend fun run(apply: Boolean = true): String = lock.withLock {
         withContext(Dispatchers.IO) {
             val configs = providers.providers.first().filter { it.enabled && candidateProvider(it) }
-            val results = mutableListOf<Probe>()
+            // 12/21 利用者の仕様：登録済みの提供元のモデルを全部試し、使えるものを全部記録して順に使う。
+            // 確認済み（直近 3 日に試験に通った）のモデルは試し直さない。提供終了（404）は試さない。
+            // 使えるもの全部が使えなくなったときだけ、新しい提供元を探す（Housekeeping.watchQuota）。
+            val previous = lastResults().associateBy { "${it.providerId}|${it.model}" }
+            val confirmedUntil = System.currentTimeMillis() - 3 * 24 * 60 * 60_000L
+            val confirmedAt = prefs().getLong("run_at", 0L)
+            val jobs = mutableListOf<Triple<ProviderConfig, String, String>>()
+            val results = java.util.Collections.synchronizedList(mutableListOf<Probe>())
             for (cfg in configs) {
                 val key = providers.apiKey(cfg.id)?.takeIf { it.isNotBlank() } ?: continue
                 val models = runCatching { providers.catalog(cfg.id) }.getOrDefault(emptyList()).map { it.id }
                     .let { (it + cfg.model).distinct() }
                     .filter { candidateModel(cfg, it) }
                     .sortedByDescending { score(it) }
-                    .take(PER_PROVIDER)
-                for (m in models) results += probe(cfg, key, m)
+                for (m in models) {
+                    val prev = previous["${cfg.id}|$m"]
+                    if (prev != null && prev.ok && confirmedAt > confirmedUntil) results += prev else jobs += Triple(cfg, key, m)
+                }
+            }
+            // 4 つずつ並べて試す（全部で数十件になるため。1 件は最長 45 秒）。
+            val gate = kotlinx.coroutines.sync.Semaphore(4)
+            kotlinx.coroutines.coroutineScope {
+                jobs.map { (cfg, key, m) -> async { gate.withPermit { results += probe(cfg, key, m) } } }.forEach { it.await() }
             }
             // 404 はモデルの提供終了。覚えておき、次から試さない。
             results.filter { it.error.orEmpty().startsWith("404") }.forEach { markDead(it.providerId, it.model) }
@@ -106,7 +121,8 @@ class ModelScout(
             }
             val first = (ok + harness + badIndent).first()
             "使えるモデル ${ok.size}（ほかに組み込みの無料 ${harness.size}）/ 試した ${results.size}。選んだモデル: ${first.provider}:${first.model}" +
-                (if (ok.size > 1) "、切り替え先: " + ok.drop(1).take(4).joinToString(", ") { "${it.provider}:${it.model}" } else "")
+                (if (ok.size > 1) "、切り替え先: " + ok.drop(1).take(4).joinToString(", ") { "${it.provider}:${it.model}" } else "") +
+                "（今回新しく試した ${jobs.size} 件、確認済みで試し直さなかった ${results.size - jobs.size} 件）"
         }
     }
 
@@ -203,7 +219,8 @@ class ModelScout(
         /** 4：字下げを保てるかも確かめる（12/20）。 */
         /** 5：利用者が Mistral のキーを登録した（12/21）。起動時に選び直して切り替え先に入れる。 */
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
-        const val VERSION = 6
+        /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
+        const val VERSION = 7
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
         const val INDENT_SAMPLE = "def f(x):\n    if x:\n        return 1\n    return 0"
