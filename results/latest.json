@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-21T15:07:51.436511+09:00",
+    "generatedAt": "2026-12-21T15:09:53.874191+09:00",
     "appSha": "27dc5a9",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797833249869,
+    "resumptionLastRun": 1797833331241,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797832551072,
-    "modelLimits": "24h: 休ませた 234 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=70, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=53, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=43, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=5, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=5, harness|kilo-auto/free=10, harness|liquid/lfm-3-1.7b:free=12, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=9, harness|nvidia/nemotron-3-ultra-550b-a55b:free=9, harness|nvidia/nemotron-3.5-lightning:free=8, harness|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=2}、全部が上限 26 回",
+    "modelLimits": "24h: 休ませた 235 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=70, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=53, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=43, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=5, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=5, harness|kilo-auto/free=10, harness|liquid/lfm-3-1.7b:free=12, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=9, harness|nvidia/nemotron-3-ultra-550b-a55b:free=9, harness|nvidia/nemotron-3.5-lightning:free=8, harness|nvidia/nemotron-3.5-super-vl:free=8, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=3}、全部が上限 27 回",
     "usage": "直近 24 時間：合計 18,596,045 トークン（657 回）\n・kilo-auto/free: 15,459,626\n・nvidia/nemotron-3.5-lightning:free: 2,455,477\n・nvidia/nemotron-3.5-super-vl:free: 535,290\n・openai/gpt-oss-20b: 122,976\n・openai/gpt-oss-120b: 22,676\n24h: 休ませた 192 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=58, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=43, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=37, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=8, harness|liquid/lfm-3-1.7b:free=9, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=7, harness|nvidia/nemotron-3-ultra-550b-a55b:free=8, harness|nvidia/nemotron-3.5-lightning:free=7, harness|nvidia/nemotron-3.5-super-vl:free=7}、全部が上限 21 回",
     "selfModel": [
         "CODE: 94 件、成功 79%、初回合格 54%、平均 394902 トークン・26 分、失敗 [TASK_FAILED×21, OUTPUT_LOOP×16, VERIFICATION_FAILED×11]、モデル別 {kilo-auto/free=35/44, openai/gpt-oss-20b=17/22, openai/gpt-oss-120b=6/6, nvidia/nemotron-3.5-lightning:free=1/1, nvidia/nemotron-3.5-super-vl:free=13/14, nvidia/nemotron-3-ultra-550b-a55b:free=3/6}",
@@ -20,9 +20,9 @@
     "experiences": 123,
     "learned": 108,
     "health": {
-        "lastTick": 1797833271219,
-        "lastClean": 1797746979739,
-        "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
+        "lastTick": 1797833393667,
+        "lastClean": 1797833393667,
+        "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
             "12/18 14:56 掃除: 知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
             "12/19 02:12 見回りの間隔が 48 分空いた（省電力で待たされた可能性）",
@@ -33,7 +33,8 @@
             "12/20 15:09 掃除: 知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
             "12/21 07:59 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b",
             "12/21 09:00 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b",
-            "12/21 14:55 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 6（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: OpenRouter:nvidia/nemotron-3.5-super-vl:free, OpenRouter:nvidia/nemotron-3.5-lightning:fr"
+            "12/21 14:55 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 6（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: OpenRouter:nvidia/nemotron-3.5-super-vl:free, OpenRouter:nvidia/nemotron-3.5-lightning:fr",
+            "12/21 15:09 掃除: 知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除"
         ]
     },
     "autoInstall": [
@@ -157,7 +158,7 @@
         "TASK auto-03944d67 失敗 親=goal-mid-bbd44b71 点=0.67 World.map_to_rows関数実装（100行以内）",
         "LEARNING auto-9e8e9ecf 失敗 親=goal-mid-6ca38a1b 点=0.63 エージェント位置移動ロジック設計",
         "IMPROVEMENT auto-51bd7c4e 完了 親=goal-mid-30008258 点=0.65 感情状態データクラスの値範囲バリデーションテスト追加",
-        "TASK auto-6578a0e9 進行中 親=goal-rsi 点=0.65 仮想ワールドの最小プロトタイプ実装",
+        "TASK auto-6578a0e9 中断 親=goal-rsi 点=0.65 仮想ワールドの最小プロトタイプ実装",
         "LEARNING auto-edf5205d 中断 親=goal-rsi 点=0.61 再帰的自己改善の安全な実装パターン調査",
         "IMPROVEMENT auto-a090b456 中断 親=goal-rsi 点=0.51 自己診断データの分析自動化スクリプト作成",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
@@ -336,6 +337,7 @@
         "k-95ec7a46 ACTIVE PROCEDURE c=0.30 0/0 [CODE pytest.py] pytest が利用できない環境では、同梱の minimal pytest shim (pytest.py) を用意し、`python3 pytest.py <test_file> -q` で単体テストを実行する。"
     ],
     "retrievals": [
+        "auto-6578a0e9 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-4b9ca481:KEYWORD+GOAL,k-45ac60e5:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-4b9ca481:KEYWORD+GOAL,k-ab71bd19:KEYWORD+GOAL,k-42837dce:KEYWORD+GOAL,k-c53b377e:KEYWORD+GOAL,k-189fc5f8:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-30061cdb:KEYWORD+GOAL+LINK,k-a8cda498:",
         "auto-edf5205d 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-432cc26c:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-247c6885:GOAL+LINK,k-d978ce8a:TRIAL 除外=種類が違う=2,矛盾で負け=16 候補=k-8c942c17:GOAL+LINK,k-432cc26c:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-247c6885:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-5a5d6120:GOAL+LINK,k-01208665:GOAL+LINK,k-f03cba3f:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-b74f29bb:GOAL+LINK,k-eac1608f:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-1178",
         "auto-6578a0e9 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-4b9ca481:KEYWORD+GOAL,k-29003f5d:KEYWORD+GOAL,k-45ac60e5:TRIAL 除外=種類が違う=2,矛盾で負け=16 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-4b9ca481:KEYWORD+GOAL,k-29003f5d:KEYWORD+GOAL,k-ab71bd19:KEYWORD+GOAL,k-42837dce:KEYWORD+GOAL,k-c53b377e:KEYWORD+GOAL,k-189fc5f8:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-30061cdb:",
         "auto-a090b456 結果=作業中 入れた=k-b128664b:KEYWORD+GOAL+LINK,k-ed50e1c2:KEYWORD+GOAL+LINK,k-80d55abc:KEYWORD+GOAL+LINK,k-54d878b3:KEYWORD+GOAL,k-9bfde1bd:TRIAL 除外=種類が違う=4,矛盾で負け=16 候補=k-b128664b:KEYWORD+GOAL+LINK,k-ed50e1c2:KEYWORD+GOAL+LINK,k-80d55abc:KEYWORD+GOAL+LINK,k-54d878b3:KEYWORD+GOAL,k-5902cdf8:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-febf8115:KEYWORD+GOAL+LINK,k-ad6cbbd8:KEYWORD,k-54242758:KEYWORD+GOAL+LINK,k-8e02b543:KEYWORD+GOAL+LINK,k-99",
@@ -344,8 +346,7 @@
         "auto-51bd7c4e 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-7bfc6bbb:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-7bfc6bbb:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-0d8ec0e1:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-385c56f5:KEYWORD",
         "auto-51bd7c4e 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-7bfc6bbb:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-7bfc6bbb:KEYWORD+GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-0d8ec0e1:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-47396bc7:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-385c56f5:KEYWORD",
         "auto-9e8e9ecf 結果=FAIL 入れた=k-f8fac710:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-5a5d6120:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-f8fac710:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-5a5d6120:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-30061cdb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-5e9250a1:KEYW",
-        "auto-df0771b8 結果=SUCCESS 入れた=k-8c942c17:GOAL+LINK,k-278b5205:GOAL+LINK,k-247c6885:GOAL+LINK,k-01208665:GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-8c942c17:GOAL+LINK,k-278b5205:GOAL+LINK,k-247c6885:GOAL+LINK,k-01208665:GOAL+LINK,k-432cc26c:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-5a5d6120:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-b74f29bb:GOAL+LINK,k-eac1608f:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-1178",
-        "auto-03944d67 結果=FAIL 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-54242758:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-54242758:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-78a8b6d8:KEYWORD+GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-5e9250a1"
+        "auto-df0771b8 結果=SUCCESS 入れた=k-8c942c17:GOAL+LINK,k-278b5205:GOAL+LINK,k-247c6885:GOAL+LINK,k-01208665:GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-8c942c17:GOAL+LINK,k-278b5205:GOAL+LINK,k-247c6885:GOAL+LINK,k-01208665:GOAL+LINK,k-432cc26c:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-5a5d6120:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-b74f29bb:GOAL+LINK,k-eac1608f:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-1178"
     ],
     "experienceKnowledge": [
         "auto-9e8e9ecf FAIL first=false 581339tok 15分 k=k-f8fac710,k-8c942c17,k-29003f5d,k-5a5d6120,k-91d9672c",
@@ -575,13 +576,13 @@
         {
             "id": "auto-6578a0e9",
             "title": "仮想ワールドの最小プロトタイプ実装",
-            "state": "進行中",
+            "state": "中断",
             "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797833265576,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797833331164,
             "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-super-vl:free=152075/11, recursive/flint-v1.1:free=15027/1",
-            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\ntotal 30117\\ndrwxr-xr〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\":\\\"ai/virtual_world\\\"}\n→ list_dir {\\\"path\\\":\\\"ai/virtual_world/tests\\\"}\n→ shell {\\\"command\\\":\\\"find ai -type f 2>/dev/null\\\",\\\"cwd\\\":\\\".\\\"}\n← list_dir __pycache__/ tests/ emotion_export.csv emotion_export.py emotion_log.jsonl world.py [took 0.0s]\n← list_dir __pycache__/ __init__.py test_world_loader.py [took 0.0s]\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"ai/virtual_world/tests/__pycache__/__init__.cpython-314.pyc\\nai/virtual_world/tests/__pycach〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd ai && python3 -m unittest discover -s ai -p '*_test.py' -v 2>&1 | head -50\\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd ai && python3 -m unittest discover -s virtual_world -p '*_test.py' -v 2>&1 | head -50\\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\n----------------------------------------------------------------------\\nRan 0 tests in 0.0〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 --version; cd /workspace 2>/dev/null; cd \\\\\\\"$(pwd)\\\\\\\"; python3 -c \\\\\\\"import sys; print(sys.version)\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n→ shell {\\\"command\\\": \\\"mkdir -p /tmp/wtest && cd /tmp/wtest 2>/dev/null || mkdir -p /workspace/.harness-scratch/wtest; echo done\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Python 3.14.10\\n3.14.10 (main, Dec  1 2026, 14:23:13) [Clang 21.0.0 (https://android.googles〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"done\" stderr (JSON string): \"mkdir: cannot create directory ‘/tmp/wtest’: Permission denied\\〔以下は記録係が省略〕",
+            "models": "nvidia/nemotron-3.5-super-vl:free=152075/11, recursive/flint-v1.1:free=31457/2",
+            "trace": "→ list_dir {\\\"path\\\":\\\"ai/virtual_world/tests\\\"}\n→ shell {\\\"command\\\":\\\"find ai -type f 2>/dev/null\\\",\\\"cwd\\\":\\\".\\\"}\n← list_dir __pycache__/ tests/ emotion_export.csv emotion_export.py emotion_log.jsonl world.py [took 0.0s]\n← list_dir __pycache__/ __init__.py test_world_loader.py [took 0.0s]\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"ai/virtual_world/tests/__pycache__/__init__.cpython-314.pyc\\nai/virtual_world/tests/__pycach〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd ai && python3 -m unittest discover -s ai -p '*_test.py' -v 2>&1 | head -50\\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd ai && python3 -m unittest discover -s virtual_world -p '*_test.py' -v 2>&1 | head -50\\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\n----------------------------------------------------------------------\\nRan 0 tests in 0.0〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 --version; cd /workspace 2>/dev/null; cd \\\\\\\"$(pwd)\\\\\\\"; python3 -c \\\\\\\"import sys; print(sys.version)\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n→ shell {\\\"command\\\": \\\"mkdir -p /tmp/wtest && cd /tmp/wtest 2>/dev/null || mkdir -p /workspace/.harness-scratch/wtest; echo done\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Python 3.14.10\\n3.14.10 (main, Dec  1 2026, 14:23:13) [Clang 21.0.0 (https://android.googles〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"done\" stderr (JSON string): \"mkdir: cannot create directory ‘/tmp/wtest’: Permission denied\\〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"mkdir -p .harness-scratch/probe && cd .harness-scratch/probe && mkdir -p ai && printf '\\\\\\\"\\\\\\\"\\\\\\\"Probe.\\\\\\\"\\\\\\\"\\\\\\\"⏎' > ai/__init__.py && printf 'import unittest⏎⏎class T(unittest.TestCase):⏎    def test_ok(self):⏎        〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_ok (probe_test.T.test_ok) ... ok\\n\\n---------------------------------------------------〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
