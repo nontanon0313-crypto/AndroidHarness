@@ -1,12 +1,12 @@
 {
-    "generatedAt": "2026-12-21T14:55:42.723186+09:00",
+    "generatedAt": "2026-12-21T14:55:51.218679+09:00",
     "appSha": "27dc5a9",
     "executorVersion": 5,
     "verifierVersion": 5,
     "resumptionLastRun": 1797832513518,
     "resumptionLastAllowed": true,
     "runInBackground": true,
-    "modelScoutAt": 1797811205010,
+    "modelScoutAt": 1797832551072,
     "modelLimits": "24h: 休ませた 224 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=69, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=52, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=42, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=9, harness|liquid/lfm-3-1.7b:free=11, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=8, harness|nvidia/nemotron-3-ultra-550b-a55b:free=9, harness|nvidia/nemotron-3.5-lightning:free=8, harness|nvidia/nemotron-3.5-super-vl:free=8}、全部が上限 24 回",
     "usage": "直近 24 時間：合計 18,596,045 トークン（657 回）\n・kilo-auto/free: 15,459,626\n・nvidia/nemotron-3.5-lightning:free: 2,455,477\n・nvidia/nemotron-3.5-super-vl:free: 535,290\n・openai/gpt-oss-20b: 122,976\n・openai/gpt-oss-120b: 22,676\n24h: 休ませた 192 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=58, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=43, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=37, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=8, harness|liquid/lfm-3-1.7b:free=9, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=7, harness|nvidia/nemotron-3-ultra-550b-a55b:free=8, harness|nvidia/nemotron-3.5-lightning:free=7, harness|nvidia/nemotron-3.5-super-vl:free=7}、全部が上限 21 回",
     "selfModel": [
@@ -32,7 +32,8 @@
             "12/20 03:28 「ASCII可視化とシンプルGUI（tkinter）の実装」：使用量の上限の判断待ちをやめ、自動で続ける",
             "12/20 15:09 掃除: 知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
             "12/21 07:59 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b",
-            "12/21 09:00 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b"
+            "12/21 09:00 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b",
+            "12/21 14:55 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 6（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: OpenRouter:nvidia/nemotron-3.5-super-vl:free, OpenRouter:nvidia/nemotron-3.5-lightning:fr"
         ]
     },
     "autoInstall": [
@@ -163,8 +164,8 @@
     ],
     "textSimilarity": 0.17999999225139618,
     "learnerError": "liquid/lfm-3-1.7b:free: 応答なし",
-    "knowledgeCount": 359,
-    "knowledgeByStatus": "ACTIVE=306 SUSPECT=19 RETIRED=34",
+    "knowledgeCount": 360,
+    "knowledgeByStatus": "ACTIVE=307 SUSPECT=19 RETIRED=34",
     "linkCount": 422,
     "linksByRelation": "CONTRADICTS=35 DERIVED_FROM=172 SIMILAR=192 SOLVES=23",
     "contradictions": [
@@ -180,6 +181,7 @@
         "k-5a5d6120 ⇔ k-d58b9ff5（根拠 auto-7d9af1fb@1797821278465）"
     ],
     "knowledge": [
+        "d-30a5d2ee-1797832551129 ACTIVE DECISION c=1.00 0/0 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・recursive/flint-v1.1:free・qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto",
         "k-54242758 ACTIVE PITFALL c=0.30 0/1 [CODE World.map_to_rows tests/test_map_to_rows.py hard-cap-24000] output_loop_aborted（hard-cap-24000）で出力トークン上限に達し、map_to_rows 実装と tests/test_map_to_rows.py の検証が完了しなかった。次は関数とテストを分割し、1回の返答で出力する文字数を事前に見積もって上限以下に収める。",
         "k-8c942c17 ACTIVE PITFALL c=0.60 8/18 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
         "k-71ee2c7c SUSPECT PITFALL c=0.28 1/4 [CODE ASCII可視化関数実装 ascii_visualizer render_ascii_grid 100行以内] ascii_visualizer.py が 110 行で 100行以内制約を超え、`def render_ascii_grid(world: Any) -> str:` が `def render_ascii_grid(world):` と一致せず検証失敗。行数と関数シグネチャを仕様に合わせる。",
@@ -328,8 +330,7 @@
         "k-7dd8c8f5 ACTIVE PITFALL c=0.30 0/0 [CODE test_visualizer.py read_file edit_file] importlib でモジュールをロードした後、期待属性が無いことが判明したら `hasattr` でチェックし、欠如なら実装を修正してからテストを走らせる。",
         "k-b2a4d4c8 ACTIVE PITFALL c=0.30 0/0 [CODE write_file] write_file が途中で中断されると結果が不明になる。大きな内容を書き込む前にサイズを確認し、書き込み後は read_file で実際に上書きされたか検証する。",
         "k-c53b377e ACTIVE PROCEDURE c=0.30 0/2 [CODE write_file self-diagnosis-selfdiag-12200548.md] 失敗タスクの列挙は、番号・タスク名（「」で囲む）・バックティックで囲んだエラーコード、さらに「（AI返答XX / ツール結果YY / ターンZ）」と括弧書きで詳細を添える書式で記述する（例: 1. 「World/Entity基底クラスとステップ実行ループの実装」：`repeated_status_answer_suppressed`",
-        "k-c5957daf ACTIVE FACT c=0.30 0/1 [CODE self-diagnosis-selfdiag-12200548.md write_file] 自己診断レポートは `self-diagnosis-selfdiag-<ID>.md` という名前で作成し、必ず「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の4つの見出しを入れる形式が求められる。",
-        "k-9238876c ACTIVE PITFALL c=0.30 0/0 [CODE shell mkdir .harness-scratch log_emotion] テスト実行時に書き込み先ディレクトリが存在しないとエラーになるので、事前に `mkdir -p <dir>`（例: .harness-scratch）でディレクトリを作成しておく必要がある。"
+        "k-c5957daf ACTIVE FACT c=0.30 0/1 [CODE self-diagnosis-selfdiag-12200548.md write_file] 自己診断レポートは `self-diagnosis-selfdiag-<ID>.md` という名前で作成し、必ず「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の4つの見出しを入れる形式が求められる。"
     ],
     "retrievals": [
         "auto-9e8e9ecf 結果=作業中 入れた=k-f8fac710:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-5a5d6120:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=2,矛盾で負け=15 候補=k-f8fac710:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-5a5d6120:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-30061cdb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-5e9250a1:KEYW",
@@ -442,22 +443,22 @@
         "t23c-code-retire SUCCESS first=false 92496tok 1分 k=seed-wrong-answer-prefix,k-e7f4aa9a,k-33a18b59"
     ],
     "models": [
-        "NG Gemini:gemini-2.5-pro 295ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
-        "NG Gemini:gemini-3.1-pro-preview 172ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-3.1-pro-preview-customtools 166ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
-        "NG Gemini:gemini-pro-latest 184ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-2.5-flash 178ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
-        "NG Gemini:gemini-2.5-flash-lite 173ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
-        "NG OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 481ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_so",
-        "NG OpenRouter:google/gemma-4-31b-it:free 141ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm",
-        "NG OpenRouter:nvidia/nemotron-3.5-lightning:free 264ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source",
-        "NG OpenRouter:nvidia/nemotron-3.5-super-vl:free 211ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=",
-        "NG OpenRouter:prime-intellect/intellect-4:free 201ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=a",
-        "NG OpenRouter:recursive/flint-v1.1:free 180ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_",
-        "OK Groq:openai/gpt-oss-120b 935ms ",
-        "OK Groq:qwen/qwen3.8-27b 535ms ",
-        "OK Groq:openai/gpt-oss-20b 894ms ",
-        "NG Groq:allam-2-7b 225ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
+        "NG Gemini:gemini-2.5-pro 185ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
+        "NG Gemini:gemini-3.1-pro-preview 144ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-3.1-pro-preview-customtools 223ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
+        "NG Gemini:gemini-pro-latest 160ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-2.5-flash 145ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
+        "NG Gemini:gemini-2.5-flash-lite 125ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
+        "NG OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 362ms 400 HTTP 400: {\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"status\\\":400,\\\"title\\\":\\\"Bad Request\\\",\\\"detail\\\":\\\"Function id '948fe171-ce7a-4332-8bc0",
+        "NG OpenRouter:google/gemma-4-31b-it:free 244ms 429 HTTP 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own ",
+        "OK OpenRouter:nvidia/nemotron-3.5-lightning:free 1532ms ",
+        "OK OpenRouter:nvidia/nemotron-3.5-super-vl:free 946ms ",
+        "NG OpenRouter:prime-intellect/intellect-4:free 1240ms 道具を呼ばなかった",
+        "OK OpenRouter:recursive/flint-v1.1:free 1575ms ",
+        "OK Groq:openai/gpt-oss-120b 445ms ",
+        "OK Groq:qwen/qwen3.8-27b 603ms ",
+        "OK Groq:openai/gpt-oss-20b 363ms ",
+        "NG Groq:allam-2-7b 151ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
     ],
     "activeModel": "96b70f6d-6ad8-4538-a5ee-a01cedafa7a4:openai/gpt-oss-120b",
     "tasks": [
