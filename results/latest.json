@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T20:42:55.536471+09:00",
+    "generatedAt": "2026-12-21T20:45:22.515098+09:00",
     "appSha": "118889b",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 179,
-    "learned": 158,
+    "learned": 159,
     "health": {
-        "lastTick": 1797853374822,
+        "lastTick": 1797853521848,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -74,14 +74,14 @@
         "MINUTES：範囲（25〜75%）に入った 16/30（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/21 完了 65/96・初回合格 34%・同時 平均 0.0 最大 0・提供元 平均 0.0・成功 1 件 674k トークン・止まり 23 分",
+        "12/21 完了 65/96・初回合格 34%・同時 平均 0.0 最大 0・提供元 平均 0.0・成功 1 件 674k トークン・止まり 25 分",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分",
         "12/18 完了 15/15・初回合格 60%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 93k トークン・止まり 0 分",
         "12/17 完了 24/24・初回合格 87%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 266k トークン・止まり 0 分"
     ],
     "idleMinutes": [
-        "12/21 23 分"
+        "12/21 25 分"
     ],
     "discovery": [
         "12/21 18:43 発見：候補から 2 件を登録（エージェント移動ロジック実装（単方向）・自動テスト CI スクリプト作成）",
@@ -243,10 +243,10 @@
         "GOAL_MID goal-mid-873d7287 未着手 親=goal-rsi 点=0.60 自動テスト CI スクリプト作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 484,
-    "knowledgeByStatus": "ACTIVE=425 SUSPECT=25 RETIRED=34",
-    "linkCount": 692,
-    "linksByRelation": "CONTRADICTS=44 DERIVED_FROM=286 SIMILAR=313 SOLVES=49",
+    "knowledgeCount": 485,
+    "knowledgeByStatus": "ACTIVE=426 SUSPECT=25 RETIRED=34",
+    "linkCount": 693,
+    "linksByRelation": "CONTRADICTS=44 DERIVED_FROM=287 SIMILAR=313 SOLVES=49",
     "contradictions": [
         "k-d370f248 ⇔ k-ab71bd19（根拠 auto-7d849f70@1797850004841）",
         "k-d370f248 ⇔ k-1b46a652（根拠 auto-7d849f70@1797850004841）",
@@ -260,6 +260,7 @@
         "k-78a8b6d8 ⇔ k-9fa6921b（根拠 auto-cfc7933b@1797831977249）"
     ],
     "knowledge": [
+        "k-80aabc1d ACTIVE PITFALL c=0.30 0/0 [CODE World reset simulation sed] sedコマンドでsimulation/world.pyのインデントを一括置換した際、不正なインデントが生じてIndentationErrorを引き起こした。コード編集には専用ツールを使用し構文を確認すべき。",
         "k-8e57c199 ACTIVE PITFALL c=0.30 0/0 [CODE event_bus.py edit_file] edit_file の old_string が実際のファイル内容（改行や空白など）と一致しないと old_string not found エラーが連続して失敗する。変更時は必ず直前の read_file の出力を正確に確認し、一致する文字列を指定すること。",
         "k-b5e1b049 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH 過去の成功タスク構造の調査メモ作成 success_pattern_memo.txt] 過去の成功タスク構造の調査メモ作成を行う際は、複数の自己診断レポートを read_file で読み込み分析した上で、success_pattern_memo.txt に結果を書き込む。",
         "k-68cf993b ACTIVE FACT c=0.30 0/0 [RESEARCH 過去の成功タスク構造の調査メモ作成 self-diagnosis-selfdiag] 過去の成功タスク構造を分析する調査メモ作成では、self-diagnosis-selfdiag-*.md 形式の自己診断レポートファイルを読み込んで情報を収集する。",
@@ -408,8 +409,7 @@
         "k-2e6846e7 ACTIVE PITFALL c=0.30 2/2 [RESEARCH ASCII可視化関数の行数制限研究 open_file] リサーチでファイル閲覧が必要な場合、事前に request.tools に repo_browser.open_file を追加しておかないと失敗する。",
         "k-1cfd60de ACTIVE PITFALL c=0.30 1/1 [CODE write_file agent.py 3863] agent.py に 3863 文字の同一内容を複数回 overwrite し、同じ判定が続いた。再試行では同一上書きを避け、差分と実行結果を確認して別手を選ぶ。",
         "k-4ebeabba ACTIVE FACT c=0.53 3/4 [CODE self-diagnosis] 自己診断レポートの Markdown では必ず「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」の見出しを使用する。",
-        "k-af63e357 ACTIVE DECISION_RULE c=0.30 1/1 [REVIEW list_dir エラー] list_dir がエラーを返しても、review.md が正しく作成され POST が成功すれば REVIEW 作業は SUCCESS と判断できる。",
-        "k-a16128f4 ACTIVE FACT c=0.30 0/0 [CODE export_to_file tmp_state.json simulation/world.py World] simulation/world.py の World.export_to_file('tmp_state.json') は width, height, map を含む JSON を書き、World(width=3,height=3) では map が null 埋めの 3x3 だった。"
+        "k-af63e357 ACTIVE DECISION_RULE c=0.30 1/1 [REVIEW list_dir エラー] list_dir がエラーを返しても、review.md が正しく作成され POST が成功すれば REVIEW 作業は SUCCESS と判断できる。"
     ],
     "retrievals": [
         "auto-c6a8bb11 結果=SUCCESS 入れた=なし 除外=種類が違う=2,矛盾で負け=22,対照群=1 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-337cc2f7:KEYWORD+GOAL+LINK,k-7af531c0:KEYWORD,k-77d956cd:KEYWORD+GOAL+LINK,k-87ea1c52:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-2699422a:GOAL+LINK,k-278b5205:GOAL+LINK,k-247c6885:GOAL+LINK,k-95bcc79c:GOAL+LINK,k-6f2307bb:KEYWORD",
