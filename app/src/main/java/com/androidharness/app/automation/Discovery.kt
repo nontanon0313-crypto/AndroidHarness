@@ -47,7 +47,18 @@ class Discovery(private val app: HarnessApp) {
         val DONE = setOf(WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED,
             WorkTimelineRepository.TASK_STATE_REJECTED)
 
-        /** 文字の 2 つ組の包含度（共通の数 ÷ 短い方の数）。言い回しを足しただけの重複を見つける。 */
+        /**
+         * 確認用アプリで必ず不合格になる command（12/21 定期点検）。
+         * - python3 -c で print も sys.stdout も無い：成功しても何も出ず、text が出力に現れない（auto-f3270942・auto-89aae317）。
+         * - ./x.sh の直接実行：作業場所の写しに実行権が付かず exit 126（auto-3198b315・auto-0d6f676c）。
+         */
+        fun unusableCommand(command: String): Boolean {
+            val c = command.trim()
+            if (c.startsWith("./")) return true
+            val py = Regex("^python3?\\s+-c\\s").containsMatchIn(c)
+            return py && !c.contains("print") && !c.contains("sys.stdout") && !Regex("\\b(echo|printf)\\b").containsMatchIn(c)
+        }
+
         /**
          * すぐ動ける（または 5 分以内に動ける）作業か。長く待つ中断（上限の 6 時間待ちなど）は数えない。
          * 12/21 利用者：止まっている時間を減らしたい。1 件が待っている間も、ほかの作業を作って進める。
@@ -198,7 +209,7 @@ class Discovery(private val app: HarnessApp) {
             append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
             prefs().getString("last_rejected", null)?.let { append("- 前回「似た作業がある」で断った候補（出し直さない）：").append(it).append("\n") }
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
-                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。\n")
+                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
@@ -239,7 +250,8 @@ class Discovery(private val app: HarnessApp) {
                             Regex("^\\s*(python3?\\s+-m\\s+)?(py\\.test|pytest)\\b").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
                         // 出力を消す書き方（grep -q・> /dev/null）では text が出力に現れず、exit 0 でも必ず不合格になる（12/21 auto-594b4b35）。
                         !(c["type"]?.jsonPrimitive?.contentOrNull == "command" &&
-                            Regex("\\bgrep\\s+(-\\w*q\\w*|--quiet|--silent)\\b|(?<![2&])>\\s*/dev/null\\s*$").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty()))
+                            Regex("\\bgrep\\s+(-\\w*q\\w*|--quiet|--silent)\\b|(?<![2&])>\\s*/dev/null\\s*$").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
+                        !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && unusableCommand(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty()))
                     else -> false
                 }
             }

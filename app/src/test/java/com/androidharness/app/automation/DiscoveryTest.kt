@@ -10,6 +10,15 @@ class DiscoveryTest {
         assertEquals(Discovery.fingerprint("T30A ledger の作業：合計を書く"), Discovery.fingerprint("T31A ledger の作業、合計を書く"))
     }
 
+    @Test fun unusableCommandCatchesChecksThatCannotPass() {
+        assertTrue(Discovery.unusableCommand("./run_ci.sh"))
+        assertTrue(Discovery.unusableCommand("python3 -c \"from world import World; w=World(); assert w.step() == 1\""))
+        assertTrue(!Discovery.unusableCommand("python3 -c \"from world import World; assert World().step() == 1; print('success')\""))
+        assertTrue(!Discovery.unusableCommand("python3 -c \"import emotion\" && echo success"))
+        assertTrue(!Discovery.unusableCommand("bash run_ci.sh"))
+        assertTrue(!Discovery.unusableCommand("python3 -m unittest discover"))
+    }
+
     @Test fun readySoonIgnoresLongWaits() {
         fun t(state: String, retryAfter: Long? = null, phase: Int? = 1) = com.androidharness.app.data.db.WorkTaskEntity(
             id = "t", title = "題", progressState = state, createdAt = 0, updatedAt = 0, retryAfter = retryAfter, phase = phase)
