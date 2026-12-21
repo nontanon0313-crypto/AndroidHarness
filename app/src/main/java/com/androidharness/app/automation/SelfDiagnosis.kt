@@ -42,6 +42,17 @@ class SelfDiagnosis(private val app: HarnessApp) {
         } else prefs().edit().remove("idle_since").apply()
         // 止まっている時間を測る（15 分ごとの見回りで、動ける作業が無かった時間を足す。日ごとに分けて 7 日分）。
         recordIdle(now, !active)
+        // マルチタスクの効果を測る（課題 K）：見回りごとに、動いている作業の数と、使っている提供元の数を記録する。
+        runCatching {
+            val running = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS && it.phase != null }
+            val providers = running.mapNotNull { t -> t.sessionId?.let { sid -> app.container.runManager.controls.flow(sid).value.provider?.id } }.toSet()
+            val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
+            val p = prefs()
+            p.edit().putLong("conc_n_$day", p.getLong("conc_n_$day", 0L) + 1)
+                .putLong("conc_sum_$day", p.getLong("conc_sum_$day", 0L) + running.size)
+                .putLong("prov_sum_$day", p.getLong("prov_sum_$day", 0L) + providers.size)
+                .putLong("conc_max_$day", maxOf(p.getLong("conc_max_$day", 0L), running.size.toLong())).apply()
+        }
 
         // 失敗の原因ごとの件数
         val failed = auto.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED && now - it.updatedAt < 6 * 60 * 60_000L }
@@ -71,6 +82,27 @@ class SelfDiagnosis(private val app: HarnessApp) {
         val minutes = ((now - last) / 60_000L).coerceAtMost(60L) // 見回りが省電力で遅れた分を全部は数えない（1 回 60 分まで）
         val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
         p.edit().putLong("idle_$day", p.getLong("idle_$day", 0L) + minutes).apply()
+    }
+
+    /**
+     * 日ごとの効率（課題 K）：完了した作業の数・平均と最大の同時実行数・平均の提供元の数・初回合格率・成功 1 件あたりのトークン・
+     * 止まっていた分数。日をまたいで比べ、並列を増やした前後で、速さだけでなく品質と消費も見る。
+     */
+    suspend fun efficiencyByDay(): List<String> {
+        val p = prefs()
+        val ex = runCatching { app.container.dao.recentExperiences(4000) }.getOrDefault(emptyList()).filter { it.outcome != "INFRA" }
+        val fmt = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN)
+        val byDay = ex.groupBy { fmt.format(java.util.Date(it.createdAt)) }
+        return byDay.keys.sortedDescending().take(7).map { day ->
+            val es = byDay.getValue(day)
+            val ok = es.count { it.outcome == "SUCCESS" }
+            val first = es.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }
+            val n = p.getLong("conc_n_$day", 0L)
+            val conc = if (n > 0) "%.1f".format(p.getLong("conc_sum_$day", 0L).toDouble() / n) else "－"
+            val prov = if (n > 0) "%.1f".format(p.getLong("prov_sum_$day", 0L).toDouble() / n) else "－"
+            "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}・" +
+                "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分"
+        }
     }
 
     /** 日ごとの「動ける作業が無かった」分数（新しい日から 7 日分）。 */

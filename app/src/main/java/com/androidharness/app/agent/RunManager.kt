@@ -907,6 +907,8 @@ class RunManager(
                                     stopLeaseHeartbeat(taskId)
                                     repo.releaseLease(taskId, sid)
                                     repo.clearWorkTaskRunning(taskId)
+                                    // 追加課題 E：この作業が借りていたファイルを返す。
+                                    FileLocks.releaseAll(sid)
                                     // 12/20：作業が終わったら 1 分後に見回り（経験の記録・発見）を回す。15 分ごとの回を待つと、
                                     // 手が空いてから次の作業までが長かった。
                                     runCatching { com.androidharness.app.automation.CiUpdateWorker.scheduleSoon(context) }

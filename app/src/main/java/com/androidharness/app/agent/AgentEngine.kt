@@ -3467,6 +3467,14 @@ class AgentEngine(
             emitEvent(AgentEvent.ApprovalNeeded(request))
             request.response.await()
         }
+        // 追加課題 E：同じ作業場所の同じファイルを、別の作業が同時に書き換えないようにする。
+        FileLocks.targets(call.name, args).takeIf { it.isNotEmpty() }?.let { paths ->
+            val scope = route.binding?.id ?: "default"
+            FileLocks.acquire(scope, paths, sessionId)?.let { holder ->
+                return ToolResult(false, "別の作業（会話 ${holder.take(8)}）が ${paths.joinToString(", ")} を編集中です。" +
+                    "同じファイルを同時に書き換えないため、ここでは書き込めません。別のファイル名で作るか、読むだけにするか、この作業の他の部分を先に進めてください。")
+            }
+        }
         var executed = try {
             if (call.name in setOf("git_push", "git_pull", "github_create_pull_request", "http_request", "shell", "shell_background") &&
                 workspace !is com.androidharness.app.workspace.SshFs) prepareGitHub()
