@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-21T21:18:41.051410+09:00",
+    "generatedAt": "2026-12-21T21:19:17.693614+09:00",
     "appSha": "eabc8de",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797855057544,
+    "resumptionLastRun": 1797855544558,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797852313022,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 182,
-    "learned": 165,
+    "learned": 166,
     "health": {
-        "lastTick": 1797855520558,
+        "lastTick": 1797855556803,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -247,10 +247,10 @@
         "GOAL_MID goal-mid-873d7287 未着手 親=goal-rsi 点=0.60 自動テスト CI スクリプト作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 499,
-    "knowledgeByStatus": "ACTIVE=438 SUSPECT=24 RETIRED=37",
-    "linkCount": 723,
-    "linksByRelation": "CONTRADICTS=46 DERIVED_FROM=301 SIMILAR=327 SOLVES=49",
+    "knowledgeCount": 502,
+    "knowledgeByStatus": "ACTIVE=441 SUSPECT=24 RETIRED=37",
+    "linkCount": 731,
+    "linksByRelation": "CONTRADICTS=46 DERIVED_FROM=304 SIMILAR=330 SOLVES=51",
     "contradictions": [
         "k-61b8b2e8 ⇔ k-acabff9d（根拠 auto-7099dffd@1797854761360）",
         "k-b8341ef7 ⇔ k-d370f248（根拠 auto-c2203b4c@1797851001713）",
@@ -264,6 +264,9 @@
         "k-67f88bed ⇔ k-aef7608b（根拠 auto-6578a0e9@1797834115761）"
     ],
     "knowledge": [
+        "k-c681d56c ACTIVE DECISION_RULE c=0.30 0/0 [GIT ci.yml] CI ワークフローに期待したテストコマンドが正しく記述されたかは、`grep \"python3 -m unittest discover\" .github/workflows/ci.yml` で検索し、ヒットすれば成功と判定する。",
+        "k-f5fd8803 ACTIVE PROCEDURE c=0.30 0/0 [GIT ci.yml] GitHub Actions のワークフローファイルは必ずリポジトリ直下の `.github/workflows/` ディレクトリに配置し、拡張子は `.yml` とする。配置後は `git add .github/workflows/ci.yml && git commit -m \"Add CI workflow\"` でステージング・コミットし、push すれば CI が有効になる。",
+        "k-e57b3fc3 ACTIVE PITFALL c=0.30 0/0 [GIT run_ci.sh] GitHub Actions 用のシェルスクリプト (run_ci.sh) は実行権限を付与し (chmod +x) かつ先頭に正しい shebang (#!/bin/sh) を入れないと、ローカルで `./run_ci.sh` を呼び出した際に exit=126 となり失敗する。",
         "k-de66688b ACTIVE PITFALL c=0.30 0/0 [CODE emotion.py search_files] プロジェクト内に同名の emotion.py が複数あり、検索結果のパスと実際の編集対象が食い違うと期待した変更が反映されない。編集前に正確なファイルパスを確認し、統一されたディレクトリ構造で管理する。",
         "k-d7ba652c ACTIVE PITFALL c=0.30 0/0 [CODE emotion.py unittest import] 実装ファイル emotion.py に unittest のインポートやテストコードが混在すると、unittest discover 実行時にハンドラ例外が発生する。テストは別ファイルに分離し、実装モジュールから unittest 系統を除去する。",
         "k-157f36d2 ACTIVE PITFALL c=0.30 0/0 [CODE emotion.py write_file read_file] write_file ツールを使わずに read_file だけ繰り返すと、コード変更が保存されず同じ状態が続く。変更後は必ず write_file でファイルを書き込み、内容を確認すること。",
@@ -410,10 +413,7 @@
         "k-6f2307bb ACTIVE PITFALL c=0.30 0/0 [CODE ascii_visualizer wc -l 100行 制約] 100 行以内の制約で `ascii_visualizer.py` が 99～100 行と境界付近を往復し、空行の追加・削除で `wc -l` の結果が変わり最終確認まで手戻りがあった。対策：行数制限のあるファイルは編集後必ず `wc -l` で再計測し、制約ギリギリではなく余裕を持って収める。",
         "d-665d37e6-1797842272303 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-bbef460d] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「シミュレーション用イベントバスの設計・実装」の確認の方法",
         "k-289e90ba ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH self-diagnosis-selfdiag-12211558.md] self-diagnosis-selfdiag-12211558.md には ## 起きたこと、## 原因、## 対策（作業の進め方）、## プログラムの提案 の見出しで書く。",
-        "k-ddd2a8aa ACTIVE FACT c=0.30 0/0 [RESEARCH repo_browser.print_tree list_dir read_file grep] repo_browser.print_tree など request.tools に無いツールを呼ぶと Tool call validation failed でタスクが回復不能に停止する。無い場合は list_dir / read_file / grep で代替する。",
-        "d-30a5d2ee-1797839919105 ACTIVE DECISION c=1.00 0/0 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron",
-        "k-76417b6b ACTIVE PROCEDURE c=0.30 0/0 [CODE agent_movement.py] 四方向（\"up\",\"left\",\"down\",\"right\"）に対して move_agent を呼び出し、すべてが True を返すことを assert し、最後に位置が元の座標に戻っていることを確認してエッジケースを検証する。",
-        "k-f5fe1b6f ACTIVE PITFALL c=0.30 0/0 [CODE agent_movement.py] グリッド外への移動は例外を発生させずに失敗として扱い、座標を更新しないように事前に境界チェックを行う必要がある。"
+        "k-ddd2a8aa ACTIVE FACT c=0.30 0/0 [RESEARCH repo_browser.print_tree list_dir read_file grep] repo_browser.print_tree など request.tools に無いツールを呼ぶと Tool call validation failed でタスクが回復不能に停止する。無い場合は list_dir / read_file / grep で代替する。"
     ],
     "retrievals": [
         "auto-3b5d09c4 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=3,矛盾で負け=23 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL",
@@ -790,10 +790,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797855504550,
+            "updatedAt": 1797855544562,
             "workspaceKind": "EXECUTOR",
-            "models": "scaledown/toolcall:free=1306998/47",
-            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World\\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 test_world_reset.py\\\",\\\"timeout_seconds\\\":30}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\":\\\\\\\"World\\\\u30af\\\\u30e9\\\\u30b9\\\\u306ereset\\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\"}\n← todo_write（誤り） Invalid todos JSON: expected an array of {content, status} objects. [took 0.0s]",
+            "models": "scaledown/toolcall:free=1489957/52",
+            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\":\\\\\\\"World\\\\u30af\\\\u30e9\\\\u30b9\\\\u306ereset\\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\"}\n← todo_write（誤り） Invalid todos JSON: expected an array of {content, status} objects. [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 test_world_reset.py\\\",\\\"timeout_seconds\\\":30}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
             "children": [],
             "verifications": [],
             "errors": []
