@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-21T14:40:36.605367+09:00",
-    "appSha": "01a2460",
+    "generatedAt": "2026-12-21T14:41:02.552966+09:00",
+    "appSha": "27dc5a9",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797831607175,
+    "resumptionLastRun": 1797831661278,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797811205010,
@@ -36,8 +36,6 @@
         ]
     },
     "autoInstall": [
-        "12/20 03:39 本体 710bcb2 を確認なしでインストールした",
-        "12/20 04:46 本体 80079fb を自動インストールに出した",
         "12/20 04:46 本体 80079fb を確認なしでインストールした",
         "12/20 05:09 本体 0a53654 を自動インストールに出した",
         "12/20 05:09 本体 0a53654 を確認なしでインストールした",
@@ -55,9 +53,12 @@
         "12/21 07:47 本体 5df5c9f を自動インストールに出した",
         "12/21 07:47 本体 5df5c9f を確認なしでインストールした",
         "12/21 12:05 本体 01a2460 を自動インストールに出した",
-        "12/21 12:05 本体 01a2460 を確認なしでインストールした"
+        "12/21 12:05 本体 01a2460 を確認なしでインストールした",
+        "12/21 14:40 本体 27dc5a9 を自動インストールに出した",
+        "12/21 14:41 本体 27dc5a9 を確認なしでインストールした"
     ],
     "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：66 件・初回合格 34%\n経路 GOAL：62 件・初回合格 33%\n経路 LINK：66 件・初回合格 36%\n経路 TRIAL：63 件・初回合格 36%\n経路 TEXT：25 件・初回合格 32%\n経路 PROVEN：16 件・初回合格 43%\n該当なし 0/69 件・取りこぼし 40 件・誤適用 126 件\n本文の近さの閾値を 0.15→0.18 に変えた\n苦手：DATA の初回合格 50%（4 件）\n苦手：CODE の初回合格 53%（88 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-data-20261221 を作った",
+    "idleMinutes": [],
     "discovery": [
         "12/21 07:37 発見：候補から 0 件を登録（）",
         "12/21 07:37 自己診断：1 件で 100 万トークンを超えた作業が 1 件 → 作業 selfdiag-12210737 を作った",
@@ -559,8 +560,8 @@
             "title": "World.map_to_rows 関数で行単位文字列生成",
             "state": "進行中",
             "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1797831627685,
+            "resumptionAttempts": 3,
+            "updatedAt": 1797831663453,
             "workspaceKind": "EXECUTOR",
             "models": "kilo-auto/free=296971/10",
             "trace": "→ read_file {\\\"path\\\":\\\"src/__init__.py\\\"}\n→ read_file {\\\"path\\\":\\\"tests/__init__.py\\\"}\n→ shell {\\\"command\\\":\\\"cd /workspace 2>/dev/null || cd \\\\\\\"$(pwd)\\\\\\\"; pwd; ls -la\\\"}\n← read_file (empty file) [took 0.1s]\n← read_file (empty file) [took 0.1s]\n← read_file 1\t\"\"\"World: simulation world core. 2\t 3\tThe World class is the foundation of the simulation. It holds the world 4\tdimensions, the list of entities and a step counter that advances on each tick. 5\t\"\"\" 〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\ntotal 177\\ndrwxr-xr-x〔以下は記録係が省略〕\n→ grep {\\\"pattern\\\":\\\"map_to_rows|world_visualization\\\"}\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 -m unittest discover -s tests 2>&1 | tail -40\\\"}\n← grep（誤り） Regex execution timed out after 2s (pathological backtracking). Simplify the pattern or narrow the search. [took 2.0s]\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 -m unittest discover -s tests 2>&1 | head -60\\\"}\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 -c \\\\\\\"⏎import unittest, sys⏎loader = unittest.TestLoader()⏎try:⏎    suite = loader.discover('tests')⏎    print('DISCOVERED OK')⏎    print(su〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 5, in <module>\\n    suite = lo〔以下は記録係が省略〕",
