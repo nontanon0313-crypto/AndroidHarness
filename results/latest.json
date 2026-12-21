@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T16:05:17.229580+09:00",
+    "generatedAt": "2026-12-21T16:06:24.545490+09:00",
     "appSha": "35f4cd7",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 131,
-    "learned": 113,
+    "learned": 114,
     "health": {
-        "lastTick": 1797836702682,
+        "lastTick": 1797836784170,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -179,10 +179,10 @@
         "GOAL_MID goal-mid-bbef460d 確認の承認待ち 親=goal-rsi 点=0.64 シミュレーション用イベントバスの設計・実装"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 383,
-    "knowledgeByStatus": "SUSPECT=21 ACTIVE=325 RETIRED=37",
-    "linkCount": 489,
-    "linksByRelation": "CONTRADICTS=39 DERIVED_FROM=194 SIMILAR=221 SOLVES=35",
+    "knowledgeCount": 386,
+    "knowledgeByStatus": "ACTIVE=328 SUSPECT=21 RETIRED=37",
+    "linkCount": 497,
+    "linksByRelation": "CONTRADICTS=39 DERIVED_FROM=197 SIMILAR=224 SOLVES=37",
     "contradictions": [
         "k-1a61dbfd ⇔ k-4b9ca481（根拠 auto-6578a0e9@1797834115761）",
         "k-604d2a98 ⇔ k-c8410f4e（根拠 auto-6578a0e9@1797834115761）",
@@ -196,6 +196,9 @@
         "k-8e02b543 ⇔ k-b2a4d4c8（根拠 auto-7d9af1fb@1797821278465）"
     ],
     "knowledge": [
+        "k-ac4916ab ACTIVE PITFALL c=0.30 0/0 [CODE edit_file world.py] World クラスに新メソッドを追加する際、インデントを間違えると構文エラーになり py_compile が失敗する。メソッド定義は class ブロック内で正しいインデントで書くこと。",
+        "k-380e26af ACTIVE DECISION_RULE c=0.30 0/0 [CODE map_to_rows test_world.py] テストは 'map_to_rows lines: X' と出力し、X が 100 以下であることを確認する。実装は生成する行数が 100 行を超えないように設計する必要がある。",
+        "k-4ec3468f ACTIVE PROCEDURE c=0.30 0/0 [CODE map_to_rows world.py] World.map_to_rows は、2 次元グリッドの各セルを文字に変換し、行ごとに連結した後 '\\n' で結合した文字列を返す。壁は '#', 空白は '.', エンティティは 'A' などの記号に置き換える。",
         "k-16f2a6e9 SUSPECT PITFALL c=0.32 1/3 [CODE unittest discover test file pattern] unittest discover は '*_test.py' というパターンに一致するファイルしか検出しない。test_world_proto.py では名前が一致しないため 0 テストが走った。",
         "k-8c942c17 ACTIVE PITFALL c=0.59 11/26 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
         "k-29003f5d ACTIVE PROCEDURE c=0.35 2/5 [CODE World.step 基本ロジック実装] world/ ディレクトリ配下の world.py とトップレベルの world.py が混在しないよう注意し、world/__init__.py で Entity, World を再エクスポートして from world import World としてインポートできるようにする。テストファイルは PYTHONPATH を通して実行するか、相対パスを修正する。",
@@ -342,10 +345,7 @@
         "k-d58b9ff5 SUSPECT PITFALL c=0.15 0/4 [CODE write_file src/emotion.py] write_file が「Interrupted: outcome unknown」や「uncertain outcome from interruption」で中断後、file_info/list_dir で作成先の存在を確認せずに同じ書き込みを繰り返すと src/emotion.py が未作成のまま打ち切りになる。",
         "k-826b7ed5 ACTIVE PITFALL c=0.30 0/2 [CODE list_dir src/simulation] 実装前に対象ディレクトリが存在しないと、list_dir や write_file が失敗する。作業開始時に必要なパス (例: src/simulation) が無い場合は、まず create_dir で作成し、存在を確認してからファイル操作を行うべきです。",
         "k-9393e346 ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell コマンドで長い一行実行するとクオートや改行が崩れ、`unexpected EOF` エラーになることがある。対策はコマンドを分割して個別に実行確認し、必要ならシェルスクリプトや `&&` で安全に接続する。",
-        "k-5d411a29 ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell の executor サンドボックスの cwd は /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi であり、cd /workspace は失敗する。cd せずそのまま python3 -m unittest … を実行する。",
-        "k-205b6031 SUSPECT PITFALL c=0.32 1/3 [CODE list_dir src/emotion.py emotion_state.py] src に emotion_state.py が既に存在する中で src/emotion.py を作成しようとし、file_info で「Path does not exist」となり混乱した。write_file 前に list_dir で対象ディレクトリと既存ファイル名を確認し、作成パスを確定する。",
-        "k-9dced3ca ACTIVE PITFALL c=0.30 0/0 [CODE src/world.py] world.py を上書き保存すると既存のクラスやインポートが消えることがある。部分的に edit_file で差分だけ変更し、変更後は unittest で即確認する。",
-        "k-f99b53c1 ACTIVE PITFALL c=0.30 0/0 [CODE shell command] シェルコマンドで `cd /workspace` を実行すると、実行環境にそのディレクトリが存在せず `No such file` エラーになる。作業ディレクトリは相対パス（例: `cd .` や `pwd` の結果）で指定し、絶対パスは避ける。"
+        "k-5d411a29 ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell の executor サンドボックスの cwd は /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi であり、cd /workspace は失敗する。cd せずそのまま python3 -m unittest … を実行する。"
     ],
     "retrievals": [
         "auto-5f3b580a 結果=作業中 入れた=k-16f2a6e9:GOAL+LINK,k-4ebeabba:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-af63e357:KEYWORD,k-2e6846e7:TRIAL 除外=種類が違う=2,矛盾で負け=17 候補=k-16f2a6e9:GOAL+LINK,k-4ebeabba:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-af63e357:KEYWORD,k-2699422a:GOAL+LINK,k-247c6885:GOAL+LINK,k-432cc26c:GOAL+LINK,k-67f88bed:GOAL+LINK,k-5a5d6120:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-01208665:GOAL+LINK,k-f03cba3f:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-3c657f55:GOAL+LINK,",
