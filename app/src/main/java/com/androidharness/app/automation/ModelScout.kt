@@ -73,6 +73,9 @@ class ModelScout(
             val results = java.util.Collections.synchronizedList(mutableListOf<Probe>())
             for (cfg in configs) {
                 val key = providers.apiKey(cfg.id)?.takeIf { it.isNotBlank() } ?: continue
+                // 前回、試験に通ったものが無く、全部が残高・課金の要る返答だった提供元は 24 時間試さない（12/21：OpenAI と
+                // DeepSeek で 60 件近くを試し、全部「残高なし」だった。利用者は課金しない）。
+                if (System.currentTimeMillis() < prefs().getLong("paid_only_${cfg.id}", 0L)) continue
                 val models = runCatching { providers.catalog(cfg.id) }.getOrDefault(emptyList()).map { it.id }
                     .let { (it + cfg.model).distinct() }
                     .filter { candidateModel(cfg, it) }
@@ -86,6 +89,10 @@ class ModelScout(
             val gate = kotlinx.coroutines.sync.Semaphore(4)
             kotlinx.coroutines.coroutineScope {
                 jobs.map { (cfg, key, m) -> async { gate.withPermit { results += probe(cfg, key, m) } } }.forEach { it.await() }
+            }
+            results.groupBy { it.providerId }.forEach { (pid, rs) ->
+                if (rs.none { it.ok } && rs.all { needsPayment(it.error.orEmpty()) })
+                    prefs().edit().putLong("paid_only_$pid", System.currentTimeMillis() + 24 * 60 * 60_000L).apply()
             }
             // 404 はモデルの提供終了。覚えておき、次から試さない。
             results.filter { it.error.orEmpty().startsWith("404") }.forEach { markDead(it.providerId, it.model) }
@@ -181,7 +188,7 @@ class ModelScout(
 
     /** 課金や残高が必要という返答か（利用者は課金しない。12/21）。 */
     fun needsPayment(error: String): Boolean = error.startsWith("402") ||
-        listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment").any { it in error.lowercase() }
+        listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment", "no credits").any { it in error.lowercase() }
 
     /** 名前から見積もった強さ（規模の対数）を 0.5〜0.85 の事前の初回合格率に直す。 */
     private fun prior(size: Double): Double = 0.5 + 0.35 * (kotlin.math.ln(size.coerceAtLeast(1.0)) / kotlin.math.ln(1000.0)).coerceIn(0.0, 1.0)
