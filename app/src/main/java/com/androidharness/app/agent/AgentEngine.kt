@@ -2558,6 +2558,23 @@ class AgentEngine(
                 }
             }
             throw ce
+        } catch (e: Exception) {
+            // キャンセル以外の例外でも RUNNING のまま残さない（残ると同じ作業のこのコマンドが
+            // 「同じコマンドが既に実行中」で止まり続ける）。結果は未確定として記録する。
+            if (taskExecutionId != null && !recorded) {
+                recorded = true
+                withContext(NonCancellable) {
+                    taskExecutionGuard.recordExecutionEnd(
+                        taskExecutionId = taskExecutionId,
+                        exitCode = null,
+                        exitCodeSource = WorkTimelineRepository.ExitCodeSource.UNKNOWN,
+                        finishedAt = null,
+                        lastResult = null,
+                        lastFailureReason = e.message?.take(500),
+                    )
+                }
+            }
+            throw e
         }
 
         if (taskExecutionId != null && !recorded) {

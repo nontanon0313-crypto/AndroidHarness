@@ -476,7 +476,13 @@ class WorkResumptionManager(
 /** AppContainer を [WorkResumptionDeps] に適配する本番実装。 */
 private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
     override suspend fun resetStaleInProgress() = c.workTimeline.resetStaleInProgress()
-    override suspend fun resetStaleRunning() = c.workTimeline.resetStaleRunning()
+    override suspend fun resetStaleRunning() {
+        c.workTimeline.resetStaleRunning()
+        // 12/22 auto-ef0591da：前のプロセスで RUNNING のまま残ったコマンドの記録が「同じコマンドが既に実行中」で
+        // 同じ作業のそのコマンドを止め続けた。起動時の戻し（定義はあったが呼ばれていなかった）をここで行う。
+        // 結果未確定（EXIT_UNKNOWN）として扱うので、確かめずに繰り返さない決まりはそのまま。
+        c.workTimeline.resetStaleTaskExecutions()
+    }
     override suspend fun runnableTasks(): List<WorkTaskEntity> = c.workTimeline.getRunnableWorkTasks()
     override suspend fun recoverDeletedSessionStops(): List<String> =
         c.workTimeline.getUnfinishedWorkTasks()
