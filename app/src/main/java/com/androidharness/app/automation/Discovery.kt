@@ -141,7 +141,8 @@ class Discovery(private val app: HarnessApp) {
         val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
         val check = SelfCheck(app).lastReport().orEmpty()
         return buildString {
-            append("あなたは自律エージェント（Android 上のハーネス）の計画係です。次の目標を前に進めるために、次にやるべきことを最大 3 件提案してください。\n\n")
+            append("あなたは自律エージェント（Android 上のハーネス）の計画係です。最終目標を前に進めるために、今すぐ着手できることを最大 5 件提案してください。" +
+                "順番の次の一歩だけでなく、前の作業の完了を待たずに並行して進められる独立した作業（調査・試作・評価の仕組み・基盤・道具づくり）も出してください。\n\n")
             append("# 目標（承認済み）\n")
             for (g in goals) {
                 val kind = dao.taskMeta(g.id)?.kind
@@ -172,7 +173,7 @@ class Discovery(private val app: HarnessApp) {
             }
             append("\n\n# 決まり\n")
             append("- 長期目標の直下には「中期目標」（level=MID）を提案できる。中期目標は利用者の承認を待つ。中期目標は、数日〜数週で達成を確かめられる具体的なもの。\n")
-            append("- 承認済みの中期目標の下、または長期目標の下の学習・自己改善には「短期の作業」（level=SHORT）を提案できる。短期の作業はすぐ実行される。1 回の作業（数十分）で終わる大きさにする。" +
+            append("- 承認済みの中期目標の下、または長期目標の直下に「短期の作業」（level=SHORT）を提案できる。長期目標の直下には、最終目標に直接役立つ調査・試作・学習・自己改善を置ける。短期の作業はすぐ実行される。1 回の作業（数十分）で終わる大きさにする。" +
                 "ファイルは 1〜2 個・各 100 行以内、確認は 1〜2 個で済む大きさ。大きい機能は、最初の小さな一歩だけを出す。\n")
             append("- 作業はスマートフォン上の隔離した作業場所で、Python・シェル・調査・Git（ai/ ブランチへの送信とプルリクエストまで）でできることだけ。ハーネス本体のプログラムは、プルリクエストを出すところまで（取り込みは利用者）。\n")
             append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
@@ -201,7 +202,7 @@ class Discovery(private val app: HarnessApp) {
         val rejectedNow = mutableListOf<String>()
         // 中期目標どうしは言い回しの違い（「〜エンジンの基盤構築」と「〜基盤の構築」）で Jaccard が 0.6 を下回るので、包含でも見る（12/19）。
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
-        for (el in arr.take(3)) {
+        for (el in arr.take(5)) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
             fun num(k: String) = (o[k]?.jsonPrimitive?.doubleOrNull ?: 0.5).coerceIn(0.0, 1.0)
@@ -227,7 +228,6 @@ class Discovery(private val app: HarnessApp) {
                 title.length < 4 || purpose.length < 10 -> "題名か目的が短い"
                 level !in setOf("MID", "SHORT") -> "level が不正"
                 level == "MID" && parentKind != "GOAL_LONG" -> "中期目標の親は長期目標だけ"
-                level == "SHORT" && parentKind == "GOAL_LONG" && kind == "TASK" -> "長期目標の直下の短期は学習・自己改善だけ"
                 checks.isEmpty() -> "確認の方法が無い"
                 num("value") * (1 - num("risk")) < MIN_WORTH -> "価値が低い"
                 // 失敗した作業は 1 回だけ出し直せる（12/21：確認の不具合で落ちた作業がすべて「重複」で弾かれ、2 時間以上手が止まった）。
