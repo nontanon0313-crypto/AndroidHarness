@@ -190,7 +190,8 @@ class ModelScout(
         /** 2：組み込みの無料（Kilo）を切り替え先に入れた（12/18）。 */
         /** 3：判断の記録を始めた（12/19）。 */
         /** 4：字下げを保てるかも確かめる（12/20）。 */
-        const val VERSION = 4
+        /** 5：利用者が Mistral のキーを登録した（12/21）。起動時に選び直して切り替え先に入れる。 */
+        const val VERSION = 5
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
         const val INDENT_SAMPLE = "def f(x):\n    if x:\n        return 1\n    return 0"

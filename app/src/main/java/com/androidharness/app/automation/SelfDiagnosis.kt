@@ -76,7 +76,7 @@ class SelfDiagnosis(private val app: HarnessApp) {
     /** 日ごとの「動ける作業が無かった」分数（新しい日から 7 日分）。 */
     fun idleByDay(): List<String> {
         val p = prefs()
-        return p.all.keys.filter { it.startsWith("idle_") && it.length == 10 }.sortedDescending().take(7)
+        return p.all.keys.filter { Regex("idle_[0-9]{2}/[0-9]{2}").matches(it) }.sortedDescending().take(7)
             .map { "${it.removePrefix("idle_")} ${p.getLong(it, 0L)} 分" }
     }
 

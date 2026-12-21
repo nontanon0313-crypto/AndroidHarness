@@ -314,6 +314,26 @@ class WorkResumptionManager(
         )
 
         /** 中断理由の判定に使うテキストを組み立てる。 */
+        /**
+         * 12/21 利用者：モデルを増やせば回るなら、同時に動かす作業を増やすべき。同時に動く作業がみな同じ提供元から始めると、
+         * その提供元の毎分の上限にまとめて当たる。そこで、他の動いている作業がまだ使っていない提供元のモデルから始める
+         * （選ばれているモデル→切り替え先の順。休み中・キーの無いものは飛ばす）。どれも使われていれば選ばれているモデル。
+         * 始めのモデルが変わるだけで、切り替え先の許可（選ばれているモデル＋切り替え先）の範囲は変えない。
+         */
+        private suspend fun spreadAcrossProviders(c: AppContainer, taskId: String, primary: com.androidharness.app.llm.ProviderConfig,
+                                                  configs: List<com.androidharness.app.llm.ProviderConfig>,
+                                                  settings: com.androidharness.app.data.AppSettings): com.androidharness.app.llm.ProviderConfig = runCatching {
+            val busy = c.workTimeline.getRunnableWorkTasks().filter { it.id != taskId && it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+                .mapNotNull { t -> t.sessionId?.let { sid -> c.runManager.controls.flow(sid).value.provider?.id } }.toSet()
+            if (busy.isEmpty()) return@runCatching primary
+            val candidates = listOf(primary) + settings.fallbackPolicy.targets.mapNotNull { t ->
+                configs.firstOrNull { it.id == t.providerId && it.enabled }?.copy(model = t.model) }
+            candidates.firstOrNull { cfg ->
+                cfg.id !in busy && !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) &&
+                    (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank())
+            } ?: primary
+        }.getOrDefault(primary)
+
         private suspend fun interruptionText(c: AppContainer, task: WorkTaskEntity): String = buildString {
             task.sessionId?.let { sid ->
                 val state = c.workTimeline.getWorkState(sid)
@@ -380,7 +400,7 @@ class WorkResumptionManager(
             // 自動で選んだモデルではなく既定の無料モデルで動いていた（12/17 使用量の記録で判明）。
             val active = configs.firstOrNull { it.id == settings.activeProviderId && it.enabled }
                 ?.let { cfg -> settings.activeModel?.takeIf { it.isNotBlank() }?.let { cfg.copy(model = it) } ?: cfg }
-            val config = active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED
+            val config = spreadAcrossProviders(c, task.id, active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED, configs, settings)
             val apiKey = if (config.id == com.androidharness.app.llm.HarnessProvider.ID) c.providers.harnessApiKey(listOf(config))
                 else c.providers.apiKey(config.id).orEmpty().ifBlank { c.providers.harnessApiKey(listOf(config)) }
 
