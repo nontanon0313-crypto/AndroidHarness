@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T03:24:59.501882+09:00",
+    "generatedAt": "2026-12-22T03:26:32.586155+09:00",
     "appSha": "ef7a4f9",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 207,
     "learned": 193,
     "health": {
-        "lastTick": 1797877499217,
+        "lastTick": 1797877592086,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -78,7 +78,7 @@
         "MINUTES：範囲（25〜75%）に入った 27/58（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/22 完了 8/16・初回合格 31%・同時 平均 0.8 最大 3・提供元 平均 0.6・成功 1 件 1781k トークン・止まり 35 分",
+        "12/22 完了 8/16・初回合格 31%・同時 平均 0.8 最大 3・提供元 平均 0.6・成功 1 件 1781k トークン・止まり 36 分",
         "12/21 完了 75/108・初回合格 32%・同時 平均 0.4 最大 5・提供元 平均 0.2・成功 1 件 670k トークン・止まり 41 分",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分",
@@ -86,7 +86,7 @@
         "12/17 完了 24/24・初回合格 87%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 266k トークン・止まり 0 分"
     ],
     "idleMinutes": [
-        "12/22 35 分",
+        "12/22 36 分",
         "12/21 41 分"
     ],
     "discovery": [
@@ -281,10 +281,10 @@
         "GOAL_MID goal-mid-329bfacd 確認の承認待ち 親=goal-rsi 点=0.63 EmotionStateとEventBus統合"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 569,
-    "knowledgeByStatus": "ACTIVE=506 SUSPECT=27 RETIRED=36",
-    "linkCount": 891,
-    "linksByRelation": "CONTRADICTS=56 DERIVED_FROM=365 SIMILAR=401 SOLVES=69",
+    "knowledgeCount": 572,
+    "knowledgeByStatus": "ACTIVE=509 SUSPECT=27 RETIRED=36",
+    "linkCount": 906,
+    "linksByRelation": "CONTRADICTS=56 DERIVED_FROM=368 SIMILAR=413 SOLVES=69",
     "contradictions": [
         "k-9746c87e ⇔ k-4ec3468f（根拠 auto-51395a89@1797874018533）",
         "k-39034084 ⇔ k-32743fac（根拠 auto-f1b72ad8@1797874686258）",
@@ -298,6 +298,9 @@
         "k-34b39ebd ⇔ k-32743fac（根拠 auto-846ca15e@1797867143994）"
     ],
     "knowledge": [
+        "k-c9da0044 ACTIVE PITFALL c=0.30 0/0 [CODE World reset test_world_reset.py] World クラスの reset 実装と単体テストでトークン使用量上限に達した。不要な todo_write や shell の繰り返しを避け、ファイル確認と実装・テスト実行に集中する。",
+        "k-6869a314 ACTIVE PITFALL c=0.30 0/0 [CODE shell test_world_reset.py simulation/world.py] shell で python3 test_world_reset.py が「Interrupted: outcome unknown」で中断した場合、盲目的に同じコマンドを繰り返さない。まず file_info/read_file で test_world_reset.py と simulation/world.py の状態を確認し、テス",
+        "k-d86666ea ACTIVE PITFALL c=0.30 0/0 [CODE todo_write World reset test_world_reset.py] todo_write の引数が不正な JSON（todos キーを入れ子にするなど）だと「Invalid todos JSON」となり、同じ不正操作を繰り返して出力ループに陥る。World の reset 実装とテスト作業では、送信前に JSON 構造を確認し、配列の中身が {content, status} オブジェクトだけか確かめる。",
         "k-878adce9 ACTIVE PITFALL c=0.30 0/0 [CODE World reset テスト] 中断後の shell や todo_write は 'outcome unknown' で実行されない。中断後のファイル状態を確認し、安全な次のステップを選ぶ。",
         "k-f9a4d780 ACTIVE PITFALL c=0.30 0/0 [CODE World reset テスト] ツール出力を無視して同じステータス回答を繰り返すと output_loop_aborted で打ち切られる。ツール結果を確認し、次の操作を変える。",
         "k-16f2a6e9 ACTIVE PITFALL c=0.33 20/55 [CODE unittest discover test file pattern] unittest discover は '*_test.py' というパターンに一致するファイルしか検出しない。test_world_proto.py では名前が一致しないため 0 テストが走った。",
@@ -444,10 +447,7 @@
         "k-37f84b2b ACTIVE PITFALL c=0.30 0/1 [DATA shell] shell の `find` コマンドで対象ディレクトリにファイルが無い場合、出力が空になるため後続処理が期待通りに動かないことがある。実行前にディレクトリの存在とファイル有無を `ls` 等で確認し、空の場合は処理をスキップまたはエラーハンドリングを入れる。",
         "k-6d407aad ACTIVE PITFALL c=0.32 1/3 [CODE agents.py ls -l grep] 検証コマンド「ls -l agents.py」は出力に文字列「エージェント実装ファイルの有無確認」を含めないため不合格になる。検証用コマンドは対象ファイルの存在確認（ls -l）のみで、文字列検索（grep）は別コマンドで行うこと。",
         "k-80d55abc ACTIVE PITFALL c=0.40 2/4 [CODE diagnosis_analysis.csv wc -l *.csv] verification で `wc -l *.py *.json *.csv` を一括実行すると、巨大 CSV が含まれる場合コマンド全体が失敗する。検証時は対象を限定し、large.csv を除外して実行するか別途行数カウントスクリプトを用意する。",
-        "k-0c4a4bcb ACTIVE FACT c=0.32 1/3 [CODE 世界構築・JSON 変換・テスト] World クラスは 2D グリッド、エージェントリスト、ステップカウンターを保持し to_json で JSON 化、load_from_json で復元できるように実装する。テストは 3 ケースに絞る。",
-        "k-febf8115 ACTIVE PITFALL c=0.30 0/1 [CODE diagnosis_analysis.csv wc -l] 32 MiB 超のファイルに対して wc -l や file_info を実行すると「File is larger than 32 MiB」エラーになる。大容量 CSV はサイズを分割するか、行数取得は head/awk などストリーム処理に切り替えること。",
-        "k-189fc5f8 ACTIVE PITFALL c=0.32 1/3 [CODE unittest world/visualization.py] 目的のコマンド `python3 -m unittest tests/test_map_to_ascii.py` は tests 配下から CWD 基準で解決されるため、package 化してない world モジュールの相対位置に依存する。実行前には tests 側で sys.path に workspace ルートを insert するか cd してから実行する",
-        "k-2e636fb0 ACTIVE PITFALL c=0.32 2/6 [CODE src/simulation/visualization.py src/test_visualization.py] ASCII 可視化では src/visualization.py と src/simulation/visualization.py が混在しうる。書き込み前に src/simulation 配下の visualization.py と test_visualization.py の実在・中身を確認し、編集対象を "
+        "k-0c4a4bcb ACTIVE FACT c=0.32 1/3 [CODE 世界構築・JSON 変換・テスト] World クラスは 2D グリッド、エージェントリスト、ステップカウンターを保持し to_json で JSON 化、load_from_json で復元できるように実装する。テストは 3 ケースに絞る。"
     ],
     "retrievals": [
         "auto-3b5d09c4 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-421ffe8e:GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=3,矛盾で負け=31 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-421ffe8e:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-c6e92fcb:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-",
