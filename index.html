@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ハーネスの進み具合</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2023);--ink:light-dark(#111,#eee);--sub:light-dark(#555,#aaa);--acc:#ff4f00;--ok:light-dark(#127a3a,#5cd68a);--ng:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,"Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 4px;font-weight:700}
+h2{font-size:18px;margin:0 0 8px}
+section{background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+.meta{color:var(--sub);font-size:14px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}
+.big div{background:var(--card);border-radius:14px;padding:14px}
+.big b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big span{color:var(--sub);font-size:13px}
+ul{margin:0;padding-left:1.1em}li{margin:4px 0}
+.st{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:light-dark(#eee,#2b2e33);margin-right:6px}
+.run{background:var(--acc);color:#fff}.ok{color:var(--ok)}.ng{color:var(--ng)}
+.small{font-size:13px;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>ハーネスの進み具合</h1>
+<div class="meta" id="meta">読み込み中…</div>
+<div class="big" id="big"></div>
+<section><h2>いま動いている作業</h2><ul id="running"></ul></section>
+<section><h2>次に動く作業（待ち・中断）</h2><ul id="waiting"></ul></section>
+<section><h2>目標</h2><ul id="goals"></ul></section>
+<section><h2>日ごとの効率</h2><ul id="eff"></ul></section>
+<section><h2>予測の当たり具合</h2><ul id="pred"></ul></section>
+<section><h2>最近の出来事（見回り・作業探し）</h2><ul id="notes"></ul></section>
+<section><h2>使えるモデル</h2><ul id="models"></ul><p class="small" id="limits"></p></section>
+<p class="small">端末のハーネスが 15 分ごとに書き込む記録（results/latest.json）を表示しています。1 分ごとに読み直します。</p>
+</main>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const li=(a,f=x=>esc(x))=>a.length?a.map(x=>'<li>'+f(x)+'</li>').join(''):'<li class="small">なし</li>';
+const $=id=>document.getElementById(id);
+function parseGoal(g){const m=g.match(/^(\S+) (\S+) (\S+) 親=(\S+) 点=(\S+) (.*)$/);return m?{kind:m[1],id:m[2],state:m[3],parent:m[4],score:m[5],title:m[6]}:null}
+const KIND={TASK:'作業',LEARNING:'学習',IMPROVEMENT:'自己改善',GOAL_MID:'中期目標',GOAL_LONG:'長期目標'};
+async function load(){
+  try{
+    const r=await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
+    const at=new Date(d.generatedAt);const ago=Math.round((Date.now()-at)/60000);
+    $('meta').textContent=`最終更新 ${at.toLocaleString('ja-JP')}（${ago} 分前）・版 ${d.appSha||''}・選ばれているモデル ${(d.activeModel||'').split(':').pop()}`;
+    const gs=(d.goals||[]).map(parseGoal).filter(Boolean);
+    const tasks=gs.filter(g=>!g.kind.startsWith('GOAL'));
+    const running=tasks.filter(g=>g.state==='進行中'),waiting=tasks.filter(g=>['未着手','中断'].includes(g.state));
+    const done=tasks.filter(g=>g.state==='完了').length,failed=tasks.filter(g=>g.state==='失敗').length;
+    $('big').innerHTML=[['動いている',running.length],['待ち',waiting.length],['完了（自分で作った）',done],['失敗',failed]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+    const row=g=>`<span class="st ${g.state==='進行中'?'run':''}">${esc(g.state)}</span>${esc(KIND[g.kind]||g.kind)}：${esc(g.title)}`;
+    $('running').innerHTML=li(running,row);
+    $('waiting').innerHTML=li(waiting,row);
+    $('goals').innerHTML=li(gs.filter(g=>g.kind.startsWith('GOAL')),g=>{const n=tasks.filter(t=>t.parent===g.id);return row(g)+` <span class="small">（下の作業 完了 ${n.filter(t=>t.state==='完了').length}・失敗 ${n.filter(t=>t.state==='失敗').length}・残り ${n.filter(t=>!['完了','失敗','却下'].includes(t.state)).length}）</span>`});
+    $('eff').innerHTML=li(d.efficiency||[]);
+    $('pred').innerHTML=li(d.predictions||[],x=>esc(x).replace('予測の方が良い','<span class="ok">予測の方が良い</span>').replace('予測に価値なし','<span class="ng">予測に価値なし</span>'));
+    const notes=[...((d.health&&d.health.notes)||[]).slice(-8),...(d.discovery||[]).slice(-8)].sort().reverse().slice(0,14);
+    $('notes').innerHTML=li(notes);
+    const ok=(d.models||[]).filter(m=>m.startsWith('OK')).map(m=>m.replace(/^OK /,''));
+    $('models').innerHTML=li(ok,m=>'<span class="ok">使える</span> '+esc(m));
+    $('limits').textContent=(d.modelLimits||'').slice(0,300);
+  }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
+}
+load();setInterval(load,60000);
+}
+</script></body></html>
