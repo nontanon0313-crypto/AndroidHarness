@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T01:46:25.751527+09:00",
+    "generatedAt": "2026-12-22T01:46:39.088697+09:00",
     "appSha": "21c53f9",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -20,7 +20,7 @@
     "experiences": 199,
     "learned": 184,
     "health": {
-        "lastTick": 1797871585094,
+        "lastTick": 1797871598535,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -276,9 +276,10 @@
     "textSimilarity": 0.17999999225139618,
     "knowledgeCount": 551,
     "knowledgeByStatus": "ACTIVE=489 SUSPECT=26 RETIRED=36",
-    "linkCount": 841,
-    "linksByRelation": "CONTRADICTS=49 DERIVED_FROM=348 SIMILAR=379 SOLVES=65",
+    "linkCount": 842,
+    "linksByRelation": "CONTRADICTS=50 DERIVED_FROM=348 SIMILAR=379 SOLVES=65",
     "contradictions": [
+        "k-cb8af106 ⇔ k-ae9ae20e（根拠 auto-7a5c1f0c@1797871475766）",
         "k-19909560 ⇔ k-f894f3b2（根拠 auto-7a5c1f0c@1797871475766）",
         "k-dd263e11 ⇔ k-9c485b29（根拠 auto-89aae317@1797870895042）",
         "k-34b39ebd ⇔ k-32743fac（根拠 auto-846ca15e@1797867143994）",
@@ -287,8 +288,7 @@
         "k-d370f248 ⇔ k-ab71bd19（根拠 auto-7d849f70@1797850004841）",
         "k-d370f248 ⇔ k-1b46a652（根拠 auto-7d849f70@1797850004841）",
         "k-d370f248 ⇔ k-5d411a29（根拠 auto-7d849f70@1797850004841）",
-        "k-82259e66 ⇔ k-5d411a29（根拠 auto-59a7c59d@1797847041316）",
-        "k-c87f39ff ⇔ k-30061cdb（根拠 auto-8868db77@1797832015521）"
+        "k-82259e66 ⇔ k-5d411a29（根拠 auto-59a7c59d@1797847041316）"
     ],
     "knowledge": [
         "k-cb8af106 ACTIVE FACT c=0.30 0/0 [CODE World step world.py shell] `world.py` の動作確認は `importlib.util.spec_from_file_location` でモジュールを直接ロードし、step() 後の戻り値 None と time 更新を assert する。",
