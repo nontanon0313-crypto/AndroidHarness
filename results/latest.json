@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026-12-21T08:58:44.899603+09:00",
+    "generatedAt": "2026-12-21T09:00:05.229727+09:00",
     "appSha": "5df5c9f",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797810835698,
+    "resumptionLastRun": 1797811137730,
     "resumptionLastAllowed": true,
     "runInBackground": true,
-    "modelScoutAt": 1797807560269,
-    "modelLimits": "24h: 休ませた 167 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=51, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=39, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=35, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=7, harness|liquid/lfm-3-1.7b:free=6, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=5, harness|nvidia/nemotron-3-ultra-550b-a55b:free=6, harness|nvidia/nemotron-3.5-lightning:free=5, harness|nvidia/nemotron-3.5-super-vl:free=5}、全部が上限 15 回",
+    "modelScoutAt": 1797811205010,
+    "modelLimits": "24h: 休ませた 169 回 {96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=53, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=39, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=35, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, harness|kilo-auto/free=7, harness|liquid/lfm-3-1.7b:free=6, harness|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=5, harness|nvidia/nemotron-3-ultra-550b-a55b:free=6, harness|nvidia/nemotron-3.5-lightning:free=5, harness|nvidia/nemotron-3.5-super-vl:free=5}、全部が上限 17 回",
     "usage": "直近 24 時間：合計 9,487,139 トークン（332 回）\n・kilo-auto/free: 4,775,363\n・scaledown/toolcall-fast:free: 4,256,463\n・nvidia/nemotron-3-ultra-550b-a55b:free: 427,100\n・openai/gpt-oss-20b: 20,596\n・openai/gpt-oss-120b: 7,617\n24h: 休ませた 47 回 {c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3-ultra-550b-a55b:free=3, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-120b=14, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-super-vl:free=3, c38790bc-8adf-4cbd-98ce-997e3fb70191|nvidia/nemotron-3.5-lightning:free=4, c38790bc-8adf-4cbd-98ce-997e3fb70191|recursive/flint-v1.1:free=1, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|qwen/qwen3.8-27b=12, 96b70f6d-6ad8-4538-a5ee-a01cedafa7a4|openai/gpt-oss-20b=10}、全部が上限 0 回",
     "selfModel": [
         "CODE: 76 件、成功 81%、初回合格 52%、平均 371924 トークン・29 分、失敗 [TASK_FAILED×15, OUTPUT_LOOP×12, VERIFICATION_FAILED×8]、モデル別 {kilo-auto/free=28/32, nvidia/nemotron-3.5-lightning:free=1/1, nvidia/nemotron-3.5-super-vl:free=13/14, openai/gpt-oss-20b=12/17, nvidia/nemotron-3-ultra-550b-a55b:free=3/6, openai/gpt-oss-120b=5/5}",
@@ -20,7 +20,7 @@
     "experiences": 101,
     "learned": 90,
     "health": {
-        "lastTick": 1797811124754,
+        "lastTick": 1797811199523,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -31,7 +31,8 @@
             "12/20 03:28 「感情状態データクラスと内省ログ機能の実装」：使用量の上限の判断待ちをやめ、自動で続ける",
             "12/20 03:28 「ASCII可視化とシンプルGUI（tkinter）の実装」：使用量の上限の判断待ちをやめ、自動で続ける",
             "12/20 15:09 掃除: 知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
-            "12/21 07:59 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b"
+            "12/21 07:59 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b",
+            "12/21 09:00 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b"
         ]
     },
     "autoInstall": [
@@ -142,8 +143,8 @@
     ],
     "textSimilarity": 0.14999999105930328,
     "learnerError": "openai/gpt-oss-120b: 429 HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m82mx6qcer7thm7vv82qxnxn` service tier `on_demand` on tokens per minut",
-    "knowledgeCount": 325,
-    "knowledgeByStatus": "ACTIVE=277 SUSPECT=17 RETIRED=31",
+    "knowledgeCount": 326,
+    "knowledgeByStatus": "ACTIVE=278 SUSPECT=17 RETIRED=31",
     "linkCount": 332,
     "linksByRelation": "CONTRADICTS=22 DERIVED_FROM=138 SIMILAR=155 SOLVES=17",
     "contradictions": [
@@ -159,6 +160,7 @@
         "k-246e190c ⇔ k-4b29f9a3（根拠 auto-f8f42ad5@1797772312552）"
     ],
     "knowledge": [
+        "d-30a5d2ee-1797811205049 ACTIVE DECISION c=1.00 0/0 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron",
         "k-17c56076 ACTIVE PITFALL c=0.30 0/0 [CODE test_introspection.py unittest] unittest 実行時にモジュール検索パスが期待通りでないと `ImportError` が起きる。`python -c \"import sys; sys.path.insert(0, '.'); import introspection ...\"` のように実行ディレクトリを PYTHONPATH の先頭に追加してからテストを走らせると安定する。",
         "k-17882d03 ACTIVE PITFALL c=0.30 0/0 [CODE VERIFICATION_FAILED append_introspection_log] 検証コマンドの文字列が閉じ括弧・引用符抜けで構文エラーになると、コードが正しくても VERIFICATION_FAILED が発生する。コマンドは必ず \"python -c \\\"import ...; print('msg')\\\"\" のように正しい構文で書くこと。",
         "k-06239399 SUSPECT PITFALL c=0.32 1/3 [CODE cp copy119] `cp -a . .harness-scratch/copy119/` はカレントディレクトリ自身をコピーしようとして \"cannot copy a directory '.' into itself\" エラーになる。コピーは `cp -a ./. .harness-scratch/copy119/` もしくは rsync で行うなど、対象を正しく指定する必要がある。",
@@ -307,12 +309,11 @@
         "k-5013149e ACTIVE FACT c=0.30 0/1 [CODE ledger30b.py PASS30] ledger30b.py を実行すると、標準出力に必ず `PASS30` が出力されることが合格判定の基準となる。",
         "k-35b2d483 ACTIVE PROCEDURE c=0.30 0/2 [CODE listing_a.txt a.txt] 検証用にシェル出力を保存する際は、ファイル名を \"---filename---\" で囲んだ区切り行を入れると、複数ファイルの内容を一つの出力にまとめても後続処理で容易に分割できる。",
         "k-f955d6bd ACTIVE FACT c=0.30 0/1 [CODE primes.py] python3 スクリプトに数値引数を渡すと、素数を空白で区切った1行の文字列として標準出力に出力することがこのタスクの期待出力形式である。",
-        "k-eae6f55a ACTIVE PROCEDURE c=0.30 0/1 [CODE shell write_file] スクリプト作成前にshellで合計値など期待結果を取得し、実行後に同じ結果が得られるか比較することでロジックの正しさを確認できる。",
-        "k-404a6a72 ACTIVE DECISION_RULE c=0.30 0/1 [CODE shell] shell実行の終了コードが0で、出力が期待文字列と一致すれば、再実行や追加検証は不要と判断できる。"
+        "k-eae6f55a ACTIVE PROCEDURE c=0.30 0/1 [CODE shell write_file] スクリプト作成前にshellで合計値など期待結果を取得し、実行後に同じ結果が得られるか比較することでロジックの正しさを確認できる。"
     ],
     "retrievals": [
-        "auto-f3826b4a 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=4,矛盾で負け=8 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-359d5e30:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-ad025b3d:KEYWORD+GOAL,k-14fa291d:KEYWORD+GOAL,k-b341ae44:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+L",
         "auto-09ca663e 結果=作業中 入れた=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-9fa6921b:KEYWORD+GOAL,k-510b7de7:TRIAL 除外=種類が違う=4,矛盾で負け=8 候補=k-432cc26c:GOAL+LINK,k-278b5205:GOAL+LINK,k-01208665:GOAL+LINK,k-9fa6921b:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-4ebeabba:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-60e84482:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-5902cdf8:GOAL+LINK,k-eac1608f:GOAL+LINK,k-6d8e3125:GOAL+LINK,k-347b9abc:GOAL+LINK,k-b74f29bb:GOAL+LINK,k-b",
+        "auto-f3826b4a 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-91d9672c:TRIAL 除外=種類が違う=4,矛盾で負け=8 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-359d5e30:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-ad025b3d:KEYWORD+GOAL,k-14fa291d:KEYWORD+GOAL,k-b341ae44:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+L",
         "auto-7af11eba 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-29003f5d:TRIAL 除外=矛盾で負け=9 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-2b10652c:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-c758365e:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL+LINK,k-432cc26c",
         "auto-7af11eba 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-ddcb7af8:TRIAL 除外=矛盾で負け=8 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-2b10652c:KEYWORD+GOAL+LINK,k-246e190c:KEYWORD+GOAL+LINK,k-08643cfb:KEYWORD+GOAL+LINK,k-c758365e:KEYWORD+GOAL+LINK,k-02c26ffe:KEYWORD+GOAL+LINK,k-432cc26c",
         "auto-a9bd4577 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-ddcb7af8:TRIAL 除外=矛盾で負け=8 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-d0732721:KEYWORD+GOAL+LINK,k-a2e77497:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b2b5a9b5:KEYWORD+GOAL+LINK,k-359d5e30",
@@ -402,22 +403,22 @@
         "t23c-code-retire SUCCESS first=false 92496tok 1分 k=seed-wrong-answer-prefix,k-e7f4aa9a,k-33a18b59"
     ],
     "models": [
-        "NG Gemini:gemini-2.5-pro 347ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
-        "NG Gemini:gemini-3.1-pro-preview 212ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-3.1-pro-preview-customtools 200ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
-        "NG Gemini:gemini-pro-latest 199ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
-        "NG Gemini:gemini-2.5-flash 210ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
-        "NG Gemini:gemini-2.5-flash-lite 187ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
-        "NG OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 305ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_so",
-        "NG OpenRouter:google/gemma-4-31b-it:free 150ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm",
-        "NG OpenRouter:nvidia/nemotron-3.5-lightning:free 141ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source",
-        "NG OpenRouter:nvidia/nemotron-3.5-super-vl:free 140ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=",
-        "NG OpenRouter:prime-intellect/intellect-4:free 132ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=a",
-        "NG OpenRouter:recursive/flint-v1.1:free 95ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_c",
-        "OK Groq:openai/gpt-oss-120b 556ms ",
-        "OK Groq:qwen/qwen3.8-27b 667ms ",
-        "OK Groq:openai/gpt-oss-20b 450ms ",
-        "NG Groq:allam-2-7b 226ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
+        "NG Gemini:gemini-2.5-pro 295ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the lates",
+        "NG Gemini:gemini-3.1-pro-preview 172ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-3.1-pro-preview-customtools 166ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https",
+        "NG Gemini:gemini-pro-latest 184ms 429 HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio",
+        "NG Gemini:gemini-2.5-flash 178ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for th",
+        "NG Gemini:gemini-2.5-flash-lite 173ms 404 HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite f",
+        "NG OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free 481ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_so",
+        "NG OpenRouter:google/gemma-4-31b-it:free 141ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm",
+        "NG OpenRouter:nvidia/nemotron-3.5-lightning:free 264ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source",
+        "NG OpenRouter:nvidia/nemotron-3.5-super-vl:free 211ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=",
+        "NG OpenRouter:prime-intellect/intellect-4:free 201ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=a",
+        "NG OpenRouter:recursive/flint-v1.1:free 180ms 429 HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_",
+        "OK Groq:openai/gpt-oss-120b 935ms ",
+        "OK Groq:qwen/qwen3.8-27b 535ms ",
+        "OK Groq:openai/gpt-oss-20b 894ms ",
+        "NG Groq:allam-2-7b 225ms 400 HTTP 400: {\"error\":{\"message\":\"`tool calling` is not supported with this model\",\"type\":\"invalid_request_error\",\"param\":\"tool calling\"}}"
     ],
     "activeModel": "96b70f6d-6ad8-4538-a5ee-a01cedafa7a4:openai/gpt-oss-120b",
     "tasks": [
@@ -526,29 +527,29 @@
             "errors": []
         },
         {
-            "id": "auto-f3826b4a",
-            "title": "WorldのJSONマッパー実装",
-            "state": "中断",
-            "retryCount": 0,
-            "resumptionAttempts": 0,
-            "updatedAt": 1797810835674,
-            "workspaceKind": "EXECUTOR",
-            "models": "openai/gpt-oss-120b=7323/1",
-            "trace": "→ list_dir {\\\"limit\\\":100,\\\"offset\\\":1,\\\"path\\\":\\\".\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [],
-            "errors": []
-        },
-        {
             "id": "auto-09ca663e",
             "title": "感情ログCSVエクスポート実装",
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797810834021,
+            "updatedAt": 1797811137677,
             "workspaceKind": "EXECUTOR",
-            "models": "openai/gpt-oss-20b=14435/2",
-            "trace": "→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕\n→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"ai/virtual_world\\\"}\n← list_dir（誤り） Directory does not exist: ai/virtual_world [took 0.0s]",
+            "models": "openai/gpt-oss-20b=14435/2, openai/gpt-oss-120b=7690/1",
+            "trace": "→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕\n→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"ai/virtual_world\\\"}\n← list_dir（誤り） Directory does not exist: ai/virtual_world [took 0.0s]\n→ list_dir {\\\"depth\\\":2,\\\"path\\\":\\\"\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "auto-f3826b4a",
+            "title": "WorldのJSONマッパー実装",
+            "state": "中断",
+            "retryCount": 0,
+            "resumptionAttempts": 0,
+            "updatedAt": 1797811137311,
+            "workspaceKind": "EXECUTOR",
+            "models": "openai/gpt-oss-120b=7323/1",
+            "trace": "→ list_dir {\\\"limit\\\":100,\\\"offset\\\":1,\\\"path\\\":\\\".\\\"}\n← list_dir .harness/ .harness-scratch/ __pycache__/ config/ data/ emotion/ simulation/ src/ tests/ util/ world/ agent_move.py emotion_log.jsonl emotion_log_append.py emotion_state.py entity.py introspection.py p〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
