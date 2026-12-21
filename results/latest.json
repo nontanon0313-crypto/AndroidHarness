@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T16:06:24.545490+09:00",
+    "generatedAt": "2026-12-21T16:07:06.873659+09:00",
     "appSha": "35f4cd7",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 131,
-    "learned": 114,
+    "learned": 115,
     "health": {
-        "lastTick": 1797836784170,
+        "lastTick": 1797836826599,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -179,10 +179,10 @@
         "GOAL_MID goal-mid-bbef460d 確認の承認待ち 親=goal-rsi 点=0.64 シミュレーション用イベントバスの設計・実装"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 386,
-    "knowledgeByStatus": "ACTIVE=328 SUSPECT=21 RETIRED=37",
-    "linkCount": 497,
-    "linksByRelation": "CONTRADICTS=39 DERIVED_FROM=197 SIMILAR=224 SOLVES=37",
+    "knowledgeCount": 389,
+    "knowledgeByStatus": "ACTIVE=331 SUSPECT=21 RETIRED=37",
+    "linkCount": 504,
+    "linksByRelation": "CONTRADICTS=39 DERIVED_FROM=200 SIMILAR=228 SOLVES=37",
     "contradictions": [
         "k-1a61dbfd ⇔ k-4b9ca481（根拠 auto-6578a0e9@1797834115761）",
         "k-604d2a98 ⇔ k-c8410f4e（根拠 auto-6578a0e9@1797834115761）",
@@ -196,6 +196,9 @@
         "k-8e02b543 ⇔ k-b2a4d4c8（根拠 auto-7d9af1fb@1797821278465）"
     ],
     "knowledge": [
+        "k-292342c7 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH todo_write] todo_write を使ってタスクを JSON 配列で管理し、完了時に各タスクの status を \"completed\" に更新して進捗を明示する。",
+        "k-9ff09b41 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH ai/rsi_safety_pattern.md] write_file 後に file_info を実行し、size_bytes が 0 でないこと、line_count が期待範囲にあること、trailing_newline が present であることを確認してファイルの整合性を確保する。",
+        "k-de113ec1 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH research/rsi_safety_patterns] 研究トピックごとに sources.md と report.md を research/<topic>/ に保存し、ソースは sources.md、結論は report.md に記述する。",
         "k-ac4916ab ACTIVE PITFALL c=0.30 0/0 [CODE edit_file world.py] World クラスに新メソッドを追加する際、インデントを間違えると構文エラーになり py_compile が失敗する。メソッド定義は class ブロック内で正しいインデントで書くこと。",
         "k-380e26af ACTIVE DECISION_RULE c=0.30 0/0 [CODE map_to_rows test_world.py] テストは 'map_to_rows lines: X' と出力し、X が 100 以下であることを確認する。実装は生成する行数が 100 行を超えないように設計する必要がある。",
         "k-4ec3468f ACTIVE PROCEDURE c=0.30 0/0 [CODE map_to_rows world.py] World.map_to_rows は、2 次元グリッドの各セルを文字に変換し、行ごとに連結した後 '\\n' で結合した文字列を返す。壁は '#', 空白は '.', エンティティは 'A' などの記号に置き換える。",
@@ -342,10 +345,7 @@
         "k-e10bece1 RETIRED PROCEDURE c=0.25 1/5 [CODE kakeibo.py kakeibo.json] add コマンドは、kakeibo.json が存在しない場合は空の JSON 配列 [] を作成し、読み込んだ後に {'date':日付,'amount':int(金額),'category':分類} を配列に追加して上書き保存する。",
         "k-544f8afd ACTIVE PITFALL c=0.30 0/0 [CODE output_loop_aborted test_emotion_state.py test_visualization.py] 可視化作業の記録で output_loop_aborted が test_emotion_state.py の runaway-line x3 として出た。対象外テストの出力を反復して読まず、render_ascii と test_visualization.py に限定して確認する。",
         "k-a1ba900c ACTIVE PITFALL c=0.30 0/0 [CODE read_file Interrupted outcome unknown] read_file が「Interrupted: outcome unknown」を返したら同じ操作を繰り返さず、list_dir や read_file で現在の状態を確認してから次に進む。",
-        "k-d58b9ff5 SUSPECT PITFALL c=0.15 0/4 [CODE write_file src/emotion.py] write_file が「Interrupted: outcome unknown」や「uncertain outcome from interruption」で中断後、file_info/list_dir で作成先の存在を確認せずに同じ書き込みを繰り返すと src/emotion.py が未作成のまま打ち切りになる。",
-        "k-826b7ed5 ACTIVE PITFALL c=0.30 0/2 [CODE list_dir src/simulation] 実装前に対象ディレクトリが存在しないと、list_dir や write_file が失敗する。作業開始時に必要なパス (例: src/simulation) が無い場合は、まず create_dir で作成し、存在を確認してからファイル操作を行うべきです。",
-        "k-9393e346 ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell コマンドで長い一行実行するとクオートや改行が崩れ、`unexpected EOF` エラーになることがある。対策はコマンドを分割して個別に実行確認し、必要ならシェルスクリプトや `&&` で安全に接続する。",
-        "k-5d411a29 ACTIVE PITFALL c=0.30 0/0 [CODE shell] shell の executor サンドボックスの cwd は /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi であり、cd /workspace は失敗する。cd せずそのまま python3 -m unittest … を実行する。"
+        "k-d58b9ff5 SUSPECT PITFALL c=0.15 0/4 [CODE write_file src/emotion.py] write_file が「Interrupted: outcome unknown」や「uncertain outcome from interruption」で中断後、file_info/list_dir で作成先の存在を確認せずに同じ書き込みを繰り返すと src/emotion.py が未作成のまま打ち切りになる。"
     ],
     "retrievals": [
         "auto-5f3b580a 結果=作業中 入れた=k-16f2a6e9:GOAL+LINK,k-4ebeabba:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-af63e357:KEYWORD,k-2e6846e7:TRIAL 除外=種類が違う=2,矛盾で負け=17 候補=k-16f2a6e9:GOAL+LINK,k-4ebeabba:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-af63e357:KEYWORD,k-2699422a:GOAL+LINK,k-247c6885:GOAL+LINK,k-432cc26c:GOAL+LINK,k-67f88bed:GOAL+LINK,k-5a5d6120:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-01208665:GOAL+LINK,k-f03cba3f:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-3c657f55:GOAL+LINK,",
