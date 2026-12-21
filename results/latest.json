@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T20:19:00.584620+09:00",
+    "generatedAt": "2026-12-21T20:19:08.694074+09:00",
     "appSha": "20910a8",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -20,7 +20,7 @@
     "experiences": 174,
     "learned": 152,
     "health": {
-        "lastTick": 1797851940446,
+        "lastTick": 1797851948492,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -771,7 +771,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797851927504,
+            "updatedAt": 1797851947506,
             "workspaceKind": "EXECUTOR",
             "models": "gpt-6-luna=13939/2, scaledown/toolcall-fast:free=231871/16",
             "trace": "← write_file Created ai/test_world_reset.py (460 characters, 460 bytes) [took 0.1s]\n→ edit_file {\\\"path\\\":\\\"ai/test_world_reset.py\\\",\\\"old_string\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"Tests for World reset functionality.⏎⏎Verifies that World.reset() clears entities, step counter, and event log.⏎\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎import unittest⏎⏎from world_proto import Entity,〔以下は記録係が省略〕\n← edit_file Edited ai/test_world_reset.py (1 replacement) [took 0.1s]\n→ shell {\\\"command\\\":\\\"cd /data/user/0/com.androidharness.app.debug/files/.harness-scratch && python3 -m unittest ai.test_world_reset\\\",\\\"timeout_seconds\\\":30}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: cd: /data/user/0/com.〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /workspace && python3 -m unittest ai.test_world_reset 2>&1\\\",\\\"timeout_seconds\\\":30}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: cd: /workspace: No su〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"pwd && ls -la ai/ 2>&1\\\",\\\"timeout_seconds\\\":10}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\ntotal 55\\ndrwxr-xr-x.〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/user/0/com.androidharness.app.debug/files/.harness-scratch && python3 -m unittest ai.test_world_reset 2>&1\\\",\\\"timeout_seconds\\\":30}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: cd: /data/user/0/com.〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/user/0/com.androidharness.app.debug/files/.harness-scratch && python3 -m unittest ai.test_world_reset 2>&1\\\",\\\"timeout_seconds\\\":30}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: cd: /data/user/0/com.〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 -m unittest ai.test_world_reset 2>&1\\\",\\\"timeout_seconds\\\":30}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕",
