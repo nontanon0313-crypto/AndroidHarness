@@ -118,7 +118,7 @@ class Housekeeping(private val app: HarnessApp) {
         val since = p.getLong("quota_dry_since", 0L).takeIf { it > 0 } ?: now.also { p.edit().putLong("quota_dry_since", it).apply() }
         if (now - since > 6 * 60 * 60_000L) needsUser("quota", "無料のモデルを使い切りました",
             "6 時間、設定済みの提供元のどのモデルも上限で使えません。新しい提供元のキーを登録すると作業を続けられます。" +
-                "候補（無料枠の条件は登録のときに確認）：Cerebras・Mistral・GitHub Models・NVIDIA（build.nvidia.com）・Cloudflare Workers AI・Google AI Studio。")
+                "課金が必要な提供元は勧めません（利用者の方針）。鍵の要らない組み込みの無料モデルは、上限が戻りしだい自動で使います。")
     }
 
     /** 利用者が対応しなければ直らない問題だけを通知する。同じ種類は 1 日 1 回。 */
