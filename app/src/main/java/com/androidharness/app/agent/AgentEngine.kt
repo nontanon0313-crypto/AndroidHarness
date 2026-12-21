@@ -2662,6 +2662,8 @@ class AgentEngine(
         val stopAlert: String? = null,
         val pivotMessage: String? = null,
         val pivotNotice: String? = null,
+        /** 自動の作業で同じ判断が上限に達したとき、道具を閉じて最後の報告を書かせる指示（道具の結果の後に置く）。 */
+        val finalizeMessage: String? = null,
     )
 
     /**
@@ -2739,12 +2741,13 @@ class AgentEngine(
         var stopAlert: String? = null
         var pivotMessage: String? = null
         var pivotNotice: String? = null
+        var finalizeMessage: String? = null
 
         if (isStuck) {
             track.noProgressRounds++
             track.sameJudgmentRounds++
             if (track.sameJudgmentRounds >= track.maxSameJudgmentRounds) {
-                stopAlert = buildString {
+                val alert = buildString {
                     append("【作業中止アラート】同じ判断・同じ結果が ")
                     append(track.sameJudgmentRounds)
                     append(" 回続き、異なる対策でも解消できませんでした。これ以上の自動継続を停止します。")
@@ -2758,6 +2761,15 @@ class AgentEngine(
                     }
                     append(" 人手での確認または別方針の指示が必要です。")
                     append(if (background) " 作業を終え、試したこと・推定した原因・次の方法を書いてください（中断として残り、後で別の方法で再開されます）。" else " 自律再開は禁止です。ユーザーの判断を仰いでください（ask_user）。")
+                }
+                // 12/21：自動の作業ではこの指示をモデルに渡さず即座に「回復できない停止」（失敗）にしていた（1 時間で 5 件）。
+                // 1 回目は道具を閉じて（forceAskUser：自動の作業には ask_user が無いので道具なし）最後の報告を書かせ、確認不合格→中断→再開の経路に乗せる。
+                // それでも道具を呼び続けたら従来どおり止める。
+                if (background && !track.forceAskUser) {
+                    track.forceAskUser = true
+                    finalizeMessage = "SYSTEM: " + alert + " 道具はもう使えません。返答の文章だけで報告してください。"
+                } else {
+                    stopAlert = alert
                 }
             } else if (!track.strategyChangeRequested && track.sameJudgmentRounds >= 2 && background) {
                 // 自動の作業では利用者に聞けない（質問の道具も渡していない）。やり方を変えさせ、だめなら書いて終えさせる。
@@ -2791,7 +2803,7 @@ class AgentEngine(
         track.lastRoundToolNames = currentToolNames
         track.lastRoundTargets = currentTargets
         if (currentOutcome.isNotEmpty()) track.lastOutcomeFingerprint = currentOutcome
-        return ProgressEvaluation(track, stopAlert, pivotMessage, pivotNotice)
+        return ProgressEvaluation(track, stopAlert, pivotMessage, pivotNotice, finalizeMessage)
     }
 
     /**
@@ -2906,6 +2918,10 @@ class AgentEngine(
             val result = results.getValue(call.id)
             working += toolMessage(call, result).withImagesResolved()
             emit(AgentEvent.ToolFinished(call.id, result))
+        }
+        progress.finalizeMessage?.let { msg ->
+            working += ChatMessage(role = Role.USER, text = msg)
+            emit(AgentEvent.Notice("同じ判断の繰り返しが上限に達したため、道具を閉じて最後の報告を書かせます。"))
         }
 
         // Tell the model what the answer still needs before it writes one.
