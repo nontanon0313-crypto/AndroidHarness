@@ -139,8 +139,9 @@ class ModelScout(
 
     private fun candidateProvider(cfg: ProviderConfig): Boolean {
         val id = cfg.id.lowercase()
-        return !id.startsWith("local") && !cfg.baseUrl.startsWith("local://") &&
-            !com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(cfg.id) && cfg.id != com.androidharness.app.llm.HarnessProvider.ID
+        // 12/21：ChatGPT のアカウントでログインした提供元も試す（API キーとは別の窓口。アカウントの範囲で使える）。
+        // ログインしていなければ apiKey が null なので試さない。
+        return !id.startsWith("local") && !cfg.baseUrl.startsWith("local://") && cfg.id != com.androidharness.app.llm.HarnessProvider.ID
     }
 
     /** 道具を呼べる見込みのある、文章生成のモデルだけ。OpenRouter は無料のものだけ。 */
@@ -261,7 +262,7 @@ class ModelScout(
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
         /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
         /** 8：優秀さ（初回合格の実績＋事前の見積もり）の順に並べる。DeepSeek・OpenAI のキー登録（12/21）。 */
-        const val VERSION = 8
+        const val VERSION = 9
         const val PRIOR_WEIGHT = 5.0
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
