@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-22T05:23:06.032182+09:00",
+    "generatedAt": "2026-12-22T05:25:11.402341+09:00",
     "appSha": "b7b28b9",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797884576142,
+    "resumptionLastRun": 1797884683991,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797883548731,
@@ -19,7 +19,7 @@
     "experiences": 213,
     "learned": 199,
     "health": {
-        "lastTick": 1797884585736,
+        "lastTick": 1797884711098,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -856,11 +856,11 @@
             "title": "自律行動ループの統合テストスケルトン作成",
             "state": "中断",
             "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1797884576060,
+            "resumptionAttempts": 3,
+            "updatedAt": 1797884683874,
             "workspaceKind": "EXECUTOR",
-            "models": "gemini-3.1-flash-lite=693161/26, liquid/lfm-3-1.7b:free=109246/5, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=1324499/41",
-            "trace": "→ edit_file {\\\"new_string\\\":\\\"    def reset(self):⏎        # Manually reset⏎        self.entities = []⏎        self.step_counter = 0⏎        self.emotion_changed_triggered = False\\\",\\\"old_string\\\":\\\"    def reset(self):⏎        # Manually reset⏎       〔以下は記録係が省略〕\n← edit_file Edited tests/test_autonomous_loop.py (1 replacement) [took 0.2s]\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 -m unittest tests/test_autonomous_loop.py\\\"}\n← shell（誤り） 同じ失敗（[ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"E\\n======================================================================\\nERROR: test_〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 tests/test_autonomous_loop.py\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"/data/data/com.androidharness.executor/files/wo〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && PYTHONPATH=. python3 tests/test_autonomous_loop.py\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"E\\n======================================================================\\nERROR: test_emoti〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"tests/test_autonomous_loop.py\\\",\\\"new_string\\\":\\\"    def step(self):⏎        super().step()⏎        # Trigger emotion_changed event after first step⏎        if not self.emotion_changed_triggered and self.step_counter >= 1:⏎     〔以下は記録係が省略〕\n← edit_file Edited tests/test_autonomous_loop.py (1 replacement) [took 0.2s]\n→ edit_file {\\\"old_string\\\":\\\"    def test_emotion_changed_event_published(self):⏎        # Reset world state⏎        self.world.reset()⏎        self.assertFalse(self.world.emotion_changed_triggered)⏎⏎        # Run 2 steps to trigger emotion_changed⏎  〔以下は記録係が省略〕\n← edit_file Edited tests/test_autonomous_loop.py (1 replacement) [took 0.3s]\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && PYTHONPATH=. python3 tests/test_autonomous_loop.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.0〔以下は記録係が省略〕\n→ she",
+            "models": "gemini-3.1-flash-lite=829247/30, liquid/lfm-3-1.7b:free=109246/5, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free=1324499/41",
+            "trace": "← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"E\\n======================================================================\\nERROR: test_emoti〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"tests/test_autonomous_loop.py\\\",\\\"new_string\\\":\\\"    def step(self):⏎        super().step()⏎        # Trigger emotion_changed event after first step⏎        if not self.emotion_changed_triggered and self.step_counter >= 1:⏎     〔以下は記録係が省略〕\n← edit_file Edited tests/test_autonomous_loop.py (1 replacement) [took 0.2s]\n→ edit_file {\\\"old_string\\\":\\\"    def test_emotion_changed_event_published(self):⏎        # Reset world state⏎        self.world.reset()⏎        self.assertFalse(self.world.emotion_changed_triggered)⏎⏎        # Run 2 steps to trigger emotion_changed⏎  〔以下は記録係が省略〕\n← edit_file Edited tests/test_autonomous_loop.py (1 replacement) [took 0.3s]\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && PYTHONPATH=. python3 tests/test_autonomous_loop.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.0〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests/test_autonomous_loop.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.0〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover tests\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -s tests -p \\\\\\\"test_autonomous_loop.py\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.0〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover tests\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stder",
             "children": [],
             "verifications": [
                 "command=python3 -m unittest discover tests/test_autonomous_loop.py\nok=false\n[確認用アプリで、作業場所の写し（354 ファイル）に対して実行]\nexit code: 1\nstderr: Traceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/data/user/0/com.androidharness.verifier/files/linux/lib/python3.14/unittest/__main__.py\", line 18, in <module>\n    main(module=None)\n    ~~~~^^^^^^^^^^^^^\n  File \"/data/user/0/com.androidharness.verifier/files/linux/lib/python3.14/unittest/main.py\", line 103, in __init__\n    self.parseArgs(argv)\n    ~~~~~~~~~~~~~~^^^^^^\n  File \"/data/user/0/com.androidharness.verifier/files/linux/lib/python3.14/unittest/main.py\", line 119, in parseArgs\n    self._do_discovery(argv[2:])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/data/user/0/com.androidharness.verifier/files/linux/lib/python3.14/unittest/main.py\", line 242, in _do_discovery\n    self.createTests(from_discovery=True, Loader=Loader)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/user/0/com.androidharness.verifier/files/linux/lib/python3.14/unittest/main.py\", line 149, in createTests\n    self.test = loader.discover(self.start, self.pattern, self.top)\n                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/user/0/com.androidharness.verifier/files/linux/lib/python3.14/unittest/loader.py\", line 341, in discover\n    raise ImportError('Start directory is not importable: %r' % start_dir)\nImportError: Start directory is not importable: 'tests/test_autonomous_loop.py'",
@@ -868,7 +868,7 @@
             ],
             "errors": [
                 {
-                    "at": 1797884576039,
+                    "at": 1797884683855,
                     "stage": "実行",
                     "class": "VERIFICATION_FAILED",
                     "exitCode": null,
