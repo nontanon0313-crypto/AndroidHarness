@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-21T10:44:47.938495+09:00",
+    "generatedAt": "2026-12-21T10:59:58.348102+09:00",
     "appSha": "5df5c9f",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797817437240,
+    "resumptionLastRun": 1797818337398,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797811205010,
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 111,
-    "learned": 99,
+    "learned": 100,
     "health": {
-        "lastTick": 1797817487771,
+        "lastTick": 1797818398145,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -150,11 +150,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "learnerError": "openai/gpt-oss-120b: 429 HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m82mx6qcer7thm7vv82qxnxn` service tier `on_demand` on tokens per minut",
-    "knowledgeCount": 340,
-    "knowledgeByStatus": "ACTIVE=289 SUSPECT=18 RETIRED=33",
-    "linkCount": 366,
-    "linksByRelation": "CONTRADICTS=23 DERIVED_FROM=154 SIMILAR=170 SOLVES=19",
+    "knowledgeCount": 342,
+    "knowledgeByStatus": "ACTIVE=291 SUSPECT=18 RETIRED=33",
+    "linkCount": 370,
+    "linksByRelation": "CONTRADICTS=23 DERIVED_FROM=156 SIMILAR=171 SOLVES=20",
     "contradictions": [
         "k-1178def5 ⇔ k-0d6fc431（根拠 auto-2ed319bb@1797815875429）",
         "k-f8fac710 ⇔ k-b341ae44（根拠 auto-a9bd4577@1797808598586）",
@@ -168,6 +167,8 @@
         "k-544f8afd ⇔ k-ca839019（根拠 auto-a04e51e1@1797774171134）"
     ],
     "knowledge": [
+        "k-385c56f5 ACTIVE PITFALL c=0.30 0/0 [CODE import] テスト側のインポートパスが実装ファイルの配置と合っていないと `ImportError` が発生する。`src/emotion_state.py` をテストから利用する場合は `from src.emotion_state import EmotionState, validate_emotion_range` のようにプロジェクトルートを基準にインポートする必要がある。",
+        "k-cde8f41b ACTIVE PROCEDURE c=0.30 0/0 [CODE src/emotion_state.py] EmotionState の各属性が 0.0〜1.0 の範囲にあるか検証する関数 `validate_emotion_range(state)` を実装する際は、属性名を取得して `if not (0.0 <= getattr(state, attr) <= 1.0): raise ValueError` の形で全属性をチェックし、範囲外なら `ValueError` を送出する。",
         "k-5686ea47 ACTIVE PITFALL c=0.30 0/0 [CODE src/visualization.py render_ascii ascii_visualize] `render_ascii` を別名として残さないと、他ファイルからのインポートエラーになる。リファクタ後は `render_ascii = ascii_visualize` などのエイリアスを追加して互換性を保つ。",
         "k-b3c255bb ACTIVE PITFALL c=0.30 0/0 [CODE ascii_visualize tests.test_ascii_visualization] `ascii_visualize` の出力に末尾改行が含まれると文字列比較が失敗する。テスト側で `result.strip()` するか `splitlines()` を使って行ごとに比較すると安全。",
         "k-a8cda498 ACTIVE PITFALL c=0.30 0/0 [CODE python3 -m unittest tests.test_ascii_visualization src.test_visualization] `python3 -m unittest` の実行時にテストモジュール名を誤って指定するとエラーになる。`tests.test_ascii_visualization` だけを指定し、余計な引数（例: `src.test_visualization`）を付けないようにする。",
@@ -315,9 +316,7 @@
         "k-348bb49c ACTIVE PITFALL c=0.30 0/1 [CODE token] トークン使用量が上限に達するとタスクが強制終了するため、作業はトークン上限を意識して小分けにし、進行中に残量をモニタリングする必要がある。",
         "k-b2b5a9b5 ACTIVE PITFALL c=0.30 0/2 [CODE shell world/world.py] shell コマンド実行時に作業ディレクトリが期待とずれ、`ls world/world.py` などのパスが見つからずエラーになる。",
         "k-6d4dc958 ACTIVE PITFALL c=0.30 0/0 [CODE pkg_search search_files pytest output_loop_aborted] pkg_search/search_files で pytest が無くネットワークも無いと確認した後も pytest 依存のテスト方針を変えず output_loop_aborted となった。",
-        "k-677dfad1 ACTIVE PITFALL c=0.30 0/2 [GIT 403 Pull requests fine-grained PAT] 細粒度 PAT は Authorization ヘッダーでスコープを返さないため、API だけで権限を確認できず 403 が出ることがある。GitHub 設定画面で `pull_requests: write` を付与したトークンを使用する。",
-        "k-2b6f827b ACTIVE PITFALL c=0.30 0/0 [CODE ask_user] ask_user でユーザー回答が 5 分以内に来ないと自動で「タスク完了」にするため、意図せず不完全な実装で終了するリスクがある。",
-        "k-fb9d2d57 ACTIVE PITFALL c=0.30 0/0 [CODE shell] py_compile を実行してコンパイルエラーをチェックしないままテストを走らせると、インポートエラーでタスクが止まる。"
+        "k-677dfad1 ACTIVE PITFALL c=0.30 0/2 [GIT 403 Pull requests fine-grained PAT] 細粒度 PAT は Authorization ヘッダーでスコープを返さないため、API だけで権限を確認できず 403 が出ることがある。GitHub 設定画面で `pull_requests: write` を付与したトークンを使用する。"
     ],
     "retrievals": [
         "auto-207c6a3b 結果=SUCCESS 入れた=k-149e0318:KEYWORD+TEXT+GOAL+LINK,k-1178def5:KEYWORD+TEXT+GOAL+LINK,k-2e636fb0:KEYWORD+TEXT+GOAL+LINK,k-189fc5f8:KEYWORD+TEXT+GOAL,k-17882d03:TRIAL 除外=矛盾で負け=10 候補=k-149e0318:KEYWORD+TEXT+GOAL+LINK,k-1178def5:KEYWORD+TEXT+GOAL+LINK,k-0d6fc431:KEYWORD+GOAL+LINK,k-2e636fb0:KEYWORD+TEXT+GOAL+LINK,k-189fc5f8:KEYWORD+TEXT+GOAL,k-02c26ffe:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-dd35dae5:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+",
