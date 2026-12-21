@@ -518,6 +518,8 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             lower.contains("timeout") -> InterruptionReason.NETWORK_ERROR
         lower.contains("モデル") || lower.contains("provider") || lower.contains("プロバイダ") || lower.contains("llm") ||
             lower.contains("not enabled for this request") ||
+            // 12/21 auto-03944d67：モデルが無い道具（repo_browser.print_tree）を呼び、提供元が 400 で返した。モデル側の誤り。
+            lower.contains("tool call validation failed") ||
             lower.contains("upstream server error") || lower.contains("output limit while reasoning") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->

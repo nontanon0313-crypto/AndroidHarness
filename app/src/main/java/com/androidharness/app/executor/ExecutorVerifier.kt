@@ -50,10 +50,11 @@ class ExecutorVerifier(
             }
             val env = envSync.ensure(force = true)
             if (!env.startsWith("ENV OK")) return@withContext VerificationCommandRun(false, "確認用アプリの準備に失敗しました: $env")
+            val skipped = mutableListOf<String>()
             val copied = try {
                 // 前の写しを消してから写す（前の確認の残りを使わせない）。
                 ExecutorFs(verifier, "verify").resolve("w").delete()
-                copy(source, ExecutorFs(verifier, "verify/w"))
+                copy(source, ExecutorFs(verifier, "verify/w"), skipped)
             } catch (e: Exception) {
                 return@withContext VerificationCommandRun(false, "作業場所の写しに失敗しました: ${e.message}")
             }
@@ -61,6 +62,7 @@ class ExecutorVerifier(
                 ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
             val out = buildString {
                 append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
+                if (skipped.isNotEmpty()) append("（32MB を超えるため写さなかったファイル: ${skipped.take(5).joinToString()}）\n")
                 append("exit code: ").append(if (r.timedOut) "killed (timeout)" else r.exit.toString()).append('\n')
                 if (r.stdout.isNotBlank()) append("stdout: ").append(clip(r.stdout.trimEnd())).append('\n')
                 if (r.stderr.isNotBlank()) append("stderr: ").append(clip(r.stderr.trimEnd())).append('\n')
@@ -70,7 +72,7 @@ class ExecutorVerifier(
     }
 
     /** 作業場所のファイルを写す。大きすぎる作業場所は写さない。 */
-    private fun copy(source: ExecutorFs, target: ExecutorFs): Int {
+    private fun copy(source: ExecutorFs, target: ExecutorFs, skipped: MutableList<String>): Int {
         var files = 0
         var bytes = 0L
         target.resolve(".").mkdirs()
@@ -83,6 +85,9 @@ class ExecutorVerifier(
             if (node.relPath == ".") continue
             if (node.isDirectory) { target.resolve(node.relPath).mkdirs(); continue }
             if (!node.isFile) continue
+            // 32MB を超える 1 ファイル（AI が作った大きなデータ）で写し全体が失敗し、確認が必ず不合格になっていた
+            // （12/21 auto-9e8e9ecf: diagnosis_analysis.csv）。そのファイルだけ写さず、出力に名前を出す。
+            if (node.length > ExecutorFs.MAX_TRANSFER) { skipped += node.relPath; continue }
             val data = (node.openInputStream() ?: error("読めません: ${node.relPath}")).use { it.readBytes() }
             bytes += data.size
             if (++files > MAX_FILES || bytes > MAX_BYTES) error("作業場所が大きすぎます（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）")
