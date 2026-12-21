@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T21:14:03.720305+09:00",
+    "generatedAt": "2026-12-21T21:16:22.370611+09:00",
     "appSha": "eabc8de",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 182,
-    "learned": 163,
+    "learned": 164,
     "health": {
-        "lastTick": 1797855243421,
+        "lastTick": 1797855381766,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -74,7 +74,7 @@
         "MINUTES：範囲（25〜75%）に入った 18/33（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/21 完了 68/99・初回合格 33%・同時 平均 0.2 最大 1・提供元 平均 0.2・成功 1 件 652k トークン・止まり 25 分",
+        "12/21 完了 68/99・初回合格 33%・同時 平均 0.3 最大 1・提供元 平均 0.3・成功 1 件 652k トークン・止まり 25 分",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分",
         "12/18 完了 15/15・初回合格 60%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 93k トークン・止まり 0 分",
@@ -247,11 +247,10 @@
         "GOAL_MID goal-mid-873d7287 未着手 親=goal-rsi 点=0.60 自動テスト CI スクリプト作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "learnerError": "liquid/lfm-3-1.7b:free: 応答なし",
-    "knowledgeCount": 493,
-    "knowledgeByStatus": "ACTIVE=432 SUSPECT=24 RETIRED=37",
-    "linkCount": 709,
-    "linksByRelation": "CONTRADICTS=46 DERIVED_FROM=295 SIMILAR=319 SOLVES=49",
+    "knowledgeCount": 496,
+    "knowledgeByStatus": "ACTIVE=435 SUSPECT=24 RETIRED=37",
+    "linkCount": 717,
+    "linksByRelation": "CONTRADICTS=46 DERIVED_FROM=298 SIMILAR=324 SOLVES=49",
     "contradictions": [
         "k-61b8b2e8 ⇔ k-acabff9d（根拠 auto-7099dffd@1797854761360）",
         "k-b8341ef7 ⇔ k-d370f248（根拠 auto-c2203b4c@1797851001713）",
@@ -265,6 +264,9 @@
         "k-67f88bed ⇔ k-aef7608b（根拠 auto-6578a0e9@1797834115761）"
     ],
     "knowledge": [
+        "k-6fe94e93 ACTIVE PITFALL c=0.30 0/0 [CODE test_emotion_clip.py] テストスクリプトから同名のパッケージ (emotion/) とモジュール (emotion.py) をインポートすると衝突し、ImportError や意図しないモジュールが読み込まれる。対策は、importlib.util でファイルパスを明示的に指定するか、sys.path にプロジェクトルートを追加して正しいモジュールを対象にインポートすること。",
+        "k-e600a9a5 ACTIVE PITFALL c=0.30 0/0 [CODE output_loop] AI が同一のツール呼び出しや同一の回答を繰り返すと output_loop_aborted が発生する。対策は、各ツール呼び出しの結果を必ず検証し、前回と同じ引数で再実行しないようにプロンプトやロジックを分岐させること。",
+        "k-ad2b4bb6 ACTIVE PITFALL c=0.30 0/0 [CODE write_file test_emotion_clip.py] write_file が途中で “Interrupted: outcome unknown” になると、同じパスで再実行しても同様の不確定結果になることがある。対策は、write_file 実行後に file_info でファイルの有無を必ず確認し、存在しなければ別の手順（例: 先に空ファイルを作成してから内容を書き込む）で書き込みを行うこと。",
         "k-61b8b2e8 ACTIVE PITFALL c=0.30 0/0 [CODE event_bus.py] ルートと src/simulation/ に同名の event_bus.py が複数存在する。編集対象と unittest 実行対象のパスがずれると、履歴制限の変更が反映されずテストが通らない。edit_file 前に read_file でパスを確認し、python3 -m unittest も同じファイルを指定する。",
         "k-8c942c17 ACTIVE PITFALL c=0.59 22/52 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
         "k-16f2a6e9 ACTIVE PITFALL c=0.32 14/40 [CODE unittest discover test file pattern] unittest discover は '*_test.py' というパターンに一致するファイルしか検出しない。test_world_proto.py では名前が一致しないため 0 テストが走った。",
@@ -411,12 +413,10 @@
         "k-f5fe1b6f ACTIVE PITFALL c=0.30 0/0 [CODE agent_movement.py] グリッド外への移動は例外を発生させずに失敗として扱い、座標を更新しないように事前に境界チェックを行う必要がある。",
         "k-3d556947 ACTIVE FACT c=0.30 0/0 [CODE agent_movement.py] move_agent 関数は、移動が成功したかを示す True/False を返すように実装することが期待される。",
         "k-45c399da ACTIVE DECISION_RULE c=0.45 0/0 [RESEARCH 初回の確認で合格: true] 初回確認で合格 (true) が得られた場合、やり直しは不要と判断し、作業をそのまま完了させる。",
-        "k-c26dfa81 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH write_file] 各論文の要点を抽出し、利点・課題・実装留意点を表の形で整理して markdown に書く。",
-        "k-1eb8cf09 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH http_request] 研究収集は arXiv API を使い、search_query にキーワードと max_results を設定して取得する。",
-        "d-30a5d2ee-1797811205049 ACTIVE DECISION c=1.00 3/3 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron",
-        "d-30a5d2ee-1797807560361 ACTIVE DECISION c=1.00 3/3 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron"
+        "k-c26dfa81 ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH write_file] 各論文の要点を抽出し、利点・課題・実装留意点を表の形で整理して markdown に書く。"
     ],
     "retrievals": [
+        "auto-3b5d09c4 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=3,矛盾で負け=23 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL",
         "auto-3b5d09c4 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=22 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL",
         "auto-7648e230 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-2732de14:KEYWORD+GOAL,k-400d3515:KEYWORD+GOAL+LINK,k-abb06192:TRIAL 除外=種類が違う=1,矛盾で負け=24 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-2732de14:KEYWORD+GOAL,k-400d3515:KEYWORD+GOAL+LINK,k-4cb88aa3:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-cc205f9e:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-d58b9ff5:KEYWORD+GOAL+LINK,k-385c5",
         "auto-7099dffd 結果=SUCCESS 入れた=k-16f2a6e9:GOAL+LINK,k-8c942c17:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=22 候補=k-16f2a6e9:GOAL+LINK,k-8c942c17:GOAL+LINK,k-1e4a8649:KEYWORD+GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-beb89a00:KEYWORD+GOAL+LINK,k-945d2b3e:GOAL+LINK,k-82259e66:KEYWORD+GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-2699422a:GOAL+LINK,k-278b5205:GOAL+LINK,k-247c6885:GOAL+LINK,k-95bcc79c:GOAL+LINK,k-4ebeabba:GOAL+",
@@ -425,8 +425,7 @@
         "auto-3db78cec 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-9c21dd94:TRIAL 除外=種類が違う=1,矛盾で負け=23 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL+LINK,k-5e9250a1:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD",
         "auto-b1168c54 結果=FAIL 入れた=なし 除外=種類が違う=3,矛盾で負け=21,対照群=1 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-1a61dbfd:KEYWORD+GOAL+LINK,k-b7369564:KEYWORD+TEXT+GOAL+LINK,k-82c4a12b:KEYWORD+TEXT+GOAL+LINK,k-61b83eef:KEYWORD+TEXT+GOAL+LINK,k-c8410f4e:KEYWORD+TEXT+GOAL+LINK,k-ab71bd19:KEYWORD+TEXT+GOAL,k-b06ff4f5:KEYWORD+GOAL+LINK,k-2699422a:KEYWORD+GOAL+LINK,k-463bdc3f:KEYWORD+",
         "auto-0ecbbb7c 結果=作業中 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-b06ff4f5:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=21 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-b06ff4f5:KEYWORD+GOAL+LINK,k-2699422a:KEYWORD+GOAL+LINK,k-189fc5f8:KEYWORD+GOAL,k-53f1ffa3:KEYWORD+GOAL,k-42837dce:KEYWORD+GOAL,k-ab71bd19:KEYWORD+GOAL,k-4b9ca481:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c48",
-        "auto-3db78cec 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-9e0aca62:TRIAL 除外=種類が違う=1,矛盾で負け=23 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL+LINK,k-5e9250a1:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD",
-        "auto-f822e307 結果=FAIL 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-63bac3b0:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-2732de14:KEYWORD+GOAL,k-9e0aca62:TRIAL 除外=種類が違う=1,矛盾で負け=23 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-63bac3b0:KEYWORD+GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-2732de14:KEYWORD+GOAL,k-4cb88aa3:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-cc205f9e:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-89008a2a:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-d58b9"
+        "auto-3db78cec 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-9e0aca62:TRIAL 除外=種類が違う=1,矛盾で負け=23 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL+LINK,k-5e9250a1:KEYWORD+GOAL+LINK,k-ae9ae20e:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD"
     ],
     "experienceKnowledge": [
         "auto-7099dffd SUCCESS first=false 212642tok 2分 k=k-16f2a6e9,k-8c942c17,k-1e4a8649,k-d52ac37f,k-b8a92b84",
@@ -791,10 +790,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797855244408,
+            "updatedAt": 1797855364475,
             "workspaceKind": "EXECUTOR",
-            "models": "scaledown/toolcall:free=328755/18",
-            "trace": "← read_file 1\t\"\"\"World: simulation world core with agent move application. 2\t 3\tThe World class holds a 2D grid, a list of agents and a step counter, and 4\tprovides :meth:`_apply_agent_moves` which updates each a〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/user/0/com.androidharness.app.debug/files/linux && python3 -c \\\\\\\"⏎import ast, sys⏎try:⏎  with open('simulation/world.py') as f:⏎  \\\\tast.parse(f.read())⏎  print('SYNTAX OK')⏎except SyntaxError as e:⏎  print(f'SYNTAX〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: cd: /data/user/0/com.〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import ast, sys⏎try:⏎  with open('simulation/world.py') as f:⏎  \\\\tast.parse(f.read())⏎  print('SYNTAX OK')⏎except SyntaxError as e:⏎  print(f'SYNTAX ERROR: {e}')⏎  sys.exit(1)⏎\\\\\\\" && python3 -c \\\\\\\"⏎import s〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stdout (JSON string): \"SYNTAX ERROR: inconsistent use of tabs and spaces in indentation (<unknown>, line 60)\" [took〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"simulation/world.py\\\"}\n← read_file 1\t\"\"\"World: simulation world core with agent move application. 2\t 3\tThe World class holds a 2D grid, a list of agents and a step counter, and 4\tprovides :meth:`_apply_agent_moves` which updates each a〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import sys⏎sys.path.insert(0, '.')⏎from simulation.world import World⏎w = World(5, 5)⏎print('Initial entities:', len(w.entities), 'step:', w.step_counter)⏎w.step_counter = 42⏎w.step_counter += 1⏎print('After i〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 4, in <module>\\n    from simul〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"simulation/world.py\\\"}\n← read_file 1\t\"\"\"World: simulation world core with agent move application. 2\t 3\tThe World class holds a 2D grid, a list of agents and a step counter, and 4\tprovides :meth:`_apply_agent_moves` which updates each a〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import sys⏎# Read the file and fix mixed tabs/spaces⏎with open('simulation/world.py', 'r') as f:⏎  content = f.read()⏎# Replace all tabs with 4 spaces⏎content = content.replace('\\\\\\\\t', ' ' * 4)⏎with open('sim〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stdout (JSON string): \"Fixed indentation\" stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<stri〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"simulation/world.py\\\"}\n← read_",
+            "models": "scaledown/toolcall:free=649406/28",
+            "trace": "← write_file Overwrote simulation/world.py (4985 characters, 5241 bytes) [took 0.2s]\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import sys⏎sys.path.insert(0, '.')⏎from simulation.world import World⏎w = World(5, 5)⏎print('Initial entities:', len(w.entities), 'step:', w.step_counter)⏎w.step_counter = 42⏎w.step_counter += 1⏎print('After i〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Initial entities: 0 step: 0\\nAfter increment: 43\\nAfter reset entities: 0 step: 0\\nGrid rebu〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\"}\n← todo_write（誤り） Invalid todos JSON: expected an array of {content, status} objects. [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ read_file {\\\"path\\\":\\\"test_world_reset.py\\\"}\n← read_file 1\t 2\timport unittest 3\timport sys 4\tsys.path.insert(0, \".\") 5\tfrom simulation.world import World 6\t 7\tclass TestWorldReset(unittest.TestCase): 8\t  def test_reset_clears_entities(self): 9\t  \tw = World(〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\"}\n← todo_write（誤り） Invalid todos JSON: expected an array of {content, status} objects. [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 test_world_reset.py\\\",\\\"timeout_seconds\\\":30}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
