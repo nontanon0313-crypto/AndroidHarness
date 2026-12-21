@@ -1016,12 +1016,16 @@ class RunManager(
                                                     "返答の繰り返しで打ち切り: ${saved.reason.orEmpty().take(120)}")
                                             }
                                             classifyInterruptionText(saved.reason.orEmpty()).let {
-                                                it == InterruptionReason.API_QUOTA || it == InterruptionReason.MODEL_PROVIDER_ERROR
+                                                it == InterruptionReason.API_QUOTA || it == InterruptionReason.MODEL_PROVIDER_ERROR ||
+                                                    it == InterruptionReason.NETWORK_ERROR
                                             } -> {
+                                                // 12/21：通信の切断（Software caused connection abort）・提供元の 5xx（Upstream server error）・
+                                                // 思考中の出力上限で、86 万トークン分の作業がその場で「失敗」になっていた。これも待って続ける
+                                                // （再開の回数は自動再開の上限で数える）。
                                                 // 全モデルが上限（429）やモデル側の誤りで止まったのは、作業の失敗ではない（12/18 実測：
                                                 // 6 件を同時に流し、無料枠の毎分の上限で 5 件が「失敗」になった）。待ってから続ける。
                                                 val reasonClass = classifyInterruptionText(saved.reason.orEmpty())
-                                                repo.setWorkTaskInterruptionReason(task.id, "モデルの上限・誤りで中断: ${saved.reason.orEmpty().take(200)}")
+                                                repo.setWorkTaskInterruptionReason(task.id, "モデル・通信の誤りで中断: ${saved.reason.orEmpty().take(200)}")
                                                 if (reasonClass == InterruptionReason.API_QUOTA) repo.saveResumptionAttemptCount(task.id,
                                                     (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
                                                 repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + WorkResumptionManager.waitMillisFor(reasonClass))

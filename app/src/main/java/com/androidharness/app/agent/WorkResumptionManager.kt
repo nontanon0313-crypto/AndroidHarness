@@ -517,7 +517,8 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
         lower.contains("通信") || lower.contains("network") || lower.contains("接続") || lower.contains("connection") ||
             lower.contains("timeout") -> InterruptionReason.NETWORK_ERROR
         lower.contains("モデル") || lower.contains("provider") || lower.contains("プロバイダ") || lower.contains("llm") ||
-            lower.contains("not enabled for this request") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
+            lower.contains("not enabled for this request") ||
+            lower.contains("upstream server error") || lower.contains("output limit while reasoning") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->
             InterruptionReason.PROCESS_DEATH

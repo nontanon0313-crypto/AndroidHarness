@@ -359,6 +359,17 @@ class WorkResumptionManagerTest {
     }
 
     @Test
+    fun `12月21日に失敗扱いになった一時的な誤りを待って続ける種類に分類する`() {
+        assertEquals(InterruptionReason.NETWORK_ERROR, classifyInterruptionText("Software caused connection abort"))
+        assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText("Upstream server error"))
+        assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
+            "Model reached the output limit while reasoning. Increase the output limit or lower thinking, then retry."))
+        // 許可外の切り替え先は設定の問題なので、これまでどおり失敗のまま。
+        assertEquals(InterruptionReason.UNEXPECTED_FAILURE, classifyInterruptionText(
+            "Groq is outside this chat's allowed fallback routes. Review Fallbacks or the subagent model."))
+    }
+
+    @Test
     fun `429以外のエラーをレート制限として誤検知しない`() {
         assertTrue(StreamRetrier.isRateLimitMessage("HTTP 429 rate limit exceeded"))
         assertTrue(StreamRetrier.isRateLimitMessage("Too many requests"))
