@@ -190,6 +190,9 @@ class ModelScout(
         }
     }
 
+    /** 作業の割り振り（MT4）用：モデル名から強さ（経験の初回合格率と名前の規模の見積もりを混ぜたもの）を返す関数。 */
+    suspend fun strength(): (String) -> Double { val q = quality(); return { m -> q(m, score(m)) } }
+
     /** 課金や残高が必要という返答か（利用者は課金しない。12/21）。 */
     fun needsPayment(error: String): Boolean = error.startsWith("402") ||
         listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment", "no credits").any { it in error.lowercase() }

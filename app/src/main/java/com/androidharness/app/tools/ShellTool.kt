@@ -72,6 +72,8 @@ class ShellTool(
             if (deny != null) {
                 return@withContext ToolResult(false, deny)
             }
+            // 12/22：分けた実行用アプリでは /tmp は書けず中身も無い。毎回 /tmp を見に行く・書こうとして失敗する無駄を、実行前に止める。
+            if (exec != null) TmpGuard.reason(rawCommand)?.let { return@withContext ToolResult(false, it) }
 
             val timeoutSec = (args["timeout_seconds"]?.jsonPrimitive?.intOrNull ?: 120)
                 .coerceIn(1, 600)

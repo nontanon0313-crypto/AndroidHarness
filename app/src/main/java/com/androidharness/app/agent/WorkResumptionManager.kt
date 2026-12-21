@@ -72,6 +72,8 @@ enum class ResumeOutcome {
     ALREADY_RUNNING,
     /** 開始できなかった（再試行回数を消費する）。 */
     FAILED,
+    /** 向くモデルが空くまで先送りした（試行回数は消費しない。課題 MT4）。 */
+    DEFERRED,
 }
 
 /** 実行権を持つ別の実行があるため開始しなかったことを表す。 */
@@ -193,7 +195,7 @@ class WorkResumptionManager(
                         deps.saveResumptionAttemptCount(task.id, attempts + 1)
                         started.add(task.id)
                     }
-                    ResumeOutcome.ALREADY_RUNNING -> Unit
+                    ResumeOutcome.ALREADY_RUNNING, ResumeOutcome.DEFERRED -> Unit
                     ResumeOutcome.FAILED -> {
                         val nextAttempts = attempts + 1
                         deps.saveResumptionAttemptCount(task.id, nextAttempts)
@@ -320,18 +322,30 @@ class WorkResumptionManager(
          * （選ばれているモデル→切り替え先の順。休み中・キーの無いものは飛ばす）。どれも使われていれば選ばれているモデル。
          * 始めのモデルが変わるだけで、切り替え先の許可（選ばれているモデル＋切り替え先）の範囲は変えない。
          */
-        private suspend fun spreadAcrossProviders(c: AppContainer, taskId: String, primary: com.androidharness.app.llm.ProviderConfig,
+        private suspend fun spreadAcrossProviders(c: AppContainer, task: WorkTaskEntity, primary: com.androidharness.app.llm.ProviderConfig,
                                                   configs: List<com.androidharness.app.llm.ProviderConfig>,
-                                                  settings: com.androidharness.app.data.AppSettings): com.androidharness.app.llm.ProviderConfig = runCatching {
-            val busy = c.workTimeline.getRunnableWorkTasks().filter { it.id != taskId && it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+                                                  settings: com.androidharness.app.data.AppSettings): com.androidharness.app.llm.ProviderConfig? = runCatching {
+            val busy = c.workTimeline.getRunnableWorkTasks().filter { it.id != task.id && it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
                 .mapNotNull { t -> t.sessionId?.let { sid -> c.runManager.controls.flow(sid).value.provider?.id } }.toSet()
-            if (busy.isEmpty()) return@runCatching primary
-            val candidates = listOf(primary) + settings.fallbackPolicy.targets.mapNotNull { t ->
-                configs.firstOrNull { it.id == t.providerId && it.enabled }?.copy(model = t.model) }
-            candidates.firstOrNull { cfg ->
-                cfg.id !in busy && !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) &&
-                    (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank())
-            } ?: primary
+            val configured = (listOf(primary) + settings.fallbackPolicy.targets.mapNotNull { t ->
+                configs.firstOrNull { it.id == t.providerId && it.enabled }?.copy(model = t.model) }).distinctBy { it.id + "|" + it.model }
+            val avoided = ModelAvoid.avoided(c.appContext, task.id)
+            val strength = runCatching { c.modelScout.strength() }.getOrNull()
+            val cands = configured.map { cfg ->
+                ModelAssignment.Candidate(cfg.id, cfg.model, strength?.invoke(cfg.model) ?: 0.5,
+                    available = ModelAvoid.key(cfg.id, cfg.model) !in avoided &&
+                        !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) &&
+                        (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank()),
+                    busy = cfg.id in busy)
+            }
+            // 難しい作業：前の回で失敗・中断した（やり直し・再開の回数がある）。
+            val hard = task.retryCount > 0 || runCatching { c.workTimeline.getResumptionAttemptCount(task.id) }.getOrDefault(0) > 0
+            val dp = c.appContext.getSharedPreferences("model_assign", android.content.Context.MODE_PRIVATE)
+            when (val ch = ModelAssignment.choose(cands, hard, dp.getInt(task.id, 0))) {
+                is ModelAssignment.Choice.Pick -> { dp.edit().remove(task.id).apply(); configured.first { it.id == ch.c.providerId && it.model == ch.c.model } }
+                ModelAssignment.Choice.Defer -> { dp.edit().putInt(task.id, dp.getInt(task.id, 0) + 1).apply(); null }
+                ModelAssignment.Choice.None -> primary
+            }
         }.getOrDefault(primary)
 
         private suspend fun interruptionText(c: AppContainer, task: WorkTaskEntity): String = buildString {
@@ -402,7 +416,13 @@ class WorkResumptionManager(
             // 自動で選んだモデルではなく既定の無料モデルで動いていた（12/17 使用量の記録で判明）。
             val active = configs.firstOrNull { it.id == settings.activeProviderId && it.enabled }
                 ?.let { cfg -> settings.activeModel?.takeIf { it.isNotBlank() }?.let { cfg.copy(model = it) } ?: cfg }
-            val config = spreadAcrossProviders(c, task.id, active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED, configs, settings)
+            val config = spreadAcrossProviders(c, task, active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED, configs, settings)
+                ?: run {
+                    // MT4：難しい作業に向くモデルが今は空いていない。試行回数を使わずに少し待ち、その間は他の作業を回す。
+                    c.workTimeline.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + ModelAssignment.DEFER_MS)
+                    c.workTimeline.setWorkTaskInterruptionReason(task.id, "難しい作業のため、強いモデルが空くまで先送り（他の作業を先に回す）")
+                    return ResumeOutcome.DEFERRED
+                }
             val apiKey = if (config.id == com.androidharness.app.llm.HarnessProvider.ID) c.providers.harnessApiKey(listOf(config))
                 else c.providers.apiKey(config.id).orEmpty().ifBlank { c.providers.harnessApiKey(listOf(config)) }
 

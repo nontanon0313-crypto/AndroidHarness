@@ -1,0 +1,33 @@
+package com.androidharness.app.agent
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ModelAssignmentTest {
+    private fun c(m: String, s: Double, ok: Boolean = true, busy: Boolean = false) = ModelAssignment.Candidate("p-$m", m, s, ok, busy)
+
+    @Test fun hardTaskWaitsForStrongModel() {
+        val all = listOf(c("strong", 0.9, ok = false), c("mid", 0.6, ok = false), c("weak", 0.3))
+        assertEquals(ModelAssignment.Choice.Defer, ModelAssignment.choose(all, hard = true, defers = 0))
+        // 先送りの上限を超えたら弱いモデルでも始める
+        assertEquals("weak", (ModelAssignment.choose(all, hard = true, defers = ModelAssignment.MAX_DEFERS) as ModelAssignment.Choice.Pick).c.model)
+        // 易しい作業はすぐ始める
+        assertEquals("weak", (ModelAssignment.choose(all, hard = false, defers = 0) as ModelAssignment.Choice.Pick).c.model)
+    }
+
+    @Test fun prefersIdleProviderThenStrength() {
+        val all = listOf(c("a", 0.9, busy = true), c("b", 0.7), c("c", 0.8))
+        assertEquals("c", (ModelAssignment.choose(all, hard = false, defers = 0) as ModelAssignment.Choice.Pick).c.model)
+    }
+
+    @Test fun noneWhenNothingUsable() {
+        assertTrue(ModelAssignment.choose(listOf(c("a", 0.9, ok = false)), hard = false, defers = 0) is ModelAssignment.Choice.None)
+    }
+
+    @Test fun avoidListExpires() {
+        val now = 10 * ModelAvoid.TTL_MS
+        val m = ModelAvoid.parse("h|kilo@${now - 1000};g|x@${now - ModelAvoid.TTL_MS - 1};bad", now)
+        assertEquals(setOf("h|kilo"), m.keys)
+    }
+}

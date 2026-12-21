@@ -968,6 +968,8 @@ class RunManager(
                                                     val result = CompletionVerifier.verifyWithCommands(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace),
                                                         commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
+                                                    val stopWhy = if (result.passed) { VerifyRepeat.clear(context, task.id); null }
+                                                        else VerifyRepeat.stop(context, task.id, result.summary())
                                                     if (result.passed) {
                                                         repo.setWorkTaskInterruptionReason(task.id, null)
                                                         repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED,
@@ -977,6 +979,14 @@ class RunManager(
                                                         repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
                                                         // このタスクの過去の失敗は解決済みにする（教訓としては残る）。
                                                         runCatching { errorRecords?.resolveTaskErrors(task.id, "検証に合格して完了") }
+                                                    } else if (stopWhy != null) {
+                                                        // 12/22：直らない不合格（確認の命令が環境で動かない・同じ不合格の繰り返し）を何度も再開しない。
+                                                        // 検証の判定そのものは変えない（合格にはしない）。打ち切って、発見に計画し直させる。
+                                                        val why = stopWhy
+                                                        recordTaskFailure(com.androidharness.app.data.ErrorClass.VERIFICATION_FAILED,
+                                                            task, sid, "検証失敗（$why）: ${result.summary()}")
+                                                        repo.setWorkTaskInterruptionReason(task.id, "検証失敗のため打ち切り（$why）: ${result.summary().take(300)}")
+                                                        repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                                     } else {
                                                         recordTaskFailure(com.androidharness.app.data.ErrorClass.VERIFICATION_FAILED,
                                                             task, sid, "検証失敗: ${result.summary()}")
@@ -1011,7 +1021,9 @@ class RunManager(
                                                 // 12/20：モデルが同じ返答・道具の呼び出しを繰り返して打ち切られた。作業そのものの失敗とは限らない
                                                 // （同じ時間帯に 3 件がこれで即「失敗」になり、何時間も作業が無くなった）。30 分あけて再開する。
                                                 // 再開の回数は自動再開の上限で数えるので、何度も続けば失敗になる。
-                                                repo.setWorkTaskInterruptionReason(task.id, "返答の繰り返しで打ち切り（${saved.reason.orEmpty().take(80)}）。3 分後に別の回として再開")
+                                                // 12/22：同じモデルで再開すると同じ繰り返しに陥る（kilo-auto/free で 28 回）。この作業では 24 時間そのモデルを避ける。
+                                                saved.provider?.let { p -> ModelAvoid.add(context, task.id, p.id, p.model) }
+                                                repo.setWorkTaskInterruptionReason(task.id, "返答の繰り返しで打ち切り（${saved.reason.orEmpty().take(80)}）。3 分後に別のモデルで再開")
                                                 // 12/21：30 分→3 分（止まる時間を減らす。回数は自動再開の上限で数えるので無限には続かない）。
                                                 repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 3 * 60_000L)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)

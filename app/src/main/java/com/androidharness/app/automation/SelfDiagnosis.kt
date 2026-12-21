@@ -100,9 +100,19 @@ class SelfDiagnosis(private val app: HarnessApp) {
             val n = p.getLong("conc_n_$day", 0L)
             val conc = if (n > 0) "%.1f".format(p.getLong("conc_sum_$day", 0L).toDouble() / n) else "－"
             val prov = if (n > 0) "%.1f".format(p.getLong("prov_sum_$day", 0L).toDouble() / n) else "－"
+            val (own, given) = es.partition { EfficiencyBreakdown.isOwn(it.taskId) }
             "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}・" +
-                "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分"
+                "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分" +
+                "・自分で作った作業 ${EfficiencyBreakdown.line(own)}・渡された作業 ${EfficiencyBreakdown.line(given)}"
         }
+    }
+
+    /** 12/22：効率の悪化の原因を分けるため、モデル別（主に使ったモデル）の直近 3 日の成績。 */
+    suspend fun efficiencyByModel(now: Long = System.currentTimeMillis()): List<String> {
+        val ex = runCatching { app.container.dao.recentExperiences(4000) }.getOrDefault(emptyList())
+            .filter { it.outcome != "INFRA" && now - it.createdAt < 3 * 24 * 60 * 60_000L }
+        return ex.groupBy { EfficiencyBreakdown.mainModel(it.models) ?: "不明" }.entries.sortedByDescending { it.value.size }
+            .map { (m, es) -> "$m ${EfficiencyBreakdown.line(es)}" }
     }
 
     /** 日ごとの「動ける作業が無かった」分数（新しい日から 7 日分）。 */
@@ -141,6 +151,24 @@ class SelfDiagnosis(private val app: HarnessApp) {
         dao.upsertTaskMeta(TaskMetaEntity(id, "IMPROVEMENT", "SELFDIAG", 0.9, 0.8, 0.3, 0.1, Discovery.fingerprint(what), now))
         Discovery(app).note("自己診断：$what → 作業 $id を作った")
         ResumptionWorker.scheduleNow(context)
+    }
+}
+
+object EfficiencyBreakdown {
+    /** ハーネスが自分で作った作業か（発見・自己診断・振り返り・自分の変更のレビュー）。それ以外は利用者が渡した作業。 */
+    fun isOwn(taskId: String): Boolean = listOf("auto-", "selfdiag-", "selfcheck-", "review-pr-").any { taskId.startsWith(it) }
+
+    /** "名前=トークン/回, …" から最も多く使ったモデル。 */
+    fun mainModel(models: String?): String? = models.orEmpty().split(',').mapNotNull { part ->
+        val name = part.substringBefore('=').trim(); val tok = part.substringAfter('=', "").substringBefore('/').trim().toLongOrNull()
+        if (name.isEmpty() || tok == null) null else name to tok
+    }.maxByOrNull { it.second }?.first
+
+    fun line(es: List<com.androidharness.app.data.db.ExperienceEntity>): String {
+        if (es.isEmpty()) return "0 件"
+        val ok = es.count { it.outcome == "SUCCESS" }
+        val first = es.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }
+        return "完了 $ok/${es.size}・初回合格 ${first * 100 / es.size}%・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"}"
     }
 }
 
