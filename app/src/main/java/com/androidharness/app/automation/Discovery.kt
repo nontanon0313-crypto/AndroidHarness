@@ -39,6 +39,8 @@ class Discovery(private val app: HarnessApp) {
     companion object {
         const val LONG_GOAL_ID = "goal-rsi"
         const val MAX_OPEN = 3
+        /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */
+        const val MAX_OPEN_BUSY = 8
         /** 前もって用意しておく、すぐ動ける自分の作業の数。 */
         const val READY_TARGET = 2
         const val MIN_WORTH = 0.2
@@ -111,14 +113,15 @@ class Discovery(private val app: HarnessApp) {
         // 手が空いた＝すぐ動ける自分の作業が無い（待っている中断だけなら空いているとみなす。件数の上限 MAX_OPEN はそのまま）。
         // 12/21：次の作業を前もって用意しておく（すぐ動ける自分の作業が 2 件未満なら探す）。今の作業が終わった瞬間に
         // 次が始められるので、手の空く時間が無くなる。
-        val idle = mine.count { readySoon(it, now) } < READY_TARGET
+        val idle = mine.count { readySoon(it, now) } < readyTarget()
         val daily = now - prefs().getLong("last_run", 0L) > 24 * 60 * 60_000L
         // 手が空いたとき（自分で作った作業が全部終わった）は、すぐ発見する（12/20：2 時間あけていたので、作業の間が
         // 1〜2 時間空いた）。ただし前回の発見で 1 件も登録できなかったら、10→20→40→80→120 分と間をあけて
         // モデルの呼び出しを抑える（12/21：止まる時間を減らすため 5→10→20→30 分に縮めた。登録できたら 5 分に戻す）。
         val wait = (5L shl prefs().getInt("empty_runs", 0).coerceAtMost(3)).coerceAtMost(30L) * 60_000L
         if (!force && !daily && !(idle && now - prefs().getLong("last_run", 0L) > wait)) return
-        if (mine.size >= MAX_OPEN) return note("負荷：自分で作った未完了の作業が ${mine.size} 件あるので発見しない")
+        val maxOpen = maxOpen()
+        if (mine.size >= maxOpen) return note("負荷：自分で作った未完了の作業が ${mine.size} 件（いまの上限 $maxOpen）あるので発見しない")
         if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")
         prefs().edit().putLong("last_run", now).apply()
         // 12/21：前回までに 2 回続けて 1 件も登録できなかったら、目標の下の作業は出尽くしている。探す向きを変えて、
@@ -130,6 +133,22 @@ class Discovery(private val app: HarnessApp) {
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
         if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
     }
+
+    /**
+     * 12/21 利用者：マルチタスクで沢山回して早く終わらせる。同時に抱える自分の作業の数を、端末の負荷で決める
+     * （利用者の決定「上限は端末の負荷次第」）：充電中か電池 50% 以上で、本体が熱くなければ 8、そうでなければ 3、熱いときは 2。
+     * 実行用アプリは 3 つなので、4 件目からは同じ実行用アプリを分け合う（作業どうしの隔離は弱まるが、判定側・ネットワークからの
+     * 隔離は変わらない）。
+     */
+    fun maxOpen(): Int = runCatching {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        if (android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_SEVERE) return@runCatching 2
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        if (bm.isCharging || bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) MAX_OPEN_BUSY else MAX_OPEN
+    }.getOrDefault(MAX_OPEN)
+
+    /** 前もって用意しておく、すぐ動ける作業の数（上限の半分）。 */
+    fun readyTarget(): Int = (maxOpen() / 2).coerceAtLeast(READY_TARGET)
 
     private fun lowBattery(): Boolean = runCatching {
         val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager

@@ -93,7 +93,10 @@ class ModelScout(
                 .putLong("run_at", System.currentTimeMillis()).putInt("version", VERSION).apply()
             // 字下げを崩すモデルは外さず、組み込みの無料の後ろに回す（12/20 点検：scaledown/toolcall-fast が大半を担った
             // 2 作業で、引数の字下げが空白 1 つに潰れ IndentationError を何十回も繰り返した）。
-            val sorted = results.filter { it.ok }.sortedWith(compareByDescending<Probe> { it.score }.thenBy { it.latencyMs })
+            // 12/21 利用者：使う順番は優秀なモデルから。優秀さ＝自分の作業での初回合格率（実績）。実績が少ないうちは
+            // 名前から見積もった強さを事前の値として混ぜる（ベイズの平均：実績 n 件と事前の値 5 件分）。
+            val quality = quality()
+            val sorted = results.filter { it.ok }.sortedWith(compareByDescending<Probe> { quality(it.model, it.score) }.thenBy { it.latencyMs })
             val ok = sorted.filter { it.indentOk != false }
             val badIndent = sorted.filter { it.indentOk == false }
             // 組み込みの無料（Kilo、鍵不要・1 時間あたり約 200 回）も回す。12/18 実測：Groq・OpenRouter・Gemini の
@@ -105,7 +108,8 @@ class ModelScout(
             if (ok.isEmpty() && harness.isEmpty() && badIndent.isEmpty()) return@withContext "使えるモデルが見つかりませんでした（試した数 ${results.size}）。" +
                 results.take(6).joinToString(" / ") { "${it.provider}:${it.model}=${it.error?.take(60)}" }
             // たまたま使用量の上限（429）だったものは外さず、使えるものの後ろに入れて回す（12/16 利用者の決定）。
-            val limited = results.filter { !it.ok && it.error.orEmpty().startsWith("429") }.sortedByDescending { it.score }
+            // 残高が無い（OpenAI の insufficient_quota・DeepSeek の Insufficient Balance・402）は「一時的な上限」ではないので回さない。
+            val limited = results.filter { !it.ok && it.error.orEmpty().startsWith("429") && !needsPayment(it.error.orEmpty()) }.sortedByDescending { it.score }
             if (apply) {
                 val rotation = ok + harness + badIndent + limited
                 LeanMode.setLean(context, (ok + badIndent + limited).map { LeanMode.key(it.providerId, it.model) }.toSet())
@@ -152,6 +156,35 @@ class ModelScout(
     private fun markDead(providerId: String, model: String) {
         prefs().edit().putStringSet("dead", (deadModels() + "$providerId|$model").toList().takeLast(200).toSet()).apply()
     }
+
+    /**
+     * モデルごとの優秀さを返す関数。経験（INFRA を除く）で主に使ったモデル（トークンが最も多いもの）ごとに、
+     * 初回合格の件数を数え、名前からの事前の見積もりと混ぜる。
+     */
+    private suspend fun quality(): (String, Double) -> Double {
+        val dao = KnowledgeBase.dao ?: return { _, s -> prior(s) }
+        val ex = runCatching { dao.recentExperiences(3000) }.getOrDefault(emptyList()).filter { it.outcome != "INFRA" }
+        val stats = mutableMapOf<String, Pair<Int, Int>>()
+        for (e in ex) {
+            val main = e.models.orEmpty().split(',').mapNotNull { part ->
+                val name = part.substringBefore('=').trim(); val tok = part.substringAfter('=', "").substringBefore('/').trim().toLongOrNull()
+                if (name.isEmpty() || tok == null) null else name to tok
+            }.maxByOrNull { it.second }?.first ?: continue
+            val (n, g) = stats[main] ?: (0 to 0)
+            stats[main] = (n + 1) to (g + if (e.outcome == "SUCCESS" && e.verifyPassedFirst) 1 else 0)
+        }
+        return { model, size ->
+            val p = prior(size); val (n, g) = stats[model] ?: (0 to 0)
+            (g + p * PRIOR_WEIGHT) / (n + PRIOR_WEIGHT)
+        }
+    }
+
+    /** 課金や残高が必要という返答か（利用者は課金しない。12/21）。 */
+    fun needsPayment(error: String): Boolean = error.startsWith("402") ||
+        listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment").any { it in error.lowercase() }
+
+    /** 名前から見積もった強さ（規模の対数）を 0.5〜0.85 の事前の初回合格率に直す。 */
+    private fun prior(size: Double): Double = 0.5 + 0.35 * (kotlin.math.ln(size.coerceAtLeast(1.0)) / kotlin.math.ln(1000.0)).coerceIn(0.0, 1.0)
 
     /** 強さの目安：名前にある規模（例 70b・235b）。無いものは 30 とみなす。大きいほど上。 */
     fun score(model: String): Double {
@@ -220,7 +253,9 @@ class ModelScout(
         /** 5：利用者が Mistral のキーを登録した（12/21）。起動時に選び直して切り替え先に入れる。 */
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
         /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
-        const val VERSION = 7
+        /** 8：優秀さ（初回合格の実績＋事前の見積もり）の順に並べる。DeepSeek・OpenAI のキー登録（12/21）。 */
+        const val VERSION = 8
+        const val PRIOR_WEIGHT = 5.0
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
         const val INDENT_SAMPLE = "def f(x):\n    if x:\n        return 1\n    return 0"
