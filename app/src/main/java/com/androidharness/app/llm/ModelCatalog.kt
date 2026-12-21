@@ -124,7 +124,7 @@ object ModelCatalog {
         val (url, requestBuilder) = when (config.type) {
             // Responses is OpenAI-only; its model listing is identical.
             ProviderType.OPENAI_COMPAT, ProviderType.OPENAI_RESPONSES ->
-                config.baseUrl.trimEnd('/') + "/models" to
+                (cloudflareModelsUrl(config.baseUrl) ?: (config.baseUrl.trimEnd('/') + "/models")) to
                     Request.Builder().apply { if (authed) header("Authorization", "Bearer $apiKey") }
 
             ProviderType.ANTHROPIC -> config.baseUrl.trimEnd('/') + "/v1/models" to
@@ -145,10 +145,25 @@ object ModelCatalog {
         return ProviderHeaders.apply(request.newBuilder(), config).build()
     }
 
+    /**
+     * Cloudflare Workers AI の OpenAI 互換の入口（…/accounts/<id>/ai/v1）には /models が無く 405 になる（12/22 利用者の報告）。
+     * 代わりに同じキーで使えるモデル検索（…/ai/models/search）から、文章を作るモデルを取る。
+     */
+    internal fun cloudflareModelsUrl(baseUrl: String): String? {
+        val m = Regex("""^(https://api\.cloudflare\.com/client/v4/accounts/[^/]+/ai)(/v1)?/?$""").find(baseUrl.trim()) ?: return null
+        return m.groupValues[1] + "/models/search?task=Text%20Generation&per_page=100"
+    }
+
     /** Pure parser, unit-testable without HTTP. */
     internal fun parseCatalog(type: ProviderType, body: String): List<ModelEntry> {
         val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
             ?: return emptyList()
+        // Cloudflare のモデル検索：{"result":[{"name":"@cf/openai/gpt-oss-120b",…}],"success":true}
+        if (root["data"] == null && root["models"] == null) root["result"]?.jsonArrayOrAbsent()?.let { arr ->
+            return arr.mapNotNull { el ->
+                ((el as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }?.let { ModelEntry(it) }
+            }.sortedBy { it.id }
+        }
         return when (type) {
             ProviderType.OPENAI_COMPAT, ProviderType.OPENAI_RESPONSES, ProviderType.ANTHROPIC ->
                 root["data"]?.jsonArrayOrAbsent()?.mapNotNull { el ->
