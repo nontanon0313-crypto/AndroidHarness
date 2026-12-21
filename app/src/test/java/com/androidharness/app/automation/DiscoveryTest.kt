@@ -17,6 +17,9 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("python3 -c \"import emotion\" && echo success"))
         assertTrue(!Discovery.unusableCommand("bash run_ci.sh"))
         assertTrue(!Discovery.unusableCommand("python3 -m unittest discover"))
+        assertTrue(Discovery.unusableCommand("python3 -m unittest discover tests/test_autonomous_loop.py"))
+        assertTrue(!Discovery.unusableCommand("python3 -m unittest discover -s tests -p 'test_*.py'"))
+        assertTrue(!Discovery.unusableCommand("python3 -m unittest tests/test_autonomous_loop.py"))
     }
 
     @Test fun readySoonIgnoresLongWaits() {
