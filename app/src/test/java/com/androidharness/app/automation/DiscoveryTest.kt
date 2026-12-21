@@ -20,6 +20,11 @@ class DiscoveryTest {
         assertTrue(Discovery.unusableCommand("python3 -m unittest discover tests/test_autonomous_loop.py"))
         assertTrue(!Discovery.unusableCommand("python3 -m unittest discover -s tests -p 'test_*.py'"))
         assertTrue(!Discovery.unusableCommand("python3 -m unittest tests/test_autonomous_loop.py"))
+        assertTrue(Discovery.unusableCommand("python3 scripts/export_emotion_csv.py /tmp/emotest 2>&1 && ls /tmp/emotest"))
+        assertTrue(!Discovery.unusableCommand("python3 scripts/export_emotion_csv.py out/emotest && ls out/emotest"))
+        assertTrue(Discovery.unusableCommand("ls a.md && grep -c 'ループ' a.md"))
+        assertTrue(!Discovery.unusableCommand("grep 'ループ' a.md"))
+        assertTrue(!Discovery.unusableCommand("grep -n 'x' notes/tmp/a.md"))
     }
 
     @Test fun readySoonIgnoresLongWaits() {
