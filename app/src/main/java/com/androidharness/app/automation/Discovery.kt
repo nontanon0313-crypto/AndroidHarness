@@ -39,6 +39,8 @@ class Discovery(private val app: HarnessApp) {
     companion object {
         const val LONG_GOAL_ID = "goal-rsi"
         const val MAX_OPEN = 3
+        /** 前もって用意しておく、すぐ動ける自分の作業の数。 */
+        const val READY_TARGET = 2
         const val MIN_WORTH = 0.2
         val DONE = setOf(WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED,
             WorkTimelineRepository.TASK_STATE_REJECTED)
@@ -107,7 +109,9 @@ class Discovery(private val app: HarnessApp) {
         if (goals.isEmpty()) return
         val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
         // 手が空いた＝すぐ動ける自分の作業が無い（待っている中断だけなら空いているとみなす。件数の上限 MAX_OPEN はそのまま）。
-        val idle = mine.none { readySoon(it, now) }
+        // 12/21：次の作業を前もって用意しておく（すぐ動ける自分の作業が 2 件未満なら探す）。今の作業が終わった瞬間に
+        // 次が始められるので、手の空く時間が無くなる。
+        val idle = mine.count { readySoon(it, now) } < READY_TARGET
         val daily = now - prefs().getLong("last_run", 0L) > 24 * 60 * 60_000L
         // 手が空いたとき（自分で作った作業が全部終わった）は、すぐ発見する（12/20：2 時間あけていたので、作業の間が
         // 1〜2 時間空いた）。ただし前回の発見で 1 件も登録できなかったら、10→20→40→80→120 分と間をあけて
@@ -117,7 +121,10 @@ class Discovery(private val app: HarnessApp) {
         if (mine.size >= MAX_OPEN) return note("負荷：自分で作った未完了の作業が ${mine.size} 件あるので発見しない")
         if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")
         prefs().edit().putLong("last_run", now).apply()
-        val reply = app.container.learner.ask(prompt(goals, tasks)) ?: return note("モデルが使えず発見できなかった")
+        // 12/21：前回までに 2 回続けて 1 件も登録できなかったら、目標の下の作業は出尽くしている。探す向きを変えて、
+        // 長期目標の下の学習・自己改善（承認なしで動ける）と、次の中期目標の提案（承認待ち）を求める。
+        val widen = prefs().getInt("empty_runs", 0) >= 2
+        val reply = app.container.learner.ask(prompt(goals, tasks, widen)) ?: return note("モデルが使えず発見できなかった")
         val made = register(reply, goals, tasks, now)
         prefs().edit().putInt("empty_runs", if (made.isEmpty()) prefs().getInt("empty_runs", 0) + 1 else 0).apply()
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
@@ -129,7 +136,7 @@ class Discovery(private val app: HarnessApp) {
         bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 0..29 && !bm.isCharging
     }.getOrDefault(false)
 
-    private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>): String {
+    private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, widen: Boolean = false): String {
         val dao = app.container.dao
         val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
         val check = SelfCheck(app).lastReport().orEmpty()
@@ -173,6 +180,9 @@ class Discovery(private val app: HarnessApp) {
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
                 "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く。text はその出力に現れる文字なので、grep -q や > /dev/null で出力を消さない。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
+            if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
+                "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
+                "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
             append("# 出力（これ以外は書かない）\nJSON の配列だけ：[{\"level\":\"MID|SHORT\",\"parent\":\"目標の id\",\"kind\":\"TASK|LEARNING|IMPROVEMENT\",")
             append("\"title\":\"…（40 字まで）\",\"purpose\":\"…（具体的な手順。400 字まで）\",\"completion\":\"…\",\"checks\":[…],")
             append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0}]。提案が無ければ []。")

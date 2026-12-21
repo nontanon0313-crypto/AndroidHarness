@@ -40,6 +40,8 @@ class SelfDiagnosis(private val app: HarnessApp) {
                 Discovery(app).run { note("手が止まっている（動ける作業が ${(now - since) / 60_000} 分ない）ので発見をやり直す"); maybeRun(force = true) }
             }
         } else prefs().edit().remove("idle_since").apply()
+        // 止まっている時間を測る（15 分ごとの見回りで、動ける作業が無かった時間を足す。日ごとに分けて 7 日分）。
+        recordIdle(now, !active)
 
         // 失敗の原因ごとの件数
         val failed = auto.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED && now - it.updatedAt < 6 * 60 * 60_000L }
@@ -59,6 +61,23 @@ class SelfDiagnosis(private val app: HarnessApp) {
         if (heavy.isNotEmpty()) findings += "1 件で 100 万トークンを超えた作業が ${heavy.size} 件" to tasks.filter { t -> heavy.any { it.taskId == t.id } }
 
         for ((what, evidence) in findings) createDiagnosis(goal, what, evidence, now)
+    }
+
+    private fun recordIdle(now: Long, idle: Boolean) {
+        val p = prefs()
+        val last = p.getLong("idle_last_tick", 0L)
+        p.edit().putLong("idle_last_tick", now).apply()
+        if (!idle || last == 0L) return
+        val minutes = ((now - last) / 60_000L).coerceAtMost(60L) // 見回りが省電力で遅れた分を全部は数えない（1 回 60 分まで）
+        val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
+        p.edit().putLong("idle_$day", p.getLong("idle_$day", 0L) + minutes).apply()
+    }
+
+    /** 日ごとの「動ける作業が無かった」分数（新しい日から 7 日分）。 */
+    fun idleByDay(): List<String> {
+        val p = prefs()
+        return p.all.keys.filter { it.startsWith("idle_") && it.length == 10 }.sortedDescending().take(7)
+            .map { "${it.removePrefix("idle_")} ${p.getLong(it, 0L)} 分" }
     }
 
     fun cause(msg: String): String = SelfDiagnosisCause.of(msg)
