@@ -122,7 +122,10 @@ class ModelScout(
                 LeanMode.setLean(context, (ok + badIndent + limited).map { LeanMode.key(it.providerId, it.model) }.toSet())
                 val top = rotation.first()
                 settings.setActiveSelection(top.providerId, top.model)
-                val targets = rotation.drop(1).take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
+                // 12/21 23:30 定期点検：選んだモデルを切り替え先から外していたため、選び直しの前から動いている作業（起点は前のモデル）が
+                // 新しいモデルへ切り替わると「許された切り替え先の外」で回復できない停止→失敗になった（auto-48f3ff4b）。
+                // 選んだモデルも切り替え先に入れる（同じ選び直しの結果なので、許す範囲は広がらない）。
+                val targets = rotation.distinctBy { it.providerId to it.model }.take(FallbackPolicy.MAX_TARGETS).map { FallbackTarget(it.providerId, it.model) }
                 if (targets.isNotEmpty()) settings.setFallbackPolicy(FallbackPolicy(enabled = true, targets = targets, retries = 2))
                 // 記憶 M4：判断の記録。モデルの使える状況は日々変わるので 2 日で期限。
                 Decisions.record("モデルの選択", top.model, rotation.drop(1).map { it.model } +
@@ -262,7 +265,7 @@ class ModelScout(
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
         /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
         /** 8：優秀さ（初回合格の実績＋事前の見積もり）の順に並べる。DeepSeek・OpenAI のキー登録（12/21）。 */
-        const val VERSION = 9
+        const val VERSION = 10
         const val PRIOR_WEIGHT = 5.0
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
