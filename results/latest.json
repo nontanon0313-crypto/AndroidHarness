@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-21T11:20:53.158926+09:00",
+    "generatedAt": "2026-12-21T11:30:19.406928+09:00",
     "appSha": "5df5c9f",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797819472487,
+    "resumptionLastRun": 1797820137653,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797811205010,
@@ -18,9 +18,9 @@
         "RESEARCH: 1 件、成功 100%、初回合格 100%、平均 190888 トークン・2 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 113,
-    "learned": 101,
+    "learned": 102,
     "health": {
-        "lastTick": 1797819652815,
+        "lastTick": 1797820219075,
         "lastClean": 1797746979739,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 0 件・診断ファイル 0 件を削除",
         "notes": [
@@ -153,10 +153,10 @@
         "GOAL_MID goal-mid-bbd44b71 未着手 親=goal-rsi 点=0.66 仮想世界シミュレーション基盤の構築"
     ],
     "textSimilarity": 0.14999999105930328,
-    "knowledgeCount": 344,
-    "knowledgeByStatus": "ACTIVE=293 RETIRED=34 SUSPECT=17",
-    "linkCount": 376,
-    "linksByRelation": "CONTRADICTS=24 DERIVED_FROM=158 SIMILAR=173 SOLVES=21",
+    "knowledgeCount": 347,
+    "knowledgeByStatus": "ACTIVE=296 RETIRED=34 SUSPECT=17",
+    "linkCount": 384,
+    "linksByRelation": "CONTRADICTS=24 DERIVED_FROM=161 SIMILAR=176 SOLVES=23",
     "contradictions": [
         "k-0f050ada ⇔ k-f4f9d5fc（根拠 auto-2fc6bb7b@1797819428938）",
         "k-1178def5 ⇔ k-0d6fc431（根拠 auto-2ed319bb@1797815875429）",
@@ -170,6 +170,9 @@
         "k-2e636fb0 ⇔ k-3a2444fe（根拠 auto-a04e51e1@1797774171134）"
     ],
     "knowledge": [
+        "k-24e1ec67 ACTIVE DECISION_RULE c=0.30 0/0 [CODE shell command import emotion json roundtrip] `python3 -c \"...\"` でインポートとラウンドトリップ検証を実行し、終了コードが 0 かつ標準出力に期待文字列（例: 'OK'）が出たら、モジュールは初回合格とみなし、追加の単体テストは省略できる。",
+        "k-993841ce ACTIVE PROCEDURE c=0.30 0/0 [CODE EmotionState to_dict from_dict] データクラスのシリアライズ整合性は、インスタンス → `to_dict` → `json.dumps` → `json.loads` → `from_dict` のラウンドトリップを実行し、元の JSON 文字列と再生成した文字列が一致することを `assert` で確認することで簡易的に検証できる。",
+        "k-247c6885 ACTIVE PITFALL c=0.30 0/0 [CODE emotion.py emotion] トップレベルの `emotion.py` と同名のパッケージディレクトリ `emotion/` が同時に存在すると、`import emotion` はパッケージを優先して読み込み、期待した関数やクラスが見つからず AttributeError が発生する。",
         "k-0f050ada ACTIVE DECISION_RULE c=0.30 0/0 [CODE read_file world.py] read_file で世界ファイルを読み出した最初の実行の出力が期待文字（例：'A','#'）と一致したら、そのまま SUCCESS と判定する。",
         "k-52a4af52 ACTIVE PITFALL c=0.30 0/0 [CODE list_dir . → read_file world.py → grep class World] world.py と world/ パッケージが同居すると from world import World が ImportError になる。__init__.py を追加してパッケージ化するか、from world.world import World に修正する。",
         "k-385c56f5 ACTIVE PITFALL c=0.30 2/2 [CODE import] テスト側のインポートパスが実装ファイルの配置と合っていないと `ImportError` が発生する。`src/emotion_state.py` をテストから利用する場合は `from src.emotion_state import EmotionState, validate_emotion_range` のようにプロジェクトルートを基準にインポートする必要がある。",
@@ -316,10 +319,7 @@
         "k-e8522a5f ACTIVE DECISION_RULE c=0.30 0/0 [CODE self-diagnosis-selfdiag grep] grepで「^## (原因|対策|起きたこと|プログラムの提案)」が4件ヒットすれば自己診断ファイルの確認は完了。",
         "k-452c7980 ACTIVE PITFALL c=0.30 1/1 [CODE shell] shell 実行時に separate sandbox でネットワークが無く、コードのインデント確認や実行結果の読み取りができず、エラー原因の切り分けが困難になる。",
         "k-7adb5e88 ACTIVE DECISION_RULE c=0.30 1/1 [CODE shell] shell 実行で exit code が 0 かつ stdout の JSON デコード結果が期待した合計値（例: 17）であれば、再実行や追加検証を行わず作業完了と判定できる。",
-        "k-37243cd0 ACTIVE PITFALL c=0.30 0/0 [CODE shell \"python3 -m pytest -q\"] Android のサンドボックスでは pytest ラッパーより `python3 -m pytest` を直接呼び出す方が確実。ラッパーが機能しない場合は、`python3 -m pytest -q` に切り替えて実行し、パスやモジュール検索が正しく行われるか確認する。",
-        "k-b35e5100 ACTIVE PITFALL c=0.30 0/2 [CODE write_file] write_file でコードを上書きした直後に内容を確認せずに次のステップへ進むと、文字化けや構文エラーが残りコンパイルが失敗する。",
-        "k-348bb49c ACTIVE PITFALL c=0.30 0/1 [CODE token] トークン使用量が上限に達するとタスクが強制終了するため、作業はトークン上限を意識して小分けにし、進行中に残量をモニタリングする必要がある。",
-        "k-b2b5a9b5 ACTIVE PITFALL c=0.30 0/2 [CODE shell world/world.py] shell コマンド実行時に作業ディレクトリが期待とずれ、`ls world/world.py` などのパスが見つからずエラーになる。"
+        "k-37243cd0 ACTIVE PITFALL c=0.30 0/0 [CODE shell \"python3 -m pytest -q\"] Android のサンドボックスでは pytest ラッパーより `python3 -m pytest` を直接呼び出す方が確実。ラッパーが機能しない場合は、`python3 -m pytest -q` に切り替えて実行し、パスやモジュール検索が正しく行われるか確認する。"
     ],
     "retrievals": [
         "auto-5eaa4aa6 結果=SUCCESS 入れた=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-cc205f9e:KEYWORD+GOAL,k-385c56f5:TRIAL 除外=矛盾で負け=10 候補=k-1ef0c0c5:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-c1bb244f:KEYWORD+GOAL+LINK,k-cc205f9e:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-0d8ec0e1:KEYWORD+GOAL+LINK,k-57ae710a:KEYWORD+GOAL+LINK,k-d58b9ff5:KEYWORD+GOAL+LINK,k-385c56f5:KEYWORD+GOAL+LINK,k-c758365e:KEYWORD+GOAL+LINK,k-278b5205:GOAL+LINK,k-",
