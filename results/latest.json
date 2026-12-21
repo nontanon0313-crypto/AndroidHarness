@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-21T21:19:17.693614+09:00",
+    "generatedAt": "2026-12-21T21:20:37.775817+09:00",
     "appSha": "eabc8de",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797855544558,
+    "resumptionLastRun": 1797855564352,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797852313022,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 182,
-    "learned": 166,
+    "learned": 167,
     "health": {
-        "lastTick": 1797855556803,
+        "lastTick": 1797855637196,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -74,14 +74,14 @@
         "MINUTES：範囲（25〜75%）に入った 18/33（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/21 完了 68/99・初回合格 33%・同時 平均 0.4 最大 1・提供元 平均 0.4・成功 1 件 652k トークン・止まり 25 分",
+        "12/21 完了 68/99・初回合格 33%・同時 平均 0.4 最大 1・提供元 平均 0.4・成功 1 件 652k トークン・止まり 26 分",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分",
         "12/18 完了 15/15・初回合格 60%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 93k トークン・止まり 0 分",
         "12/17 完了 24/24・初回合格 87%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 266k トークン・止まり 0 分"
     ],
     "idleMinutes": [
-        "12/21 25 分"
+        "12/21 26 分"
     ],
     "discovery": [
         "12/21 18:51 発見：候補から 1 件を登録（イベントバスpublish関数追加）",
@@ -238,7 +238,7 @@
         "TASK auto-7099dffd 完了 親=goal-mid-bbef460d 点=0.60 EventBus 履歴制限機能の実装とテスト",
         "TASK auto-7648e230 完了 親=goal-mid-30008258 点=0.58 EmotionState クリップ関数の単体テスト",
         "IMPROVEMENT auto-07840790 完了 親=goal-rsi 点=0.63 自己失敗ログ集計スクリプトの作成",
-        "TASK auto-3b5d09c4 進行中 親=goal-mid-6ca38a1b 点=0.58 World クラスの状態リセット関数とテスト",
+        "TASK auto-3b5d09c4 中断 親=goal-mid-6ca38a1b 点=0.58 World クラスの状態リセット関数とテスト",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
         "GOAL_MID goal-mid-30008258 未着手 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
         "GOAL_MID goal-mid-6ca38a1b 未着手 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
@@ -247,10 +247,10 @@
         "GOAL_MID goal-mid-873d7287 未着手 親=goal-rsi 点=0.60 自動テスト CI スクリプト作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 502,
-    "knowledgeByStatus": "ACTIVE=441 SUSPECT=24 RETIRED=37",
-    "linkCount": 731,
-    "linksByRelation": "CONTRADICTS=46 DERIVED_FROM=304 SIMILAR=330 SOLVES=51",
+    "knowledgeCount": 505,
+    "knowledgeByStatus": "ACTIVE=444 SUSPECT=24 RETIRED=37",
+    "linkCount": 739,
+    "linksByRelation": "CONTRADICTS=46 DERIVED_FROM=307 SIMILAR=333 SOLVES=53",
     "contradictions": [
         "k-61b8b2e8 ⇔ k-acabff9d（根拠 auto-7099dffd@1797854761360）",
         "k-b8341ef7 ⇔ k-d370f248（根拠 auto-c2203b4c@1797851001713）",
@@ -264,6 +264,9 @@
         "k-67f88bed ⇔ k-aef7608b（根拠 auto-6578a0e9@1797834115761）"
     ],
     "knowledge": [
+        "k-f894f3b2 ACTIVE FACT c=0.30 0/0 [CODE World.step] `World.step` のシグネチャは `def step(self) -> list:` であり、テストは戻り値が list 型（空リストでも可）であることを前提にしている。`None` を返すと型不一致で失敗するので、必ず `[]` などのリストを返す実装にする。",
+        "k-f03e2f48 ACTIVE PROCEDURE c=0.30 0/0 [CODE World.step] コード変更後は `python3 -m py_compile <対象ファイル>` を実行し、標準出力に `COMPILE_OK` が出たことを確認してからテスト (`pytest` や `unittest`) を走らせる。コンパイルエラーはテスト実行前に早期検出できる。",
+        "k-c6e92fcb ACTIVE PITFALL c=0.30 0/0 [CODE World.step] テスト実行時に `world.py` と同名の `world/` パッケージが存在すると、デフォルトの import パスがパッケージを優先し `ImportError` が起きやすい。`PYTHONPATH` をテスト実行直前に `PYTHONPATH=..`（または `$PWD/../..`）に設定してモジュール側のディレクトリを優先させる必要がある。",
         "k-c681d56c ACTIVE DECISION_RULE c=0.30 0/0 [GIT ci.yml] CI ワークフローに期待したテストコマンドが正しく記述されたかは、`grep \"python3 -m unittest discover\" .github/workflows/ci.yml` で検索し、ヒットすれば成功と判定する。",
         "k-f5fd8803 ACTIVE PROCEDURE c=0.30 0/0 [GIT ci.yml] GitHub Actions のワークフローファイルは必ずリポジトリ直下の `.github/workflows/` ディレクトリに配置し、拡張子は `.yml` とする。配置後は `git add .github/workflows/ci.yml && git commit -m \"Add CI workflow\"` でステージング・コミットし、push すれば CI が有効になる。",
         "k-e57b3fc3 ACTIVE PITFALL c=0.30 0/0 [GIT run_ci.sh] GitHub Actions 用のシェルスクリプト (run_ci.sh) は実行権限を付与し (chmod +x) かつ先頭に正しい shebang (#!/bin/sh) を入れないと、ローカルで `./run_ci.sh` を呼び出した際に exit=126 となり失敗する。",
@@ -410,10 +413,7 @@
         "k-46bd84ad ACTIVE FACT c=0.30 1/1 [RESEARCH world.py map_to_rows] world.py の 94 行目に def map_to_rows(self) が既に存在するため、重複実装タスクとして失敗する。実装前に grep -rn \"def map_to_rows\" --include=*.py . で存在を確認する。",
         "k-c18e0913 ACTIVE PITFALL c=0.30 0/0 [CODE 感情状態データクラスの値範囲研究 world.py world/ from world import World __init__.py] 世界用ディレクトリ world/ とトップレベルファイル world.py が同名で存在すると、from world import World が正しいモジュールを参照せず ImportError。",
         "k-4afa8d3b ACTIVE PITFALL c=0.30 0/0 [CODE 感情状態データクラスの値範囲研究 emotion.py validate_emotion_range 0.0-1.0 vs 0.0-10.0] validate_emotion_range で属性値の範囲チェックが 0.0〜1.0 と誤設定されており、実際は 0.0〜10.0 であるため ValueError が誤発散。",
-        "k-6f2307bb ACTIVE PITFALL c=0.30 0/0 [CODE ascii_visualizer wc -l 100行 制約] 100 行以内の制約で `ascii_visualizer.py` が 99～100 行と境界付近を往復し、空行の追加・削除で `wc -l` の結果が変わり最終確認まで手戻りがあった。対策：行数制限のあるファイルは編集後必ず `wc -l` で再計測し、制約ギリギリではなく余裕を持って収める。",
-        "d-665d37e6-1797842272303 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-bbef460d] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「シミュレーション用イベントバスの設計・実装」の確認の方法",
-        "k-289e90ba ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH self-diagnosis-selfdiag-12211558.md] self-diagnosis-selfdiag-12211558.md には ## 起きたこと、## 原因、## 対策（作業の進め方）、## プログラムの提案 の見出しで書く。",
-        "k-ddd2a8aa ACTIVE FACT c=0.30 0/0 [RESEARCH repo_browser.print_tree list_dir read_file grep] repo_browser.print_tree など request.tools に無いツールを呼ぶと Tool call validation failed でタスクが回復不能に停止する。無い場合は list_dir / read_file / grep で代替する。"
+        "k-6f2307bb ACTIVE PITFALL c=0.30 0/0 [CODE ascii_visualizer wc -l 100行 制約] 100 行以内の制約で `ascii_visualizer.py` が 99～100 行と境界付近を往復し、空行の追加・削除で `wc -l` の結果が変わり最終確認まで手戻りがあった。対策：行数制限のあるファイルは編集後必ず `wc -l` で再計測し、制約ギリギリではなく余裕を持って収める。"
     ],
     "retrievals": [
         "auto-3b5d09c4 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=3,矛盾で負け=23 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-80aabc1d:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-ac4916ab:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL",
@@ -787,16 +787,24 @@
         {
             "id": "auto-3b5d09c4",
             "title": "World クラスの状態リセット関数とテスト",
-            "state": "進行中",
+            "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797855544562,
+            "updatedAt": 1797855564210,
             "workspaceKind": "EXECUTOR",
-            "models": "scaledown/toolcall:free=1489957/52",
-            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\":\\\\\\\"World\\\\u30af\\\\u30e9\\\\u30b9\\\\u306ereset\\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\"}\n← todo_write（誤り） Invalid todos JSON: expected an array of {content, status} objects. [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 test_world_reset.py\\\",\\\"timeout_seconds\\\":30}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
+            "models": "scaledown/toolcall:free=1527087/53",
+            "trace": "→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\":\\\\\\\"World\\\\u30af\\\\u30e9\\\\u30b9\\\\u306ereset\\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\"}\n← todo_write（誤り） Invalid todos JSON: expected an array of {content, status} objects. [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 test_world_reset.py\\\",\\\"timeout_seconds\\\":30}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"...\\n----------------------------------------------------------------------\\nRan 3 tests in 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"World \\\\u30af\\\\u30e9\\\\u30b9\\\\u306e reset \\\\u30e1\\\\u30bd\\\\u30c3\\\\u30c9\\\\u3068\\\\u30c6\\\\u30b9\\\\u30c8\\\\u3092\\\\u4f5c\\\\u6210\\\\u30fb\\\\u5b9f\\\\u884c\\\\u3059\\\\u308b\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}",
             "children": [],
             "verifications": [],
-            "errors": []
+            "errors": [
+                {
+                    "at": 1797855564219,
+                    "stage": "実行",
+                    "class": "TASK_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「World クラスの状態リセット関数とテスト」: 使用量の上限（Token limit reached）1 回目"
+                }
+            ]
         },
         {
             "id": "auto-b1168c54",
