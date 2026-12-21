@@ -72,6 +72,8 @@ class ModelScout(
                     .take(PER_PROVIDER)
                 for (m in models) results += probe(cfg, key, m)
             }
+            // 404 はモデルの提供終了。覚えておき、次から試さない。
+            results.filter { it.error.orEmpty().startsWith("404") }.forEach { markDead(it.providerId, it.model) }
             prefs().edit().putString("results", json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), results))
                 .putLong("run_at", System.currentTimeMillis()).putInt("version", VERSION).apply()
             // 字下げを崩すモデルは外さず、組み込みの無料の後ろに回す（12/20 点検：scaledown/toolcall-fast が大半を担った
@@ -122,8 +124,17 @@ class ModelScout(
                 "lyria", "orpheus", "imagen", "veo", "research", "antigravity", "computer-use", "live", "native-audio", "robotics")
                 .any { it in m }) return false
         if (cfg.type == com.androidharness.app.llm.ProviderType.GEMINI && !(m.startsWith("gemini") || m.startsWith("models/gemini"))) return false
+        // 12/21：Gemini の無料枠では pro 系の割り当てが 0（毎回 429 "exceeded your current quota"）。無料で使える flash・flash-lite を試す。
+        if (cfg.type == com.androidharness.app.llm.ProviderType.GEMINI && "pro" in m) return false
+        // 前に 404（提供が終わったモデル）だったものは試さない（6 枠を無駄にしていた：gemini-2.5-flash など）。
+        if ("${cfg.id}|$model" in deadModels()) return false
         if ("openrouter" in cfg.baseUrl.lowercase()) return m.endsWith(":free")
         return true
+    }
+
+    private fun deadModels(): Set<String> = prefs().getStringSet("dead", emptySet()).orEmpty()
+    private fun markDead(providerId: String, model: String) {
+        prefs().edit().putStringSet("dead", (deadModels() + "$providerId|$model").toList().takeLast(200).toSet()).apply()
     }
 
     /** 強さの目安：名前にある規模（例 70b・235b）。無いものは 30 とみなす。大きいほど上。 */
@@ -191,7 +202,8 @@ class ModelScout(
         /** 3：判断の記録を始めた（12/19）。 */
         /** 4：字下げを保てるかも確かめる（12/20）。 */
         /** 5：利用者が Mistral のキーを登録した（12/21）。起動時に選び直して切り替え先に入れる。 */
-        const val VERSION = 5
+        /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
+        const val VERSION = 6
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
         const val INDENT_SAMPLE = "def f(x):\n    if x:\n        return 1\n    return 0"
