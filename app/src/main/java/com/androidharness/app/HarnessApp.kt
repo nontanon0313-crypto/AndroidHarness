@@ -168,7 +168,7 @@ class HarnessApp : Application() {
             com.androidharness.app.llm.ModelCooldown.enabled = true
             com.androidharness.app.automation.KnowledgeBase.appContext = this@HarnessApp
             // 1 日に 1 回、使えるモデルを探して選び直す（サービスの提供終了や無料枠の変更に追従する）。
-            if (System.currentTimeMillis() - container.modelScout.lastRunAt() > 24 * 60 * 60_000L) {
+            if (System.currentTimeMillis() - container.modelScout.lastRunAt() > 24 * 60 * 60_000L || container.modelScout.providersChanged()) {
                 runCatching { container.modelScout.run(apply = true) }
             }
             com.androidharness.app.agent.PlanApproval.notifier = { ctx, parent, titles -> com.androidharness.app.agent.PlanApproval.post(ctx, parent, titles) }

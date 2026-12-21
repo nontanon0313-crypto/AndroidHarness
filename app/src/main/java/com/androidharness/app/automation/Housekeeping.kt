@@ -106,6 +106,12 @@ class Housekeeping(private val app: HarnessApp) {
      */
     private suspend fun watchQuota(now: Long) {
         val p = prefs()
+        // 12/22：利用者が提供元を追加・変更したら、次の見回り（15 分以内）で全モデルを試す。
+        if (app.container.modelScout.providersChanged()) {
+            val r = runCatching { app.container.modelScout.run() }.getOrElse { "失敗: ${it.message}" }
+            note("提供元が追加・変更されたので、使えるモデルを探し直した：${r.take(160)}")
+            return
+        }
         if (com.androidharness.app.llm.ModelCooldown.allLimitedSince(60 * 60_000L) < 3) {
             p.edit().remove("quota_dry_since").apply(); return
         }

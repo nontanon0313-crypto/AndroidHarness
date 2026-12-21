@@ -59,6 +59,12 @@ class ModelScout(
 
     private fun prefs() = context.getSharedPreferences("model_scout", Context.MODE_PRIVATE)
 
+    /** 有効な提供元の組（id とアドレス）。前回の選び直しから変わったら（利用者が追加した等）すぐ選び直す（12/22）。 */
+    private suspend fun providersSig(): String = providers.providers.first().filter { it.enabled }
+        .map { it.id + "@" + it.baseUrl }.sorted().joinToString(",").hashCode().toString()
+
+    suspend fun providersChanged(): Boolean = runCatching { prefs().getString("providers_sig", null) != providersSig() }.getOrDefault(false)
+
     /** 試して選ぶ。[apply] が true なら、使うモデルと切り替え先を設定する。結果の要約を返す。 */
     suspend fun run(apply: Boolean = true): String = lock.withLock {
         withContext(Dispatchers.IO) {
@@ -97,7 +103,8 @@ class ModelScout(
             // 404 はモデルの提供終了。覚えておき、次から試さない。
             results.filter { it.error.orEmpty().startsWith("404") }.forEach { markDead(it.providerId, it.model) }
             prefs().edit().putString("results", json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), results))
-                .putLong("run_at", System.currentTimeMillis()).putInt("version", VERSION).apply()
+                .putLong("run_at", System.currentTimeMillis()).putInt("version", VERSION)
+                .putString("providers_sig", runCatching { providersSig() }.getOrNull()).apply()
             // 字下げを崩すモデルは外さず、組み込みの無料の後ろに回す（12/20 点検：scaledown/toolcall-fast が大半を担った
             // 2 作業で、引数の字下げが空白 1 つに潰れ IndentationError を何十回も繰り返した）。
             // 12/21 利用者：使う順番は優秀なモデルから。優秀さ＝自分の作業での初回合格率（実績）。実績が少ないうちは
