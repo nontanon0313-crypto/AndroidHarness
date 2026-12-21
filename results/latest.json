@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T17:59:26.673123+09:00",
+    "generatedAt": "2026-12-21T18:01:37.620969+09:00",
     "appSha": "35f4cd7",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 2 件、成功 100%、初回合格 100%、平均 238594 トークン・0 分、失敗 []、モデル別 {kilo-auto/free=2/2}"
     ],
     "experiences": 141,
-    "learned": 126,
+    "learned": 127,
     "health": {
-        "lastTick": 1797843566453,
+        "lastTick": 1797843697294,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -191,11 +191,12 @@
         "GOAL_MID goal-mid-bbef460d 未着手 親=goal-rsi 点=0.64 シミュレーション用イベントバスの設計・実装"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 413,
-    "knowledgeByStatus": "ACTIVE=355 SUSPECT=21 RETIRED=37",
-    "linkCount": 553,
-    "linksByRelation": "CONTRADICTS=39 DERIVED_FROM=222 SIMILAR=247 SOLVES=45",
+    "knowledgeCount": 416,
+    "knowledgeByStatus": "ACTIVE=358 SUSPECT=21 RETIRED=37",
+    "linkCount": 562,
+    "linksByRelation": "CONTRADICTS=40 DERIVED_FROM=225 SIMILAR=250 SOLVES=47",
     "contradictions": [
+        "k-c87f39ff ⇔ k-30061cdb（根拠 auto-8868db77@1797832015521）",
         "k-1a61dbfd ⇔ k-4b9ca481（根拠 auto-6578a0e9@1797834115761）",
         "k-604d2a98 ⇔ k-c8410f4e（根拠 auto-6578a0e9@1797834115761）",
         "k-67f88bed ⇔ k-aef7608b（根拠 auto-6578a0e9@1797834115761）",
@@ -204,10 +205,12 @@
         "k-78a8b6d8 ⇔ k-d1b290d8（根拠 auto-cfc7933b@1797831977249）",
         "k-54242758 ⇔ k-61b83eef（根拠 auto-cfc7933b@1797831977249）",
         "k-4b9ca481 ⇔ k-c8410f4e（根拠 auto-cfc7933b@1797831977249）",
-        "k-4b9ca481 ⇔ k-61b83eef（根拠 auto-cfc7933b@1797831977249）",
-        "k-8e02b543 ⇔ k-b2a4d4c8（根拠 auto-7d9af1fb@1797821278465）"
+        "k-4b9ca481 ⇔ k-61b83eef（根拠 auto-cfc7933b@1797831977249）"
     ],
     "knowledge": [
+        "k-d64d1dbc ACTIVE PROCEDURE c=0.30 0/0 [CODE test_world.py] テスト作成後は `shell` で実行し、終了コードが 0 で stdout に `PASSED <testname>` が含まれることを確認することで、初回合格かつ成功と判定できる。",
+        "k-368bb27d ACTIVE PITFALL c=0.30 0/0 [CODE pytest.py test_world.py] pytest がインストールできない環境では、プロジェクトに同梱した最小実装の `pytest.py` シムを用いて `python3 pytest.py <testfile>` を実行しなければ、テスト実行が失敗して verification が滞る。",
+        "k-c87f39ff ACTIVE PROCEDURE c=0.30 0/0 [CODE World.step test_world.py] World.step のテストを作成する際は、テストファイルを 100 行以内に収め、`wc -l <filename>` で行数を確認し、`def test_…` の関数名で pytest 互換の plain assert を記述する。",
         "k-c72b0886 ACTIVE PROCEDURE c=0.30 0/0 [CODE event_bus.py] 実装後は `wc -l` で行数確認し、`python3` で実行、さらに ast を用いてクラスに publish/subscribe/unsubscribe と Event クラスが存在することを検証する。",
         "k-b76825fe ACTIVE PITFALL c=0.30 0/0 [CODE event_bus.py] publish 時にハンドラが例外を送出しても、他のハンドラが止まらないように each ハンドラを try/except で個別に捕捉する必要がある。",
         "k-d52ac37f ACTIVE PROCEDURE c=0.30 0/0 [CODE event_bus.py] EventBus の実装では、イベント種別ごとにハンドラのリストを保持し、publish 時はそのリストのコピーを走査して登録・解除の影響を回避する。",
@@ -354,10 +357,7 @@
         "k-ddcb7af8 ACTIVE PITFALL c=0.30 0/0 [CODE write_file search_files] テストファイル search_files で 'test_emotion_state' と検索しても見つからず、結果として write_file で重複作成。ファイル存在確認前に search_files を実行し、同じ名前があればパスを統一する。",
         "k-880cd02a ACTIVE PITFALL c=0.30 1/1 [CODE agent_move.py grep] 検証コマンド `python3 agent_move.py | grep -q 'position'` が失敗するのは、スクリプトの出力にキーワード \"position\" が含まれていない、または標準エラーに出力されている場合がある。必要な情報は標準出力の最初の行に明示的に `print('position')` などを書き、または `2>&1` でエラー出力も含めて grep する。",
         "k-eac1608f ACTIVE PITFALL c=0.30 1/1 [CODE shell /workspace] sandbox の cwd は /workspace ではなく tasks 配下の別パス。`cd /workspace` は失敗するので `pwd` と相対パスで実行する。",
-        "k-e69d360c ACTIVE PITFALL c=0.30 0/0 [CODE write_file agent_move.py] write_file が作成したスクリプトはデフォルトで 600 権限になるため、検証用アプリが読み取れず出力が空になることがある。作成直後に `chmod 644 <ファイル>` で他ユーザー読み取り可能にしてから検証する。",
-        "k-832e7e7b RETIRED PITFALL c=0.31 5/16 [CODE world.py grep] World クラスに `entities` 属性が無いとテストで \"'World' object has no attribute 'entities'\" が発生し失敗する。実装側で属性名をテストと合わせる必要がある。",
-        "k-55069fb6 ACTIVE PITFALL c=0.30 0/0 [CODE 実行・read_file] 初回実行後に読み取りした出力が期待した数値と一致しない場合、再実行や追加検証をせずに完了と判定しないこと。",
-        "k-4536a799 ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_world_step.py unittest] コードを書き換えた直後に全テストを走らせると、他のテストが新実装に依存して失敗することがある。対策は変更対象のテストだけを先に実行し、問題なければ全テストを実施する。"
+        "k-e69d360c ACTIVE PITFALL c=0.30 0/0 [CODE write_file agent_move.py] write_file が作成したスクリプトはデフォルトで 600 権限になるため、検証用アプリが読み取れず出力が空になることがある。作成直後に `chmod 644 <ファイル>` で他ユーザー読み取り可能にしてから検証する。"
     ],
     "retrievals": [
         "auto-e7e49dcf 結果=作業中 入れた=k-16f2a6e9:GOAL+LINK,k-942eceac:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-49a17bff:KEYWORD+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=4,矛盾で負け=17 候補=k-16f2a6e9:GOAL+LINK,k-942eceac:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-49a17bff:KEYWORD+GOAL+LINK,k-77d956cd:KEYWORD+GOAL+LINK,k-7dd3e5b3:KEYWORD+LINK,k-72415c37:KEYWORD+LINK,k-2699422a:GOAL+LINK,k-247c6885:GOAL+LINK,k-292342c7:KEYWORD+GOAL,k-4ebeabba:GOAL+LINK,k-432cc26c:GOAL+LINK,k-67f88bed:GOAL+LINK",
