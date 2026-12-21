@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-22T00:54:35.714133+09:00",
+    "generatedAt": "2026-12-22T00:56:12.881465+09:00",
     "appSha": "21c53f9",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797868227270,
+    "resumptionLastRun": 1797868534405,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797866651426,
@@ -20,7 +20,7 @@
     "experiences": 195,
     "learned": 181,
     "health": {
-        "lastTick": 1797868475495,
+        "lastTick": 1797868572521,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -77,7 +77,7 @@
         "MINUTES：範囲（25〜75%）に入った 25/46（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/22 完了 0/4・初回合格 0%・同時 平均 1.0 最大 3・提供元 平均 0.6・成功 1 件 － トークン・止まり 0 分",
+        "12/22 完了 0/4・初回合格 0%・同時 平均 0.9 最大 3・提供元 平均 0.6・成功 1 件 － トークン・止まり 0 分",
         "12/21 完了 75/108・初回合格 32%・同時 平均 0.4 最大 5・提供元 平均 0.2・成功 1 件 670k トークン・止まり 41 分",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分",
@@ -88,7 +88,6 @@
         "12/21 41 分"
     ],
     "discovery": [
-        "12/21 21:03 発見：候補から 4 件を登録（EventBus 履歴制限機能の実装とテスト・EmotionState クリップ関数の単体テスト・自己失敗ログ集計スクリプトの作成・World クラスの状態リセット関数とテスト）",
         "12/21 21:14 発見：候補から 0 件を登録（）",
         "12/21 21:23 発見：候補から 0 件を登録（）",
         "12/21 21:50 発見：候補から 2 件を登録（失敗ログ自動分析スクリプトと検証テンプレート作成・感情モジュールの減衰機能と CSV エクスポート統合）",
@@ -117,7 +116,8 @@
         "12/22 00:46 発見：候補から 3 件を登録（感情減衰ロジック最小実装（10分）・World クラスのステップ最小関数実装（15分）・run_ci.sh 最小実装（5分））",
         "12/22 00:49 負荷：自分で作った未完了の作業が 9 件（いまの上限 8）あるので発見しない",
         "12/22 00:51 負荷：自分で作った未完了の作業が 9 件（いまの上限 8）あるので発見しない",
-        "12/22 00:54 負荷：自分で作った未完了の作業が 9 件（いまの上限 8）あるので発見しない"
+        "12/22 00:54 負荷：自分で作った未完了の作業が 9 件（いまの上限 8）あるので発見しない",
+        "12/22 00:56 負荷：自分で作った未完了の作業が 9 件（いまの上限 8）あるので発見しない"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
@@ -441,8 +441,8 @@
     ],
     "retrievals": [
         "auto-f3270942 結果=作業中 入れた=k-8dc97e00:KEYWORD+TEXT+GOAL,k-f05fac83:KEYWORD+GOAL,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-57683d35:TRIAL 除外=種類が違う=1,矛盾で負け=27 候補=k-8dc97e00:KEYWORD+TEXT+GOAL,k-f05fac83:KEYWORD+GOAL,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-4cb88aa3:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-33325ff1:KEYWORD+GOAL+LINK,k-993841ce:KEYWORD+GOAL+LINK,k-0b7f75c1:KEYWORD+GOAL,k-5c23a943:KEYWORD+GOAL,k-6f",
-        "auto-0d6f676c 結果=作業中 入れた=なし 除外=種類が違う=3,矛盾で負け=25,対照群=1 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+TEXT+GOAL,k-7fbc64e3:KEYWORD+TEXT+GOAL+LINK,k-b7369564:KEYWORD+TEXT+GOAL+LINK,k-82c4a12b:KEYWORD+TEXT+GOAL+LINK,k-61b83eef:KEYWORD+TEXT+GOAL+LINK,k-c681d56c:KEYWORD+TEXT+GOAL,k-c8410f4e:KEYWORD+TEXT+GOAL+LINK,k-1a61dbfd:KEYWORD+GOAL+LINK,k-d7ba652c:KEY",
         "auto-89aae317 結果=作業中 入れた=k-f8fac710:KEYWORD+GOAL+LINK,k-c6e92fcb:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=25 候補=k-f8fac710:KEYWORD+GOAL+LINK,k-c6e92fcb:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-29003f5d:KEYWORD+GOAL,k-f894f3b2:KEYWORD+GOAL,k-b74f29bb:KEYWORD+GOAL+LINK,k-5a5d6120:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-c87f39ff:KEYWORD+GOAL+LINK",
+        "auto-0d6f676c 結果=作業中 入れた=なし 除外=種類が違う=3,矛盾で負け=25,対照群=1 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+TEXT+GOAL,k-7fbc64e3:KEYWORD+TEXT+GOAL+LINK,k-b7369564:KEYWORD+TEXT+GOAL+LINK,k-82c4a12b:KEYWORD+TEXT+GOAL+LINK,k-61b83eef:KEYWORD+TEXT+GOAL+LINK,k-c681d56c:KEYWORD+TEXT+GOAL,k-c8410f4e:KEYWORD+TEXT+GOAL+LINK,k-1a61dbfd:KEYWORD+GOAL+LINK,k-d7ba652c:KEY",
         "auto-f3270942 結果=作業中 入れた=k-8dc97e00:KEYWORD+TEXT+GOAL,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-4cb88aa3:KEYWORD+GOAL+LINK,k-57683d35:TRIAL 除外=種類が違う=1,矛盾で負け=27 候補=k-8dc97e00:KEYWORD+TEXT+GOAL,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-4cb88aa3:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-33325ff1:KEYWORD+GOAL+LINK,k-993841ce:KEYWORD+GOAL+LINK,k-0b7f75c1:KEYWORD+GOAL,k-5c23a943:KEYWORD+GOAL,k-6fe94e93:KEYWORD+GOAL,k-cc",
         "auto-f5d8f0c0 結果=FAIL 入れた=なし 除外=種類が違う=1,矛盾で負け=27,対照群=1 候補=k-8dc97e00:KEYWORD+TEXT+GOAL,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-4cb88aa3:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-33325ff1:KEYWORD+GOAL+LINK,k-0b7f75c1:KEYWORD+GOAL,k-5c23a943:KEYWORD+GOAL,k-6fe94e93:KEYWORD+GOAL,k-cc205f9e:KEYWORD+GOAL,k-8c942c1",
         "auto-90ddc294 結果=FAIL 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-f5fd8803:KEYWORD+GOAL+LINK,k-e57b3fc3:KEYWORD+GOAL+LINK,k-c681d56c:KEYWORD+GOAL,k-1d571613:TRIAL 除外=種類が違う=3,矛盾で負け=25 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-f5fd8803:KEYWORD+GOAL+LINK,k-e57b3fc3:KEYWORD+GOAL+LINK,k-c681d56c:KEYWORD+GOAL,k-d370f248:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-32743fac:KEYWORD+GOAL+LINK,k-61b83eef:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+GOAL,k-d3b88250:KEYWORD+GOAL,k-c8410f4e:KEYWORD+GOAL+L",
@@ -820,7 +820,7 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797868227200,
+            "updatedAt": 1797868534336,
             "workspaceKind": "EXECUTOR",
             "models": "kilo-auto/free=387066/11",
             "trace": "← list_dir (empty directory) [took 0.1s]\n→ shell {\\\"command\\\":\\\"pwd && ls -la\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\ntotal 30309\\ndrwxr-xr〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 -c \\\\\\\"import emotion; print(emotion.__file__)\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/emotion/__init__.py\" [〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"emotion/__init__.py\\\"}\n→ list_dir {\\\"path\\\":\\\"emotion\\\"}\n← list_dir __pycache__/ __init__.py introspection.py logger.py logging.py state.py [took 0.1s]\n← read_file 1\t\"\"\"感情モジュールの公開API。 2\t 3\tルートの emotion.py に定義された EmotionState（値範囲 0-10）を 4\tパッケージからも利用できるよう再エクスポートする。 5\t\"\"\" 6\t 7\timport importlib.util 8\tfrom pathlib import Path 9\t 10\t_E = importlib.util.spec_from_file〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"from emotion import EmotionState; s=EmotionState(1.0); s._decay(1.0); assert s.value < 1.0; print('success')\\\\\\\"\\\",\\\"cwd\\\":\\\"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1, in <module>\\n    from emoti〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import emotion; print(emotion.__file__); from emotion import EmotionState; print('import OK')\\\\\\\"\\\",\\\"cwd\\\":\\\"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1, in <module>\\n    import emo〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"from emotion import EmotionState; s=EmotionState(1.0); s._decay(1.0); assert s.value < 1.0; print('success')\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"success\" [took 0.4s]",
@@ -844,7 +844,7 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797868201137,
+            "updatedAt": 1797868509113,
             "workspaceKind": "EXECUTOR",
             "models": "kilo-auto/free=466042/17",
             "trace": "← list_dir __pycache__/ __init__.py engine.py entity.py main.py simulation.py visualization.py visualize.py world.py [took 0.0s]\n→ shell {\\\"command\\\":\\\"cd /workspace && python3 -c \\\\\\\"from world import World; w=World(); assert w.step() == 1; print('success')\\\\\\\"\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: cd: /workspace: No su〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"from world import World; w=World(); assert w.step() == 1; print('success')\\\\\\\"\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1, in <module>\\n    from world〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"world/__init__.py\\\"}\n→ read_file {\\\"path\\\":\\\"world/world.py\\\"}\n← read_file 1\t\"\"\"World: simulation world core. 2\t 3\tThe World class is the foundation of the simulation. It holds the world 4\tdimensions, the list of entities and a step counter that advances on each tick. 5\t\"\"\" 〔以下は記録係が省略〕\n← read_file 1\t\"\"\"World class: grid map, resource management, entity registration.\"\"\" 2\t 3\tfrom __future__ import annotations 4\t 5\tfrom typing import Any, Dict, List, Optional, Tuple 6\t 7\t 8\tclass World: 9\t  \"\"\"Re〔以下は記録係が省略〕\n→ grep {\\\"path\\\":\\\"world.py\\\",\\\"pattern\\\":\\\"def __init__|def step|-> int\\\"}\n← grep Found 3 match(es) for \"def __init__|def step|-> int\": world.py:19: \tdef __init__(self, entity_id: int, x: float = 0.0, y: float = 0.0) -> None: world.py:44: \tdef __init__(self, width: int = 10, height〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"world/__init__.py\\\",\\\"new_string\\\":\\\"    def __init__(self, width: int = 10, height: int = 10) -> None:\\\",\\\"old_string\\\":\\\"    def __init__(self, width: int, height: int) -> None:\\\"}\n← edit_file Edited world/__init__.py (1 replacement) [took 0.2s]\n→ edit_file {\\\"path\\\":\\\"world/__init__.py\\\",\\\"new_string\\\":\\\"    def step(self) -> int:⏎        \\\\\\\"\\\\\\\"\\\\\\\"Advance the world by one simulation tick.⏎⏎        Increments step_counter by 1 and calls each registered entity's⏎        update(), then return〔以下は記録係が省略〕\n← edit_file Edited world/__init__.py (1 replacement) [took 0.2s]",
@@ -858,7 +858,7 @@
             "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 0,
-            "updatedAt": 1797868200981,
+            "updatedAt": 1797868508004,
             "workspaceKind": "EXECUTOR",
             "models": "kilo-auto/free=172359/7",
             "trace": "← read_file 1\t\"\"\"感情状態データクラスと値範囲(0-10)のバリデーションを提供するモジュール。\"\"\" 2\t 3\tfrom dataclasses import dataclass, field 4\tfrom typing import Dict, List 5\timport time 6\timport unittest 7\t 8\t 9\t@dataclass 10\tclass EmotionState: 〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover 2>&1 | tee /data/data/com.androidharness.app.debug/files/.harness-scratch/unittest_out.txt | grep -E \\\\\\\"^(FAIL|ERROR|OK|Ran|FAILED)\\\\\\\" \\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"ERROR: test_decayed_state_written_to_csv (tests.test_export_emotion_csv_decay.TestExportEmot〔以下は記録係が省略〕\n→ search_files {\\\"pattern\\\":\\\"test_emotion_decay.py\\\"}\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover 2>&1 | grep -E \\\\\\\"^(FAIL|ERROR):\\\\\\\" \\\",\\\"cwd\\\":\\\".\\\"}\n← search_files test_emotion_decay.py tests/test_emotion_decay.py [took 0.8s]\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"ERROR: test_decayed_state_written_to_csv (tests.test_export_emotion_csv_decay.TestExportEmot〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"test_emotion_decay.py\\\"}\n→ read_file {\\\"path\\\":\\\"tests/test_export_emotion_csv_decay.py\\\"}\n← read_file 1\timport sys 2\timport os 3\t 4\tsys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) 5\t 6\timport unittest 7\timport emotion 8\t 9\t 10\tclass TestEmotionDecay(unittest.TestCase): 11\t    \"\"\"Emotion〔以下は記録係が省略〕\n← read_file 1\t\"\"\"感情減衰後の状態が CSV に追記されることを verify する簡易テスト。 2\t 3\t`python3 tests/test_export_emotion_csv_decay.py` で実行可能。 4\t 5\t情緒状態を減衰させた後、scripts/export_emotion_csv.py の 6\tappend_emotion_csv で data/emotion_log.csv 形〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"emotion.py\\\",\\\"offset\\\":54,\\\"limit\\\":40}\n→ list_dir {\\\"path\\\":\\\"emotion\\\"}\n← list_dir __pycache__/ __init__.py introspection.py logger.py logging.py state.py [took 0.0s]\n← read_file 54\t 55\t    @classmethod 56\t    def from_dict(cls, data: Dict[str, float]) -> \"EmotionState\": 57\t        return cls( 58\t            value=data.get(\"value\", 0.0), 59\t            curiosity=data.get(\"curi〔以下は記録係が省略〕",
