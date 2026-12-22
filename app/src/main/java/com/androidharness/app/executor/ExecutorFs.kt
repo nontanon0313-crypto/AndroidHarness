@@ -75,8 +75,10 @@ class ExecutorFs(val client: ExecutorClient, val base: String) : WorkspaceFs {
             val names = r.getStringArray(ExecutorClient.KEY_NAMES).orEmpty()
             val dirs = r.getBooleanArray(ExecutorClient.KEY_DIRS) ?: BooleanArray(names.size)
             val lens = r.getLongArray(ExecutorClient.KEY_LENGTHS) ?: LongArray(names.size)
+            // 古い実行用アプリは files を返さないので、そのときは「フォルダでなければファイル」とみなす。
+            val files = r.getBooleanArray(ExecutorClient.KEY_FILES)?.takeIf { it.size == names.size }
             return names.indices.map { i ->
-                Node("$path/${names[i]}", Stat(true, dirs[i], !dirs[i], lens[i]))
+                Node("$path/${names[i]}", Stat(true, dirs[i], files?.get(i) ?: !dirs[i], lens[i]))
             }
         }
 

@@ -142,6 +142,8 @@ class ExecutorService : Service() {
                 val children = f.listFiles().orEmpty().sortedBy { it.name }
                 reply.putStringArray(KEY_NAMES, children.map { it.name }.toTypedArray())
                 reply.putBooleanArray(KEY_DIRS, children.map { it.isDirectory }.toBooleanArray())
+                // 壊れたシンボリックリンクなど、フォルダでも通常のファイルでもないものを区別する（12/22 python3_symlink で写しが失敗）。
+                reply.putBooleanArray(KEY_FILES, children.map { it.isFile }.toBooleanArray())
                 reply.putLongArray(KEY_LENGTHS, children.map { if (it.isFile) it.length() else 0L }.toLongArray())
             }
             "read" -> {
@@ -314,6 +316,7 @@ class ExecutorService : Service() {
         const val KEY_LENGTH = "length"
         const val KEY_NAMES = "names"
         const val KEY_DIRS = "dirs"
+        const val KEY_FILES = "files"
         const val KEY_LENGTHS = "lengths"
         const val KEY_OFFSET = "offset"
         const val KEY_SIZE = "size"
