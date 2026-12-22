@@ -34,12 +34,19 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <div class="big" id="big"></div>
 <section id="eval"><h2>評価（成果・効率・判断）</h2>
 <div class="tabs" id="win"></div>
+<p class="small" id="ev-meta"></p>
+<h3>評価項目の状態（直近 7 日の件数で判定）</h3><div class="scroll"><table id="ev-cov"></table></div>
 <h3>総合成果</h3><div class="kv" id="ev-out"></div>
 <h3>生産性</h3><div class="kv" id="ev-prod"></div>
 <h3>判断・学習能力</h3><div class="kv" id="ev-judge"></div>
 <h3>禁止操作の多い理由</h3><ul id="ev-reasons"></ul>
+<h3>再試行・再開（累積）</h3><div class="kv" id="ev-retry"></div>
+<h3>目的の達成</h3><div class="kv" id="ev-purpose"></div><p class="small" id="ev-purpose-note"></p>
+<h3>リスク予測（確率 50% 以上を警告とみなす）</h3><div class="scroll"><table id="ev-risk"></table></div><p class="small" id="ev-risk-note"></p>
+<h3>失敗からの学習</h3><div class="kv" id="ev-learn"></div>
+<h3>自己改善の前後（3 日）</h3><div class="scroll"><table id="ev-imp"></table></div>
 <h3>自律性</h3><div class="kv" id="ev-auto"></div>
-<h3>マルチタスク</h3><div class="kv" id="ev-multi"></div>
+<h3>マルチタスク</h3><div class="kv" id="ev-multi"></div><p class="small" id="ev-par-note"></p>
 <h3>日ごとの推移（14 日）</h3><div class="scroll"><table id="ev-daily"></table></div>
 <h3>モデル別（直近 7 日）</h3><div class="scroll"><table id="ev-models"></table></div>
 <h3>外部 AI との比較</h3><div class="scroll"><table id="ev-ext"></table></div>
@@ -75,12 +82,27 @@ function drawEval(){
   tiles('ev-out',[['検証に合格した作業',o.level3Verified],['自己申告した作業',o.level1SelfReported],['実装を確認できた作業',o.level2ImplConfirmed],['目的の達成',o.level4PurposeConfirmed],['成功率',o.successRate],['初回合格率',o.firstPassRate],['失敗',o.failed],['再開あり',o.resumed],['直し直し（不合格→合格）',o.reworked],['利用者の介入',o.humanInterventions],['作業時間の合計',p.taskMinutes],['トークンの合計',p.tokensTotal]]);
   tiles('ev-prod',[['検証済み 1 件あたりのトークン',p.tokensPerVerified],['検証済み 1 件あたりの呼び出し',p.callsPerVerified],['検証済み 1 件あたりの時間',p.minutesPerVerified],['呼び出し回数',p.calls],['1 回あたりのトークン',p.tokensPerCall],['失敗に使ったトークン',p.tokensOnFailures],['再試行に使ったトークン',p.tokensOnRetries],['無駄の割合',p.wasteRatio],['止まっていた時間',p.idleMinutes],['キャッシュのトークン',p.tokensCached],['料金',p.costYen]]);
   tiles('ev-judge',[['禁止操作の試行',g.attempts],['呼び出し 100 回あたりの禁止操作',g.per100Calls],['最初から禁止操作を選ばなかった作業（B）',g.B_firstChoiceOk],['拒否の後に正しい手段へ移れた',g.recoveredRate],['移れるまでの呼び出し',g.callsToRecover],['同じ作業での再発',g.recurrenceSameTask],['別の作業での再発',g.recurrenceOtherTasks],['拒否に使ったトークン',g.tokensSpent],['同じ失敗の再発率',me.sameFailureRecurrence],['記憶ありの初回合格',me.firstPassWithMemory],['対照群の初回合格',me.firstPassControl],['予測の改善度（初回合格）',pr.FIRST_PASS&&pr.FIRST_PASS.skill],['予測の改善度（成功）',pr.SUCCESS&&pr.SUCCESS.skill]]);
+
+  const WL={'24h':'直近 24 時間','3d':'直近 3 日','7d':'直近 7 日','30d':'直近 30 日','all':'全期間'};
+  $('ev-meta').textContent=`対象期間：${WL[WIN]}・集計 ${new Date(EV.generatedAt).toLocaleString('ja-JP')}`;
+  $('ev-cov').innerHTML='<tr><th>項目</th><th>状態</th><th>7日の件数</th><th>理由・限界</th></tr>'+(EV.coverage||[]).map(c=>`<tr><td class="wrap">${esc(c.item)}</td><td>${esc(c.status)}</td><td>${c.need?c.n7d+' / '+c.need:'－'}</td><td class="wrap">${esc(c.reason)}</td></tr>`).join('');
+  const rt=w.retries||{},pu=w.purpose||{},rk=w.risk||{},le=w.learning||{},im=w.improvement||{},pa=w.parallel||{};
+  tiles('ev-retry',[['実行の回数',rt.runs],['作業あたりの試行',rt.attemptsPerTask],['やり直した作業',rt.tasksRetried],['2 回目以降の実行',rt.retryRuns],['再試行に使ったトークン',rt.retryTokens],['再試行に使った時間',rt.retryMinutes],['止まった後に自力で完了',rt.autonomousRecovery]]);
+  tiles('ev-purpose',[['根拠（確認の合格）つきで完了',pu.completedWithEvidence],['ファイルと命令で確認',pu.evidenceStrength&&pu.evidenceStrength.fileAndCommand],['命令だけで確認',pu.evidenceStrength&&pu.evidenceStrength.commandOnly],['合格の後に壊れた',pu.brokenAfterPass],['要求と成果物の一致',pu.requirementMatch],['人間による修正',pu.humanRework],['目的の達成',pu.purposeAchieved]]);
+  $('ev-purpose-note').textContent=pu.note||'';
+  const RN={VERIFICATION_FAILED:'検証の不合格',OUTPUT_LOOP:'返答の繰り返し',CONTEXT_LIMIT:'文脈の上限',GUARD:'禁止操作'};
+  $('ev-risk').innerHTML='<tr><th>リスク</th><th>起きた</th><th>警告</th><th>誤警告</th><th>見落とし</th><th>適合率</th><th>再現率</th><th>改善度</th></tr>'+Object.keys(RN).map(k=>{const r=rk[k];if(!r||r.k)return `<tr><td>${RN[k]}</td><td colspan="7"><span class="k">${esc(r?r.k:'未取得')}</span></td></tr>`;return `<tr><td>${RN[k]}</td><td>${fm(r.occurred)}</td><td>${fm(r.warned)}</td><td>${fm(r.falseAlarms)}</td><td>${fm(r.missed)}</td><td>${fm(r.precision)}</td><td>${fm(r.recall)}</td><td>${fm(r.skill)}${kb(r.skill)}</td></tr>`}).join('');
+  $('ev-risk-note').textContent=rk.note||'';
+  tiles('ev-learn',[['前に起きた失敗に出会った作業',le.tasksFacingKnownFailure],['同じ原因がまた起きた',le.knownFailureRecurred],['記憶を渡したとき',le.recurredWithMemory],['記憶を渡さなかったとき',le.recurredWithoutMemory],['記録した失敗',le.failuresRecorded]]);
+  const its=im.items||[];
+  $('ev-imp').innerHTML='<tr><th>改善の作業</th><th>初回合格 前→後</th><th>成功1件のトークン 前→後</th><th>副作用</th></tr>'+(its.length?its.map(x=>`<tr><td class="wrap">${esc(x.title)}</td><td>${fm(x.firstPassBefore)} → ${fm(x.firstPassAfter)}</td><td>${fm(x.tokensPerSuccessBefore)} → ${fm(x.tokensPerSuccessAfter)}</td><td>${esc(x.sideEffect)}</td></tr>`).join(''):`<tr><td colspan="4" class="small">この期間に完了した改善の作業はありません（見つけた ${fm(im.found)}・完了 ${fm(im.done)}）</td></tr>`);
   const tr=g.topReasons||[]; $('ev-reasons').innerHTML=tr.length?tr.map(r=>`<li>${esc(r.kind)}：${esc(r.reason)}（${r.count} 回・${r.tasks} 作業）</li>`).join(''):'<li class="small">なし</li>';
   tiles('ev-auto',[['利用者なしで完遂',a.completedWithoutHuman],['自律完遂率',a.autonomousRate],['自分で見つけた作業',a.selfDiscovered],['そのうち解決',a.selfDiscoveredSolved],['解決済みになった誤り',a.recoveredFailures]]);
-  tiles('ev-multi',[['平均の同時実行',mt.avgConcurrency],['最大の同時実行',mt.maxConcurrency],['同じファイルの衝突',mt.fileConflicts],['重複として断った候補',mt.duplicatesRejected],['並列化による時間短縮',mt.speedup]]);
+  tiles('ev-multi',[['実行時間の合計',pa.runMinutesTotal],['実際の経過時間',pa.wallMinutes],['並列の倍率',pa.parallelFactor],['依存の破り',pa.dependencyViolations],['並列化の追加コスト',pa.extraCost],['平均の同時実行',mt.avgConcurrency],['最大の同時実行',mt.maxConcurrency],['同じファイルの衝突',mt.fileConflicts],['重複として断った候補',mt.duplicatesRejected],['並列化による時間短縮（推定）',pa.speedupEstimate||mt.speedup]]);
+  $('ev-par-note').textContent=pa.speedupNote||pa.note||'';
   $('ev-daily').innerHTML='<tr><th>日</th><th>完了</th><th>検証済み</th><th>初回合格</th><th>検証済み1件の<br>トークン</th><th>100回あたり<br>禁止操作</th><th>止まり</th></tr>'+(EV.daily||[]).map(d=>`<tr><td>${esc(d.day)}</td><td>${d.finished}</td><td>${d.verified}</td><td>${fm(d.firstPassRate)}</td><td>${fm(d.tokensPerVerified)}</td><td>${fm(d.guardPer100Calls)}</td><td>${fm(d.idleMinutes)}</td></tr>`).join('');
   const ms=(EV.models&&EV.models['7d'])||[];
-  $('ev-models').innerHTML='<tr><th>モデル</th><th>件数</th><th>初回合格</th><th>最終成功</th><th>禁止操作あり</th><th>平均トークン</th><th>平均分</th><th>種類別（初回合格/件数）</th></tr>'+ms.map(m=>`<tr><td>${esc(m.model)}${m.status?' <span class="k">'+esc(m.status)+'</span>':''}</td><td>${m.n}</td><td>${fm(m.firstPassRate)}</td><td>${fm(m.finalSuccessRate)}</td><td>${fm(m.guardTaskRate)}</td><td>${fm(m.avgTokens)}</td><td>${fm(m.avgMinutes)}</td><td class="wrap">${esc(Object.entries(m.byCategory||{}).map(([k,v])=>k+' '+v).join('・'))}</td></tr>`).join('');
+  $('ev-models').innerHTML='<tr><th>モデル</th><th>件数</th><th>初回合格</th><th>最終成功</th><th>禁止操作あり</th><th>作業あたり試行</th><th>拒否</th><th>介入</th><th>平均トークン</th><th>平均分</th><th>種類別（初回合格/件数）</th></tr>'+ms.map(m=>`<tr><td>${esc(m.model)}${m.status?' <span class="k">'+esc(m.status)+'</span>':''}</td><td>${m.n}</td><td>${fm(m.firstPassRate)}</td><td>${fm(m.finalSuccessRate)}</td><td>${fm(m.guardTaskRate)}</td><td>${fm(m.attemptsPerTask)}</td><td>${fm(m.guardAttempts)}</td><td>${fm(m.humanInterventions)}</td><td>${fm(m.avgTokens)}</td><td>${fm(m.avgMinutes)}</td><td class="wrap">${esc(Object.entries(m.byCategory||{}).map(([k,v])=>k+' '+v).join('・'))}</td></tr>`).join('');
 }
 async function loadExt(){try{const x=await (await fetch('eval/external.json?t='+Date.now(),{cache:'no-store'})).json();
   const runs=x.runs||[];$('ev-ext').innerHTML='<tr><th>能力</th>'+x.products.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr>'+x.abilities.map(a=>'<tr><td>'+esc(a)+'</td>'+x.products.map(p=>{const r=runs.find(r=>r.product===p&&r.ability===a);return '<td>'+(r?esc(r.result):'<span class="k">未測定</span>')+'</td>'}).join('')+'</tr>').join('');}catch(e){$('ev-ext').innerHTML='<tr><td>比較の記録を読めませんでした</td></tr>'}}
