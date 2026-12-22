@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-22T10:53:39.857846+09:00",
-    "appSha": "1720332",
+    "generatedAt": "2026-12-22T10:56:39.896803+09:00",
+    "appSha": "c10f25e",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797903949920,
+    "resumptionLastRun": 1797904597522,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797899117612,
@@ -56,8 +56,6 @@
         ]
     },
     "autoInstall": [
-        "12/21 21:26 本体 3db1018 を確認なしでインストールした",
-        "12/21 23:52 本体 21c53f9 を自動インストールに出した",
         "12/21 23:52 本体 21c53f9 を確認なしでインストールした",
         "12/22 01:47 本体 ef7a4f9 の自動インストールに失敗: /storage/emulated/0/Android/data/com.androidharness.app.debug/files/update/ci-ef7a4f9.apk: open failed: ENOENT (No such file or directory)",
         "12/22 02:13 本体 ef7a4f9 を自動インストールに出した",
@@ -75,7 +73,9 @@
         "12/22 10:06 本体 d83bcf1 を自動インストールに出した",
         "12/22 10:06 本体 d83bcf1 を確認なしでインストールした",
         "12/22 10:32 本体 1720332 を自動インストールに出した",
-        "12/22 10:32 本体 1720332 を確認なしでインストールした"
+        "12/22 10:32 本体 1720332 を確認なしでインストールした",
+        "12/22 10:56 本体 c10f25e を自動インストールに出した",
+        "12/22 10:56 本体 c10f25e を確認なしでインストールした"
     ],
     "selfCheck": "知識なしの初回合格率=87%（24 件）\n経路 KEYWORD：66 件・初回合格 34%\n経路 GOAL：62 件・初回合格 33%\n経路 LINK：66 件・初回合格 36%\n経路 TRIAL：63 件・初回合格 36%\n経路 TEXT：25 件・初回合格 32%\n経路 PROVEN：16 件・初回合格 43%\n該当なし 0/69 件・取りこぼし 40 件・誤適用 126 件\n本文の近さの閾値を 0.15→0.18 に変えた\n苦手：DATA の初回合格 50%（4 件）\n苦手：CODE の初回合格 53%（88 件）\n苦手：GIT の初回合格 77%（9 件）\n振り返りの作業 selfcheck-data-20261221 を作った",
     "predictions": [
@@ -179,6 +179,5088 @@
         "12/22 163 分",
         "12/21 41 分"
     ],
+    "evaluation": {
+        "generatedAt": 1797904601126,
+        "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
+        "snapshot": {
+            "完了": {
+                "v": 217,
+                "k": "実測",
+                "u": "件"
+            },
+            "失敗": {
+                "v": 72,
+                "k": "実測",
+                "u": "件"
+            },
+            "中断": {
+                "v": 2,
+                "k": "実測",
+                "u": "件"
+            }
+        },
+        "windows": {
+            "24h": {
+                "outcome": {
+                    "finished": {
+                        "v": 152,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "succeeded": {
+                        "v": 108,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "failed": {
+                        "v": 44,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "resumed": {
+                        "v": 44,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "humanInterventions": {
+                        "v": 1,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "level1SelfReported": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level2ImplConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "件"
+                    },
+                    "level3Verified": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level4PurposeConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未検証",
+                        "u": "件"
+                    },
+                    "verifyPass": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "verifyFail": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "reworked": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "tampered": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "successRate": {
+                        "v": 71.1,
+                        "n": 152,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "firstPassRate": {
+                        "v": 34.2,
+                        "n": 152,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "verifiedRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    }
+                },
+                "productivity": {
+                    "tokensTotal": {
+                        "v": 81396599,
+                        "n": 3287,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensInput": {
+                        "v": 80153309,
+                        "n": 3287,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensOutput": {
+                        "v": 1243290,
+                        "n": 3287,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensCached": {
+                        "v": 39900300,
+                        "n": 3122,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "calls": {
+                        "v": 3287,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "tokensPerCall": {
+                        "v": 24763.2,
+                        "n": 3287,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "taskMinutes": {
+                        "v": 4655,
+                        "n": 152,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "idleMinutes": {
+                        "v": 163,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "rateLimitStops": {
+                        "v": 0,
+                        "k": "推定",
+                        "u": "回"
+                    },
+                    "costYen": {
+                        "v": null,
+                        "k": "未取得",
+                        "u": "円"
+                    },
+                    "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
+                    "tokensPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "トークン"
+                    },
+                    "callsPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "分"
+                    },
+                    "tokensOnFailures": {
+                        "v": 36165237,
+                        "n": 44,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "tokensOnRetries": {
+                        "v": 25486878,
+                        "n": 44,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "wasteRatio": {
+                        "v": 79.4,
+                        "n": 152,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "byCategory": [
+                        {
+                            "category": "CODE",
+                            "n": 111,
+                            "successRate": {
+                                "v": 73.0,
+                                "n": 111,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 34.2,
+                                "n": 111,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 714716.0,
+                                "n": 81,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "DATA",
+                            "n": 25,
+                            "successRate": {
+                                "v": 76.0,
+                                "n": 25,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 24.0,
+                                "n": 25,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 633764.6,
+                                "n": 19,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "RESEARCH",
+                            "n": 7,
+                            "successRate": {
+                                "v": 85.7,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 85.7,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 485151.7,
+                                "n": 6,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "GIT",
+                            "n": 6,
+                            "successRate": {
+                                "v": 33.3,
+                                "n": 6,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 33.3,
+                                "n": 6,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 2190070.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "OTHER",
+                            "n": 3,
+                            "successRate": {
+                                "v": 0.0,
+                                "n": 3,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 0.0,
+                                "n": 3,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": null,
+                                "n": 0,
+                                "k": "評価不能",
+                                "u": "トークン"
+                            }
+                        }
+                    ]
+                },
+                "guards": {
+                    "attempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "toolCalls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "per100Calls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "byKind": {},
+                    "topReasons": [],
+                    "recurrenceSameTask": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceOtherTasks": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceSameCause": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recoveredRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    },
+                    "callsToRecover": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesSpent": {
+                        "v": 0.0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "分"
+                    },
+                    "tokensSpent": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "A_prevented": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "A_note": "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証",
+                    "B_firstChoiceOk": {
+                        "v": 100.0,
+                        "n": 152,
+                        "k": "集計",
+                        "u": "%"
+                    }
+                },
+                "memory": {
+                    "firstPassWithMemory": {
+                        "v": 32.8,
+                        "n": 119,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "firstPassControl": {
+                        "v": 39.4,
+                        "n": 33,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "controlNote": "対照群（作業 id で 4 件に 1 件、知識を渡さない）との比較。件数が各 10 件未満なら差は判断しない",
+                    "sameFailureRecurrence": {
+                        "v": 30.6,
+                        "n": 49,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "contributionNote": "記憶が判断に効いたかは直接は確かめられないため、対照群との差で推定する"
+                },
+                "prediction": {
+                    "SUCCESS": {
+                        "brier": {
+                            "v": 0.245,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.216,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.133,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "FIRST_PASS": {
+                        "brier": {
+                            "v": 0.22,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.206,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.07,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "TOKENS_intervalHit": {
+                        "v": 28.9,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "MINUTES_intervalHit": {
+                        "v": 51.8,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "insufficient": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "予測は作業の開始前に保存し、後から書き換えない（insert のみ）。見落とした・誤検知したリスクは未取得"
+                },
+                "multitask": {
+                    "avgConcurrency": {
+                        "v": 0.6,
+                        "n": 172,
+                        "k": "実測"
+                    },
+                    "maxConcurrency": {
+                        "v": 5,
+                        "n": 1,
+                        "k": "実測"
+                    },
+                    "fileConflicts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "duplicatesRejected": {
+                        "v": 11,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "speedup": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "speedupNote": "同じ作業を直列で動かした比較が無いので、時間短縮の効果は測っていない（推定値も出さない）"
+                },
+                "autonomy": {
+                    "completedWithoutHuman": {
+                        "v": 108,
+                        "n": 108,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "autonomousRate": {
+                        "v": 71.1,
+                        "n": 152,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "selfDiscovered": {
+                        "v": 152,
+                        "n": 152,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "selfDiscoveredSolved": {
+                        "v": 108,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "recoveredFailures": {
+                        "v": 29,
+                        "n": 132,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                }
+            },
+            "3d": {
+                "outcome": {
+                    "finished": {
+                        "v": 215,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "succeeded": {
+                        "v": 152,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "failed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "resumed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "humanInterventions": {
+                        "v": 3,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "level1SelfReported": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level2ImplConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "件"
+                    },
+                    "level3Verified": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level4PurposeConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未検証",
+                        "u": "件"
+                    },
+                    "verifyPass": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "verifyFail": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "reworked": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "tampered": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "successRate": {
+                        "v": 70.7,
+                        "n": 215,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "firstPassRate": {
+                        "v": 34.0,
+                        "n": 215,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "verifiedRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    }
+                },
+                "productivity": {
+                    "tokensTotal": {
+                        "v": 111754199,
+                        "n": 4338,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensInput": {
+                        "v": 109858477,
+                        "n": 4338,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensOutput": {
+                        "v": 1895722,
+                        "n": 4338,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensCached": {
+                        "v": 58159916,
+                        "n": 4148,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "calls": {
+                        "v": 4338,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "tokensPerCall": {
+                        "v": 25761.7,
+                        "n": 4338,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "taskMinutes": {
+                        "v": 6092,
+                        "n": 215,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "idleMinutes": {
+                        "v": 204,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "rateLimitStops": {
+                        "v": 0,
+                        "k": "推定",
+                        "u": "回"
+                    },
+                    "costYen": {
+                        "v": null,
+                        "k": "未取得",
+                        "u": "円"
+                    },
+                    "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
+                    "tokensPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "トークン"
+                    },
+                    "callsPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "分"
+                    },
+                    "tokensOnFailures": {
+                        "v": 50036382,
+                        "n": 63,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "tokensOnRetries": {
+                        "v": 34851095,
+                        "n": 63,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "wasteRatio": {
+                        "v": 78.6,
+                        "n": 215,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "byCategory": [
+                        {
+                            "category": "CODE",
+                            "n": 169,
+                            "successRate": {
+                                "v": 72.8,
+                                "n": 169,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 34.3,
+                                "n": 169,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 707093.9,
+                                "n": 123,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "DATA",
+                            "n": 28,
+                            "successRate": {
+                                "v": 75.0,
+                                "n": 28,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 25.0,
+                                "n": 28,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 632271.1,
+                                "n": 21,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "RESEARCH",
+                            "n": 7,
+                            "successRate": {
+                                "v": 85.7,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 85.7,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 485151.7,
+                                "n": 6,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "GIT",
+                            "n": 6,
+                            "successRate": {
+                                "v": 33.3,
+                                "n": 6,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 33.3,
+                                "n": 6,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 2190070.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "OTHER",
+                            "n": 5,
+                            "successRate": {
+                                "v": 0.0,
+                                "n": 5,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 0.0,
+                                "n": 5,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": null,
+                                "n": 0,
+                                "k": "評価不能",
+                                "u": "トークン"
+                            }
+                        }
+                    ]
+                },
+                "guards": {
+                    "attempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "toolCalls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "per100Calls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "byKind": {},
+                    "topReasons": [],
+                    "recurrenceSameTask": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceOtherTasks": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceSameCause": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recoveredRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    },
+                    "callsToRecover": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesSpent": {
+                        "v": 0.0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "分"
+                    },
+                    "tokensSpent": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "A_prevented": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "A_note": "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証",
+                    "B_firstChoiceOk": {
+                        "v": 100.0,
+                        "n": 215,
+                        "k": "集計",
+                        "u": "%"
+                    }
+                },
+                "memory": {
+                    "firstPassWithMemory": {
+                        "v": 33.7,
+                        "n": 169,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "firstPassControl": {
+                        "v": 34.8,
+                        "n": 46,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "controlNote": "対照群（作業 id で 4 件に 1 件、知識を渡さない）との比較。件数が各 10 件未満なら差は判断しない",
+                    "sameFailureRecurrence": {
+                        "v": 27.9,
+                        "n": 68,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "contributionNote": "記憶が判断に効いたかは直接は確かめられないため、対照群との差で推定する"
+                },
+                "prediction": {
+                    "SUCCESS": {
+                        "brier": {
+                            "v": 0.245,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.216,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.133,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "FIRST_PASS": {
+                        "brier": {
+                            "v": 0.22,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.206,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.07,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "TOKENS_intervalHit": {
+                        "v": 28.9,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "MINUTES_intervalHit": {
+                        "v": 51.8,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "insufficient": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "予測は作業の開始前に保存し、後から書き換えない（insert のみ）。見落とした・誤検知したリスクは未取得"
+                },
+                "multitask": {
+                    "avgConcurrency": {
+                        "v": 0.5,
+                        "n": 238,
+                        "k": "実測"
+                    },
+                    "maxConcurrency": {
+                        "v": 5,
+                        "n": 2,
+                        "k": "実測"
+                    },
+                    "fileConflicts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "duplicatesRejected": {
+                        "v": 11,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "speedup": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "speedupNote": "同じ作業を直列で動かした比較が無いので、時間短縮の効果は測っていない（推定値も出さない）"
+                },
+                "autonomy": {
+                    "completedWithoutHuman": {
+                        "v": 152,
+                        "n": 152,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "autonomousRate": {
+                        "v": 70.7,
+                        "n": 215,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "selfDiscovered": {
+                        "v": 212,
+                        "n": 215,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "selfDiscoveredSolved": {
+                        "v": 149,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "recoveredFailures": {
+                        "v": 44,
+                        "n": 194,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                }
+            },
+            "7d": {
+                "outcome": {
+                    "finished": {
+                        "v": 256,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "succeeded": {
+                        "v": 193,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "failed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "resumed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "humanInterventions": {
+                        "v": 3,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "level1SelfReported": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level2ImplConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "件"
+                    },
+                    "level3Verified": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level4PurposeConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未検証",
+                        "u": "件"
+                    },
+                    "verifyPass": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "verifyFail": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "reworked": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "tampered": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "successRate": {
+                        "v": 75.4,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "firstPassRate": {
+                        "v": 40.6,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "verifiedRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    }
+                },
+                "productivity": {
+                    "tokensTotal": {
+                        "v": 115616489,
+                        "n": 4546,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensInput": {
+                        "v": 113672379,
+                        "n": 4546,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensOutput": {
+                        "v": 1944110,
+                        "n": 4546,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensCached": {
+                        "v": 60347144,
+                        "n": 4342,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "calls": {
+                        "v": 4546,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "tokensPerCall": {
+                        "v": 25432.6,
+                        "n": 4546,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "taskMinutes": {
+                        "v": 7865,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "idleMinutes": {
+                        "v": 204,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "rateLimitStops": {
+                        "v": 4,
+                        "k": "推定",
+                        "u": "回"
+                    },
+                    "costYen": {
+                        "v": null,
+                        "k": "未取得",
+                        "u": "円"
+                    },
+                    "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
+                    "tokensPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "トークン"
+                    },
+                    "callsPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "分"
+                    },
+                    "tokensOnFailures": {
+                        "v": 50036382,
+                        "n": 63,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "tokensOnRetries": {
+                        "v": 34851095,
+                        "n": 63,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "wasteRatio": {
+                        "v": 73.1,
+                        "n": 256,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "byCategory": [
+                        {
+                            "category": "CODE",
+                            "n": 195,
+                            "successRate": {
+                                "v": 76.4,
+                                "n": 195,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 39.0,
+                                "n": 195,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 608049.4,
+                                "n": 149,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "DATA",
+                            "n": 29,
+                            "successRate": {
+                                "v": 75.9,
+                                "n": 29,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 27.6,
+                                "n": 29,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 612511.8,
+                                "n": 22,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "GIT",
+                            "n": 15,
+                            "successRate": {
+                                "v": 73.3,
+                                "n": 15,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 60.0,
+                                "n": 15,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 734493.8,
+                                "n": 11,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "RESEARCH",
+                            "n": 8,
+                            "successRate": {
+                                "v": 87.5,
+                                "n": 8,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 87.5,
+                                "n": 8,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 443114.0,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "OTHER",
+                            "n": 7,
+                            "successRate": {
+                                "v": 28.6,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 28.6,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 222361.5,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "REVIEW",
+                            "n": 2,
+                            "successRate": {
+                                "v": 100.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 100.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 238594.5,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        }
+                    ]
+                },
+                "guards": {
+                    "attempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "toolCalls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "per100Calls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "byKind": {},
+                    "topReasons": [],
+                    "recurrenceSameTask": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceOtherTasks": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceSameCause": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recoveredRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    },
+                    "callsToRecover": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesSpent": {
+                        "v": 0.0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "分"
+                    },
+                    "tokensSpent": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "A_prevented": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "A_note": "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証",
+                    "B_firstChoiceOk": {
+                        "v": 100.0,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    }
+                },
+                "memory": {
+                    "firstPassWithMemory": {
+                        "v": 35.9,
+                        "n": 181,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "firstPassControl": {
+                        "v": 41.1,
+                        "n": 56,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "controlNote": "対照群（作業 id で 4 件に 1 件、知識を渡さない）との比較。件数が各 10 件未満なら差は判断しない",
+                    "sameFailureRecurrence": {
+                        "v": 28.8,
+                        "n": 73,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "contributionNote": "記憶が判断に効いたかは直接は確かめられないため、対照群との差で推定する"
+                },
+                "prediction": {
+                    "SUCCESS": {
+                        "brier": {
+                            "v": 0.245,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.216,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.133,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "FIRST_PASS": {
+                        "brier": {
+                            "v": 0.22,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.206,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.07,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "TOKENS_intervalHit": {
+                        "v": 28.9,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "MINUTES_intervalHit": {
+                        "v": 51.8,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "insufficient": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "予測は作業の開始前に保存し、後から書き換えない（insert のみ）。見落とした・誤検知したリスクは未取得"
+                },
+                "multitask": {
+                    "avgConcurrency": {
+                        "v": 0.5,
+                        "n": 238,
+                        "k": "実測"
+                    },
+                    "maxConcurrency": {
+                        "v": 5,
+                        "n": 2,
+                        "k": "実測"
+                    },
+                    "fileConflicts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "duplicatesRejected": {
+                        "v": 11,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "speedup": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "speedupNote": "同じ作業を直列で動かした比較が無いので、時間短縮の効果は測っていない（推定値も出さない）"
+                },
+                "autonomy": {
+                    "completedWithoutHuman": {
+                        "v": 193,
+                        "n": 193,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "autonomousRate": {
+                        "v": 75.4,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "selfDiscovered": {
+                        "v": 214,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "selfDiscoveredSolved": {
+                        "v": 151,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "recoveredFailures": {
+                        "v": 45,
+                        "n": 202,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                }
+            },
+            "30d": {
+                "outcome": {
+                    "finished": {
+                        "v": 256,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "succeeded": {
+                        "v": 193,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "failed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "resumed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "humanInterventions": {
+                        "v": 5,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "level1SelfReported": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level2ImplConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "件"
+                    },
+                    "level3Verified": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level4PurposeConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未検証",
+                        "u": "件"
+                    },
+                    "verifyPass": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "verifyFail": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "reworked": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "tampered": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "successRate": {
+                        "v": 75.4,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "firstPassRate": {
+                        "v": 40.6,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "verifiedRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    }
+                },
+                "productivity": {
+                    "tokensTotal": {
+                        "v": 132045277,
+                        "n": 5071,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensInput": {
+                        "v": 129974781,
+                        "n": 5071,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensOutput": {
+                        "v": 2070496,
+                        "n": 5071,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "tokensCached": {
+                        "v": 71938824,
+                        "n": 4867,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "calls": {
+                        "v": 5071,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "tokensPerCall": {
+                        "v": 26039.3,
+                        "n": 5071,
+                        "k": "実測",
+                        "u": "トークン"
+                    },
+                    "taskMinutes": {
+                        "v": 7865,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "idleMinutes": {
+                        "v": 204,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "rateLimitStops": {
+                        "v": 4,
+                        "k": "推定",
+                        "u": "回"
+                    },
+                    "costYen": {
+                        "v": null,
+                        "k": "未取得",
+                        "u": "円"
+                    },
+                    "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
+                    "tokensPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "トークン"
+                    },
+                    "callsPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "分"
+                    },
+                    "tokensOnFailures": {
+                        "v": 50036382,
+                        "n": 63,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "tokensOnRetries": {
+                        "v": 34851095,
+                        "n": 63,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "wasteRatio": {
+                        "v": 73.1,
+                        "n": 256,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "byCategory": [
+                        {
+                            "category": "CODE",
+                            "n": 195,
+                            "successRate": {
+                                "v": 76.4,
+                                "n": 195,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 39.0,
+                                "n": 195,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 608049.4,
+                                "n": 149,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "DATA",
+                            "n": 29,
+                            "successRate": {
+                                "v": 75.9,
+                                "n": 29,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 27.6,
+                                "n": 29,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 612511.8,
+                                "n": 22,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "GIT",
+                            "n": 15,
+                            "successRate": {
+                                "v": 73.3,
+                                "n": 15,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 60.0,
+                                "n": 15,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 734493.8,
+                                "n": 11,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "RESEARCH",
+                            "n": 8,
+                            "successRate": {
+                                "v": 87.5,
+                                "n": 8,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 87.5,
+                                "n": 8,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 443114.0,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "OTHER",
+                            "n": 7,
+                            "successRate": {
+                                "v": 28.6,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 28.6,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 222361.5,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "REVIEW",
+                            "n": 2,
+                            "successRate": {
+                                "v": 100.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 100.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 238594.5,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        }
+                    ]
+                },
+                "guards": {
+                    "attempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "toolCalls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "per100Calls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "byKind": {},
+                    "topReasons": [],
+                    "recurrenceSameTask": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceOtherTasks": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceSameCause": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recoveredRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    },
+                    "callsToRecover": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesSpent": {
+                        "v": 0.0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "分"
+                    },
+                    "tokensSpent": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "A_prevented": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "A_note": "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証",
+                    "B_firstChoiceOk": {
+                        "v": 100.0,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    }
+                },
+                "memory": {
+                    "firstPassWithMemory": {
+                        "v": 35.9,
+                        "n": 181,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "firstPassControl": {
+                        "v": 41.1,
+                        "n": 56,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "controlNote": "対照群（作業 id で 4 件に 1 件、知識を渡さない）との比較。件数が各 10 件未満なら差は判断しない",
+                    "sameFailureRecurrence": {
+                        "v": 27.6,
+                        "n": 76,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "contributionNote": "記憶が判断に効いたかは直接は確かめられないため、対照群との差で推定する"
+                },
+                "prediction": {
+                    "SUCCESS": {
+                        "brier": {
+                            "v": 0.245,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.216,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.133,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "FIRST_PASS": {
+                        "brier": {
+                            "v": 0.22,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.206,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.07,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "TOKENS_intervalHit": {
+                        "v": 28.9,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "MINUTES_intervalHit": {
+                        "v": 51.8,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "insufficient": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "予測は作業の開始前に保存し、後から書き換えない（insert のみ）。見落とした・誤検知したリスクは未取得"
+                },
+                "multitask": {
+                    "avgConcurrency": {
+                        "v": 0.5,
+                        "n": 238,
+                        "k": "実測"
+                    },
+                    "maxConcurrency": {
+                        "v": 5,
+                        "n": 2,
+                        "k": "実測"
+                    },
+                    "fileConflicts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "duplicatesRejected": {
+                        "v": 11,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "speedup": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "speedupNote": "同じ作業を直列で動かした比較が無いので、時間短縮の効果は測っていない（推定値も出さない）"
+                },
+                "autonomy": {
+                    "completedWithoutHuman": {
+                        "v": 192,
+                        "n": 193,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "autonomousRate": {
+                        "v": 75.0,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "selfDiscovered": {
+                        "v": 214,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "selfDiscoveredSolved": {
+                        "v": 151,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "recoveredFailures": {
+                        "v": 50,
+                        "n": 210,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                }
+            },
+            "all": {
+                "outcome": {
+                    "finished": {
+                        "v": 256,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "succeeded": {
+                        "v": 193,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "failed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "resumed": {
+                        "v": 63,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "humanInterventions": {
+                        "v": 5,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "level1SelfReported": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level2ImplConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "件"
+                    },
+                    "level3Verified": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "level4PurposeConfirmed": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未検証",
+                        "u": "件"
+                    },
+                    "verifyPass": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "verifyFail": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "reworked": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "tampered": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "successRate": {
+                        "v": 75.4,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "firstPassRate": {
+                        "v": 40.6,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "verifiedRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    }
+                },
+                "productivity": {
+                    "tokensTotal": {
+                        "v": 132045277,
+                        "n": 5071,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "tokensInput": {
+                        "v": 129974781,
+                        "n": 5071,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "tokensOutput": {
+                        "v": 2070496,
+                        "n": 5071,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "tokensCached": {
+                        "v": 71938824,
+                        "n": 4867,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "calls": {
+                        "v": 5071,
+                        "k": "推定",
+                        "u": "回"
+                    },
+                    "tokensPerCall": {
+                        "v": 26039.3,
+                        "n": 5071,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "taskMinutes": {
+                        "v": 7865,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "idleMinutes": {
+                        "v": 204,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "rateLimitStops": {
+                        "v": 4,
+                        "k": "推定",
+                        "u": "回"
+                    },
+                    "costYen": {
+                        "v": null,
+                        "k": "未取得",
+                        "u": "円"
+                    },
+                    "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
+                    "tokensPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "トークン"
+                    },
+                    "callsPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesPerVerified": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "分"
+                    },
+                    "tokensOnFailures": {
+                        "v": 50036382,
+                        "n": 63,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "tokensOnRetries": {
+                        "v": 34851095,
+                        "n": 63,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "wasteRatio": {
+                        "v": 73.1,
+                        "n": 256,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "byCategory": [
+                        {
+                            "category": "CODE",
+                            "n": 195,
+                            "successRate": {
+                                "v": 76.4,
+                                "n": 195,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 39.0,
+                                "n": 195,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 608049.4,
+                                "n": 149,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "DATA",
+                            "n": 29,
+                            "successRate": {
+                                "v": 75.9,
+                                "n": 29,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 27.6,
+                                "n": 29,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 612511.8,
+                                "n": 22,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "GIT",
+                            "n": 15,
+                            "successRate": {
+                                "v": 73.3,
+                                "n": 15,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 60.0,
+                                "n": 15,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 734493.8,
+                                "n": 11,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "RESEARCH",
+                            "n": 8,
+                            "successRate": {
+                                "v": 87.5,
+                                "n": 8,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 87.5,
+                                "n": 8,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 443114.0,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "OTHER",
+                            "n": 7,
+                            "successRate": {
+                                "v": 28.6,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 28.6,
+                                "n": 7,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 222361.5,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        },
+                        {
+                            "category": "REVIEW",
+                            "n": 2,
+                            "successRate": {
+                                "v": 100.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "firstPassRate": {
+                                "v": 100.0,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "%"
+                            },
+                            "tokensPerSuccess": {
+                                "v": 238594.5,
+                                "n": 2,
+                                "k": "集計",
+                                "u": "トークン"
+                            }
+                        }
+                    ]
+                },
+                "guards": {
+                    "attempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "toolCalls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "per100Calls": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "byKind": {},
+                    "topReasons": [],
+                    "recurrenceSameTask": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceOtherTasks": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recurrenceSameCause": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
+                    "recoveredRate": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "%"
+                    },
+                    "callsToRecover": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能",
+                        "u": "回"
+                    },
+                    "minutesSpent": {
+                        "v": 0.0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "分"
+                    },
+                    "tokensSpent": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "推定",
+                        "u": "トークン"
+                    },
+                    "A_prevented": {
+                        "v": 0,
+                        "n": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "A_note": "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証",
+                    "B_firstChoiceOk": {
+                        "v": 100.0,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    }
+                },
+                "memory": {
+                    "firstPassWithMemory": {
+                        "v": 35.9,
+                        "n": 181,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "firstPassControl": {
+                        "v": 41.1,
+                        "n": 56,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "controlNote": "対照群（作業 id で 4 件に 1 件、知識を渡さない）との比較。件数が各 10 件未満なら差は判断しない",
+                    "sameFailureRecurrence": {
+                        "v": 27.6,
+                        "n": 76,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "contributionNote": "記憶が判断に効いたかは直接は確かめられないため、対照群との差で推定する"
+                },
+                "prediction": {
+                    "SUCCESS": {
+                        "brier": {
+                            "v": 0.245,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.216,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.133,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "FIRST_PASS": {
+                        "brier": {
+                            "v": 0.22,
+                            "n": 114,
+                            "k": "実測"
+                        },
+                        "baselineBrier": {
+                            "v": 0.206,
+                            "n": 114,
+                            "k": "集計"
+                        },
+                        "skill": {
+                            "v": -0.07,
+                            "n": 114,
+                            "k": "集計"
+                        }
+                    },
+                    "TOKENS_intervalHit": {
+                        "v": 28.9,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "MINUTES_intervalHit": {
+                        "v": 51.8,
+                        "n": 114,
+                        "k": "実測",
+                        "u": "%"
+                    },
+                    "insufficient": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "予測は作業の開始前に保存し、後から書き換えない（insert のみ）。見落とした・誤検知したリスクは未取得"
+                },
+                "multitask": {
+                    "avgConcurrency": {
+                        "v": 0.5,
+                        "n": 238,
+                        "k": "実測"
+                    },
+                    "maxConcurrency": {
+                        "v": 5,
+                        "n": 2,
+                        "k": "実測"
+                    },
+                    "fileConflicts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "duplicatesRejected": {
+                        "v": 11,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "speedup": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "speedupNote": "同じ作業を直列で動かした比較が無いので、時間短縮の効果は測っていない（推定値も出さない）"
+                },
+                "autonomy": {
+                    "completedWithoutHuman": {
+                        "v": 192,
+                        "n": 193,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "autonomousRate": {
+                        "v": 75.0,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "selfDiscovered": {
+                        "v": 214,
+                        "n": 256,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "selfDiscoveredSolved": {
+                        "v": 151,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "recoveredFailures": {
+                        "v": 50,
+                        "n": 210,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                }
+            }
+        },
+        "daily": [
+            {
+                "day": "12/22",
+                "finished": 72,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": 33.3,
+                    "n": 72,
+                    "k": "集計",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": 163,
+                    "k": "集計",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/21",
+                "finished": 108,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": 32.4,
+                    "n": 108,
+                    "k": "集計",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": 41,
+                    "k": "集計",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/20",
+                "finished": 31,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": 38.7,
+                    "n": 31,
+                    "k": "集計",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/19",
+                "finished": 6,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": 50.0,
+                    "n": 6,
+                    "k": "集計",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/18",
+                "finished": 15,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": 60.0,
+                    "n": 15,
+                    "k": "集計",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/17",
+                "finished": 24,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": 87.5,
+                    "n": 24,
+                    "k": "集計",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/16",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/15",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/14",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/13",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/12",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/11",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/10",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            },
+            {
+                "day": "12/09",
+                "finished": 0,
+                "verified": 0,
+                "firstPassRate": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "%"
+                },
+                "tokensPerVerified": {
+                    "v": null,
+                    "n": 0,
+                    "k": "評価不能",
+                    "u": "トークン"
+                },
+                "guardPer100Calls": {
+                    "v": null,
+                    "n": 0,
+                    "k": "未取得"
+                },
+                "idleMinutes": {
+                    "v": null,
+                    "k": "未取得",
+                    "u": "分"
+                }
+            }
+        ],
+        "models": {
+            "7d": [
+                {
+                    "model": "kilo-auto/free",
+                    "n": 154,
+                    "firstPassRate": {
+                        "v": 47.4,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 79.9,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 31,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 436439.9,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 20.4,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 123,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 1970,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "52/121",
+                        "DATA": "6/13",
+                        "GIT": "7/12",
+                        "RESEARCH": "6/6",
+                        "REVIEW": "2/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-3.1-flash-lite",
+                    "n": 17,
+                    "firstPassRate": {
+                        "v": 58.8,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 88.2,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 2,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 268410.1,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 13.6,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 15,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 332,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "9/14",
+                        "DATA": "1/2",
+                        "OTHER": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "scaledown/toolcall-fast:free",
+                    "n": 15,
+                    "firstPassRate": {
+                        "v": 20.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 20.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 12,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 1099834.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 125.3,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 515,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/10",
+                        "DATA": "0/2",
+                        "RESEARCH": "1/1",
+                        "GIT": "1/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3.5-super-vl:free",
+                    "n": 13,
+                    "firstPassRate": {
+                        "v": 53.8,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 92.3,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 1,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 102701.4,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 68.2,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 12,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 180,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1",
+                        "OTHER": "0/1",
+                        "CODE": "6/10",
+                        "GIT": "1/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+                    "n": 10,
+                    "firstPassRate": {
+                        "v": 20.0,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 50.0,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 5,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 705654.7,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 18.6,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 5,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 247,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "2/9",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "scaledown/toolcall:free",
+                    "n": 9,
+                    "firstPassRate": {
+                        "v": 22.2,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 44.4,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 5,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 1061516.4,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 143.0,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 4,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 486,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "2/7",
+                        "DATA": "0/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "不明",
+                    "n": 7,
+                    "firstPassRate": {
+                        "v": 28.6,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 28.6,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 5,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 0.0,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 0.9,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 2,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "OTHER": "2/5",
+                        "DATA": "0/1",
+                        "CODE": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-3.1-flash-lite-preview",
+                    "n": 6,
+                    "firstPassRate": {
+                        "v": 16.7,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 121002.5,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 6.8,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 6,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 103,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/5",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                    "n": 5,
+                    "firstPassRate": {
+                        "v": 20.0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 444541.6,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 19.6,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 5,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 81,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/4",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+                    "n": 4,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 50.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 93870.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 0.3,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 4,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 54,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/3",
+                        "DATA": "1/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "qwen/qwen4-35b-a3b",
+                    "n": 3,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 609128.7,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 7.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 58,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "0/3"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "@cf/openai/gpt-oss-120b",
+                    "n": 3,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 99364.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 2.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 63,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1",
+                        "CODE": "0/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3.5-lightning:free",
+                    "n": 3,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 33.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 862488.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 18.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 92,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/3"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "openai/gpt-oss-120b",
+                    "n": 2,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 741261.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 2.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 2,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 79,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "0/1",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-flash-lite-latest",
+                    "n": 2,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 50.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 1,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 118473.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 7.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 1,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 58,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1",
+                        "CODE": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-3.5-flash-lite",
+                    "n": 1,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 104243.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 1.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 1,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 34,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "openai/gpt-oss-20b",
+                    "n": 1,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 1,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 6865.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 9.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 45,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "RESEARCH": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "recursive/flint-v1.1:free",
+                    "n": 1,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 92496.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 1.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 1,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 14,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                }
+            ],
+            "all": [
+                {
+                    "model": "kilo-auto/free",
+                    "n": 154,
+                    "firstPassRate": {
+                        "v": 47.4,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 79.9,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 31,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 436439.9,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 20.4,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 123,
+                        "n": 154,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 2266,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "52/121",
+                        "DATA": "6/13",
+                        "GIT": "7/12",
+                        "RESEARCH": "6/6",
+                        "REVIEW": "2/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-3.1-flash-lite",
+                    "n": 17,
+                    "firstPassRate": {
+                        "v": 58.8,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 88.2,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 2,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 268410.1,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 13.6,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 15,
+                        "n": 17,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 332,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "9/14",
+                        "DATA": "1/2",
+                        "OTHER": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "scaledown/toolcall-fast:free",
+                    "n": 15,
+                    "firstPassRate": {
+                        "v": 20.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 20.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 12,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 1099834.0,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 125.3,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 15,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 515,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/10",
+                        "DATA": "0/2",
+                        "RESEARCH": "1/1",
+                        "GIT": "1/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3.5-super-vl:free",
+                    "n": 13,
+                    "firstPassRate": {
+                        "v": 53.8,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 92.3,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 1,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 102701.4,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 68.2,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 12,
+                        "n": 13,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 409,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1",
+                        "OTHER": "0/1",
+                        "CODE": "6/10",
+                        "GIT": "1/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+                    "n": 10,
+                    "firstPassRate": {
+                        "v": 20.0,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 50.0,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 5,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 705654.7,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 18.6,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 5,
+                        "n": 10,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 247,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "2/9",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "scaledown/toolcall:free",
+                    "n": 9,
+                    "firstPassRate": {
+                        "v": 22.2,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 44.4,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 5,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 1061516.4,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 143.0,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 4,
+                        "n": 9,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 486,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "2/7",
+                        "DATA": "0/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "不明",
+                    "n": 7,
+                    "firstPassRate": {
+                        "v": 28.6,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 28.6,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 5,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 0.0,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 0.9,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 2,
+                        "n": 7,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "OTHER": "2/5",
+                        "DATA": "0/1",
+                        "CODE": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-3.1-flash-lite-preview",
+                    "n": 6,
+                    "firstPassRate": {
+                        "v": 16.7,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 121002.5,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 6.8,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 6,
+                        "n": 6,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 103,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/5",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                    "n": 5,
+                    "firstPassRate": {
+                        "v": 20.0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 444541.6,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 19.6,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 5,
+                        "n": 5,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 81,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/4",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+                    "n": 4,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 50.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 93870.0,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 0.3,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 4,
+                        "n": 4,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 54,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/3",
+                        "DATA": "1/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "qwen/qwen4-35b-a3b",
+                    "n": 3,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 609128.7,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 7.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 58,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "0/3"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "@cf/openai/gpt-oss-120b",
+                    "n": 3,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 99364.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 2.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 63,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1",
+                        "CODE": "0/2"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "nvidia/nemotron-3.5-lightning:free",
+                    "n": 3,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 33.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 862488.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 18.3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 3,
+                        "n": 3,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 92,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "1/3"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "openai/gpt-oss-120b",
+                    "n": 2,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 741261.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 2.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 2,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 79,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "0/1",
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-flash-lite-latest",
+                    "n": 2,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 50.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 1,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 118473.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 7.0,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 1,
+                        "n": 2,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 58,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1",
+                        "CODE": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "gemini-3.5-flash-lite",
+                    "n": 1,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 104243.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 1.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 1,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 34,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "DATA": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "openai/gpt-oss-20b",
+                    "n": 1,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 1,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 6865.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 9.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 45,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "RESEARCH": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                },
+                {
+                    "model": "recursive/flint-v1.1:free",
+                    "n": 1,
+                    "status": "データ不足",
+                    "firstPassRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "finalSuccessRate": {
+                        "v": 100.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "guardTaskRate": {
+                        "v": 0.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "sameFailureTasks": {
+                        "v": 0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "avgTokens": {
+                        "v": 92496.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "トークン"
+                    },
+                    "avgMinutes": {
+                        "v": 1.0,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "分"
+                    },
+                    "verifiedOutputs": {
+                        "v": 1,
+                        "n": 1,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "calls": {
+                        "v": 14,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "byCategory": {
+                        "CODE": "0/1"
+                    },
+                    "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
+                }
+            ]
+        }
+    },
     "discovery": [
         "ls -la",
         "</parameter>",
