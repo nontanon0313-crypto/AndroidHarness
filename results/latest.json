@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T14:12:50.865834+09:00",
+    "generatedAt": "2026-12-22T14:13:04.152324+09:00",
     "appSha": "2cbbb56",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 286,
     "learned": 272,
     "health": {
-        "lastTick": 1797916370518,
+        "lastTick": 1797916383774,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -183,7 +183,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797916371142,
+        "generatedAt": 1797916384416,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -670,7 +670,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 211,
+                        "n": 212,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1194,7 +1194,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 277,
+                        "n": 278,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1740,7 +1740,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 277,
+                        "n": 278,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2286,7 +2286,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 277,
+                        "n": 278,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2832,7 +2832,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 277,
+                        "n": 278,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5544,8 +5544,6 @@
         }
     },
     "discovery": [
-        "12/22 11:51 候補「EventBusにイベント履歴保持機能実装」を登録しない：中期目標の親は長期目標だけ",
-        "12/22 11:51 発見：候補から 1 件を登録（感情減衰の単体テスト追加）",
         "12/22 12:10 発見の応答の形が違う: [{\"level\":\"SHORT\",\"parent\":\"goal-mid-db3be08e\",\"kind\":\"TASK\",\"title\":\"preflight_import.py で構文・import",
         "12/22 12:10 発見：候補から 0 件を登録（）",
         "12/22 12:29 発見：候補から 0 件を登録（）",
@@ -5573,7 +5571,9 @@
         "12/22 14:07 候補「EmotionState EventBus通知機能の最小実装」を登録しない：似た作業がある",
         "12/22 14:07 候補「失敗パターン自動抽出スクリプトの改良版作成」を登録しない：似た作業がある",
         "12/22 14:07 候補「実行フェーズの早期失敗検知システム構築（実装完了版）」を登録しない：似た作業がある",
-        "12/22 14:07 発見：候補から 1 件を登録（World.step でのイベント発行スケルトン実装）"
+        "12/22 14:07 発見：候補から 1 件を登録（World.step でのイベント発行スケルトン実装）",
+        "12/22 14:13 発見の応答の形が違う: [{\"level\":\"SHORT\",\"parent\":\"goal-mid-bbef460d\",\"kind\":\"TASK\",\"title\":\"EventBus履歴上限機能の最小実装とテスト\",\"purp",
+        "12/22 14:13 発見：候補から 0 件を登録（）"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
