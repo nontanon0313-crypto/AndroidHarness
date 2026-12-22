@@ -1114,6 +1114,10 @@ interface HarnessDao {
     @Query("SELECT * FROM task_meta WHERE taskId = :taskId")
     suspend fun taskMeta(taskId: String): TaskMetaEntity?
 
+    /** 進捗の画面：全作業の種類・優先度の材料をまとめて読む。 */
+    @Query("SELECT * FROM task_meta")
+    suspend fun allTaskMeta(): List<TaskMetaEntity>
+
     @Query("SELECT * FROM work_tasks WHERE progressState IN ('完了', '失敗') ORDER BY updatedAt DESC LIMIT :limit")
     suspend fun recentFinishedTasks(limit: Int): List<WorkTaskEntity>
 

@@ -511,6 +511,7 @@ fun AppNav(container: AppContainer) {
             onBuild = { navigateFromSidebar { nav.navigate("build-test?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onTerminal = { navigateFromSidebar { nav.navigate("terminal?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onAutomation = { navigateFromSidebar { nav.navigate("automation") { launchSingleTop = true } } },
+            onProgress = { navigateFromSidebar { nav.navigate("progress") { launchSingleTop = true } } },
             onProviders = { navigateFromSidebar { nav.navigate("providers") { launchSingleTop = true } } },
             onSettings = { navigateFromSidebar { nav.navigate("settings") { launchSingleTop = true } } },
             workspaceLabel = if (chatWorkspaceContext) uiContext.getString(R.string.ui_workspaces_for_this_chat) else uiContext.getString(R.string.ui_workspace), workspaceSummary = workspaceSummary,
@@ -1025,6 +1026,9 @@ fun AppNav(container: AppContainer) {
             }
             composable("skills") {
                 com.androidharness.app.ui.settings.SettingsExpressiveTheme { SkillsScreen(container = container, onBack = { nav.popBackStack() }) }
+            }
+            composable("progress") {
+                com.androidharness.app.ui.progress.TaskProgressScreen(container, onBack = { nav.popBackStack() })
             }
             composable("stats") {
                 com.androidharness.app.ui.stats.StatsScreen(

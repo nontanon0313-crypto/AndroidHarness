@@ -114,6 +114,7 @@ internal fun ProjectNavigationSidebar(
     projectsView: Boolean = false, onProjectsViewChange: (Boolean) -> Unit = {},
     projectPins: Set<String> = emptySet(), projectArchives: Set<String> = emptySet(),
     onProjectAction: (WorkProjectEntity, SidebarProjectAction) -> Unit = { _, _ -> },
+    onProgress: () -> Unit = {},
     workProjects: List<WorkProjectEntity> = emptyList(), onCreateProject: () -> Unit = {},
     chatOnly: Boolean = false,
     sectionSwitchEnabled: Boolean = true,
@@ -219,6 +220,7 @@ internal fun ProjectNavigationSidebar(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SidebarFooterPill("進捗", Icons.Outlined.Schedule, currentRoute == "progress", Modifier.weight(1f), onClick = onProgress)
                 SidebarFooterPill(uiContext.getString(R.string.settings_providers_title), Icons.Outlined.Hub,
                     currentRoute == "providers", Modifier.weight(1f), onClick = onProviders)
                 SidebarFooterPill(uiContext.getString(R.string.settings_page_title), Icons.Outlined.Settings,
