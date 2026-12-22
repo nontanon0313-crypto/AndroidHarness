@@ -37,7 +37,18 @@ object TermuxWatchdog {
     private const val NOTIFY_ID = 0x7E00
     const val HELP = "株・CFDの通知の見張り役が、Termux の処理を動かし直せませんでした。Termux を開いて bash ~/stock-research/watchdog.sh を実行してください。"
 
+    /** Termux の版・入れ元と、権限の定義を記録する（12/22：権限が設定画面に無い。原因を推測でなく記録で確かめる）。 */
+    fun diagnose(context: Context) {
+        val p = prefs(context)
+        val ver = runCatching { context.packageManager.getPackageInfo("com.termux", 0).let { "${it.versionName}（${if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong()}）" } }.getOrDefault("入っていない")
+        val from = runCatching { if (Build.VERSION.SDK_INT >= 30) context.packageManager.getInstallSourceInfo("com.termux").installingPackageName else
+            @Suppress("DEPRECATION") context.packageManager.getInstallerPackageName("com.termux") }.getOrNull() ?: "不明"
+        val line = "診断：Termux $ver・入れ元 $from・${permissionInfo(context)}・許可 ${if (granted(context)) "あり" else "なし"}"
+        if (p.getString("last_diag", null) != line) { record(context, System.currentTimeMillis(), line, null); p.edit().putString("last_diag", line).apply() }
+    }
+
     fun schedule(context: Context) {
+        runCatching { diagnose(context) }
         runCatching {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequest.Builder(TermuxWatchdogWorker::class.java, 1, java.util.concurrent.TimeUnit.HOURS).build())
