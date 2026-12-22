@@ -24,7 +24,9 @@ ul{margin:0;padding-left:1.1em}li{margin:4px 0}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.kv div{background:light-dark(#f4f4f5,#26292d);border-radius:10px;padding:8px 10px}
 .kv b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kv span{font-size:13px;color:var(--sub)}
 .k{font-size:11px;padding:0 6px;border-radius:99px;background:light-dark(#e6e6e6,#33363b);color:var(--sub);margin-left:4px}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px;border-bottom:1px solid light-dark(#e3e3e3,#333);text-align:left}
+.scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+section{overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;vertical-align:bottom}td{white-space:nowrap;vertical-align:top}td.wrap{white-space:normal;min-width:12em}th,td{padding:6px;border-bottom:1px solid light-dark(#e3e3e3,#333);text-align:left}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <h1>ハーネスの進み具合</h1>
@@ -76,9 +78,9 @@ function drawEval(){
   const tr=g.topReasons||[]; $('ev-reasons').innerHTML=tr.length?tr.map(r=>`<li>${esc(r.kind)}：${esc(r.reason)}（${r.count} 回・${r.tasks} 作業）</li>`).join(''):'<li class="small">なし</li>';
   tiles('ev-auto',[['利用者なしで完遂',a.completedWithoutHuman],['自律完遂率',a.autonomousRate],['自分で見つけた作業',a.selfDiscovered],['そのうち解決',a.selfDiscoveredSolved],['解決済みになった誤り',a.recoveredFailures]]);
   tiles('ev-multi',[['平均の同時実行',mt.avgConcurrency],['最大の同時実行',mt.maxConcurrency],['同じファイルの衝突',mt.fileConflicts],['重複として断った候補',mt.duplicatesRejected],['並列化による時間短縮',mt.speedup]]);
-  $('ev-daily').innerHTML='<tr><th>日</th><th>完了</th><th>検証済み</th><th>初回合格</th><th>検証済み1件のトークン</th><th>100回あたり禁止操作</th><th>止まり</th></tr>'+(EV.daily||[]).map(d=>`<tr><td>${esc(d.day)}</td><td>${d.finished}</td><td>${d.verified}</td><td>${fm(d.firstPassRate)}</td><td>${fm(d.tokensPerVerified)}</td><td>${fm(d.guardPer100Calls)}</td><td>${fm(d.idleMinutes)}</td></tr>`).join('');
+  $('ev-daily').innerHTML='<tr><th>日</th><th>完了</th><th>検証済み</th><th>初回合格</th><th>検証済み1件の<br>トークン</th><th>100回あたり<br>禁止操作</th><th>止まり</th></tr>'+(EV.daily||[]).map(d=>`<tr><td>${esc(d.day)}</td><td>${d.finished}</td><td>${d.verified}</td><td>${fm(d.firstPassRate)}</td><td>${fm(d.tokensPerVerified)}</td><td>${fm(d.guardPer100Calls)}</td><td>${fm(d.idleMinutes)}</td></tr>`).join('');
   const ms=(EV.models&&EV.models['7d'])||[];
-  $('ev-models').innerHTML='<tr><th>モデル</th><th>件数</th><th>初回合格</th><th>最終成功</th><th>禁止操作のあった作業</th><th>平均トークン</th><th>平均分</th><th>種類別（初回合格/件数）</th></tr>'+ms.map(m=>`<tr><td>${esc(m.model)}${m.status?' <span class="k">'+esc(m.status)+'</span>':''}</td><td>${m.n}</td><td>${fm(m.firstPassRate)}</td><td>${fm(m.finalSuccessRate)}</td><td>${fm(m.guardTaskRate)}</td><td>${fm(m.avgTokens)}</td><td>${fm(m.avgMinutes)}</td><td>${esc(Object.entries(m.byCategory||{}).map(([k,v])=>k+' '+v).join('・'))}</td></tr>`).join('');
+  $('ev-models').innerHTML='<tr><th>モデル</th><th>件数</th><th>初回合格</th><th>最終成功</th><th>禁止操作あり</th><th>平均トークン</th><th>平均分</th><th>種類別（初回合格/件数）</th></tr>'+ms.map(m=>`<tr><td>${esc(m.model)}${m.status?' <span class="k">'+esc(m.status)+'</span>':''}</td><td>${m.n}</td><td>${fm(m.firstPassRate)}</td><td>${fm(m.finalSuccessRate)}</td><td>${fm(m.guardTaskRate)}</td><td>${fm(m.avgTokens)}</td><td>${fm(m.avgMinutes)}</td><td class="wrap">${esc(Object.entries(m.byCategory||{}).map(([k,v])=>k+' '+v).join('・'))}</td></tr>`).join('');
 }
 async function loadExt(){try{const x=await (await fetch('eval/external.json?t='+Date.now(),{cache:'no-store'})).json();
   const runs=x.runs||[];$('ev-ext').innerHTML='<tr><th>能力</th>'+x.products.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr>'+x.abilities.map(a=>'<tr><td>'+esc(a)+'</td>'+x.products.map(p=>{const r=runs.find(r=>r.product===p&&r.ability===a);return '<td>'+(r?esc(r.result):'<span class="k">未測定</span>')+'</td>'}).join('')+'</tr>').join('');}catch(e){$('ev-ext').innerHTML='<tr><td>比較の記録を読めませんでした</td></tr>'}}
