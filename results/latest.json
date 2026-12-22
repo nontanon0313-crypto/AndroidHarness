@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T11:37:42.460838+09:00",
+    "generatedAt": "2026-12-22T11:41:15.724433+09:00",
     "appSha": "c159974",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 4 件、成功 0%、初回合格 75%、平均 111180 トークン・9 分、失敗 [TASK_FAILED×3, EXCEPTION×1, VERIFICATION_FAILED×1]、モデル別 {gemini-3.1-flash-lite=0/1, nvidia/nemotron-3.5-super-vl:free=0/1}"
     ],
     "experiences": 272,
-    "learned": 257,
+    "learned": 258,
     "health": {
-        "lastTick": 1797907062010,
+        "lastTick": 1797907275158,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -87,7 +87,7 @@
         "MINUTES：範囲（25〜75%）に入った 67/123（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/22 完了 59/81・初回合格 33%・同時 平均 0.6 最大 5・提供元 平均 0.4・成功 1 件 821k トークン・止まり 186 分・自分で作った作業 完了 59/81・初回合格 33%・成功 1 件 821k・渡された作業 0 件",
+        "12/22 完了 59/81・初回合格 33%・同時 平均 0.6 最大 5・提供元 平均 0.4・成功 1 件 821k トークン・止まり 189 分・自分で作った作業 完了 59/81・初回合格 33%・成功 1 件 821k・渡された作業 0 件",
         "12/21 完了 75/108・初回合格 32%・同時 平均 0.4 最大 5・提供元 平均 0.2・成功 1 件 670k トークン・止まり 41 分・自分で作った作業 完了 75/108・初回合格 32%・成功 1 件 670k・渡された作業 0 件",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分・自分で作った作業 完了 23/31・初回合格 38%・成功 1 件 583k・渡された作業 0 件",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分・自分で作った作業 完了 0/1・初回合格 0%・成功 1 件 －・渡された作業 完了 5/5・初回合格 60%・成功 1 件 128k",
@@ -177,11 +177,11 @@
         "openai/gpt-oss-20b 完了 0/1・初回合格 0%・成功 1 件 －"
     ],
     "idleMinutes": [
-        "12/22 186 分",
+        "12/22 189 分",
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797907062636,
+        "generatedAt": 1797907276033,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -339,7 +339,7 @@
                         "u": "分"
                     },
                     "idleMinutes": {
-                        "v": 186,
+                        "v": 189,
                         "n": 1,
                         "k": "集計",
                         "u": "分"
@@ -668,7 +668,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 186,
+                        "n": 187,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -863,7 +863,7 @@
                         "u": "分"
                     },
                     "idleMinutes": {
-                        "v": 227,
+                        "v": 230,
                         "n": 2,
                         "k": "集計",
                         "u": "分"
@@ -1192,7 +1192,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 252,
+                        "n": 253,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1387,7 +1387,7 @@
                         "u": "分"
                     },
                     "idleMinutes": {
-                        "v": 227,
+                        "v": 230,
                         "n": 2,
                         "k": "集計",
                         "u": "分"
@@ -1738,7 +1738,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 252,
+                        "n": 253,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1933,7 +1933,7 @@
                         "u": "分"
                     },
                     "idleMinutes": {
-                        "v": 227,
+                        "v": 230,
                         "n": 2,
                         "k": "集計",
                         "u": "分"
@@ -2284,7 +2284,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 252,
+                        "n": 253,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2479,7 +2479,7 @@
                         "u": "分"
                     },
                     "idleMinutes": {
-                        "v": 227,
+                        "v": 230,
                         "n": 2,
                         "k": "集計",
                         "u": "分"
@@ -2830,7 +2830,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 252,
+                        "n": 253,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2911,7 +2911,7 @@
                     "k": "集計"
                 },
                 "idleMinutes": {
-                    "v": 186,
+                    "v": 189,
                     "k": "集計",
                     "u": "分"
                 }
@@ -5683,10 +5683,10 @@
         "GOAL_MID goal-mid-3ba8aed7 未着手 親=goal-rsi 点=0.64 失敗ログからのチェックリスト自動生成スクリプト作成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 723,
-    "knowledgeByStatus": "ACTIVE=638 RETIRED=47 SUSPECT=38",
-    "linkCount": 1254,
-    "linksByRelation": "CONTRADICTS=90 DERIVED_FROM=507 SIMILAR=566 SOLVES=91",
+    "knowledgeCount": 724,
+    "knowledgeByStatus": "ACTIVE=639 RETIRED=47 SUSPECT=38",
+    "linkCount": 1255,
+    "linksByRelation": "CONTRADICTS=90 DERIVED_FROM=508 SIMILAR=566 SOLVES=91",
     "contradictions": [
         "k-bb97f273 ⇔ k-39034084（根拠 auto-b662aa73@1797905909144）",
         "k-3acdd7f3 ⇔ k-508497fd（根拠 auto-c1ad1f8d.run-script@1797905171380）",
@@ -5700,6 +5700,7 @@
         "k-9ec0e831 ⇔ k-b2a4d4c8（根拠 selfdiag-12220738@1797893020246）"
     ],
     "knowledge": [
+        "k-120ff2d3 ACTIVE PITFALL c=0.30 0/0 [CODE World reset 空実装 tests/test_world_reset_stub.py の単体テスト作成・shell] executor shell で `cd ~ &&` を付けると cwd がホームになり tests/test_world_reset_stub.py が読めず exit 2。cd せずそのまま実行する。",
         "k-b9fd65f8 ACTIVE PITFALL c=0.30 0/0 [CODE EventBus履歴・test_eventbus_history.py・max_history] 課題文は get_history(event_type) のみだが、既存 tests/test_eventbus_history.py は EventBus(max_history=3) と上限切り詰めを要求し初回失敗。テスト全文を先に読み、上書きしない。",
         "k-645cfcb7 ACTIVE PITFALL c=0.30 0/0 [CODE EventBus・event_bus.py・get_history 実装] event_bus.py がリポジトリルートと src/simulation/ に2本あり、テストは `from event_bus import EventBus` を使う。src 側を編集してもテストは通らない。",
         "k-bc21d433 ACTIVE PITFALL c=0.30 0/0 [CODE EventBus履歴・event_bus.py・shellでの cwd 移動] executor の shell では app.debug 側ワークスペースパスが在らず `|| cd $(pwd)` で tasks/<task> に暗黙フォールバックする。最初から `cd \"$PWD\"` で移動する。",
@@ -5848,8 +5849,7 @@
         "d-30a5d2ee-1797832551129 ACTIVE DECISION c=1.00 2/7 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・recursive/flint-v1.1:free・qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto",
         "d-30a5d2ee-1797792850256 ACTIVE DECISION c=1.00 3/8 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:fr",
         "d-30a5d2ee-1797703253078 ACTIVE DECISION c=1.00 3/8 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron",
-        "d-30a5d2ee-1797807560361 ACTIVE DECISION c=1.00 3/8 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron",
-        "d-30a5d2ee-1797811205049 ACTIVE DECISION c=1.00 3/8 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron"
+        "d-30a5d2ee-1797807560361 ACTIVE DECISION c=1.00 3/8 [モデルの選択 openai/gpt-oss-120b] ［モデルの選択］選んだもの=openai/gpt-oss-120b／他の候補=qwen/qwen3.8-27b・openai/gpt-oss-20b・kilo-auto/free・liquid/lfm-3-1.7b:free・nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free・nvidia/nemotron"
     ],
     "retrievals": [
         "auto-67726c96 結果=SUCCESS 入れた=なし 除外=種類が違う=1,矛盾で負け=52,対照群=1 候補=k-4867882a:KEYWORD+GOAL+LINK,k-8e3fff5d:KEYWORD+TEXT+GOAL,k-da1d1e94:KEYWORD+GOAL+LINK,k-b43aa02f:KEYWORD+GOAL+LINK,k-2b5a222c:KEYWORD+GOAL,k-946544a3:KEYWORD+GOAL+LINK,k-277e8bbb:GOAL+LINK,k-14e0c6c6:KEYWORD+GOAL+LINK,k-ca50e6f2:KEYWORD+GOAL+LINK,k-aebe3a42:KEYWORD+GOAL+LINK,k-04a74d51:KEYWORD+GOAL",
