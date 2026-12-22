@@ -117,6 +117,11 @@ object FxSimWatch {
                 .putExtra("why", "失敗のやり直し").putExtra("retry", true))
         } else {
             record(c, "やり直しも実行できなかった：$why → 利用者に通知し、次の予定まで待つ")
+            val now = System.currentTimeMillis()
+            if (!TermuxWatchdog.permissionDefined(c)) {
+                if (now - prefs(c).getLong("undefined_notified", 0L) < 24 * 60 * 60_000L) return
+                prefs(c).edit().putLong("undefined_notified", now).apply()
+            }
             val text = "FXデモの起動・見張りをTermuxで実行できません。\n理由：$why\nTermux を開いて、動いているか確かめてください。次は予定の時刻にまた試します。"
             val nm = c.getSystemService(NotificationManager::class.java) ?: return
             RunResultNotifications.createChannels(c, nm)

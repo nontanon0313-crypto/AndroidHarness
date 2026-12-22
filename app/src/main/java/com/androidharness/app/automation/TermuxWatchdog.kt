@@ -64,6 +64,9 @@ object TermuxWatchdog {
         "保護 ${when (level) { 0 -> "normal"; 1 -> "dangerous"; 2 -> "signature"; else -> level.toString() }}・定義 ${pi.packageName}"
     }.getOrElse { "権限の定義が見つからない（${it.javaClass.simpleName}）" }
 
+    /** この端末の Termux が RUN_COMMAND の権限を用意しているか（Google Play 版には無い）。 */
+    fun permissionDefined(context: Context) = runCatching { context.packageManager.getPermissionInfo(PERMISSION, 0); true }.getOrDefault(false)
+
     fun termuxInstalled(context: Context) = runCatching { context.packageManager.getPackageInfo("com.termux", 0); true }.getOrDefault(false)
 
     /** 1 回分を送る。送れなかったら理由を返す（null は送れた）。 */
@@ -88,7 +91,11 @@ object TermuxWatchdog {
 
     private fun fail(context: Context, now: Long, why: String): String {
         record(context, now, "失敗：$why", null)
-        notifyUser(context, "$HELP\n（理由：$why）")
+        // 12/22：Termux の入れ替え（Google Play 版 → F-Droid 版）が終わるまで、権限が無いことの通知は 1 日 1 回まで。
+        if (permissionDefined(context) || now - prefs(context).getLong("undefined_notified", 0L) > 24 * 60 * 60_000L) {
+            if (!permissionDefined(context)) prefs(context).edit().putLong("undefined_notified", now).apply()
+            notifyUser(context, "$HELP\n（理由：$why）")
+        }
         return why
     }
 
