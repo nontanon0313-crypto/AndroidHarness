@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T18:37:20.062161+09:00",
+    "generatedAt": "2026-12-22T18:38:08.030780+09:00",
     "appSha": "621834d",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 2 件、成功 0%、初回合格 50%、平均 201921 トークン・19 分、失敗 [EXCEPTION×1, VERIFICATION_FAILED×1, TASK_FAILED×1]、モデル別 {gemini-3.1-flash-lite=0/1}"
     ],
     "experiences": 327,
-    "learned": 309,
+    "learned": 310,
     "health": {
-        "lastTick": 1797932239322,
+        "lastTick": 1797932287474,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -195,7 +195,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797932240523,
+        "generatedAt": 1797932288482,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -312,37 +312,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 86702949,
-                        "n": 3832,
+                        "v": 86340346,
+                        "n": 3824,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 85432429,
-                        "n": 3832,
+                        "v": 85072583,
+                        "n": 3824,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 1270520,
-                        "n": 3832,
+                        "v": 1267763,
+                        "n": 3824,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 42702162,
-                        "n": 3668,
+                        "v": 42344786,
+                        "n": 3660,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 3832,
+                        "v": 3824,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22626.0,
-                        "n": 3832,
+                        "v": 22578.5,
+                        "n": 3824,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -370,13 +370,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1605610.2,
+                        "v": 1598895.3,
                         "n": 54,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 71.0,
+                        "v": 70.8,
                         "n": 54,
                         "k": "実測",
                         "u": "回"
@@ -682,7 +682,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 280,
+                        "n": 281,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1825,7 +1825,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 346,
+                        "n": 347,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3154,7 +3154,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 346,
+                        "n": 347,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4483,7 +4483,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 346,
+                        "n": 347,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5812,7 +5812,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 346,
+                        "n": 347,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10380,10 +10380,10 @@
         "GOAL_MID goal-mid-4cfe838a 未着手 親=goal-rsi 点=0.59 ニーズと報酬の仕組みの設計"
     ],
     "textSimilarity": 0.20999999344348907,
-    "knowledgeCount": 877,
-    "knowledgeByStatus": "ACTIVE=780 SUSPECT=46 RETIRED=51",
-    "linkCount": 1714,
-    "linksByRelation": "CONTRADICTS=103 DERIVED_FROM=657 SIMILAR=816 SOLVES=138",
+    "knowledgeCount": 879,
+    "knowledgeByStatus": "ACTIVE=782 SUSPECT=46 RETIRED=51",
+    "linkCount": 1720,
+    "linksByRelation": "CONTRADICTS=103 DERIVED_FROM=659 SIMILAR=820 SOLVES=138",
     "contradictions": [
         "k-9b4613d7 ⇔ k-1ecc69c2（根拠 auto-7ab1d660@1797930407655）",
         "k-6aa63352 ⇔ k-e81eeeb9（根拠 auto-3366ff24@1797930290947）",
@@ -10397,6 +10397,8 @@
         "k-8748dc71 ⇔ k-2b6bb6c2（根拠 auto-1ae89959@1797915603251）"
     ],
     "knowledge": [
+        "k-8d21bd04 ACTIVE PITFALL c=0.30 0/0 [CODE preflight_check.py check_verify_command] 同名のモジュールとパッケージが混在するとインポートエラーになる。パッケージ化する際は__init__.pyで適切に再エクスポートし、シンプルなfrom構文を可能にする。",
+        "k-e524f893 ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_preflight_verify.py] テスト実行時はインポートパスが実装ファイルの配置と一致しているか確認し、`PYTHONPATH`を明示するか、プロジェクトルートからの相対パスでインポートする。",
         "k-cc6d388a ACTIVE PITFALL c=0.30 0/0 [CODE shell test_emotion_event] テスト実行時にPYTHONPATHを明示しないと ImportError が発生する可能性があるため、テスト実行コマンドの前に環境変数を設定してから実行する。",
         "k-db487005 ACTIVE PITFALL c=0.30 0/0 [CODE read_file test_emotion_event] EventBusの実装箇所が world/simulation.py にあるため、テストでもそのパスから正しくインポートし、モック注入のタイミングや方法を確認してからテストを作成すること。",
         "k-670cc483 ACTIVE PITFALL c=0.30 0/0 [CODE grep shell] grepコマンドでパターン検索がタイムアウトしたため、shellツールで find + grep -r を組み合わせるか、パターンを単純化して検索範囲を狭める必要がある。",
@@ -10544,9 +10546,7 @@
         "k-a81cbfff ACTIVE PROCEDURE c=0.36 3/7 [DATA export_emotion_csv.py data/emotion_log.csv] CSVエクスポートスクリプトの動作確認は `python3 scripts/export_emotion_csv.py; echo \"--- exit: $? ---\"; cat data/emotion_log.csv` と実行し、終了コードが 0 でヘッダーと期待値が CSV に出力されているかを目視で確認する。",
         "k-51202d72 ACTIVE PROCEDURE c=0.30 0/1 [DATA emotion.py edit save_to_csv] emotion.py に static メソッド save_to_csv(path, row)を追加し、CSV に1行を書き込む。",
         "d-665d37e6-1797917270087 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-f0d95f5a] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「タスク実行結果自動分析レポートのCI統合」の確認の方法",
-        "k-46ad62d6 ACTIVE FACT c=0.30 0/0 [CODE World.step イベント発行 publish] この実装の完了確認は `python3 -m unittest tests.test_world_events -v` で ok×3、かつ `grep -c \"publish\" world/engine.py` が 4 になることを(shell)で示す形だった。",
-        "k-e21cadd0 ACTIVE PITFALL c=0.30 0/0 [CODE World.step イベント発行 tests/test_world_events.py] `def test_x(self) -> None` の次の行が docstring だけでコロン抜けの Syntax になると、`python3 -m unittest tests.test_world_events -v` は runpy の Traceback で exit 1。write_file で全書再導入する前にedit_fi",
-        "k-0bf40cba ACTIVE DECISION_RULE c=0.30 1/1 [CODE EventBus subscribe unsubscribe test_event_bus] EventBus の購読/解除テストは「2ハンドラ登録→publish で両方が呼ばれる→unsubscribe→再 publish で呼ばれない」を1テストメソッドにまとめる形にする。"
+        "k-46ad62d6 ACTIVE FACT c=0.30 0/0 [CODE World.step イベント発行 publish] この実装の完了確認は `python3 -m unittest tests.test_world_events -v` で ok×3、かつ `grep -c \"publish\" world/engine.py` が 4 になることを(shell)で示す形だった。"
     ],
     "retrievals": [
         "auto-50ff1f44 結果=SUCCESS 入れた=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-93872f01:KEYWORD+GOAL+LINK,k-dcb08a9b:KEYWORD+GOAL+LINK,k-0f544207:TRIAL 除外=種類が違う=3,矛盾で負け=65 候補=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-93872f01:KEYWORD+GOAL+LINK,k-dcb08a9b:KEYWORD+GOAL+LINK,k-750a7321:KEYWORD+GOAL+LINK,k-9a6a9fd4:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-5a88bdb0:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-fe93310b:KEYWORD+TEXT+GOAL+LINK,k-1ef",
