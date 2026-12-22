@@ -59,6 +59,12 @@ object GuardEvents {
         if (done.isNotEmpty()) scope.launch { for ((id, n) in done) runCatching { dao.setGuardRecovered(id, n, now) } }
     }
 
+    /** 評価基盤：1 回分の実行を残す（裏で書く）。 */
+    fun recordRun(taskId: String, sessionId: String, startedAt: Long, endedAt: Long, status: String, reason: String?, model: String?) {
+        val dao = com.androidharness.app.automation.KnowledgeBase.dao ?: return
+        scope.launch { runCatching { dao.insertRunEvent(com.androidharness.app.data.db.RunEventEntity("r-$sessionId-$startedAt", taskId, sessionId, startedAt, endedAt, status, reason, model)) } }
+    }
+
     /** 記録を始めた時刻（最初の道具の呼び出し）。 */
     fun since(ctx: Context): Long? = ctx.getSharedPreferences("guard_counts", Context.MODE_PRIVATE).let { p -> if (p.contains("since")) p.getLong("since", 0L) else null }
 

@@ -3,6 +3,8 @@ package com.androidharness.app.automation
 import com.androidharness.app.data.db.ExperienceEntity
 import com.androidharness.app.data.db.GuardEventEntity
 import com.androidharness.app.data.db.OutcomeEventEntity
+import com.androidharness.app.data.db.PredictionEntity
+import com.androidharness.app.data.db.RunEventEntity
 import com.androidharness.app.data.db.UsageEventEntity
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -75,5 +77,26 @@ class EvaluationTest {
         val e = Evaluation.build(input(ex("old", true, true, 5, at = now - 5 * 24 * 60 * 60_000L)))
         assertEquals("3", e.at("windows", "24h", "outcome", "finished").v())
         assertEquals("4", e.at("windows", "7d", "outcome", "finished").v())
+    }
+
+    @Test fun retriesCountAllRunsEvenAfterCompletion() {
+        val runs = listOf(
+            RunEventEntity("r1", "a", "s-a", now - 900, now - 800, "paused", null, "m1"),
+            RunEventEntity("r2", "a", "s-a", now - 700, now - 600, "completed", null, "m1"),
+            RunEventEntity("r3", "b", "s-b", now - 750, now - 650, "completed", null, "m1"),
+        )
+        val w = Evaluation.build(input().copy(runs = runs)).at("windows", "24h")
+        assertEquals("3", w.at("retries", "runs").v())
+        assertEquals("1", w.at("retries", "retryRuns").v())
+        assertEquals("100.0", w.at("retries", "autonomousRecovery").v())
+        // 重なり：a の 700〜600 と b の 750〜650 が重なり、経過は 900〜800＋750〜600
+        assertEquals("1.2", w.at("parallel", "parallelFactor").v())
+    }
+
+    @Test fun riskWarningsArePenalized() {
+        fun p(id: String, pr: Double, a: Double) = PredictionEntity("p$id", id, "RISK_OUTPUT_LOOP", pr, null, null, "b", "m", now - 100, a, now - 10)
+        val ps = listOf(p("1", 0.9, 0.0), p("2", 0.9, 0.0), p("3", 0.9, 1.0), p("4", 0.1, 1.0))
+        val r = Evaluation.risk(ps)["OUTPUT_LOOP"]!!.jsonObject
+        assertEquals("2", r.at("falseAlarms").v()); assertEquals("1", r.at("missed").v()); assertEquals("33.3", r.at("precision").v())
     }
 }

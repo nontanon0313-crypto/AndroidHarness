@@ -21,4 +21,13 @@ class Migration38To39Test {
         assertEquals(fields(OutcomeEventEntity::class.java), cols(out, "outcome_events"))
         assertEquals(fields(GuardEventEntity::class.java), cols(out, "guard_events"))
     }
+
+    @Test fun `実行の履歴の表の列はエンティティと一致する`() {
+        val out = mutableListOf<String>()
+        val db = Proxy.newProxyInstance(SupportSQLiteDatabase::class.java.classLoader, arrayOf(SupportSQLiteDatabase::class.java)) { _, m, a ->
+            if (m.name == "execSQL") out += (a!![0] as String); null
+        } as SupportSQLiteDatabase
+        AppDatabase.MIGRATION_39_40.migrate(db)
+        assertEquals(fields(RunEventEntity::class.java), cols(out, "run_events"))
+    }
 }

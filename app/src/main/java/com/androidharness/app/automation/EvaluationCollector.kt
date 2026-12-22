@@ -14,7 +14,8 @@ object EvaluationCollector {
             .mapNotNull { (k, v) -> (v as? Long)?.let { k.removePrefix(prefix) to it } }.toMap()
         val sum = longs("conc_sum_"); val n = longs("conc_n_"); val mx = longs("conc_max_")
         val conc = n.keys.associateWith { Triple(sum[it] ?: 0L, n[it] ?: 0L, mx[it] ?: 0L) }
-        val tasks = dao.getAllWorkTasks().filter { it.phase != null }
+        val allTasks = dao.getAllWorkTasks()
+        val tasks = allTasks.filter { it.phase != null }
         val input = Evaluation.Input(
             now = now,
             experiences = dao.recentExperiences(4000),
@@ -29,6 +30,9 @@ object EvaluationCollector {
             discoveryLog = Discovery(app).log(),
             snapshot = tasks.groupingBy { it.progressState }.eachCount(),
             recordingSince = com.androidharness.app.agent.GuardEvents.since(app),
+            runs = dao.runEventsSince(now - 30 * day),
+            tasks = allTasks,
+            retrievals = dao.recentRetrievals(3000),
         )
         return Evaluation.build(input)
     }

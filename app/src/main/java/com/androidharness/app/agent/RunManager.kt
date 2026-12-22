@@ -515,6 +515,7 @@ class RunManager(
         // 正当な自動継続（同一sessionId）では extendLease で有効期限を延長し、
         // 別実行系列や終端状態のタスクからの重複Runは拒否する。
         GuardEvents.bind(sid, taskId)
+        val runStartedAt = System.currentTimeMillis()
         taskId?.let { taskId ->
             workTimelineRepository?.let { repo ->
                 // 第3引数は有効期間（ミリ秒）。期限時刻を渡すと期限が現在時刻の約2倍になり失効しなくなる（D-5）。
@@ -875,6 +876,10 @@ class RunManager(
         taskId?.let { id -> workTimelineRepository?.let { repo -> startLeaseHeartbeat(id, sid, repo) } }
         job.invokeOnCompletion {
             synchronized(lock) { if (jobs[sid] === job) jobs.remove(sid) }
+            // 評価基盤：1 回分の実行を残す（完了で消えない累積の試行回数・再試行の消費のため）。
+            taskId?.let { id -> val st = controls.flow(sid).value
+                GuardEvents.recordRun(id, sid, runStartedAt, System.currentTimeMillis(),
+                    if (st.completed) "completed" else st.status, st.reason?.take(120), st.provider?.model) }
             val ended = end ?: run {
                 // End が記録されずに終わった（起動途中の例外等）。延長だけ止め、Lease は期限切れで回収させる。
                 taskId?.let(::stopLeaseHeartbeat)

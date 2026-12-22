@@ -1023,6 +1023,15 @@ interface HarnessDao {
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertLink(l: MemoryLinkEntity): Long
 
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertRunEvent(e: RunEventEntity): Long
+
+    @Query("SELECT * FROM run_events WHERE startedAt >= :since ORDER BY startedAt")
+    suspend fun runEventsSince(since: Long): List<RunEventEntity>
+
+    @Query("SELECT COUNT(*) FROM guard_events WHERE taskId = :taskId")
+    suspend fun guardCountForTask(taskId: String): Int
+
     /** 評価基盤：確認の結果（追加だけ）。 */
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertOutcomeEvent(e: OutcomeEventEntity): Long
@@ -1783,8 +1792,9 @@ interface HarnessDao {
         PredictionEntity::class,
         OutcomeEventEntity::class,
         GuardEventEntity::class,
+        RunEventEntity::class,
     ],
-    version = 39,
+    version = 40,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -2384,6 +2394,16 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /** 次の課題 A：予測の記録の表。既存の表は変えない。 */
+        /** 評価基盤：作業の実行の履歴（累積の試行回数のため）。既存の表は変えない。 */
+        val MIGRATION_39_40 = object : androidx.room.migration.Migration(39, 40) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS run_events (id TEXT NOT NULL, taskId TEXT NOT NULL, sessionId TEXT NOT NULL, " +
+                    "startedAt INTEGER NOT NULL, endedAt INTEGER NOT NULL, status TEXT NOT NULL, reason TEXT, model TEXT, PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_run_events_taskId ON run_events (taskId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_run_events_startedAt ON run_events (startedAt)")
+            }
+        }
+
         /** 評価基盤（12/22）：確認の結果と、ガードレールの拒否の表。既存の表は変えない。 */
         val MIGRATION_38_39 = object : androidx.room.migration.Migration(38, 39) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
@@ -2541,6 +2561,21 @@ data class PredictionEntity(
     val evaluatedAt: Long?,
 )
 
+
+
+/** 評価基盤（12/22 追加）：作業の 1 回分の実行（開始・終了・終わり方・モデル）。完了しても消えないので、累積の試行回数・再試行の消費を数えられる。追加だけ。 */
+@Entity(tableName = "run_events", indices = [Index("taskId"), Index("startedAt")])
+data class RunEventEntity(
+    @PrimaryKey val id: String,
+    val taskId: String,
+    val sessionId: String,
+    val startedAt: Long,
+    val endedAt: Long,
+    /** 終わったときの状態（completed・paused・failed・cancelled など）。 */
+    val status: String,
+    val reason: String?,
+    val model: String?,
+)
 
 /** 評価基盤（12/22）：作業の確認の結果。自己申告・実装の確認・検証の成功・目的の達成を分けて残す。追加だけ。 */
 @Entity(tableName = "outcome_events", indices = [Index("taskId"), Index("at")])

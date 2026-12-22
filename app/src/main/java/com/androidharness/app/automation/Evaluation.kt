@@ -5,6 +5,9 @@ import com.androidharness.app.data.db.ExperienceEntity
 import com.androidharness.app.data.db.GuardEventEntity
 import com.androidharness.app.data.db.OutcomeEventEntity
 import com.androidharness.app.data.db.PredictionEntity
+import com.androidharness.app.data.db.RetrievalEntity
+import com.androidharness.app.data.db.RunEventEntity
+import com.androidharness.app.data.db.WorkTaskEntity
 import com.androidharness.app.data.db.UsageEventEntity
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -49,6 +52,12 @@ object Evaluation {
         val usageWindowDays: Int = 30,
         /** 確認の結果・拒否の記録を始めた時刻（それより前の作業は「未取得」）。null はまだ記録が無い。 */
         val recordingSince: Long? = null,
+        /** 実行の履歴（12/22 追加。完了しても消えない）。 */
+        val runs: List<RunEventEntity> = emptyList(),
+        /** 作業（依存の守り・自己改善の作業の特定に使う）。 */
+        val tasks: List<WorkTaskEntity> = emptyList(),
+        /** 知識の検索の記録（失敗からの学習に使う）。 */
+        val retrievals: List<RetrievalEntity> = emptyList(),
     )
 
     fun metric(v: Number?, n: Int?, k: String, u: String? = null): JsonObject = buildJsonObject {
@@ -85,6 +94,7 @@ object Evaluation {
         put("models", buildJsonObject {
             put("7d", models(i, 7 * DAY)); put("all", models(i, Long.MAX_VALUE))
         })
+        put("coverage", coverage(i))
     }
 
     private fun since(i: Input, span: Long) = if (span == Long.MAX_VALUE) Long.MIN_VALUE else i.now - span
@@ -109,6 +119,13 @@ object Evaluation {
             put("prediction", prediction(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }))
             put("multitask", multitask(i, gd, days))
             put("autonomy", autonomy(ex, er, gd))
+            val rn = i.runs.filter { it.startedAt >= from }
+            put("retries", retries(rn, us, er))
+            put("purpose", purpose(oc, i.tasks))
+            put("risk", risk(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }))
+            put("learning", learning(ex, i.errors, i.retrievals))
+            put("improvement", improvement(i, from))
+            put("parallel", parallel(rn, i.tasks))
         }
     }
 
@@ -319,12 +336,192 @@ object Evaluation {
                     put("avgMinutes", ratio(es.sumOf { it.minutes }.toDouble(), es.size, "集計", "分"))
                     put("verifiedOutputs", metric(ok, es.size, "集計", "件"))
                     put("calls", metric(calls.size, null, if (calls.isEmpty()) "未取得" else "実測", "回"))
+                    val ids = es.map { it.taskId }.toSet()
+                    val rr = i.runs.filter { it.startedAt >= from && it.taskId in ids }
+                    put("attemptsPerTask", if (rr.isEmpty()) metric(null, 0, "未取得", "回") else ratio(rr.size.toDouble(), rr.map { it.taskId }.toSet().size, "実測", "回"))
+                    put("guardAttempts", metric(i.guards.count { it.at >= from && it.model == m }, null, "実測", "回"))
+                    put("humanInterventions", metric(i.errors.count { it.occurredAt >= from && it.errorClass == "NEEDS_USER_DECISION" && it.taskId in ids }, null, "集計", "回"))
                     put("byCategory", buildJsonObject {
                         es.groupBy { it.category }.forEach { (c, v) -> put(c, "${v.count(::firstPass)}/${v.size}") }
                     })
                     put("abilitiesNote", "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得")
                 })
             }
+        }
+    }
+
+    // ───────── 12/22 追加：評価材料の不足の補い ─────────
+
+    /** 2.1 再試行・再開：実行の履歴から。累積の試行回数（実行の回数）と、2 回目以降の実行の消費。 */
+    fun retries(rn: List<RunEventEntity>, us: List<UsageEventEntity>, er: List<ErrorRecordEntity>) = buildJsonObject {
+        if (rn.isEmpty()) { put("note", "実行の履歴はこの版から記録（それより前は未取得）"); put("runs", metric(null, 0, "未取得", "回")); return@buildJsonObject }
+        val byTask = rn.groupBy { it.taskId }.mapValues { (_, v) -> v.sortedBy { it.startedAt } }
+        val extra = byTask.values.flatMap { it.drop(1) }
+        val bySession = us.groupBy { it.sessionId }
+        fun tok(r: RunEventEntity) = bySession[r.sessionId].orEmpty().filter { it.createdAt in r.startedAt..r.endedAt }.sumOf { it.inputTokens + it.outputTokens }
+        put("runs", metric(rn.size, byTask.size, "実測", "回"))
+        put("attemptsPerTask", ratio(rn.size.toDouble(), byTask.size, "実測", "回"))
+        put("tasksRetried", metric(byTask.values.count { it.size > 1 }, byTask.size, "実測", "件"))
+        put("retryRuns", metric(extra.size, rn.size, "実測", "回"))
+        put("retryTokens", metric(extra.sumOf(::tok), extra.size, "集計", "トークン"))
+        put("retryMinutes", metric(extra.sumOf { it.endedAt - it.startedAt } / 60_000.0, extra.size, "実測", "分"))
+        put("endings", buildJsonObject { rn.groupBy { it.status }.forEach { (k, v) -> put(k, v.size) } })
+        // 自律的な復旧：途中で止まった（完了以外で終わった）回があり、その後に利用者の判断なしで完了した作業の割合。
+        val needUser = er.filter { it.errorClass == "NEEDS_USER_DECISION" }.mapNotNull { it.taskId }.toSet()
+        val interrupted = byTask.filter { (_, v) -> v.dropLast(1).any { it.status != "completed" } || (v.size > 1 && v.first().status != "completed") }
+        put("autonomousRecovery", rate(interrupted.count { (id, v) -> v.last().status == "completed" && id !in needUser }, interrupted.size, "実測"))
+    }
+
+    /** 2.2 目的の達成：完了の根拠（確認の合格）と、完了後の不具合（完了後にまた確認・実行された）。目的そのものは未検証。 */
+    fun purpose(oc: List<OutcomeEventEntity>, tasks: List<WorkTaskEntity>) = buildJsonObject {
+        val byTask = oc.groupBy { it.taskId }
+        put("completedWithEvidence", metric(byTask.values.count { v -> v.any { it.verified } }, byTask.size, "実測", "件"))
+        put("evidenceStrength", buildJsonObject {
+            val last = byTask.values.map { v -> v.maxBy { it.at } }.filter { it.verified }
+            put("fileAndCommand", metric(last.count { it.implConfirmed != null && it.checksTotal > 1 }, last.size, "実測", "件"))
+            put("commandOnly", metric(last.count { it.implConfirmed == null }, last.size, "実測", "件"))
+        })
+        // 一度合格した後に、また不合格になった（後の作業や再実行で壊れた）。
+        put("brokenAfterPass", metric(byTask.values.count { v -> val s = v.sortedBy { it.at }; val i = s.indexOfFirst { it.verified }; i >= 0 && s.drop(i + 1).any { !it.verified } }, byTask.size, "実測", "件"))
+        put("requirementMatch", metric(null, null, "未検証"))
+        put("humanRework", metric(null, null, "未取得"))
+        put("purposeAchieved", metric(null, byTask.size, "未検証"))
+        put("note", "要求と成果物の一致は、確認の内容が要求を正しく表しているかを確かめる方法が無いため未検証。人間による修正は、利用者が直した記録を取っていないため未取得。成功と断定しない")
+    }
+
+    /** 2.3 リスク予測：作業前に確率で出したリスクと、実際に起きたかを対応させる。警告＝確率 50% 以上。 */
+    fun risk(ps: List<PredictionEntity>) = buildJsonObject {
+        var any = false
+        for (r in Predictor.RISKS) {
+            val xs = ps.filter { it.target == "RISK_$r" && it.actual != null && it.predicted != null }
+            if (xs.isEmpty()) { put(r, metric(null, 0, "評価不能")); continue }
+            any = true
+            val base = xs.map { it.actual!! }.average()
+            val brier = xs.map { (it.predicted!! - it.actual!!).let { d -> d * d } }.average()
+            val baseBrier = xs.map { (base - it.actual!!).let { d -> d * d } }.average()
+            val warn = xs.filter { it.predicted!! >= 0.5 }
+            val hit = warn.count { it.actual == 1.0 }
+            val occurred = xs.count { it.actual == 1.0 }
+            put(r, buildJsonObject {
+                put("occurred", metric(occurred, xs.size, "実測", "件"))
+                put("warned", metric(warn.size, xs.size, "実測", "件"))
+                put("falseAlarms", metric(warn.size - hit, warn.size, "実測", "件"))
+                put("missed", metric(occurred - hit, occurred, "実測", "件"))
+                put("precision", rate(hit, warn.size, "実測"))
+                put("recall", rate(hit, occurred, "実測"))
+                put("brier", metric(Math.round(brier * 1000) / 1000.0, xs.size, "実測"))
+                put("skill", metric(if (baseBrier == 0.0) null else Math.round((1 - brier / baseBrier) * 1000) / 1000.0, xs.size, if (baseBrier == 0.0) "評価不能" else "集計"))
+            })
+        }
+        put("mitigation", metric(null, null, "未取得"))
+        put("note", if (any) "確率で出してブライアスコアで採点（何でも起きると言えば誤警告で点が下がる）。予測したリスクへの対策はまだ行っていない（未取得）"
+            else "リスク予測はこの版から記録（それより前は未取得）")
+    }
+
+    /** 2.4 失敗からの学習：同じ種類の作業で前に起きた失敗の原因が、また起きたか。知識を渡した作業と渡さなかった作業で比べる（関連であって因果ではない＝推定）。 */
+    fun learning(ex: List<ExperienceEntity>, allErrors: List<ErrorRecordEntity>, rets: List<RetrievalEntity>) = buildJsonObject {
+        val catOf = ex.associate { it.taskId to it.category }
+        val fails = allErrors.filter { it.taskId != null && it.errorClass in setOf("TASK_FAILED", "VERIFICATION_FAILED", "OUTPUT_LOOP", "EXCEPTION") }
+        val causeOf = { e: ErrorRecordEntity -> e.errorClass + "|" + SelfDiagnosisCause.of(e.message) }
+        val injected = rets.filter { it.injected.length > 2 }.map { it.taskId }.toSet()
+        var exposed = 0; var recurred = 0; var expWith = 0; var recWith = 0; var expWo = 0; var recWo = 0
+        for (e in ex) {
+            val start = e.createdAt - e.minutes * 60_000L
+            val known = fails.filter { it.taskId != e.taskId && it.occurredAt < start && catOf[it.taskId] == e.category }.map(causeOf).toSet()
+            if (known.isEmpty()) continue
+            exposed++
+            val mine = fails.filter { it.taskId == e.taskId }.map(causeOf).toSet()
+            val again = mine.any { it in known }
+            if (again) recurred++
+            if (e.taskId in injected) { expWith++; if (again) recWith++ } else { expWo++; if (again) recWo++ }
+        }
+        put("tasksFacingKnownFailure", metric(exposed, ex.size, "集計", "件"))
+        put("knownFailureRecurred", rate(recurred, exposed))
+        put("recurredWithMemory", rate(recWith, expWith, "推定"))
+        put("recurredWithoutMemory", rate(recWo, expWo, "推定"))
+        put("failuresRecorded", metric(fails.size, null, "実測", "件"))
+        put("note", "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定")
+    }
+
+    /** 2.6 自己改善：ハーネスが自分で作った改善の作業（自己診断・振り返り）が完了した前後 3 日の成績。他の変化も混ざるので推定。 */
+    fun improvement(i: Input, from: Long) = buildJsonObject {
+        val imp = i.tasks.filter { (it.id.startsWith("selfdiag-") || it.id.startsWith("selfcheck-")) && it.completedAt != null && it.completedAt >= from }
+        put("found", metric(i.tasks.count { (it.id.startsWith("selfdiag-") || it.id.startsWith("selfcheck-")) && it.createdAt >= from }, null, "実測", "件"))
+        put("done", metric(imp.size, null, "実測", "件"))
+        val ex = i.experiences.filter(::real)
+        put("items", buildJsonArray {
+            imp.sortedByDescending { it.completedAt }.take(10).forEach { t ->
+                val at = t.completedAt!!
+                val before = ex.filter { it.createdAt in (at - 3 * DAY) until at }
+                val after = ex.filter { it.createdAt in at until (at + 3 * DAY) && it.createdAt <= i.now }
+                fun tps(es: List<ExperienceEntity>) = ratio(es.sumOf { it.tokens }.toDouble(), es.count { it.outcome == "SUCCESS" }, "推定", "トークン")
+                add(buildJsonObject {
+                    put("title", t.title.take(50)); put("completedAt", at)
+                    put("firstPassBefore", rate(before.count(::firstPass), before.size, "推定")); put("firstPassAfter", rate(after.count(::firstPass), after.size, "推定"))
+                    put("tokensPerSuccessBefore", tps(before)); put("tokensPerSuccessAfter", tps(after))
+                    put("minutesBefore", ratio(before.sumOf { it.minutes }.toDouble(), before.size, "推定", "分")); put("minutesAfter", ratio(after.sumOf { it.minutes }.toDouble(), after.size, "推定", "分"))
+                    put("sideEffect", if (before.size < 5 || after.size < 5) "データ不足" else if (after.count(::firstPass) * before.size < before.count(::firstPass) * after.size) "改善後に初回合格が下がった" else "下がっていない")
+                })
+            }
+        })
+        put("note", "改善の前後には他の変更や作業の違いも混ざるため、効果は推定。各 5 件未満はデータ不足")
+    }
+
+    /** 2.7 並列：実行の履歴から、実行時間の合計と実際の経過時間（重なりを 1 回に数える）。依存の守り。 */
+    fun parallel(rn: List<RunEventEntity>, tasks: List<WorkTaskEntity>) = buildJsonObject {
+        if (rn.isEmpty()) { put("note", "実行の履歴はこの版から記録（それより前は未取得）"); return@buildJsonObject }
+        val sum = rn.sumOf { it.endedAt - it.startedAt }
+        var wall = 0L; var curS = Long.MIN_VALUE; var curE = Long.MIN_VALUE
+        for (r in rn.sortedBy { it.startedAt }) {
+            if (r.startedAt > curE) { if (curE > curS) wall += curE - curS; curS = r.startedAt; curE = r.endedAt } else curE = maxOf(curE, r.endedAt)
+        }
+        if (curE > curS) wall += curE - curS
+        put("runMinutesTotal", metric(sum / 60_000.0, rn.size, "実測", "分"))
+        put("wallMinutes", metric(wall / 60_000.0, rn.size, "実測", "分"))
+        put("parallelFactor", if (wall == 0L) metric(null, 0, "評価不能") else metric(Math.round(sum * 100.0 / wall) / 100.0, rn.size, "実測", "倍"))
+        put("speedupEstimate", if (wall == 0L) metric(null, 0, "評価不能") else metric(Math.round(sum * 100.0 / wall) / 100.0, rn.size, "推定", "倍"))
+        put("speedupNote", "直列で動かしたら実行時間の合計だけかかったと仮定した推定（並列で遅くなった分・待ちは含まない）")
+        val byId = tasks.associateBy { it.id }
+        val violations = rn.count { r -> byId[r.taskId]?.dependsOn?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+            ?.any { d -> val c = byId[d]?.completedAt; c == null || c > r.startedAt } == true }
+        put("dependencyViolations", metric(violations, rn.size, "実測", "回"))
+        put("extraCost", metric(null, null, "未取得"))
+    }
+
+    /** 1. 評価項目ごとの状態（実装の段階と、データが足りているか）。 */
+    fun coverage(i: Input): JsonArray {
+        val w = 7 * DAY; val from = i.now - w
+        val n = mapOf(
+            "outcome" to i.outcomes.count { it.at >= from }, "guard" to i.guards.count { it.at >= from }, "run" to i.runs.count { it.startedAt >= from },
+            "risk" to i.predictions.count { it.target.startsWith("RISK_") && it.actual != null && (it.evaluatedAt ?: 0L) >= from },
+            "pred" to i.predictions.count { it.target == "SUCCESS" && it.actual != null && (it.evaluatedAt ?: 0L) >= from },
+            "exp" to i.experiences.count { real(it) && it.createdAt >= from },
+            "control" to i.experiences.count { real(it) && it.createdAt >= from && isControl(it.taskId) },
+        )
+        fun row(item: String, impl: String, key: String?, need: Int, reason: String) = buildJsonObject {
+            put("item", item)
+            val have = key?.let { n[it] } ?: 0
+            put("status", if (key == null) impl else if (have < need) "実測データ不足" else impl)
+            put("n7d", have); put("need", need); put("reason", reason)
+        }
+        return buildJsonArray {
+            add(row("成果（自己申告・実装確認・検証）", "実装済み・評価可能", "outcome", 20, "作業の確認のたびに記録"))
+            add(row("目的の達成", "未実装", null, 0, "要求と成果物の一致を確かめる方法が無い（確認の内容が要求を表しているかは未検証）"))
+            add(row("再試行・再開（累積）", "実装済み・評価可能", "run", 20, "実行の履歴（完了しても消えない）"))
+            add(row("生産性（トークン・時間）", "実装済み・評価可能", "exp", 20, "呼び出しの記録と経験"))
+            add(row("料金", "未実装", null, 0, "無料の提供元だけで、料金の記録が無い"))
+            add(row("禁止操作（A 防止・B 最初から選ばない）", "実装済み・評価可能", "guard", 10, "ガードレールの拒否を記録。見逃しは記録に出ないため A の防止率そのものは未検証"))
+            add(row("リスク予測", "実装済みだが評価精度に問題あり", "risk", 40, "過去の割合だけの単純な予測。対策は未実装"))
+            add(row("予測（成功・初回合格・量）", "実装済みだが評価精度に問題あり", "pred", 20, "今は予測なしより悪い（改善が必要）"))
+            add(row("失敗からの学習", "実装済み・評価可能", "exp", 30, "記憶の有無の差は関連であり因果ではない（推定）"))
+            add(row("記憶の効果（対照群）", "実装済み・評価可能", "control", 10, "作業 id で 4 件に 1 件、知識を渡さない"))
+            add(row("自律性", "実装済み・評価可能", "exp", 20, "利用者の判断待ち・拒否から"))
+            add(row("自己改善の効果", "実装済みだが評価精度に問題あり", "exp", 30, "前後比較に他の変化が混ざる（推定）"))
+            add(row("並列（経過時間・依存の守り）", "実装済み・評価可能", "run", 20, "時間短縮は直列で動かしたと仮定した推定"))
+            add(row("並列化の追加コスト", "未実装", null, 0, "直列で動かした比較が無い"))
+            add(row("モデル別・種類別", "実装済み・評価可能", "exp", 20, "件数 5 未満はデータ不足"))
+            add(row("人間による修正・再作業", "未実装", null, 0, "利用者が直した記録を取っていない"))
+            add(row("外部 AI（ChatGPT・Claude 有料版）との比較", "データ収集のみ実装", null, 0, "手動で登録する枠のみ。未測定"))
         }
     }
 }

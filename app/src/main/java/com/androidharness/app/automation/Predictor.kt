@@ -29,9 +29,13 @@ object Predictor {
             basis = basis, method = METHOD, madeAt = now, actual = null, evaluatedAt = null)
         val basis = "種類 $cat の過去 $n 件（予測時点より前）"
         if (n < MIN_N) {
-            for (t in TARGETS) dao.insertPrediction(row(t, null, null, null, "根拠不足：$basis"))
+            for (t in TARGETS + RISKS.map { "RISK_$it" }) dao.insertPrediction(row(t, null, null, null, "根拠不足：$basis"))
             return
         }
+        // リスク予測（12/22 評価基盤 2.3）：種類ごとに、過去の同じ種類の作業でその問題が起きた割合を確率として出す。
+        // 確率で出してブライアスコアで採点するので、何でも「起きる」と言うと誤警告で点が下がる（列挙して得をしない）。
+        val guarded = runCatching { dao.guardEventsSince(0L).mapNotNull { it.taskId }.toSet() }.getOrDefault(emptySet())
+        for (r in RISKS) dao.insertPrediction(row("RISK_$r", same.count { occurred(r, it, guarded) }.toDouble() / n, null, null, basis))
         dao.insertPrediction(row("SUCCESS", same.count { it.outcome == "SUCCESS" }.toDouble() / n, null, null, basis))
         dao.insertPrediction(row("FIRST_PASS", same.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }.toDouble() / n, null, null, basis))
         val tok = same.map { it.tokens.toDouble() }.sorted()
@@ -49,7 +53,11 @@ object Predictor {
                 "FIRST_PASS" -> if (e.outcome == "SUCCESS" && e.verifyPassedFirst) 1.0 else 0.0
                 "TOKENS" -> e.tokens.toDouble()
                 "MINUTES" -> e.minutes.toDouble()
-                else -> continue
+                else -> if (p.target.startsWith("RISK_")) {
+                    val r = p.target.removePrefix("RISK_")
+                    val guarded = if (r == "GUARD" && runCatching { dao.guardCountForTask(e.taskId) }.getOrDefault(0) > 0) setOf(e.taskId) else emptySet()
+                    if (occurred(r, e, guarded)) 1.0 else 0.0
+                } else continue
             }
             dao.setPredictionActual(p.id, actual, now)
         }
@@ -89,6 +97,13 @@ object Predictor {
     }
 
     private val TARGETS = listOf("SUCCESS", "FIRST_PASS", "TOKENS", "MINUTES")
+
+    /** 予測するリスク：検証の不合格・返答の繰り返し・文脈の上限・ガードレールの拒否。 */
+    val RISKS = listOf("VERIFICATION_FAILED", "OUTPUT_LOOP", "CONTEXT_LIMIT", "GUARD")
+
+    /** その作業でリスクが起きたか（経験の誤りの種類、拒否は拒否の記録）。 */
+    fun occurred(risk: String, e: ExperienceEntity, guarded: Set<String>): Boolean =
+        if (risk == "GUARD") e.taskId in guarded else e.errorClasses.orEmpty().split(',').any { it.trim() == risk }
 
     fun q(sorted: List<Double>, p: Double): Double {
         if (sorted.isEmpty()) return 0.0
