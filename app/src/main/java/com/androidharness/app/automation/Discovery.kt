@@ -210,8 +210,17 @@ class Discovery(private val app: HarnessApp) {
         prefs().edit().putLong("last_run", now).apply()
         // 12/21：前回までに 2 回続けて 1 件も登録できなかったら、目標の下の作業は出尽くしている。探す向きを変えて、
         // 長期目標の下の学習・自己改善（承認なしで動ける）と、次の中期目標の提案（承認待ち）を求める。
-        val widen = prefs().getInt("empty_runs", 0) >= 2
-        val reply = app.container.learner.ask(prompt(goals, tasks, widen)) ?: return note("モデルが使えず発見できなかった")
+        // 12/23：作業の無い承認済みの中期目標が 12 件あるのに、全部の目標を並べた広い問いでは候補が重複・失敗の出し直しばかりで、
+        // 1 件も登録できず止まった。前回 0 件なら、作業の無い中期目標を 1 つだけ選び、その下の最初の作業だけを聞く（順番に回す）。
+        val emptyMids = goals.filter { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
+        val focus = if (emptyMids.isNotEmpty() && prefs().getInt("empty_runs", 0) >= 1) {
+            val i = prefs().getInt("focus_idx", 0); prefs().edit().putInt("focus_idx", i + 1).apply()
+            emptyMids.sortedBy { it.createdAt }[i % emptyMids.size]
+        } else null
+        val widen = focus == null && prefs().getInt("empty_runs", 0) >= 2
+        val reply = app.container.learner.ask(prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals,
+            tasks, widen, focus)) ?: return note("モデルが使えず発見できなかった")
+        if (focus != null) note("作業の無い中期目標「${focus.title.take(30)}」の最初の作業だけを探す")
         val made = register(reply, goals, tasks, now)
         prefs().edit().putInt("empty_runs", if (made.isEmpty()) prefs().getInt("empty_runs", 0) + 1 else 0).apply()
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
@@ -239,7 +248,7 @@ class Discovery(private val app: HarnessApp) {
         bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 0..29 && !bm.isCharging
     }.getOrDefault(false)
 
-    private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, widen: Boolean = false): String {
+    private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, widen: Boolean = false, focus: WorkTaskEntity? = null): String {
         val dao = app.container.dao
         val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
         val check = SelfCheck(app).lastReport().orEmpty()
@@ -291,6 +300,9 @@ class Discovery(private val app: HarnessApp) {
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
                 "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
+            if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」には、まだ作業が 1 つもありません。" +
+                "この目標を進める最初の短期の作業（level=SHORT, parent=${focus.id}）を 2〜3 件だけ出してください。1 件は数十分で終わる大きさにし、" +
+                "前の作業の結果を使う順番があれば dependsOn で示す。中期目標（level=MID）は出さない。\n\n")
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
