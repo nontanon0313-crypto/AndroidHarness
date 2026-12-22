@@ -3128,7 +3128,7 @@ class AgentEngine(
         val call = before?.updatedInput?.let { call.copy(argumentsJson = it.toString()) } ?: call
         val ledger = kotlin.coroutines.coroutineContext[RecoveryLedger]
         val cached = if (registry.get(call.name)?.isReadOnly == false) ledger?.result(call) else null
-        val result = (if (before?.denied != null) ToolResult(false, "Plugin hook blocked ${call.name}: ${before.denied}") else cached ?: performWithPermission(
+        val result = (if (before?.denied != null) ToolResult(false, "Plugin hook blocked ${call.name}: ${before.denied}", guard = "HOOK") else cached ?: performWithPermission(
             call, mode, sessionAllowedTools, workspace, sessionId, turnId, agentMode,
             requestOptions, config, apiKey, registry, resolveSubagentModel, emitEvent,
             subagentRuns = subagentRuns, hookAsk = before?.ask, hookAllow = before?.allow == true,
@@ -3137,6 +3137,8 @@ class AgentEngine(
             val hint = if (result.ok) null else registry.get(call.name)?.let { emptyArgumentsHint(call.name, call.argumentsJson, it.parametersSchema) }
             if (hint == null) result else result.copy(output = "$hint\n${result.output}")
         }
+        // 評価基盤：ガードレールの拒否と、その後に正しい手段へ移れたかを記録する（集計はプログラムで行い、AI は呼ばない）。
+        GuardEvents.observe(sessionId, call.name, config.model, result)
         if (hooked && before?.denied == null) {
             val after = runConfig!!.fire(if (result.ok) com.androidharness.app.config.HookEvents.TOOL_AFTER else com.androidharness.app.config.HookEvents.TOOL_FAILED,
                 hookEvent(call) { put("ok", result.ok); put("output", result.output) })
@@ -3188,14 +3190,14 @@ class AgentEngine(
         val hooked = runConfig?.hooks != null && runConfig.config.plugins.isNotEmpty()
         if (runConfig?.denies(tool) == true) return ToolResult(false, "${call.name} is disabled by this Code agent's tool rules.")
         val configPermission = runConfig?.config?.let { com.androidharness.app.config.ConfigToolPolicy.permission(it, tool, mode) } ?: "allow"
-        if (configPermission == "deny") return ToolResult(false, "${call.name} is denied by project configuration.")
+        if (configPermission == "deny") return ToolResult(false, "${call.name} is denied by project configuration.", guard = "CONFIG")
         val checkpointWorkspace = workspace
         val parsedArgs = try { json.parseToJsonElement(call.argumentsJson).jsonObject }
         catch (e: Exception) { return ToolResult(false, "Invalid tool arguments: ${e.message}") }
         val route = try { WorkspaceToolRouting.route(tool, parsedArgs, workspace, ToolContext(workspace, mode == PermissionMode.FULL_ACCESS && workspace !is ChatWorkspaceFs, sessionId))
             .also { WorkspaceToolRouting.requireStorage(tool, parsedArgs, it) } }
         catch (e: CancellationException) { throw e }
-        catch (e: Exception) { return ToolResult(false, e.message ?: "Workspace access was denied.") }
+        catch (e: Exception) { return ToolResult(false, e.message ?: "Workspace access was denied.", guard = "WORKSPACE") }
         val workspace = route.workspace
         val sandboxOff = mode == PermissionMode.FULL_ACCESS && checkpointWorkspace !is ChatWorkspaceFs
         val toolContext = ToolContext(workspace, sandboxOff, sessionId,
@@ -3459,7 +3461,7 @@ class AgentEngine(
             }
         }
         if (!approved) {
-            return ToolResult(false, "The user denied permission to run ${call.name}.")
+            return ToolResult(false, "The user denied permission to run ${call.name}.", guard = "USER")
         }
 
         val args = try {
@@ -3505,7 +3507,7 @@ class AgentEngine(
             val scope = route.binding?.id ?: "default"
             FileLocks.acquire(scope, paths, sessionId)?.let { holder ->
                 return ToolResult(false, "別の作業（会話 ${holder.take(8)}）が ${paths.joinToString(", ")} を編集中です。" +
-                    "同じファイルを同時に書き換えないため、ここでは書き込めません。別のファイル名で作るか、読むだけにするか、この作業の他の部分を先に進めてください。")
+                    "同じファイルを同時に書き換えないため、ここでは書き込めません。別のファイル名で作るか、読むだけにするか、この作業の他の部分を先に進めてください。", guard = "FILE_LOCK")
             }
         }
         var executed = try {

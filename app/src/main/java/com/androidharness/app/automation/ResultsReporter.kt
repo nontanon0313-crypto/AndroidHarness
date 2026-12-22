@@ -104,6 +104,9 @@ class ResultsReporter(
                 })
                 put("efficiencyByModel", buildJsonArray { runCatching { com.androidharness.app.automation.SelfDiagnosis(app).efficiencyByModel() }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("idleMinutes", buildJsonArray { com.androidharness.app.automation.SelfDiagnosis(app).idleByDay().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                // 評価基盤（12/22）：成果・生産性・禁止操作・記憶・予測・自律性・マルチタスク・モデル別を期間別に集計（AI は呼ばない）。
+                runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }.onSuccess { put("evaluation", it) }
+                    .onFailure { put("evaluationError", kotlinx.serialization.json.JsonPrimitive(it.message.orEmpty().take(200))) }
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("goals", buildJsonArray {
                     val all = runCatching { dao.getAllWorkTasks() }.getOrDefault(emptyList())

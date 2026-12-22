@@ -167,6 +167,7 @@ class HarnessApp : Application() {
             com.androidharness.app.llm.ModelCooldown.appContext = this@HarnessApp
             com.androidharness.app.llm.ModelCooldown.enabled = true
             com.androidharness.app.automation.KnowledgeBase.appContext = this@HarnessApp
+            com.androidharness.app.agent.GuardEvents.appContext = this@HarnessApp
             // 1 日に 1 回、使えるモデルを探して選び直す（サービスの提供終了や無料枠の変更に追従する）。
             if (System.currentTimeMillis() - container.modelScout.lastRunAt() > 24 * 60 * 60_000L || container.modelScout.providersChanged()) {
                 runCatching { container.modelScout.run(apply = true) }
@@ -333,7 +334,7 @@ class AppContainer(val appContext: Context) {
             AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8,
             AppDatabase.MIGRATION_8_9, AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11, AppDatabase.MIGRATION_11_12, AppDatabase.MIGRATION_12_13, AppDatabase.MIGRATION_13_14, AppDatabase.MIGRATION_14_15, AppDatabase.MIGRATION_15_16, AppDatabase.MIGRATION_16_17, AppDatabase.MIGRATION_17_18,
             AppDatabase.MIGRATION_30_31, AppDatabase.MIGRATION_31_32, AppDatabase.MIGRATION_32_33,
-            AppDatabase.MIGRATION_33_34, AppDatabase.MIGRATION_34_35, AppDatabase.MIGRATION_35_36, AppDatabase.MIGRATION_36_37, AppDatabase.MIGRATION_37_38,
+            AppDatabase.MIGRATION_33_34, AppDatabase.MIGRATION_34_35, AppDatabase.MIGRATION_35_36, AppDatabase.MIGRATION_36_37, AppDatabase.MIGRATION_37_38, AppDatabase.MIGRATION_38_39,
         )
         .addCallback(AppDatabase.OVERSIZED_ROW_SANITIZER)
         // Only kicks in when no migration path exists (pre-v4 databases);

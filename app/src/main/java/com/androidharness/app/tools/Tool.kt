@@ -28,6 +28,8 @@ data class ToolContext(
 data class ToolResult(
     val ok: Boolean,
     val output: String,
+    /** 評価基盤：ガードレールが拒んだときの種類（SHELL_POLICY・TMP・FILE_LOCK・CONFIG・HOOK・WORKSPACE・POLL・USER）。拒否でなければ null。 */
+    val guard: String? = null,
     /**
      * Optional image rendered inline in the chat transcript and resolved into
      * [ChatMessage.imageData] for vision-capable models.

@@ -48,7 +48,7 @@ class ShellTool(
             // 長時間ジョブのステータス連打を拒否（トークン枯渇・同一メッセージ再発の防止）
             val pollGate = com.androidharness.app.agent.StatusPollGate.check(ctx.sessionId, rawCommand)
             if (!pollGate.allowed) {
-                return@withContext ToolResult(false, pollGate.reason ?: "Status poll cooldown active")
+                return@withContext ToolResult(false, pollGate.reason ?: "Status poll cooldown active", guard = "POLL")
             }
             val remote = ctx.workspace as? com.androidharness.app.workspace.SshFs
             // 案A：作業場所が実行用アプリの中なら、コマンドもそこで実行する（判定側では実行しない）。
@@ -70,10 +70,10 @@ class ShellTool(
                 else if (exec != null) ShellPolicy.denyReason(rawCommand)
                 else ShellPolicy.denyReason(rawCommand, root, cwd, ctx.skills?.folders().orEmpty())
             if (deny != null) {
-                return@withContext ToolResult(false, deny)
+                return@withContext ToolResult(false, deny, guard = "SHELL_POLICY")
             }
             // 12/22：分けた実行用アプリでは /tmp は書けず中身も無い。毎回 /tmp を見に行く・書こうとして失敗する無駄を、実行前に止める。
-            if (exec != null) TmpGuard.reason(rawCommand)?.let { return@withContext ToolResult(false, it) }
+            if (exec != null) TmpGuard.reason(rawCommand)?.let { return@withContext ToolResult(false, it, guard = "TMP") }
 
             val timeoutSec = (args["timeout_seconds"]?.jsonPrimitive?.intOrNull ?: 120)
                 .coerceIn(1, 600)

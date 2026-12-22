@@ -514,6 +514,7 @@ class RunManager(
         // 成功時に progressState を「進行中」に遷移させる。
         // 正当な自動継続（同一sessionId）では extendLease で有効期限を延長し、
         // 別実行系列や終端状態のタスクからの重複Runは拒否する。
+        GuardEvents.bind(sid, taskId)
         taskId?.let { taskId ->
             workTimelineRepository?.let { repo ->
                 // 第3引数は有効期間（ミリ秒）。期限時刻を渡すと期限が現在時刻の約2倍になり失効しなくなる（D-5）。
@@ -971,6 +972,8 @@ class RunManager(
                                                     val result = CompletionVerifier.verifyWithCommands(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace),
                                                         commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
+                                                    // 評価基盤：自己申告・実装の確認（ファイルの確認）・検証の成功を分けて残す。目的の達成は確かめる方法が無いので未検証（null）。
+                                                    runCatching { OutcomeRecorder.record(task.id, sid, saved.provider?.model, spec, result, tampered) }
                                                     val stopWhy = if (result.passed) { VerifyRepeat.clear(context, task.id); null }
                                                         else VerifyRepeat.stop(context, task.id, result.summary())
                                                     if (result.passed) {

@@ -1,0 +1,72 @@
+package com.androidharness.app.automation
+
+import com.androidharness.app.data.db.ExperienceEntity
+import com.androidharness.app.data.db.GuardEventEntity
+import com.androidharness.app.data.db.OutcomeEventEntity
+import com.androidharness.app.data.db.UsageEventEntity
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class EvaluationTest {
+    private val now = 1_800_000_000_000L
+    private fun ex(id: String, ok: Boolean, first: Boolean, tok: Long, at: Long = now - 1000) = ExperienceEntity(id = "e-$id", taskId = id, goalId = null,
+        category = "CODE", title = id, models = "m1=$tok/1", tokens = tok, minutes = 10, attempts = if (first) 0 else 1, outcome = if (ok) "SUCCESS" else "FAIL",
+        verifyPassedFirst = first, errorClasses = null, toolsUsed = null, knowledgeUsed = null, createdAt = at)
+    private fun oc(task: String, verified: Boolean, at: Long) = OutcomeEventEntity("o-$task-$at", task, "s-$task", at, "m1", true, true, verified, null, 1, if (verified) 1 else 0, false)
+    private fun input(vararg extra: ExperienceEntity, guards: List<GuardEventEntity> = emptyList()) = Evaluation.Input(
+        now = now,
+        experiences = listOf(ex("a", true, true, 100), ex("b", true, false, 300), ex("c", false, false, 600)) + extra,
+        outcomes = listOf(oc("a", true, now - 900), oc("b", false, now - 900), oc("b", true, now - 800), oc("c", false, now - 700)),
+        guards = guards,
+        usage = listOf(UsageEventEntity(sessionId = "s-a", providerName = "p", model = "m1", inputTokens = 700, outputTokens = 300, createdAt = now - 500)),
+        errors = emptyList(), predictions = emptyList(), toolCallsByDay = emptyMap(), idleByDay = emptyMap(), concByDay = emptyMap(),
+        discoveryLog = emptyList(), snapshot = mapOf("完了" to 2))
+
+    private fun JsonObject.at(vararg path: String): JsonObject = path.fold(this) { o, k -> o[k]!!.jsonObject }
+    private fun JsonObject.v() = (this["v"] as? JsonPrimitive)?.content
+    private fun JsonObject.k() = this["k"]!!.jsonPrimitive.content
+
+    @Test fun outcomeLevelsAndRates() {
+        val w = Evaluation.build(input()).at("windows", "24h")
+        assertEquals("3", w.at("outcome", "level1SelfReported").v())
+        assertEquals("2", w.at("outcome", "level3Verified").v())
+        assertEquals("未検証", w.at("outcome", "level4PurposeConfirmed").k())
+        assertEquals("1", w.at("outcome", "reworked").v())
+        assertEquals("66.7", w.at("outcome", "successRate").v())
+        assertEquals("33.3", w.at("outcome", "firstPassRate").v())
+        // 1000 トークン ÷ 検証済み 2 件
+        assertEquals("500.0", w.at("productivity", "tokensPerVerified").v())
+    }
+
+    @Test fun zeroDenominatorIsNotZero() {
+        val w = Evaluation.build(input()).at("windows", "24h")
+        assertEquals("評価不能", w.at("guards", "per100Calls").k())
+        assertEquals("未取得", w.at("guards", "toolCalls").k())
+        assertEquals("評価不能", w.at("prediction", "SUCCESS").k())
+    }
+
+    @Test fun guardsRecoveryAndFirstChoice() {
+        val g = listOf(
+            GuardEventEntity("g1", now - 600, "s-a", "a", "shell", "TMP", "r", "m1", 2, now - 550),
+            GuardEventEntity("g2", now - 400, "s-a", "a", "shell", "TMP", "r", "m1", null, null),
+            GuardEventEntity("g3", now - 300, "s-b", "b", "shell", "TMP", "r", "m1", 1, now - 200),
+        )
+        val w = Evaluation.build(input(guards = g)).at("windows", "24h", "guards")
+        assertEquals("3", w.at("attempts").v())
+        assertEquals("66.7", w.at("recoveredRate").v())
+        assertEquals("1", w.at("recurrenceSameTask").v())
+        assertEquals("1", w.at("recurrenceOtherTasks").v())
+        // 作業 a・b に拒否があり、c だけが最初から禁止操作を選ばなかった
+        assertEquals("33.3", w.at("B_firstChoiceOk").v())
+    }
+
+    @Test fun oldRecordsLeaveShortWindow() {
+        val e = Evaluation.build(input(ex("old", true, true, 5, at = now - 5 * 24 * 60 * 60_000L)))
+        assertEquals("3", e.at("windows", "24h", "outcome", "finished").v())
+        assertEquals("4", e.at("windows", "7d", "outcome", "finished").v())
+    }
+}

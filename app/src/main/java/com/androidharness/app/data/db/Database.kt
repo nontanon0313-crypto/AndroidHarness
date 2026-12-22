@@ -1023,6 +1023,26 @@ interface HarnessDao {
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertLink(l: MemoryLinkEntity): Long
 
+    /** 評価基盤：確認の結果（追加だけ）。 */
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertOutcomeEvent(e: OutcomeEventEntity): Long
+
+    @Query("SELECT * FROM outcome_events WHERE at >= :since ORDER BY at")
+    suspend fun outcomeEventsSince(since: Long): List<OutcomeEventEntity>
+
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertGuardEvent(e: GuardEventEntity): Long
+
+    /** 拒否の後に移れたことだけを書く（まだ書かれていないときだけ）。 */
+    @Query("UPDATE guard_events SET recoveredCalls = :calls, recoveredAt = :at WHERE id = :id AND recoveredCalls IS NULL")
+    suspend fun setGuardRecovered(id: String, calls: Int, at: Long): Int
+
+    @Query("SELECT * FROM guard_events WHERE at >= :since ORDER BY at")
+    suspend fun guardEventsSince(since: Long): List<GuardEventEntity>
+
+    @Query("SELECT * FROM error_records WHERE occurredAt >= :since")
+    suspend fun errorRecordsSince(since: Long): List<ErrorRecordEntity>
+
     /** 予測は追加だけ（同じ id は無視）。予測の列を変える更新は置かない。 */
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertPrediction(p: PredictionEntity): Long
@@ -1761,8 +1781,10 @@ interface HarnessDao {
         MemoryLinkEntity::class,
         RetrievalEntity::class,
         PredictionEntity::class,
+        OutcomeEventEntity::class,
+        GuardEventEntity::class,
     ],
-    version = 38,
+    version = 39,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -2362,6 +2384,21 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /** 次の課題 A：予測の記録の表。既存の表は変えない。 */
+        /** 評価基盤（12/22）：確認の結果と、ガードレールの拒否の表。既存の表は変えない。 */
+        val MIGRATION_38_39 = object : androidx.room.migration.Migration(38, 39) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS outcome_events (id TEXT NOT NULL, taskId TEXT NOT NULL, sessionId TEXT, at INTEGER NOT NULL, " +
+                    "model TEXT, selfReported INTEGER NOT NULL, implConfirmed INTEGER, verified INTEGER NOT NULL, purposeConfirmed INTEGER, " +
+                    "checksTotal INTEGER NOT NULL, checksPassed INTEGER NOT NULL, tampered INTEGER NOT NULL, PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_outcome_events_taskId ON outcome_events (taskId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_outcome_events_at ON outcome_events (at)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS guard_events (id TEXT NOT NULL, at INTEGER NOT NULL, sessionId TEXT NOT NULL, taskId TEXT, " +
+                    "tool TEXT NOT NULL, kind TEXT NOT NULL, reasonKey TEXT NOT NULL, model TEXT, recoveredCalls INTEGER, recoveredAt INTEGER, PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_guard_events_sessionId ON guard_events (sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_guard_events_at ON guard_events (at)")
+            }
+        }
+
         val MIGRATION_37_38 = object : androidx.room.migration.Migration(37, 38) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS predictions (id TEXT NOT NULL, taskId TEXT NOT NULL, target TEXT NOT NULL, " +
@@ -2502,6 +2539,47 @@ data class PredictionEntity(
     val madeAt: Long,
     val actual: Double?,
     val evaluatedAt: Long?,
+)
+
+
+/** 評価基盤（12/22）：作業の確認の結果。自己申告・実装の確認・検証の成功・目的の達成を分けて残す。追加だけ。 */
+@Entity(tableName = "outcome_events", indices = [Index("taskId"), Index("at")])
+data class OutcomeEventEntity(
+    @PrimaryKey val id: String,
+    val taskId: String,
+    val sessionId: String?,
+    val at: Long,
+    val model: String?,
+    /** モデルが「終わった」と申告した。 */
+    val selfReported: Boolean,
+    /** ファイルの確認（file_exists など）がすべて合格。ファイルの確認が無ければ null（未取得）。 */
+    val implConfirmed: Boolean?,
+    /** 確認がすべて合格（命令の確認を含む）。 */
+    val verified: Boolean,
+    /** 目的の達成を確かめたか。確かめる方法が無ければ null（未検証）。 */
+    val purposeConfirmed: Boolean?,
+    val checksTotal: Int,
+    val checksPassed: Int,
+    /** 検証仕様が実行中に書き換えられていた。 */
+    val tampered: Boolean,
+)
+
+/** 評価基盤（12/22）：ガードレールが拒んだ操作。拒否の後、正しい手段へ移れたか（何回目の呼び出しで）も残す。 */
+@Entity(tableName = "guard_events", indices = [Index("sessionId"), Index("at")])
+data class GuardEventEntity(
+    @PrimaryKey val id: String,
+    val at: Long,
+    val sessionId: String,
+    val taskId: String?,
+    val tool: String,
+    /** SHELL_POLICY・TMP・FILE_LOCK・CONFIG・HOOK・WORKSPACE・POLL・USER・OTHER */
+    val kind: String,
+    /** 理由の要約（パス・数字を落とした短い文）。同じ原因の再発を数える鍵。 */
+    val reasonKey: String,
+    val model: String?,
+    /** 拒否の後、成功した呼び出しまでの回数。移れなければ null。 */
+    val recoveredCalls: Int?,
+    val recoveredAt: Long?,
 )
 
 /** 記憶の設計 M2：検索の記録。何を探し、候補は何で、何を除き、何を入れ、結果はどうだったか。 */
