@@ -27,11 +27,20 @@ ul{margin:0;padding-left:1.1em}li{margin:4px 0}
 .scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 section{overflow:hidden}
 table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;vertical-align:bottom}td{white-space:nowrap;vertical-align:top}td.wrap{white-space:normal;min-width:12em}th,td{padding:6px;border-bottom:1px solid light-dark(#e3e3e3,#333);text-align:left}
+.dev{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;border-left:6px solid var(--acc)}
+.dev .now{font-size:clamp(20px,4.5vw,26px);font-weight:700;line-height:1.3;margin:2px 0}
+.dev .lbl{font-size:13px;color:var(--sub);margin-top:10px}
+.dev ol{margin:4px 0;padding-left:1.4em}.dev li{margin:3px 0}
+.dev details{margin-top:8px}.dev summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <h1>ハーネスの進み具合</h1>
 <p class="small"><a href="wiki/">仕様（Wiki）を見る</a></p>
 <div class="meta" id="meta">読み込み中…</div>
+<section class="dev" id="dev"><div class="lbl">開発（Claude が進めている改修）・いま着手中</div><div id="dev-now" class="now">読み込み中…</div><div id="dev-now-note" class="small"></div>
+<div class="lbl">次に着手する順</div><ol id="dev-next"></ol>
+<details><summary>その後・データ待ち・最近完了</summary><div class="lbl">その後</div><ul id="dev-later"></ul><div class="lbl">データ待ち</div><ul id="dev-wait"></ul><div class="lbl">最近完了</div><ul id="dev-done"></ul></details>
+<p class="small" id="dev-meta"></p></section>
 <div class="big" id="big"></div>
 <section id="eval"><h2>評価（成果・効率・判断）</h2>
 <div class="tabs" id="win"></div>
@@ -108,6 +117,14 @@ function drawEval(){
 async function loadExt(){try{const x=await (await fetch('eval/external.json?t='+Date.now(),{cache:'no-store'})).json();
   const runs=x.runs||[];$('ev-ext').innerHTML='<tr><th>能力</th>'+x.products.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr>'+x.abilities.map(a=>'<tr><td>'+esc(a)+'</td>'+x.products.map(p=>{const r=runs.find(r=>r.product===p&&r.ability===a);return '<td>'+(r?esc(r.result):'<span class="k">未測定</span>')+'</td>'}).join('')+'</tr>').join('');}catch(e){$('ev-ext').innerHTML='<tr><td>比較の記録を読めませんでした</td></tr>'}}
 document.addEventListener('click',e=>{const b=e.target.closest('#win button');if(b){WIN=b.dataset.w;drawEval()}});
+
+async function loadDev(){try{const r=await (await fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'})).json();const S=r.sections||{};
+  const now=S['着手中']||[];$('dev-now').textContent=now.length?now.map(x=>x.title).join(' ／ '):'いま着手中の改修はありません';
+  $('dev-now-note').textContent=now.map(x=>x.note).filter(Boolean).join(' ／ ');
+  const it=x=>esc(x.title)+(x.note?'<span class="small">　'+esc(x.note)+'</span>':'');
+  $('dev-next').innerHTML=li(S['次']||[],it);$('dev-later').innerHTML=li(S['その後']||[],it);$('dev-wait').innerHTML=li(S['データ待ち']||[],it);$('dev-done').innerHTML=li(S['最近完了']||[],it);
+  $('dev-meta').innerHTML=`予定の更新 ${r.updated?new Date(r.updated).toLocaleString('ja-JP'):'－'}・<a href="wiki/#doc-docs-autonomy-roadmap-md">予定の原文</a>`;
+}catch(e){$('dev-now').textContent='開発の予定を読めませんでした'}}
 async function load(){
   try{
     const r=await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
@@ -134,6 +151,6 @@ async function load(){
     $('limits').textContent=(d.modelLimits||'').slice(0,300);
   }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
 }
-load();loadExt();setInterval(load,60000);
+load();loadExt();loadDev();setInterval(()=>{load();loadDev()},60000);
 }
 </script></body></html>
