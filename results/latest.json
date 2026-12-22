@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-22T18:38:08.030780+09:00",
+    "generatedAt": "2026-12-22T18:41:34.826484+09:00",
     "appSha": "621834d",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797932218276,
+    "resumptionLastRun": 1797932494363,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797899117612,
@@ -17,14 +17,12 @@
         "OTHER: 2 件、成功 0%、初回合格 50%、平均 201921 トークン・19 分、失敗 [EXCEPTION×1, VERIFICATION_FAILED×1, TASK_FAILED×1]、モデル別 {gemini-3.1-flash-lite=0/1}"
     ],
     "experiences": 327,
-    "learned": 310,
+    "learned": 311,
     "health": {
-        "lastTick": 1797932287474,
+        "lastTick": 1797932494205,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
-            "12/21 19:07 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 3（ほかに組み込みの無料 6）/ 試した 16。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b",
-            "12/21 20:11 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 11（ほかに組み込みの無料 6）/ 試した 96。選んだモデル: Groq:openai/gpt-oss-120b、切り替え先: OpenAI:gpt-6-luna, Groq:qwen/qwen3.8-27b, Groq:openai/gpt-oss-20b, Gemini:gemini-flash-l",
             "12/21 22:20 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 11（ほかに組み込みの無料 6）/ 試した 93。選んだモデル: OpenAI:gpt-6-luna、切り替え先: Groq:qwen/qwen3.8-27b, Gemini:gemini-3-flash-preview, Gemini:gemini-3.6-flash, Gemini:gemini-3.",
             "12/21 23:21 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 11（ほかに組み込みの無料 6）/ 試した 93。選んだモデル: OpenAI:gpt-6-luna、切り替え先: Groq:qwen/qwen3.8-27b, Gemini:gemini-3-flash-preview, Gemini:gemini-3.6-flash, Gemini:gemini-3.",
             "12/22 00:24 トークンが尽きたので、使えるモデルを探し直した：使えるモデル 11（ほかに組み込みの無料 6）/ 試した 93。選んだモデル: OpenAI:gpt-6-luna、切り替え先: Groq:qwen/qwen3.8-27b, Gemini:gemini-3-flash-preview, Gemini:gemini-3.6-flash, Gemini:gemini-3.",
@@ -52,7 +50,9 @@
             "12/22 16:11 止まりの検知で誤り: Job was cancelled",
             "12/22 16:11 自己診断で誤り: Job was cancelled",
             "12/22 16:19 止まりの検知で誤り: Job was cancelled",
-            "12/22 16:19 自己診断で誤り: Job was cancelled"
+            "12/22 16:19 自己診断で誤り: Job was cancelled",
+            "12/22 18:40 止まりの検知で誤り: Job was cancelled",
+            "12/22 18:40 自己診断で誤り: Job was cancelled"
         ]
     },
     "autoInstall": [
@@ -195,7 +195,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797932288482,
+        "generatedAt": 1797932495128,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -212,6 +212,16 @@
                 "v": 1,
                 "k": "実測",
                 "u": "件"
+            },
+            "未着手": {
+                "v": 1,
+                "k": "実測",
+                "u": "件"
+            },
+            "進行中": {
+                "v": 1,
+                "k": "実測",
+                "u": "件"
             }
         },
         "windows": {
@@ -219,24 +229,24 @@
                 "recordingSince": 1797905803904,
                 "outcome": {
                     "successRate": {
-                        "v": 74.9,
-                        "n": 183,
+                        "v": 74.7,
+                        "n": 182,
                         "k": "集計",
                         "u": "%"
                     },
                     "firstPassRate": {
-                        "v": 32.8,
-                        "n": 183,
+                        "v": 33.0,
+                        "n": 182,
                         "k": "集計",
                         "u": "%"
                     },
                     "finished": {
-                        "v": 183,
+                        "v": 182,
                         "k": "集計",
                         "u": "件"
                     },
                     "succeeded": {
-                        "v": 137,
+                        "v": 136,
                         "k": "集計",
                         "u": "件"
                     },
@@ -312,43 +322,43 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 86340346,
-                        "n": 3824,
+                        "v": 86292714,
+                        "n": 3823,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 85072583,
-                        "n": 3824,
+                        "v": 85025463,
+                        "n": 3823,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 1267763,
-                        "n": 3824,
+                        "v": 1267251,
+                        "n": 3823,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 42344786,
-                        "n": 3660,
+                        "v": 42306386,
+                        "n": 3659,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 3824,
+                        "v": 3823,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22578.5,
-                        "n": 3824,
+                        "v": 22572.0,
+                        "n": 3823,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "taskMinutes": {
-                        "v": 4677,
-                        "n": 183,
+                        "v": 4636,
+                        "n": 182,
                         "k": "集計",
                         "u": "分"
                     },
@@ -370,7 +380,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1598895.3,
+                        "v": 1598013.2,
                         "n": 54,
                         "k": "実測",
                         "u": "トークン"
@@ -382,7 +392,7 @@
                         "u": "回"
                     },
                     "minutesPerVerified": {
-                        "v": 86.6,
+                        "v": 85.9,
                         "n": 54,
                         "k": "集計",
                         "u": "分"
@@ -400,8 +410,8 @@
                         "u": "トークン"
                     },
                     "wasteRatio": {
-                        "v": 44.0,
-                        "n": 183,
+                        "v": 44.5,
+                        "n": 182,
                         "k": "推定",
                         "u": "%"
                     },
@@ -430,22 +440,22 @@
                         },
                         {
                             "category": "DATA",
-                            "n": 28,
+                            "n": 27,
                             "successRate": {
-                                "v": 67.9,
-                                "n": 28,
+                                "v": 66.7,
+                                "n": 27,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "firstPassRate": {
-                                "v": 17.9,
-                                "n": 28,
+                                "v": 18.5,
+                                "n": 27,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "tokensPerSuccess": {
-                                "v": 687901.4,
-                                "n": 19,
+                                "v": 665503.9,
+                                "n": 18,
                                 "k": "集計",
                                 "u": "トークン"
                             }
@@ -605,8 +615,8 @@
                 },
                 "memory": {
                     "firstPassWithMemory": {
-                        "v": 32.4,
-                        "n": 139,
+                        "v": 32.6,
+                        "n": 138,
                         "k": "実測",
                         "u": "%"
                     },
@@ -682,7 +692,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 281,
+                        "n": 282,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -708,25 +718,25 @@
                 },
                 "autonomy": {
                     "completedWithoutHuman": {
-                        "v": 137,
-                        "n": 137,
+                        "v": 136,
+                        "n": 136,
                         "k": "集計",
                         "u": "件"
                     },
                     "autonomousRate": {
-                        "v": 74.9,
-                        "n": 183,
+                        "v": 74.7,
+                        "n": 182,
                         "k": "集計",
                         "u": "%"
                     },
                     "selfDiscovered": {
-                        "v": 182,
-                        "n": 183,
+                        "v": 181,
+                        "n": 182,
                         "k": "集計",
                         "u": "件"
                     },
                     "selfDiscoveredSolved": {
-                        "v": 137,
+                        "v": 136,
                         "k": "集計",
                         "u": "件"
                     },
@@ -1029,25 +1039,25 @@
                 },
                 "learning": {
                     "tasksFacingKnownFailure": {
-                        "v": 166,
-                        "n": 183,
+                        "v": 160,
+                        "n": 182,
                         "k": "集計",
                         "u": "件"
                     },
                     "knownFailureRecurred": {
-                        "v": 23.5,
-                        "n": 166,
+                        "v": 23.8,
+                        "n": 160,
                         "k": "集計",
                         "u": "%"
                     },
                     "recurredWithMemory": {
-                        "v": 23.8,
-                        "n": 126,
+                        "v": 25.0,
+                        "n": 120,
                         "k": "推定",
                         "u": "%"
                     },
                     "recurredWithoutMemory": {
-                        "v": 22.5,
+                        "v": 20.0,
                         "n": 40,
                         "k": "推定",
                         "u": "%"
@@ -1825,7 +1835,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 347,
+                        "n": 348,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3154,7 +3164,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 347,
+                        "n": 348,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4483,7 +4493,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 347,
+                        "n": 348,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5812,7 +5822,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 347,
+                        "n": 348,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10070,10 +10080,6 @@
         ]
     },
     "discovery": [
-        "12/22 15:53 発見：候補から 5 件を登録（VERIFICATION_FAILED 13件の原因分類・知識マッチ誤適用336件のサンプル監査・OUTPUT_LOOP 19件の脱出チェックリスト作成・verifyコマンドとchecksの標準規格策定・自律行動ループのヘッドレス実行デモ）",
-        "12/22 15:59 候補「失敗パターン自動抽出スクリプト作成」を登録しない：重複",
-        "12/22 15:59 候補「EmotionState減衰ロジック最小実装」を登録しない：似た作業がある",
-        "12/22 15:59 候補「EventBus履歴保持機能の実装」を登録しない：似た作業がある",
         "12/22 15:59 発見：候補から 0 件を登録（）",
         "12/22 16:20 「自律行動ループのヘッドレス実行デモ」はやり方の改善なので承認待ちをやめ、自己改善の作業として始める",
         "12/22 16:23 発見：候補から 5 件を登録（verify標準をnotesに文書化する・ci_analyze.shで分析レポート自動生成・チェックリスト出力側の雛形を作る・統合テストを2サイクルに拡張・知識閾値0.21変更の効果を測定）",
@@ -10099,7 +10105,11 @@
         "12/22 18:16 発見：候補から 0 件を登録（）",
         "12/22 18:35 候補「実行フェーズの早期失敗検知システムの進捗確認」を登録しない：似た作業がある",
         "12/22 18:35 候補「EventBusイベント履歴保持機能の実装確認」を登録しない：似た作業がある",
-        "12/22 18:35 発見：候補から 1 件を登録（EmotionStateイベント通知検証用最小テストの作成）"
+        "12/22 18:35 発見：候補から 1 件を登録（EmotionStateイベント通知検証用最小テストの作成）",
+        "12/22 18:41 候補「ニーズと報酬仕様書の設計ノート作成を完成」を登録しない：似た作業がある",
+        "12/22 18:41 候補「EventBus イベント履歴保持機能の実装を修正」を登録しない：似た作業がある",
+        "12/22 18:41 候補「World.map_to_rows 関数実装のテスト修正」を登録しない：似た作業がある",
+        "12/22 18:41 発見：候補から 2 件を登録（実行フェーズの早期失敗検知システムのプロトタイプテスト・EmotionState 減衰ロジックの最小テストを修正）"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
@@ -10360,6 +10370,8 @@
         "TASK auto-fb6c7d88 完了 親=goal-mid-5b0be02f 点=0.56 Agent感情購読の最小テスト",
         "TASK auto-7ab1d660 完了 親=goal-mid-4cfe838a 点=0.52 報酬イベント伝達の設計追記",
         "TASK auto-50ff1f44 完了 親=goal-rsi 点=0.46 EmotionStateイベント通知検証用最小テストの作成",
+        "TASK auto-3c024d1e 進行中 親=goal-rsi 点=0.63 実行フェーズの早期失敗検知システムのプロトタイプテスト",
+        "TASK auto-1f1d747d 進行中 親=goal-mid-30008258 点=0.66 EmotionState 減衰ロジックの最小テストを修正",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
         "GOAL_MID goal-mid-30008258 未着手 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
         "GOAL_MID goal-mid-6ca38a1b 未着手 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
@@ -10380,10 +10392,10 @@
         "GOAL_MID goal-mid-4cfe838a 未着手 親=goal-rsi 点=0.59 ニーズと報酬の仕組みの設計"
     ],
     "textSimilarity": 0.20999999344348907,
-    "knowledgeCount": 879,
-    "knowledgeByStatus": "ACTIVE=782 SUSPECT=46 RETIRED=51",
-    "linkCount": 1720,
-    "linksByRelation": "CONTRADICTS=103 DERIVED_FROM=659 SIMILAR=820 SOLVES=138",
+    "knowledgeCount": 880,
+    "knowledgeByStatus": "ACTIVE=783 SUSPECT=46 RETIRED=51",
+    "linkCount": 1721,
+    "linksByRelation": "CONTRADICTS=103 DERIVED_FROM=660 SIMILAR=820 SOLVES=138",
     "contradictions": [
         "k-9b4613d7 ⇔ k-1ecc69c2（根拠 auto-7ab1d660@1797930407655）",
         "k-6aa63352 ⇔ k-e81eeeb9（根拠 auto-3366ff24@1797930290947）",
@@ -10397,6 +10409,7 @@
         "k-8748dc71 ⇔ k-2b6bb6c2（根拠 auto-1ae89959@1797915603251）"
     ],
     "knowledge": [
+        "k-6c66315c ACTIVE PITFALL c=0.30 0/0 [DATA grep] grep ツールで大文字小文字を区別しない正規表現検索を実行すると、パスカルケースや大文字の語がヒットせず、誤って「No matches」と判断することがある。次の作業では `-i` フラグを追加して大小文字を統一する。",
         "k-8d21bd04 ACTIVE PITFALL c=0.30 0/0 [CODE preflight_check.py check_verify_command] 同名のモジュールとパッケージが混在するとインポートエラーになる。パッケージ化する際は__init__.pyで適切に再エクスポートし、シンプルなfrom構文を可能にする。",
         "k-e524f893 ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_preflight_verify.py] テスト実行時はインポートパスが実装ファイルの配置と一致しているか確認し、`PYTHONPATH`を明示するか、プロジェクトルートからの相対パスでインポートする。",
         "k-cc6d388a ACTIVE PITFALL c=0.30 0/0 [CODE shell test_emotion_event] テスト実行時にPYTHONPATHを明示しないと ImportError が発生する可能性があるため、テスト実行コマンドの前に環境変数を設定してから実行する。",
@@ -10545,10 +10558,11 @@
         "k-1ef0c0c5 ACTIVE PITFALL c=0.36 19/45 [CODE emotion state introspection emotion_state] emotion/state.py と emotion/introspection.py に EmotionState/IntrospectionLog が既に存在するのに、ルートに emotion_state.py を重複作成し import パスを誤らせた。",
         "k-a81cbfff ACTIVE PROCEDURE c=0.36 3/7 [DATA export_emotion_csv.py data/emotion_log.csv] CSVエクスポートスクリプトの動作確認は `python3 scripts/export_emotion_csv.py; echo \"--- exit: $? ---\"; cat data/emotion_log.csv` と実行し、終了コードが 0 でヘッダーと期待値が CSV に出力されているかを目視で確認する。",
         "k-51202d72 ACTIVE PROCEDURE c=0.30 0/1 [DATA emotion.py edit save_to_csv] emotion.py に static メソッド save_to_csv(path, row)を追加し、CSV に1行を書き込む。",
-        "d-665d37e6-1797917270087 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-f0d95f5a] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「タスク実行結果自動分析レポートのCI統合」の確認の方法",
-        "k-46ad62d6 ACTIVE FACT c=0.30 0/0 [CODE World.step イベント発行 publish] この実装の完了確認は `python3 -m unittest tests.test_world_events -v` で ok×3、かつ `grep -c \"publish\" world/engine.py` が 4 になることを(shell)で示す形だった。"
+        "d-665d37e6-1797917270087 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-f0d95f5a] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「タスク実行結果自動分析レポートのCI統合」の確認の方法"
     ],
     "retrievals": [
+        "auto-3c024d1e 結果=作業中 入れた=なし 除外=種類が違う=1,矛盾で負け=65,対照群=1 候補=k-5b12fbde:KEYWORD+GOAL+LINK,k-49154253:KEYWORD+GOAL+LINK,k-df0ee093:KEYWORD+GOAL+LINK,k-2dbb2a83:KEYWORD+GOAL,k-88857be7:GOAL+LINK,k-66a27da3:KEYWORD+GOAL+LINK,k-55f68486:KEYWORD+GOAL+LINK,k-3c7cd95d:GOAL+LINK,k-277e8bbb:GOAL+LINK,k-f44631f3:GOAL+LINK,k-ce288aa0:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LI",
+        "auto-1f1d747d 結果=作業中 入れた=なし 除外=種類が違う=1,矛盾で負け=65,対照群=1 候補=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-ab71770d:KEYWORD+PROVEN+GOAL,k-93872f01:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-dcb08a9b:KEYWORD+GOAL+LINK,k-9a6a9fd4:KEYWORD+GOAL+LINK,k-ca32374d:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-9b52f6",
         "auto-50ff1f44 結果=SUCCESS 入れた=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-93872f01:KEYWORD+GOAL+LINK,k-dcb08a9b:KEYWORD+GOAL+LINK,k-0f544207:TRIAL 除外=種類が違う=3,矛盾で負け=65 候補=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-93872f01:KEYWORD+GOAL+LINK,k-dcb08a9b:KEYWORD+GOAL+LINK,k-750a7321:KEYWORD+GOAL+LINK,k-9a6a9fd4:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-5a88bdb0:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-fe93310b:KEYWORD+TEXT+GOAL+LINK,k-1ef",
         "auto-ec708fdd 結果=FAIL 入れた=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-8b0f855c:TRIAL 除外=種類が違う=1,矛盾で負け=65 候補=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-8af73465:KEYWORD+GOAL+LINK,k-ab71770d:KEYWORD+PROVEN+GOAL,k-ca32374d:KEYWORD+GOAL+LINK,k-9b52f62e:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+GOAL,k-5916c4fe:KE",
         "auto-ec708fdd 結果=FAIL 入れた=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-12aa3edf:TRIAL 除外=種類が違う=1,矛盾で負け=65 候補=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-8af73465:KEYWORD+GOAL+LINK,k-ab71770d:KEYWORD+PROVEN+GOAL,k-ca32374d:KEYWORD+GOAL+LINK,k-9b52f62e:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+GOAL,k-5916c4fe:KE",
@@ -10556,9 +10570,7 @@
         "auto-ec708fdd 結果=FAIL 入れた=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-cb0142c1:TRIAL 除外=種類が違う=1,矛盾で負け=65 候補=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-8af73465:KEYWORD+GOAL+LINK,k-ab71770d:KEYWORD+PROVEN+GOAL,k-ca32374d:KEYWORD+GOAL+LINK,k-9b52f62e:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+GOAL,k-5916c4fe:KE",
         "auto-ec708fdd 結果=FAIL 入れた=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-701964ae:TRIAL 除外=種類が違う=1,矛盾で負け=65 候補=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-8af73465:KEYWORD+GOAL+LINK,k-ab71770d:KEYWORD+PROVEN+GOAL,k-ca32374d:KEYWORD+GOAL+LINK,k-9b52f62e:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+GOAL,k-5916c4fe:KE",
         "auto-92835c3b 結果=SUCCESS 入れた=k-66a27da3:KEYWORD+GOAL+LINK,k-df0ee093:KEYWORD+GOAL+LINK,k-239778f4:KEYWORD+GOAL+LINK,k-5b12fbde:KEYWORD+GOAL+LINK,k-6aa63352:TRIAL 除外=種類が違う=1,矛盾で負け=64 候補=k-66a27da3:KEYWORD+GOAL+LINK,k-df0ee093:KEYWORD+GOAL+LINK,k-239778f4:KEYWORD+GOAL+LINK,k-5b12fbde:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-1c95c4b4:KEYWORD+GOAL+LINK,k-49154253:KEYWORD+GOAL+LINK,k-605f6de9:KEYWORD+GOAL+LINK,k-ce288aa0:KEYWORD+GOAL+LINK,k-cce1dc35:KEYWORD+GOAL+LINK,k-750a7321",
-        "auto-ec708fdd 結果=FAIL 入れた=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-6aa63352:TRIAL 除外=種類が違う=1,矛盾で負け=64 候補=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-8af73465:KEYWORD+GOAL+LINK,k-ab71770d:KEYWORD+PROVEN+GOAL,k-ca32374d:KEYWORD+GOAL+LINK,k-9b52f62e:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+GOAL,k-5916c4fe:KE",
-        "auto-fb6c7d88 結果=SUCCESS 入れた=なし 除外=種類が違う=3,矛盾で負け=64,対照群=1 候補=k-88857be7:KEYWORD+GOAL+LINK,k-93872f01:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-dcb08a9b:KEYWORD+GOAL+LINK,k-750a7321:KEYWORD+GOAL+LINK,k-9a6a9fd4:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-8018c917:KEYWORD+GOAL+LINK,k-fe93310b:KEYWORD+GOAL+LINK,k-22e56f93:KEYWORD+GOAL+LINK,k-5a88bdb0",
-        "auto-109db085 結果=SUCCESS 入れた=k-fc53d2f4:KEYWORD+GOAL,k-2c394d37:KEYWORD+GOAL+LINK,k-14e0c6c6:KEYWORD+GOAL+LINK,k-b42cfc23:KEYWORD+GOAL,k-6aa63352:TRIAL 除外=種類が違う=1,矛盾で負け=64 候補=k-fc53d2f4:KEYWORD+GOAL,k-2c394d37:KEYWORD+GOAL+LINK,k-14e0c6c6:KEYWORD+GOAL+LINK,k-b42cfc23:KEYWORD+GOAL,k-d29c8bec:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-c87f39ff:KEYWORD+GOAL+LINK,k-5a88bdb0:KEYWORD+GOAL+LINK,k-c9e0c0b4:KEYWORD+GOAL+LINK,k-19909560:KEYWORD+GOAL+LINK,k-750a7321:KEYWORD+G"
+        "auto-ec708fdd 結果=FAIL 入れた=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-6aa63352:TRIAL 除外=種類が違う=1,矛盾で負け=64 候補=k-b5d3db21:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-3462a56d:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-8af73465:KEYWORD+GOAL+LINK,k-ab71770d:KEYWORD+PROVEN+GOAL,k-ca32374d:KEYWORD+GOAL+LINK,k-9b52f62e:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+GOAL,k-5916c4fe:KE"
     ],
     "experienceKnowledge": [
         "auto-50ff1f44 SUCCESS first=false 105045tok 1分 k=k-88857be7,k-3c7cd95d,k-93872f01,k-dcb08a9b,k-0f544207",
@@ -11100,6 +11112,34 @@
             "errors": []
         },
         {
+            "id": "auto-3c024d1e",
+            "title": "実行フェーズの早期失敗検知システムのプロトタイプテスト",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797932495767,
+            "workspaceKind": "EXECUTOR",
+            "models": "poolside/laguna-xs-2.1=8963/1",
+            "trace": "→ list_dir {\\\"path\\\": \\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ ai/ analysis/ config/ dashboards/ data/ docs/ emotion/ emotions/ executor:/ investigation/ logs/ notes/ reports/ research/ scripts/ self_improve〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "auto-1f1d747d",
+            "title": "EmotionState 減衰ロジックの最小テストを修正",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797932495335,
+            "workspaceKind": "EXECUTOR",
+            "models": "poolside/laguna-xs-2.1=16928/2",
+            "trace": "→ read_file {\\\"path\\\": \\\"tests/test_emotion_decay.py\\\"}\n← read_file 1\timport unittest 2\tfrom emotion import EmotionState 3\t 4\tclass TestEmotionStateDecay(unittest.TestCase): 5\t    def test_decay(self): 6\t        state = EmotionState(value=5.0) 7\t        state.decay(0.〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"emotion/__init__.py\\\"}\n← read_file 1\t\"\"\"感情モジュールの公開API。 2\t 3\tルートの emotion.py に定義された EmotionState（値範囲 0-10）を 4\tパッケージからも利用できるよう再エクスポートする。 5\t\"\"\" 6\t 7\timport importlib.util 8\tfrom pathlib import Path 9\t 10\t_E = importlib.util.spec_from_file〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
             "id": "auto-ec708fdd",
             "title": "run_ci.sh の標準適合点検",
             "state": "失敗",
@@ -11317,64 +11357,6 @@
                     "class": "VERIFICATION_FAILED",
                     "exitCode": null,
                     "message": "タスク「統合テストを2サイクルに拡張」: 検証失敗: 不合格: コマンド「python3 -m unittest tests/test_loop_two_steps.py」（コマンドが失敗しました: 作業場所の写しに失敗しました: IllegalArgumentException: not a file: tasks/goal-rsi/.harness-scratch/python3_symlink）"
-                }
-            ]
-        },
-        {
-            "id": "auto-5f7a5d3b",
-            "title": "export_emotion_csv.py最小版作成",
-            "state": "失敗",
-            "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1797917375945,
-            "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=555728/30",
-            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.0〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"scripts/export_emotion_csv.py\\\"}\n← read_file 1\timport os, csv 2\tfrom emotion.state import EmotionState 3\tdef append_emotion_csv(state: EmotionState, out_dir: str) -> None: 4\t    f=os.path.join(out_dir,\"emotion.csv\");fields=[\"curiosity\",\"boredom\"〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"tests/test_export_emotion_csv.py\\\"}\n← read_file 1\t\"\"\"感情CSV追記の検証テスト。 2\t 3\tscripts/export_emotion_csv.py の append_emotion_csv を tmp/ へ固定パスで呼び出し、 4\t最小データ1件のヘッダ付きCSVが生成されることを検証する。 5\t\"\"\" 6\t 7\timport os 8\timport sys 9\timport unittest 10\t 11\t_ROOT = os.pa〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_export_emotion_csv.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.0〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"Create scripts/export_emotion_csv.py (15 lines or fewer)\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"Create tests/test_export_emotion_csv.py with CSV output test\\\\\\\", \\\\\\\"status\\\\\\\": \\〔以下は記録係が省略〕\n← todo_write Task list updated (2/2 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"ls -la scripts/export_emotion_csv.py tests/test_export_emotion_csv.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577  627 Dec 22 14:26 scripts/export_emotion_csv.py\\n-rw-------. 1〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_export_emotion_csv.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".\\n----------------------------------------------------------------------\\nRan 1 test in 0.0〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"Create scripts/export_emotion_csv.py (15 lines or fewer)\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"Create tests/test_export_emotion_csv.py with CSV output test\\\\\\\", \\\\\\\"status\\\\\\\": \\〔以下は記録係が省略〕\n← todo_write Task list updated (2/2 completed). [took 0.0s]",
-            "children": [],
-            "verifications": [],
-            "errors": [
-                {
-                    "at": 1797917375935,
-                    "stage": "実行",
-                    "class": "VERIFICATION_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「export_emotion_csv.py最小版作成」: 検証失敗（同じ不合格が 2 回続いた）: 合格: scripts/export_emotion_csv.py / 不合格: コマンド「python3 -m unittest tests/test_export_emotion_csv.py」（出力に「ok」を含みません: [確認用アプリで、作業場所の写し（432 ファイル）に対して実行]\nexit code: 0\nstderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nOK）"
-                },
-                {
-                    "at": 1797917253067,
-                    "stage": "実行",
-                    "class": "VERIFICATION_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「export_emotion_csv.py最小版作成」: 検証失敗: 合格: scripts/export_emotion_csv.py / 不合格: コマンド「python3 -m unittest tests/test_export_emotion_csv.py」（出力に「ok」を含みません: [確認用アプリで、作業場所の写し（432 ファイル）に対して実行]\nexit code: 0\nstderr: .\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nOK）"
-                }
-            ]
-        },
-        {
-            "id": "auto-93eaa076",
-            "title": "失敗ログからのチェックリスト自動生成",
-            "state": "失敗",
-            "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1797905224242,
-            "workspaceKind": "EXECUTOR",
-            "models": "qwen/qwen4-35b-a3b=357237/23, poolside/laguna-xs-2.1=47401/2",
-            "trace": "← write_file Created scripts/generate_preflight_template.py (5184 characters, 5940 bytes) [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 scripts/generate_preflight_template.py && python3 -c \\\\\\\"import json; d=json.load(open('notes/preflight_template.json')); print(len(d.get('checks',[])))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"wrote /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/notes/preflight_〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"notes/preflight_template.json\\\"}\n← read_file 1\t{ 2\t  \"generated_from\": \"data/failure_logs_recent.json + data/diagnostics/*.json\", 3\t  \"records_parsed\": 13, 4\t  \"error_counts\": { 5\t    \"token_limit_reached\": 1, 6\t    \"permission_denied\": 2, 7\t   〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\": \\\"data/failure_logs_recent.json\\\", \\\"old_string\\\": \\\"  {\\\\\\\"id\\\\\\\": 10, \\\\\\\"task\\\\\\\": \\\\\\\"失敗ログ検索\\\\\\\", \\\\\\\"error_class\\\\\\\": \\\\\\\"regex_timeout\\\\\\\", \\\\\\\"message\\\\\\\": \\\\\\\"grep の複合正規表現が pathological backtracking で 2s タイムアウト\\\\\\\"}⏎]\\\", 〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\": \\\"scripts/generate_preflight_template.py\\\", \\\"old_string\\\": \\\"    \\\\\\\"routing_failure\\\\\\\": [\\\", \\\"new_string\\\": \\\"    \\\\\\\"tool_schema_error\\\\\\\": [⏎        {\\\\\\\"type\\\\\\\": \\\\\\\"command\\\\\\\", \\\\\\\"target\\\\\\\": \\\\\\\"bash -n run_ci.sh && e〔以下は記録係が省略〕\n← edit_file Edited data/failure_logs_recent.json (1 replacement) [took 0.1s]\n← edit_file Edited scripts/generate_preflight_template.py (1 replacement) [took 0.1s]\n→ shell {\\\"command\\\": \\\"python3 scripts/generate_preflight_template.py && python3 -c \\\\\\\"import json; d=json.load(open('notes/preflight_template.json')); print(len(d.get('checks',[])))\\\\\\\" && python3 -c \\\\\\\"import json; d=json.load(open('notes/pref〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"wrote /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/notes/preflight_〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"失敗ログの探索\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"ログ解析とエラー集計\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"notes/preflight_template.json 生成と検証\\\\\\\", \\\\\\\"status\\\\\\\": \\〔以下は記録係が省略〕\n← todo_write Task list updated (3/3 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"import json; d=json.load(open('notes/preflight_template.json')); print('keys:', list(d.keys())); print('checks:', type(d.get('checks'))); print('checks length:', len(d.get('checks', [])))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"keys: ['generated_from', 'records_parsed', 'error_counts', 'checks']\\nchecks: <class 'list'>〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [],
-            "errors": [
-                {
-                    "at": 1797905224230,
-                    "stage": "実行",
-                    "class": "VERIFICATION_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「失敗ログからのチェックリスト自動生成」: 検証失敗（同じ不合格が 2 回続いた）: 合格: notes/preflight_template.json / 不合格: コマンド「python3 -c \"import json; d=json.load(open('notes/preflight_t」（出力に「checks」を含みません: [確認用アプリで、作業場所の写し（417 ファイル）に対して実行]\nexit code: 0\nstdout: 13）"
-                },
-                {
-                    "at": 1797905123794,
-                    "stage": "実行",
-                    "class": "VERIFICATION_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「失敗ログからのチェックリスト自動生成」: 検証失敗: 合格: notes/preflight_template.json / 不合格: コマンド「python3 -c \"import json; d=json.load(open('notes/preflight_t」（出力に「checks」を含みません: [確認用アプリで、作業場所の写し（417 ファイル）に対して実行]\nexit code: 0\nstdout: 13）"
                 }
             ]
         },
