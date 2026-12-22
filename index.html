@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ハーネスの進み具合</title>
+<title>AndroidHarness ダッシュボード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2023);--ink:light-dark(#111,#eee);--sub:light-dark(#555,#aaa);--acc:#ff4f00;--ok:light-dark(#127a3a,#5cd68a);--ng:light-dark(#b3261e,#ff8a80)}
@@ -32,17 +32,58 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 .dev .lbl{font-size:13px;color:var(--sub);margin-top:10px}
 .dev ol{margin:4px 0;padding-left:1.4em}.dev li{margin:3px 0}
 .dev details{margin-top:8px}.dev summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tabs2{position:sticky;top:0;z-index:4;display:flex;gap:4px;background:var(--bg);padding:6px 0;border-bottom:1px solid light-dark(#d9dbe0,#2c3036);overflow-x:auto}
+.tabs2 a{flex:1;text-align:center;padding:10px 12px;min-height:44px;text-decoration:none;color:var(--sub);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs2 a.on{color:var(--ink);border-bottom-color:var(--acc)}
+.panel{display:none}.panel.on{display:block}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.ring svg{width:130px;height:130px}
+.cnts{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
+.cnts div{text-align:center}.cnts b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.cnts span{font-size:13px;color:var(--sub)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.sbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:10px;background:light-dark(#e3e5e9,#2b2e33)}
+.eta{text-align:center;border-left:1px solid light-dark(#e3e5e9,#2c3036);padding-left:18px}.etad{font-size:28px;font-weight:700;line-height:1.2}
+.cnt{color:var(--acc);font-size:16px}
+.ghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ghead h2{flex:1;margin:0}
+.seg{display:flex;border:1px solid light-dark(#ccc,#444);border-radius:10px;overflow:hidden}
+.seg button,.tonow{min-height:40px;padding:6px 12px;border:0;background:var(--card);color:var(--ink);font:inherit}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}.tonow{border:1px solid light-dark(#ccc,#444);border-radius:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:10px 0}
+.gantt{overflow-x:auto;position:relative;border:1px solid light-dark(#e3e5e9,#2c3036);border-radius:10px;-webkit-overflow-scrolling:touch}
+.grow{display:flex;min-height:48px;border-bottom:1px solid light-dark(#eceef1,#262a2f);cursor:pointer;width:max-content}
+.gname{position:sticky;left:0;z-index:2;flex:none;width:clamp(150px,34vw,300px);background:var(--card);padding:6px 8px;border-right:1px solid light-dark(#e3e5e9,#2c3036);font-size:14px;line-height:1.3}
+.gname .sub{font-size:12px;color:var(--sub)}.gname.ph{font-weight:700}
+.gtl{position:relative;flex:none}
+.gbar{position:absolute;height:14px;border-radius:7px;top:9px}.gbar.est{top:27px;height:8px;opacity:.85;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 4px,transparent 4px 8px)}
+.ghd{display:flex;position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid light-dark(#e3e5e9,#2c3036);font-size:12px;color:var(--sub);width:max-content}
+.ghd .gname{font-weight:700;color:var(--ink)}
+.gcol{position:absolute;top:0;bottom:0;border-left:1px solid light-dark(#eef0f3,#23272c)}
+.glab{position:absolute;top:6px;white-space:nowrap;padding-left:4px}
+.nowl{position:absolute;top:0;bottom:0;width:2px;background:#e4002b;z-index:1;pointer-events:none}
+.st2{display:inline-block;font-size:12px;padding:0 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.two section{margin:0}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid light-dark(#eceef1,#262a2f);cursor:pointer}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:10;align-items:center;justify-content:center;padding:16px}
+.modal>div{background:var(--card);border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:85vh;overflow:auto}
+@media(max-width:700px){.gname{width:128px;font-size:13px;padding:5px 6px}.gname .sub .span{display:none}.ghead h2{font-size:18px;flex:1 0 100%}.sum{grid-template-columns:100px minmax(0,1fr);gap:12px}.ring svg{width:100px;height:100px}.cnts{grid-template-columns:repeat(4,minmax(0,1fr))}.cnts b{font-size:18px;white-space:nowrap}.cnts span{font-size:12px;white-space:nowrap}.eta{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid light-dark(#e3e5e9,#2c3036);padding-top:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<h1>ハーネスの進み具合</h1>
-<p class="small"><a href="wiki/">仕様（Wiki）を見る</a></p>
-<div class="meta" id="meta">読み込み中…</div>
-<section class="dev" id="dev"><div class="lbl">開発（Claude が進めている改修）・いま着手中</div><div id="dev-now" class="now">読み込み中…</div><div id="dev-now-note" class="small"></div>
-<div class="lbl">次に着手する順</div><ol id="dev-next"></ol>
-<details><summary>その後・データ待ち・最近完了</summary><div class="lbl">その後</div><ul id="dev-later"></ul><div class="lbl">データ待ち</div><ul id="dev-wait"></ul><div class="lbl">最近完了</div><ul id="dev-done"></ul></details>
-<p class="small" id="dev-meta"></p></section>
-<div class="big" id="big"></div>
-<section id="eval"><h2>評価（成果・効率・判断）</h2>
+<div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
+<nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
+<div class="panel" id="p-progress">
+<section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
+<div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
+<section><h2>現在の作業（開発）</h2><div id="r-now"></div></section>
+<section><div class="ghead"><h2>タスクスケジュール</h2><div class="seg" id="r-scale"><button type="button" data-s="day" aria-pressed="false">1日</button><button type="button" data-s="week" aria-pressed="true">1週</button><button type="button" data-s="month" aria-pressed="false">1ヶ月</button></div><button type="button" class="tonow" id="r-tonow">現在に移動</button></div>
+<div class="legend" id="r-legend"></div><div class="gantt" id="r-gantt"></div><p class="small" id="r-note"></p></section>
+<div class="two"><section><h2>遅延・停滞のあるタスク <span id="r-stall-n" class="cnt"></span></h2><div id="r-stall"></div></section>
+<section><h2>次に実施するタスク</h2><div id="r-next"></div></section></div>
+<p class="small">このタブは開発（Claude が進めている改修）の予定と実績です。端末のハーネスが自分で進めている作業は「端末の作業」タブと、アプリの「進捗」画面にあります。</p>
+</div>
+<div class="panel" id="p-device"><div class="big" id="big"></div></div>
+<div class="panel" id="p-eval"><section id="eval"><h2>評価（成果・効率・判断）</h2>
 <div class="tabs" id="win"></div>
 <p class="small" id="ev-meta"></p>
 <h3>評価項目の状態（直近 7 日の件数で判定）</h3><div class="scroll"><table id="ev-cov"></table></div>
@@ -61,8 +102,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <h3>モデル別（直近 7 日）</h3><div class="scroll"><table id="ev-models"></table></div>
 <h3>外部 AI との比較</h3><div class="scroll"><table id="ev-ext"></table></div>
 <p class="small">各値の横の印はデータの種類（実測・集計・推定・未取得・未検証・評価不能）。欠けた値は 0 にせず「－」。n は評価対象の件数。定義と計算式は docs/autonomy/EVALUATION_DESIGN.md。</p>
-</section>
-<section><h2>いま動いている作業</h2><ul id="running"></ul></section>
+</section></div>
+<div class="panel" id="p-device2"><section><h2>いま動いている作業</h2><ul id="running"></ul></section>
 <section><h2>次に動く作業（待ち・中断）</h2><ul id="waiting"></ul></section>
 <section><h2>目標</h2><ul id="goals"></ul></section>
 <section><h2>日ごとの効率</h2><ul id="eff"></ul></section>
@@ -71,8 +112,10 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <section><h2>最近の出来事（見回り・作業探し）</h2><ul id="notes"></ul></section>
 <section><h2>使えるモデル</h2><ul id="models"></ul><p class="small" id="limits"></p></section>
 <section><h2>無料モデルのある未登録の提供元（候補）</h2><ul id="freeprov"></ul></section>
+</div>
 <p class="small">端末のハーネスが 15 分ごとに書き込む記録（results/latest.json）を表示しています。1 分ごとに読み直します。</p>
 </main>
+<div class="modal" id="r-modal" role="dialog"><div id="r-modal-in"></div></div>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -118,13 +161,117 @@ async function loadExt(){try{const x=await (await fetch('eval/external.json?t='+
   const runs=x.runs||[];$('ev-ext').innerHTML='<tr><th>能力</th>'+x.products.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr>'+x.abilities.map(a=>'<tr><td>'+esc(a)+'</td>'+x.products.map(p=>{const r=runs.find(r=>r.product===p&&r.ability===a);return '<td>'+(r?esc(r.result):'<span class="k">未測定</span>')+'</td>'}).join('')+'</tr>').join('');}catch(e){$('ev-ext').innerHTML='<tr><td>比較の記録を読めませんでした</td></tr>'}}
 document.addEventListener('click',e=>{const b=e.target.closest('#win button');if(b){WIN=b.dataset.w;drawEval()}});
 
-async function loadDev(){try{const r=await (await fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'})).json();const S=r.sections||{};
-  const now=S['着手中']||[];$('dev-now').textContent=now.length?now.map(x=>x.title).join(' ／ '):'いま着手中の改修はありません';
-  $('dev-now-note').textContent=now.map(x=>x.note).filter(Boolean).join(' ／ ');
-  const it=x=>esc(x.title)+(x.note?'<span class="small">　'+esc(x.note)+'</span>':'');
-  $('dev-next').innerHTML=li(S['次']||[],it);$('dev-later').innerHTML=li(S['その後']||[],it);$('dev-wait').innerHTML=li(S['データ待ち']||[],it);$('dev-done').innerHTML=li(S['最近完了']||[],it);
-  $('dev-meta').innerHTML=`予定の更新 ${r.updated?new Date(r.updated).toLocaleString('ja-JP'):'－'}・<a href="wiki/#doc-docs-autonomy-roadmap-md">予定の原文</a>`;
-}catch(e){$('dev-now').textContent='開発の予定を読めませんでした'}}
+
+const SC={'完了':'#2e9e5b','実行中':'#2f6fe4','未着手':'#8a909a','保留':'#e0a200','失敗':'#d93025','承認待ち':'#8e5bd6','遅延':'#d93025'};
+let RD=null,SCALE='week',OPEN=null;
+function pd(s,y){if(!s)return null;const m=s.match(/(\d+)\/(\d+)(?:\s+(\d+):(\d+))?/);if(!m)return null;return new Date(y,+m[1]-1,+m[2],+(m[3]||0),+(m[4]||0)).getTime()}
+const f2=t=>t==null?'－':new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const fd=t=>t==null?'－':new Date(t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',weekday:'short'});
+function dur(ms){const h=Math.round(Math.abs(ms)/3600000);return h>=24?`${Math.floor(h/24)}日${h%24?h%24+'時間':''}`:`${h}時間`}
+function prep(r){
+  const y=r.year,now=Date.now(),rows=[];let ph=null;
+  for(const it of r.items){
+    const o={...it,as:pd(it.actualStart,y),ae:pd(it.actualEnd,y),es:pd(it.estStart,y),ee:pd(it.estEnd,y),be:pd(it.baseEnd,y)};
+    if(it.kind==='フェーズ'){ph={...o,children:[]};rows.push(ph);continue}
+    o.late=(o.state==='実行中'||o.state==='未着手')&&o.ee!=null&&o.ee<now;
+    if(ph)ph.children.push(o);else rows.push(o);
+  }
+  for(const p of rows.filter(x=>x.children)){
+    const c=p.children,done=c.filter(x=>x.state==='完了').length;
+    p.done=done;p.total=c.length;
+    const st=c.map(x=>x.as).filter(v=>v!=null),en=c.map(x=>x.ae??(x.state==='実行中'?now:null)).filter(v=>v!=null);
+    p.as=st.length?Math.min(...st):null;p.ae=en.length?Math.max(...en):null;
+    const es=c.filter(x=>x.state!=='完了').map(x=>x.es).filter(v=>v!=null),ee=c.filter(x=>x.state!=='完了').map(x=>x.ee).filter(v=>v!=null);
+    p.es=es.length?Math.min(...es):null;p.ee=ee.length?Math.max(...ee):null;
+    p.state=done===c.length?'完了':c.some(x=>x.state==='実行中')?'実行中':c.some(x=>x.state==='失敗')?'失敗':c.some(x=>x.state==='承認待ち')?'承認待ち':c.every(x=>x.state==='保留')?'保留':'未着手';
+    p.late=c.some(x=>x.late);p.unest=c.some(x=>x.state!=='完了'&&x.state!=='保留'&&x.ee==null);
+  }
+  return rows;
+}
+function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
+function drawRoad(){
+  if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
+  if(OPEN===null)OPEN=new Set(rows.filter(p=>p.children&&p.state!=='完了').map(p=>p.name));
+  const cnt=k=>items.filter(x=>x.state===k).length,done=cnt('完了'),tot=items.length,pct=tot?done*100/tot:0;
+  const C=2*Math.PI*52;
+  $('r-ring').innerHTML=`<svg viewBox="0 0 130 130" role="img" aria-label="全体の進捗 ${pct.toFixed(0)}%"><circle cx="65" cy="65" r="52" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle cx="65" cy="65" r="52" fill="none" stroke="${SC['完了']}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 65 65)"/><text x="65" y="66" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor">${pct.toFixed(0)}%</text><text x="65" y="88" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">完了</text></svg>`;
+  const late=items.filter(x=>x.late).length;
+  const ks=[['完了',`${done}/${tot}`],['実行中',cnt('実行中')],['未着手',cnt('未着手')],['保留',cnt('保留')],['失敗',cnt('失敗')],['承認待ち',cnt('承認待ち')],['遅延',late]];
+  $('r-cnt').innerHTML=ks.map(([k,v])=>`<div><b>${v}</b><span><i class="dot" style="background:${SC[k]}"></i>${k}</span></div>`).join('');
+  $('r-bar').innerHTML=['完了','実行中','保留','承認待ち','失敗','未着手'].map(k=>{const n=cnt(k);return n?`<i style="flex:${n};background:${SC[k]}" title="${k} ${n}"></i>`:''}).join('');
+  $('r-basis').textContent=`全体の進捗＝完了した項目 ÷ 全項目（${tot} 件。フェーズの行は数えない。項目の重さは考えない）`;
+  const open=items.filter(x=>x.state!=='完了'&&x.state!=='保留'),est=open.filter(x=>x.ee!=null),unest=open.length-est.length;
+  const eta=est.length?Math.max(...est.map(x=>x.ee)):null,base=est.filter(x=>x.be!=null).length?Math.max(...est.filter(x=>x.be!=null).map(x=>x.be)):null;
+  $('r-eta').textContent=eta?fd(eta):'未見積もり';
+  $('r-diff').innerHTML=(eta&&base?(eta>base?`<span style="color:${SC['失敗']}">当初の見積もりより ${dur(eta-base)} 遅れ</span>`:eta<base?`当初の見積もりより ${dur(base-eta)} 早い`:'当初の見積もりどおり'):'')+
+    (unest?`<br>見積もった ${est.length} 件まで。残り ${unest} 件は未見積もり`:'')+`<br>Claude の見積もり（根拠は下）`;
+  // 現在の作業
+  const run=items.filter(x=>x.state==='実行中');
+  $('r-now').innerHTML=run.length?run.map(x=>`<div class="item" data-n="${esc(x.name)}"><span class="st2" style="background:${SC['実行中']}">実行中</span><div style="flex:1"><b style="font-size:18px">${esc(x.name)}</b><div class="small">${esc(x.note)}</div>
+    <div class="small">開始 ${f2(x.as)}・経過 ${x.as?dur(now-x.as):'－'}・見積もり完了 ${f2(x.ee)}${x.late?` <span style="color:${SC['失敗']}">（${dur(now-x.ee)} 超過）</span>`:''}・フェーズ ${esc(x.phase||'－')}</div>
+    <div class="small">項目の途中の進み具合は記録していないため、進捗率は出していない</div></div></div>`).join(''):'<p class="small">いま着手中の項目はありません</p>';
+  // 遅延・停滞
+  const st=items.filter(x=>x.late||x.state==='保留'||x.state==='失敗'||x.state==='承認待ち');
+  $('r-stall-n').textContent=st.length+' 件';
+  $('r-stall').innerHTML=st.length?st.map(x=>{const k=x.late?'遅延':x.state;return `<div class="item" data-n="${esc(x.name)}"><span class="st2" style="background:${SC[k]}">${k}${x.late?' '+dur(now-x.ee):''}</span><div><b>${esc(x.name)}</b><div class="small">${x.late?`見積もり完了 ${f2(x.ee)} を過ぎた`:esc(x.note)}</div></div></div>`}).join(''):'<p class="small">ありません</p>';
+  const nx=items.filter(x=>x.state==='未着手').sort((a,b)=>(a.es??9e15)-(b.es??9e15));
+  $('r-next').innerHTML=nx.slice(0,6).map((x,i)=>`<div class="item" data-n="${esc(x.name)}"><span class="num" style="background:${i?SC['未着手']:SC['実行中']}">${i+1}</span><div style="flex:1"><b>${esc(x.name)}</b><div class="small">${esc(x.note)}</div></div><span class="small" style="white-space:nowrap">${x.es?fd(x.es)+' 予定':'未見積もり'}</span></div>`).join('')||'<p class="small">ありません</p>';
+  $('r-legend').innerHTML=Object.entries({'完了':'完了','実行中':'実行中','未着手':'未着手','保留':'保留・待ち','失敗':'失敗・超過','承認待ち':'承認待ち'}).map(([k,l])=>`<span><i class="dot" style="background:${SC[k]}"></i>${l}</span>`).join('')+'<span>太い棒＝実績・細い縞＝見積もり・赤い縦線＝現在</span>';
+  drawGantt(rows,now);
+  $('r-note').innerHTML=`見積もりの根拠：${esc(RD.basis)}<br>見積もりの変更：${esc(RD.changes)}<br>予定の更新 ${RD.updated?new Date(RD.updated).toLocaleString('ja-JP'):'－'}・<a href="wiki/#doc-docs-autonomy-roadmap-md">予定の原文</a>`;
+}
+function drawGantt(rows,now){
+  const all=rows.flatMap(p=>[p,...(p.children||[])]).flatMap(x=>[x.as,x.ae,x.es,x.ee]).filter(v=>v!=null);
+  const day=86400000,t0=new Date(Math.min(...all,now));t0.setHours(0,0,0,0);
+  const t1=Math.max(...all,now)+day;
+  const pxh={day:40,week:6,month:1.6}[SCALE],W=Math.ceil((t1-t0)/3600000*pxh),x=t=>(t-t0.getTime())/3600000*pxh;
+  let cols='';
+  if(SCALE==='day'){for(let t=t0.getTime();t<t1;t+=3*3600000){const d=new Date(t);cols+=`<div class="gcol" style="left:${x(t)}px">${''}</div><span class="glab" style="left:${x(t)}px">${d.getHours()===0?fd(t)+' ':''}${d.getHours()}時</span>`}}
+  else for(let t=t0.getTime();t<t1;t+=day){if(SCALE==='month'&&new Date(t).getDay()!==1&&t!==t0.getTime())continue;cols+=`<div class="gcol" style="left:${x(t)}px"></div><span class="glab" style="left:${x(t)}px">${fd(t)}</span>`}
+  const grid=(SCALE==='day'?'':'')+cols.replace(/<span[^>]*>.*?<\/span>/g,'');
+  const bar=(r,a,b,c,cls='')=>a==null||b==null?'':`<div class="gbar ${cls}" style="left:${x(a)}px;width:${Math.max(4,x(b)-x(a))}px;background-color:${c}"></div>`;
+  const line=(r,depth)=>{
+    const isP=!!r.children,end=r.ae??(r.state==='実行中'?now:null);
+    const col=r.state==='完了'?SC['完了']:SC[r.state]||SC['未着手'];
+    let bars=bar(r,r.as,end,col);
+    if(r.state!=='完了'&&r.ee!=null)bars+=bar(r,r.es??r.ee,r.ee,col,'est');
+    if(r.late&&!isP)bars+=bar(r,r.ee,now,SC['失敗'],'est');
+    const pct=isP?(r.total?Math.round(r.done*100/r.total)+'%':'－'):r.state;
+    const span=isP?(r.as||r.es?`${r.as?fd(r.as):'未'}〜${r.ae&&r.state==='完了'?fd(r.ae):r.ee?fd(r.ee)+'（見積もり）':'未見積もり'}`:'未見積もり'):(r.ae?`${f2(r.as)}〜${f2(r.ae)}`:r.as?`${f2(r.as)}〜（実行中）`:r.ee?`見積もり ${f2(r.es)}〜${f2(r.ee)}`:'未見積もり');
+    return `<div class="grow" data-${isP?'p':'n'}="${esc(r.name)}"><div class="gname ${isP?'ph':''}" style="padding-left:${8+depth*14}px">${isP?(OPEN.has(r.name)?'▾ ':'▸ '):''}${esc(r.name)}<div class="sub"><span class="st2" style="background:${r.late?SC['失敗']:col}">${r.late?'遅延':esc(pct)}</span> <span class="span">${esc(span)}</span></div></div><div class="gtl" style="width:${W}px">${grid}${bars}</div></div>`;
+  };
+  let html=`<div class="ghd"><div class="gname">タスク</div><div class="gtl" style="width:${W}px;height:28px">${cols}</div></div>`;
+  for(const p of rows){html+=line(p,0);if(p.children&&OPEN.has(p.name))for(const c of p.children)html+=line(c,1)}
+  html+=`<div class="nowl" id="r-nowl"></div>`;
+  $('r-gantt').innerHTML=html;
+  const nw=$('r-gantt').querySelector('.gname').offsetWidth;$('r-nowl').style.left=(nw+x(now))+'px';
+  $('r-gantt').dataset.now=x(now);
+  if(!drawGantt.done){drawGantt.done=1;requestAnimationFrame(toNow)}
+}
+function toNow(){const g=$('r-gantt');g.scrollLeft=Math.max(0,(+g.dataset.now||0)-g.clientWidth*0.35)}
+function showItem(name){
+  const rows=prep(RD),it=rows.flatMap(p=>p.children||[p]).find(x=>x.name===name);if(!it)return;const now=Date.now();
+  const diff=it.ee&&it.be?(it.ee>it.be?`当初より ${dur(it.ee-it.be)} 遅れ`:it.ee<it.be?`当初より ${dur(it.be-it.ee)} 早い`:'当初どおり'):'－';
+  $('r-modal-in').innerHTML=`<h2 style="margin-top:0">${esc(it.name)}</h2><p><span class="st2" style="background:${it.late?SC['失敗']:SC[it.state]}">${it.late?'遅延':esc(it.state)}</span> フェーズ ${esc(it.phase||'－')}</p>
+  <table><tr><th></th><th>開始</th><th>完了</th></tr><tr><td>実績</td><td>${f2(it.as)}</td><td>${it.ae?f2(it.ae):it.state==='実行中'?'（実行中・経過 '+dur(now-it.as)+'）':'－'}</td></tr>
+  <tr><td>見積もり（Claude）</td><td>${it.es?f2(it.es):'未見積もり'}</td><td>${it.ee?f2(it.ee):'未見積もり'}</td></tr><tr><td>当初の見積もり</td><td></td><td>${it.be?f2(it.be):'－'}</td></tr></table>
+  <p>予定との差：${diff}${it.late?`・見積もり完了を ${dur(now-it.ee)} 超過`:''}</p><p class="small">${esc(it.note)}</p><p><button type="button" class="tonow" id="r-close">閉じる</button></p>`;
+  $('r-modal').style.display='flex';
+}
+function tab(){const t=(location.hash.slice(1)||'progress');const id=['progress','eval','device'].includes(t)?t:'progress';
+  document.querySelectorAll('.tabs2 a[data-tab]').forEach(a=>a.classList.toggle('on',a.dataset.tab===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+id||(id==='device'&&p.id==='p-device2')));
+  if(id==='progress')setTimeout(toNow,50)}
+addEventListener('hashchange',tab);
+document.addEventListener('click',e=>{
+  const s=e.target.closest('#r-scale button');if(s){SCALE=s.dataset.s;document.querySelectorAll('#r-scale button').forEach(b=>b.setAttribute('aria-pressed',b===s));drawRoad();toNow();return}
+  if(e.target.closest('#r-tonow')){toNow();return}
+  if(e.target.closest('#r-close')||e.target.id==='r-modal'){$('r-modal').style.display='none';return}
+  const p=e.target.closest('[data-p]');if(p&&RD){const n=p.dataset.p;OPEN.has(n)?OPEN.delete(n):OPEN.add(n);drawRoad();return}
+  const n=e.target.closest('[data-n]');if(n&&RD)showItem(n.dataset.n);
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('r-modal').style.display='none'});
+tab();
 async function load(){
   try{
     const r=await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
@@ -151,6 +298,6 @@ async function load(){
     $('limits').textContent=(d.modelLimits||'').slice(0,300);
   }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
 }
-load();loadExt();loadDev();setInterval(()=>{load();loadDev()},60000);
+load();loadExt();loadRoad();setInterval(()=>{load();loadRoad()},60000);
 }
 </script></body></html>
