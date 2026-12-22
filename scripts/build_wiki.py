@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""仕様サイト（Wiki）を作る。GitHub Actions（.github/workflows/wiki.yml）で main の更新のたびに動く。手元でも動く。
+
+使い方: python3 scripts/build_wiki.py <出力フォルダ>
+入力（二重管理を避けるため、既存の文書をそのまま使う）:
+  - docs/wiki/pages/*.md   … 人が書く設計の意図・図・機能の状態（front matter）
+  - docs/autonomy/*.md, BUILD_PROCEDURE.md, FEATURES.md, README.md … 設計書（原文のまま表示）
+  - repowiki/*.md          … 元のアプリの解説（英語）
+自動で作るもの: 実装ファイルの有無と最終更新・仕様より実装が新しいかの検出、DB の表の一覧と版、機能一覧、変更履歴。
+外部の通信や AI の呼び出しはしない。
+"""
+import json, os, re, subprocess, sys, shutil, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_URL = "https://github.com/nontanon0313-crypto/AndroidHarness/blob/main/"
+STATUSES = ["検証済み", "実装済み", "一部", "設計のみ", "未実装", "構想", "未確認"]
+
+
+def git(*args):
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:
+        return ""
+
+
+def last_commit(path):
+    return git("log", "-1", "--format=%cI", "--", path) or None
+
+
+def parse_front(text):
+    if not text.startswith("---\n"):
+        return {}, text
+    end = text.index("\n---\n", 4)
+    head, body = text[4:end], text[end + 5:]
+    meta, key = {}, None
+    for line in head.split("\n"):
+        if re.match(r"^\s+- ", line) and key:
+            meta.setdefault(key, []).append(line.strip()[2:].strip())
+            continue
+        m = re.match(r"^(\w+):\s*(.*)$", line)
+        if not m:
+            continue
+        key, val = m.group(1), m.group(2).strip()
+        if val.startswith("[") and val.endswith("]"):
+            meta[key] = [v.strip() for v in val[1:-1].split(",") if v.strip()]
+        elif val == "":
+            meta[key] = []
+        else:
+            meta[key] = val
+    return meta, body
+
+
+def file_info(path, page_date):
+    full = os.path.join(ROOT, path)
+    exists = os.path.exists(full)
+    lc = last_commit(path) if exists else None
+    newer = bool(exists and lc and page_date and lc > page_date)
+    return {"path": path, "exists": exists, "lastCommit": lc, "url": REPO_URL + path, "newerThanPage": newer}
+
+
+def features(meta):
+    out = []
+    for f in meta.get("features", []):
+        parts = [p.strip() for p in f.split("|")]
+        name = parts[0]
+        status = parts[1] if len(parts) > 1 and parts[1] in STATUSES else "未確認"
+        out.append({"name": name, "status": status, "evidence": parts[2] if len(parts) > 2 else ""})
+    return out
+
+
+def database_tables():
+    src = open(os.path.join(ROOT, "app/src/main/java/com/androidharness/app/data/db/Database.kt"), encoding="utf-8").read()
+    ver = re.search(r"version = (\d+),", src)
+    tables = []
+    for m in re.finditer(r"@Entity\(", src):
+        seg = src[m.start():m.start() + 1500]
+        dc = re.search(r"data class (\w+)", seg)
+        tn = re.search(r'tableName\s*=\s*"([a-z_0-9]+)"', seg[:dc.start()] if dc else seg)
+        if not dc or not tn:
+            continue
+        before = src[:m.start()].rstrip()
+        doc = ""
+        if before.endswith("*/"):
+            j = before.rfind("/**")
+            if j >= 0:
+                doc = re.sub(r"\s*\*\s?", " ", before[j + 3:-2]).strip()[:160]
+        tables.append({"table": tn.group(1), "entity": dc.group(1), "doc": doc})
+    return (int(ver.group(1)) if ver else None), tables
+
+
+def doc_page(path, category, order):
+    text = open(os.path.join(ROOT, path), encoding="utf-8").read()
+    title = next((l[2:].strip() for l in text.split("\n") if l.startswith("# ")), os.path.basename(path))
+    pid = "doc-" + re.sub(r"[^a-z0-9]+", "-", path.lower()).strip("-")
+    return {"id": pid, "title": title, "category": category, "order": order, "source": path,
+            "sourceUrl": REPO_URL + path, "updated": last_commit(path), "body": text, "kind": "doc"}
+
+
+def main(out):
+    os.makedirs(out, exist_ok=True)
+    pages = []
+    doc_ids = {}
+    # 設計書・手順書（原文のまま）
+    docs = sorted(f"docs/autonomy/{f}" for f in os.listdir(os.path.join(ROOT, "docs/autonomy")) if f.endswith(".md"))
+    for i, p in enumerate(docs + ["BUILD_PROCEDURE.md", "FEATURES.md", "README.md"]):
+        if os.path.exists(os.path.join(ROOT, p)):
+            d = doc_page(p, "設計書・手順書（原文）", 100 + i)
+            pages.append(d); doc_ids[p] = d["id"]
+    rw = sorted(f for f in os.listdir(os.path.join(ROOT, "repowiki")) if f.endswith(".md") and f != "README.md")
+    for i, f in enumerate(rw):
+        d = doc_page("repowiki/" + f, "元のアプリの解説（英語・自律化の前）", 200 + i)
+        pages.append(d); doc_ids["repowiki/" + f] = d["id"]
+    # 人が書く仕様のページ
+    ver, tables = database_tables()
+    pdir = os.path.join(ROOT, "docs/wiki/pages")
+    for f in sorted(os.listdir(pdir)):
+        if not f.endswith(".md"):
+            continue
+        path = f"docs/wiki/pages/{f}"
+        meta, body = parse_front(open(os.path.join(ROOT, path), encoding="utf-8").read())
+        updated = last_commit(path)
+        files = [file_info(p, updated) for p in meta.get("files", [])]
+        # 本文の [docs/…md] を中の頁へのリンクにする
+        body = re.sub(r"\[([\w./-]+\.md)\](?!\()", lambda m: f"[{m.group(1)}](#{doc_ids[m.group(1)]})" if m.group(1) in doc_ids else m.group(0), body)
+        page = {"id": meta.get("id", f[:-3]), "title": meta.get("title", f), "category": meta.get("category", "その他"),
+                "order": int(meta.get("order", 50)), "source": path, "sourceUrl": REPO_URL + path, "updated": updated,
+                "files": files, "docs": [{"path": d, "id": doc_ids.get(d), "url": REPO_URL + d} for d in meta.get("docs", [])],
+                "related": meta.get("related", []), "taskMatch": meta.get("taskMatch", []), "features": features(meta),
+                "auto": meta.get("auto"), "body": body, "kind": "spec",
+                "stale": [x["path"] for x in files if x["newerThanPage"]], "missing": [x["path"] for x in files if not x["exists"]]}
+        if page["auto"] == "database":
+            page["dbVersion"], page["tables"] = ver, tables
+        pages.append(page)
+    # 機能一覧（各ページの機能の状態を集める）
+    allf = [dict(f, page=p["id"], pageTitle=p["title"]) for p in pages if p["kind"] == "spec" for f in p["features"]]
+    pages.append({"id": "features", "title": "機能一覧と実装の状態", "category": "全体", "order": 4, "kind": "features",
+                  "features": allf, "body": "", "updated": None})
+    log = git("log", "-80", "--date=format:%m/%d %H:%M", "--format=%ad\t%h\t%s").split("\n")
+    pages.append({"id": "changelog", "title": "変更履歴（直近 80 件）", "category": "評価と進捗", "order": 42, "kind": "changelog",
+                  "commits": [dict(zip(["at", "sha", "subject"], l.split("\t", 2))) for l in log if l], "body": "", "updated": None})
+    data = {"generatedAt": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds"),
+            "commit": git("rev-parse", "--short", "HEAD"), "statuses": STATUSES, "pages": pages}
+    with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fp:
+        json.dump(data, fp, ensure_ascii=False)
+    shutil.copy(os.path.join(ROOT, "docs/wiki/template.html"), os.path.join(out, "index.html"))
+    stale = [(p["id"], p["stale"]) for p in pages if p.get("stale")]
+    missing = [(p["id"], p["missing"]) for p in pages if p.get("missing")]
+    print(f"ページ {len(pages)}・仕様のページ {sum(p['kind'] == 'spec' for p in pages)}・機能 {len(allf)}")
+    for pid, s in missing:
+        print(f"  存在しない実装ファイル: {pid}: {s}")
+    for pid, s in stale:
+        print(f"  実装の方が新しい: {pid}: {len(s)} 件")
+    return 1 if missing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build/wiki")))

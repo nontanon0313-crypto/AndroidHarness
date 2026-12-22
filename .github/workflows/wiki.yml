@@ -1,0 +1,42 @@
+name: 仕様サイト（Wiki）
+
+# main の更新のたびに、docs/wiki・設計書・元のアプリの解説・コードから仕様サイトを作り直し、
+# harness-results ブランチの wiki/ に置く（GitHub Pages で公開）。AI は呼ばない。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: wiki
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 仕様サイトを作る
+        run: python3 scripts/build_wiki.py "$RUNNER_TEMP/wiki"
+      - name: harness-results の wiki/ に置く
+        run: |
+          git config user.name "wiki-bot"
+          git config user.email "wiki-bot@users.noreply.github.com"
+          for i in 1 2 3; do
+            rm -rf "$RUNNER_TEMP/site"
+            git fetch -q origin harness-results
+            git worktree add -q "$RUNNER_TEMP/site" origin/harness-results
+            rm -rf "$RUNNER_TEMP/site/wiki" && cp -r "$RUNNER_TEMP/wiki" "$RUNNER_TEMP/site/wiki"
+            cd "$RUNNER_TEMP/site"
+            git add wiki
+            if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+            git commit -qm "wiki: ${GITHUB_SHA::8} から作り直し"
+            if git push -q origin HEAD:harness-results; then exit 0; fi
+            cd "$GITHUB_WORKSPACE"; git worktree remove --force "$RUNNER_TEMP/site"; sleep 5
+          done
+          exit 1
