@@ -39,11 +39,13 @@ class Housekeeping(private val app: HarnessApp) {
         val last = p.getLong(KEY_LAST_TICK, 0L)
         if (last > 0 && now - last > GAP_NOTE_MINUTES * 60_000L) note("見回りの間隔が ${(now - last) / 60_000} 分空いた（省電力で待たされた可能性）")
         p.edit().putLong(KEY_LAST_TICK, now).apply()
-        runCatching { recoverStalls(now) }.onFailure { note("止まりの検知で誤り: ${it.message}") }
+        // 12/22 定期点検：呼び出し元の作業者が止められた取り消し（Job was cancelled）まで誤りとして記録し、
+        // 1 日に十数件の雑音になっていた。取り消しは記録せずそのまま投げ直す。
+        runCatching { recoverStalls(now) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; note("止まりの検知で誤り: ${it.message}") }
         runCatching { checkNeedsUser(now) }
         runCatching { watchQuota(now) }
         // 12/20：自分の問題に自分で気づく（同じ原因の失敗・高い失敗率・トークンの使いすぎ・手が止まっている）。
-        runCatching { SelfDiagnosis(app).tick(now) }.onFailure { note("自己診断で誤り: ${it.message}") }
+        runCatching { SelfDiagnosis(app).tick(now) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; note("自己診断で誤り: ${it.message}") }
         if (now - p.getLong(KEY_LAST_CLEAN, 0L) > 24 * 60 * 60_000L) {
             runCatching { clean(now) }.onSuccess { p.edit().putLong(KEY_LAST_CLEAN, now).putString(KEY_CLEAN_SUMMARY, it).apply() }
         }

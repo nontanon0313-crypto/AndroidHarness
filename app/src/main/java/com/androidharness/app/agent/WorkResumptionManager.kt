@@ -572,7 +572,10 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
         lower.contains("コンテキスト") || lower.contains("context") || lower.contains("上限") ->
             InterruptionReason.CONTEXT_LIMIT
         lower.contains("通信") || lower.contains("network") || lower.contains("接続") || lower.contains("connection") ||
-            lower.contains("timeout") -> InterruptionReason.NETWORK_ERROR
+            lower.contains("timeout") ||
+            // 12/22 定期点検 auto-64ab61ba ほか 4 件：「Stream stalled - no data received for 90s (timed out)」が
+            // どの種類にも当たらず「回復できない停止」で即失敗になった。応答が途切れただけなので待って続ける。
+            StreamRetrier.isStallFailure(rawText) -> InterruptionReason.NETWORK_ERROR
         lower.contains("モデル") || lower.contains("provider") || lower.contains("プロバイダ") || lower.contains("llm") ||
             lower.contains("not enabled for this request") ||
             // 12/21 auto-03944d67：モデルが無い道具（repo_browser.print_tree）を呼び、提供元が 400 で返した。モデル側の誤り。
