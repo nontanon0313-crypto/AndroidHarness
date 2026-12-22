@@ -151,13 +151,19 @@ class WorkResumptionManager(
             }
         }
         val waitingParents = deps.parentsWithActiveChildren()
-        val tasks = deps.runnableTasks()
+        val all = deps.runnableTasks()
+        // 12/22 利用者：同じファイルを直す作業を同時に渡していた（同時編集の拒否で記録）。作業が作る・直すファイル
+        // （完了の確認の対象と題名のファイル名）が、動いている作業と重なるなら、今回は始めない（終われば次の回で始まる）。
+        val busyFiles = all.filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }.flatMap { TaskFiles.of(it) }.toMutableSet()
+        val tasks = all
             .filter { it.phase != null }
             .filter { it.progressState in RESUMABLE_STATES }
             .filter { it.retryAfter == null || it.retryAfter <= now }
             .filter { it.id !in waitingParents }
         val started = mutableListOf<String>()
         for (task in tasks) {
+            val files = TaskFiles.of(task)
+            if (files.any { it in busyFiles }) continue
             if (!resuming.add(task.id)) continue
             // 1 件のタスクで例外が起きても、残りの再開対象は処理を続ける。
             try {
@@ -194,6 +200,7 @@ class WorkResumptionManager(
                     ResumeOutcome.STARTED -> {
                         deps.saveResumptionAttemptCount(task.id, attempts + 1)
                         started.add(task.id)
+                        busyFiles += files
                     }
                     ResumeOutcome.ALREADY_RUNNING, ResumeOutcome.DEFERRED -> Unit
                     ResumeOutcome.FAILED -> {
