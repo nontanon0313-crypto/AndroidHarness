@@ -97,20 +97,31 @@ def doc_page(path, category, order):
 
 
 def roadmap():
-    """docs/autonomy/ROADMAP.md を節ごとの一覧にする（ダッシュボードの先頭に出す）。"""
+    """docs/autonomy/ROADMAP.md の予定表をダッシュボード用の一覧にする。"""
     path = os.path.join(ROOT, "docs/autonomy/ROADMAP.md")
     if not os.path.exists(path):
         return None
-    secs, cur = {}, None
-    for line in open(path, encoding="utf-8"):
-        line = line.rstrip("\n")
-        if line.startswith("## "):
-            cur = line[3:].strip(); secs[cur] = []
-        elif cur and re.match(r"^\s*(-|\d+\.)\s+", line):
-            item = re.sub(r"^\s*(-|\d+\.)\s+", "", line)
-            title, _, note = item.partition("｜")
-            secs[cur].append({"title": title.strip(), "note": note.strip()})
-    return {"updated": last_commit("docs/autonomy/ROADMAP.md"), "sections": secs}
+    text = open(path, encoding="utf-8").read()
+    cols = ["区分", "名前", "状態", "実績開始", "実績完了", "見積もり開始", "見積もり完了", "当初の見積もり完了", "補足"]
+    keys = ["kind", "name", "state", "actualStart", "actualEnd", "estStart", "estEnd", "baseEnd", "note"]
+    items, phase = [], None
+    for line in text.split("\n"):
+        if not line.startswith("|") or line.startswith("|---"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0] == "区分" or len(cells) < len(cols):
+            continue
+        row = dict(zip(keys, cells))
+        if row["kind"] == "フェーズ":
+            phase = row["name"]; row["phase"] = None
+        else:
+            row["phase"] = phase
+        items.append(row)
+    def section(title):
+        m = re.search(r"^## " + re.escape(title) + r"\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+        return m.group(1).strip() if m else ""
+    return {"updated": last_commit("docs/autonomy/ROADMAP.md"), "year": datetime.date.today().year, "items": items,
+            "basis": section("見積もりの根拠"), "changes": section("見積もりの変更")}
 
 
 def main(out):
