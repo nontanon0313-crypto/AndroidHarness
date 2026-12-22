@@ -27,6 +27,13 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("grep -n 'x' notes/tmp/a.md"))
     }
 
+    @Test fun unusableCommandCatchesBashOnPythonFile() {
+        assertTrue(Discovery.unusableCommand("bash scripts/test_event_publish.py"))
+        assertTrue(Discovery.unusableCommand("cd w && sh t.py"))
+        assertTrue(!Discovery.unusableCommand("python3 scripts/test_event_publish.py"))
+        assertTrue(!Discovery.unusableCommand("bash run_ci.sh"))
+    }
+
     @Test fun unittestCaseMismatchCatchesLowercaseOk() {
         val cmd = "python3 -m unittest tests/test_export_emotion_csv.py"
         assertTrue(Discovery.unittestCaseMismatch(cmd, "ok"))
