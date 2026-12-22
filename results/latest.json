@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-22T14:15:03.559665+09:00",
-    "appSha": "2cbbb56",
+    "generatedAt": "2026-12-22T14:18:30.323377+09:00",
+    "appSha": "33c58a3",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797916231333,
+    "resumptionLastRun": 1797916707791,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797899117612,
@@ -56,8 +56,6 @@
         ]
     },
     "autoInstall": [
-        "12/22 03:51 本体 b7b28b9 を確認なしでインストールした",
-        "12/22 05:54 本体 57d1bb1 を自動インストールに出した",
         "12/22 05:54 本体 57d1bb1 を確認なしでインストールした",
         "12/22 06:59 本体 e9dc8c6 を自動インストールに出した",
         "12/22 06:59 本体 e9dc8c6 を確認なしでインストールした",
@@ -75,7 +73,9 @@
         "12/22 11:15 本体 c159974 を確認なしでインストールした",
         "12/22 11:49 本体 2cbbb56 の自動インストールに失敗: /storage/emulated/0/Android/data/com.androidharness.app.debug/files/update/ci-2cbbb56.apk: open failed: ENOENT (No such file or directory)",
         "12/22 11:52 本体 2cbbb56 を自動インストールに出した",
-        "12/22 11:52 本体 2cbbb56 を確認なしでインストールした"
+        "12/22 11:52 本体 2cbbb56 を確認なしでインストールした",
+        "12/22 14:18 本体 33c58a3 を自動インストールに出した",
+        "12/22 14:18 本体 33c58a3 を確認なしでインストールした"
     ],
     "selfCheck": "知識なしの初回合格率=57%（56 件）\n経路 KEYWORD：192 件・初回合格 34%\n経路 GOAL：189 件・初回合格 34%\n経路 LINK：194 件・初回合格 35%\n経路 TRIAL：191 件・初回合格 35%\n経路 TEXT：48 件・初回合格 31%\n経路 PROVEN：19 件・初回合格 42%\n該当なし 32/229 件・取りこぼし 143 件・誤適用 336 件\n対照群との比較：知識あり 初回合格 35%（197 件）／対照群（入れない）34%（32 件）\n本文の近さの閾値を 0.18→0.21 に変えた\n苦手：DATA の初回合格 32%（28 件）\n苦手：CODE の初回合格 42%（155 件）\n苦手：GIT の初回合格 66%（6 件）\n振り返りの作業 selfcheck-data-20261222 を作った",
     "predictions": [
@@ -183,7 +183,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797916503665,
+        "generatedAt": 1797916711514,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -725,6 +725,380 @@
                         "u": "件"
                     },
                     "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                },
+                "retries": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）",
+                    "runs": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    }
+                },
+                "purpose": {
+                    "completedWithEvidence": {
+                        "v": 22,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "evidenceStrength": {
+                        "fileAndCommand": {
+                            "v": 16,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        },
+                        "commandOnly": {
+                            "v": 2,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        }
+                    },
+                    "brokenAfterPass": {
+                        "v": 0,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "requirementMatch": {
+                        "v": null,
+                        "k": "未検証"
+                    },
+                    "humanRework": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "purposeAchieved": {
+                        "v": null,
+                        "n": 23,
+                        "k": "未検証"
+                    },
+                    "note": "要求と成果物の一致は、確認の内容が要求を正しく表しているかを確かめる方法が無いため未検証。人間による修正は、利用者が直した記録を取っていないため未取得。成功と断定しない"
+                },
+                "risk": {
+                    "VERIFICATION_FAILED": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "OUTPUT_LOOP": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "CONTEXT_LIMIT": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "GUARD": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "mitigation": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "note": "リスク予測はこの版から記録（それより前は未取得）"
+                },
+                "learning": {
+                    "tasksFacingKnownFailure": {
+                        "v": 160,
+                        "n": 170,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "knownFailureRecurred": {
+                        "v": 23.1,
+                        "n": 160,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "recurredWithMemory": {
+                        "v": 23.0,
+                        "n": 126,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "recurredWithoutMemory": {
+                        "v": 23.5,
+                        "n": 34,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "failuresRecorded": {
+                        "v": 209,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定"
+                },
+                "improvement": {
+                    "found": {
+                        "v": 7,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "done": {
+                        "v": 6,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "items": [
+                        {
+                            "title": "自己点検：DATA の作業の初回合格が低い原因を調べる",
+                            "completedAt": 1797911810338,
+                            "firstPassBefore": {
+                                "v": 34.8,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 63.6,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 700184.9,
+                                "n": 163,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 236671.9,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.6,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 4.5,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 19 件",
+                            "completedAt": 1797893020238,
+                            "firstPassBefore": {
+                                "v": 34.4,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.3,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 756806.7,
+                                "n": 127,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 438703.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.5,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 23.1,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（tool_call_signature_repeat: AI返答",
+                            "completedAt": 1797889427506,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 783791.8,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 432966.0,
+                                "n": 56,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.1,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（使用量の上限（Token limit reached）# 回目）",
+                            "completedAt": 1797888348403,
+                            "firstPassBefore": {
+                                "v": 33.7,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.4,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 766220.1,
+                                "n": 117,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 475189.0,
+                                "n": 57,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.0,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.7,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（output_loop_aborted（runaway-line",
+                            "completedAt": 1797851390713,
+                            "firstPassBefore": {
+                                "v": 37.2,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.3,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 596463.1,
+                                "n": 89,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 736121.2,
+                                "n": 87,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 18.4,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 34.4,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（Tool call validation failed: too",
+                            "completedAt": 1797837663320,
+                            "firstPassBefore": {
+                                "v": 36.5,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.1,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 657053.7,
+                                "n": 58,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 669649.6,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 19.7,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 29.9,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        }
+                    ],
+                    "note": "改善の前後には他の変更や作業の違いも混ざるため、効果は推定。各 5 件未満はデータ不足"
+                },
+                "parallel": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）"
                 }
             },
             "3d": {
@@ -1249,6 +1623,544 @@
                         "u": "件"
                     },
                     "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                },
+                "retries": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）",
+                    "runs": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    }
+                },
+                "purpose": {
+                    "completedWithEvidence": {
+                        "v": 22,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "evidenceStrength": {
+                        "fileAndCommand": {
+                            "v": 16,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        },
+                        "commandOnly": {
+                            "v": 2,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        }
+                    },
+                    "brokenAfterPass": {
+                        "v": 0,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "requirementMatch": {
+                        "v": null,
+                        "k": "未検証"
+                    },
+                    "humanRework": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "purposeAchieved": {
+                        "v": null,
+                        "n": 23,
+                        "k": "未検証"
+                    },
+                    "note": "要求と成果物の一致は、確認の内容が要求を正しく表しているかを確かめる方法が無いため未検証。人間による修正は、利用者が直した記録を取っていないため未取得。成功と断定しない"
+                },
+                "risk": {
+                    "VERIFICATION_FAILED": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "OUTPUT_LOOP": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "CONTEXT_LIMIT": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "GUARD": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "mitigation": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "note": "リスク予測はこの版から記録（それより前は未取得）"
+                },
+                "learning": {
+                    "tasksFacingKnownFailure": {
+                        "v": 227,
+                        "n": 236,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "knownFailureRecurred": {
+                        "v": 24.7,
+                        "n": 227,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "recurredWithMemory": {
+                        "v": 24.9,
+                        "n": 193,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "recurredWithoutMemory": {
+                        "v": 23.5,
+                        "n": 34,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "failuresRecorded": {
+                        "v": 209,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定"
+                },
+                "improvement": {
+                    "found": {
+                        "v": 15,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "done": {
+                        "v": 12,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "items": [
+                        {
+                            "title": "自己点検：DATA の作業の初回合格が低い原因を調べる",
+                            "completedAt": 1797911810338,
+                            "firstPassBefore": {
+                                "v": 34.8,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 63.6,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 700184.9,
+                                "n": 163,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 236671.9,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.6,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 4.5,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 19 件",
+                            "completedAt": 1797893020238,
+                            "firstPassBefore": {
+                                "v": 34.4,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.3,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 756806.7,
+                                "n": 127,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 438703.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.5,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 23.1,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（tool_call_signature_repeat: AI返答",
+                            "completedAt": 1797889427506,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 783791.8,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 432966.0,
+                                "n": 56,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.1,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（使用量の上限（Token limit reached）# 回目）",
+                            "completedAt": 1797888348403,
+                            "firstPassBefore": {
+                                "v": 33.7,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.4,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 766220.1,
+                                "n": 117,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 475189.0,
+                                "n": 57,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.0,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.7,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（output_loop_aborted（runaway-line",
+                            "completedAt": 1797851390713,
+                            "firstPassBefore": {
+                                "v": 37.2,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.3,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 596463.1,
+                                "n": 89,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 736121.2,
+                                "n": 87,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 18.4,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 34.4,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（Tool call validation failed: too",
+                            "completedAt": 1797837663320,
+                            "firstPassBefore": {
+                                "v": 36.5,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.1,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 657053.7,
+                                "n": 58,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 669649.6,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 19.7,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 29.9,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 1 件",
+                            "completedAt": 1797806368257,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 37.0,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 535539.9,
+                                "n": 43,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 674795.6,
+                                "n": 141,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 36.5,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 26.7,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（repeated_status_answer_suppresse",
+                            "completedAt": 1797744289548,
+                            "firstPassBefore": {
+                                "v": 65.6,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 34.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 349656.6,
+                                "n": 55,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 660588.5,
+                                "n": 160,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 42.9,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 3 件",
+                            "completedAt": 1797713381563,
+                            "firstPassBefore": {
+                                "v": 69.2,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 338106.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 649013.5,
+                                "n": 168,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 47.8,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：自分で作った作業の失敗率が 71%（7 件中）",
+                            "completedAt": 1797712499269,
+                            "firstPassBefore": {
+                                "v": 68.6,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.0,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 342286.4,
+                                "n": 46,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 646036.1,
+                                "n": 169,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 48.7,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.6,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        }
+                    ],
+                    "note": "改善の前後には他の変更や作業の違いも混ざるため、効果は推定。各 5 件未満はデータ不足"
+                },
+                "parallel": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）"
                 }
             },
             "7d": {
@@ -1795,6 +2707,544 @@
                         "u": "件"
                     },
                     "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                },
+                "retries": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）",
+                    "runs": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    }
+                },
+                "purpose": {
+                    "completedWithEvidence": {
+                        "v": 22,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "evidenceStrength": {
+                        "fileAndCommand": {
+                            "v": 16,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        },
+                        "commandOnly": {
+                            "v": 2,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        }
+                    },
+                    "brokenAfterPass": {
+                        "v": 0,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "requirementMatch": {
+                        "v": null,
+                        "k": "未検証"
+                    },
+                    "humanRework": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "purposeAchieved": {
+                        "v": null,
+                        "n": 23,
+                        "k": "未検証"
+                    },
+                    "note": "要求と成果物の一致は、確認の内容が要求を正しく表しているかを確かめる方法が無いため未検証。人間による修正は、利用者が直した記録を取っていないため未取得。成功と断定しない"
+                },
+                "risk": {
+                    "VERIFICATION_FAILED": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "OUTPUT_LOOP": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "CONTEXT_LIMIT": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "GUARD": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "mitigation": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "note": "リスク予測はこの版から記録（それより前は未取得）"
+                },
+                "learning": {
+                    "tasksFacingKnownFailure": {
+                        "v": 248,
+                        "n": 279,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "knownFailureRecurred": {
+                        "v": 22.6,
+                        "n": 248,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "recurredWithMemory": {
+                        "v": 23.9,
+                        "n": 201,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "recurredWithoutMemory": {
+                        "v": 17.0,
+                        "n": 47,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "failuresRecorded": {
+                        "v": 209,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定"
+                },
+                "improvement": {
+                    "found": {
+                        "v": 15,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "done": {
+                        "v": 12,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "items": [
+                        {
+                            "title": "自己点検：DATA の作業の初回合格が低い原因を調べる",
+                            "completedAt": 1797911810338,
+                            "firstPassBefore": {
+                                "v": 34.8,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 63.6,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 700184.9,
+                                "n": 163,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 236671.9,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.6,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 4.5,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 19 件",
+                            "completedAt": 1797893020238,
+                            "firstPassBefore": {
+                                "v": 34.4,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.3,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 756806.7,
+                                "n": 127,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 438703.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.5,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 23.1,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（tool_call_signature_repeat: AI返答",
+                            "completedAt": 1797889427506,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 783791.8,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 432966.0,
+                                "n": 56,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.1,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（使用量の上限（Token limit reached）# 回目）",
+                            "completedAt": 1797888348403,
+                            "firstPassBefore": {
+                                "v": 33.7,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.4,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 766220.1,
+                                "n": 117,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 475189.0,
+                                "n": 57,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.0,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.7,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（output_loop_aborted（runaway-line",
+                            "completedAt": 1797851390713,
+                            "firstPassBefore": {
+                                "v": 37.2,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.3,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 596463.1,
+                                "n": 89,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 736121.2,
+                                "n": 87,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 18.4,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 34.4,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（Tool call validation failed: too",
+                            "completedAt": 1797837663320,
+                            "firstPassBefore": {
+                                "v": 36.5,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.1,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 657053.7,
+                                "n": 58,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 669649.6,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 19.7,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 29.9,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 1 件",
+                            "completedAt": 1797806368257,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 37.0,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 535539.9,
+                                "n": 43,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 674795.6,
+                                "n": 141,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 36.5,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 26.7,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（repeated_status_answer_suppresse",
+                            "completedAt": 1797744289548,
+                            "firstPassBefore": {
+                                "v": 65.6,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 34.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 349656.6,
+                                "n": 55,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 660588.5,
+                                "n": 160,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 42.9,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 3 件",
+                            "completedAt": 1797713381563,
+                            "firstPassBefore": {
+                                "v": 69.2,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 338106.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 649013.5,
+                                "n": 168,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 47.8,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：自分で作った作業の失敗率が 71%（7 件中）",
+                            "completedAt": 1797712499269,
+                            "firstPassBefore": {
+                                "v": 68.6,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.0,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 342286.4,
+                                "n": 46,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 646036.1,
+                                "n": 169,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 48.7,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.6,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        }
+                    ],
+                    "note": "改善の前後には他の変更や作業の違いも混ざるため、効果は推定。各 5 件未満はデータ不足"
+                },
+                "parallel": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）"
                 }
             },
             "30d": {
@@ -2341,6 +3791,544 @@
                         "u": "件"
                     },
                     "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                },
+                "retries": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）",
+                    "runs": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    }
+                },
+                "purpose": {
+                    "completedWithEvidence": {
+                        "v": 22,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "evidenceStrength": {
+                        "fileAndCommand": {
+                            "v": 16,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        },
+                        "commandOnly": {
+                            "v": 2,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        }
+                    },
+                    "brokenAfterPass": {
+                        "v": 0,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "requirementMatch": {
+                        "v": null,
+                        "k": "未検証"
+                    },
+                    "humanRework": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "purposeAchieved": {
+                        "v": null,
+                        "n": 23,
+                        "k": "未検証"
+                    },
+                    "note": "要求と成果物の一致は、確認の内容が要求を正しく表しているかを確かめる方法が無いため未検証。人間による修正は、利用者が直した記録を取っていないため未取得。成功と断定しない"
+                },
+                "risk": {
+                    "VERIFICATION_FAILED": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "OUTPUT_LOOP": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "CONTEXT_LIMIT": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "GUARD": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "mitigation": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "note": "リスク予測はこの版から記録（それより前は未取得）"
+                },
+                "learning": {
+                    "tasksFacingKnownFailure": {
+                        "v": 248,
+                        "n": 279,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "knownFailureRecurred": {
+                        "v": 22.6,
+                        "n": 248,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "recurredWithMemory": {
+                        "v": 23.9,
+                        "n": 201,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "recurredWithoutMemory": {
+                        "v": 17.0,
+                        "n": 47,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "failuresRecorded": {
+                        "v": 209,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定"
+                },
+                "improvement": {
+                    "found": {
+                        "v": 15,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "done": {
+                        "v": 12,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "items": [
+                        {
+                            "title": "自己点検：DATA の作業の初回合格が低い原因を調べる",
+                            "completedAt": 1797911810338,
+                            "firstPassBefore": {
+                                "v": 34.8,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 63.6,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 700184.9,
+                                "n": 163,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 236671.9,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.6,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 4.5,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 19 件",
+                            "completedAt": 1797893020238,
+                            "firstPassBefore": {
+                                "v": 34.4,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.3,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 756806.7,
+                                "n": 127,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 438703.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.5,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 23.1,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（tool_call_signature_repeat: AI返答",
+                            "completedAt": 1797889427506,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 783791.8,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 432966.0,
+                                "n": 56,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.1,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（使用量の上限（Token limit reached）# 回目）",
+                            "completedAt": 1797888348403,
+                            "firstPassBefore": {
+                                "v": 33.7,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.4,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 766220.1,
+                                "n": 117,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 475189.0,
+                                "n": 57,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.0,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.7,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（output_loop_aborted（runaway-line",
+                            "completedAt": 1797851390713,
+                            "firstPassBefore": {
+                                "v": 37.2,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.3,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 596463.1,
+                                "n": 89,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 736121.2,
+                                "n": 87,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 18.4,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 34.4,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（Tool call validation failed: too",
+                            "completedAt": 1797837663320,
+                            "firstPassBefore": {
+                                "v": 36.5,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.1,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 657053.7,
+                                "n": 58,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 669649.6,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 19.7,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 29.9,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 1 件",
+                            "completedAt": 1797806368257,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 37.0,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 535539.9,
+                                "n": 43,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 674795.6,
+                                "n": 141,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 36.5,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 26.7,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（repeated_status_answer_suppresse",
+                            "completedAt": 1797744289548,
+                            "firstPassBefore": {
+                                "v": 65.6,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 34.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 349656.6,
+                                "n": 55,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 660588.5,
+                                "n": 160,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 42.9,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 3 件",
+                            "completedAt": 1797713381563,
+                            "firstPassBefore": {
+                                "v": 69.2,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 338106.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 649013.5,
+                                "n": 168,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 47.8,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：自分で作った作業の失敗率が 71%（7 件中）",
+                            "completedAt": 1797712499269,
+                            "firstPassBefore": {
+                                "v": 68.6,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.0,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 342286.4,
+                                "n": 46,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 646036.1,
+                                "n": 169,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 48.7,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.6,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        }
+                    ],
+                    "note": "改善の前後には他の変更や作業の違いも混ざるため、効果は推定。各 5 件未満はデータ不足"
+                },
+                "parallel": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）"
                 }
             },
             "all": {
@@ -2887,6 +4875,544 @@
                         "u": "件"
                     },
                     "note": "安全のために必要な利用者への確認は、自律性の低下として数えない（承認待ちは別に数える）"
+                },
+                "retries": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）",
+                    "runs": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    }
+                },
+                "purpose": {
+                    "completedWithEvidence": {
+                        "v": 22,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "evidenceStrength": {
+                        "fileAndCommand": {
+                            "v": 16,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        },
+                        "commandOnly": {
+                            "v": 2,
+                            "n": 22,
+                            "k": "実測",
+                            "u": "件"
+                        }
+                    },
+                    "brokenAfterPass": {
+                        "v": 0,
+                        "n": 23,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "requirementMatch": {
+                        "v": null,
+                        "k": "未検証"
+                    },
+                    "humanRework": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "purposeAchieved": {
+                        "v": null,
+                        "n": 23,
+                        "k": "未検証"
+                    },
+                    "note": "要求と成果物の一致は、確認の内容が要求を正しく表しているかを確かめる方法が無いため未検証。人間による修正は、利用者が直した記録を取っていないため未取得。成功と断定しない"
+                },
+                "risk": {
+                    "VERIFICATION_FAILED": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "OUTPUT_LOOP": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "CONTEXT_LIMIT": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "GUARD": {
+                        "v": null,
+                        "n": 0,
+                        "k": "評価不能"
+                    },
+                    "mitigation": {
+                        "v": null,
+                        "k": "未取得"
+                    },
+                    "note": "リスク予測はこの版から記録（それより前は未取得）"
+                },
+                "learning": {
+                    "tasksFacingKnownFailure": {
+                        "v": 248,
+                        "n": 279,
+                        "k": "集計",
+                        "u": "件"
+                    },
+                    "knownFailureRecurred": {
+                        "v": 22.6,
+                        "n": 248,
+                        "k": "集計",
+                        "u": "%"
+                    },
+                    "recurredWithMemory": {
+                        "v": 23.9,
+                        "n": 201,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "recurredWithoutMemory": {
+                        "v": 17.0,
+                        "n": 47,
+                        "k": "推定",
+                        "u": "%"
+                    },
+                    "failuresRecorded": {
+                        "v": 209,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "note": "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定"
+                },
+                "improvement": {
+                    "found": {
+                        "v": 15,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "done": {
+                        "v": 12,
+                        "k": "実測",
+                        "u": "件"
+                    },
+                    "items": [
+                        {
+                            "title": "自己点検：DATA の作業の初回合格が低い原因を調べる",
+                            "completedAt": 1797911810338,
+                            "firstPassBefore": {
+                                "v": 34.8,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 63.6,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 700184.9,
+                                "n": 163,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 236671.9,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.6,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 4.5,
+                                "n": 11,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 19 件",
+                            "completedAt": 1797893020238,
+                            "firstPassBefore": {
+                                "v": 34.4,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.3,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 756806.7,
+                                "n": 127,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 438703.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 27.5,
+                                "n": 186,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 23.1,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（tool_call_signature_repeat: AI返答",
+                            "completedAt": 1797889427506,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 783791.8,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 432966.0,
+                                "n": 56,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.1,
+                                "n": 174,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.2,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（使用量の上限（Token limit reached）# 回目）",
+                            "completedAt": 1797888348403,
+                            "firstPassBefore": {
+                                "v": 33.7,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 42.4,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 766220.1,
+                                "n": 117,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 475189.0,
+                                "n": 57,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 28.0,
+                                "n": 172,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 22.7,
+                                "n": 66,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（output_loop_aborted（runaway-line",
+                            "completedAt": 1797851390713,
+                            "firstPassBefore": {
+                                "v": 37.2,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.3,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 596463.1,
+                                "n": 89,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 736121.2,
+                                "n": 87,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 18.4,
+                                "n": 121,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 34.4,
+                                "n": 119,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（Tool call validation failed: too",
+                            "completedAt": 1797837663320,
+                            "firstPassBefore": {
+                                "v": 36.5,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.1,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 657053.7,
+                                "n": 58,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 669649.6,
+                                "n": 118,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 19.7,
+                                "n": 85,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 29.9,
+                                "n": 155,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 1 件",
+                            "completedAt": 1797806368257,
+                            "firstPassBefore": {
+                                "v": 33.9,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 37.0,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 535539.9,
+                                "n": 43,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 674795.6,
+                                "n": 141,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 36.5,
+                                "n": 59,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 26.7,
+                                "n": 189,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "下がっていない"
+                        },
+                        {
+                            "title": "自己診断：同じ原因の失敗が 2 件（repeated_status_answer_suppresse",
+                            "completedAt": 1797744289548,
+                            "firstPassBefore": {
+                                "v": 65.6,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 34.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 349656.6,
+                                "n": 55,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 660588.5,
+                                "n": 160,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 42.9,
+                                "n": 64,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.9,
+                                "n": 215,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：1 件で 100 万トークンを超えた作業が 3 件",
+                            "completedAt": 1797713381563,
+                            "firstPassBefore": {
+                                "v": 69.2,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 35.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 338106.7,
+                                "n": 47,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 649013.5,
+                                "n": 168,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 47.8,
+                                "n": 52,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.7,
+                                "n": 227,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        },
+                        {
+                            "title": "自己診断：自分で作った作業の失敗率が 71%（7 件中）",
+                            "completedAt": 1797712499269,
+                            "firstPassBefore": {
+                                "v": 68.6,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "firstPassAfter": {
+                                "v": 36.0,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "%"
+                            },
+                            "tokensPerSuccessBefore": {
+                                "v": 342286.4,
+                                "n": 46,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "tokensPerSuccessAfter": {
+                                "v": 646036.1,
+                                "n": 169,
+                                "k": "推定",
+                                "u": "トークン"
+                            },
+                            "minutesBefore": {
+                                "v": 48.7,
+                                "n": 51,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "minutesAfter": {
+                                "v": 24.6,
+                                "n": 228,
+                                "k": "推定",
+                                "u": "分"
+                            },
+                            "sideEffect": "改善後に初回合格が下がった"
+                        }
+                    ],
+                    "note": "改善の前後には他の変更や作業の違いも混ざるため、効果は推定。各 5 件未満はデータ不足"
+                },
+                "parallel": {
+                    "note": "実行の履歴はこの版から記録（それより前は未取得）"
                 }
             }
         },
@@ -3322,6 +5848,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "52/121",
                         "DATA": "6/13",
@@ -3381,6 +5923,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "9/14",
                         "DATA": "1/2",
@@ -3438,6 +5996,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 1,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "7/15",
                         "DATA": "0/1"
@@ -3492,6 +6066,22 @@
                     "calls": {
                         "v": 515,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 2,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -3552,6 +6142,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "DATA": "0/1",
                         "OTHER": "0/1",
@@ -3610,6 +6216,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/9",
                         "DATA": "0/1"
@@ -3666,6 +6288,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/7",
                         "DATA": "0/2"
@@ -3720,6 +6358,22 @@
                     "calls": {
                         "v": 0,
                         "k": "未取得",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -3779,6 +6433,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/5",
                         "DATA": "0/1"
@@ -3835,6 +6505,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/4",
                         "DATA": "1/1"
@@ -3889,6 +6575,22 @@
                     "calls": {
                         "v": 81,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -3948,6 +6650,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/3",
                         "DATA": "1/1"
@@ -4005,6 +6723,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/3"
                     },
@@ -4059,6 +6793,22 @@
                     "calls": {
                         "v": 63,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -4118,6 +6868,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/3"
                     },
@@ -4174,6 +6940,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/2"
                     },
@@ -4228,6 +7010,22 @@
                     "calls": {
                         "v": 79,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -4287,6 +7085,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "DATA": "0/1",
                         "CODE": "0/1"
@@ -4342,6 +7156,22 @@
                     "calls": {
                         "v": 33,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -4400,6 +7230,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "RESEARCH": "0/1"
                     },
@@ -4455,6 +7301,22 @@
                     "calls": {
                         "v": 2266,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 1,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -4516,6 +7378,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "9/14",
                         "DATA": "1/2",
@@ -4573,6 +7451,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 1,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "7/15",
                         "DATA": "0/1"
@@ -4627,6 +7521,22 @@
                     "calls": {
                         "v": 515,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 2,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -4687,6 +7597,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "DATA": "0/1",
                         "OTHER": "0/1",
@@ -4745,6 +7671,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/9",
                         "DATA": "0/1"
@@ -4801,6 +7743,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/7",
                         "DATA": "0/2"
@@ -4855,6 +7813,22 @@
                     "calls": {
                         "v": 0,
                         "k": "未取得",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -4914,6 +7888,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/5",
                         "DATA": "0/1"
@@ -4970,6 +7960,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/4",
                         "DATA": "1/1"
@@ -5024,6 +8030,22 @@
                     "calls": {
                         "v": 81,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -5083,6 +8105,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/3",
                         "DATA": "1/1"
@@ -5140,6 +8178,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/3"
                     },
@@ -5194,6 +8248,22 @@
                     "calls": {
                         "v": 63,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -5253,6 +8323,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "1/3"
                     },
@@ -5309,6 +8395,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "CODE": "2/2"
                     },
@@ -5363,6 +8465,22 @@
                     "calls": {
                         "v": 79,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -5422,6 +8540,22 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "DATA": "0/1",
                         "CODE": "0/1"
@@ -5477,6 +8611,22 @@
                     "calls": {
                         "v": 34,
                         "k": "実測",
+                        "u": "回"
+                    },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
                         "u": "回"
                     },
                     "byCategory": {
@@ -5535,13 +8685,150 @@
                         "k": "実測",
                         "u": "回"
                     },
+                    "attemptsPerTask": {
+                        "v": null,
+                        "n": 0,
+                        "k": "未取得",
+                        "u": "回"
+                    },
+                    "guardAttempts": {
+                        "v": 0,
+                        "k": "実測",
+                        "u": "回"
+                    },
+                    "humanInterventions": {
+                        "v": 0,
+                        "k": "集計",
+                        "u": "回"
+                    },
                     "byCategory": {
                         "RESEARCH": "0/1"
                     },
                     "abilitiesNote": "調査・設計・実装・原因分析・修正・テスト・レビューの能力は、作業の種類別の初回合格（byCategory）で近似する（推定）。応答時間・制限の発生率は未取得"
                 }
             ]
-        }
+        },
+        "coverage": [
+            {
+                "item": "成果（自己申告・実装確認・検証）",
+                "status": "実装済み・評価可能",
+                "n7d": 24,
+                "need": 20,
+                "reason": "作業の確認のたびに記録"
+            },
+            {
+                "item": "目的の達成",
+                "status": "未実装",
+                "n7d": 0,
+                "need": 0,
+                "reason": "要求と成果物の一致を確かめる方法が無い（確認の内容が要求を表しているかは未検証）"
+            },
+            {
+                "item": "再試行・再開（累積）",
+                "status": "実測データ不足",
+                "n7d": 0,
+                "need": 20,
+                "reason": "実行の履歴（完了しても消えない）"
+            },
+            {
+                "item": "生産性（トークン・時間）",
+                "status": "実装済み・評価可能",
+                "n7d": 279,
+                "need": 20,
+                "reason": "呼び出しの記録と経験"
+            },
+            {
+                "item": "料金",
+                "status": "未実装",
+                "n7d": 0,
+                "need": 0,
+                "reason": "無料の提供元だけで、料金の記録が無い"
+            },
+            {
+                "item": "禁止操作（A 防止・B 最初から選ばない）",
+                "status": "実測データ不足",
+                "n7d": 1,
+                "need": 10,
+                "reason": "ガードレールの拒否を記録。見逃しは記録に出ないため A の防止率そのものは未検証"
+            },
+            {
+                "item": "リスク予測",
+                "status": "実測データ不足",
+                "n7d": 0,
+                "need": 40,
+                "reason": "過去の割合だけの単純な予測。対策は未実装"
+            },
+            {
+                "item": "予測（成功・初回合格・量）",
+                "status": "実装済みだが評価精度に問題あり",
+                "n7d": 137,
+                "need": 20,
+                "reason": "今は予測なしより悪い（改善が必要）"
+            },
+            {
+                "item": "失敗からの学習",
+                "status": "実装済み・評価可能",
+                "n7d": 279,
+                "need": 30,
+                "reason": "記憶の有無の差は関連であり因果ではない（推定）"
+            },
+            {
+                "item": "記憶の効果（対照群）",
+                "status": "実装済み・評価可能",
+                "n7d": 62,
+                "need": 10,
+                "reason": "作業 id で 4 件に 1 件、知識を渡さない"
+            },
+            {
+                "item": "自律性",
+                "status": "実装済み・評価可能",
+                "n7d": 279,
+                "need": 20,
+                "reason": "利用者の判断待ち・拒否から"
+            },
+            {
+                "item": "自己改善の効果",
+                "status": "実装済みだが評価精度に問題あり",
+                "n7d": 279,
+                "need": 30,
+                "reason": "前後比較に他の変化が混ざる（推定）"
+            },
+            {
+                "item": "並列（経過時間・依存の守り）",
+                "status": "実測データ不足",
+                "n7d": 0,
+                "need": 20,
+                "reason": "時間短縮は直列で動かしたと仮定した推定"
+            },
+            {
+                "item": "並列化の追加コスト",
+                "status": "未実装",
+                "n7d": 0,
+                "need": 0,
+                "reason": "直列で動かした比較が無い"
+            },
+            {
+                "item": "モデル別・種類別",
+                "status": "実装済み・評価可能",
+                "n7d": 279,
+                "need": 20,
+                "reason": "件数 5 未満はデータ不足"
+            },
+            {
+                "item": "人間による修正・再作業",
+                "status": "未実装",
+                "n7d": 0,
+                "need": 0,
+                "reason": "利用者が直した記録を取っていない"
+            },
+            {
+                "item": "外部 AI（ChatGPT・Claude 有料版）との比較",
+                "status": "データ収集のみ実装",
+                "n7d": 0,
+                "need": 0,
+                "reason": "手動で登録する枠のみ。未測定"
+            }
+        ]
     },
     "discovery": [
         "12/22 12:10 発見の応答の形が違う: [{\"level\":\"SHORT\",\"parent\":\"goal-mid-db3be08e\",\"kind\":\"TASK\",\"title\":\"preflight_import.py で構文・import",
