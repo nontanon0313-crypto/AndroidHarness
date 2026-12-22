@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-22T18:03:46.685071+09:00",
+    "generatedAt": "2026-12-22T18:04:30.304320+09:00",
     "appSha": "faee31b",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797930199337,
+    "resumptionLastRun": 1797930269255,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797899117612,
@@ -19,7 +19,7 @@
     "experiences": 319,
     "learned": 301,
     "health": {
-        "lastTick": 1797930225409,
+        "lastTick": 1797930269092,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -192,7 +192,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797930227060,
+        "generatedAt": 1797930270728,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -212,6 +212,11 @@
             },
             "進行中": {
                 "v": 1,
+                "k": "実測",
+                "u": "件"
+            },
+            "未着手": {
+                "v": 5,
                 "k": "実測",
                 "u": "件"
             }
@@ -684,7 +689,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 271,
+                        "n": 272,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1827,7 +1832,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 337,
+                        "n": 338,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3156,7 +3161,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 337,
+                        "n": 338,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4485,7 +4490,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 337,
+                        "n": 338,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5814,7 +5819,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 337,
+                        "n": 338,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10072,7 +10077,6 @@
         ]
     },
     "discovery": [
-        "12/22 14:56 候補「export_emotion_csv.py最小版作成」を登録しない：同じ作業が 2 回失敗",
         "12/22 14:56 発見：候補から 1 件を登録（感情-行動マッピング関数の実装）",
         "12/22 15:27 発見の応答の形が違う: [\"id\":0]",
         "許可された作業を検討しましたが、以下の理由で提案できませんでした：",
@@ -10101,7 +10105,8 @@
         "12/22 17:41 候補「run_ci.shの極小実装」を登録しない：同じ作業が 2 回失敗",
         "12/22 17:41 発見：候補から 0 件を登録（）",
         "12/22 17:56 候補「preflight_check.py の依存関係チェック追加」を登録しない：似た作業がある",
-        "12/22 17:56 発見：候補から 4 件を登録（EventBus と World 統合検証テスト作成・ニーズと報酬仕様書の設計ノート作成・run_ci.sh の再構成と検証・成功パターン解析スクリプトの拡張テスト）"
+        "12/22 17:56 発見：候補から 4 件を登録（EventBus と World 統合検証テスト作成・ニーズと報酬仕様書の設計ノート作成・run_ci.sh の再構成と検証・成功パターン解析スクリプトの拡張テスト）",
+        "12/22 18:04 発見：候補から 5 件を登録（preflight判定の逆再生検証・run_ci.sh の標準適合点検・統合テスト報酬イベント伝播検証・Agent感情購読の最小テスト・報酬イベント伝達の設計追記）"
     ],
     "goals": [
         "TASK auto-895f3dee 失敗 親=goal-mid-bbd44b71 点=0.70 World/Entity基底クラスとステップ実行ループの実装",
@@ -10356,6 +10361,11 @@
         "TASK auto-db7251c5 完了 親=goal-rsi 点=0.63 ニーズと報酬仕様書の設計ノート作成",
         "IMPROVEMENT auto-3366ff24 進行中 親=goal-mid-873d7287 点=0.52 run_ci.sh の再構成と検証",
         "TASK auto-c02db784 完了 親=goal-mid-09295775 点=0.50 成功パターン解析スクリプトの拡張テスト",
+        "TASK auto-92835c3b 未着手 親=goal-mid-ccc26274 点=0.68 preflight判定の逆再生検証",
+        "IMPROVEMENT auto-ec708fdd 未着手 親=goal-mid-873d7287 点=0.62 run_ci.sh の標準適合点検",
+        "TASK auto-109db085 未着手 親=goal-mid-e473cc7d 点=0.56 統合テスト報酬イベント伝播検証",
+        "TASK auto-fb6c7d88 未着手 親=goal-mid-5b0be02f 点=0.56 Agent感情購読の最小テスト",
+        "TASK auto-7ab1d660 未着手 親=goal-mid-4cfe838a 点=0.52 報酬イベント伝達の設計追記",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
         "GOAL_MID goal-mid-30008258 未着手 親=goal-rsi 点=0.66 感情・内省モジュールの設計と実装",
         "GOAL_MID goal-mid-6ca38a1b 未着手 親=goal-rsi 点=0.61 仮想世界シミュレーションエンジンの基盤構築",
