@@ -27,6 +27,7 @@ import com.androidharness.app.RunResultNotifications
  *   ときだけ利用者に知らせる（0 のときは知らせない）。
  * - 実行の記録（時刻・終了コード）を残し、7 日より古いものは消す。
  */
+// 12/23：F-Droid 版の Termux に入れ替えた後、Android に RUN_COMMAND の権限を認識させるための更新。
 object TermuxWatchdog {
     const val WORK_NAME = "termux_watchdog"
     const val PERMISSION = "com.termux.permission.RUN_COMMAND"
