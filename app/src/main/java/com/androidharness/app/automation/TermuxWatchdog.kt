@@ -107,8 +107,11 @@ object TermuxWatchdog {
     private fun notifyUser(c: Context, text: String) {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         RunResultNotifications.createChannels(c, nm)
+        val needPermission = !granted(c)
         nm.notify(NOTIFY_ID, Notification.Builder(c, AgentService.RESULTS_CHANNEL_ID)
-            .setContentTitle("株・CFD の見張り役：動かし直せませんでした").setContentText(text.replace('\n', ' ').take(180))
+            .setContentTitle(if (needPermission) "株・CFD の見張り役：Termux の許可が必要です（押すと許可の画面）" else "株・CFD の見張り役：動かし直せませんでした")
+            .setContentText(text.replace('\n', ' ').take(180))
+            .setContentIntent(NotificationTaps.open(c, if (needPermission) NotificationTaps.OPEN_TERMUX_PERMISSION else NotificationTaps.OPEN_APP, 0x7E02))
             .setStyle(Notification.BigTextStyle().bigText(text)).setSmallIcon(R.drawable.ic_launcher_monochrome).setAutoCancel(true).build())
     }
 }

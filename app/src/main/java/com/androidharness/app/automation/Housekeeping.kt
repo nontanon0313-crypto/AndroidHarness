@@ -147,7 +147,8 @@ class Housekeeping(private val app: HarnessApp) {
         nm.notify(0x6A00 + (kind.hashCode() and 0xFF), Notification.Builder(context, AgentService.RESULTS_CHANNEL_ID)
             .setContentTitle(title).setContentText(text.replace('\n', ' ').take(180))
             .setStyle(Notification.BigTextStyle().bigText(text.take(2000)))
-            .setSmallIcon(R.drawable.ic_launcher_monochrome).setAutoCancel(true).build())
+            .setSmallIcon(R.drawable.ic_launcher_monochrome).setAutoCancel(true)
+            .setContentIntent(NotificationTaps.open(context, NotificationTaps.OPEN_APP, 0x6B00 + (kind.hashCode() and 0xFF))).build())
     }
 
     private suspend fun clean(now: Long): String {

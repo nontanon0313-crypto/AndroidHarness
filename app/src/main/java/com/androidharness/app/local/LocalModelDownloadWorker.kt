@@ -61,6 +61,7 @@ class LocalModelDownloadWorker(context: Context, params: WorkerParameters) : Cor
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle("Downloading $title")
             .setContentText("Pause keeps what is downloaded. Resume it from Settings.")
+            .setContentIntent(com.androidharness.app.automation.NotificationTaps.open(applicationContext, com.androidharness.app.automation.NotificationTaps.OPEN_APP, 0x6C01))
             .setOngoing(true).setOnlyAlertOnce(true).setProgress(100, progress ?: 0, progress == null)
             .addAction(0, "Pause", WorkManager.getInstance(applicationContext).createCancelPendingIntent(id))
             .build()

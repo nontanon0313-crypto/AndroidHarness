@@ -59,6 +59,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
             .setSmallIcon(android.R.drawable.ic_popup_sync)
             .setContentTitle("AndroidHarness automation")
             .setContentText("Working on your saved task")
+            .setContentIntent(NotificationTaps.open(applicationContext, NotificationTaps.OPEN_APP, 0x6C00))
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Pause", PendingIntent.getBroadcast(applicationContext,
                 id.hashCode(), Intent(applicationContext, AutomationActionReceiver::class.java)

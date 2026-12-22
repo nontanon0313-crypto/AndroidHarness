@@ -101,6 +101,7 @@ class MainActivity : AppCompatActivity() {
         // Open the chat a run-result notification points at, and catch the
         // MCP OAuth redirect when this activity is freshly created for it.
         handleSessionIntent(intent)
+        handleNotificationOpen(intent)
         handleMcpOAuth(intent)
         if (savedInstanceState == null) handleShareIntent(intent)
 
@@ -300,6 +301,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleSessionIntent(intent)
+        handleNotificationOpen(intent)
         handleMcpOAuth(intent)
         handleShareIntent(intent)
     }
@@ -340,12 +342,25 @@ class MainActivity : AppCompatActivity() {
             com.androidharness.app.automation.FxSimWatch.run(applicationContext, "許可の直後", false) }.start()
     }
 
-    private fun offerTermuxPermission() {
+    private fun handleNotificationOpen(intent: Intent?) {
+        val what = intent?.getStringExtra(com.androidharness.app.automation.NotificationTaps.EXTRA_OPEN) ?: return
+        intent.removeExtra(com.androidharness.app.automation.NotificationTaps.EXTRA_OPEN)
+        if (what == com.androidharness.app.automation.NotificationTaps.OPEN_TERMUX_PERMISSION) offerTermuxPermission(force = true)
+    }
+
+    private fun offerTermuxPermission(force: Boolean = false) {
         val w = com.androidharness.app.automation.TermuxWatchdog
-        if (!w.termuxInstalled(this) || w.granted(this)) return
+        if (!w.termuxInstalled(this)) {
+            if (force) android.widget.Toast.makeText(this, "Termux が入っていません", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        if (w.granted(this)) {
+            if (force) android.widget.Toast.makeText(this, "Termux でコマンドを実行する許可は、もう出ています", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         val prefs = getSharedPreferences("termux_watchdog", MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (now - prefs.getLong("asked_at", 0L) < 24 * 60 * 60_000L) return
+        if (!force && now - prefs.getLong("asked_at", 0L) < 24 * 60 * 60_000L) return
         prefs.edit().putLong("asked_at", now).apply()
         android.app.AlertDialog.Builder(this)
             .setTitle("Termux でコマンドを実行する許可")

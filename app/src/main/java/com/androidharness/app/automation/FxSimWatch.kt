@@ -120,7 +120,9 @@ object FxSimWatch {
             val text = "FXデモの起動・見張りをTermuxで実行できません。\n理由：$why\nTermux を開いて、動いているか確かめてください。次は予定の時刻にまた試します。"
             val nm = c.getSystemService(NotificationManager::class.java) ?: return
             RunResultNotifications.createChannels(c, nm)
-            nm.notify(NOTIFY_ID, Notification.Builder(c, AgentService.RESULTS_CHANNEL_ID).setContentTitle("FXデモの起動・見張りをTermuxで実行できません")
+            val needPermission = !TermuxWatchdog.granted(c)
+            nm.notify(NOTIFY_ID, Notification.Builder(c, AgentService.RESULTS_CHANNEL_ID).setContentTitle("FXデモの起動・見張りをTermuxで実行できません" + if (needPermission) "（押すと許可の画面）" else "")
+                .setContentIntent(NotificationTaps.open(c, if (needPermission) NotificationTaps.OPEN_TERMUX_PERMISSION else NotificationTaps.OPEN_APP, 0x7E25))
                 .setContentText(why).setStyle(Notification.BigTextStyle().bigText(text)).setSmallIcon(R.drawable.ic_launcher_monochrome).setAutoCancel(true).build())
         }
     }
