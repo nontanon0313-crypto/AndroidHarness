@@ -392,7 +392,8 @@ class MainActivity : AppCompatActivity() {
         }
         val prefs = getSharedPreferences("termux_watchdog", MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (!force && now - prefs.getLong("asked_at", 0L) < 24 * 60 * 60_000L) return
+        // 12/22：24 時間に 1 回だと、一度「次へ」を押して許可できなかった後、アプリを開いても出ず手詰まりになった。許可されるまで 10 分に 1 回出す。
+        if (!force && now - prefs.getLong("asked_at", 0L) < 10 * 60_000L) return
         prefs.edit().putLong("asked_at", now).apply()
         android.app.AlertDialog.Builder(this)
             .setTitle("Termux でコマンドを実行する許可")
