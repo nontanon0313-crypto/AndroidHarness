@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T09:09:14.111083+09:00",
+    "generatedAt": "2026-12-22T09:09:37.827371+09:00",
     "appSha": "ca09bcc",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 5 件、成功 0%、初回合格 80%、平均 88944 トークン・7 分、失敗 [TASK_FAILED×4, EXCEPTION×1, VERIFICATION_FAILED×1]、モデル別 {gemini-3.1-flash-lite=0/1, nvidia/nemotron-3.5-super-vl:free=0/1}"
     ],
     "experiences": 248,
-    "learned": 224,
+    "learned": 225,
     "health": {
-        "lastTick": 1797898153771,
+        "lastTick": 1797898177485,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -340,12 +340,12 @@
         "GOAL_MID goal-mid-09295775 未着手 親=goal-rsi 点=0.63 過去の成功タスク構造の分析ツール試作"
     ],
     "textSimilarity": 0.17999999225139618,
-    "learnerError": "liquid/lfm-3-1.7b:free: 応答なし",
     "knowledgeCount": 633,
     "knowledgeByStatus": "ACTIVE=555 SUSPECT=34 RETIRED=44",
-    "linkCount": 1028,
-    "linksByRelation": "CONTRADICTS=66 DERIVED_FROM=425 SIMILAR=462 SOLVES=75",
+    "linkCount": 1029,
+    "linksByRelation": "CONTRADICTS=67 DERIVED_FROM=425 SIMILAR=462 SOLVES=75",
     "contradictions": [
+        "k-f34d8732 ⇔ k-aebe3a42（根拠 auto-39a34189@1797897739819）",
         "k-a69fb05e ⇔ k-3783b6dc（根拠 auto-6bd43960@1797897779756）",
         "k-c2c051ab ⇔ k-29f2c2a0（根拠 auto-e5bddb54@1797893020162）",
         "k-c2c051ab ⇔ k-4cb88aa3（根拠 auto-e5bddb54@1797893020162）",
@@ -354,8 +354,7 @@
         "k-626d4b17 ⇔ k-e57b3fc3（根拠 auto-70443188@1797895372977）",
         "k-868a4652 ⇔ k-acabff9d（根拠 auto-8052a2bb@1797893348864）",
         "k-1d515d33 ⇔ k-9393e346（根拠 auto-4541476b@1797887767003）",
-        "k-798abc5d ⇔ k-11ebca9a（根拠 auto-4e21b045@1797885206369）",
-        "k-cfee5ed6 ⇔ k-205b6031（根拠 auto-af171eea@1797882300327）"
+        "k-798abc5d ⇔ k-11ebca9a（根拠 auto-4e21b045@1797885206369）"
     ],
     "knowledge": [
         "k-f34d8732 ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_event_bus_simple.py python3 -m unittest] tests/test_event_bus_simple.py を新規作成した直後の初回確認で合格が false となった。`python3 -m unittest tests/test_event_bus_simple.py` を実行し、終了コードとテスト結果で検証し、パスするまで修正する。",
@@ -510,6 +509,7 @@
         "k-d52ac37f SUSPECT PROCEDURE c=0.28 1/4 [CODE event_bus.py] EventBus の実装では、イベント種別ごとにハンドラのリストを保持し、publish 時はそのリストのコピーを走査して登録・解除の影響を回避する。"
     ],
     "retrievals": [
+        "auto-ce8fca0b 結果=作業中 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=38 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-f8fac710:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-2cb2d481:KEYWORD+GOAL+LINK,k-19909560:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-c6e92fcb:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-aebe3a42",
         "auto-b662aa73 結果=作業中 入れた=k-39034084:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-626d4b17:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=38 候補=k-39034084:KEYWORD+GOAL+LINK,k-32743fac:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-626d4b17:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-c21c91c3:KEYWORD+GOAL+LINK,k-880e5325:KEYWORD+GOAL+LINK,k-d63e8c2b:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-1071224e:KEYWORD+GOAL+LINK,k-",
         "auto-8688c87e 結果=SUCCESS 入れた=k-c9da0044:KEYWORD+TEXT+GOAL,k-878adce9:KEYWORD+GOAL+LINK,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-87a5673a:TRIAL 除外=種類が違う=1,矛盾で負け=39 候補=k-c9da0044:KEYWORD+TEXT+GOAL,k-878adce9:KEYWORD+GOAL+LINK,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-5e9250a1:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-189fc5f8:KEYWORD+GOAL,k-359d5e30:KEYWORD+GOAL+LINK,k-1ad41928:KEYW",
         "auto-8688c87e 結果=SUCCESS 入れた=k-c9da0044:KEYWORD+TEXT+GOAL,k-878adce9:KEYWORD+GOAL+LINK,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-1ad41928:TRIAL 除外=種類が違う=1,矛盾で負け=39 候補=k-c9da0044:KEYWORD+TEXT+GOAL,k-878adce9:KEYWORD+GOAL+LINK,k-d86666ea:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-5e9250a1:KEYWORD+GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-189fc5f8:KEYWORD+GOAL,k-359d5e30:KEYWORD+GOAL+LINK,k-1ad41928:KEYW",
@@ -518,8 +518,7 @@
         "auto-d8f45d9e 結果=SUCCESS 入れた=k-247c6885:KEYWORD+GOAL+LINK,k-a81cbfff:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-6903bf8d:TRIAL 除外=種類が違う=3,矛盾で負け=37 候補=k-247c6885:KEYWORD+GOAL+LINK,k-a81cbfff:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-51202d72:KEYWORD+GOAL+LINK,k-c2c051ab:KEYWORD+GOAL,k-6fe94e93:KEYWORD+GOAL,k-cc205f9e:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-5df0a4d7:KEYWORD+GOAL+LINK,k-157f36d2:KEYWORD+GOAL+LINK,k-8f210929:K",
         "auto-39a34189 結果=SUCCESS 入れた=なし 除外=種類が違う=1,矛盾で負け=39,対照群=1 候補=k-4867882a:KEYWORD+GOAL+LINK,k-8e3fff5d:KEYWORD+TEXT+GOAL,k-16f2a6e9:KEYWORD+GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-798abc5d:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-82259e66:KEYWORD+GOAL+LINK,k-c72b0886:KEYWORD+GOAL,k-b76825fe:KEYWORD+GOAL+LINK,k-878adce9:KEYWORD+GOAL+LINK,k-6cec20ed:KEYWORD+GOAL",
         "auto-ef0591da 結果=FAIL 入れた=k-16f2a6e9:GOAL+LINK,k-8c942c17:GOAL+LINK,k-4867882a:KEYWORD+GOAL+LINK,k-337cc2f7:KEYWORD+GOAL+LINK,k-b8a92b84:TRIAL 除外=種類が違う=3,矛盾で負け=35 候補=k-16f2a6e9:GOAL+LINK,k-8c942c17:GOAL+LINK,k-4867882a:KEYWORD+GOAL+LINK,k-337cc2f7:KEYWORD+GOAL+LINK,k-aebe3a42:KEYWORD+GOAL+LINK,k-d52ac37f:KEYWORD+GOAL+LINK,k-71ee2c7c:KEYWORD+GOAL+LINK,k-fa305685:KEYWORD+GOAL+LINK,k-abc3ebda:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-b06ff4f5:GOAL+LINK,k-832e7e7b:GOAL+LINK,",
-        "auto-70443188 結果=FAIL 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-e57b3fc3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+TEXT+GOAL,k-7fbc64e3:KEYWORD+GOAL+LINK,k-7615c6ac:TRIAL 除外=種類が違う=3,矛盾で負け=35 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-e57b3fc3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+TEXT+GOAL,k-7fbc64e3:KEYWORD+GOAL+LINK,k-5916c4fe:KEYWORD+GOAL,k-c681d56c:KEYWORD+GOAL,k-39034084:KEYWORD+GOAL+LINK,k-d63e8c2b:KEYWORD+GOAL+LINK,k-aebe3a42:KEYWORD+GOAL+LINK,k-32743fac:KEYWORD+GOAL+LINK,k-1a61dbfd:KEYWORD+G",
-        "auto-defdca65 結果=SUCCESS 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-1a61dbfd:KEYWORD+GOAL+LINK,k-aebe3a42:KEYWORD+GOAL+LINK,k-d0dc2648:TRIAL 除外=種類が違う=1,矛盾で負け=37 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-61b83eef:KEYWORD+TEXT+GOAL+LINK,k-c8410f4e:KEYWORD+GOAL+LINK,k-d3b88250:KEYWORD+GOAL,k-4b9ca481:KEYWORD+GOAL,k-1a61dbfd:KEYWORD+GOAL+LINK,k-aebe3a42:KEYWORD+GOAL+LINK,k-b7369564:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-82c4a12b:KEYWORD+GOAL+LINK,k-cce1dc35:KEYW"
+        "auto-70443188 結果=FAIL 入れた=k-16f2a6e9:KEYWORD+GOAL+LINK,k-e57b3fc3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+TEXT+GOAL,k-7fbc64e3:KEYWORD+GOAL+LINK,k-7615c6ac:TRIAL 除外=種類が違う=3,矛盾で負け=35 候補=k-16f2a6e9:KEYWORD+GOAL+LINK,k-e57b3fc3:KEYWORD+GOAL+LINK,k-e3114bc4:KEYWORD+TEXT+GOAL,k-7fbc64e3:KEYWORD+GOAL+LINK,k-5916c4fe:KEYWORD+GOAL,k-c681d56c:KEYWORD+GOAL,k-39034084:KEYWORD+GOAL+LINK,k-d63e8c2b:KEYWORD+GOAL+LINK,k-aebe3a42:KEYWORD+GOAL+LINK,k-32743fac:KEYWORD+GOAL+LINK,k-1a61dbfd:KEYWORD+G"
     ],
     "experienceKnowledge": [
         "auto-8688c87e SUCCESS first=false 508045tok 3分 k=k-c9da0044,k-878adce9,k-d86666ea,k-16f2a6e9,k-c2c051ab",
@@ -931,10 +930,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797898154528,
+            "updatedAt": 1797898174528,
             "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
+            "models": "~recursive/flint-latest:free=31069/3",
+            "trace": "→ shell {\\\"command\\\": \\\"find / -maxdepth 2 -name \\\\\\\"AGENTS.md\\\\\\\" 2>/dev/null; pwd; ls -la\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\ntotal 30354\\ndrwxr-xr〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls emotion world tests src; echo ---; cat agent.py agent_move.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"emotion:\\n__init__.py\\n__pycache__\\nintrospection.py\\nlogger.py\\nlogging.py\\nstate.py\\n\\nsrc〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"cat tests/test_integration_loop.py; echo ===WORLD; cat world.py; echo ===STATE; cat emotion/state.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"統合テスト: 観測→感情更新→意思決定→行動→報酬 の 1 サイクル。\\n\\nモジュール間のデータフロー破綻を機械的に確認する。\\n\\\"\\\"\\\"\\n\\nimport uni〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
