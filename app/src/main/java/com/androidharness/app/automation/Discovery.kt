@@ -41,6 +41,22 @@ class Discovery(private val app: HarnessApp) {
          * 応答から JSON の配列を切り出す。12/22：出力の上限で途中で切れた応答（閉じの ] が無い）で、作業が 0 件になり止まっていた。
          * 切れていたら、最後まで書けた {…} までで閉じる。
          */
+        /** 配列の中の {…} を 1 つずつ読み、読めたものだけ返す。 */
+        fun objectsOf(slice: String): List<JsonObject> {
+            val out = mutableListOf<JsonObject>()
+            var depth = 0; var inStr = false; var esc = false; var start = -1
+            for (i in slice.indices) {
+                val ch = slice[i]
+                if (inStr) { if (esc) esc = false else if (ch == '\\') esc = true else if (ch == '"') inStr = false; continue }
+                when (ch) {
+                    '"' -> inStr = true
+                    '{' -> { if (depth == 0) start = i; depth++ }
+                    '}' -> { depth--; if (depth == 0 && start >= 0) { runCatching { Json.parseToJsonElement(slice.substring(start, i + 1)) as? JsonObject }.getOrNull()?.let { out += it }; start = -1 } }
+                }
+            }
+            return out
+        }
+
         fun arraySlice(reply: String): String? {
             val s = reply.indexOf('['); if (s < 0) return null
             val e = reply.lastIndexOf(']')
@@ -242,6 +258,11 @@ class Discovery(private val app: HarnessApp) {
                     .append(done.joinToString("・") { it.title.take(40) }).append("\n")
                 for (c in other) append("  - 下の作業：").append(c.title.take(60)).append("（").append(c.progressState).append("）\n")
             }
+            val emptyMids = goals.filter { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
+            if (emptyMids.isNotEmpty()) {
+                append("\n# 作業がまだ 1 つも無い承認済みの中期目標（最優先：まずこの下に短期の作業 level=SHORT を出す。新しい中期目標は出さない）\n")
+                for (m in emptyMids.take(8)) append("- id=").append(m.id).append(" ").append(m.title.take(60)).append("\n")
+            }
             val waiting = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && dao.taskMeta(it.id)?.kind == "GOAL_MID" }
             if (waiting.isNotEmpty()) {
                 append("\n# 利用者の承認待ちの中期目標（これと同じ・似た目標は出さない）\n")
@@ -283,7 +304,9 @@ class Discovery(private val app: HarnessApp) {
         val dao = app.container.dao
         val slice = arraySlice(reply)
         if (slice == null) { note("発見の応答の形が違う: ${reply.take(100)}"); return emptyList() }
+        // 12/23：配列全体が読めない（引用符の漏れ等）と 1 件も登録できず作業が止まった。読める {…} だけ拾う。
         val arr = runCatching { Json.parseToJsonElement(slice) as? JsonArray }.getOrNull()
+            ?: objectsOf(slice).takeIf { it.isNotEmpty() }?.let { JsonArray(it) }?.also { note("発見の応答の一部が読めないため、読める ${it.size} 件だけ使う") }
             ?: run { note("発見の応答を読めない: ${reply.take(100)}"); return emptyList() }
         val rejected = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_REJECTED && now - it.updatedAt < 30 * 86_400_000L }
         val failed = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED }
@@ -291,6 +314,8 @@ class Discovery(private val app: HarnessApp) {
         val made = mutableListOf<String>()
         val rejectedNow = mutableListOf<String>()
         // 中期目標どうしは言い回しの違い（「〜エンジンの基盤構築」と「〜基盤の構築」）で Jaccard が 0.6 を下回るので、包含でも見る（12/19）。
+        // 12/23：承認済みの中期目標が 12 件も作業なしのまま、発見が中期目標ばかり出して作業が止まった。
+        val emptyMidCount = goals.count { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
         for (el in arr.take(5)) {
             val o = el as? JsonObject ?: continue
@@ -328,6 +353,7 @@ class Discovery(private val app: HarnessApp) {
                 title.length < 4 || purpose.length < 10 -> "題名か目的が短い"
                 level !in setOf("MID", "SHORT") -> "level が不正"
                 level == "MID" && parentKind != "GOAL_LONG" -> "中期目標の親は長期目標だけ"
+                level == "MID" && emptyMidCount >= 2 -> "作業の無い中期目標が $emptyMidCount 件あるので、新しい中期目標は出さない"
                 checks.isEmpty() -> "確認の方法が無い"
                 num("value") * (1 - num("risk")) < MIN_WORTH -> "価値が低い"
                 // 失敗した作業は 1 回だけ出し直せる（12/21：確認の不具合で落ちた作業がすべて「重複」で弾かれ、2 時間以上手が止まった）。

@@ -13,3 +13,10 @@ class DiscoveryArraySliceTest {
 
     @Test fun nothing() { assertNull(Discovery.arraySlice("提案なし")); assertNull(Discovery.arraySlice("""[{"t":"途中""")) }
 }
+
+class DiscoveryObjectsTest {
+    @org.junit.Test fun salvageReadableObjects() {
+        val bad = """[{"title":"a","x":1},{"title":"壊れ "引用" ","x":2},{"title":"c"}]"""
+        org.junit.Assert.assertEquals(listOf("\"a\"", "\"c\""), Discovery.objectsOf(bad).map { it["title"].toString() })
+    }
+}
