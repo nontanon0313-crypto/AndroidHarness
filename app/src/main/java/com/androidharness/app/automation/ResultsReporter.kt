@@ -102,6 +102,7 @@ class ResultsReporter(
                         .filter { (i, _) -> i.api?.substringAfter("://")?.substringBefore('/')?.lowercase() !in have }
                         .take(60).forEach { (i, ms) -> add(kotlinx.serialization.json.JsonPrimitive("${i.name}（${i.api ?: "アドレス不明"}）無料 ${ms.size}：${ms.take(4).joinToString()}")) }
                 })
+                put("termuxWatchdog", buildJsonArray { TermuxWatchdog.log(app).takeLast(30).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("efficiencyByModel", buildJsonArray { runCatching { com.androidharness.app.automation.SelfDiagnosis(app).efficiencyByModel() }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("idleMinutes", buildJsonArray { com.androidharness.app.automation.SelfDiagnosis(app).idleByDay().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 // 評価基盤（12/22）：成果・生産性・禁止操作・記憶・予測・自律性・マルチタスク・モデル別を期間別に集計（AI は呼ばない）。

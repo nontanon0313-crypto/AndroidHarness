@@ -264,6 +264,7 @@ class MainActivity : AppCompatActivity() {
         promptShownThisResume = false
         offerPendingCiInstall()
         offerPendingGoalReview()
+        offerTermuxPermission()
         if (isUnlocked && lastPausedTimestamp > 0L) {
             val settings = runCatching {
                 kotlinx.coroutines.runBlocking { container.settings.settings.first() }
@@ -333,6 +334,29 @@ class MainActivity : AppCompatActivity() {
      * アプリを開いたとき、承認待ちの目標があれば 1 件ずつ見せる（12/19：通知の本文を押してもアプリが開くだけだった。
      * 古い通知には本文の動きが無く、出し直しも定期の回を待っていたため）。同じ目標は 10 分に 1 回まで。
      */
+    /** 12/22：株・CFD の見張り役のため「Termux でコマンドを実行」の許可をもらう（何を許可するのかを先に説明する）。 */
+    private val termuxPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) Thread { com.androidharness.app.automation.TermuxWatchdog.runOnce(applicationContext) }.start()
+    }
+
+    private fun offerTermuxPermission() {
+        val w = com.androidharness.app.automation.TermuxWatchdog
+        if (!w.termuxInstalled(this) || w.granted(this)) return
+        val prefs = getSharedPreferences("termux_watchdog", MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("asked_at", 0L) < 24 * 60 * 60_000L) return
+        prefs.edit().putLong("asked_at", now).apply()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Termux でコマンドを実行する許可")
+            .setMessage("株・CFD の売買通知とニュースの記録が止まっていないかを確かめるため、ハーネスが 1 時間ごとに、Termux の中の " +
+                "~/stock-research/watchdog.sh（見張り役）を画面に出さずに 1 回動かします。\n\n" +
+                "この許可で Termux に頼むのは、この 1 つの命令だけです。AI は使わず、通信もしません。" +
+                "見張り役がボットを動かし直せなかったときだけお知らせします。\n\n次の画面で「許可」を押してください。")
+            .setPositiveButton("次へ") { _, _ -> termuxPermission.launch(w.PERMISSION) }
+            .setNegativeButton("今はしない", null)
+            .show()
+    }
+
     private fun offerPendingGoalReview() {
         lifecycleScope.launch {
             val dao = container.dao
