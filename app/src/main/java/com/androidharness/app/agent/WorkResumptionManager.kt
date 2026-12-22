@@ -568,6 +568,10 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             lower.contains("not enabled for this request") ||
             // 12/21 auto-03944d67：モデルが無い道具（repo_browser.print_tree）を呼び、提供元が 400 で返した。モデル側の誤り。
             lower.contains("tool call validation failed") ||
+            // 12/22 定期点検 auto-b4857894：動いている間にモデルの選び直しが切り替え先の一覧を入れ替え、使っていた切り替え先が
+            // 一覧から外れて「Fallback routing changed」で失敗になった。許可の判定はそのまま（その送信は断る）で、
+            // 作業は待ってから新しく選ばれたモデルを起点に続ける。許可外の切り替え先（outside …）は従来どおり失敗。
+            lower.contains("fallback routing changed") ||
             lower.contains("upstream server error") || lower.contains("output limit while reasoning") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->
