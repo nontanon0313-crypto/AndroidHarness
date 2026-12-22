@@ -86,6 +86,18 @@ class Discovery(private val app: HarnessApp) {
         }
 
         /**
+         * 出力が件数（数字）だけなのに text が数字でない command（12/22 auto-93eaa076：print(len(d['checks'])) の出力「13」に text「checks」）。
+         */
+        fun countOnlyMismatch(command: String, text: String): Boolean {
+            val c = command.trim()
+            if (!Regex("^python3?\\s+-c\\s").containsMatchIn(c)) return false
+            if (c.contains("sys.stdout") || Regex("\\b(echo|printf)\\b").containsMatchIn(c)) return false
+            val prints = Regex("\\bprint\\s*\\(\\s*([a-z_]*)\\s*\\(").findAll(c).toList()
+            if (prints.isEmpty() || Regex("\\bprint\\s*\\(").findAll(c).count() != prints.size) return false
+            return prints.all { it.groupValues[1] in setOf("len", "sum", "int") } && !Regex("^\\d+$").matches(text.trim())
+        }
+
+        /**
          * すぐ動ける（または 5 分以内に動ける）作業か。長く待つ中断（上限の 6 時間待ちなど）は数えない。
          * 12/21 利用者：止まっている時間を減らしたい。1 件が待っている間も、ほかの作業を作って進める。
          */
@@ -235,7 +247,7 @@ class Discovery(private val app: HarnessApp) {
             append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
             prefs().getString("last_rejected", null)?.let { append("- 前回「似た作業がある」で断った候補（出し直さない）：").append(it).append("\n") }
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
-                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。\n")
+                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
@@ -278,7 +290,9 @@ class Discovery(private val app: HarnessApp) {
                         // 出力を消す書き方（grep -q・> /dev/null）では text が出力に現れず、exit 0 でも必ず不合格になる（12/21 auto-594b4b35）。
                         !(c["type"]?.jsonPrimitive?.contentOrNull == "command" &&
                             Regex("\\bgrep\\s+(-\\w*q\\w*|--quiet|--silent)\\b|(?<![2&])>\\s*/dev/null\\s*$").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
-                        !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && unusableCommand(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty()))
+                        !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && unusableCommand(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
+                        !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && countOnlyMismatch(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            c["text"]?.jsonPrimitive?.contentOrNull.orEmpty()))
                     else -> false
                 }
             }

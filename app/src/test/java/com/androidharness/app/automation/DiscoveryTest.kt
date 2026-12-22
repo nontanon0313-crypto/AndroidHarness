@@ -27,6 +27,15 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("grep -n 'x' notes/tmp/a.md"))
     }
 
+    @Test fun countOnlyMismatchCatchesNumberOutputWithWordText() {
+        val cmd = "python3 -c \"import json; d=json.load(open('notes/p.json')); print(len(d.get('checks',[])))\""
+        assertTrue(Discovery.countOnlyMismatch(cmd, "checks"))
+        assertTrue(!Discovery.countOnlyMismatch(cmd, "13"))
+        assertTrue(!Discovery.countOnlyMismatch("python3 -c \"print('checks', len([1]))\"", "checks"))
+        assertTrue(!Discovery.countOnlyMismatch("python3 -c \"import x; print('ok')\"", "ok"))
+        assertTrue(!Discovery.countOnlyMismatch("python3 -c \"print(len([1]))\" && echo checks", "checks"))
+    }
+
     @Test fun readySoonIgnoresLongWaits() {
         fun t(state: String, retryAfter: Long? = null, phase: Int? = 1) = com.androidharness.app.data.db.WorkTaskEntity(
             id = "t", title = "題", progressState = state, createdAt = 0, updatedAt = 0, retryAfter = retryAfter, phase = phase)
