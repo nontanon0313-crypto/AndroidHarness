@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T17:09:37.362354+09:00",
+    "generatedAt": "2026-12-22T17:10:10.279316+09:00",
     "appSha": "f4dee58",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 313,
     "learned": 291,
     "health": {
-        "lastTick": 1797926977004,
+        "lastTick": 1797927009911,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -183,7 +183,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797926977572,
+        "generatedAt": 1797927010509,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -670,7 +670,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 258,
+                        "n": 259,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1813,7 +1813,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 324,
+                        "n": 325,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3142,7 +3142,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 324,
+                        "n": 325,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4471,7 +4471,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 324,
+                        "n": 325,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5800,7 +5800,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 324,
+                        "n": 325,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10354,10 +10354,10 @@
         "GOAL_MID goal-mid-4cfe838a 未着手 親=goal-rsi 点=0.59 ニーズと報酬の仕組みの設計"
     ],
     "textSimilarity": 0.20999999344348907,
-    "knowledgeCount": 827,
-    "knowledgeByStatus": "ACTIVE=736 SUSPECT=42 RETIRED=49",
-    "linkCount": 1543,
-    "linksByRelation": "CONTRADICTS=97 DERIVED_FROM=606 SIMILAR=731 SOLVES=109",
+    "knowledgeCount": 830,
+    "knowledgeByStatus": "ACTIVE=739 SUSPECT=42 RETIRED=49",
+    "linkCount": 1549,
+    "linksByRelation": "CONTRADICTS=97 DERIVED_FROM=609 SIMILAR=734 SOLVES=109",
     "contradictions": [
         "k-7b64c265 ⇔ k-750a7321（根拠 auto-9fd96b23@1797926641177）",
         "k-7b64c265 ⇔ k-77e264a2（根拠 auto-9fd96b23@1797926641177）",
@@ -10371,6 +10371,9 @@
         "k-6915396f ⇔ k-a69fb05e（根拠 auto-b02ceed8@1797892727207）"
     ],
     "knowledge": [
+        "k-bbbf9bbc ACTIVE PITFALL c=0.30 0/0 [DATA threshold_eval 0.18比較 known/unknown の4組み合わせ集計] scripts/threshold_eval.py の出力は known が n:0/pass:0、unknown が n:15/pass:2 で known 側が always 0。data/failure_logs_recent.json に知識付与の区別が無いため、0.18比較前に判定字段の在り処を特定する。",
+        "k-2fbb93a6 ACTIVE PITFALL c=0.30 0/0 [DATA threshold_eval grep 知識・0.21 の関連コード探索] grep ツールに 0\\.21|knowledge|知識 のような複合代替パターンを渡すと2秒で病理的バックトラックのタイムアウト。shell の grep -rl '0.21\\|知識' --include='*.md' . に切り替えて解消した。",
+        "k-e4932251 ACTIVE PITFALL c=0.30 0/0 [DATA threshold_eval failure_logs_recent logs/ と data/ のどちらか] 失敗ログは logs/failure_logs_recent.json には無い（ls -la logs/ が exit 1）。実体は data/failure_logs_recent.json で list・12件、要素は id/task/error_class。集計スクリプトは data/ を指すべき。",
         "k-7b64c265 ACTIVE PITFALL c=0.30 0/0 [CODE ヘッドレス 動作確認 headless_smoke scripts] search_files \"*.py\" は .harness-scratch/ci_fixture_test 配下を返すだけ。world/engine.py・event_bus.py は list_dir→read_file で直接読む。",
         "k-ad5a73f2 ACTIVE PITFALL c=0.30 0/1 [DATA 50行以内・scripts/check_emotion_flow.py・wc -l] 50行以内の check_emotion_flow.py を実行のたびに全文再書＋edit_file で削ると行数が 54→51→50 と揺れ打ち切りに。初版で行数を見積もる。",
         "k-88857be7 ACTIVE FACT c=0.40 3/6 [CODE emotion_actions act_based_on_emotion] 感情→行動マッピングは emotions/emotion_actions.py の act_based_on_emotion(state) を公開。閾値 HIGH_THRESHOLD=0.7、無一致は DEFAULT_ACTION。感情値は0.0〜1.0、state は dict と EmotionState 客体の両方を受け付ける形にした",
@@ -10517,10 +10520,7 @@
         "k-faa3e47c ACTIVE PITFALL c=0.30 1/1 [CODE event_bus.py test_event_bus.py publish subscribe] test_all_listeners_called が ERROR になった。publish のシグネチャと実装を inspect.signature(EventBus.publish) と read_file で確認せずにテストを直すと再発しうる。書き込み前に引数・購読契約を確認する。",
         "k-bf3fefda ACTIVE PROCEDURE c=0.30 0/0 [CODE test_event_bus tests/ unittest] 既存テストへの追加は edit_file で既存の「def test_...」行を old_string にして新メソッドをその前に挿入。検証は python3 -m unittest tests/test_event_bus.py -v 2>&1 | tail -20。",
         "k-be659639 SUSPECT PITFALL c=0.28 1/4 [CODE grep event_bus.py test_event_bus.py] grep で def publish|def subscribe|def unsubscribe のような選択肢を広い . にかけると、2 秒で pathological backtracking によりタイムアウトした。event_bus.py など対象を絞り、grep -n def publish event_bus.py の単純な単一パターンで確認す",
-        "k-c72b0886 SUSPECT PROCEDURE c=0.28 1/4 [CODE event_bus.py] 実装後は `wc -l` で行数確認し、`python3` で実行、さらに ast を用いてクラスに publish/subscribe/unsubscribe と Event クラスが存在することを検証する。",
-        "k-b9fd65f8 ACTIVE PITFALL c=0.30 0/0 [CODE EventBus履歴・test_eventbus_history.py・max_history] 課題文は get_history(event_type) のみだが、既存 tests/test_eventbus_history.py は EventBus(max_history=3) と上限切り詰めを要求し初回失敗。テスト全文を先に読み、上書きしない。",
-        "k-645cfcb7 ACTIVE PITFALL c=0.30 0/0 [CODE EventBus・event_bus.py・get_history 実装] event_bus.py がリポジトリルートと src/simulation/ に2本あり、テストは `from event_bus import EventBus` を使う。src 側を編集してもテストは通らない。",
-        "k-bc21d433 ACTIVE PITFALL c=0.30 0/0 [CODE EventBus履歴・event_bus.py・shellでの cwd 移動] executor の shell では app.debug 側ワークスペースパスが在らず `|| cd $(pwd)` で tasks/<task> に暗黙フォールバックする。最初から `cd \"$PWD\"` で移動する。"
+        "k-c72b0886 SUSPECT PROCEDURE c=0.28 1/4 [CODE event_bus.py] 実装後は `wc -l` で行数確認し、`python3` で実行、さらに ast を用いてクラスに publish/subscribe/unsubscribe と Event クラスが存在することを検証する。"
     ],
     "retrievals": [
         "auto-698ed89f 結果=SUCCESS 入れた=k-bb9fa30e:KEYWORD+GOAL,k-88857be7:GOAL+LINK,k-f0f3318f:KEYWORD+GOAL+LINK,k-b686885f:KEYWORD+GOAL+LINK,k-ad5a73f2:TRIAL 除外=種類が違う=8,矛盾で負け=56 候補=k-bb9fa30e:KEYWORD+GOAL,k-88857be7:GOAL+LINK,k-f0f3318f:KEYWORD+GOAL+LINK,k-b686885f:KEYWORD+GOAL+LINK,k-7c91c832:KEYWORD+GOAL+LINK,k-277e8bbb:GOAL+LINK,k-3c7cd95d:GOAL+LINK,k-6915396f:KEYWORD+GOAL+LINK,k-1dabc633:KEYWORD+GOAL+LINK,k-06fb8f07:KEYWORD+GOAL+LINK,k-c7b44537:KEYWORD+GOAL+LINK,k-93997e56",
