@@ -200,6 +200,26 @@ class ModelScout(
     /** 作業の割り振り（MT4）用：モデル名から強さ（経験の初回合格率と名前の規模の見積もりを混ぜたもの）を返す関数。 */
     suspend fun strength(): (String) -> Double { val q = quality(); return { m -> q(m, score(m)) } }
 
+    /**
+     * 12/22 利用者：モデルの性能で任せる作業を振り分ける。作業の種類（CODE・DATA・RESEARCH など）ごとの初回合格で強さを測る。
+     * 種類の記録が少ないモデルは全体の強さに寄せる（全体の強さを事前の見積もりにして重み [PRIOR_WEIGHT] で混ぜる）。
+     */
+    suspend fun strengthFor(category: String): (String) -> Double {
+        val global = strength()
+        val dao = KnowledgeBase.dao ?: return global
+        val ex = runCatching { dao.recentExperiences(3000) }.getOrDefault(emptyList()).filter { it.outcome != "INFRA" && it.category == category }
+        val stats = mutableMapOf<String, Pair<Int, Int>>()
+        for (e in ex) {
+            val main = EfficiencyBreakdown.mainModel(e.models) ?: continue
+            val (n, g) = stats[main] ?: (0 to 0)
+            stats[main] = (n + 1) to (g + if (e.outcome == "SUCCESS" && e.verifyPassedFirst) 1 else 0)
+        }
+        return { m -> val (n, g) = stats[m] ?: (0 to 0); blend(g, n, global(m)) }
+    }
+
+    /** 純粋な混ぜ方（試験用）。 */
+    internal fun blend(good: Int, n: Int, prior: Double): Double = (good + prior * PRIOR_WEIGHT) / (n + PRIOR_WEIGHT)
+
     /** 課金や残高が必要という返答か（利用者は課金しない。12/21）。 */
     fun needsPayment(error: String): Boolean = error.startsWith("402") ||
         listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment", "no credits").any { it in error.lowercase() }

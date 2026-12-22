@@ -972,6 +972,7 @@ class RunManager(
                                                         else VerifyRepeat.stop(context, task.id, result.summary())
                                                     if (result.passed) {
                                                         repo.setWorkTaskInterruptionReason(task.id, null)
+                                                        Blackboard.post(context, task.parentId, "完了：${task.title.take(60)}（確認：${CompletionVerifier.describe(spec).replace("\n", " ").take(100)}）")
                                                         repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED,
                                                             completedAt = JstTimeUtils.nowEpochMillis())
                                                         // 完了したら自動再開の試行回数と遮断状態を戻す。
@@ -986,10 +987,12 @@ class RunManager(
                                                         recordTaskFailure(com.androidharness.app.data.ErrorClass.VERIFICATION_FAILED,
                                                             task, sid, "検証失敗（$why）: ${result.summary()}")
                                                         repo.setWorkTaskInterruptionReason(task.id, "検証失敗のため打ち切り（$why）: ${result.summary().take(300)}")
+                                                        Blackboard.post(context, task.parentId, "打ち切り：${task.title.take(50)}（$why）${result.summary().take(100)}")
                                                         repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                                     } else {
                                                         recordTaskFailure(com.androidharness.app.data.ErrorClass.VERIFICATION_FAILED,
                                                             task, sid, "検証失敗: ${result.summary()}")
+                                                        Blackboard.post(context, task.parentId, "不合格：${task.title.take(50)}：${result.summary().take(120)}")
                                                         // 不合格の理由を残し、待機後に再開させる。再開の上限は WorkResumptionManager が管理する。
                                                         repo.setWorkTaskInterruptionReason(task.id, "検証失敗: ${result.summary()}")
                                                         repo.setWorkTaskRetryAfter(task.id,

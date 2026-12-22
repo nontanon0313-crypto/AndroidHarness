@@ -330,7 +330,8 @@ class WorkResumptionManager(
             val configured = (listOf(primary) + settings.fallbackPolicy.targets.mapNotNull { t ->
                 configs.firstOrNull { it.id == t.providerId && it.enabled }?.copy(model = t.model) }).distinctBy { it.id + "|" + it.model }
             val avoided = ModelAvoid.avoided(c.appContext, task.id)
-            val strength = runCatching { c.modelScout.strength() }.getOrNull()
+            // 作業の種類ごとの成績で強さを測る（種類の記録が少なければ全体の強さに寄る）。
+            val strength = runCatching { c.modelScout.strengthFor(com.androidharness.app.automation.ExperienceRecorder.categorize(task, emptySet())) }.getOrNull()
             val cands = configured.map { cfg ->
                 ModelAssignment.Candidate(cfg.id, cfg.model, strength?.invoke(cfg.model) ?: 0.5,
                     available = ModelAvoid.key(cfg.id, cfg.model) !in avoided &&
@@ -449,7 +450,7 @@ class WorkResumptionManager(
             return try {
                 c.runManager.startRun(
                     sessionId = sid,
-                    text = buildResumptionPrompt(task, reason),
+                    text = buildResumptionPrompt(task, reason, Blackboard.read(c.appContext, task.parentId)),
                     imageRefs = emptyList(),
                     config = config,
                     apiKey = apiKey,
@@ -473,7 +474,7 @@ class WorkResumptionManager(
             }
         }
 
-        private fun buildResumptionPrompt(task: WorkTaskEntity, reason: InterruptionReason): String {
+        private fun buildResumptionPrompt(task: WorkTaskEntity, reason: InterruptionReason, board: List<String> = emptyList()): String {
             val firstStart = task.progressState == WorkTimelineRepository.TASK_STATE_NOT_STARTED
             val spec = CompletionVerifier.parse(task.verificationMethod)
             val sb = StringBuilder()
@@ -486,6 +487,7 @@ class WorkResumptionManager(
             }
             if (!firstStart) sb.append("中断理由: ").append(reason.label).append("\n")
             task.interruptionReason?.let { sb.append("前回の結果: ").append(it).append("\n") }
+            sb.append(Blackboard.section(board))
             if (!firstStart) sb.append("保存済みの判断・イベント・状態を参照し、残りの作業を完了させてください。\n")
             sb.append("完了条件を満たしたら作業を終了してください。")
             return sb.toString()
