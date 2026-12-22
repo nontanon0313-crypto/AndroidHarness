@@ -96,6 +96,23 @@ def doc_page(path, category, order):
             "sourceUrl": REPO_URL + path, "updated": last_commit(path), "body": text, "kind": "doc"}
 
 
+def roadmap():
+    """docs/autonomy/ROADMAP.md を節ごとの一覧にする（ダッシュボードの先頭に出す）。"""
+    path = os.path.join(ROOT, "docs/autonomy/ROADMAP.md")
+    if not os.path.exists(path):
+        return None
+    secs, cur = {}, None
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip("\n")
+        if line.startswith("## "):
+            cur = line[3:].strip(); secs[cur] = []
+        elif cur and re.match(r"^\s*(-|\d+\.)\s+", line):
+            item = re.sub(r"^\s*(-|\d+\.)\s+", "", line)
+            title, _, note = item.partition("｜")
+            secs[cur].append({"title": title.strip(), "note": note.strip()})
+    return {"updated": last_commit("docs/autonomy/ROADMAP.md"), "sections": secs}
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     pages = []
@@ -143,6 +160,10 @@ def main(out):
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fp:
         json.dump(data, fp, ensure_ascii=False)
     shutil.copy(os.path.join(ROOT, "docs/wiki/template.html"), os.path.join(out, "index.html"))
+    rm = roadmap()
+    if rm:
+        with open(os.path.join(out, "roadmap.json"), "w", encoding="utf-8") as fp:
+            json.dump(rm, fp, ensure_ascii=False)
     stale = [(p["id"], p["stale"]) for p in pages if p.get("stale")]
     missing = [(p["id"], p["missing"]) for p in pages if p.get("missing")]
     print(f"ページ {len(pages)}・仕様のページ {sum(p['kind'] == 'spec' for p in pages)}・機能 {len(allf)}")
