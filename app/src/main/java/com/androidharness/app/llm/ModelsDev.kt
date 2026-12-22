@@ -131,6 +131,15 @@ object ModelsDev {
         }
     }
 
+    /**
+     * 12/22 利用者：一覧に 300 以上の提供元がある。無料（入力・出力とも 0 円）のモデルを持つ提供元を、無料のモデル数の多い順に返す。
+     * 登録（キーの取得）は利用者にしかできないので、候補を書き戻しに出して選んでもらう。
+     */
+    fun freeProviders(): List<Pair<ProviderInfo, List<String>>> = providers().mapNotNull { info ->
+        val free = entries[info.id].orEmpty().filter { (_, e) -> e.cost?.let { it.input == 0.0 && it.output == 0.0 } == true }.keys.sorted()
+        if (free.isEmpty()) null else info to free
+    }.sortedByDescending { it.second.size }
+
     private fun publish(infos: List<ProviderInfo>) {
         providerInfos = infos
         _providersFlow.value = infos

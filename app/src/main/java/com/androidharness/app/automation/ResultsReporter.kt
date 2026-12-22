@@ -96,6 +96,12 @@ class ResultsReporter(
                 com.androidharness.app.automation.SelfCheck(app).lastReport()?.let { put("selfCheck", it) }
                 put("predictions", buildJsonArray { runCatching { com.androidharness.app.automation.Predictor.summary(dao) }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("efficiency", buildJsonArray { runCatching { com.androidharness.app.automation.SelfDiagnosis(app).efficiencyByDay() }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                put("freeProviders", buildJsonArray {
+                    val have = runCatching { app.container.providers.providers.first().map { it.baseUrl.substringAfter("://").substringBefore('/').lowercase() }.toSet() }.getOrDefault(emptySet())
+                    runCatching { com.androidharness.app.llm.ModelsDev.freeProviders() }.getOrDefault(emptyList())
+                        .filter { (i, _) -> i.api?.substringAfter("://")?.substringBefore('/')?.lowercase() !in have }
+                        .take(60).forEach { (i, ms) -> add(kotlinx.serialization.json.JsonPrimitive("${i.name}（${i.api ?: "アドレス不明"}）無料 ${ms.size}：${ms.take(4).joinToString()}")) }
+                })
                 put("efficiencyByModel", buildJsonArray { runCatching { com.androidharness.app.automation.SelfDiagnosis(app).efficiencyByModel() }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("idleMinutes", buildJsonArray { com.androidharness.app.automation.SelfDiagnosis(app).idleByDay().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
