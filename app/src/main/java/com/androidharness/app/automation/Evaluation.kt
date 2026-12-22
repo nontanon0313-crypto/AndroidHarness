@@ -145,7 +145,7 @@ object Evaluation {
                 put(k, metric(null, 0, "未取得"))
             return@buildJsonObject
         }
-        put("level1SelfReported", metric(byTask.size, recorded.size, "実測", "件"))
+        put("level1SelfReported", metric(byTask.size, byTask.size, "実測", "件"))
         val implKnown = byTask.values.filter { evs -> evs.any { it.implConfirmed != null } }
         put("level2ImplConfirmed", if (implKnown.isEmpty()) metric(null, 0, "未取得", "件")
             else metric(implKnown.count { evs -> evs.any { it.implConfirmed == true } }, implKnown.size, "実測", "件"))
