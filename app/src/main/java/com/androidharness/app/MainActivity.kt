@@ -338,8 +338,40 @@ class MainActivity : AppCompatActivity() {
      */
     /** 12/22：株・CFD の見張り役のため「Termux でコマンドを実行」の許可をもらう（何を許可するのかを先に説明する）。 */
     private val termuxPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) Thread { com.androidharness.app.automation.TermuxWatchdog.runOnce(applicationContext)
+        val w = com.androidharness.app.automation.TermuxWatchdog
+        // 12/22：「次へ」の後に Android の許可の画面が出ないことがあった。原因を調べられるよう、権限の種類と結果を記録する。
+        w.record(applicationContext, System.currentTimeMillis(), "許可の依頼の結果：${if (ok) "許可" else "許可されなかった"}・" + w.permissionInfo(this), null)
+        if (ok) termuxGranted() else termuxFallback()
+    }
+
+    private fun termuxGranted() {
+        android.widget.Toast.makeText(this, "許可しました。見張り役を 1 回動かします", android.widget.Toast.LENGTH_LONG).show()
+        Thread { com.androidharness.app.automation.TermuxWatchdog.runOnce(applicationContext)
             com.androidharness.app.automation.FxSimWatch.run(applicationContext, "許可の直後", false) }.start()
+    }
+
+    /** 許可の画面が出なかったとき：Shizuku・無線 ADB があれば自動で許可し、無ければアプリの設定を開く。 */
+    private fun termuxFallback() {
+        val privileged = runCatching { container.shizuku.hasPrivilegedAccess() }.getOrDefault(false)
+        val b = android.app.AlertDialog.Builder(this).setTitle("許可の画面が出ませんでした")
+            .setMessage("Android が許可の画面を出さずに断りました（前に断ったことがあると、こうなることがあります）。\n\n" +
+                (if (privileged) "「自動で許可する」を押すと、ハーネスが Shizuku（または無線 ADB）を使って、この 1 つの許可だけを出します。"
+                else "「アプリの設定を開く」を押し、「権限」の中から「Termux 環境でのコマンドの実行」（「その他の権限」「追加の権限」の中にあることもあります）を探して許可してください。"))
+            .setNegativeButton("あとで", null)
+            .setNeutralButton("アプリの設定を開く") { _, _ ->
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.fromParts("package", packageName, null))) }
+            }
+        if (privileged) b.setPositiveButton("自動で許可する") { _, _ ->
+            lifecycleScope.launch {
+                val w = com.androidharness.app.automation.TermuxWatchdog
+                val r = runCatching { container.shizuku.runPrivileged(arrayOf("pm", "grant", packageName, w.PERMISSION), null, null, 15_000) }.getOrNull()
+                w.record(applicationContext, System.currentTimeMillis(), "Shizuku で許可：終了 ${r?.exitCode}・${r?.stderr.orEmpty().take(120)}", null)
+                if (w.granted(this@MainActivity)) termuxGranted()
+                else android.widget.Toast.makeText(this@MainActivity, "自動で許可できませんでした：${r?.stderr.orEmpty().take(100)}", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+        b.show()
     }
 
     private fun handleNotificationOpen(intent: Intent?) {

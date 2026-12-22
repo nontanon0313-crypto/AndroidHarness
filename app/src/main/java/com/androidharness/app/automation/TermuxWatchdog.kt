@@ -46,6 +46,13 @@ object TermuxWatchdog {
 
     fun granted(context: Context) = context.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 
+    /** 権限の定義（保護の種類）。許可の画面が出ない原因を調べるため。 */
+    fun permissionInfo(context: Context): String = runCatching {
+        val pi = context.packageManager.getPermissionInfo(PERMISSION, 0)
+        val level = if (Build.VERSION.SDK_INT >= 28) pi.protection else pi.protectionLevel and 0xf
+        "保護 ${when (level) { 0 -> "normal"; 1 -> "dangerous"; 2 -> "signature"; else -> level.toString() }}・定義 ${pi.packageName}"
+    }.getOrElse { "権限の定義が見つからない（${it.javaClass.simpleName}）" }
+
     fun termuxInstalled(context: Context) = runCatching { context.packageManager.getPackageInfo("com.termux", 0); true }.getOrDefault(false)
 
     /** 1 回分を送る。送れなかったら理由を返す（null は送れた）。 */
