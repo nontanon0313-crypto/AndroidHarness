@@ -336,7 +336,8 @@ class MainActivity : AppCompatActivity() {
      */
     /** 12/22：株・CFD の見張り役のため「Termux でコマンドを実行」の許可をもらう（何を許可するのかを先に説明する）。 */
     private val termuxPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) Thread { com.androidharness.app.automation.TermuxWatchdog.runOnce(applicationContext) }.start()
+        if (ok) Thread { com.androidharness.app.automation.TermuxWatchdog.runOnce(applicationContext)
+            com.androidharness.app.automation.FxSimWatch.run(applicationContext, "許可の直後", false) }.start()
     }
 
     private fun offerTermuxPermission() {
@@ -348,9 +349,9 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putLong("asked_at", now).apply()
         android.app.AlertDialog.Builder(this)
             .setTitle("Termux でコマンドを実行する許可")
-            .setMessage("株・CFD の売買通知とニュースの記録が止まっていないかを確かめるため、ハーネスが 1 時間ごとに、Termux の中の " +
-                "~/stock-research/watchdog.sh（見張り役）を画面に出さずに 1 回動かします。\n\n" +
-                "この許可で Termux に頼むのは、この 1 つの命令だけです。AI は使わず、通信もしません。" +
+            .setMessage("株・CFD の売買通知とニュースの記録、FX のデモ運用が止まっていないかを確かめるため、ハーネスが Termux の中の見張り役を画面に出さずに動かします。\n" +
+                "・株・CFD：1 時間ごとに ~/stock-research/watchdog.sh\n・FX デモ：起動のたびと、平日 8:00・9:45 に ~/fx-research の watchdog_sim.py\n\n" +
+                "この許可で Termux に頼むのは、この 2 つの命令だけです。AI は使わず、通信もしません。" +
                 "見張り役がボットを動かし直せなかったときだけお知らせします。\n\n次の画面で「許可」を押してください。")
             .setPositiveButton("次へ") { _, _ -> termuxPermission.launch(w.PERMISSION) }
             .setNegativeButton("今はしない", null)

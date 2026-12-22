@@ -194,6 +194,13 @@
         <receiver android:name=".automation.MergeReceiver" android:exported="false" />
         <receiver android:name=".automation.GoalApprovalReceiver" android:exported="false" />
         <receiver android:name=".automation.TermuxWatchdogReceiver" android:exported="false" />
+        <!-- FX デモの起動・見張り（定時・やり直し・Termux の結果・端末の再起動）。 -->
+        <receiver android:name=".automation.FxSimReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".reminders.ReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

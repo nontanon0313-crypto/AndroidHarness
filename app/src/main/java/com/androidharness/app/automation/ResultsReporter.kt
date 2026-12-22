@@ -102,6 +102,7 @@ class ResultsReporter(
                         .filter { (i, _) -> i.api?.substringAfter("://")?.substringBefore('/')?.lowercase() !in have }
                         .take(60).forEach { (i, ms) -> add(kotlinx.serialization.json.JsonPrimitive("${i.name}（${i.api ?: "アドレス不明"}）無料 ${ms.size}：${ms.take(4).joinToString()}")) }
                 })
+                put("fxSimWatch", buildJsonArray { FxSimWatch.log(app).takeLast(30).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("termuxWatchdog", buildJsonArray { TermuxWatchdog.log(app).takeLast(30).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("efficiencyByModel", buildJsonArray { runCatching { com.androidharness.app.automation.SelfDiagnosis(app).efficiencyByModel() }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("idleMinutes", buildJsonArray { com.androidharness.app.automation.SelfDiagnosis(app).idleByDay().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
