@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T10:08:28.289984+09:00",
+    "generatedAt": "2026-12-22T10:10:06.738439+09:00",
     "appSha": "d83bcf1",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 5 件、成功 0%、初回合格 80%、平均 88944 トークン・7 分、失敗 [TASK_FAILED×4, EXCEPTION×1, VERIFICATION_FAILED×1]、モデル別 {gemini-3.1-flash-lite=0/1, nvidia/nemotron-3.5-super-vl:free=0/1}"
     ],
     "experiences": 262,
-    "learned": 244,
+    "learned": 245,
     "health": {
-        "lastTick": 1797901707622,
+        "lastTick": 1797901806175,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -86,7 +86,7 @@
         "MINUTES：範囲（25〜75%）に入った 59/113（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/22 完了 50/71・初回合格 32%・同時 平均 0.6 最大 5・提供元 平均 0.4・成功 1 件 815k トークン・止まり 136 分・自分で作った作業 完了 50/71・初回合格 32%・成功 1 件 815k・渡された作業 0 件",
+        "12/22 完了 50/71・初回合格 32%・同時 平均 0.6 最大 5・提供元 平均 0.4・成功 1 件 815k トークン・止まり 137 分・自分で作った作業 完了 50/71・初回合格 32%・成功 1 件 815k・渡された作業 0 件",
         "12/21 完了 75/108・初回合格 32%・同時 平均 0.4 最大 5・提供元 平均 0.2・成功 1 件 670k トークン・止まり 41 分・自分で作った作業 完了 75/108・初回合格 32%・成功 1 件 670k・渡された作業 0 件",
         "12/20 完了 23/31・初回合格 38%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 583k トークン・止まり 0 分・自分で作った作業 完了 23/31・初回合格 38%・成功 1 件 583k・渡された作業 0 件",
         "12/19 完了 5/6・初回合格 50%・同時 平均 － 最大 0・提供元 平均 －・成功 1 件 409k トークン・止まり 0 分・自分で作った作業 完了 0/1・初回合格 0%・成功 1 件 －・渡された作業 完了 5/5・初回合格 60%・成功 1 件 128k",
@@ -175,7 +175,7 @@
         "openai/gpt-oss-20b 完了 0/1・初回合格 0%・成功 1 件 －"
     ],
     "idleMinutes": [
-        "12/22 136 分",
+        "12/22 137 分",
         "12/21 41 分"
     ],
     "discovery": [
@@ -425,10 +425,10 @@
         "GOAL_MID goal-mid-2a63b8de 未着手 親=goal-rsi 点=0.58 タスク実行結果自動分析とレポート生成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 679,
-    "knowledgeByStatus": "ACTIVE=595 RETIRED=47 SUSPECT=37",
-    "linkCount": 1132,
-    "linksByRelation": "CONTRADICTS=88 DERIVED_FROM=465 SIMILAR=500 SOLVES=79",
+    "knowledgeCount": 681,
+    "knowledgeByStatus": "ACTIVE=597 RETIRED=47 SUSPECT=37",
+    "linkCount": 1138,
+    "linksByRelation": "CONTRADICTS=88 DERIVED_FROM=467 SIMILAR=504 SOLVES=79",
     "contradictions": [
         "k-6915396f ⇔ k-a69fb05e（根拠 auto-b02ceed8@1797892727207）",
         "k-b462f09b ⇔ k-77c64453（根拠 auto-4152d295@1797900596676）",
@@ -442,6 +442,8 @@
         "k-9ec0e831 ⇔ k-02fb7be3（根拠 selfdiag-12220738@1797893020246）"
     ],
     "knowledge": [
+        "k-04a74d51 ACTIVE PITFALL c=0.30 0/0 [CODE World.step step メソッド テストスクリプト world] `python3 tests/test_world_minimal.py` の直接実行は world が見つからず exit1。`python3 -c` で `sys.path.insert(0,'.')` を先行させて world.engine を読む。",
+        "k-381904a4 ACTIVE PITFALL c=0.30 0/0 [CODE World.step 動作検証 executor shell world.engine] executor の cd で `cd /data/user/0/com.androidharness.app.debug/files/workspace/...` は no such directory。別サンドボックスなので `cd \"$PWD\"` で相対指定する。",
         "k-ab71770d ACTIVE PITFALL c=0.30 0/0 [OTHER run_ci.sh unittest discover tests] 直下の重複テスト test_emotion_decay.py・test_world_reset.py を delete_file しても discover は EE/usage 出力で不合格のまま。合格確認は python3 -m unittest tests/test_simple.py 単位で行う。",
         "k-c4574f38 ACTIVE PITFALL c=0.30 0/0 [OTHER run_ci.sh echo heredoc] echo '1行目\\n2行目' > run_ci.sh では \\n が展開されず中身が1行になり exit 126。cat << 'EOF' > run_ci.sh の heredoc で書き、chmod +x して検証する。",
         "k-7baa4a5f ACTIVE PITFALL c=0.30 0/0 [OTHER run_ci.sh シェルスクリプト 最小ラッパー化] shebang 付き run_ci.sh を ./run_ci.sh で実行すると exit 126（#!/bin/sh は bad interpreter、#!/bin/bash は linux/bin/python3 の権限エラー）。sh を起動せず python3 -m unittest discover tests を直接実行する。",
@@ -589,9 +591,7 @@
         "k-59f41932 ACTIVE PITFALL c=0.30 0/0 [CODE run_ci.sh python3.14] bash が実行できない「Permission denied」や exit code 126 は、python3.14 の実行権限やパス指定に問題があるため、chmod +x 後に python3.14 のフルパスを確認してから実行する。",
         "k-1071224e ACTIVE PITFALL c=0.30 0/0 [CODE write_file chmod +x bash] 同じファイルを複数回上書きすると設定がずれ、実行できない。1 回だけ write_file し、chmod +x で実行権限を付与した後すぐに bash で実行する。",
         "k-c21c91c3 ACTIVE PITFALL c=0.30 0/0 [CODE python3.14 chmod +x] bash で直接 python3.14 のフルパスを書かないと Permission denied になる。実行前に python3.14 が実行可能か chmod +x で確認し、コマンドラインを固定する。",
-        "k-c4cd982f ACTIVE PITFALL c=0.30 0/0 [DATA write_file=1 todo_write=1] 同一原因の失敗が複数回起きた場合、再試行の失敗でタスク停止・トークン上限エラーが発生することが多く、確認作業の繰り返しでトークン消費が急増した。",
-        "k-0b7f75c1 ACTIVE PITFALL c=0.30 0/2 [DATA emotion.py 減衰メソッド実装 python3 -c test_emotion_decay.py] emotion.py へ _decay 実装後、初回の動作確認で合格しなかった。次は実装直後に python3 -c で import と _decay の存在を確認し、欠落を補ってから test_emotion_decay.py を回す。",
-        "k-5c23a943 ACTIVE FACT c=0.30 0/2 [DATA test_export_emotion_csv_decay.py EmotionState decay] 感情減衰後の状態を CSV に追記するテストは、`EmotionState.decay()` を呼び出した後に `export_emotion_csv.py` の `append_emotion_csv` を実行し、CSV にヘッダーと減衰後の数値が正しく記録されていればテストは `exported-decay-verified` "
+        "k-c4cd982f ACTIVE PITFALL c=0.30 0/0 [DATA write_file=1 todo_write=1] 同一原因の失敗が複数回起きた場合、再試行の失敗でタスク停止・トークン上限エラーが発生することが多く、確認作業の繰り返しでトークン消費が急増した。"
     ],
     "retrievals": [
         "auto-4152d295 結果=SUCCESS 入れた=k-7fbc64e3:KEYWORD+TEXT+GOAL+LINK,k-5916c4fe:KEYWORD+TEXT+GOAL,k-e3114bc4:KEYWORD+TEXT+GOAL,k-08e3744f:KEYWORD+TEXT+GOAL+LINK,k-45ac60e5:TRIAL 除外=種類が違う=3,矛盾で負け=46 候補=k-7fbc64e3:KEYWORD+TEXT+GOAL+LINK,k-5916c4fe:KEYWORD+TEXT+GOAL,k-e3114bc4:KEYWORD+TEXT+GOAL,k-d370f248:KEYWORD+GOAL+LINK,k-08e3744f:KEYWORD+TEXT+GOAL+LINK,k-b7369564:KEYWORD+TEXT+GOAL+LINK,k-82c4a12b:KEYWORD+TEXT+GOAL+LINK,k-e57b3fc3:KEYWORD+GOAL+LINK,k-c8410f4e:KEYWORD+TEXT+GOAL+LINK,k-1a61dbfd:KEY",
