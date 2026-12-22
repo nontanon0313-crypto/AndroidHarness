@@ -32,6 +32,7 @@ ul{margin:0;padding-left:1.1em}li{margin:4px 0}
 <section><h2>予測の当たり具合</h2><ul id="pred"></ul></section>
 <section><h2>最近の出来事（見回り・作業探し）</h2><ul id="notes"></ul></section>
 <section><h2>使えるモデル</h2><ul id="models"></ul><p class="small" id="limits"></p></section>
+<section><h2>無料モデルのある未登録の提供元（候補）</h2><ul id="freeprov"></ul></section>
 <p class="small">端末のハーネスが 15 分ごとに書き込む記録（results/latest.json）を表示しています。1 分ごとに読み直します。</p>
 </main>
 <script>
@@ -57,6 +58,7 @@ async function load(){
     $('goals').innerHTML=li(gs.filter(g=>g.kind.startsWith('GOAL')),g=>{const n=tasks.filter(t=>t.parent===g.id);return row(g)+` <span class="small">（下の作業 完了 ${n.filter(t=>t.state==='完了').length}・失敗 ${n.filter(t=>t.state==='失敗').length}・残り ${n.filter(t=>!['完了','失敗','却下'].includes(t.state)).length}）</span>`});
     $('eff').innerHTML=li(d.efficiency||[]);
     $('bymodel').innerHTML=li(d.efficiencyByModel||[]);
+    $('freeprov').innerHTML=li(d.freeProviders||[]);
     $('pred').innerHTML=li(d.predictions||[],x=>esc(x).replace('予測の方が良い','<span class="ok">予測の方が良い</span>').replace('予測に価値なし','<span class="ng">予測に価値なし</span>'));
     const notes=[...((d.health&&d.health.notes)||[]).slice(-8),...(d.discovery||[]).slice(-8)].sort().reverse().slice(0,14);
     $('notes').innerHTML=li(notes);
