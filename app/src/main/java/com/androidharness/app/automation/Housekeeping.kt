@@ -75,6 +75,13 @@ class Housekeeping(private val app: HarnessApp) {
             c.workTimeline.setWorkTaskRetryAfter(t.id, now)
             note("「${t.title.take(40)}」：使用量の上限の判断待ちをやめ、自動で続ける")
         }
+        // 12/22：前の版の「6 時間後に自動で続けます」で待っている作業は、新しい決まり（30 分後に別のモデル）に縮める。
+        for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_PAUSED && (it.retryAfter ?: 0L) > now + 30 * 60_000L &&
+                it.retryAfter != Long.MAX_VALUE && it.interruptionReason.orEmpty().contains("6 時間後に自動で続けます") }) {
+            c.workTimeline.setWorkTaskInterruptionReason(t.id, t.interruptionReason.orEmpty().replace("6 時間後に自動で続けます", "待ち時間を縮めて続けます"))
+            c.workTimeline.setWorkTaskRetryAfter(t.id, now)
+            note("「${t.title.take(40)}」：使用量の上限の 6 時間待ちをやめ、すぐ続ける")
+        }
         val resumable = tasks.any { it.phase != null && it.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED,
             WorkTimelineRepository.TASK_STATE_PAUSED) && (it.retryAfter == null || it.retryAfter <= now) }
         val lastResume = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE).getLong("last_run", 0L)

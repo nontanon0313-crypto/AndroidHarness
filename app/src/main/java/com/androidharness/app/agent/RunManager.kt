@@ -928,8 +928,11 @@ class RunManager(
                                                 prefs.edit().putInt(task.id, n).apply()
                                                 val what = "使用量の上限に達しました（${saved.reason}、${saved.usedTokens / 1000}k トークン・${saved.elapsedMs / 60_000} 分）"
                                                 if (n <= BUDGET_AUTO_RESUMES) {
-                                                    repo.setWorkTaskInterruptionReason(task.id, "$what。6 時間後に自動で続けます（$n/$BUDGET_AUTO_RESUMES 回目）")
-                                                    repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 6 * 60 * 60_000L)
+                                                    // 12/22：6 時間待ちで、残った作業がすべて止まり何時間も空いた（止まり 137 分）。上限はこの作業の使用量で、
+                                                    // 提供元の上限ではないので長く待つ意味は無い。30 分後に、この回で使ったモデルを避けて（別のモデルで）続ける。
+                                                    saved.provider?.let { p -> ModelAvoid.add(context, task.id, p.id, p.model) }
+                                                    repo.setWorkTaskInterruptionReason(task.id, "$what。30 分後に別のモデルで続けます（$n/$BUDGET_AUTO_RESUMES 回目）")
+                                                    repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 30 * 60_000L)
                                                     repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                                 } else {
                                                     repo.setWorkTaskInterruptionReason(task.id, "$what。自動で続ける回数（$BUDGET_AUTO_RESUMES 回）を使い切ったので失敗にしました")

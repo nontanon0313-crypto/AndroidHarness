@@ -37,6 +37,26 @@ class Discovery(private val app: HarnessApp) {
     private fun prefs() = context.getSharedPreferences("discovery", Context.MODE_PRIVATE)
 
     companion object {
+        /**
+         * 応答から JSON の配列を切り出す。12/22：出力の上限で途中で切れた応答（閉じの ] が無い）で、作業が 0 件になり止まっていた。
+         * 切れていたら、最後まで書けた {…} までで閉じる。
+         */
+        fun arraySlice(reply: String): String? {
+            val s = reply.indexOf('['); if (s < 0) return null
+            val e = reply.lastIndexOf(']')
+            if (e > s) {
+                val whole = reply.substring(s, e + 1)
+                if (runCatching { Json.parseToJsonElement(whole) }.isSuccess) return whole
+            }
+            var depth = 0; var inStr = false; var esc = false; var lastObjEnd = -1
+            for (i in s + 1 until reply.length) {
+                val ch = reply[i]
+                if (inStr) { if (esc) esc = false else if (ch == '\\') esc = true else if (ch == '"') inStr = false; continue }
+                when (ch) { '"' -> inStr = true; '{' -> depth++; '}' -> { depth--; if (depth == 0) lastObjEnd = i } }
+            }
+            return if (lastObjEnd < 0) null else reply.substring(s, lastObjEnd + 1) + "]"
+        }
+
         const val LONG_GOAL_ID = "goal-rsi"
         const val MAX_OPEN = 3
         /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */
@@ -228,9 +248,10 @@ class Discovery(private val app: HarnessApp) {
 
     private suspend fun register(reply: String, goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, now: Long): List<String> {
         val dao = app.container.dao
-        val s = reply.indexOf('['); val e = reply.lastIndexOf(']')
-        if (s < 0 || e <= s) { note("発見の応答の形が違う: ${reply.take(100)}"); return emptyList() }
-        val arr = runCatching { Json.parseToJsonElement(reply.substring(s, e + 1)) as? JsonArray }.getOrNull() ?: return emptyList()
+        val slice = arraySlice(reply)
+        if (slice == null) { note("発見の応答の形が違う: ${reply.take(100)}"); return emptyList() }
+        val arr = runCatching { Json.parseToJsonElement(slice) as? JsonArray }.getOrNull()
+            ?: run { note("発見の応答を読めない: ${reply.take(100)}"); return emptyList() }
         val rejected = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_REJECTED && now - it.updatedAt < 30 * 86_400_000L }
         val failed = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED }
         val live = tasks - failed.toSet()
