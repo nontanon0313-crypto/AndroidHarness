@@ -13,7 +13,7 @@ features:
 
 ```mermaid
 flowchart TB
-  subgraph 見回り[見回り（15 分ごと）Housekeeping]
+  subgraph HK[見回り（15 分ごと）Housekeeping]
     H1[止まった実行の回復]
     H2[使用量の上限の監視・モデル探し]
     H3[自己診断 SelfDiagnosis]
@@ -30,7 +30,7 @@ flowchart TB
   K --> A
   MS[モデル探し ModelScout] --> W
   RR[書き戻し ResultsReporter] --> EV[評価の集計 Evaluation]
-  見回り --> W
+  HK --> W
 ```
 
 | 部品 | 役割 |
