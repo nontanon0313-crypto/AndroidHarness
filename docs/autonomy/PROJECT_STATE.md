@@ -551,3 +551,4 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - 分けた実行用アプリで /tmp を使う命令は実行前に断る（TmpGuard）。
 - 12/22 09:35 定期点検：利用者の提供元追加で 09:18〜09:25 にモデルの選び直しが 4 回走り、切り替え先の一覧が入れ替わって、動いていた auto-b4857894 が「Fallback routing changed」で回復できない停止→失敗。→ この文言は待って続ける種類（モデル側の誤り）に分類し、再開時は新しく選ばれたモデルを起点にする（許可の判定・「outside … fallback routes」の失敗扱いは変えない）。
 - 12/22 11:35 定期点検：auto-93eaa076 が確認の command「python3 -c … print(len(d.get('checks',[])))」の出力「13」に text「checks」を求め、同じ不合格 2 回で失敗。→ Discovery の候補検査で、python3 -c が数字だけを出すのに text が数字でない形を外し（countOnlyMismatch）、案内文にも書いた。
+- 12/22 14:35 定期点検：auto-5f7a5d3b が確認の command「python3 -m unittest tests/test_export_emotion_csv.py」の出力「OK」に text「ok」（小文字）を求め、照合が大文字小文字を区別するため同じ不合格 2 回で失敗。→ Discovery の候補検査でこの形を外し（unittestCaseMismatch）、案内文にも書いた。判定の照合は変えない。

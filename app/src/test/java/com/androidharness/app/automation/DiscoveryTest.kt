@@ -27,6 +27,14 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("grep -n 'x' notes/tmp/a.md"))
     }
 
+    @Test fun unittestCaseMismatchCatchesLowercaseOk() {
+        val cmd = "python3 -m unittest tests/test_export_emotion_csv.py"
+        assertTrue(Discovery.unittestCaseMismatch(cmd, "ok"))
+        assertTrue(!Discovery.unittestCaseMismatch(cmd, "OK"))
+        assertTrue(!Discovery.unittestCaseMismatch("python3 -c \"print('ok')\"", "ok"))
+        assertTrue(!Discovery.unittestCaseMismatch("python3 -m unittest tests/test_x.py && echo ok", "ok"))
+    }
+
     @Test fun countOnlyMismatchCatchesNumberOutputWithWordText() {
         val cmd = "python3 -c \"import json; d=json.load(open('notes/p.json')); print(len(d.get('checks',[])))\""
         assertTrue(Discovery.countOnlyMismatch(cmd, "checks"))
