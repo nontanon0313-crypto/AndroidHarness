@@ -147,8 +147,11 @@ class ExecutorService : Service() {
                 reply.putStringArray(KEY_NAMES, children.map { it.name }.toTypedArray())
                 reply.putBooleanArray(KEY_DIRS, children.map { it.isDirectory }.toBooleanArray())
                 // 壊れたシンボリックリンクなど、フォルダでも通常のファイルでもないものを区別する（12/22 python3_symlink で写しが失敗）。
-                reply.putBooleanArray(KEY_FILES, children.map { it.isFile }.toBooleanArray())
-                reply.putLongArray(KEY_LENGTHS, children.map { if (it.isFile) it.length() else 0L }.toLongArray())
+                // 作業場所の外を指すリンク（12/23 .harness-scratch/python3）は読めないので、通常のファイルとして示さない。
+                val root = workspace().canonicalFile
+                fun insideFile(c: File) = c.isFile && runCatching { c.canonicalFile.path.startsWith(root.path + File.separator) }.getOrDefault(false)
+                reply.putBooleanArray(KEY_FILES, children.map { insideFile(it) }.toBooleanArray())
+                reply.putLongArray(KEY_LENGTHS, children.map { if (insideFile(it)) it.length() else 0L }.toLongArray())
             }
             "read" -> {
                 require(f.isFile) { "not a file: ${data.getString(KEY_PATH)}" }

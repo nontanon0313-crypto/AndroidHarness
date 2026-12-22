@@ -93,7 +93,10 @@ class ExecutorVerifier(
             val data = try {
                 (node.openInputStream() ?: error("読めません: ${node.relPath}")).use { it.readBytes() }
             } catch (e: Exception) {
-                if (e.message.orEmpty().contains("not a file")) { skipped += node.relPath; continue } else throw e
+                // 作業場所の外を指すシンボリックリンク（12/23 .harness-scratch/python3 → auto-87d37d63・auto-4e490732・auto-69dceeb6）も
+                // 実行用アプリが読むのを断るので、写さずに名前を出す（外のファイルは読まない）。
+                val m = e.message.orEmpty()
+                if (m.contains("not a file") || m.contains("path is outside the workspace")) { skipped += node.relPath; continue } else throw e
             }
             bytes += data.size
             if (++files > MAX_FILES || bytes > MAX_BYTES) error("作業場所が大きすぎます（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）")
