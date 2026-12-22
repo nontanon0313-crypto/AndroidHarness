@@ -105,7 +105,11 @@ class ExecutorService : Service() {
         if (envTag() != null && bash.isFile) {
             val prelude = if (shimFile().isFile) ". ${q(shimFile().absolutePath)} 2>/dev/null; " else ""
             val argv = listOfNotNull(linkerPath(), bash.absolutePath, "-c", prelude + command)
-            return argv to readEnv()
+            // 「bash x.sh」で動かすスクリプトの中でも shim が効くよう、BASH_ENV で読ませる
+            // （bash はスクリプトの実行時に BASH_ENV を読む）。無いと中の python3 などが
+            // W^X で Permission denied（12/23 auto-0ddb279d・auto-6fbe93bf の確認が 126）。
+            val env = readEnv().let { e -> if (shimFile().isFile) e + ("BASH_ENV" to shimFile().absolutePath) else e }
+            return argv to env
         }
         return listOf("/system/bin/sh", "-c", command) to emptyMap()
     }
