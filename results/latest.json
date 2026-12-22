@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T22:13:29.346899+09:00",
+    "generatedAt": "2026-12-22T22:13:38.650489+09:00",
     "appSha": "46991aa",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 335,
     "learned": 321,
     "health": {
-        "lastTick": 1797945208893,
+        "lastTick": 1797945218211,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -206,7 +206,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797945209704,
+        "generatedAt": 1797945219006,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -693,7 +693,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 307,
+                        "n": 308,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1795,7 +1795,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 373,
+                        "n": 374,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3124,7 +3124,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 373,
+                        "n": 374,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4453,7 +4453,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 373,
+                        "n": 374,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5782,7 +5782,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.6,
-                        "n": 373,
+                        "n": 374,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10364,19 +10364,19 @@
     "textSimilarity": 0.20999999344348907,
     "knowledgeCount": 904,
     "knowledgeByStatus": "ACTIVE=808 SUSPECT=46 RETIRED=50",
-    "linkCount": 1777,
-    "linksByRelation": "CONTRADICTS=111 DERIVED_FROM=683 SIMILAR=843 SOLVES=140",
+    "linkCount": 1783,
+    "linksByRelation": "CONTRADICTS=117 DERIVED_FROM=683 SIMILAR=843 SOLVES=140",
     "contradictions": [
+        "k-044adf6a ⇔ k-e3114bc4（根拠 auto-d393d263@1797945009471）",
+        "k-044adf6a ⇔ k-ca32374d（根拠 auto-d393d263@1797945009471）",
+        "k-044adf6a ⇔ k-34b39ebd（根拠 auto-d393d263@1797945009471）",
+        "k-18d39051 ⇔ k-ca32374d（根拠 auto-d393d263@1797945009471）",
+        "k-18d39051 ⇔ k-9b52f62e（根拠 auto-d393d263@1797945009471）",
+        "k-058c0d5f ⇔ k-39034084（根拠 auto-d393d263@1797945009471）",
         "k-b15c842f ⇔ k-db487005（根拠 auto-38515d16@1797942920383）",
         "k-62e54fa2 ⇔ k-0554a5c1（根拠 auto-38515d16@1797942920383）",
         "k-52d28851 ⇔ k-3783b6dc（根拠 auto-38515d16@1797942920383）",
-        "k-52d28851 ⇔ k-577c002c（根拠 auto-38515d16@1797942920383）",
-        "k-955b9bae ⇔ k-45c399da（根拠 auto-e5df267b@1797936818599）",
-        "k-6929eef5 ⇔ k-82259e66（根拠 auto-1f1d747d@1797932760300）",
-        "k-6929eef5 ⇔ k-aebe3a42（根拠 auto-1f1d747d@1797932760300）",
-        "k-193773f9 ⇔ k-acabff9d（根拠 auto-1f1d747d@1797932760300）",
-        "k-9b4613d7 ⇔ k-1ecc69c2（根拠 auto-7ab1d660@1797930407655）",
-        "k-6aa63352 ⇔ k-e81eeeb9（根拠 auto-3366ff24@1797930290947）"
+        "k-52d28851 ⇔ k-577c002c（根拠 auto-38515d16@1797942920383）"
     ],
     "knowledge": [
         "k-058c0d5f ACTIVE PITFALL c=0.30 0/0 [CODE run_ci.sh] 標準形のunittest discover実行前に必ず環境確認（python3 -c \"import sys; print(sys.version)\"など）を行い、パス不具合を早期検出する。",
