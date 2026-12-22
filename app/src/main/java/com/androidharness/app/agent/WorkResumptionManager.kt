@@ -396,7 +396,14 @@ class WorkResumptionManager(
             val isolated = runCatching { c.workspace.ensureExecutorTaskProject(root.id, root.title) }.getOrNull()
             val wrongPlace = isolated != null && !sessionGone && task.sessionId != null &&
                 runCatching { c.sessions.session(task.sessionId)?.projectId != isolated.id }.getOrDefault(false)
-            val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null) || sessionGone || wrongPlace
+            // 12/23 定期点検：返答の繰り返しで打ち切った作業を同じチャットで再開すると、再開は同じ turnId を引き継ぐため、
+            // 別のモデルでも最初の返答が前の回の返答と比べられ、1 つも返さないうちにまた打ち切られていた（AI返答0・ターン0 が 3 件、
+            // 3 回の再開すべてで失敗）。この場合は新しいチャットで始め直す（繰り返しの判定そのものは変えない）。
+            val loopStopped = !sessionGone && task.sessionId != null && runCatching {
+                c.runManager.controls.flow(task.sessionId).value.reason.orEmpty()
+                    .let { r -> "output_loop_aborted" in r || "repeated_status_answer_suppressed" in r }
+            }.getOrDefault(false)
+            val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null) || sessionGone || wrongPlace || loopStopped
             val sid: String = try {
                 if (forceNewSession) {
                     val newSid = c.sessions.createSession(task.title, projectId = isolated?.id ?: c.workspace.currentProjectOnce().id)
