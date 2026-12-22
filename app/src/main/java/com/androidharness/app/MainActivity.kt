@@ -360,8 +360,12 @@ class MainActivity : AppCompatActivity() {
             fun send(action: String) = sendBroadcast(Intent(this@MainActivity, com.androidharness.app.automation.GoalApprovalReceiver::class.java)
                 .setAction(action).putExtra(com.androidharness.app.automation.GoalApproval.EXTRA_ID, id))
             android.app.AlertDialog.Builder(this@MainActivity)
-                .setTitle(t.title)
-                .setMessage("内容：\n${t.purpose.orEmpty()}\n\n完了の条件：\n${t.completionCondition.orEmpty()}\n\n確認の方法：\n${t.verificationMethod.orEmpty()}")
+                .setTitle("承認のお願い：" + t.title)
+                .setMessage(com.androidharness.app.automation.ApprovalPolicy.text(
+                    com.androidharness.app.automation.ApprovalPolicy.load(this@MainActivity, id) ?: com.androidharness.app.automation.ApprovalPolicy.fallback(t.title),
+                    t.purpose.orEmpty(),
+                    runCatching { ((kotlinx.serialization.json.Json.parseToJsonElement(t.verificationMethod.orEmpty()) as kotlinx.serialization.json.JsonObject)["checks"]
+                        as kotlinx.serialization.json.JsonArray).map { it as kotlinx.serialization.json.JsonObject } }.getOrDefault(emptyList())))
                 .setPositiveButton("承認") { _, _ -> send(com.androidharness.app.automation.GoalApproval.ACTION_APPROVE)
                     android.widget.Toast.makeText(this@MainActivity, "承認しました", android.widget.Toast.LENGTH_SHORT).show() }
                 .setNegativeButton("却下") { _, _ -> send(com.androidharness.app.automation.GoalApproval.ACTION_REJECT)

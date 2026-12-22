@@ -156,13 +156,21 @@ class Discovery(private val app: HarnessApp) {
         val dao = app.container.dao
         val tasks = dao.getAllWorkTasks()
         // 本文を押せるようにした版で、承認待ちの中期目標の通知を 1 回だけ出し直す（12/19）。
-        if (!prefs().getBoolean("reposted_v1", false)) {
+        if (!prefs().getBoolean("reposted_v2", false)) {
             for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && dao.taskMeta(it.id)?.kind == "GOAL_MID" }) {
                 val checks = runCatching { ((Json.parseToJsonElement(t.verificationMethod.orEmpty()) as JsonObject)["checks"] as JsonArray).map { it as JsonObject } }
                     .getOrDefault(emptyList())
-                GoalApproval.post(context, t.id, "中期目標の提案：${t.title}", checks, t.purpose.orEmpty())
+                ApprovalPolicy.post(context, t.id, t.title, checks, t.purpose.orEmpty())
             }
-            prefs().edit().putBoolean("reposted_v1", true).apply()
+            prefs().edit().putBoolean("reposted_v2", true).apply()
+        }
+        // 12/22：承認待ちの中期目標のうち、やり方の改善でしかないものは承認を求めず、自己改善の作業として始める。
+        for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && dao.taskMeta(it.id)?.kind == "GOAL_MID" }) {
+            if (ApprovalPolicy.needsApproval(t.title, t.purpose.orEmpty())) continue
+            dao.taskMeta(t.id)?.let { m -> dao.upsertTaskMeta(m.copy(kind = "IMPROVEMENT")) }
+            dao.insertWorkTask(t.copy(phase = 9, progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, updatedAt = now))
+            context.getSystemService(android.app.NotificationManager::class.java)?.cancel(GoalApproval.notificationId(t.id))
+            note("「${t.title.take(30)}」はやり方の改善なので承認待ちをやめ、自己改善の作業として始める")
         }
         val goals = tasks.filter { it.phase == null && it.progressState !in DONE &&
             dao.taskMeta(it.id)?.kind in setOf("GOAL_LONG", "GOAL_MID") && it.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL }
@@ -249,7 +257,9 @@ class Discovery(private val app: HarnessApp) {
                 }
             }
             append("\n\n# 決まり\n")
-            append("- 長期目標の直下には「中期目標」（level=MID）を提案できる。中期目標は利用者の承認を待つ。中期目標は、数日〜数週で達成を確かめられる具体的なもの。\n")
+            append("- 長期目標の直下には「中期目標」（level=MID）を提案できる。中期目標は利用者の承認を待つ。中期目標は、数日〜数週で達成を確かめられる具体的なもの。" +
+                "中期目標にするのは、ハーネスが進む方向を変えるもの（新しい能力・新しい分野）だけ。確認の書き方・手順・規格・テンプレート・設定・環境の整備のような、やり方の改善は中期目標にせず、短期の自己改善（level=SHORT, kind=IMPROVEMENT）にする（承認は要らない）。" +
+                "中期目標には ask を付ける：{\"what\":\"承認すると何が始まるか\",\"why\":\"なぜ利用者の判断が要るか\",\"ifNo\":\"却下するとどうなるか\"}。それぞれ 1〜2 文で、ファイル名・コマンド・英語の専門用語を使わず、初めて読む人に分かる言葉で書く。\n")
             append("- 承認済みの中期目標の下、または長期目標の直下に「短期の作業」（level=SHORT）を提案できる。長期目標の直下には、最終目標に直接役立つ調査・試作・学習・自己改善を置ける。短期の作業はすぐ実行される。1 回の作業（数十分）で終わる大きさにする。" +
                 "ファイルは 1〜2 個・各 100 行以内、確認は 1〜2 個で済む大きさ。大きい機能は、最初の小さな一歩だけを出す。\n")
             append("- 作業はスマートフォン上の隔離した作業場所で、Python・シェル・調査・Git（ai/ ブランチへの送信とプルリクエストまで）でできることだけ。ハーネス本体のプログラムは、プルリクエストを出すところまで（取り込みは利用者）。\n")
@@ -263,7 +273,7 @@ class Discovery(private val app: HarnessApp) {
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
             append("# 出力（これ以外は書かない）\nJSON の配列だけ：[{\"level\":\"MID|SHORT\",\"parent\":\"目標の id\",\"kind\":\"TASK|LEARNING|IMPROVEMENT\",")
             append("\"title\":\"…（40 字まで）\",\"purpose\":\"…（具体的な手順。400 字まで）\",\"completion\":\"…\",\"checks\":[…],")
-            append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0}]。提案が無ければ []。")
+            append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0,\"ask\":{…中期目標だけ}}]。提案が無ければ []。")
         }
     }
 
@@ -284,10 +294,15 @@ class Discovery(private val app: HarnessApp) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
             fun num(k: String) = (o[k]?.jsonPrimitive?.doubleOrNull ?: 0.5).coerceIn(0.0, 1.0)
-            val level = str("level").uppercase(); val parent = goals.firstOrNull { it.id == str("parent") } ?: continue
+            var level = str("level").uppercase(); val parent = goals.firstOrNull { it.id == str("parent") } ?: continue
             val parentKind = dao.taskMeta(parent.id)?.kind
             val kind = str("kind").uppercase().takeIf { it in setOf("TASK", "LEARNING", "IMPROVEMENT") } ?: "TASK"
             val title = str("title").take(60); val purpose = KnowledgeBase.redact(str("purpose")).take(1200)
+            // 12/22：やり方の改善は承認を求めず、長期目標の直下の自己改善の作業にする。
+            var kindNow = kind
+            if (level == "MID" && !ApprovalPolicy.needsApproval(title, purpose)) {
+                note("「${title.take(30)}」はやり方の改善なので、承認を求めず自己改善の作業にする"); level = "SHORT"; kindNow = "IMPROVEMENT"
+            }
             val checks = (o["checks"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { c ->
                 when (c["type"]?.jsonPrimitive?.contentOrNull) {
                     "file_exists" -> !c["path"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()
@@ -333,9 +348,15 @@ class Discovery(private val app: HarnessApp) {
                 verificationMethod = checksJson,
                 progressState = if (level == "MID") WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL else WorkTimelineRepository.TASK_STATE_NOT_STARTED,
                 dependsOn = null, createdAt = now, updatedAt = now))
-            dao.upsertTaskMeta(TaskMetaEntity(id, if (level == "MID") "GOAL_MID" else kind, "DISCOVERY", num("value"), num("urgency"),
+            dao.upsertTaskMeta(TaskMetaEntity(id, if (level == "MID") "GOAL_MID" else kindNow, "DISCOVERY", num("value"), num("urgency"),
                 num("cost"), num("risk"), fingerprint(title), now))
-            if (level == "MID") GoalApproval.post(context, id, "中期目標の提案：$title", checks, purpose)
+            if (level == "MID") {
+                val a = o["ask"] as? JsonObject
+                fun ak(k: String) = (a?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.let { ApprovalPolicy.plain(it) }?.takeIf { it.length >= 8 }
+                val fb = ApprovalPolicy.fallback(title)
+                ApprovalPolicy.save(context, id, ApprovalPolicy.Ask(ak("what") ?: fb.what, ak("why") ?: fb.why, ak("ifNo") ?: fb.ifNo))
+                ApprovalPolicy.post(context, id, title, checks, purpose)
+            }
             made += title
         }
         prefs().edit().putString("last_rejected", rejectedNow.joinToString("・").ifEmpty { null }).apply()
