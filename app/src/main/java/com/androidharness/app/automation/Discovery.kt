@@ -202,7 +202,9 @@ class Discovery(private val app: HarnessApp) {
         // 手が空いたとき（自分で作った作業が全部終わった）は、すぐ発見する（12/20：2 時間あけていたので、作業の間が
         // 1〜2 時間空いた）。ただし前回の発見で 1 件も登録できなかったら、10→20→40→80→120 分と間をあけて
         // モデルの呼び出しを抑える（12/21：止まる時間を減らすため 5→10→20→30 分に縮めた。登録できたら 5 分に戻す）。
-        val wait = (5L shl prefs().getInt("empty_runs", 0).coerceAtMost(3)).coerceAtMost(30L) * 60_000L
+        // 12/23 利用者「絶対に止まらないように」：すぐ動ける作業が 1 件も無いときは間をあけず 2 分ごとに探す（今日は止まり 241 分）。
+        val nothing = mine.none { readySoon(it, now) || it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+        val wait = if (nothing) 2 * 60_000L else (5L shl prefs().getInt("empty_runs", 0).coerceAtMost(3)).coerceAtMost(30L) * 60_000L
         if (!force && !daily && !(idle && now - prefs().getLong("last_run", 0L) > wait)) return
         val maxOpen = maxOpen()
         if (mine.size >= maxOpen) return note("負荷：自分で作った未完了の作業が ${mine.size} 件（いまの上限 $maxOpen）あるので発見しない")
@@ -212,10 +214,13 @@ class Discovery(private val app: HarnessApp) {
         // 長期目標の下の学習・自己改善（承認なしで動ける）と、次の中期目標の提案（承認待ち）を求める。
         // 12/23：作業の無い承認済みの中期目標が 12 件あるのに、全部の目標を並べた広い問いでは候補が重複・失敗の出し直しばかりで、
         // 1 件も登録できず止まった。前回 0 件なら、作業の無い中期目標を 1 つだけ選び、その下の最初の作業だけを聞く（順番に回す）。
-        val emptyMids = goals.filter { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
-        val focus = if (emptyMids.isNotEmpty() && prefs().getInt("empty_runs", 0) >= 1) {
+        // 12/23：広い問いは重複ばかりになる。前回 0 件か、手が空いているときは、中期目標を 1 つずつ順に選び、その下の作業だけを聞く
+        // （作業の無い目標、未完了の作業が少ない目標から）。
+        val mids = goals.filter { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" }
+            .sortedWith(compareBy<WorkTaskEntity>({ g -> tasks.count { it.parentId == g.id && it.progressState !in DONE } }, { it.createdAt }))
+        val focus = if (mids.isNotEmpty() && (prefs().getInt("empty_runs", 0) >= 1 || idle)) {
             val i = prefs().getInt("focus_idx", 0); prefs().edit().putInt("focus_idx", i + 1).apply()
-            emptyMids.sortedBy { it.createdAt }[i % emptyMids.size]
+            mids.take(6)[i % mids.take(6).size]
         } else null
         val widen = focus == null && prefs().getInt("empty_runs", 0) >= 2
         val reply = app.container.learner.ask(prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals,
@@ -223,8 +228,31 @@ class Discovery(private val app: HarnessApp) {
         if (focus != null) note("作業の無い中期目標「${focus.title.take(30)}」の最初の作業だけを探す")
         val made = register(reply, goals, tasks, now)
         prefs().edit().putInt("empty_runs", if (made.isEmpty()) prefs().getInt("empty_runs", 0) + 1 else 0).apply()
+        if (made.isEmpty() && nothing) retryFailed(tasks, now)?.let { note("作業が無いので、失敗した作業「${it.take(30)}」を強いモデルでやり直す") }
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
         if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
+    }
+
+    /**
+     * 12/23 利用者「絶対に止まらないように。動かせるだけ動かして」：作業探しが 1 件も作れず手が空いたときの予備。
+     * 直近 3 日に失敗した作業（確認の方法がある・まだやり直していない）を 1 件、新しい作業として作り直す。
+     * 前の回で失敗しているので、作業選びは強いモデルが空くのを待って割り当てる（ModelAssignment の「難しい作業」）。
+     */
+    private suspend fun retryFailed(tasks: List<WorkTaskEntity>, now: Long): String? {
+        val dao = app.container.dao
+        val done = prefs().getStringSet("retried", emptySet()).orEmpty()
+        val t = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED && now - it.updatedAt < 3 * 86_400_000L &&
+            it.id !in done && !it.id.startsWith("retry-") && !it.verificationMethod.isNullOrBlank() && it.phase != null }
+            .maxByOrNull { it.updatedAt } ?: return null
+        val id = "retry-" + java.util.UUID.randomUUID().toString().take(8)
+        dao.insertWorkTaskIfAbsent(t.copy(id = id, title = ("やり直し：" + t.title).take(60), progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED,
+            sessionId = null, retryAfter = null, interruptionReason = null, interruptionCause = null, lastError = null, completedAt = null, retryCount = 1,
+            runState = null, leaseOwnerId = null, leaseExpiresAt = null, resumptionInProgress = 0, resumptionAttemptCount = 0, resumptionCircuitBreaker = null,
+            createdAt = now, updatedAt = now))
+        dao.taskMeta(t.id)?.let { m -> dao.upsertTaskMeta(m.copy(taskId = id)) }
+        prefs().edit().putStringSet("retried", done + t.id).apply()
+        ResumptionWorker.scheduleNow(context)
+        return t.title
     }
 
     /**
@@ -253,7 +281,7 @@ class Discovery(private val app: HarnessApp) {
         val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
         val check = SelfCheck(app).lastReport().orEmpty()
         return buildString {
-            append("あなたは自律エージェント（Android 上のハーネス）の計画係です。最終目標を前に進めるために、今すぐ着手できることを最大 5 件提案してください。" +
+            append("あなたは自律エージェント（Android 上のハーネス）の計画係です。最終目標を前に進めるために、今すぐ着手できることを 4〜8 件提案してください（互いに独立して同時に進められるものを多めに）。" +
                 "順番の次の一歩だけでなく、前の作業の完了を待たずに並行して進められる独立した作業（調査・試作・評価の仕組み・基盤・道具づくり）も出してください。\n\n")
             append("# 目標（承認済み）\n")
             for (g in goals) {
@@ -300,9 +328,8 @@ class Discovery(private val app: HarnessApp) {
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
                 "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
-            if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」には、まだ作業が 1 つもありません。" +
-                "この目標を進める最初の短期の作業（level=SHORT, parent=${focus.id}）を 2〜3 件だけ出してください。1 件は数十分で終わる大きさにし、" +
-                "前の作業の結果を使う順番があれば dependsOn で示す。中期目標（level=MID）は出さない。\n\n")
+            if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」を進める、次の短期の作業（level=SHORT, parent=${focus.id}）を 3〜5 件出してください。" +
+                "上に書いた完了済み・進行中の作業と重ならない、次の段階のもの。1 件は数十分で終わる大きさ。中期目標（level=MID）は出さない。\n\n")
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
@@ -329,7 +356,7 @@ class Discovery(private val app: HarnessApp) {
         // 12/23：承認済みの中期目標が 12 件も作業なしのまま、発見が中期目標ばかり出して作業が止まった。
         val emptyMidCount = goals.count { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
-        for (el in arr.take(5)) {
+        for (el in arr.take(8)) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
             fun num(k: String) = (o[k]?.jsonPrimitive?.doubleOrNull ?: 0.5).coerceIn(0.0, 1.0)
