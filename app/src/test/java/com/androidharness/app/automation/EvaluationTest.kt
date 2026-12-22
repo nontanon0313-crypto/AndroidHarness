@@ -24,7 +24,7 @@ class EvaluationTest {
         guards = guards,
         usage = listOf(UsageEventEntity(sessionId = "s-a", providerName = "p", model = "m1", inputTokens = 700, outputTokens = 300, createdAt = now - 500)),
         errors = emptyList(), predictions = emptyList(), toolCallsByDay = emptyMap(), idleByDay = emptyMap(), concByDay = emptyMap(),
-        discoveryLog = emptyList(), snapshot = mapOf("完了" to 2))
+        discoveryLog = emptyList(), snapshot = mapOf("完了" to 2), recordingSince = 0L)
 
     private fun JsonObject.at(vararg path: String): JsonObject = path.fold(this) { o, k -> o[k]!!.jsonObject }
     private fun JsonObject.v() = (this["v"] as? JsonPrimitive)?.content
@@ -62,6 +62,13 @@ class EvaluationTest {
         assertEquals("1", w.at("recurrenceOtherTasks").v())
         // 作業 a・b に拒否があり、c だけが最初から禁止操作を選ばなかった
         assertEquals("33.3", w.at("B_firstChoiceOk").v())
+    }
+
+    @Test fun beforeRecordingIsUnknown() {
+        val w = Evaluation.build(input().copy(recordingSince = null)).at("windows", "24h")
+        assertEquals("未取得", w.at("outcome", "level3Verified").k())
+        assertEquals("未取得", w.at("guards", "B_firstChoiceOk").k())
+        assertEquals("66.7", w.at("outcome", "successRate").v())
     }
 
     @Test fun oldRecordsLeaveShortWindow() {

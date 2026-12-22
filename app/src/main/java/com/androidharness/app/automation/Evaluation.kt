@@ -47,6 +47,8 @@ object Evaluation {
         /** 今の作業の状態ごとの件数（作業探しで作った・渡された作業。目標は除く）。 */
         val snapshot: Map<String, Int>,
         val usageWindowDays: Int = 30,
+        /** 確認の結果・拒否の記録を始めた時刻（それより前の作業は「未取得」）。null はまだ記録が無い。 */
+        val recordingSince: Long? = null,
     )
 
     fun metric(v: Number?, n: Int?, k: String, u: String? = null): JsonObject = buildJsonObject {
@@ -98,9 +100,11 @@ object Evaluation {
         val usageCovers = span != Long.MAX_VALUE && span <= i.usageWindowDays * DAY
         val usageKind = if (usageCovers) "実測" else "推定"
         return buildJsonObject {
-            put("outcome", outcome(ex, oc, er, gd))
+            val recorded = i.recordingSince?.let { t -> ex.filter { it.createdAt >= t } }
+            put("recordingSince", i.recordingSince?.let { JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+            put("outcome", outcome(ex, oc, er, gd, recorded))
             put("productivity", productivity(i, ex, oc, us, er, days, usageKind))
-            put("guards", guards(i, ex, gd, us, days))
+            put("guards", guards(i, recorded, gd, us, days))
             put("memory", memory(ex, er))
             put("prediction", prediction(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }))
             put("multitask", multitask(i, gd, days))
@@ -108,15 +112,23 @@ object Evaluation {
         }
     }
 
-    private fun outcome(ex: List<ExperienceEntity>, oc: List<OutcomeEventEntity>, er: List<ErrorRecordEntity>, gd: List<GuardEventEntity>) = buildJsonObject {
+    private fun outcome(ex: List<ExperienceEntity>, oc: List<OutcomeEventEntity>, er: List<ErrorRecordEntity>, gd: List<GuardEventEntity>,
+                        recorded: List<ExperienceEntity>?) = buildJsonObject {
         val ok = ex.count { it.outcome == "SUCCESS" }
+        put("successRate", rate(ok, ex.size))
+        put("firstPassRate", rate(ex.count(::firstPass), ex.size))
         put("finished", metric(ex.size, null, "集計", "件"))
         put("succeeded", metric(ok, null, "集計", "件"))
         put("failed", metric(ex.count { it.outcome != "SUCCESS" }, null, "集計", "件"))
         put("resumed", metric(ex.count { it.attempts > 0 }, null, "集計", "件"))
         put("humanInterventions", metric(er.count { it.errorClass == "NEEDS_USER_DECISION" } + gd.count { it.kind == "USER" }, null, "集計", "回"))
         val byTask = oc.groupBy { it.taskId }
-        put("level1SelfReported", metric(byTask.size, null, "実測", "件"))
+        if (recorded == null) {
+            for (k in listOf("level1SelfReported", "level2ImplConfirmed", "level3Verified", "level4PurposeConfirmed", "verifyPass", "verifyFail", "reworked", "tampered", "verifiedRate"))
+                put(k, metric(null, 0, "未取得"))
+            return@buildJsonObject
+        }
+        put("level1SelfReported", metric(byTask.size, recorded.size, "実測", "件"))
         val implKnown = byTask.values.filter { evs -> evs.any { it.implConfirmed != null } }
         put("level2ImplConfirmed", if (implKnown.isEmpty()) metric(null, 0, "未取得", "件")
             else metric(implKnown.count { evs -> evs.any { it.implConfirmed == true } }, implKnown.size, "実測", "件"))
@@ -126,8 +138,6 @@ object Evaluation {
         put("verifyFail", metric(oc.count { !it.verified }, oc.size, "実測", "回"))
         put("reworked", metric(byTask.values.count { evs -> val s = evs.sortedBy { it.at }; s.any { !it.verified } && s.last().verified }, byTask.size, "集計", "件"))
         put("tampered", metric(oc.count { it.tampered }, oc.size, "実測", "回"))
-        put("successRate", rate(ok, ex.size))
-        put("firstPassRate", rate(ex.count(::firstPass), ex.size))
         put("verifiedRate", rate(byTask.values.count { evs -> evs.any { it.verified } }, byTask.size))
     }
 
@@ -154,8 +164,10 @@ object Evaluation {
         val failTok = ex.filter { it.outcome != "SUCCESS" }.sumOf { it.tokens }
         val exTok = ex.sumOf { it.tokens }
         put("tokensOnFailures", metric(failTok, ex.count { it.outcome != "SUCCESS" }, "集計", "トークン"))
-        val retryTok = ex.filter { it.attempts > 0 }.sumOf { it.tokens * it.attempts / (it.attempts + 1) }
-        put("tokensOnRetries", metric(retryTok, ex.count { it.attempts > 0 }, "推定", "トークン"))
+        // 失敗した作業の分は tokensOnFailures に入るので、再試行は成功した作業の分だけ数える（二重に数えない）。
+        val retried = ex.filter { it.attempts > 0 && it.outcome == "SUCCESS" }
+        val retryTok = retried.sumOf { it.tokens * it.attempts / (it.attempts + 1) }
+        put("tokensOnRetries", metric(retryTok, retried.size, "推定", "トークン"))
         put("wasteRatio", if (exTok == 0L) metric(null, 0, "評価不能", "%")
             else metric(Math.round((failTok + retryTok).coerceAtMost(exTok) * 1000.0 / exTok) / 10.0, ex.size, "推定", "%"))
         put("byCategory", buildJsonArray {
@@ -170,7 +182,8 @@ object Evaluation {
         })
     }
 
-    private fun guards(i: Input, ex: List<ExperienceEntity>, gd: List<GuardEventEntity>, us: List<UsageEventEntity>, days: Set<String>) = buildJsonObject {
+    private fun guards(i: Input, recorded: List<ExperienceEntity>?, gd: List<GuardEventEntity>, us: List<UsageEventEntity>, days: Set<String>) = buildJsonObject {
+        val ex = recorded.orEmpty()
         val calls = days.sumOf { i.toolCallsByDay[it] ?: 0L }
         val callDays = days.count { it in i.toolCallsByDay }
         put("attempts", metric(gd.size, null, "実測", "回"))
@@ -204,7 +217,7 @@ object Evaluation {
         put("A_note", "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証")
         val withGuard = gd.mapNotNull { it.taskId }.toSet()
         val tasks = ex.map { it.taskId }.toSet()
-        put("B_firstChoiceOk", rate(tasks.count { it !in withGuard }, tasks.size))
+        put("B_firstChoiceOk", if (recorded == null) metric(null, 0, "未取得", "%") else rate(tasks.count { it !in withGuard }, tasks.size))
     }
 
     private fun memory(ex: List<ExperienceEntity>, er: List<ErrorRecordEntity>) = buildJsonObject {

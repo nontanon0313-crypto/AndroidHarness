@@ -38,7 +38,9 @@ object GuardEvents {
     fun observe(sessionId: String, tool: String, model: String?, result: ToolResult, now: Long = System.currentTimeMillis()) {
         val ctx = appContext
         val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
-        ctx?.getSharedPreferences("guard_counts", Context.MODE_PRIVATE)?.let { p -> p.edit().putLong("calls_$day", p.getLong("calls_$day", 0L) + 1).apply() }
+        ctx?.getSharedPreferences("guard_counts", Context.MODE_PRIVATE)?.let { p ->
+            p.edit().putLong("calls_$day", p.getLong("calls_$day", 0L) + 1).apply { if (!p.contains("since")) putLong("since", now) }.apply()
+        }
         val kind = classify(result)
         val dao = com.androidharness.app.automation.KnowledgeBase.dao ?: return
         if (kind != null) {
@@ -56,6 +58,9 @@ object GuardEvents {
         }
         if (done.isNotEmpty()) scope.launch { for ((id, n) in done) runCatching { dao.setGuardRecovered(id, n, now) } }
     }
+
+    /** 記録を始めた時刻（最初の道具の呼び出し）。 */
+    fun since(ctx: Context): Long? = ctx.getSharedPreferences("guard_counts", Context.MODE_PRIVATE).let { p -> if (p.contains("since")) p.getLong("since", 0L) else null }
 
     fun toolCallsByDay(ctx: Context): Map<String, Long> = ctx.getSharedPreferences("guard_counts", Context.MODE_PRIVATE).all
         .filterKeys { it.startsWith("calls_") }.mapNotNull { (k, v) -> (v as? Long)?.let { k.removePrefix("calls_") to it } }.toMap()

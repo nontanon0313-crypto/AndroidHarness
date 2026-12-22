@@ -28,6 +28,7 @@ object EvaluationCollector {
             concByDay = conc,
             discoveryLog = Discovery(app).log(),
             snapshot = tasks.groupingBy { it.progressState }.eachCount(),
+            recordingSince = com.androidharness.app.agent.GuardEvents.since(app),
         )
         return Evaluation.build(input)
     }
