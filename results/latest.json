@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T10:47:13.918931+09:00",
+    "generatedAt": "2026-12-22T10:47:21.261098+09:00",
     "appSha": "1720332",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 263,
     "learned": 249,
     "health": {
-        "lastTick": 1797904033515,
+        "lastTick": 1797904040913,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -426,10 +426,10 @@
         "GOAL_MID goal-mid-2a63b8de 未着手 親=goal-rsi 点=0.58 タスク実行結果自動分析とレポート生成"
     ],
     "textSimilarity": 0.17999999225139618,
-    "knowledgeCount": 695,
-    "knowledgeByStatus": "ACTIVE=611 RETIRED=47 SUSPECT=37",
-    "linkCount": 1179,
-    "linksByRelation": "CONTRADICTS=88 DERIVED_FROM=481 SIMILAR=526 SOLVES=84",
+    "knowledgeCount": 697,
+    "knowledgeByStatus": "ACTIVE=613 RETIRED=47 SUSPECT=37",
+    "linkCount": 1201,
+    "linksByRelation": "CONTRADICTS=88 DERIVED_FROM=483 SIMILAR=539 SOLVES=91",
     "contradictions": [
         "k-6915396f ⇔ k-a69fb05e（根拠 auto-b02ceed8@1797892727207）",
         "k-b462f09b ⇔ k-77c64453（根拠 auto-4152d295@1797900596676）",
@@ -443,6 +443,8 @@
         "k-9ec0e831 ⇔ k-02fb7be3（根拠 selfdiag-12220738@1797893020246）"
     ],
     "knowledge": [
+        "k-8fed8128 ACTIVE FACT c=0.30 0/0 [CODE 統合テスト test_integration_loop] tests/test_integration_loop.py の冒頭 docstring に「依存関係の判別結果（モック漏れ／実装不足の記録）」見出しと「- World: …」各行を置いて記録する。",
+        "k-1392758c ACTIVE PITFALL c=0.30 0/0 [CODE 統合テスト ci_build_result] ci_build_result {run_id:latest} は「nightly の実行が見つかりません」を返し続け、Interrupted も含む。再照会せず shell の python3 -m unittest で検証する。",
         "k-8018c917 ACTIVE PROCEDURE c=0.30 0/0 [CODE モック依存・World/Agent/EmotionState] モック漏れか実装不足かの判別は tests/ 該当ファイルの docstring に「依存関係の判別結果（モック漏れ／実装不足の記録）」として World/Agent/EmotionState ごとに 1 行書く。",
         "k-239778f4 ACTIVE PROCEDURE c=0.30 0/0 [CODE 統合テスト・tests/test_integration_loop.py] 単一ファイルだけ通す確認は python3 -m unittest discover -s tests -p 'test_integ*.py' -v、全体回帰は discover -s tests を grep -E \"^(OK|FAILED|Ran)\" で要約する。",
         "k-277e8bbb ACTIVE PITFALL c=0.30 0/0 [CODE 統合テストのモック依存・ci_build_result] ci_build_result の run_id=latest は「nightly の実行が見つかりません」を返し続ける。nightly run は存在せず、確認は shell の unittest 実行に切り替える。繰り返しでトークン上限に達した。",
@@ -590,9 +592,7 @@
         "k-7eff946c ACTIVE PITFALL c=0.53 3/4 [CODE edit_file] edit_file で old_string not found が発生した際、推測で修正せず必ず read_file で現在のファイル内容を確認し、インデントや改行コードを含めて正確に指定すること。特に複数行の置換は出力結果から直接コピーする。",
         "k-b7369564 SUSPECT PROCEDURE c=0.15 0/4 [CODE unittest discover ai -s -p] ai ディレクトリ内のテストを実行するには python3 -m unittest discover -s ai -p '*_test.py' を使用する。",
         "k-19909560 ACTIVE FACT c=0.30 1/2 [CODE World.step _increment_time] World.step のシグネチャは `def step(self, dt: float) -> None:` にし、戻り値は None。内部では `_increment_time(dt)` と状態更新を呼ぶだけにする。テストは step 呼び出し後の `world.time` 増加を assertEqual で確認する。",
-        "k-8dc97e00 ACTIVE PITFALL c=0.30 1/2 [CODE emotion.py _decay] テストで \"def _decay(self, dt: float):\" が存在しないと失敗する。メソッド名・引数の型アノテーションを正確に実装し、ファイルに保存されたことを確認しないと検証に通らない。",
-        "k-189fc5f8 ACTIVE PITFALL c=0.40 2/4 [CODE unittest world/visualization.py] 目的のコマンド `python3 -m unittest tests/test_map_to_ascii.py` は tests 配下から CWD 基準で解決されるため、package 化してない world モジュールの相対位置に依存する。実行前には tests 側で sys.path に workspace ルートを insert するか cd してから実行する",
-        "k-17c56076 ACTIVE PITFALL c=0.30 2/2 [CODE test_introspection.py unittest] unittest 実行時にモジュール検索パスが期待通りでないと `ImportError` が起きる。`python -c \"import sys; sys.path.insert(0, '.'); import introspection ...\"` のように実行ディレクトリを PYTHONPATH の先頭に追加してからテストを走らせると安定する。"
+        "k-8dc97e00 ACTIVE PITFALL c=0.30 1/2 [CODE emotion.py _decay] テストで \"def _decay(self, dt: float):\" が存在しないと失敗する。メソッド名・引数の型アノテーションを正確に実装し、ファイルに保存されたことを確認しないと検証に通らない。"
     ],
     "retrievals": [
         "auto-b662aa73 結果=作業中 入れた=k-4a128dd7:KEYWORD+GOAL+LINK,k-626d4b17:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-ab71770d:TRIAL 除外=種類が違う=3,矛盾で負け=50 候補=k-32743fac:KEYWORD+GOAL+LINK,k-39034084:KEYWORD+GOAL+LINK,k-4a128dd7:KEYWORD+GOAL+LINK,k-626d4b17:KEYWORD+GOAL,k-8c942c17:GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-c21c91c3:KEYWORD+GOAL+LINK,k-880e5325:KEYWORD+GOAL+LINK,k-d63e8c2b:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-1071224e:KEYWORD+GOAL",
