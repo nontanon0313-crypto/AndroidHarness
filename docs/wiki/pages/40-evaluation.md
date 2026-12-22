@@ -1,0 +1,25 @@
+---
+id: evaluation
+title: 評価基盤
+category: 評価と進捗
+order: 40
+files: [app/src/main/java/com/androidharness/app/automation/Evaluation.kt, app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt]
+docs: [docs/autonomy/EVALUATION_DESIGN.md]
+related: [progress, prediction, memory, guardrails]
+taskMatch: [評価]
+features:
+  - 成果を 4 段階（自己申告・実装の確認・検証の合格・目的の達成）に分ける | 検証済み | 目的の達成は未検証
+  - 生産性・禁止操作・記憶・予測・自律性・並列・モデル別を期間別に集計 | 検証済み | ダッシュボードの評価の節
+  - 実行の履歴（累積の試行）・リスク予測 | 実装済み | 12/22 から記録。件数待ち
+  - 各値にデータの種類（実測・集計・推定・未取得・未検証・評価不能）と件数 | 検証済み | 
+  - 外部 AI（ChatGPT・Claude 有料版）との比較 | 一部 | 枠のみ・未測定
+---
+評価の定義と計算式は [docs/autonomy/EVALUATION_DESIGN.md] にあります。数字は**ダッシュボード**の「評価」の節で見られます。
+
+```mermaid
+flowchart LR
+  R[実行・確認・拒否・呼び出し] --> DB[(outcome_events・guard_events・<br/>run_events・usage_events・経験・予測)]
+  DB --> E[Evaluation：プログラムで集計<br/>AI は呼ばない]
+  E --> J[results/latest.json の evaluation]
+  J --> D[ダッシュボード]
+```

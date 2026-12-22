@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AndroidHarness 仕様</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#121417);--card:light-dark(#fff,#1b1e22);--ink:light-dark(#15171a,#e9ebee);--sub:light-dark(#5b616b,#a3a9b3);--line:light-dark(#e2e5ea,#2c3036);--acc:#ff4f00;--link:light-dark(#0b5fd6,#7fb0ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+header b{font-size:17px;white-space:nowrap}
+header input{flex:1;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+header a.dash{white-space:nowrap;font-size:14px}
+#menu{display:none;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:20px}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr) 220px;max-width:1400px;margin:auto}
+nav{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:12px;border-right:1px solid var(--line)}
+nav h4{margin:14px 0 4px;font-size:13px;color:var(--sub)}
+nav a{display:block;padding:5px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+nav a.on{background:var(--acc);color:#fff}
+main{padding:18px 22px 60px}
+aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:18px 12px;font-size:13px;border-left:1px solid var(--line)}
+aside a{display:block;text-decoration:none;color:var(--sub);padding:2px 0}
+.crumb{font-size:13px;color:var(--sub)}
+h1{font-size:30px;line-height:1.2;margin:6px 0 4px}
+h2{margin-top:30px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.meta{font-size:13px;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+pre{overflow-x:auto;background:var(--card);padding:10px;border-radius:8px;border:1px solid var(--line)}code{overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.st{display:inline-block;font-size:12px;padding:0 8px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.s-検証済み{color:light-dark(#0b7a3b,#5cd68a)}.s-実装済み{color:light-dark(#0b5fd6,#7fb0ff)}.s-一部,.s-設計のみ{color:light-dark(#9a6700,#e8c15a)}
+.s-未実装,.s-構想{color:light-dark(#8a8f98,#9aa0aa)}.s-未確認{color:light-dark(#b3261e,#ff8a80)}
+.warn{color:light-dark(#b3261e,#ff8a80)}
+.mermaid{background:light-dark(#fff,#1b1e22);border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;cursor:zoom-in;text-align:center}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:20;overflow:auto;padding:20px;cursor:zoom-out}
+#zoom div{background:var(--card);border-radius:12px;padding:16px;min-width:max-content}
+#zoom svg{max-width:none!important;width:auto;height:auto;transform-origin:0 0}
+.hits a{display:block;padding:6px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.hits small{display:block;color:var(--sub)}
+@media(max-width:1100px){.wrap{grid-template-columns:250px minmax(0,1fr)}aside{display:none}}
+@media(max-width:760px){.wrap{display:block}#menu{display:block}nav{display:none;position:fixed;top:58px;left:0;right:0;bottom:0;background:var(--bg);z-index:6;height:auto}nav.open{display:block}main{padding:14px}h1{font-size:24px}header a.dash{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><button id="menu" aria-label="目次を開く">☰</button><b>AndroidHarness 仕様</b><input id="q" type="search" placeholder="キーワードで検索（例：再開、記憶、ガード）" aria-label="検索"><a class="dash" href="../">ダッシュボード</a></header>
+<div class="wrap"><nav id="nav"></nav><main id="main">読み込み中…</main><aside id="toc"></aside></div>
+<div id="zoom" role="dialog" aria-label="図の拡大"><div id="zoomin"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({startOnLoad:false,theme:dark?'dark':'default',securityLevel:'strict',flowchart:{htmlLabels:true}});
+let D=null,LJ=null,mid=0;
+const fmt=s=>s?new Date(s).toLocaleString('ja-JP'):'－';
+const st=s=>`<span class="st s-${esc(s)}">${esc(s)}</span>`;
+const CAT_ORDER=['全体','自律エージェント','安全','基盤','画面','評価と進捗','設計書・手順書（原文）','元のアプリの解説（英語・自律化の前）'];
+function navHtml(cur){
+  const g={};D.pages.forEach(p=>(g[p.category]=g[p.category]||[]).push(p));
+  const cats=Object.keys(g).sort((a,b)=>(CAT_ORDER.indexOf(a)+99)%999-(CAT_ORDER.indexOf(b)+99)%999);
+  return `<a href="#home" class="${cur==='home'?'on':''}">はじめに</a>`+cats.map(c=>`<h4>${esc(c)}</h4>`+g[c].sort((a,b)=>a.order-b.order).map(p=>`<a href="#${esc(p.id)}" class="${p.id===cur?'on':''}">${esc(p.title)}</a>`).join('')).join('');
+}
+function md(text){return DOMPurify.sanitize(marked.parse(text||''),{ADD_TAGS:['pre'],ADD_ATTR:['class']})}
+function prepMermaid(root){
+  root.querySelectorAll('pre code.language-mermaid').forEach(c=>{const d=document.createElement('div');d.className='mermaid';d.dataset.src=c.textContent;d.textContent=c.textContent;c.parentElement.replaceWith(d)});
+}
+async function drawMermaid(root){
+  for(const d of root.querySelectorAll('.mermaid')){try{const {svg}=await mermaid.render('m'+(mid++),d.dataset.src);d.innerHTML=svg}catch(e){d.innerHTML='<span class="warn">図を描けませんでした</span>'}}
+}
+function toc(root){
+  const hs=[...root.querySelectorAll('h2,h3')];hs.forEach((h,i)=>h.id='h'+i);
+  $('toc').innerHTML=hs.length?'<b>このページの目次</b>'+hs.map(h=>`<a href="javascript:void 0" data-h="${h.id}" style="padding-left:${h.tagName==='H3'?12:0}px">${esc(h.textContent)}</a>`).join(''):'';
+}
+function relatedTasks(p){
+  if(!p.taskMatch||!p.taskMatch.length)return '';
+  if(!LJ)return `<div class="card"><b>関連する作業</b><p class="meta">端末の書き戻しを読み込み中…</p></div>`;
+  const rows=(LJ.goals||[]).map(g=>{const m=g.match(/^(\S+) (\S+) (\S+) 親=(\S+) 点=(\S+) (.*)$/);return m?{kind:m[1],state:m[3],title:m[6]}:null}).filter(Boolean)
+    .filter(r=>p.taskMatch.some(k=>r.kind===k||r.title.includes(k)));
+  return `<div class="card"><b>関連する作業（端末の最新の書き戻し ${fmt(LJ.generatedAt)}）</b>`+(rows.length?'<ul>'+rows.slice(0,15).map(r=>`<li>${esc(r.state)}：${esc(r.title)}</li>`).join('')+'</ul>':'<p class="meta">書き戻しに載っている作業の中には見当たりません（書き戻しは直近の作業だけを載せます）</p>')+`<p class="meta">全体の状況は <a href="../">ダッシュボード</a> と端末の「タスクの進捗」で見られます。</p></div>`;
+}
+function specExtras(p){
+  let h='';
+  if(p.features&&p.features.length)h+=`<h2>機能と実装の状態</h2><div class="scroll"><table><tr><th>機能</th><th>状態</th><th>根拠・補足</th></tr>`+p.features.map(f=>`<tr><td>${esc(f.name)}</td><td>${st(f.status)}</td><td>${esc(f.evidence)}</td></tr>`).join('')+`</table></div><p class="meta">状態：検証済み＝端末で動作を確かめた／実装済み＝コードはあるが動作の確認が十分でない／一部／設計のみ／未実装／構想／未確認。</p>`;
+  if(p.auto==='database'&&p.tables)h+=`<h2>表の一覧（コードから自動生成・版 ${esc(p.dbVersion)}）</h2><div class="scroll"><table><tr><th>表</th><th>エンティティ</th><th>説明</th></tr>`+p.tables.map(t=>`<tr><td><code>${esc(t.table)}</code></td><td>${esc(t.entity)}</td><td>${esc(t.doc)}</td></tr>`).join('')+'</table></div>';
+  if(p.files&&p.files.length)h+=`<h2>実装ファイル</h2><ul>`+p.files.map(f=>`<li><a href="${esc(f.url)}">${esc(f.path)}</a> <span class="meta">${f.exists?'最終更新 '+fmt(f.lastCommit):''}</span>${f.exists?'':' <span class="warn">存在しない（仕様が古い）</span>'}${f.newerThanPage?' <span class="warn">このページより新しい変更あり</span>':''}</li>`).join('')+'</ul>';
+  if(p.stale&&p.stale.length)h+=`<p class="warn">このページの後に実装が ${p.stale.length} 件変わっています。仕様が古くなっていないか確認が必要です。</p>`;
+  if(p.docs&&p.docs.length)h+=`<h2>関連文書</h2><ul>`+p.docs.map(d=>`<li><a href="${d.id?'#'+esc(d.id):esc(d.url)}">${esc(d.path)}</a></li>`).join('')+'</ul>';
+  if(p.related&&p.related.length)h+=`<h2>関連する仕様</h2><p>`+p.related.map(r=>{const q=D.pages.find(x=>x.id===r);return q?`<a href="#${esc(r)}">${esc(q.title)}</a>`:''}).join('・')+'</p>';
+  return h;
+}
+function progressHtml(){
+  if(!LJ)return '<p class="meta">端末の書き戻しを読み込み中…</p>';
+  const gs=(LJ.goals||[]).map(g=>{const m=g.match(/^(\S+) (\S+) (\S+) 親=(\S+) 点=(\S+) (.*)$/);return m?{kind:m[1],id:m[2],state:m[3],parent:m[4],title:m[6]}:null}).filter(Boolean);
+  const goals=gs.filter(g=>g.kind.startsWith('GOAL'));
+  const ev=LJ.evaluation,cov=ev&&ev.coverage||[];
+  return `<p class="meta">端末の最新の書き戻し：${fmt(LJ.generatedAt)}（版 ${esc(LJ.appSha)}）</p><h2>目標と、その下の作業（書き戻しに載っている分）</h2><div class="scroll"><table><tr><th>目標</th><th>状態</th><th>完了</th><th>残り</th><th>失敗</th></tr>`+
+    goals.map(g=>{const k=gs.filter(t=>t.parent===g.id&&!t.kind.startsWith('GOAL'));return `<tr><td>${esc(g.title)}</td><td>${esc(g.state)}</td><td>${k.filter(t=>t.state==='完了').length}</td><td>${k.filter(t=>!['完了','失敗','却下'].includes(t.state)).length}</td><td>${k.filter(t=>t.state==='失敗').length}</td></tr>`}).join('')+'</table></div>'+
+    (cov.length?`<h2>評価項目の状態</h2><div class="scroll"><table><tr><th>項目</th><th>状態</th><th>理由</th></tr>`+cov.map(c=>`<tr><td>${esc(c.item)}</td><td>${esc(c.status)}</td><td>${esc(c.reason)}</td></tr>`).join('')+'</table></div>':'');
+}
+function home(){
+  const fs=D.pages.flatMap(p=>p.kind==='spec'?p.features:[]);const cnt={};fs.forEach(f=>cnt[f.status]=(cnt[f.status]||0)+1);
+  const stale=D.pages.filter(p=>p.stale&&p.stale.length);
+  return `<p class="crumb">ホーム</p><h1>AndroidHarness 仕様</h1><p class="meta">生成 ${fmt(D.generatedAt)}・コード ${esc(D.commit)}</p>
+  <p>Android 端末で動く AI エージェントの実行基盤を、自分で作業を見つけて進める自律エージェントに作り替えています。全体から詳細へ、左の目次の順に読めるようにしています。</p>
+  <div class="card"><b>まず読む</b><ol><li><a href="#overview">システム全体の概要</a></li><li><a href="#goal">開発の最終目標</a></li><li><a href="#architecture">アーキテクチャ</a></li><li><a href="#features">機能一覧と実装の状態</a></li><li><a href="#tasks">タスク管理</a>・<a href="#run">実行と確認</a></li></ol></div>
+  <div class="card"><b>機能の状態（${fs.length} 件）</b><p>${D.statuses.map(s=>cnt[s]?st(s)+' '+cnt[s]+' 件':'').filter(Boolean).join('　')}</p>${stale.length?`<p class="warn">実装がページより新しい仕様：${stale.map(p=>`<a href="#${esc(p.id)}">${esc(p.title)}</a>`).join('・')}</p>`:''}</div>
+  <div class="card"><b>このサイトの作り方</b><p class="meta">人が書くのは docs/wiki/pages の設計の意図・図・機能の状態だけです。設計書・手順書・元のアプリの解説は原文をそのまま表示し、実装ファイルの有無と更新日、DB の表、変更履歴はコードから自動で作ります。main が更新されるたびに作り直します。</p></div>`;
+}
+function featuresHtml(p){
+  const by={};p.features.forEach(f=>(by[f.status]=by[f.status]||[]).push(f));
+  return D.statuses.filter(s=>by[s]).map(s=>`<h2>${st(s)} ${by[s].length} 件</h2><div class="scroll"><table><tr><th>機能</th><th>ページ</th><th>根拠・補足</th></tr>`+by[s].map(f=>`<tr><td>${esc(f.name)}</td><td><a href="#${esc(f.page)}">${esc(f.pageTitle)}</a></td><td>${esc(f.evidence)}</td></tr>`).join('')+'</table></div>').join('');
+}
+async function show(){
+  const id=decodeURIComponent(location.hash.slice(1))||'home';
+  $('nav').innerHTML=navHtml(id);$('nav').classList.remove('open');
+  const q=$('q').value.trim();
+  if(q){search(q);return}
+  if(id==='home'){$('main').innerHTML=home();$('toc').innerHTML='';scrollTo(0,0);return}
+  const p=D.pages.find(x=>x.id===id);
+  if(!p){$('main').innerHTML='<p>ページが見つかりません。<a href="#home">はじめに</a></p>';return}
+  let body='';
+  if(p.kind==='features')body=featuresHtml(p);
+  else if(p.kind==='changelog')body='<div class="scroll"><table><tr><th>日時</th><th>コミット</th><th>内容</th></tr>'+p.commits.map(c=>`<tr><td>${esc(c.at)}</td><td><a href="https://github.com/nontanon0313-crypto/AndroidHarness/commit/${esc(c.sha)}">${esc(c.sha)}</a></td><td>${esc(c.subject)}</td></tr>`).join('')+'</table></div>';
+  else body=md(p.kind==='doc'?p.body.replace(/^# .*\n/,''):p.body);
+  const src=p.source?`<p class="meta">原文：<a href="${esc(p.sourceUrl)}">${esc(p.source)}</a>・最終更新 ${fmt(p.updated)}${p.kind==='doc'&&p.category.includes('英語')?'・自律化の前に書かれた解説で、今の動きと違う部分があります':''}</p>`:'';
+  $('main').innerHTML=`<p class="crumb"><a href="#home">ホーム</a> › ${esc(p.category)} › ${esc(p.title)}</p><h1>${esc(p.title)}</h1>${src}`+(p.kind==='spec'?relatedTasks(p):'')+`<div id="body">${body}</div>`+(p.auto==='progress'?progressHtml():'')+(p.kind==='spec'?specExtras(p):'');
+  prepMermaid($('main'));toc($('main'));scrollTo(0,0);await drawMermaid($('main'));
+}
+function search(q){
+  const ws=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits=D.pages.map(p=>{const text=(p.title+' '+(p.body||'')+' '+(p.features||[]).map(f=>f.name+' '+f.evidence).join(' ')).toLowerCase();
+    const score=ws.every(w=>text.includes(w))?ws.reduce((a,w)=>a+text.split(w).length-1+(p.title.toLowerCase().includes(w)?20:0),0):0;
+    const i=text.indexOf(ws[0]);return {p,score,snip:i>=0?text.slice(Math.max(0,i-40),i+80):''}}).filter(h=>h.score>0).sort((a,b)=>b.score-a.score);
+  $('main').innerHTML=`<p class="crumb"><a href="#home">ホーム</a> › 検索</p><h1>「${esc(q)}」の検索結果（${hits.length} 件）</h1><div class="hits">`+hits.slice(0,40).map(h=>`<a href="#${esc(h.p.id)}" data-clear="1">${esc(h.p.title)}<small>${esc(h.p.category)}・…${esc(h.snip)}…</small></a>`).join('')+'</div>';
+  $('toc').innerHTML='';
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-h]');if(t){document.getElementById(t.dataset.h).scrollIntoView({behavior:'smooth'});return}
+  if(e.target.closest('[data-clear]'))$('q').value='';
+  const m=e.target.closest('.mermaid');if(m&&m.querySelector('svg')){$('zoomin').innerHTML=m.innerHTML;const s=$('zoomin').querySelector('svg');s.removeAttribute('style');s.style.width=Math.max(900,s.viewBox.baseVal.width*1.6)+'px';$('zoom').style.display='block';return}
+  if(e.target.closest('#zoom'))$('zoom').style.display='none';
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').style.display='none'});
+$('menu').addEventListener('click',()=>$('nav').classList.toggle('open'));
+let timer;$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(show,250)});
+addEventListener('hashchange',()=>{show()});
+(async()=>{
+  try{D=await (await fetch('data.json',{cache:'no-store'})).json()}catch(e){$('main').textContent='仕様のデータを読めませんでした';return}
+  await show();
+  try{LJ=await (await fetch('../results/latest.json?t='+Date.now(),{cache:'no-store'})).json();const id=location.hash.slice(1);const p=D.pages.find(x=>x.id===id);if(p&&(p.taskMatch&&p.taskMatch.length||p.auto==='progress'))show()}catch(e){}
+})();
+}
+</script></body></html>

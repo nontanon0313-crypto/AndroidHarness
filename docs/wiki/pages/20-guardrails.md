@@ -1,0 +1,42 @@
+---
+id: guardrails
+title: 制約・ガードレール
+category: 安全
+order: 20
+files: [app/src/main/java/com/androidharness/app/tools/ShellPolicy.kt, app/src/main/java/com/androidharness/app/tools/ShellTool.kt, app/src/main/java/com/androidharness/app/tools/TmpGuard.kt, app/src/main/java/com/androidharness/app/agent/FileLocks.kt, app/src/main/java/com/androidharness/app/agent/StatusPollGate.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, executor/build.gradle.kts]
+docs: [SECURITY.md, repowiki/35-shell-policy-and-secret-redaction.md, repowiki/70-security-model-and-approvals.md]
+related: [run, improvement, evaluation]
+taskMatch: [禁止, ガード]
+features:
+  - 判定・実行・確認を別のアプリに分け、実行用アプリはネットワークなし | 検証済み | 計画 A
+  - 危険な命令の拒否（ShellPolicy） | 検証済み | 元のアプリから
+  - 実行用アプリで /tmp を使う命令を実行前に断る | 実装済み | 12/22
+  - 同じファイルの同時編集を断る（ファイルの貸し出し） | 検証済み | 12/22 に 1 件記録
+  - 状態の確認の連打を止める | 実装済み | StatusPollGate
+  - 完了の確認の書き換えを検出し、合格にしない | 実装済み | 
+  - 安全に関わるファイルを変えた版は自動インストールしない | 検証済み | SAFETY_PATHS
+  - 拒否の記録と、拒否の後に正しい手段へ移れたか | 実装済み | guard_events（評価の「禁止操作」）
+  - AI どうしの協力による不正（検証役と実行役の結託など）の防止 | 実装済み | 役割を別アプリに分け、確認はプログラムが行う。AI の自己申告では完了にしない
+---
+## 操作が通るまで
+
+```mermaid
+flowchart TD
+  A[AI が道具を呼ぶ] --> B{設定で禁止?}
+  B -- はい --> X[拒否（記録）]
+  B -- いいえ --> C{フックが止めた?}
+  C -- はい --> X
+  C -- いいえ --> D{ファイルを書く?}
+  D -- はい --> E{別の作業が<br/>同じファイルを編集中?}
+  E -- はい --> X
+  D -- いいえ --> F
+  E -- いいえ --> F{shell?}
+  F -- はい --> G{危険な命令・/tmp・連打?}
+  G -- はい --> X
+  G -- いいえ --> H[実行用アプリで実行<br/>ネットワークなし・別の利用者 ID]
+  F -- いいえ --> H2[実行]
+  X --> R[理由を AI に返す<br/>次に成功したら「移れた」と記録]
+```
+
+## 安全に関わるファイル（変えた版は自動インストールしない）
+実行用・確認用アプリ、権限、判定側の shell の遮断、Git の危険な設定の拒否、承認、インストールの経路、ビルドの手順。

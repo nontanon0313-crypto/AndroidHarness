@@ -1,0 +1,47 @@
+---
+id: architecture
+title: システムアーキテクチャ
+category: 全体
+order: 3
+files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/java/com/androidharness/app/agent/AgentEngine.kt, app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt, app/src/main/java/com/androidharness/app/automation/Discovery.kt, app/src/main/java/com/androidharness/app/automation/ModelScout.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt, app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/Predictor.kt, app/src/main/java/com/androidharness/app/automation/Evaluation.kt]
+docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
+related: [overview, tasks, memory, models]
+features:
+  - 主要な部品の構成（下の図） | 実装済み | コードの対応は「実装ファイル」
+---
+## 主要な部品
+
+```mermaid
+flowchart TB
+  subgraph 見回り[見回り（15 分ごと）Housekeeping]
+    H1[止まった実行の回復]
+    H2[使用量の上限の監視・モデル探し]
+    H3[自己診断 SelfDiagnosis]
+  end
+  D[作業探し Discovery] --> W
+  W[作業選び・再開 WorkResumptionManager] --> R[実行の管理 RunManager]
+  R --> A[AI と道具の繰り返し AgentEngine]
+  A --> T[道具（shell・ファイル・Git など）]
+  A --> LLM[提供元への依頼]
+  R --> CV[完了の確認 CompletionVerifier]
+  R --> X[経験の記録 ExperienceRecorder]
+  X --> K[知識 KnowledgeBase / Learner]
+  X --> PR[予測の答え合わせ Predictor]
+  K --> A
+  MS[モデル探し ModelScout] --> W
+  RR[書き戻し ResultsReporter] --> EV[評価の集計 Evaluation]
+  見回り --> W
+```
+
+| 部品 | 役割 |
+|---|---|
+| AgentEngine | AI への依頼と道具の実行を繰り返す中心の仕組み（元のアプリから） |
+| RunManager | 1 回の実行の開始・終了・中断・完了の確認 |
+| WorkResumptionManager | 次に動かす作業を選び、モデルを割り当てて始める |
+| Discovery | 目標に向けた次の作業を探して登録する |
+| Housekeeping | 15 分ごとの見回り（回復・上限の監視・自己診断） |
+| ModelScout | 使えるモデルを全部試し、強い順に並べる |
+| KnowledgeBase / Learner | 経験から知識を作り、次の作業に渡す |
+| Predictor | 作業の前に結果とリスクを予測し、後で答え合わせする |
+| Evaluation | 成果・効率・判断を集計する（AI は呼ばない） |
+| ResultsReporter | 状態と評価を GitHub に書き戻す |

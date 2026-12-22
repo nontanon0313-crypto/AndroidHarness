@@ -1,0 +1,36 @@
+---
+id: memory
+title: 記憶・学習
+category: 自律エージェント
+order: 12
+files: [app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/SelfModel.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/agent/Blackboard.kt]
+docs: [docs/autonomy/MEMORY_DESIGN.md]
+related: [run, prediction, improvement, evaluation]
+taskMatch: [記憶, 知識, 学習]
+features:
+  - 作業の経験（結果・トークン・時間・誤り）を記録 | 検証済み | experiences
+  - 経験から知識（事実・手順・落とし穴・判断の決まり）を作る | 検証済み | Learner
+  - 複数の道筋（言葉・文の似かた・目標・実績・つながり・試し）で知識を探して渡す | 実装済み | KnowledgeBase.forTask
+  - 対照群（4 件に 1 件は知識を渡さない）で効果を測る | 実装済み | 評価の「記憶の効果」
+  - 矛盾する知識の扱い・有効期限 | 実装済み | MEMORY_DESIGN の M3〜M5
+  - 同じ目標の作業どうしの掲示板（完了・不合格・打ち切りを共有） | 実装済み | 12/22 追加。書けるのはハーネスだけ
+  - 記憶で同じ失敗を防げているか | 未確認 | 12/22 の評価では、渡しても渡さなくても再発率が同じ（23%）
+---
+## 記憶の保存と再利用
+
+```mermaid
+flowchart LR
+  R[作業が終わる] --> X[経験を記録]
+  X --> L[Learner が知識を作る<br/>事実・手順・落とし穴・判断の決まり]
+  L --> K[(知識)]
+  N[次の作業が始まる] --> S[知識を探す<br/>言葉・文の似かた・目標・実績・つながり・試し]
+  K --> S
+  S --> C{対照群?<br/>4 件に 1 件}
+  C -- はい --> Z[渡さない]
+  C -- いいえ --> I[最初の指示に入れる]
+  I --> O[結果で知識の確からしさを更新]
+  B[(掲示板<br/>同じ目標の完了・不合格)] --> I
+```
+
+- 鍵やパスワードらしい文字列は、知識にする前に伏せます。
+- 知識は AI が勝手に書き換えられません。作るのは Learner（決まった手順で AI に経験をまとめさせ、形を検査したものだけ保存）です。

@@ -1,0 +1,50 @@
+---
+id: run
+title: 実行・完了の確認・中断と再開
+category: 自律エージェント
+order: 11
+files: [app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt, app/src/main/java/com/androidharness/app/agent/OutputLoopDetector.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]
+docs: [repowiki/15-run-lifecycle-recovery-and-verification.md]
+related: [tasks, guardrails, evaluation]
+features:
+  - 完了の確認はプログラムで行い、命令は確認用アプリで実行する | 検証済み | outcome_events に記録
+  - 確認の内容が実行中に書き換えられたら合格にしない | 実装済み | 書き換えの検出（tampered）
+  - 1 作業の使用量の上限（150 万トークン）で中断し、30 分後に別のモデルで続ける（最大 2 回） | 実装済み | 12/22 に 6 時間待ちから変更
+  - 返答の繰り返しを検出して止め、3 分後に別のモデルで再開 | 実装済み | OutputLoopDetector・ModelAvoid
+  - 直らない不合格（確認の命令が環境で動かない・同じ不合格が 2 回）は打ち切る | 実装済み | VerifyRepeat
+  - 止まった実行を見回りが見つけて再開する | 検証済み | Housekeeping.recoverStalls
+---
+## 1 回の実行
+
+```mermaid
+sequenceDiagram
+  participant W as 作業選び
+  participant R as RunManager
+  participant A as AgentEngine
+  participant E as 実行用アプリ
+  participant V as 確認用アプリ
+  W->>R: 開始（作業・モデル）
+  loop 終わるまで
+    R->>A: AI に依頼
+    A->>E: 命令の実行（ネットワークなし）
+    E-->>A: 結果
+  end
+  A-->>R: 終わったと申告
+  R->>V: 完了の確認（ファイル・命令）
+  V-->>R: 合格 / 不合格
+  alt 合格
+    R->>R: 完了・経験を記録
+  else 不合格
+    R->>R: 理由を残して続ける／打ち切る
+  end
+```
+
+## 中断と再開
+
+| きっかけ | 何をするか |
+|---|---|
+| 使用量の上限（1 作業 150 万トークン） | 30 分後に別のモデルで続ける。2 回まで |
+| 返答の繰り返し | そのモデルを 24 時間避け、3 分後に再開 |
+| 確認に不合格 | 理由を次の指示に入れて続ける。同じ不合格が 2 回なら打ち切り |
+| 提供元の上限・障害 | 別のモデルへ切り替え。全部だめなら上限の監視がモデル探しをやり直す |
+| 実行が止まった | 15 分ごとの見回りが見つけて再開 |

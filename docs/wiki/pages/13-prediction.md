@@ -1,0 +1,28 @@
+---
+id: prediction
+title: 予測・リスク予測
+category: 自律エージェント
+order: 13
+files: [app/src/main/java/com/androidharness/app/automation/Predictor.kt, app/src/main/java/com/androidharness/app/automation/Evaluation.kt]
+docs: [docs/autonomy/PREDICTION_DESIGN.md, docs/autonomy/NEXT_PLAN_PREDICTION.md]
+related: [memory, evaluation]
+taskMatch: [予測, リスク]
+features:
+  - 作業の前に成功・初回合格の確率と、トークン・時間の範囲を予測し保存 | 検証済み | predictions（書き換え不可）
+  - 4 種類のリスク（検証の不合格・返答の繰り返し・文脈の上限・禁止操作）を確率で予測 | 実装済み | 12/22 追加。答え合わせのデータ待ち
+  - 予測の採点（ブライアスコア・予測なしとの比較・誤警告・見落とし） | 実装済み | 評価の節
+  - 予測したリスクへの対策 | 未実装 | 予測は記録だけ
+  - 予測の精度が予測なしより良い | 未確認 | 12/22 時点ではやや悪い（改善度 −0.07〜−0.13）
+---
+## 予測と答え合わせ
+
+```mermaid
+flowchart LR
+  T[作業を始める前] --> P[同じ種類の過去の経験から予測<br/>3 件未満なら「根拠不足」]
+  P --> DB[(予測を保存<br/>後から書き換えない)]
+  F[作業が終わる] --> A[結果を 1 回だけ書く]
+  DB --> A
+  A --> S[採点：予測なし（全体の平均）と比べる]
+```
+
+リスクは「起きる確率」で出し、外れると点が下がる方法で採点します。何でも「起きる」と言うと誤警告で点が下がるので、リスクを並べるだけでは評価が上がりません。

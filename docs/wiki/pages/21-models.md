@@ -1,0 +1,33 @@
+---
+id: models
+title: モデル・提供元の管理
+category: 基盤
+order: 21
+files: [app/src/main/java/com/androidharness/app/automation/ModelScout.kt, app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt, app/src/main/java/com/androidharness/app/llm/FallbackPolicy.kt, app/src/main/java/com/androidharness/app/llm/ModelCatalog.kt, app/src/main/java/com/androidharness/app/llm/ModelsDev.kt, app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]
+docs: [repowiki/28-model-catalog-and-capabilities.md, repowiki/30-provider-controls-and-fallback-chains.md]
+related: [tasks, run, evaluation]
+taskMatch: [モデル, 提供元]
+features:
+  - 登録した提供元の全モデルを試し、使えるものを記録（3 日以内に確かめたものは飛ばす） | 検証済み | ModelScout v9
+  - 強さの順位（経験の初回合格＋名前の規模の見積もり） | 実装済み | 
+  - 作業の種類ごとの成績で割り当てる | 実装済み | 12/22
+  - 上限に達したモデルを休ませ、別のモデルへ切り替える（最大 40 候補） | 検証済み | ModelCooldown・FallbackPolicy
+  - 全部が上限なら、モデル探しをやり直す。6 時間使えなければ利用者に通知 | 実装済み | watchQuota
+  - 提供元を追加したら 15 分以内に全モデルを試す | 実装済み | 12/22
+  - 課金が必要な提供元・モデルは除く | 実装済み | needsPayment
+  - Cloudflare のモデル一覧（/models が無い） | 実装済み | モデル検索から取る
+  - 無料モデルのある未登録の提供元を一覧に出す | 実装済み | ダッシュボードの候補
+---
+## モデルを選ぶまで
+
+```mermaid
+flowchart LR
+  P[登録した提供元] --> S[モデル探し：全モデルを試す]
+  S --> OK[(使えるモデル<br/>強さの順)]
+  OK --> A[作業ごとの割り当て<br/>種類別の成績・空いた提供元]
+  A --> R[実行]
+  R -- 上限・障害 --> C[休ませる] --> A
+  C -- 全部休み --> S
+```
+
+利用者の方針：無料のものだけ使う。登録は利用者が行い、ハーネスはキーを書き戻しや公開データに出しません。

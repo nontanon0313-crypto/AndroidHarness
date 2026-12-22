@@ -1,0 +1,24 @@
+---
+id: build
+title: ビルド・CI と更新
+category: 基盤
+order: 31
+files: [.github/workflows/nightly.yml, .github/workflows/pr-build.yml, .github/workflows/wiki.yml, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, scripts/build_wiki.py]
+docs: [BUILD_PROCEDURE.md, repowiki/74-build-ci-and-testing.md]
+related: [improvement, guardrails]
+features:
+  - ビルドと試験は GitHub Actions だけ（手元での Gradle ビルドは禁止） | 検証済み | nightly.yml
+  - 端末が成功したビルドを取り込み、安全に関わる変更が無ければ確認なしでインストール | 検証済み | 12/19〜
+  - この仕様サイトを main の更新のたびに作り直す | 実装済み | wiki.yml
+---
+## コードの変更が端末に届くまで
+
+```mermaid
+flowchart LR
+  A[main に push] --> B[GitHub Actions<br/>試験 → APK]
+  B -- 成功 --> C[端末の更新確認<br/>最新の成功したビルド]
+  C --> D{前の版との差分に<br/>安全に関わるファイル?}
+  D -- いいえ --> E[補助アプリ → 本体の順に<br/>確認なしでインストール]
+  D -- はい --> F[通知：利用者がインストール]
+  A --> W[仕様サイトを作り直す]
+```
