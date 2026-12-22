@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-22T14:43:04.071307+09:00",
+    "generatedAt": "2026-12-22T14:45:17.899800+09:00",
     "appSha": "cf329e9",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 287,
     "learned": 273,
     "health": {
-        "lastTick": 1797918183331,
+        "lastTick": 1797918317736,
         "lastClean": 1797833393667,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 3 件・診断ファイル 0 件を削除",
         "notes": [
@@ -182,7 +182,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797918184487,
+        "generatedAt": 1797918318016,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -200,7 +200,7 @@
                 "k": "実測",
                 "u": "件"
             },
-            "未着手": {
+            "進行中": {
                 "v": 1,
                 "k": "実測",
                 "u": "件"
@@ -211,24 +211,24 @@
                 "recordingSince": 1797905803904,
                 "outcome": {
                     "successRate": {
-                        "v": 74.3,
-                        "n": 171,
+                        "v": 74.1,
+                        "n": 170,
                         "k": "集計",
                         "u": "%"
                     },
                     "firstPassRate": {
-                        "v": 36.8,
-                        "n": 171,
+                        "v": 36.5,
+                        "n": 170,
                         "k": "集計",
                         "u": "%"
                     },
                     "finished": {
-                        "v": 171,
+                        "v": 170,
                         "k": "集計",
                         "u": "件"
                     },
                     "succeeded": {
-                        "v": 127,
+                        "v": 126,
                         "k": "集計",
                         "u": "件"
                     },
@@ -304,43 +304,43 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 85260673,
-                        "n": 3546,
+                        "v": 85664798,
+                        "n": 3572,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 83923645,
-                        "n": 3546,
+                        "v": 84326602,
+                        "n": 3572,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 1337028,
-                        "n": 3546,
+                        "v": 1338196,
+                        "n": 3572,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 42802508,
-                        "n": 3383,
+                        "v": 43074956,
+                        "n": 3409,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 3546,
+                        "v": 3572,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 24044.2,
-                        "n": 3546,
+                        "v": 23982.3,
+                        "n": 3572,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "taskMinutes": {
-                        "v": 4839,
-                        "n": 171,
+                        "v": 4804,
+                        "n": 170,
                         "k": "集計",
                         "u": "分"
                     },
@@ -362,19 +362,19 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 3875485.1,
+                        "v": 3893854.5,
                         "n": 22,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 161.2,
+                        "v": 162.4,
                         "n": 22,
                         "k": "実測",
                         "u": "回"
                     },
                     "minutesPerVerified": {
-                        "v": 220.0,
+                        "v": 218.4,
                         "n": 22,
                         "k": "集計",
                         "u": "分"
@@ -392,30 +392,30 @@
                         "u": "トークン"
                     },
                     "wasteRatio": {
-                        "v": 42.7,
-                        "n": 171,
+                        "v": 43.2,
+                        "n": 170,
                         "k": "推定",
                         "u": "%"
                     },
                     "byCategory": [
                         {
                             "category": "CODE",
-                            "n": 128,
+                            "n": 127,
                             "successRate": {
-                                "v": 77.3,
-                                "n": 128,
+                                "v": 77.2,
+                                "n": 127,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "firstPassRate": {
-                                "v": 37.5,
-                                "n": 128,
+                                "v": 37.0,
+                                "n": 127,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "tokensPerSuccess": {
-                                "v": 657060.9,
-                                "n": 99,
+                                "v": 653922.1,
+                                "n": 98,
                                 "k": "集計",
                                 "u": "トークン"
                             }
@@ -517,14 +517,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 379,
+                        "v": 406,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
-                        "v": 0.3,
-                        "n": 379,
+                        "v": 0.2,
+                        "n": 406,
                         "k": "集計",
                         "u": "回"
                     },
@@ -597,8 +597,8 @@
                 },
                 "memory": {
                     "firstPassWithMemory": {
-                        "v": 37.0,
-                        "n": 135,
+                        "v": 36.6,
+                        "n": 134,
                         "k": "実測",
                         "u": "%"
                     },
@@ -674,7 +674,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 225,
+                        "n": 226,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -700,31 +700,31 @@
                 },
                 "autonomy": {
                     "completedWithoutHuman": {
-                        "v": 127,
-                        "n": 127,
+                        "v": 126,
+                        "n": 126,
                         "k": "集計",
                         "u": "件"
                     },
                     "autonomousRate": {
-                        "v": 74.3,
-                        "n": 171,
+                        "v": 74.1,
+                        "n": 170,
                         "k": "集計",
                         "u": "%"
                     },
                     "selfDiscovered": {
-                        "v": 171,
-                        "n": 171,
+                        "v": 170,
+                        "n": 170,
                         "k": "集計",
                         "u": "件"
                     },
                     "selfDiscoveredSolved": {
-                        "v": 127,
+                        "v": 126,
                         "k": "集計",
                         "u": "件"
                     },
                     "recoveredFailures": {
                         "v": 34,
-                        "n": 134,
+                        "n": 132,
                         "k": "集計",
                         "u": "件"
                     },
@@ -1021,7 +1021,7 @@
                 "learning": {
                     "tasksFacingKnownFailure": {
                         "v": 161,
-                        "n": 171,
+                        "n": 170,
                         "k": "集計",
                         "u": "件"
                     },
@@ -1446,37 +1446,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 117748798,
-                        "n": 4658,
+                        "v": 118186580,
+                        "n": 4685,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 115712077,
-                        "n": 4658,
+                        "v": 116141230,
+                        "n": 4685,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 2036721,
-                        "n": 4658,
+                        "v": 2045350,
+                        "n": 4685,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 62526060,
-                        "n": 4468,
+                        "v": 62798508,
+                        "n": 4495,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 4658,
+                        "v": 4685,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 25278.8,
-                        "n": 4658,
+                        "v": 25226.6,
+                        "n": 4685,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -1504,13 +1504,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 5352218.1,
+                        "v": 5372117.3,
                         "n": 22,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 211.7,
+                        "v": 213.0,
                         "n": 22,
                         "k": "実測",
                         "u": "回"
@@ -1659,14 +1659,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 379,
+                        "v": 406,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
-                        "v": 0.3,
-                        "n": 379,
+                        "v": 0.2,
+                        "n": 406,
                         "k": "集計",
                         "u": "回"
                     },
@@ -1816,7 +1816,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 291,
+                        "n": 292,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2752,37 +2752,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 121256688,
-                        "n": 4870,
+                        "v": 121694470,
+                        "n": 4897,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 119172668,
-                        "n": 4870,
+                        "v": 119601821,
+                        "n": 4897,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 2084020,
-                        "n": 4870,
+                        "v": 2092649,
+                        "n": 4897,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 64486076,
-                        "n": 4667,
+                        "v": 64758524,
+                        "n": 4694,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 4870,
+                        "v": 4897,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 24898.7,
-                        "n": 4870,
+                        "v": 24850.8,
+                        "n": 4897,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -2810,13 +2810,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 5511667.6,
+                        "v": 5531566.8,
                         "n": 22,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 221.4,
+                        "v": 222.6,
                         "n": 22,
                         "k": "実測",
                         "u": "回"
@@ -2987,14 +2987,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 379,
+                        "v": 406,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
-                        "v": 0.3,
-                        "n": 379,
+                        "v": 0.2,
+                        "n": 406,
                         "k": "集計",
                         "u": "回"
                     },
@@ -3144,7 +3144,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 291,
+                        "n": 292,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4080,37 +4080,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 138286122,
-                        "n": 5413,
+                        "v": 138723904,
+                        "n": 5440,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 136072320,
-                        "n": 5413,
+                        "v": 136501473,
+                        "n": 5440,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 2213802,
-                        "n": 5413,
+                        "v": 2222431,
+                        "n": 5440,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 76454024,
-                        "n": 5209,
+                        "v": 76726472,
+                        "n": 5236,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 5413,
+                        "v": 5440,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 25547.0,
-                        "n": 5413,
+                        "v": 25500.7,
+                        "n": 5440,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -4138,13 +4138,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 6285732.8,
+                        "v": 6305632.0,
                         "n": 22,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 246.0,
+                        "v": 247.3,
                         "n": 22,
                         "k": "実測",
                         "u": "回"
@@ -4315,14 +4315,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 379,
+                        "v": 406,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
-                        "v": 0.3,
-                        "n": 379,
+                        "v": 0.2,
+                        "n": 406,
                         "k": "集計",
                         "u": "回"
                     },
@@ -4472,7 +4472,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 291,
+                        "n": 292,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5408,37 +5408,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 138286122,
-                        "n": 5413,
+                        "v": 138723904,
+                        "n": 5440,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 136072320,
-                        "n": 5413,
+                        "v": 136501473,
+                        "n": 5440,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 2213802,
-                        "n": 5413,
+                        "v": 2222431,
+                        "n": 5440,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 76454024,
-                        "n": 5209,
+                        "v": 76726472,
+                        "n": 5236,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 5413,
+                        "v": 5440,
                         "k": "推定",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 25547.0,
-                        "n": 5413,
+                        "v": 25500.7,
+                        "n": 5440,
                         "k": "推定",
                         "u": "トークン"
                     },
@@ -5466,13 +5466,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 6285732.8,
+                        "v": 6305632.0,
                         "n": 22,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 246.0,
+                        "v": 247.3,
                         "n": 22,
                         "k": "推定",
                         "u": "回"
@@ -5643,14 +5643,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 379,
+                        "v": 406,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
-                        "v": 0.3,
-                        "n": 379,
+                        "v": 0.2,
+                        "n": 406,
                         "k": "集計",
                         "u": "回"
                     },
@@ -5800,7 +5800,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.5,
-                        "n": 291,
+                        "n": 292,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6652,14 +6652,14 @@
                     "u": "%"
                 },
                 "tokensPerVerified": {
-                    "v": 2020988.3,
+                    "v": 2040887.5,
                     "n": 22,
                     "k": "実測",
                     "u": "トークン"
                 },
                 "guardPer100Calls": {
-                    "v": 0.3,
-                    "n": 379,
+                    "v": 0.2,
+                    "n": 406,
                     "k": "集計"
                 },
                 "idleMinutes": {
@@ -7943,7 +7943,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 79,
+                        "v": 106,
                         "k": "実測",
                         "u": "回"
                     },
@@ -9399,7 +9399,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 79,
+                        "v": 106,
                         "k": "実測",
                         "u": "回"
                     },
@@ -11023,10 +11023,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1797918185664,
+            "updatedAt": 1797918305687,
             "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
+            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=463090/28",
+            "trace": "← apply_patch（誤り） Hunk @@ -1,35 +1,55 @@ declares 35 old / 55 new lines but its body has 240 old / 247 new; fix the @@ counts or the hunk body [took 0.1s]\n→ write_file {\\\"path\\\": \\\"scripts/analyze_logs.py\\\", \\\"content\\\": \\\"#!/usr/bin/env python3⏎\\\\\\\"\\\\\\\"\\\\\\\"Log analysis script.⏎⏎Scans all ``*.log`` files under the ``logs`` directory (relative to the⏎project root) and aggregates:⏎⏎* number of successful en〔以下は記録係が省略〕\n← write_file Overwrote scripts/analyze_logs.py (9269 characters, 9373 bytes, trailing newline added) [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 scripts/analyze_logs.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"/data/data/com.androidharness.executor/files/wo〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\": \\\"scripts/analyze_logs.py\\\", \\\"old_string\\\": \\\"log_stats = analyze_logs()⏎    samples_stats = analyze_samples_json()⏎⏎    # Merge pattern counts⏎    pattern_counts = samples_stats.get(\\\\\\\"patterns\\\\\\\", {})⏎⏎    total = log_stats.〔以下は記録係が省略〕\n← edit_file Edited scripts/analyze_logs.py (1 replacement) [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 scripts/analyze_logs.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"report generated\" [took 0.2s]\n→ read_file {\\\"path\\\": \\\"/reports/analysis.md\\\"}\n← read_file 1\t# Log Analysis Report 2\t 3\t- Total log files: 1 4\t- Total entries: 16 5\t- Success entries: 3 6\t- Fail entries: 13 7\t- Success rate: 18.8% 8\t- Min tokens: 50 9\t- Max tokens: 200 10\t- Average tokens: 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"Enhance analyze_logs.py to analyze logs + samples.json, calculate success rate/failure patterns/token stats, print 'report generated'\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"Create〔以下は記録係が省略〕\n← todo_write Task list updated (1/5 completed). [took 0.0s]\n→ write_file {\\\"content\\\": \\\"#!/usr/bin/env bash⏎# CI analysis script - runs analyze_logs.py and generates reports⏎set -e⏎⏎# Change to workspace root⏎cd \\\\\\\"$(dirname \\\\\\\"$0\\\\\\\")/..\\\\\\\"⏎⏎# Run the Python analysis script⏎python3 scripts/analyze_logs.py⏎⏎〔以下は記録係が省略〕\n← write_file Created scripts/ci_analyze.sh (435 characters, 435 bytes, trailing newline added) [took 0.1s]",
             "children": [],
             "verifications": [],
             "errors": []
