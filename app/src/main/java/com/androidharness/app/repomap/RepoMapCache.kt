@@ -2,6 +2,7 @@ package com.androidharness.app.repomap
 
 import com.androidharness.app.workspace.WorkspaceFs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
@@ -26,13 +27,17 @@ class RepoMapCache {
     suspend fun getMap(workspace: WorkspaceFs, maxChars: Int = 10_000): String =
         withContext(Dispatchers.IO) {
             try {
-                val nodes = workspace.walk(".")
-                    .filter { it.isFile && isIndexable(it.name) }
-                    .take(200)
-                    .toList()
+                // 打ち切り（withTimeout）が効くように、1 件ごとに止める合図を見る（12/22：応答なしで落ちた）。
+                val nodes = mutableListOf<com.androidharness.app.workspace.FsNode>()
+                for (n in workspace.walk(".")) {
+                    coroutineContext.ensureActive()
+                    if (n.isFile && isIndexable(n.name)) nodes += n
+                    if (nodes.size >= 200) break
+                }
 
                 val entries = mutableListOf<FileEntry>()
                 for (node in nodes) {
+                    coroutineContext.ensureActive()
                     val path = node.relPath
                     val key = FileKey(workspace.displayPath, path)
                     val len = node.length
@@ -50,6 +55,8 @@ class RepoMapCache {
                 }
 
                 RepoMapGenerator.generate(entries, maxChars)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (_: Exception) {
                 ""
             }

@@ -4480,8 +4480,11 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
                 .append(memoryTopics.joinToString(", ")).append('\n')
         }
         if (repoMapEnabled && (fullAccess || projectConfig?.permissions?.values?.none { it in setOf("ask", "deny") } != false)) {
-            val map = runCatching {
-                kotlinx.coroutines.runBlocking { repoMap?.getMap(workspace, maxChars = 10_000) }
+            // 12/22：画面の処理（メインスレッド）からここが呼ばれ、作業場所全体を歩くコードの地図づくりで 5 秒以上止まり、
+            // アプリが応答なしで落ちた。メインスレッドでは地図を作らない。それ以外でも 3 秒で打ち切る。
+            val onMain = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+            val map = if (onMain) null else runCatching {
+                kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(3_000) { repoMap?.getMap(workspace, maxChars = 10_000) } }
             }.getOrNull()
             if (!map.isNullOrBlank()) {
                 sb.append("\n# Repository Map (codebase index)\n").append(map).append('\n')
