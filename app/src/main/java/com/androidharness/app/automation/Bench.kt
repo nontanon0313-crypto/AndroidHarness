@@ -60,10 +60,15 @@ object Bench {
             "lru.py にクラス LRU(capacity: int) を作る。get(k) は無ければ None、set(k, v) は容量を超えたら最も長く使われていないものを消す。get も「使った」に数える。") { d ->
             py(d, "lru", "c=LRU(2); c.set('a',1); c.set('b',2); assert c.get('a')==1; c.set('c',3); assert c.get('b') is None; assert c.get('a')==1 and c.get('c')==3; print('BENCH-OK-'+'lru')")
         },
+        // 12/24 定期点検：この確認は 3 回とも不合格だった（ほかの 5 問は合格）。subprocess で sys.executable（python3 の実体）を
+        // 直接起動しており、端末では W^X で直接は起動できない（python3 は shim が linker64 経由で呼ぶ。12/23 auto-d104a7da と同じ形）。
+        // 作業役の答えの出来に関係なく落ちていたため、report.py を同じプロセスで runpy により動かし、出力を受け取って比べる。
         Problem("cli", "定期評価：JSON を読んで集計を出すコマンド",
             "report.py を作る。python3 report.py <入力.json> で、入力（[{\"cat\": 文字列, \"n\": 数値}, ...]）を cat ごとに合計し、合計の大きい順に「cat 合計」を 1 行ずつ出す（合計は整数なら整数で出す）。") { d ->
-            "python3 -c \"import json, subprocess, sys, os; p=os.path.join('$d','in_check.json'); json.dump([{'cat':'x','n':1},{'cat':'y','n':5},{'cat':'x','n':2}], open(p,'w')); " +
-                "o=subprocess.run([sys.executable, os.path.join('$d','report.py'), p], capture_output=True, text=True).stdout.split(); assert o==['y','5','x','3'], o; print('BENCH-OK-'+'cli')\""
+            "python3 -c \"import json, sys, os, io, runpy, contextlib; p=os.path.join('$d','in_check.json'); json.dump([{'cat':'x','n':1},{'cat':'y','n':5},{'cat':'x','n':2}], open(p,'w')); " +
+                "sys.path.insert(0, '$d'); sys.argv=[os.path.join('$d','report.py'), p]; b=io.StringIO(); " +
+                "exec('try:\\n with contextlib.redirect_stdout(b): runpy.run_path(sys.argv[0], run_name=\\'__main__\\')\\nexcept SystemExit as e:\\n assert e.code in (None, 0), e.code'); " +
+                "o=b.getvalue().split(); assert o==['y','5','x','3'], o; print('BENCH-OK-'+'cli')\""
         },
     )
 
