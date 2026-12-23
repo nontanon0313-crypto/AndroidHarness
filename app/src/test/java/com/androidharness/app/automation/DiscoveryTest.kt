@@ -40,6 +40,14 @@ class DiscoveryTest {
         assertEquals(emptySet<String>(), Discovery.directoryPaths(listOf("report.md", "reports.md", "a/b.txt")))
     }
 
+    @Test fun outsideWorkspacePathCatchesAbsolute() {
+        assertTrue(Discovery.outsideWorkspacePath("/tmp/sample_logs/test1.csv"))
+        assertTrue(Discovery.outsideWorkspacePath("~/a.txt"))
+        assertTrue(Discovery.outsideWorkspacePath("../a.txt"))
+        assertTrue(!Discovery.outsideWorkspacePath("data/sample.csv"))
+        assertTrue(!Discovery.outsideWorkspacePath("a..b.txt"))
+    }
+
     @Test fun unittestCaseMismatchCatchesLowercaseOk() {
         val cmd = "python3 -m unittest tests/test_export_emotion_csv.py"
         assertTrue(Discovery.unittestCaseMismatch(cmd, "ok"))

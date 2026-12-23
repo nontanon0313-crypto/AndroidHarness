@@ -132,6 +132,15 @@ class Discovery(private val app: HarnessApp) {
         }
 
         /**
+         * 作業場所の外を指すファイルの確認（12/23 auto-fefa05a1「/tmp/sample_logs/test1.csv」）。
+         * 確認は作業場所の写しの中しか読まないので、絶対パス・「~」・「..」で外に出る path は必ず「ファイルがありません」になる。
+         */
+        fun outsideWorkspacePath(path: String): Boolean {
+            val p = path.trim()
+            return p.startsWith("/") || p.startsWith("~") || p.split('/').any { it == ".." }
+        }
+
+        /**
          * unittest は成功すると「OK」（大文字）を出すのに text が小文字などの「ok」（12/22 auto-5f7a5d3b：照合は大文字小文字を区別するので必ず不合格）。
          */
         fun unittestCaseMismatch(command: String, text: String): Boolean {
@@ -446,7 +455,8 @@ class Discovery(private val app: HarnessApp) {
             }.let { list ->
                 val dirs = directoryPaths(list.filter { it["type"]?.jsonPrimitive?.contentOrNull != "command" }
                     .mapNotNull { it["path"]?.jsonPrimitive?.contentOrNull })
-                list.filter { c -> c["type"]?.jsonPrimitive?.contentOrNull == "command" || c["path"]?.jsonPrimitive?.contentOrNull?.trim() !in dirs }
+                list.filter { c -> c["type"]?.jsonPrimitive?.contentOrNull == "command" ||
+                    (c["path"]?.jsonPrimitive?.contentOrNull?.trim() !in dirs && !outsideWorkspacePath(c["path"]?.jsonPrimitive?.contentOrNull.orEmpty())) }
             }
             val reason = when {
                 title.length < 4 || purpose.length < 10 -> "題名か目的が短い"
