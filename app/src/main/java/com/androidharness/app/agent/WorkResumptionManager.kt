@@ -193,6 +193,9 @@ class WorkResumptionManager(
                 } catch (ce: kotlinx.coroutines.CancellationException) {
                     throw ce
                 } catch (e: Exception) {
+                    // 12/23：理由が残らず「モデル・Providerエラー」とだけ出ていた。例外の中身を残す。
+                    runCatching { errorRecorder?.recordFailure(stage = ErrorStage.RUN, errorClass = interruptionReasonToErrorClass(reason),
+                        message = "再開の開始で例外: ${e.javaClass.simpleName}: ${e.message.orEmpty().take(200)}", taskId = task.id, dedupKey = "resume-exc|${task.id}|${e.javaClass.simpleName}") }
                     ResumeOutcome.FAILED
                 }
 
@@ -519,7 +522,33 @@ class WorkResumptionManager(
 
 /** AppContainer を [WorkResumptionDeps] に適配する本番実装。 */
 private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
-    override suspend fun resetStaleInProgress() = c.workTimeline.resetStaleInProgress()
+    override suspend fun resetStaleInProgress() {
+        // 12/23 13:51 事故：アプリの更新（インストール）でプロセスが終わるたびに、動いていた作業の再開の試行が 1 回ずつ消費され、
+        // 更新が 3 回続いた作業が「再開が 3 回完了しなかった」として失敗になった（作業の中身や作業役の問題ではない）。
+        // 起動時に「進行中」のまま残っていた作業（前のプロセスが途中で終わったもの）は、その回の試行を返す。
+        runCatching {
+            c.workTimeline.getUnfinishedWorkTasks().filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS && it.phase != null }
+                .forEach { t ->
+                    val n = c.workTimeline.getResumptionAttemptCount(t.id)
+                    if (n > 0) c.workTimeline.saveResumptionAttemptCount(t.id, n - 1)
+                }
+        }
+        // 同じ事故で失敗にされた作業（12/23 13:00 以降に「再開が N 回完了しなかった」で止めたもの）を 1 回だけ戻す。
+        val p = c.appContext.getSharedPreferences("resume_fix", android.content.Context.MODE_PRIVATE)
+        if (!p.getBoolean("revive_1223", false)) runCatching {
+            val since = 1797998400000L // 2026-12-23 13:00 JST
+            val stopped = c.dao.errorRecordsSince(since).filter { it.message.startsWith("再開が ") && it.taskId != null }.mapNotNull { it.taskId }.toSet()
+            for (id in stopped) {
+                val t = c.workTimeline.getWorkTask(id) ?: continue
+                if (t.progressState != WorkTimelineRepository.TASK_STATE_FAILED) continue
+                c.workTimeline.saveResumptionAttemptCount(id, 0)
+                c.dao.insertWorkTask(t.copy(progressState = WorkTimelineRepository.TASK_STATE_PAUSED, retryCount = 0, resumptionAttemptCount = 0,
+                    resumptionCircuitBreaker = null, retryAfter = null, completedAt = null, updatedAt = System.currentTimeMillis()))
+            }
+            p.edit().putBoolean("revive_1223", true).apply()
+        }
+        c.workTimeline.resetStaleInProgress()
+    }
     override suspend fun resetStaleRunning() {
         c.workTimeline.resetStaleRunning()
         // 12/22 auto-ef0591da：前のプロセスで RUNNING のまま残ったコマンドの記録が「同じコマンドが既に実行中」で

@@ -170,6 +170,10 @@ class ModelScout(
     /** 一度も試していないモデルは残さない（12/23 利用者）。名前での除外はやめ、試した結果で外したものだけを除く。 */
     private fun candidateModel(cfg: ProviderConfig, model: String): Boolean {
         val k = "${cfg.id}|$model"
+        // 12/23 13:55 事故：OpenRouter は残高が少しあると有料モデルが小さな試験に通ってしまい、有料モデル 120 件余りが
+        // 切り替え先に入って、実際の作業では「残高を超える」402 で次々に失敗した（利用者は課金しない）。
+        // OpenRouter で無料と決まっているのは名前が :free で終わるものだけなので、それ以外は試さない。
+        if ("openrouter" in cfg.baseUrl.lowercase() && !model.lowercase().endsWith(":free")) return false
         return k !in deadModels() && k !in excludedModels()
     }
 
@@ -259,7 +263,7 @@ class ModelScout(
     /** 課金や残高が必要という返答か（利用者は課金しない。12/21）。 */
     fun needsPayment(error: String): Boolean = error.startsWith("402") ||
         listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment", "no credits", "out of credits",
-            "no active plan", "wallet balance", "add credits", "requires a paid", "paid plan").any { it in error.lowercase() }
+            "no active plan", "wallet balance", "add credits", "requires a paid", "paid plan", "available credits", "exceeds your", "balance is too low").any { it in error.lowercase() }
 
     /** 名前から見積もった強さ（規模の対数）を 0.5〜0.85 の事前の初回合格率に直す。 */
     private fun prior(size: Double): Double = 0.5 + 0.35 * (kotlin.math.ln(size.coerceAtLeast(1.0)) / kotlin.math.ln(1000.0)).coerceIn(0.0, 1.0)
@@ -332,7 +336,7 @@ class ModelScout(
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
         /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
         /** 8：優秀さ（初回合格の実績＋事前の見積もり）の順に並べる。DeepSeek・OpenAI のキー登録（12/21）。 */
-        const val VERSION = 13
+        const val VERSION = 14
         const val PRIOR_WEIGHT = 5.0
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
