@@ -27,6 +27,16 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("grep -n 'x' notes/tmp/a.md"))
     }
 
+    @Test fun unusableCommandCatchesChecksIndependentOfTheWork() {
+        assertTrue(Discovery.unusableCommand("python3 -c"))
+        assertTrue(Discovery.unusableCommand("python3 -c "))
+        assertTrue(Discovery.unusableCommand("python3 -c \"def clamp(v): return max(0.0, min(1.0, v)); print(clamp(1.5), clamp(-0.5), clamp(0.5))\""))
+        assertTrue(Discovery.unusableCommand("python3 -c \"def validate(v): return 0.0 <= v <= 1.0; print(validate(0.5))\""))
+        assertTrue(!Discovery.unusableCommand("python3 -c \"from emotion import clamp; print(clamp(1.5))\""))
+        assertTrue(!Discovery.unusableCommand("python3 -c \"print(open('out.txt').read())\""))
+        assertTrue(!Discovery.unusableCommand("python3 -c \"print('x')\" && cat a.txt"))
+    }
+
     @Test fun unusableCommandCatchesBashOnPythonFile() {
         assertTrue(Discovery.unusableCommand("bash scripts/test_event_publish.py"))
         assertTrue(Discovery.unusableCommand("cd w && sh t.py"))

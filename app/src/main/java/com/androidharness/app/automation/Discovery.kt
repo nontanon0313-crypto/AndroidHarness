@@ -107,7 +107,13 @@ class Discovery(private val app: HarnessApp) {
             if (Regex("unittest\\s+discover\\s+(-s\\s+)?\\S+\\.py\\b").containsMatchIn(c)) return true
             if (Regex("(^|[\\s'\"=(])/tmp(/|\\s|$|['\"])").containsMatchIn(c)) return true
             if (Regex("\\bgrep\\s+(-\\w*\\s+)*-\\w*c\\w*\\b").containsMatchIn(c)) return true
+            // 12/24 auto-a6d8f036・auto-00de1d93：コードの無い「python3 -c」は「Argument expected for the -c option」で必ず不合格。
+            if (Regex("^python3?\\s+-c\\s*$").matches(c)) return true
             val py = Regex("^python3?\\s+-c\\s").containsMatchIn(c)
+            // 12/24 auto-8592cb52・auto-3c8797a9：関数をその場で定義する python3 -c（import も open も無い）は作業場所を見ず、
+            // 作業の出来と関係なく結果が決まる（「def f(v): return …; print(…)」は print が関数の中に入り何も出ない）。
+            if (py && !Regex("[&|;]\\s*\\S").containsMatchIn(c.substringAfterLast('"').substringAfterLast('\'')) &&
+                !Regex("\\bimport\\b|\\bopen\\s*\\(|\\bexec\\s*\\(|\\bos\\.|pathlib|glob").containsMatchIn(c)) return true
             return py && !c.contains("print") && !c.contains("sys.stdout") && !Regex("\\b(echo|printf)\\b").containsMatchIn(c)
         }
 
@@ -420,7 +426,7 @@ class Discovery(private val app: HarnessApp) {
             append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
             prefs().getString("last_rejected", null)?.let { append("- 前回「似た作業がある」で断った候補（出し直さない）：").append(it).append("\n") }
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
-                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest・mypy・flake8 などは無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。file_exists・file_contains の path はファイルにする（フォルダは確かめられない）。\n")
+                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest・mypy・flake8 などは無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。python3 -c は作業で作ったファイルを import か open して確かめる（その場で関数を定義して試すだけの確認は作業の出来を見ない）。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。file_exists・file_contains の path はファイルにする（フォルダは確かめられない）。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
             if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」を進める、次の短期の作業（level=SHORT, parent=${focus.id}）を 3〜5 件出してください。" +
                 "上に書いた完了済み・進行中の作業と重ならない、次の段階のもの。1 件は数十分で終わる大きさ。中期目標（level=MID）は出さない。\n\n")
