@@ -807,20 +807,11 @@ open class WorkTimelineRepository(private val dao: HarnessDao) {
      * 依存するタスクがすべて完了しており、自身も未完了のタスクを返す（実行可能な次タスク）。
      */
     suspend fun getRunnableWorkTasks(): List<WorkTaskEntity> {
+        // 12/24：実効の優先度（依存の継承・待ち時間・利用者の作業・やり直しの回数）の高い順（Prioritizer）。
+        // 依存先が失敗・却下・輪になっている作業は返さない（Discovery の見回りで却下・依存の解除をする）。
         val all = dao.getAllWorkTasks()
-        val byId = all.associateBy { it.id }
-        val completedIds = all.filter { it.progressState == TASK_STATE_COMPLETED }.map { it.id }.toSet()
-        // 次世代 E：優先順位の式（value・urgency・目標への寄与・cost・risk）の高い順に並べる（task_meta が無いものは 0.5）。
-        // 実行中のタスクは止めない。次に動かすものを選ぶときだけ効く。
-        val goalIds = all.filter { it.phase == null }.map { it.id }.toSet()
-        val runnable = all.filter { it.progressState != TASK_STATE_COMPLETED }
-            .filter { task ->
-                val deps = (task.dependsOn ?: "").split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                deps.all { it in completedIds }
-            }
-        val scores = runnable.associate { t -> t.id to com.androidharness.app.automation.Discovery.score(
-            runCatching { dao.taskMeta(t.id) }.getOrNull(), t.parentId in goalIds) }
-        return runnable.sortedByDescending { scores[it.id] ?: 0.5 }
+        val metas = runCatching { dao.allTaskMeta() }.getOrDefault(emptyList()).associateBy { it.taskId }
+        return com.androidharness.app.automation.Prioritizer.plan(all, metas, JstTimeUtils.nowEpochMillis()).runnable.map { it.task }
     }
 
     /**

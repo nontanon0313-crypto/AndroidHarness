@@ -144,6 +144,7 @@ class ResultsReporter(
                         add(kotlinx.serialization.json.JsonPrimitive("${e.taskId} ${e.outcome} first=${e.verifyPassedFirst} ${e.tokens}tok ${e.minutes}分 k=${e.knowledgeUsed}"))
                 })
                 runCatching { put("bench", Bench.report(context)) }
+                runCatching { put("queue", PriorityLog.snapshot(context, dao)) }
                 runCatching { put("cooldownCycles", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.learnedCycles().entries.map {
                     kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} ${it.value.loMs / 60_000}〜${it.value.hiMs / 60_000} 分（${it.value.n} 回）") })) }
                 runCatching { val now = System.currentTimeMillis(); put("cooling", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.cooling().entries

@@ -230,6 +230,20 @@ class Discovery(private val app: HarnessApp) {
         val goals = tasks.filter { it.phase == null && it.progressState !in DONE &&
             dao.taskMeta(it.id)?.kind in setOf("GOAL_LONG", "GOAL_MID") && it.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL }
         if (goals.isEmpty()) return
+        // 12/24：依存先が失敗・却下になった作業と、依存が輪になった作業は永久に動かなかった。前者は却下（理由を残す。必要なら作業探しが
+        // 出し直す）、後者は依存を外して動けるようにする。
+        runCatching {
+            val plan = Prioritizer.plan(tasks, dao.allTaskMeta().associateBy { it.taskId }, now)
+            for (b in plan.blocked.filter { it.task.phase != null && it.task.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED, WorkTimelineRepository.TASK_STATE_PAUSED) }) {
+                if (b.deadDependency) {
+                    dao.insertWorkTask(b.task.copy(progressState = WorkTimelineRepository.TASK_STATE_REJECTED, interruptionReason = b.reason, updatedAt = now))
+                    note("「${b.task.title.take(30)}」は${b.reason}なので却下した")
+                } else if (b.cycle) {
+                    dao.insertWorkTask(b.task.copy(dependsOn = null, updatedAt = now))
+                    note("「${b.task.title.take(30)}」の依存が輪になっていたので外した")
+                }
+            }
+        }
         // 12/23 利用者「トークンを多く使う・上限を超えた作業は分割すべき」：大きすぎて止まった作業を小さく分ける（1 回に 1 件）。
         runCatching { splitHeavy(tasks, goals, now) }.getOrNull()?.let { return }
         val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
