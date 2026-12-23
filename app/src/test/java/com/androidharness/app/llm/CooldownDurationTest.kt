@@ -1,0 +1,27 @@
+package com.androidharness.app.llm
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class CooldownDurationTest {
+    private val now = 1_798_000_000_000L // 2026-12-23 ごろ（UTC）
+    private val day = 24 * 60 * 60_000L
+
+    @Test fun retryAfterWins() = assertEquals(120_000L, ModelCooldown.durationFor("whatever per day", 120, "", now))
+
+    @Test fun dailyLimitWaitsUntilUtcMidnight() {
+        val d = ModelCooldown.durationFor("429 Rate limit exceeded: free-models-per-day", null, "x:free", now)
+        assertEquals(0L, (now + d - 60_000L) % day)
+    }
+
+    @Test fun geminiDailyWaitsUntilPacificMidnight() {
+        val d = ModelCooldown.durationFor("Quota exceeded ... requests per day (RPD)", null, "gemini-3.5-flash", now)
+        assertEquals(8 * 3_600_000L, (now + d - 60_000L) % day)
+    }
+
+    @Test fun perMinuteIsOneMinute() = assertEquals(60_000L, ModelCooldown.durationFor("Rate limit reached ... requests per minute (RPM)", null, "", now))
+
+    @Test fun explicitRetryTextIsParsed() = assertEquals(90_000L, ModelCooldown.durationFor("please try again in 1.5m", null, "", now))
+
+    @Test fun unknownIsDefault() = assertEquals(ModelCooldown.DEFAULT_MS, ModelCooldown.durationFor("429 too many", null, "", now))
+}

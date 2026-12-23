@@ -160,7 +160,7 @@ class FallbackProvider(
             val rotate = ModelCooldown.enabled
             val limited = rotate && (kind == FallbackFailureKind.QUOTA || failed.code == 413 || failed.code == 429)
             if (limited) ModelCooldown.cool(current.id, current.model,
-                (failed.retryAfterSeconds?.times(1000))?.coerceIn(60_000L, 3_600_000L) ?: ModelCooldown.DEFAULT_MS)
+                ModelCooldown.durationFor(failed.message, failed.retryAfterSeconds?.toLong(), current.model))
             // 返事が始まる前の失敗なら、モデル固有の失敗（提供終了・道具の非対応など）でも次のモデルへ進む。
             if (output || (!rotate && kind == FallbackFailureKind.TERMINAL)) {
                 emit(failed.copy(retryable = false))

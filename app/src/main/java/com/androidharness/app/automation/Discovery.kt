@@ -1,5 +1,7 @@
 package com.androidharness.app.automation
 
+import kotlinx.coroutines.flow.first
+
 import android.content.Context
 import android.os.BatteryManager
 import com.androidharness.app.HarnessApp
@@ -74,6 +76,8 @@ class Discovery(private val app: HarnessApp) {
         }
 
         const val LONG_GOAL_ID = "goal-rsi"
+        /** これ以上使って終わらない作業は分ける（12/23 実測：1 件で 100 万〜150 万トークン使って上限で止まる作業があった）。 */
+        const val SPLIT_TOKENS = 800_000L
         const val MAX_OPEN = 3
         /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */
         const val MAX_OPEN_BUSY = 12
@@ -207,6 +211,8 @@ class Discovery(private val app: HarnessApp) {
         val goals = tasks.filter { it.phase == null && it.progressState !in DONE &&
             dao.taskMeta(it.id)?.kind in setOf("GOAL_LONG", "GOAL_MID") && it.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL }
         if (goals.isEmpty()) return
+        // 12/23 利用者「トークンを多く使う・上限を超えた作業は分割すべき」：大きすぎて止まった作業を小さく分ける（1 回に 1 件）。
+        runCatching { splitHeavy(tasks, goals, now) }.getOrNull()?.let { return }
         val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
         // 手が空いた＝すぐ動ける自分の作業が無い（待っている中断だけなら空いているとみなす。件数の上限 MAX_OPEN はそのまま）。
         // 12/21：次の作業を前もって用意しておく（すぐ動ける自分の作業が 2 件未満なら探す）。今の作業が終わった瞬間に
@@ -245,6 +251,42 @@ class Discovery(private val app: HarnessApp) {
         if (made.isEmpty() && nothing) retryFailed(tasks, now)?.let { note("作業が無いので、失敗した作業「${it.take(30)}」を強いモデルでやり直す") }
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
         if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
+    }
+
+    /**
+     * 12/23 利用者：使用量の上限で止まった作業、または 1 件で [SPLIT_TOKENS] トークン以上を使って終わっていない作業を、
+     * 2〜4 件の小さな作業に分ける。分けた元の作業は「却下（分割済み）」にして、同じ大きさで出し直さない。
+     * 分けるのは作業探しと同じ決まり（確認の方法が要る・重複しない）で登録できたときだけ。分けられなければ元のまま。
+     * 分割したら作業の名前を返す（その回の作業探しはそれで終わり）。
+     */
+    private suspend fun splitHeavy(tasks: List<WorkTaskEntity>, goals: List<WorkTaskEntity>, now: Long): String? {
+        val dao = app.container.dao
+        val done = prefs().getStringSet("split", emptySet()).orEmpty()
+        val cand = tasks.filter { t -> t.phase != null && t.progressState == WorkTimelineRepository.TASK_STATE_PAUSED && t.id !in done &&
+            !t.id.startsWith(Bench.PREFIX) && goals.any { it.id == t.parentId } }
+            .map { t -> t to (t.sessionId?.let { sid -> runCatching { dao.usageEventsForSession(sid).first() }.getOrDefault(emptyList()).sumOf { it.inputTokens + it.outputTokens } } ?: 0L) }
+            .firstOrNull { (t, tok) -> "Token limit" in t.interruptionReason.orEmpty() || "使用量の上限" in t.interruptionReason.orEmpty() || tok >= SPLIT_TOKENS }
+            ?: return null
+        val (t, tok) = cand
+        val parent = goals.first { it.id == t.parentId }
+        prefs().edit().putStringSet("split", (done + t.id).toList().takeLast(300).toSet()).apply()
+        val others = tasks.filter { it.id != t.id }
+        val base = prompt(goals.filter { it.id == parent.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }, others, false, null)
+        val handoff = t.sessionId?.let { sid -> runCatching { com.androidharness.app.agent.Handoff.build(dao.messages(sid).map { m ->
+            com.androidharness.app.agent.Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() }.orEmpty()
+        val ask = base.replace("# 出力（これ以外は書かない）", "# 今回の向き（作業の分割）\n作業「${t.title}」は大きすぎて、${tok / 1000}k トークンを使っても終わらなかった" +
+            "（${t.interruptionReason.orEmpty().take(120)}）。目的：${t.purpose.orEmpty().take(400)}\n" +
+            (if (handoff.isNotBlank()) "ここまでの作業：\n$handoff\n" else "") +
+            "この作業を、1 件が数十分・数万トークンで終わる 2〜4 件の短期の作業（level=SHORT, parent=${parent.id}）に分けて出してください。" +
+            "ここまでに書いたファイルは活かし、残りの部分だけを分ける。順番に進める必要があるものは、前の作業の成果を前提として書く。\n\n# 出力（これ以外は書かない）")
+        val reply = app.container.learner.ask(ask) ?: run { note("作業「${t.title.take(30)}」を分けようとしたが、モデルが使えなかった"); return null }
+        val made = register(reply, goals, others, now)
+        if (made.isEmpty()) { note("作業「${t.title.take(30)}」を分けられなかった（候補が登録の決まりを満たさない）。元のまま続ける"); return null }
+        dao.insertWorkTask(t.copy(progressState = WorkTimelineRepository.TASK_STATE_REJECTED, retryAfter = null, updatedAt = now,
+            interruptionReason = "大きすぎたので ${made.size} 件に分割した（${made.joinToString("・") { it.take(20) }}）"))
+        note("大きすぎた作業「${t.title.take(30)}」（${tok / 1000}k トークン）を ${made.size} 件に分けた：${made.joinToString("・") { it.take(25) }}")
+        ResumptionWorker.scheduleNow(context)
+        return t.title
     }
 
     /**
