@@ -75,6 +75,9 @@ class ModelScout(
             val previous = lastResults().associateBy { "${it.providerId}|${it.model}" }
             val confirmedUntil = System.currentTimeMillis() - 3 * 24 * 60 * 60_000L
             val confirmedAt = prefs().getLong("run_at", 0L)
+            // 12/23：選び方を変えた版では、前の版で付けた「課金が要る提供元」の印を消して試し直す
+            // （モデル一覧を取らずに 1 件だけ試し、有料の 1 件で提供元ごと 24 時間外していた）。
+            if (prefs().getInt("version", 1) < VERSION) prefs().edit().apply { prefs().all.keys.filter { it.startsWith("paid_only_") }.forEach { remove(it) } }.apply()
             val jobs = mutableListOf<Triple<ProviderConfig, String, String>>()
             val results = java.util.Collections.synchronizedList(mutableListOf<Probe>())
             for (cfg in configs) {
@@ -82,10 +85,15 @@ class ModelScout(
                 // 前回、試験に通ったものが無く、全部が残高・課金の要る返答だった提供元は 24 時間試さない（12/21：OpenAI と
                 // DeepSeek で 60 件近くを試し、全部「残高なし」だった。利用者は課金しない）。
                 if (System.currentTimeMillis() < prefs().getLong("paid_only_${cfg.id}", 0L)) continue
+                // 12/23 実測：新しく登録した提供元（EmpirioLabs・Token Harbor・OrcaRouter）は、モデル一覧が画面で一度も
+                // 取られておらず、登録時に選んだ 1 件（音声用や有料のもの）しか試していなかった。一覧が空なら、ここで取りに行く。
+                if (runCatching { providers.catalog(cfg.id) }.getOrDefault(emptyList()).isEmpty())
+                    runCatching { providers.refreshCatalog(cfg.id, automatic = true) }
+                // 無料と名前で分かるもの（:free・-free・free）を先に試す（有料は 402 で落ちるだけなので後回し）。
                 val models = runCatching { providers.catalog(cfg.id) }.getOrDefault(emptyList()).map { it.id }
                     .let { (it + cfg.model).distinct() }
                     .filter { candidateModel(cfg, it) }
-                    .sortedByDescending { score(it) }
+                    .sortedWith(compareByDescending<String> { "free" in it.lowercase() }.thenByDescending { score(it) })
                 for (m in models) {
                     val prev = previous["${cfg.id}|$m"]
                     if (prev != null && prev.ok && confirmedAt > confirmedUntil) results += prev else jobs += Triple(cfg, key, m)
@@ -295,7 +303,7 @@ class ModelScout(
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
         /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
         /** 8：優秀さ（初回合格の実績＋事前の見積もり）の順に並べる。DeepSeek・OpenAI のキー登録（12/21）。 */
-        const val VERSION = 10
+        const val VERSION = 11
         const val PRIOR_WEIGHT = 5.0
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
