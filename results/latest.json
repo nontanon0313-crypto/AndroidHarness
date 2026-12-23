@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-23T16:33:07.990651+09:00",
+    "generatedAt": "2026-12-23T16:35:34.084959+09:00",
     "appSha": "a0dbf72",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "GIT: 6 件、成功 66%、初回合格 66%、平均 159752 トークン・3 分、失敗 [VERIFICATION_FAILED×2]、モデル別 {gemini-flash-lite-latest=1/1, z-ai/glm-5.3-flash=2/2, @cf/openai/gpt-oss-120b=0/1, gemini-3-flash-preview=0/1, poolside/laguna-xs-2.1=1/1}"
     ],
     "experiences": 500,
-    "learned": 485,
+    "learned": 486,
     "health": {
-        "lastTick": 1798011187423,
+        "lastTick": 1798011333006,
         "lastClean": 1798006311836,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 7 件・診断ファイル 0 件を削除",
         "notes": [
@@ -264,7 +264,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798011188413,
+        "generatedAt": 1798011334612,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -288,19 +288,19 @@
                 "recordingSince": 1797905803904,
                 "outcome": {
                     "successRate": {
-                        "v": 71.6,
-                        "n": 257,
+                        "v": 72.2,
+                        "n": 255,
                         "k": "集計",
                         "u": "%"
                     },
                     "firstPassRate": {
-                        "v": 24.1,
-                        "n": 257,
+                        "v": 24.3,
+                        "n": 255,
                         "k": "集計",
                         "u": "%"
                     },
                     "finished": {
-                        "v": 257,
+                        "v": 255,
                         "k": "集計",
                         "u": "件"
                     },
@@ -310,12 +310,12 @@
                         "u": "件"
                     },
                     "failed": {
-                        "v": 73,
+                        "v": 71,
                         "k": "集計",
                         "u": "件"
                     },
                     "resumed": {
-                        "v": 73,
+                        "v": 71,
                         "k": "集計",
                         "u": "件"
                     },
@@ -381,43 +381,43 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 104216913,
-                        "n": 5073,
+                        "v": 103622984,
+                        "n": 5032,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 102773873,
-                        "n": 5073,
+                        "v": 102183965,
+                        "n": 5032,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 1443040,
-                        "n": 5073,
+                        "v": 1439019,
+                        "n": 5032,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 70163201,
-                        "n": 4950,
+                        "v": 69907953,
+                        "n": 4909,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 5073,
+                        "v": 5032,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 20543.4,
-                        "n": 5073,
+                        "v": 20592.8,
+                        "n": 5032,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "taskMinutes": {
-                        "v": 2902,
-                        "n": 257,
+                        "v": 2850,
+                        "n": 255,
                         "k": "集計",
                         "u": "分"
                     },
@@ -439,26 +439,26 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 534445.7,
+                        "v": 531399.9,
                         "n": 195,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 26.0,
+                        "v": 25.8,
                         "n": 195,
                         "k": "実測",
                         "u": "回"
                     },
                     "minutesPerVerified": {
-                        "v": 14.9,
+                        "v": 14.6,
                         "n": 195,
                         "k": "集計",
                         "u": "分"
                     },
                     "tokensOnFailures": {
-                        "v": 28571330,
-                        "n": 73,
+                        "v": 27598949,
+                        "n": 71,
                         "k": "集計",
                         "u": "トークン"
                     },
@@ -469,29 +469,29 @@
                         "u": "トークン"
                     },
                     "wasteRatio": {
-                        "v": 32.6,
-                        "n": 257,
+                        "v": 31.9,
+                        "n": 255,
                         "k": "推定",
                         "u": "%"
                     },
                     "byCategory": [
                         {
                             "category": "CODE",
-                            "n": 197,
+                            "n": 196,
                             "successRate": {
-                                "v": 75.1,
-                                "n": 197,
+                                "v": 75.5,
+                                "n": 196,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "firstPassRate": {
-                                "v": 22.3,
-                                "n": 197,
+                                "v": 22.4,
+                                "n": 196,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "tokensPerSuccess": {
-                                "v": 498973.8,
+                                "v": 495227.7,
                                 "n": 148,
                                 "k": "集計",
                                 "u": "トークン"
@@ -499,21 +499,21 @@
                         },
                         {
                             "category": "DATA",
-                            "n": 26,
+                            "n": 25,
                             "successRate": {
-                                "v": 73.1,
-                                "n": 26,
+                                "v": 76.0,
+                                "n": 25,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "firstPassRate": {
-                                "v": 11.5,
-                                "n": 26,
+                                "v": 12.0,
+                                "n": 25,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "tokensPerSuccess": {
-                                "v": 241547.7,
+                                "v": 219550.3,
                                 "n": 19,
                                 "k": "集計",
                                 "u": "トークン"
@@ -708,21 +708,21 @@
                     "A_note": "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証",
                     "B_firstChoiceOk": {
                         "v": 95.7,
-                        "n": 257,
+                        "n": 255,
                         "k": "集計",
                         "u": "%"
                     }
                 },
                 "memory": {
                     "firstPassWithMemory": {
-                        "v": 22.7,
-                        "n": 198,
+                        "v": 22.8,
+                        "n": 197,
                         "k": "実測",
                         "u": "%"
                     },
                     "firstPassControl": {
-                        "v": 28.8,
-                        "n": 59,
+                        "v": 29.3,
+                        "n": 58,
                         "k": "実測",
                         "u": "%"
                     },
@@ -738,47 +738,47 @@
                 "prediction": {
                     "SUCCESS": {
                         "brier": {
-                            "v": 0.236,
-                            "n": 256,
+                            "v": 0.233,
+                            "n": 254,
                             "k": "実測"
                         },
                         "baselineBrier": {
-                            "v": 0.204,
-                            "n": 256,
+                            "v": 0.201,
+                            "n": 254,
                             "k": "集計"
                         },
                         "skill": {
-                            "v": -0.157,
-                            "n": 256,
+                            "v": -0.158,
+                            "n": 254,
                             "k": "集計"
                         }
                     },
                     "FIRST_PASS": {
                         "brier": {
-                            "v": 0.194,
-                            "n": 256,
+                            "v": 0.195,
+                            "n": 254,
                             "k": "実測"
                         },
                         "baselineBrier": {
                             "v": 0.182,
-                            "n": 256,
+                            "n": 254,
                             "k": "集計"
                         },
                         "skill": {
-                            "v": -0.07,
-                            "n": 256,
+                            "v": -0.067,
+                            "n": 254,
                             "k": "集計"
                         }
                     },
                     "TOKENS_intervalHit": {
-                        "v": 34.8,
-                        "n": 256,
+                        "v": 34.6,
+                        "n": 254,
                         "k": "実測",
                         "u": "%"
                     },
                     "MINUTES_intervalHit": {
-                        "v": 61.7,
-                        "n": 256,
+                        "v": 61.8,
+                        "n": 254,
                         "k": "実測",
                         "u": "%"
                     },
@@ -792,7 +792,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 311,
+                        "n": 312,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -824,14 +824,14 @@
                         "u": "件"
                     },
                     "autonomousRate": {
-                        "v": 71.6,
-                        "n": 257,
+                        "v": 72.2,
+                        "n": 255,
                         "k": "集計",
                         "u": "%"
                     },
                     "selfDiscovered": {
-                        "v": 249,
-                        "n": 257,
+                        "v": 248,
+                        "n": 255,
                         "k": "集計",
                         "u": "件"
                     },
@@ -941,14 +941,14 @@
                 "risk": {
                     "VERIFICATION_FAILED": {
                         "occurred": {
-                            "v": 35,
-                            "n": 256,
+                            "v": 33,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
                         "warned": {
                             "v": 0,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
@@ -959,8 +959,8 @@
                             "u": "件"
                         },
                         "missed": {
-                            "v": 35,
-                            "n": 35,
+                            "v": 33,
+                            "n": 33,
                             "k": "実測",
                             "u": "件"
                         },
@@ -972,31 +972,31 @@
                         },
                         "recall": {
                             "v": 0.0,
-                            "n": 35,
+                            "n": 33,
                             "k": "実測",
                             "u": "%"
                         },
                         "brier": {
-                            "v": 0.121,
-                            "n": 256,
+                            "v": 0.116,
+                            "n": 254,
                             "k": "実測"
                         },
                         "skill": {
-                            "v": -0.025,
-                            "n": 256,
+                            "v": -0.028,
+                            "n": 254,
                             "k": "集計"
                         }
                     },
                     "OUTPUT_LOOP": {
                         "occurred": {
                             "v": 33,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
                         "warned": {
                             "v": 0,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
@@ -1025,26 +1025,26 @@
                             "u": "%"
                         },
                         "brier": {
-                            "v": 0.114,
-                            "n": 256,
+                            "v": 0.115,
+                            "n": 254,
                             "k": "実測"
                         },
                         "skill": {
                             "v": -0.013,
-                            "n": 256,
+                            "n": 254,
                             "k": "集計"
                         }
                     },
                     "CONTEXT_LIMIT": {
                         "occurred": {
                             "v": 0,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
                         "warned": {
                             "v": 0,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
@@ -1074,25 +1074,25 @@
                         },
                         "brier": {
                             "v": 0.0,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測"
                         },
                         "skill": {
                             "v": null,
-                            "n": 256,
+                            "n": 254,
                             "k": "評価不能"
                         }
                     },
                     "GUARD": {
                         "occurred": {
                             "v": 11,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
                         "warned": {
                             "v": 0,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測",
                             "u": "件"
                         },
@@ -1122,12 +1122,12 @@
                         },
                         "brier": {
                             "v": 0.043,
-                            "n": 256,
+                            "n": 254,
                             "k": "実測"
                         },
                         "skill": {
                             "v": -0.037,
-                            "n": 256,
+                            "n": 254,
                             "k": "集計"
                         }
                     },
@@ -1139,20 +1139,20 @@
                 },
                 "learning": {
                     "tasksFacingKnownFailure": {
-                        "v": 245,
-                        "n": 257,
+                        "v": 242,
+                        "n": 255,
                         "k": "集計",
                         "u": "件"
                     },
                     "knownFailureRecurred": {
-                        "v": 13.5,
-                        "n": 245,
+                        "v": 13.6,
+                        "n": 242,
                         "k": "集計",
                         "u": "%"
                     },
                     "recurredWithMemory": {
-                        "v": 13.1,
-                        "n": 191,
+                        "v": 13.3,
+                        "n": 188,
                         "k": "推定",
                         "u": "%"
                     },
@@ -1935,7 +1935,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 704,
+                        "n": 705,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3283,7 +3283,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 704,
+                        "n": 705,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4631,7 +4631,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 704,
+                        "n": 705,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5979,7 +5979,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 704,
+                        "n": 705,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10778,11 +10778,10 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.23999999463558197,
-    "learnerError": "gpt-6-luna: 429 HTTP 429: {\n    \"error\": {\n        \"message\": \"Rate limit reached for gpt-6-luna in organization org-7LqZHkVwrnCdo1JAkVIXXRFd on requests per day (RPD): Limit 50, Used 50, Requested 1.",
-    "knowledgeCount": 1274,
-    "knowledgeByStatus": "ACTIVE=1164 SUSPECT=45 RETIRED=65",
-    "linkCount": 2598,
-    "linksByRelation": "CONTRADICTS=183 DERIVED_FROM=1055 SIMILAR=1190 SOLVES=170",
+    "knowledgeCount": 1275,
+    "knowledgeByStatus": "ACTIVE=1165 SUSPECT=45 RETIRED=65",
+    "linkCount": 2599,
+    "linksByRelation": "CONTRADICTS=183 DERIVED_FROM=1056 SIMILAR=1190 SOLVES=170",
     "contradictions": [
         "k-b63d4c40 ⇔ k-48b7cfe3（根拠 auto-4757aed4@1798009579317）",
         "k-a6f44752 ⇔ k-106efcc8（根拠 auto-9792ddd5@1798008314847）",
@@ -10796,6 +10795,7 @@
         "k-feaeea10 ⇔ k-df9bc658（根拠 auto-ae3b1b3d@1797996390661）"
     ],
     "knowledge": [
+        "k-4a8b51f5 ACTIVE PITFALL c=0.30 0/0 [OTHER bus_replay.py test_serialize.py event] search_filesがeventでasyncio coverageを拾うためbus_replay.pyとtests/test_serialize.pyの直接読込で検証し、APIエラーで中断した場合の再開前に既読ファイルの再確認を省く",
         "k-16a6ed6d ACTIVE PITFALL c=0.30 0/0 [CODE World observe] tests/test_world_neighbors.py 内、境界シナリオで observe の戻り値が距離順ソートされないと失敗。World.get_neighbors / observe が半径内の近傍を距離順で返す実装になっているか world/__init__.py で裏取りする。",
         "k-3ac3cf88 ACTIVE PITFALL c=0.30 0/0 [CODE World get_neighbors] tests/test_world_neighbors.py 実行時、World のインスタンス化に width / height を渡すと TypeError。world/__init__.py で World(w, h) 形式の初期化を確認し、引数名を正しく指定する。",
         "k-8c942c17 ACTIVE PITFALL c=0.59 59/204 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
@@ -10944,8 +10944,7 @@
         "k-ef31566e ACTIVE PITFALL c=0.30 0/0 [CODE stress_test_event_bus API_ERROR 自動再開] 失敗はAPI_ERROR「再開が3回完了しなかった」で、stress_test_event_bus.py は write_file 済みだった。Providerエラー停止時は同内容を再生成せず、書き出し済みファイルの実行確認だけ短く再開する。",
         "k-86b49109 ACTIVE PITFALL c=0.30 0/0 [CODE stress_test_event_bus event_bus.py 負荷テスト] event_bus.py が直下・ai/physical/world/・src/simulation/・ai/virtual_world/ の4箇所にあり、対象を特定せず書くと別実装を計測する。基準は ai/physical/world/benchmark_event_bus.py。",
         "k-99c0f50f ACTIVE PITFALL c=0.28 1/4 [OTHER unittest discover E tail] unittest discover 出力の E は import/セットアップエラーで F と不同。tail -20 だけでは原因不明なので -v 付きで特定テストのトレースバックを確認する。",
-        "k-9ec0e831 ACTIVE PITFALL c=0.30 1/2 [CODE 内省ログJSON追記関数実装] 内省ログJSON追記関数実装で検証失敗となったのは、コマンド実行時にintrospectionモジュールのインポートに失敗したため。",
-        "d-30a5d2ee-1798004531953 ACTIVE DECISION c=1.00 0/0 [モデルの選択 nemotron-3-ultra-550b-a55b:free] ［モデルの選択］選んだもの=nemotron-3-ultra-550b-a55b:free／他の候補=gpt-oss-120b:free・nemotron-sea-lion-v4.8-120b-a12b:free・mistral-small-4-119b-2603:free・google/gemma-4-31b-it・gpt-6-l"
+        "k-9ec0e831 ACTIVE PITFALL c=0.30 1/2 [CODE 内省ログJSON追記関数実装] 内省ログJSON追記関数実装で検証失敗となったのは、コマンド実行時にintrospectionモジュールのインポートに失敗したため。"
     ],
     "retrievals": [
         "auto-d104a7da 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-11ebca9a:KEYWORD+PROVEN+GOAL+LINK,k-7eff946c:GOAL+LINK,k-00032728:KEYWORD+GOAL+LINK,k-c4574f38:TRIAL 除外=種類が違う=4,矛盾で負け=74 候補=k-8c942c17:GOAL+LINK,k-11ebca9a:KEYWORD+PROVEN+GOAL+LINK,k-7eff946c:GOAL+LINK,k-00032728:KEYWORD+GOAL+LINK,k-7de049ee:KEYWORD+GOAL,k-104d7642:KEYWORD+GOAL,k-5dcec888:KEYWORD+GOAL+LINK,k-5876cfd0:KEYWORD+GOAL+LINK,k-3d1f2760:KEYWORD+GOAL+LINK,k-7baa4a5f:KEYWORD+GOAL+LINK,k-34ad5c04:KEYWORD+GOAL+LINK,",
