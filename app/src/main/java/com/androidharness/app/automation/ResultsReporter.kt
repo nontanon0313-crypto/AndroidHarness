@@ -143,6 +143,7 @@ class ResultsReporter(
                     for (e in runCatching { dao.recentExperiences(500) }.getOrDefault(emptyList()).filter { it.knowledgeUsed != null })
                         add(kotlinx.serialization.json.JsonPrimitive("${e.taskId} ${e.outcome} first=${e.verifyPassedFirst} ${e.tokens}tok ${e.minutes}分 k=${e.knowledgeUsed}"))
                 })
+                runCatching { put("bench", Bench.report(context)) }
                 put("models", buildJsonArray {
                     for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
                         "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))

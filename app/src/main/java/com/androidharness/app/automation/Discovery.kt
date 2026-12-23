@@ -184,6 +184,8 @@ class Discovery(private val app: HarnessApp) {
     suspend fun maybeRun(force: Boolean = false) {
         val now = System.currentTimeMillis()
         val dao = app.container.dao
+        // 12/23：定期評価（決まった試験問題）を 1 日 1 回・版が変わったら登録する。
+        runCatching { Bench.maybeSchedule(context, now) }
         val tasks = dao.getAllWorkTasks()
         // 本文を押せるようにした版で、承認待ちの中期目標の通知を 1 回だけ出し直す（12/19）。
         if (!prefs().getBoolean("reposted_v2", false)) {
@@ -254,7 +256,7 @@ class Discovery(private val app: HarnessApp) {
         val dao = app.container.dao
         val done = prefs().getStringSet("retried", emptySet()).orEmpty()
         val t = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED && now - it.updatedAt < 3 * 86_400_000L &&
-            it.id !in done && !it.id.startsWith("retry-") && !it.verificationMethod.isNullOrBlank() && it.phase != null }
+            it.id !in done && !it.id.startsWith("retry-") && !it.id.startsWith(Bench.PREFIX) && !it.verificationMethod.isNullOrBlank() && it.phase != null }
             .maxByOrNull { it.updatedAt } ?: return null
         val id = "retry-" + java.util.UUID.randomUUID().toString().take(8)
         dao.insertWorkTaskIfAbsent(t.copy(id = id, title = ("やり直し：" + t.title).take(60), progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED,
