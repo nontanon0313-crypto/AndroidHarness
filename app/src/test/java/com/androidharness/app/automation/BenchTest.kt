@@ -48,7 +48,7 @@ for k,v in sorted(t.items(),key=lambda x:-x[1]): print(k, int(v) if float(v).is_
 
     @Test fun everyCheckPassesWithReferenceAnswers() {
         assumeTrue(runCatching { ProcessBuilder("python3", "--version").start().waitFor() == 0 }.getOrDefault(false))
-        val root = createTempDir("bench")
+        val root = kotlin.io.path.createTempDirectory("bench").toFile()
         val dir = File(root, "bench/r").apply { mkdirs() }
         answers.forEach { (name, code) -> File(dir, name).writeText(code) }
         for (p in Bench.PROBLEMS) {
@@ -61,7 +61,7 @@ for k,v in sorted(t.items(),key=lambda x:-x[1]): print(k, int(v) if float(v).is_
 
     @Test fun everyCheckFailsWithoutAnswers() {
         assumeTrue(runCatching { ProcessBuilder("python3", "--version").start().waitFor() == 0 }.getOrDefault(false))
-        val root = createTempDir("bench0")
+        val root = kotlin.io.path.createTempDirectory("bench0").toFile()
         File(root, "bench/r").mkdirs()
         for (p in Bench.PROBLEMS) {
             val proc = ProcessBuilder("bash", "-c", p.check("bench/r")).directory(root).redirectErrorStream(true).start()
