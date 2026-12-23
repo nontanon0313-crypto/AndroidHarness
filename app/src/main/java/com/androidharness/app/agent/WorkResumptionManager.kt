@@ -636,6 +636,9 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             // 12/23 17:35 定期点検 auto-69a750dd：「This model is currently experiencing high demand. … Please try again later.」が
             // どの種類にも当たらず「回復できない停止」で即失敗になった。提供元の一時的な混雑なので待って続ける。
             lower.contains("experiencing high demand") || lower.contains("model is overloaded") ||
+            // 12/23 18:35 定期点検 auto-38d62925：「Model returned no output at all: the model may be down, rate-limited, or incompatible.」
+            // （AgentEngine の空の返答の理由）がどの種類にも当たらず「回復できない停止」で即失敗になった。提供元側の空の返答なので待って続ける。
+            lower.contains("returned no output at all") ||
             lower.contains("upstream server error") || lower.contains("output limit while reasoning") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->

@@ -375,6 +375,9 @@ class WorkResumptionManagerTest {
         // 12/23：提供元の一時的な混雑も待って続ける。
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
             "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."))
+        // 12/23：モデルが何も返さなかった（落ちている・上限・相性）のも待って続ける。
+        assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
+            "Model returned no output at all: the model may be down, rate-limited, or incompatible."))
     }
 
     @Test
