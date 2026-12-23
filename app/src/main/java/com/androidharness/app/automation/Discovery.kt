@@ -83,6 +83,7 @@ class Discovery(private val app: HarnessApp) {
         const val MAX_OPEN = 3
         /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */
         const val MAX_OPEN_BUSY = 12
+        const val MAX_OPEN_CHARGING = 20
         /** 前もって用意しておく、すぐ動ける自分の作業の数。 */
         const val READY_TARGET = 2
         const val MIN_WORTH = 0.2
@@ -293,7 +294,7 @@ class Discovery(private val app: HarnessApp) {
         val readyNow = dao.getAllWorkTasks().count { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null && readySoon(t, now) }
         val deficit = readyTarget() - readyNow
         if (deficit >= 2 && mids.size > 1) {
-            val extra = mids.filter { it.id != focus?.id }.let { l -> val i = prefs().getInt("focus_idx", 0); (l.drop(i % l.size) + l.take(i % l.size)) }.take(minOf(3, deficit))
+            val extra = mids.filter { it.id != focus?.id }.let { l -> val i = prefs().getInt("focus_idx", 0); (l.drop(i % l.size) + l.take(i % l.size)) }.take(minOf(if (charging()) 5 else 3, deficit))
             prefs().edit().putInt("focus_idx", prefs().getInt("focus_idx", 0) + extra.size).apply()
             val replies = kotlinx.coroutines.coroutineScope {
                 extra.map { m -> async { m to app.container.learner.ask(prompt(goals.filter { it.id == m.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }, tasks, false, m)) } }.awaitAll()
@@ -379,11 +380,16 @@ class Discovery(private val app: HarnessApp) {
         val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
         if (android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_SEVERE) return@runCatching 2
         val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-        if (bm.isCharging || bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) MAX_OPEN_BUSY else MAX_OPEN
+        // 12/24 利用者「充電中は電力を気にしなくていいので最大限動かす」：充電中は上限を 20 に（熱いときは上で 2 に絞る）。
+        if (bm.isCharging) MAX_OPEN_CHARGING
+        else if (bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) MAX_OPEN_BUSY else MAX_OPEN
     }.getOrDefault(MAX_OPEN)
 
     /** 前もって用意しておく、すぐ動ける作業の数（上限の半分）。 */
-    fun readyTarget(): Int = (maxOpen() / 2).coerceAtLeast(READY_TARGET)
+    fun readyTarget(): Int = if (charging()) maxOpen() else (maxOpen() / 2).coerceAtLeast(READY_TARGET)
+
+    /** 充電中なら、すぐ動ける作業を上限いっぱいまで用意する（12/24 利用者）。 */
+    private fun charging(): Boolean = runCatching { (context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager).isCharging }.getOrDefault(false)
 
     private fun lowBattery(): Boolean = runCatching {
         val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
