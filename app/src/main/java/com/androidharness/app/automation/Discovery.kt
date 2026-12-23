@@ -1,5 +1,7 @@
 package com.androidharness.app.automation
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 
 import android.content.Context
@@ -257,13 +259,31 @@ class Discovery(private val app: HarnessApp) {
         val reply = app.container.learner.ask(prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals,
             tasks, widen, focus)) ?: return note("モデルが使えず発見できなかった")
         if (focus != null) note("作業の無い中期目標「${focus.title.take(30)}」の最初の作業だけを探す")
-        var made = register(reply, goals, tasks, now)
+        val made = register(reply, goals, tasks, now).toMutableList()
         // 12/24 実測：応答が最初の候補の途中で切れる（短い出力上限のモデル）か、道具の呼び出しの形で返り、1 件も読めなかった。
         // 読める候補が 0 件で、応答に完全な候補が 1 つも無いときは、件数と長さを絞って別のモデルに 1 回だけ聞き直す。
         if (made.isEmpty() && arraySlice(reply) == null) {
             val shortAsk = prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals, tasks, widen, focus) +
                 "\n\n重要：前の応答は途中で切れて読めなかった。候補は 2 件まで、purpose は 200 字まで、道具は呼ばずに JSON の配列だけを返す。"
-            app.container.learner.ask(shortAsk)?.let { r2 -> made = register(r2, goals, tasks, now); note("短くして聞き直した：${made.size} 件") }
+            app.container.learner.ask(shortAsk)?.let { r2 -> val m2 = register(r2, goals, tasks, now); made += m2; note("短くして聞き直した：${m2.size} 件") }
+        }
+        // 12/24 利用者「より多くのモデルを同時に動かし、早く消化してほしい」：実測では同時に動く作業は平均 2.4 件で、
+        // 上限（12）ではなく作業の供給が足りなかった（作業探しは 15 分ごとに 1 回・1 回 0〜2 件）。
+        // すぐ動ける作業が目標より 2 件以上足りないときは、別の中期目標を最大 3 つ選び、同時に（別々のモデルで）聞いて足す。
+        val readyNow = dao.getAllWorkTasks().count { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null && readySoon(t, now) }
+        val deficit = readyTarget() - readyNow
+        if (deficit >= 2 && mids.size > 1) {
+            val extra = mids.filter { it.id != focus?.id }.let { l -> val i = prefs().getInt("focus_idx", 0); (l.drop(i % l.size) + l.take(i % l.size)) }.take(minOf(3, deficit))
+            prefs().edit().putInt("focus_idx", prefs().getInt("focus_idx", 0) + extra.size).apply()
+            val replies = kotlinx.coroutines.coroutineScope {
+                extra.map { m -> async { m to app.container.learner.ask(prompt(goals.filter { it.id == m.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }, tasks, false, m)) } }.awaitAll()
+            }
+            for ((m, r) in replies) {
+                if (r == null) continue
+                val more = register(r, goals, dao.getAllWorkTasks(), now)
+                if (more.isNotEmpty()) note("同時の作業探し「${m.title.take(20)}」：${more.size} 件")
+                made += more
+            }
         }
         prefs().edit().putInt("empty_runs", if (made.isEmpty()) prefs().getInt("empty_runs", 0) + 1 else 0).apply()
         if (made.isEmpty() && nothing) retryFailed(tasks, now)?.let { note("作業が無いので、失敗した作業「${it.take(30)}」を強いモデルでやり直す") }

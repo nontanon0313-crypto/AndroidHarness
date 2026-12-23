@@ -33,6 +33,8 @@ class ResumptionWorker(context: Context, params: WorkerParameters) : CoroutineWo
             // プロセス終了で残った期限切れ Lease や再開処理中フラグを回収する。
             app.container.workResumptionManager.recoverProcessState()
             app.container.workResumptionManager.trigger()
+            // 12/24：作業が終わって枠が空いたら、15 分の見回りを待たずに次の作業を探す（間隔と件数の判定は maybeRun の中）。
+            runCatching { Discovery(app).maybeRun() }
             Result.success()
         } catch (ce: CancellationException) {
             throw ce
