@@ -121,6 +121,16 @@ class CompletionVerifierTest {
     }
 
     @Test
+    fun 実行用アプリの場所の直書きには案内を付ける() = kotlinx.coroutines.runBlocking {
+        val r = CompletionVerifier.verifyWithCommands(cmdSpec("bash run.sh"), { null }) {
+            VerificationCommandRun(false, "exit code: 1\nstderr: error: unable to open file \"/data/user/0/com.androidharness.executor/files/linux/bin/python3\"")
+        }
+        org.junit.Assert.assertFalse(r.passed)
+        org.junit.Assert.assertTrue(r.summary(), r.summary().contains("コマンド名で呼び"))
+        org.junit.Assert.assertEquals("", CompletionVerifier.executorPathHint("exit code: 1"))
+    }
+
+    @Test
     fun 実行環境がなければコマンドの確認は不合格() = kotlinx.coroutines.runBlocking {
         org.junit.Assert.assertFalse(CompletionVerifier.verifyWithCommands(cmdSpec("true"), { null }, null).passed)
         org.junit.Assert.assertFalse(CompletionVerifier.verify(cmdSpec("true")) { null }.passed)

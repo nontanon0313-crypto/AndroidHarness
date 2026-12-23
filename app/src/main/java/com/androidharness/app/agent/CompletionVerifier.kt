@@ -112,11 +112,27 @@ object CompletionVerifier {
         val run = runCatching { runCommand(command) }.getOrElse { return "実行に失敗しました: ${it.message.orEmpty().take(200)}" }
         val tail = run.output.takeLast(COMMAND_OUTPUT_TAIL)
         return when {
-            !run.ok -> "コマンドが失敗しました: $tail"
+            !run.ok -> "コマンドが失敗しました: ${executorPathHint(run.output)}$tail"
             !check.text.isNullOrEmpty() && !run.output.contains(check.text) -> "出力に「${check.text}」を含みません: $tail"
             else -> null
         }
     }
+
+    /**
+     * 確認用アプリの出力に実行用アプリの道具の場所が出ていれば、直書きを直す案内を返す。
+     * 12/23 auto-1147e327・auto-2354d803・auto-70b7aff4：スクリプトに
+     * 「/system/bin/linker64 /data/user/0/com.androidharness.executor/…/python3」を書き、
+     * 確認用アプリでは「unable to open file」で同じ不合格 2 回→失敗。判定は変えない。
+     */
+    internal fun executorPathHint(output: String): String =
+        if (output.contains(EXECUTOR_FILES)) {
+            "（スクリプトに実行用アプリの場所（$EXECUTOR_FILES…）が直書きされています。確認は別の確認用アプリで動き、" +
+                "その場所はありません。python3・bash などはコマンド名で呼び、linker64 や道具の絶対パスを書かないでください）"
+        } else {
+            ""
+        }
+
+    private const val EXECUTOR_FILES = "/com.androidharness.executor/files/"
 
     private fun label(check: TaskVerificationCheck): String =
         if (check.type == COMMAND) "コマンド「${check.command.orEmpty().take(60)}」" else check.path
