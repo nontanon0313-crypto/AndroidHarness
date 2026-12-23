@@ -69,6 +69,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 .modal>div{background:var(--card);border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:85vh;overflow:auto}
 @media(max-width:700px){.gname{width:128px;font-size:13px;padding:5px 6px}.gname .sub .span{display:none}.ghead h2{font-size:18px;flex:1 0 100%}.sum{grid-template-columns:100px minmax(0,1fr);gap:12px}.ring svg{width:100px;height:100px}.cnts{grid-template-columns:repeat(4,minmax(0,1fr))}.cnts b{font-size:18px;white-space:nowrap}.cnts span{font-size:12px;white-space:nowrap}.eta{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid light-dark(#e3e5e9,#2c3036);padding-top:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pbar{height:8px;border-radius:4px;background:rgba(127,127,127,.2);margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:#2e9d5b}
 </style></head><body><main>
 <div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
 <nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
@@ -168,17 +169,21 @@ function pd(s,y){if(!s)return null;const m=s.match(/(\d+)\/(\d+)(?:\s+(\d+):(\d+
 const f2=t=>t==null?'－':new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const fd=t=>t==null?'－':new Date(t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',weekday:'short'});
 function dur(ms){const h=Math.round(Math.abs(ms)/3600000);return h>=24?`${Math.floor(h/24)}日${h%24?h%24+'時間':''}`:`${h}時間`}
+// 項目の進み具合（0〜1）：完了は 1、子があれば完了した子の割合、子が無く完了していなければ 0。
+function frac(x){return x.state==='完了'?1:x.stotal?x.sdone/x.stotal:0}
 function prep(r){
   const y=r.year,now=Date.now(),rows=[];let ph=null;
   for(const it of r.items){
     const o={...it,as:pd(it.actualStart,y),ae:pd(it.actualEnd,y),es:pd(it.estStart,y),ee:pd(it.estEnd,y),be:pd(it.baseEnd,y)};
     if(it.kind==='フェーズ'){ph={...o,children:[]};rows.push(ph);continue}
     o.late=(o.state==='実行中'||o.state==='未着手')&&o.ee!=null&&o.ee<now;
+    // 子の行（項目を分けた小さな作業）は直前の項目にぶら下げる。項目の進捗率＝完了した子 ÷ 子の数。
+    if(it.kind==='子'){const par=(ph?ph.children:rows).filter(x=>!x.children).slice(-1)[0];if(par){(par.subs=par.subs||[]).push(o);par.sdone=par.subs.filter(x=>x.state==='完了').length;par.stotal=par.subs.length}continue}
     if(ph)ph.children.push(o);else rows.push(o);
   }
   for(const p of rows.filter(x=>x.children)){
     const c=p.children,done=c.filter(x=>x.state==='完了').length;
-    p.done=done;p.total=c.length;
+    p.done=done;p.total=c.length;p.prog=c.length?c.reduce((a,x)=>a+frac(x),0)/c.length:0;
     const st=c.map(x=>x.as).filter(v=>v!=null),en=c.map(x=>x.ae??(x.state==='実行中'?now:null)).filter(v=>v!=null);
     p.as=st.length?Math.min(...st):null;p.ae=en.length?Math.max(...en):null;
     const es=c.filter(x=>x.state!=='完了').map(x=>x.es).filter(v=>v!=null),ee=c.filter(x=>x.state!=='完了').map(x=>x.ee).filter(v=>v!=null);
@@ -192,14 +197,14 @@ function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).
 function drawRoad(){
   if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
   if(OPEN===null)OPEN=new Set(rows.filter(p=>p.children&&p.state!=='完了').map(p=>p.name));
-  const cnt=k=>items.filter(x=>x.state===k).length,done=cnt('完了'),tot=items.length,pct=tot?done*100/tot:0;
+  const cnt=k=>items.filter(x=>x.state===k).length,done=cnt('完了'),tot=items.length,pct=tot?items.reduce((a,x)=>a+frac(x),0)*100/tot:0;
   const C=2*Math.PI*52;
   $('r-ring').innerHTML=`<svg viewBox="0 0 130 130" role="img" aria-label="全体の進捗 ${pct.toFixed(0)}%"><circle cx="65" cy="65" r="52" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle cx="65" cy="65" r="52" fill="none" stroke="${SC['完了']}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 65 65)"/><text x="65" y="66" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor">${pct.toFixed(0)}%</text><text x="65" y="88" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">完了</text></svg>`;
   const late=items.filter(x=>x.late).length;
   const ks=[['完了',`${done}/${tot}`],['実行中',cnt('実行中')],['未着手',cnt('未着手')],['保留',cnt('保留')],['失敗',cnt('失敗')],['承認待ち',cnt('承認待ち')],['遅延',late]];
   $('r-cnt').innerHTML=ks.map(([k,v])=>`<div><b>${v}</b><span><i class="dot" style="background:${SC[k]}"></i>${k}</span></div>`).join('');
   $('r-bar').innerHTML=['完了','実行中','保留','承認待ち','失敗','未着手'].map(k=>{const n=cnt(k);return n?`<i style="flex:${n};background:${SC[k]}" title="${k} ${n}"></i>`:''}).join('');
-  $('r-basis').textContent=`全体の進捗＝完了した項目 ÷ 全項目（${tot} 件。フェーズの行は数えない。項目の重さは考えない）`;
+  $('r-basis').textContent=`全体の進捗＝各項目の進み具合の平均（${tot} 件。完了＝100%、子の作業がある項目は完了した子の割合、それ以外は 0%。フェーズの行は数えない。項目の重さは考えない）`;
   const open=items.filter(x=>x.state!=='完了'&&x.state!=='保留'),est=open.filter(x=>x.ee!=null),unest=open.length-est.length;
   const eta=est.length?Math.max(...est.map(x=>x.ee)):null,base=est.filter(x=>x.be!=null).length?Math.max(...est.filter(x=>x.be!=null).map(x=>x.be)):null;
   $('r-eta').textContent=eta?fd(eta):'未見積もり';
@@ -209,7 +214,8 @@ function drawRoad(){
   const run=items.filter(x=>x.state==='実行中');
   $('r-now').innerHTML=run.length?run.map(x=>`<div class="item" data-n="${esc(x.name)}"><span class="st2" style="background:${SC['実行中']}">実行中</span><div style="flex:1"><b style="font-size:18px">${esc(x.name)}</b><div class="small">${esc(x.note)}</div>
     <div class="small">開始 ${f2(x.as)}・経過 ${x.as?dur(now-x.as):'－'}・見積もり完了 ${f2(x.ee)}${x.late?` <span style="color:${SC['失敗']}">（${dur(now-x.ee)} 超過）</span>`:''}・フェーズ ${esc(x.phase||'－')}</div>
-    <div class="small">項目の途中の進み具合は記録していないため、進捗率は出していない</div></div></div>`).join(''):'<p class="small">いま着手中の項目はありません</p>';
+    ${x.stotal?`<div class="pbar"><i style="width:${x.sdone*100/x.stotal}%"></i></div><div class="small"><b>進捗 ${Math.round(x.sdone*100/x.stotal)}%</b>（子の作業 ${x.sdone}/${x.stotal} 完了）</div>
+    ${x.subs.map(c=>`<div class="small">${c.state==='完了'?'✓':c.state==='実行中'?'▶':'・'} ${esc(c.name)}${c.state==='完了'?'':` <span style="opacity:.7">（${esc(c.state)}${c.ee?'・見積もり '+f2(c.ee):''}）</span>`}</div>`).join('')}`:'<div class="small">子の作業に分けていないため、途中の進捗率は無い（完了で 100%）</div>'}</div></div>`).join(''):'<p class="small">いま着手中の項目はありません</p>';
   // 遅延・停滞
   const st=items.filter(x=>x.late||x.state==='保留'||x.state==='失敗'||x.state==='承認待ち');
   $('r-stall-n').textContent=st.length+' 件';
@@ -236,12 +242,12 @@ function drawGantt(rows,now){
     let bars=bar(r,r.as,end,col);
     if(r.state!=='完了'&&r.ee!=null)bars+=bar(r,r.es??r.ee,r.ee,col,'est');
     if(r.late&&!isP)bars+=bar(r,r.ee,now,SC['失敗'],'est');
-    const pct=isP?(r.total?Math.round(r.done*100/r.total)+'%':'－'):r.state;
+    const pct=isP?(r.total?Math.round(r.prog*100)+'%':'－'):r.stotal&&r.state!=='完了'?`${r.state} ${Math.round(r.sdone*100/r.stotal)}%（${r.sdone}/${r.stotal}）`:r.state;
     const span=isP?(r.as||r.es?`${r.as?fd(r.as):'未'}〜${r.ae&&r.state==='完了'?fd(r.ae):r.ee?fd(r.ee)+'（見積もり）':'未見積もり'}`:'未見積もり'):(r.ae?`${f2(r.as)}〜${f2(r.ae)}`:r.as?`${f2(r.as)}〜（実行中）`:r.ee?`見積もり ${f2(r.es)}〜${f2(r.ee)}`:'未見積もり');
     return `<div class="grow" data-${isP?'p':'n'}="${esc(r.name)}"><div class="gname ${isP?'ph':''}" style="padding-left:${8+depth*14}px">${isP?(OPEN.has(r.name)?'▾ ':'▸ '):''}${esc(r.name)}<div class="sub"><span class="st2" style="background:${r.late?SC['失敗']:col}">${r.late?'遅延':esc(pct)}</span> <span class="span">${esc(span)}</span></div></div><div class="gtl" style="width:${W}px">${grid}${bars}</div></div>`;
   };
   let html=`<div class="ghd"><div class="gname">タスク</div><div class="gtl" style="width:${W}px;height:28px">${cols}</div></div>`;
-  for(const p of rows){html+=line(p,0);if(p.children&&OPEN.has(p.name))for(const c of p.children)html+=line(c,1)}
+  for(const p of rows){html+=line(p,0);if(p.children&&OPEN.has(p.name))for(const c of p.children){html+=line(c,1);for(const s of c.subs||[])html+=line(s,2)}}
   html+=`<div class="nowl" id="r-nowl"></div>`;
   $('r-gantt').innerHTML=html;
   const nw=$('r-gantt').querySelector('.gname').offsetWidth;$('r-nowl').style.left=(nw+x(now))+'px';
@@ -250,11 +256,12 @@ function drawGantt(rows,now){
 }
 function toNow(){const g=$('r-gantt');g.scrollLeft=Math.max(0,(+g.dataset.now||0)-g.clientWidth*0.35)}
 function showItem(name){
-  const rows=prep(RD),it=rows.flatMap(p=>p.children||[p]).find(x=>x.name===name);if(!it)return;const now=Date.now();
+  const rows=prep(RD),it=rows.flatMap(p=>p.children||[p]).flatMap(x=>[x,...(x.subs||[])]).find(x=>x.name===name);if(!it)return;const now=Date.now();
   const diff=it.ee&&it.be?(it.ee>it.be?`当初より ${dur(it.ee-it.be)} 遅れ`:it.ee<it.be?`当初より ${dur(it.be-it.ee)} 早い`:'当初どおり'):'－';
   $('r-modal-in').innerHTML=`<h2 style="margin-top:0">${esc(it.name)}</h2><p><span class="st2" style="background:${it.late?SC['失敗']:SC[it.state]}">${it.late?'遅延':esc(it.state)}</span> フェーズ ${esc(it.phase||'－')}</p>
   <table><tr><th></th><th>開始</th><th>完了</th></tr><tr><td>実績</td><td>${f2(it.as)}</td><td>${it.ae?f2(it.ae):it.state==='実行中'?'（実行中・経過 '+dur(now-it.as)+'）':'－'}</td></tr>
   <tr><td>見積もり（Claude）</td><td>${it.es?f2(it.es):'未見積もり'}</td><td>${it.ee?f2(it.ee):'未見積もり'}</td></tr><tr><td>当初の見積もり</td><td></td><td>${it.be?f2(it.be):'－'}</td></tr></table>
+  ${it.stotal?`<p><b>進捗 ${Math.round(it.sdone*100/it.stotal)}%</b>（子の作業 ${it.sdone}/${it.stotal} 完了）</p><ul>${it.subs.map(c=>`<li>${esc(c.state)}：${esc(c.name)}</li>`).join('')}</ul>`:''}
   <p>予定との差：${diff}${it.late?`・見積もり完了を ${dur(now-it.ee)} 超過`:''}</p><p class="small">${esc(it.note)}</p><p><button type="button" class="tonow" id="r-close">閉じる</button></p>`;
   $('r-modal').style.display='flex';
 }
