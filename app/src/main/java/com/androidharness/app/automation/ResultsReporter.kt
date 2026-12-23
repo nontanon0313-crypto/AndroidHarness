@@ -144,6 +144,7 @@ class ResultsReporter(
                         add(kotlinx.serialization.json.JsonPrimitive("${e.taskId} ${e.outcome} first=${e.verifyPassedFirst} ${e.tokens}tok ${e.minutes}分 k=${e.knowledgeUsed}"))
                 })
                 runCatching { put("bench", Bench.report(context)) }
+                runCatching { put("advisor", Advisor.report(context, (context.applicationContext as com.androidharness.app.HarnessApp).container)) }
                 put("models", buildJsonArray {
                     for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
                         "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))

@@ -420,7 +420,8 @@ class Learner(
     }
 
     /** 使うモデル→切り替え先の順に、休み中でないものへ 1 回ずつ頼む。道具は渡さない。 */
-    suspend fun ask(prompt: String): String? {
+    /** [avoidModels]：使わないモデル（相談役で、作業役と同じモデルを避ける）。 */
+    suspend fun ask(prompt: String, avoidModels: Set<String> = emptySet(), maxOutputTokens: Int = 4096): String? {
         val s = settings.settings.first()
         val order = buildList {
             val p = s.activeProviderId; val m = s.activeModel
@@ -429,7 +430,7 @@ class Learner(
         }.distinct()
         val configs = providers.providers.first()
         for ((pid, model) in order) {
-            if (ModelCooldown.isCooling(pid, model)) continue
+            if (ModelCooldown.isCooling(pid, model) || model in avoidModels) continue
             val cfg = configs.firstOrNull { it.id == pid && it.enabled } ?: continue
             val key = providers.apiKey(pid)?.takeIf { it.isNotBlank() } ?: continue
             val text = StringBuilder()
@@ -445,7 +446,7 @@ class Learner(
             val job = CoroutineScope(Dispatchers.IO + SupervisorJob()).async {
                 runCatching {
                     ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, LeanMode.WORK_PROMPT,
-                        listOf(ChatMessage(Role.USER, prompt)), emptyList(), RequestOptions(maxOutputTokens = 4096, cacheKey = "learner"))
+                        listOf(ChatMessage(Role.USER, prompt)), emptyList(), RequestOptions(maxOutputTokens = maxOutputTokens, cacheKey = "learner"))
                         .collect { handle(it) }
                 }.onFailure { failed = it.message ?: it.javaClass.simpleName }
             }
