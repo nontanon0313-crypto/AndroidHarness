@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-24T00:56:10.663504+09:00",
+    "generatedAt": "2026-12-24T00:57:51.560967+09:00",
     "appSha": "8bfaf06",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1798041369739,
+    "resumptionLastRun": 1798041469178,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1798011971405,
@@ -159,8 +159,6 @@
         "TokenRouter（https://api.tokenrouter.com/v1）無料 1：z-ai/glm-5.3-free"
     ],
     "fxSimWatch": [
-        "12/23 11:55 実行（ハーネスの起動後）",
-        "12/23 11:55 終了コード 0",
         "12/23 12:22 実行（ハーネスの起動後）",
         "12/23 12:22 終了コード 0",
         "12/23 13:51 実行（ハーネスの起動後）",
@@ -188,7 +186,9 @@
         "12/23 22:34 実行（ハーネスの起動後）",
         "12/23 22:34 終了コード 0",
         "12/24 00:05 実行（ハーネスの起動後）",
-        "12/24 00:05 終了コード 0"
+        "12/24 00:05 終了コード 0",
+        "12/24 00:57 実行（ハーネスの起動後）",
+        "12/24 00:57 終了コード 0"
     ],
     "termuxWatchdog": [
         "12/23 09:31 送った",
@@ -267,7 +267,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798041371417,
+        "generatedAt": 1798041478594,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -281,7 +281,7 @@
                 "u": "件"
             },
             "中断": {
-                "v": 1,
+                "v": 4,
                 "k": "実測",
                 "u": "件"
             },
@@ -291,7 +291,7 @@
                 "u": "件"
             },
             "進行中": {
-                "v": 5,
+                "v": 2,
                 "k": "実測",
                 "u": "件"
             }
@@ -394,37 +394,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 158648060,
-                        "n": 7279,
+                        "v": 159120040,
+                        "n": 7291,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 156693594,
-                        "n": 7279,
+                        "v": 157161194,
+                        "n": 7291,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 1954466,
-                        "n": 7279,
+                        "v": 1958846,
+                        "n": 7291,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 116818648,
-                        "n": 7116,
+                        "v": 117239768,
+                        "n": 7128,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 7279,
+                        "v": 7291,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 21795.3,
-                        "n": 7279,
+                        "v": 21824.2,
+                        "n": 7291,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -452,13 +452,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 637140.8,
+                        "v": 639036.3,
                         "n": 249,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 29.2,
+                        "v": 29.3,
                         "n": 249,
                         "k": "実測",
                         "u": "回"
@@ -607,14 +607,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 577,
+                        "v": 588,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
-                        "v": 6.4,
-                        "n": 577,
+                        "v": 6.3,
+                        "n": 588,
                         "k": "集計",
                         "u": "回"
                     },
@@ -1492,37 +1492,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 289227897,
-                        "n": 12837,
+                        "v": 289699877,
+                        "n": 12849,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 285221728,
-                        "n": 12837,
+                        "v": 285689328,
+                        "n": 12849,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4006169,
-                        "n": 12837,
+                        "v": 4010549,
+                        "n": 12849,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 187399170,
-                        "n": 12486,
+                        "v": 187820290,
+                        "n": 12498,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 12837,
+                        "v": 12849,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22530.8,
-                        "n": 12837,
+                        "v": 22546.5,
+                        "n": 12849,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -1550,13 +1550,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 892678.7,
+                        "v": 894135.4,
                         "n": 324,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 39.6,
+                        "v": 39.7,
                         "n": 324,
                         "k": "実測",
                         "u": "回"
@@ -1727,14 +1727,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 9377,
+                        "v": 9388,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 9377,
+                        "n": 9388,
                         "k": "集計",
                         "u": "回"
                     },
@@ -2858,37 +2858,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 308415221,
-                        "n": 13598,
+                        "v": 308887201,
+                        "n": 13610,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 304015791,
-                        "n": 13598,
+                        "v": 304483391,
+                        "n": 13610,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4399430,
-                        "n": 13598,
+                        "v": 4403810,
+                        "n": 13610,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 197422498,
-                        "n": 13219,
+                        "v": 197843618,
+                        "n": 13231,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 13598,
+                        "v": 13610,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22680.9,
-                        "n": 13598,
+                        "v": 22695.6,
+                        "n": 13610,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -2916,7 +2916,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 951898.8,
+                        "v": 953355.6,
                         "n": 324,
                         "k": "実測",
                         "u": "トークン"
@@ -3093,14 +3093,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 9377,
+                        "v": 9388,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 9377,
+                        "n": 9388,
                         "k": "集計",
                         "u": "回"
                     },
@@ -4224,37 +4224,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 325611316,
-                        "n": 14149,
+                        "v": 326083296,
+                        "n": 14161,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 321081083,
-                        "n": 14149,
+                        "v": 321548683,
+                        "n": 14161,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4530233,
-                        "n": 14149,
+                        "v": 4534613,
+                        "n": 14161,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 209486894,
-                        "n": 13769,
+                        "v": 209908014,
+                        "n": 13781,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 14149,
+                        "v": 14161,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 23013.0,
-                        "n": 14149,
+                        "v": 23026.9,
+                        "n": 14161,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -4282,7 +4282,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1004973.2,
+                        "v": 1006429.9,
                         "n": 324,
                         "k": "実測",
                         "u": "トークン"
@@ -4459,14 +4459,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 9377,
+                        "v": 9388,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 9377,
+                        "n": 9388,
                         "k": "集計",
                         "u": "回"
                     },
@@ -5590,37 +5590,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 325611316,
-                        "n": 14149,
+                        "v": 326083296,
+                        "n": 14161,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 321081083,
-                        "n": 14149,
+                        "v": 321548683,
+                        "n": 14161,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4530233,
-                        "n": 14149,
+                        "v": 4534613,
+                        "n": 14161,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 209486894,
-                        "n": 13769,
+                        "v": 209908014,
+                        "n": 13781,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 14149,
+                        "v": 14161,
                         "k": "推定",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 23013.0,
-                        "n": 14149,
+                        "v": 23026.9,
+                        "n": 14161,
                         "k": "推定",
                         "u": "トークン"
                     },
@@ -5648,7 +5648,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1004973.2,
+                        "v": 1006429.9,
                         "n": 324,
                         "k": "推定",
                         "u": "トークン"
@@ -5825,14 +5825,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 9377,
+                        "v": 9388,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 9377,
+                        "n": 9388,
                         "k": "集計",
                         "u": "回"
                     },
@@ -6872,14 +6872,14 @@
                     "u": "%"
                 },
                 "tokensPerVerified": {
-                    "v": 484414.1,
+                    "v": 502567.2,
                     "n": 26,
                     "k": "実測",
                     "u": "トークン"
                 },
                 "guardPer100Calls": {
                     "v": 0.0,
-                    "n": 577,
+                    "n": 588,
                     "k": "集計"
                 },
                 "idleMinutes": {
@@ -7363,7 +7363,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 2811,
+                        "v": 2820,
                         "k": "実測",
                         "u": "回"
                     },
@@ -8830,7 +8830,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 2811,
+                        "v": 2820,
                         "k": "実測",
                         "u": "回"
                     },
@@ -10957,7 +10957,7 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.23999999463558197,
-    "learnerError": "thinkingmachines/inkling-2-mini: 応答なし",
+    "learnerError": "nvidia/nemotron-3.5-lightning-30b-a3b: 応答なし",
     "knowledgeCount": 1498,
     "knowledgeByStatus": "ACTIVE=1373 SUSPECT=58 RETIRED=67",
     "linkCount": 2906,
@@ -11128,9 +11128,9 @@
     ],
     "retrievals": [
         "auto-e1fa7898 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-32c792f9:GOAL+LINK,k-ab71770d:TRIAL 除外=種類が違う=4,矛盾で負け=72 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-32c792f9:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-12bc2cb2:GOAL+LINK,k-49154253:GOAL+LINK,k-247c6885:GOAL+LINK,k-278b5205:GOAL+LINK,k-0a0bb2b0:KEYWORD+GOAL,k-679eb0b5:GOAL+LINK,k-14c0c40e:KEYWORD+GOAL,k-934d39d0:KEYWORD+GO",
+        "auto-d979852d 結果=作業中 入れた=なし 除外=種類が違う=4,矛盾で負け=74,対照群=1 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-9ec0e831:KEYWORD+GOAL+LINK,k-14d1b85f:KEYWORD+GOAL+LINK,k-7c91c832:KEYWORD+GOAL+LINK,k-5517cb86:KEYWORD+GOAL+LINK,k-80d55abc:KEYWORD+GOAL+LINK,k-880e5325:KEYWORD+GOAL+LINK,k-993841ce:KEYWORD+GOAL+LINK,k-106efcc8:KEYWORD+GOAL+LINK,k-f73",
         "auto-67d4c8a8 結果=作業中 入れた=k-da1d1e94:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-f504dbff:TRIAL 除外=種類が違う=2,矛盾で負け=74 候補=k-da1d1e94:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-89f4bea9:KEYWORD+GOAL+LINK,k-645cfcb7:KEYWORD+GOAL+LINK,k-e7a127c5:GOAL+LINK,k-0e5c6847:KEYWORD+GOAL,k-7856a99f:KEYWORD+GOAL,k-2a0e0e67:KEYWORD+GOAL,k-f9d504c3:KEYWORD+GOAL,k-868a4652:KEYWOR",
         "auto-1388e87a 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-f504dbff:TRIAL 除外=種類が違う=2,矛盾で負け=74 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-2721cc48:KEYWORD+GOAL+LINK,k-32c792f9:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-12bc2cb2:GOAL+LINK,k-49154253:GOAL+LINK,k-247c6885:GOAL+LINK,k-278b5205:GOAL+LINK,k-0a0bb2b0:KEYWORD+GOAL,k-679eb0b5:GOAL+LINK,k-934d39d0:KEYWO",
-        "auto-d979852d 結果=作業中 入れた=なし 除外=種類が違う=4,矛盾で負け=74,対照群=1 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-9ec0e831:KEYWORD+GOAL+LINK,k-14d1b85f:KEYWORD+GOAL+LINK,k-7c91c832:KEYWORD+GOAL+LINK,k-5517cb86:KEYWORD+GOAL+LINK,k-80d55abc:KEYWORD+GOAL+LINK,k-880e5325:KEYWORD+GOAL+LINK,k-993841ce:KEYWORD+GOAL+LINK,k-106efcc8:KEYWORD+GOAL+LINK,k-f73",
         "auto-0ee72a47 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-ab71770d:TRIAL 除外=種類が違う=4,矛盾で負け=72 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-247c6885:KEYWORD+GOAL+LINK,k-c8eed327:KEYWORD+GOAL,k-400d3515:KEYWORD+GOAL+LINK,k-ddd82131:KEYWORD+GOAL+LINK,k-88857be7:KEYWORD+GOAL+LINK,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-8dc30034:KEYWORD+GOAL+LINK,k-b87300cf:KEYWORD+GOAL+LINK,k-89008a2a",
         "auto-483ac880 結果=SUCCESS 入れた=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-32c792f9:KEYWORD+GOAL+LINK,k-99cc091a:TRIAL 除外=種類が違う=4,矛盾で負け=72 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-32c792f9:KEYWORD+GOAL+LINK,k-a81cbfff:KEYWORD+GOAL+LINK,k-8f210929:KEYWORD+GOAL+LINK,k-febf8115:KEYWORD+GOAL+LINK,k-eb8ccaa2:KEYWORD+GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-80d55abc:KEYWORD+GOAL+LINK,k-16f2321e:KEYWORD+GOAL+LINK,k-392",
         "auto-483ac880 結果=SUCCESS 入れた=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-32c792f9:KEYWORD+GOAL+LINK,k-0e5c6847:TRIAL 除外=種類が違う=4,矛盾で負け=72 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-32c792f9:KEYWORD+GOAL+LINK,k-a81cbfff:KEYWORD+GOAL+LINK,k-8f210929:KEYWORD+GOAL+LINK,k-febf8115:KEYWORD+GOAL+LINK,k-eb8ccaa2:KEYWORD+GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-80d55abc:KEYWORD+GOAL+LINK,k-16f2321e:KEYWORD+GOAL+LINK,k-392",
@@ -11575,54 +11575,56 @@
         "openai/gpt-oss-20b 128〜132 分（1 回）"
     ],
     "cooling": [
-        "deepseek-v4-flash:free あと 7 分",
-        "mimo-v2.5:free あと 7 分",
-        "google/gemma-4-31b-it あと 13 分",
-        "mimo-v2.6-flash:free あと 15 分",
-        "z-ai/glm-5.3-flash-free あと 15 分",
-        "nvidia/nemotron-3.5-lightning-30b-a3b あと 19 分",
-        "qwen/qwen3.8-27b あと 69 分",
-        "openai/gpt-oss-20b あと 81 分",
-        "scaledown/toolcall:free あと 84 分",
-        "openai/gpt-oss-safeguard-20b あと 131 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 153 分",
-        "gpt-6-luna あと 230 分",
-        "nemotron-3-ultra-550b-a55b:free あと 303 分",
-        "gpt-oss-120b:free あと 303 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 303 分",
-        "mistral-small-4-119b-2603:free あと 303 分",
-        "gemini-3-flash-preview あと 303 分",
-        "gemini-3.6-flash あと 303 分",
-        "gemini-4-helium あと 303 分",
-        "gemini-3.7-flash あと 303 分",
-        "gemini-3.5-flash あと 303 分",
-        "gemini-helium あと 303 分",
-        "gemini-3.1-flash-lite あと 303 分",
-        "gemini-4-hydrogen あと 307 分",
-        "@cf/qwen/qwen3.8-27b あと 484 分",
-        "@cf/meta/llama-4-scout-17b-16e-instruct あと 484 分",
-        "~z-ai/glm-latest:free あと 484 分",
-        "@cf/zai-org/glm-4.7-flash あと 484 分",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 484 分",
-        "google/gemma-4-31b-it:free あと 484 分",
-        "recursive/flint-v1.1:free あと 484 分",
-        "z-ai/glm-5.3:free あと 484 分",
-        "prime-intellect/intellect-4:free あと 484 分",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 484 分",
-        "nvidia/nemotron-3.5-lightning:free あと 484 分",
-        "liquid/lfm-3-1.7b:free あと 484 分",
-        "@cf/openai/gpt-oss-120b あと 484 分",
-        "google/gemma-4-26b-a4b-it:free あと 484 分",
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 484 分",
-        "~recursive/flint-latest:free あと 484 分",
-        "@cf/openai/gpt-oss-20b あと 484 分",
-        "@cf/google/gemma-4-26b-a4b-it あと 484 分",
-        "@cf/daily-co/phonellm-mini-alpha-2 あと 484 分",
-        "nvidia/nemotron-3.5-super-vl:free あと 484 分",
-        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 484 分",
-        "openai/gpt-oss-120b あと 716 分",
-        "gemma-4-26b-a4b-it あと 727 分",
-        "gemini-robotics-er-2-preview あと 908 分"
+        "liquid/lfm-3-1.7b:free あと 0 分",
+        "deepseek-v4-flash:free あと 4 分",
+        "mimo-v2.5:free あと 4 分",
+        "moonshotai/kimi-k3.1-pro あと 8 分",
+        "google/gemma-4-31b-it あと 10 分",
+        "mimo-v2.6-flash:free あと 12 分",
+        "z-ai/glm-5.3-flash-free あと 12 分",
+        "nvidia/nemotron-3.5-lightning-30b-a3b あと 16 分",
+        "qwen/qwen3.8-27b あと 66 分",
+        "openai/gpt-oss-20b あと 78 分",
+        "scaledown/toolcall:free あと 81 分",
+        "openai/gpt-oss-safeguard-20b あと 128 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 150 分",
+        "gpt-6-luna あと 227 分",
+        "nemotron-3-ultra-550b-a55b:free あと 300 分",
+        "gpt-oss-120b:free あと 300 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 300 分",
+        "mistral-small-4-119b-2603:free あと 300 分",
+        "gemini-3-flash-preview あと 300 分",
+        "gemini-3.6-flash あと 300 分",
+        "gemini-4-helium あと 300 分",
+        "gemini-3.7-flash あと 300 分",
+        "gemini-3.5-flash あと 300 分",
+        "gemini-helium あと 300 分",
+        "gemini-3.1-flash-lite あと 300 分",
+        "gemini-4-hydrogen あと 304 分",
+        "@cf/qwen/qwen3.8-27b あと 481 分",
+        "@cf/meta/llama-4-scout-17b-16e-instruct あと 481 分",
+        "~z-ai/glm-latest:free あと 481 分",
+        "@cf/zai-org/glm-4.7-flash あと 481 分",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 481 分",
+        "google/gemma-4-31b-it:free あと 481 分",
+        "recursive/flint-v1.1:free あと 481 分",
+        "z-ai/glm-5.3:free あと 481 分",
+        "prime-intellect/intellect-4:free あと 481 分",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 481 分",
+        "nvidia/nemotron-3.5-lightning:free あと 481 分",
+        "liquid/lfm-3-1.7b:free あと 481 分",
+        "@cf/openai/gpt-oss-120b あと 481 分",
+        "google/gemma-4-26b-a4b-it:free あと 481 分",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 481 分",
+        "~recursive/flint-latest:free あと 481 分",
+        "@cf/openai/gpt-oss-20b あと 481 分",
+        "@cf/google/gemma-4-26b-a4b-it あと 481 分",
+        "@cf/daily-co/phonellm-mini-alpha-2 あと 481 分",
+        "nvidia/nemotron-3.5-super-vl:free あと 481 分",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 481 分",
+        "openai/gpt-oss-120b あと 713 分",
+        "gemma-4-26b-a4b-it あと 724 分",
+        "gemini-robotics-er-2-preview あと 905 分"
     ],
     "advisor": {
         "calls": 133,
@@ -12117,7 +12119,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798041406365,
+            "updatedAt": 1798041586604,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "trace": "",
@@ -12146,10 +12148,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798041397107,
+            "updatedAt": 1798041583579,
             "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=1914397/66",
-            "trace": "→ shell {\\\"command\\\": \\\"ls -la world/\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"total 119\\ndrwx------.  3 u0_a577 u0_a577  3452 Dec 24 00:04 .\\ndrwxr-xr-x. 45 u0_a577 u0_a5〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"world/entity.py\\\"}\n← read_file 1\t\"\"\"Entity base class for world simulation.\"\"\" 2\t 3\tfrom __future__ import annotations 4\tfrom typing import Any, Dict, List, Optional 5\t 6\t 7\tclass Entity: 8\t  \"\"\"Base class for entities in the world〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"world/__init__.py\\\"}\n← read_file 1\t\"\"\"World simulation package.\"\"\" 2\t 3\tfrom world.entity import Entity 4\tfrom world.world import World [took 0.1s]\n→ edit_file {\\\"path\\\": \\\"tests/test_movement_boundary_collision.py\\\", \\\"old_string\\\": \\\"\\\\\\\"\\\\\\\"\\\\\\\"Integration tests for horizontal movement boundary clamping and collision event firing.⏎⏎- clamp_move: pure function that clamps x+dx to [0, max_width-1〔以下は記録係が省略〕\n← edit_file Edited tests/test_movement_boundary_collision.py (1 replacement) [took 0.7s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_movement_boundary_collision.py -v 2>&1\\\"}\n← shell（誤り） 同じ失敗（[ran in the separated executor app: its own sandbox, no network access] exit code: 1 stdout (JSON string): \"test_boundary_clamp_overflow_right (tests.test_movement_boundary_collision.TestClampMov〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_movement_boundary_collision.TestClampMoveBoundary -v 2>&1\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stdout (JSON string): \"tests/test_movement_boundary_collision (unittest.loader._FailedTest.tests/test_movement_boun〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la tests/test_movement_boundary_collision.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 4331 Dec 24 00:56 tests/test_movement_boundary_collision.py\" [〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"import sys; sys.path.insert(0, '.'); from tests.test_movement_boundary_collision import *; print('import OK')\\\\\\\"\\\"}",
+            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=2439044/78",
+            "trace": "← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 (no output) [took 1.8s]\n→ shell {\\\"command\\\": \\\"grep -n \\\\\\\"move_entity\\\\\\\" world/world.py | head -5\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"51:  def remove_entity(self, entity_id: str) -> None:\" [took 0.2s]\n→ grep {\\\"pattern\\\": \\\"move_entity|def move\\\", \\\"path\\\": \\\"world/world.py\\\"}\n← grep Found 1 match(es) for \"move_entity|def move\": world/world.py:51:   def remove_entity(self, entity_id: str) -> None: [took 0.1s]\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from world import World, Entity; w = World({'width': 10, 'height': 10}); e = Entity('1', (8, 5)); w.add_entity(e); print('added OK'); print('x:', e.x, 'y:', e.y)\\\\\\\"\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stdout (JSON string): \"added OK\" stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<string>\\\", li〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from world.entity import Entity; e = Entity('1', (8, 5)); print(dir(e))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"['__class__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__firstlineno__', 〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from world import World, Entity; w = World({'width': 10, 'height': 10}); e = Entity('1', (8, 5)); w.add_entity(e); print('position:', e.position); print('entities count:', len(w.entities))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"position: (8, 5)\\nentities count: 1\" [took 0.4s]\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from world import World, Entity; w = World({'width': 10, 'height': 10}); e = Entity('1', (8, 5)); w.add_entity(e); print('move_result:', w.move_entity(agent_id='1', dx=3, dy=0)); print('position:', e.position)〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1, in <module>\\n    from world〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from world import World; w = World({'width': 10, 'height': 10}); print([m for m in dir(w) if not m.startswith('_')])\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"['add_entity', 'consume_resource', 'entities', 'get_entity', 'get_resource', 'get_state', 'g〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": [
@@ -12163,29 +12165,29 @@
             ]
         },
         {
-            "id": "auto-0ee72a47",
-            "title": "感情閾値を超えたときに act_based_on_emotion を呼び出すロジックを実装",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1798041392630,
-            "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
-            "children": [],
-            "verifications": [],
-            "errors": []
-        },
-        {
             "id": "auto-67d4c8a8",
             "title": "EventBus クラスの基本実装",
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798041391018,
+            "updatedAt": 1798041580007,
             "workspaceKind": "EXECUTOR",
-            "models": "liquid/lfm-3-1.7b:free=27537/1",
-            "trace": "→ search_files {\\\"pattern\\\": \\\"*event*\\\"}\n→ list_dir {\\\"path\\\": \\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ ai/ analysis/ ci/ config/ core/ coverage_html/ dashboards/ data/ docs/ emotion/ emotions/ event/ executor:/ helpers/ investigation/ logs/ notes/〔以下は記録係が省略〕",
+            "models": "liquid/lfm-3-1.7b:free=256808/8",
+            "trace": "← search_files（誤り） Interrupted: outcome unknown. Inspect the current state before taking another action. Do not blindly repeat this operation.\n← search_files（誤り） Interrupted: outcome unknown. Inspect the current state before taking another action. Do not blindly repeat this operation.\n← search_files（誤り） Interrupted: outcome unknown. Inspect the current state before taking another action. Do not blindly repeat this operation.\n← search_files（誤り） Interrupted: outcome unknown. Inspect the current state before taking another action. Do not blindly repeat this operation.\n← search_files（誤り） Interrupted: outcome unknown. Inspect the current state before taking another action. Do not blindly repeat this operation.\n→ read_file {\\\"path\\\": \\\"event_bus.py\\\", \\\"offset\\\": 360, \\\"limit\\\": 200}\n← read_file 360\t 361\t    def handler(payload: str) -> None: 362\t        seen.append(payload) 363\t 364\t    bus = EventBus() 365\t    bus.subscribe(\"greet\", handler) 366\t    bus.publish(\"greet\", \"hello\") 367\t    ass〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\": \\\"tests\\\"}\n← list_dir .harness-scratch/ __pycache__/ fixtures/ __init__.py _test_emotion_action_chain.py fake_fail.log integration_fixture.py integration_report.py integration_smoke_log.txt test_action_summary.py test_acti〔以下は記録係が省略〕\n→ grep {\\\"pattern\\\": \\\"class EventType|def.*event_type\\\", \\\"path\\\": \\\".\\\"}\n← grep（誤り） Regex execution timed out after 2s (pathological backtracking). Simplify the pattern or narrow the search. [took 2.1s]\n→ search_files {\\\"pattern\\\": \\\"event_types.py\\\"}\n← search_files event_types.py [took 25.4s]\n→ read_file {\\\"path\\\": \\\"event_types.py\\\"}\n← read_file 1\t\"\"\"イベントバス用のメッセージ型定義。 2\t 3\tdataclass を用いて、イベントバスに流れるデータの型を明確にする。 4\t後続の機能追加でデータの不整合が起きないようにするための基盤。 5\t\"\"\" 6\t 7\tfrom dataclasses import dataclass, field, asdict 8\tfrom typing import Any, Optional 9\timp〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "auto-0ee72a47",
+            "title": "感情閾値を超えたときに act_based_on_emotion を呼び出すロジックを実装",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 2,
+            "updatedAt": 1798041575946,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "trace": "",
             "children": [],
             "verifications": [],
             "errors": []
@@ -12196,10 +12198,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798041389257,
+            "updatedAt": 1798041589963,
             "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
+            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=110752/9",
+            "trace": "→ list_dir {\\\"path\\\": \\\"emotion\\\"}\n← list_dir __pycache__/ __init__.py correlation.py introspect_log.py introspection.py logger.py logging.py state.py [took 0.1s]\n→ grep {\\\"pattern\\\": \\\"snapshot\\\", \\\"path\\\": \\\".\\\", \\\"include\\\": \\\"*.py\\\"}\n← grep（誤り） Regex execution timed out after 2s (pathological backtracking). Simplify the pattern or narrow the search. [took 2.1s]\n→ grep {\\\"pattern\\\": \\\"snapshot\\\", \\\"path\\\": \\\"emotion\\\", \\\"include\\\": \\\"*.py\\\"}\n← grep Found 7 match(es) for \"snapshot\": emotion/introspection.py:31:         emotion_snapshot: Optional[Dict] = None, emotion/introspection.py:42:             emotion_snapshot: 感情スナップショット（辞書） emotion/intros〔以下は記録係が省略〕\n→ grep {\\\"include\\\": \\\"*.py\\\", \\\"path\\\": \\\".\\\", \\\"pattern\\\": \\\"感情スナップショット\\\"}\n← grep（誤り） Regex execution timed out after 2s (pathological backtracking). Simplify the pattern or narrow the search. [took 2.3s]\n→ search_files {\\\"pattern\\\": \\\"感情スナップショット\\\", \\\"path\\\": \\\".\\\", \\\"include\\\": \\\"*.py\\\"}\n← search_files No files matched \"感情スナップショット\". [took 21.8s]\n→ list_dir {\\\"path\\\": \\\"tests\\\"}\n← list_dir .harness-scratch/ __pycache__/ fixtures/ __init__.py _test_emotion_action_chain.py fake_fail.log integration_fixture.py integration_report.py integration_smoke_log.txt test_action_summary.py test_acti〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"tests/test_emotion_persistence.py\\\"}\n← read_file 1\t\"\"\"Test that EmotionState is consistent before and after World.step().\"\"\" 2\t 3\timport sys 4\timport os 5\timport importlib.util 6\timport unittest 7\t 8\t# Load world.py directly to avoid conflict with w〔以下は記録係が省略〕\n→ search_files {\\\"include\\\": \\\"*.py\\\", \\\"path\\\": \\\".\\\", \\\"pattern\\\": \\\"感情スナップショット\\\\\\\\.py\\\"}",
             "children": [],
             "verifications": [],
             "errors": [
