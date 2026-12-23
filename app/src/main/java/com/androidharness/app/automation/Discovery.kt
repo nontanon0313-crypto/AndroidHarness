@@ -82,6 +82,9 @@ class Discovery(private val app: HarnessApp) {
         /** 1 つの中期目標を分けるときの聞き直しの回数の歯止め（6 件×5 回＝30 件まで 1 回の作業探しで出せる）。 */
         const val MAX_ROUNDS = 5
 
+        /** 作業探しを端末の中で 1 つずつだけ動かすための鍵。 */
+        private val RUN_LOCK = kotlinx.coroutines.sync.Mutex()
+
         /** 端末の負荷に応じた同時実行の上限（熱いとき 2・充電中 [MAX_OPEN_CHARGING]・電池 50% 以上 [MAX_OPEN_BUSY]・それ以外 [MAX_OPEN]）。 */
         fun limitFor(context: Context): Int = runCatching {
             val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
@@ -216,7 +219,16 @@ class Discovery(private val app: HarnessApp) {
             "12/17 利用者の決定", "中期は承認、短期は承認なし、件数の上限なし（端末の負荷で抑える）", validDays = 3650, subject = LONG_GOAL_ID)
     }
 
+    /**
+     * 12/24 実測：作業探しが定期処理・再開・自己診断から同時に呼ばれ、同じ中期目標「シミュレーション用イベントバス」を
+     * 05:17〜05:19 に 3 回分けて（17・15・18 件）重なった作業を登録した。作業探しは端末の中で 1 つずつだけ動かす（動いていれば今回は見送る）。
+     */
     suspend fun maybeRun(force: Boolean = false) {
+        if (!RUN_LOCK.tryLock()) return
+        try { runOnce(force) } finally { RUN_LOCK.unlock() }
+    }
+
+    private suspend fun runOnce(force: Boolean) {
         val now = System.currentTimeMillis()
         val dao = app.container.dao
         // 12/23：定期評価（決まった試験問題）を 1 日 1 回・版が変わったら登録する。
