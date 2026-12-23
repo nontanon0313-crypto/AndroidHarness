@@ -24,4 +24,8 @@ class CooldownDurationTest {
     @Test fun explicitRetryTextIsParsed() = assertEquals(90_000L, ModelCooldown.durationFor("please try again in 1.5m", null, "", now))
 
     @Test fun unknownIsDefault() = assertEquals(ModelCooldown.DEFAULT_MS, ModelCooldown.durationFor("429 too many", null, "", now))
+
+    @Test fun fiveHourWindowIsParsed() = assertEquals(5 * 3_600_000L, ModelCooldown.durationFor("You have reached your 5-hour usage limit", null, "", now))
+
+    @Test fun perFiveHoursIsParsed() = assertEquals(5 * 3_600_000L, ModelCooldown.durationFor("limit: 50 requests per 5 hours", null, "", now))
 }

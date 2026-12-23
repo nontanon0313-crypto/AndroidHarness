@@ -20,8 +20,17 @@ object ModelCooldown {
 
     private fun key(providerId: String, model: String) = "$providerId|$model"
 
+    /** 前回休ませた長さ（同じモデルが戻ってすぐまた上限なら、窓が長いとみなして倍にする）。 */
+    private val lastLen = ConcurrentHashMap<String, Long>()
+
     fun cool(providerId: String, model: String, ms: Long) {
-        val k = key(providerId, model); val t = System.currentTimeMillis() + ms
+        val k = key(providerId, model); val now0 = System.currentTimeMillis()
+        // 12/23：上限の窓が誤りの中身から分からない提供元（5 時間・1 週間など）でも余らせず・無駄に呼び過ぎないよう、
+        // 休みが明けて 15 分以内にまた上限なら、前回の 2 倍休ませる（24 時間まで）。
+        val prevEnd = until[k] ?: 0L
+        val len = if (prevEnd > 0 && now0 - prevEnd in 0..15 * 60_000L) maxOf(ms, minOf((lastLen[k] ?: ms) * 2, 24 * 60 * 60_000L)) else ms
+        lastLen[k] = len
+        val t = now0 + len
         until[k] = t
         record("cool", "$providerId|$model")
         // 12/23：アプリの再起動（更新）で休ませた記録が消え、上限のモデルをまた呼んでいた。端末に残す。
@@ -73,6 +82,11 @@ object ModelCooldown {
             val shifted = now - offsetHours * 3_600_000L
             val next = (shifted / dayMs + 1) * dayMs + offsetHours * 3_600_000L
             return (next - now + 60_000L).coerceIn(60_000L, dayMs + 60_000L)
+        }
+        // 12/23 利用者「Claude のように 5 時間の上限もある」：「5 時間」「5-hour」「per 5 hours」などの時間の窓を読む。
+        Regex("(\\d+)\\s*-?\\s*(hour|hr|h)\\b(?:s)?\\s*(?:window|limit|rolling|quota)?|per\\s+(\\d+)\\s*hours?").find(m)?.let { r ->
+            val h = (r.groupValues[1].ifEmpty { r.groupValues[3] }).toLongOrNull()
+            if (h != null && h in 1..48) return h * 3_600_000L
         }
         if (listOf("per hour", "per-hour", "hourly", "rph").any { it in m }) return 60 * 60_000L
         if (listOf("per minute", "per-minute", "rpm", "tpm", "requests per min").any { it in m }) return 60_000L
