@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-23T12:49:35.974395+09:00",
+    "generatedAt": "2026-12-23T12:50:46.709062+09:00",
     "appSha": "7302864",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 1 件、成功 100%、初回合格 100%、平均 285833 トークン・5 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 464,
-    "learned": 440,
+    "learned": 441,
     "health": {
-        "lastTick": 1797997775060,
+        "lastTick": 1797997846158,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -256,7 +256,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797997776450,
+        "generatedAt": 1797997846914,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -784,7 +784,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.2,
-                        "n": 203,
+                        "n": 204,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1886,7 +1886,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 596,
+                        "n": 597,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3234,7 +3234,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 596,
+                        "n": 597,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4582,7 +4582,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 596,
+                        "n": 597,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5930,7 +5930,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 596,
+                        "n": 597,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10651,11 +10651,10 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.20999999344348907,
-    "learnerError": "qwen/qwen3.8-2.4t-a95b: 402 HTTP 402: {\"error\":{\"message\":\"This request requires more credits, or fewer max_tokens. You requested up to 4096 tokens, but can only afford 1447. To increase, visit https:",
-    "knowledgeCount": 1188,
-    "knowledgeByStatus": "ACTIVE=1071 SUSPECT=51 RETIRED=66",
-    "linkCount": 2495,
-    "linksByRelation": "CONTRADICTS=173 DERIVED_FROM=974 SIMILAR=1181 SOLVES=167",
+    "knowledgeCount": 1189,
+    "knowledgeByStatus": "ACTIVE=1072 SUSPECT=51 RETIRED=66",
+    "linkCount": 2496,
+    "linksByRelation": "CONTRADICTS=173 DERIVED_FROM=975 SIMILAR=1181 SOLVES=167",
     "contradictions": [
         "k-c2cad81e ⇔ k-9912c66d（根拠 auto-cf291b3e@1797996521865）",
         "k-c2cad81e ⇔ k-58cdf329（根拠 auto-cf291b3e@1797996521865）",
@@ -10669,6 +10668,7 @@
         "k-8e7d9dc2 ⇔ k-08e3744f（根拠 auto-e33875c6@1797991009442）"
     ],
     "knowledge": [
+        "k-2f0f1eb2 ACTIVE FACT c=0.30 0/0 [CODE integration_fixture] tests/integration_fixture.py の make_loop(cycles=1, seed=None) は World・Agent・EventBus を共通初期化し、標準ライブラリのみで実装する。",
         "k-c2cad81e ACTIVE PITFALL c=0.30 0/0 [CODE unittest 実行] unittest 実行はプロジェクトルートから `python3 -m unittest tests/test_emotion_store.py -v` のようにテストファイルの相対パスを指定して行う。モジュール名指定（`-m unittest tests.test_emotion_store`）だと ImportError になる環境がある。",
         "k-f786f154 ACTIVE PITFALL c=0.30 0/0 [CODE emotion_store tests] 新規モジュール emotion_store.py とテスト tests/test_emotion_store.py を同階層に置き、テストから `from emotion_store import ...` でインポートできる構成にする。src/ 等のサブディレクトリに実装を置くとインポートパスがズレる。",
         "k-e88006da ACTIVE PITFALL c=0.30 0/0 [CODE emotion grep] grep で正規表現のタイムアウトが発生しやすい。クラス定義探索は `grep {\"pattern\":\"class EmotionState\"}` ではなく `grep {\"pattern\":\"class EmotionState\"}` などシンプルな文字列一致に留め、複雑な正規表現は避ける。",
@@ -10817,8 +10817,7 @@
         "k-ec1ecf3d ACTIVE PITFALL c=0.45 0/0 [CODE world_bus.py] world.pyというトップレベルモジュール名とworld/ディレクトリが混在するとインポートエラーになるので、モジュール名を統一し、必要なら__init__.pyで再エクスポートする",
         "k-a497f274 ACTIVE PITFALL c=0.30 0/0 [CODE shell python3] shell で python3 -m unittest を実行する際は、テストが参照するモジュールの import パスを正しく設定し、PYTHONPATH を明示したりフルパスを使用して ImportError を防ぐこと。",
         "k-59aff072 ACTIVE PITFALL c=0.30 0/0 [CODE 作業場所] 作業場所が 2000 ファイル・64MB を超えると shell が失敗し、リポジトリ規模を縮小或つは小さなディレクトリで実行する",
-        "k-99cf1463 ACTIVE PITFALL c=0.30 0/0 [CODE python3] chmod +x 後に ./run_ci.sh が exit 126 になるのは python3 の実行権限不足、command -v python3 でパスを確認し実行子を固定する",
-        "k-2d8e9811 ACTIVE PITFALL c=0.30 0/0 [CODE edit_file] old_string が見つからないと edit_file が失敗し、read_file で内容を確認して正確に指定する必要がある"
+        "k-99cf1463 ACTIVE PITFALL c=0.30 0/0 [CODE python3] chmod +x 後に ./run_ci.sh が exit 126 になるのは python3 の実行権限不足、command -v python3 でパスを確認し実行子を固定する"
     ],
     "retrievals": [
         "auto-f8883d25 結果=作業中 入れた=なし 除外=種類が違う=4,矛盾で負け=77,対照群=1 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-19909560:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-2950737d:KEYWORD+GOAL+LINK,k-60f1352a:KEYWORD+GOAL+LINK,k-3dd6dec4:KEYWORD+GOAL+LINK,k-abc3ebda:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-eef5f93d:KEYWORD",
