@@ -34,6 +34,14 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("bash run_ci.sh"))
     }
 
+    @Test fun unusableCommandCatchesToolsNotInStdlib() {
+        assertTrue(Discovery.unusableCommand("mypy emotion_state.py"))
+        assertTrue(Discovery.unusableCommand("python3 -m flake8 a.py"))
+        assertTrue(Discovery.unusableCommand("ls a.py && ruff check a.py"))
+        assertTrue(!Discovery.unusableCommand("python3 mypy_notes.py"))
+        assertTrue(!Discovery.unusableCommand("grep blackbox a.md"))
+    }
+
     @Test fun directoryPathsCatchesFolders() {
         assertEquals(setOf("reports"), Discovery.directoryPaths(listOf("reports", "reports/analysis.md")))
         assertEquals(setOf("logs/"), Discovery.directoryPaths(listOf("logs/", "a.py")))
