@@ -617,6 +617,10 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             InterruptionReason.CONTEXT_LIMIT
         lower.contains("通信") || lower.contains("network") || lower.contains("接続") || lower.contains("connection") ||
             lower.contains("timeout") ||
+            // 12/24 03:13 定期点検 auto-d4ed8156・auto-00c41906・auto-57dbd5a0：同時に動く作業が増え、実行用アプリが前の命令で
+            // 塞がっている間のファイル操作が待ちを超えて「実行用アプリが応答しません（stat …）」となり、どの種類にも当たらず
+            // 「回復できない停止」で即失敗になった。実行用アプリが一時的に塞がっていただけなので待って続ける。
+            lower.contains("実行用アプリが応答しません") ||
             // 12/22 定期点検 auto-64ab61ba ほか 4 件：「Stream stalled - no data received for 90s (timed out)」が
             // どの種類にも当たらず「回復できない停止」で即失敗になった。応答が途切れただけなので待って続ける。
             StreamRetrier.isStallFailure(rawText) -> InterruptionReason.NETWORK_ERROR

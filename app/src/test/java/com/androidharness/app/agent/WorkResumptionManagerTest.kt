@@ -327,6 +327,14 @@ class WorkResumptionManagerTest {
     }
 
     @Test
+    fun `実行用アプリが塞がっていた応答なしは待って続ける種類に分類する`() {
+        assertEquals(
+            InterruptionReason.NETWORK_ERROR,
+            classifyInterruptionText("実行用アプリが応答しません（stat tasks/goal-rsi/harness.json）"),
+        )
+    }
+
+    @Test
     fun `利用制限の多様な表現をクォータとして分類する`() {
         listOf("Resource exhausted", "Quota exceeded for model", "HTTP 429", "API の利用制限に達しました").forEach {
             assertEquals(it, InterruptionReason.API_QUOTA, classifyInterruptionText(it))
