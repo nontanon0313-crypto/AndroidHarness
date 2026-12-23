@@ -26,6 +26,9 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
     override suspend fun doWork(): Result {
         val app = applicationContext as? HarnessApp ?: return Result.success()
         return try {
+            // 12/23：更新の確認を最初に行う（後ろの処理が長引くと確認まで進まず、修正版が入らなかった）。
+            val ci = app.container.ciBuildResult
+            runCatching { ci.backgroundCheck() }
             // main に置かれた新しい作業タスクを拾う（自動ループ）。失敗しても CI の確認は続ける。
             runCatching { app.container.taskInbox.sync() }
             runCatching { app.container.reviewWatcher.scan() }
@@ -41,8 +44,6 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // 見回り：止まりの検知と立て直し、利用者が直すべき問題だけの通知、1 日 1 回の掃除（12/18）。
             runCatching { com.androidharness.app.automation.Housekeeping(app).tick() }
             runCatching { app.container.resultsReporter.report() }
-            val ci = app.container.ciBuildResult
-            ci.backgroundCheck()
             val round = inputData.getInt(KEY_ROUND, 0)
             if (round < MAX_FOLLOW_UPS && ci.buildRunning()) scheduleFollowUp(applicationContext, round + 1)
             Result.success()

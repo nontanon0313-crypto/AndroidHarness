@@ -1,6 +1,7 @@
 package com.androidharness.app.automation
 
 import android.app.Notification
+import kotlinx.coroutines.launch
 import android.app.NotificationManager
 import android.content.Context
 import android.os.StatFs
@@ -117,8 +118,9 @@ class Housekeeping(private val app: HarnessApp) {
         val p = prefs()
         // 12/22：利用者が提供元を追加・変更したら、次の見回り（15 分以内）で全モデルを試す。
         if (app.container.modelScout.providersChanged()) {
-            val r = runCatching { app.container.modelScout.run() }.getOrElse { "失敗: ${it.message}" }
-            note("提供元が追加・変更されたので、使えるモデルを探し直した：${r.take(160)}")
+            // 12/23：点検は数分〜十数分かかるので、見回りの中で待たずに裏で動かす（同時には 1 つだけ：ModelScout の lock）。
+            background { val r = runCatching { app.container.modelScout.run() }.getOrElse { "失敗: ${it.message}" }
+                note("提供元が追加・変更されたので、まだ試していないモデルを試した：${r.take(160)}") }
             return
         }
         if (com.androidharness.app.llm.ModelCooldown.allLimitedSince(60 * 60_000L) < 3) {
@@ -126,14 +128,18 @@ class Housekeeping(private val app: HarnessApp) {
         }
         if (now - p.getLong("quota_rescout", 0L) < 60 * 60_000L) return
         p.edit().putLong("quota_rescout", now).apply()
-        val result = runCatching { app.container.modelScout.run() }.getOrElse { "失敗: ${it.message}" }
-        note("トークンが尽きたので、使えるモデルを探し直した：${result.take(160)}")
+        background { val result = runCatching { app.container.modelScout.run() }.getOrElse { "失敗: ${it.message}" }
+            note("トークンが尽きたので、まだ試していないモデルを試した：${result.take(160)}") }
         val usable = app.container.modelScout.lastResults().count { it.ok }
         if (usable > 0) { p.edit().remove("quota_dry_since").apply(); return }
         val since = p.getLong("quota_dry_since", 0L).takeIf { it > 0 } ?: now.also { p.edit().putLong("quota_dry_since", it).apply() }
         if (now - since > 6 * 60 * 60_000L) needsUser("quota", "無料のモデルを使い切りました",
             "6 時間、設定済みの提供元のどのモデルも上限で使えません。新しい提供元のキーを登録すると作業を続けられます。" +
                 "課金が必要な提供元は勧めません（利用者の方針）。鍵の要らない組み込みの無料モデルは、上限が戻りしだい自動で使います。")
+    }
+
+    private fun background(block: suspend () -> Unit) {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch { block() }
     }
 
     /** 利用者が対応しなければ直らない問題だけを通知する。同じ種類は 1 日 1 回。 */

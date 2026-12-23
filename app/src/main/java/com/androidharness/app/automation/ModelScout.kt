@@ -70,11 +70,9 @@ class ModelScout(
         withContext(Dispatchers.IO) {
             val configs = providers.providers.first().filter { it.enabled && candidateProvider(it) }
             // 12/21 利用者の仕様：登録済みの提供元のモデルを全部試し、使えるものを全部記録して順に使う。
-            // 確認済み（直近 3 日に試験に通った）のモデルは試し直さない。提供終了（404）は試さない。
+            // 一度試したモデルは試し直さない（12/23 利用者）。提供終了（404）は試さない。
             // 使えるもの全部が使えなくなったときだけ、新しい提供元を探す（Housekeeping.watchQuota）。
             val previous = lastResults().associateBy { "${it.providerId}|${it.model}" }
-            val confirmedUntil = System.currentTimeMillis() - 3 * 24 * 60 * 60_000L
-            val confirmedAt = prefs().getLong("run_at", 0L)
             // 12/23 利用者「1 つ試して駄目なら提供元ごとやめるのではなく、提供元のモデルを全部 1 回ずつ試す。有料だったものだけ外す。
             // 一度も試していないものは無しで」：提供元ごと外す印（paid_only_）は廃止し、モデル 1 件ごとに外す（[markExcluded]）。
             prefs().edit().apply { prefs().all.keys.filter { it.startsWith("paid_only_") }.forEach { remove(it) } }.apply()
@@ -94,9 +92,15 @@ class ModelScout(
                     .let { (it + cfg.model).distinct() }
                     .filter { candidateModel(cfg, it) }
                     .sortedWith(compareByDescending<String> { "free" in it.lowercase() }.thenByDescending { score(it) })
+                // 12/23 15:11 利用者「先に 1 回全部調べて 1 回の作業で終わり。何回も同じモデルを確認しなくていい」：
+                // 一度試したモデルは、結果（使える・上限・失敗）に関わらず試し直さない。試すのは、まだ試していないモデルと、
+                // キーが変わった提供元のモデルだけ。実際の作業での失敗は、作業中の休ませる仕組み（ModelCooldown）が扱う。
+                val keySig = key.hashCode().toString()
+                val sameKey = prefs().getString("keysig_${cfg.id}", null) == keySig
+                prefs().edit().putString("keysig_${cfg.id}", keySig).apply()
                 for (m in models) {
                     val prev = previous["${cfg.id}|$m"]
-                    if (prev != null && prev.ok && confirmedAt > confirmedUntil) results += prev else jobs += Triple(cfg, key, m)
+                    if (prev != null && (sameKey || prefs().getString("keysig_${cfg.id}", null) == null)) results += prev else jobs += Triple(cfg, key, m)
                 }
             }
             // 4 つずつ並べて試す（全部で数十件になるため。1 件は最長 45 秒）。
@@ -135,7 +139,9 @@ class ModelScout(
                 results.take(6).joinToString(" / ") { "${it.provider}:${it.model}=${it.error?.take(60)}" }
             // たまたま使用量の上限（429）だったものは外さず、使えるものの後ろに入れて回す（12/16 利用者の決定）。
             // 残高が無い（OpenAI の insufficient_quota・DeepSeek の Insufficient Balance・402）は「一時的な上限」ではないので回さない。
-            val limited = results.filter { !it.ok && it.error.orEmpty().startsWith("429") && !needsPayment(it.error.orEmpty()) }.sortedByDescending { it.score }
+            // 試し直さないので、試したときにたまたま上限（429）・時間切れ・相手の障害（5xx）だったものも外さず、使えるものの後ろに回す。
+            val limited = results.filter { r -> val e = r.error.orEmpty(); !r.ok && !needsPayment(e) && !excludable(e) &&
+                (e.startsWith("429") || e.startsWith("5") || "秒以内に来ない" in e || "Timeout" in e) }.sortedByDescending { it.score }
             if (apply) {
                 val rotation = ok + harness + badIndent + limited
                 LeanMode.setLean(context, (ok + badIndent + limited).map { LeanMode.key(it.providerId, it.model) }.toSet())
