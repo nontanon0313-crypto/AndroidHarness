@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-23T13:12:27.920858+09:00",
+    "generatedAt": "2026-12-23T13:14:01.903898+09:00",
     "appSha": "7302864",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 1 件、成功 100%、初回合格 100%、平均 285833 トークン・5 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 466,
-    "learned": 443,
+    "learned": 444,
     "health": {
-        "lastTick": 1797999147397,
+        "lastTick": 1797999241381,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -257,7 +257,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797999148397,
+        "generatedAt": 1797999242359,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -785,7 +785,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 223,
+                        "n": 224,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1887,7 +1887,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 616,
+                        "n": 617,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3235,7 +3235,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 616,
+                        "n": 617,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4583,7 +4583,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 616,
+                        "n": 617,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5931,7 +5931,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 616,
+                        "n": 617,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10652,11 +10652,10 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.23999999463558197,
-    "learnerError": "形式が違う応答（1 回目）: ```json\n[\n  {\"type\":\"PITFALL\",\"text\":\"grep ツールの pattern 引数に \\`class EmotionState\\` を渡すと 2 秒でタイムアウトする。\\`grep -rn \\\"class ",
-    "knowledgeCount": 1193,
-    "knowledgeByStatus": "ACTIVE=1076 SUSPECT=51 RETIRED=66",
-    "linkCount": 2499,
-    "linksByRelation": "CONTRADICTS=173 DERIVED_FROM=978 SIMILAR=1181 SOLVES=167",
+    "knowledgeCount": 1196,
+    "knowledgeByStatus": "ACTIVE=1079 SUSPECT=51 RETIRED=66",
+    "linkCount": 2502,
+    "linksByRelation": "CONTRADICTS=173 DERIVED_FROM=981 SIMILAR=1181 SOLVES=167",
     "contradictions": [
         "k-c2cad81e ⇔ k-9912c66d（根拠 auto-cf291b3e@1797996521865）",
         "k-c2cad81e ⇔ k-58cdf329（根拠 auto-cf291b3e@1797996521865）",
@@ -10670,6 +10669,9 @@
         "k-8e7d9dc2 ⇔ k-08e3744f（根拠 auto-e33875c6@1797991009442）"
     ],
     "knowledge": [
+        "k-9464be66 ACTIVE PITFALL c=0.30 0/0 [CODE resources.json from_config] resources.json にリソース種スキーマを追加する際は既存キーを上書きしないよう既存JSONを読み込んでマージし、追加後に json.load で food/wall/goal と既存キーの存在を確認すること。",
+        "k-646d2f90 ACTIVE PITFALL c=0.30 0/0 [CODE resources.json from_config] 同じ `with open(path, \"r\", encoding=\"utf-8\") as f:` 行を複数回出力すると output_loop_aborted で打ち切られる。読み込み処理は1ブロックにまとめ、重複行を出力しないこと。",
+        "k-f22b8973 ACTIVE PITFALL c=0.30 0/0 [CODE World from_config config.json size] from_config が返す World に size 属性がないと w.size 確認で失敗する。World.__init__ で size を width の別名として持つか、from_config で size=int(w) を渡すこと。",
         "d-30a5d2ee-1797996783012 ACTIVE DECISION c=1.00 1/2 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b／他の候補=nvidia/nemotron-3-ultra-550b-a55b・nemotron-3-ultra-550b-a55b:free・reflection/beam-1.0-501b-a23b・qwen/qwen3.5-397",
         "d-30a5d2ee-1797996456527 ACTIVE DECISION c=1.00 1/2 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b／他の候補=nvidia/nemotron-3-ultra-550b-a55b・nemotron-3-ultra-550b-a55b:free・reflection/beam-1.0-501b-a23b・qwen/qwen3.5-397",
         "k-8c942c17 ACTIVE PITFALL c=0.64 52/140 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
@@ -10816,10 +10818,7 @@
         "k-8942c36f ACTIVE PROCEDURE c=0.30 0/0 [RESEARCH 研究作業] 研究作業は research_collect → read_file → write_file → 必要なら shell を順に実行する",
         "k-4c5a458b ACTIVE FACT c=0.30 0/0 [RESEARCH EventBus実装調査] MAX_HISTORY のデフォルトは 100 で、設定読み込み失敗時は 100 を使用する",
         "k-48fe8184 ACTIVE DECISION_RULE c=0.30 0/0 [RESEARCH 初回確認合格] 初回合格 (true) の場合はやり直しせずに作業を継続",
-        "k-1d59dcba ACTIVE PITFALL c=0.30 0/0 [CODE copy_file write_file] CODE copy_file が未定義で失敗するため、write_file を使用してファイルを作成し、copy_file の代わりにする",
-        "k-9cce45c6 ACTIVE PITFALL c=0.30 0/0 [CODE read_file list_dir cli_logs.py] CODE read_file 前に list_dir でパスが存在するか確認し、正しい cli_logs.py パスを指定する",
-        "k-509cbe6a ACTIVE PITFALL c=0.30 0/0 [CODE list_dir write_file] CODE list_dir と write_file を使って最小限のファイルだけを作成し、workspace サイズを 64MB 以下に保つ",
-        "k-4ccb7a8a RETIRED PITFALL c=0.45 0/0 [CODE edit_file read_file] edit_fileでold_string不在の場合は推測せずread_fileで現状を確認し、インデントや改行を含めて正確に指定"
+        "k-1d59dcba ACTIVE PITFALL c=0.30 0/0 [CODE copy_file write_file] CODE copy_file が未定義で失敗するため、write_file を使用してファイルを作成し、copy_file の代わりにする"
     ],
     "retrievals": [
         "auto-cbb2796a 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-7eff946c:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-4be12d51:TRIAL 除外=種類が違う=5,矛盾で負け=77 候補=k-8c942c17:GOAL+LINK,k-7eff946c:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-1b36d229:KEYWORD+GOAL+LINK,k-89f4bea9:KEYWORD+GOAL+LINK,k-1cb68725:KEYWORD+GOAL+LINK,k-0bf40cba:KEYWORD+GOAL,k-6cd7fc54:KEYWORD+GOAL+LINK,k-88857be7:GOAL+LINK,k-",
