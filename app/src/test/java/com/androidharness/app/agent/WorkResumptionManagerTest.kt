@@ -378,6 +378,9 @@ class WorkResumptionManagerTest {
         // 12/23：モデルが何も返さなかった（落ちている・上限・相性）のも待って続ける。
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
             "Model returned no output at all: the model may be down, rate-limited, or incompatible."))
+        // 12/23：考えただけで答えを出さなかったのも待って続ける。
+        assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
+            "Model stopped after reasoning without producing an answer."))
     }
 
     @Test

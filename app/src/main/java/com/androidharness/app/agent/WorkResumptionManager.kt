@@ -639,6 +639,9 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             // 12/23 18:35 定期点検 auto-38d62925：「Model returned no output at all: the model may be down, rate-limited, or incompatible.」
             // （AgentEngine の空の返答の理由）がどの種類にも当たらず「回復できない停止」で即失敗になった。提供元側の空の返答なので待って続ける。
             lower.contains("returned no output at all") ||
+            // 12/23 20:35 定期点検 auto-b1651492：「Model stopped after reasoning without producing an answer.」（同じく AgentEngine の
+            // 空の返答の理由。考えただけで答えを出さなかった）がどの種類にも当たらず「回復できない停止」で即失敗になった。上と同じく待って続ける。
+            lower.contains("stopped after reasoning without producing an answer") ||
             lower.contains("upstream server error") || lower.contains("output limit while reasoning") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->
