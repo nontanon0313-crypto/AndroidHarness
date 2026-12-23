@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-23T13:10:19.751299+09:00",
+    "generatedAt": "2026-12-23T13:11:13.460790+09:00",
     "appSha": "7302864",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1797998973505,
+    "resumptionLastRun": 1797999060633,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1797996782873,
@@ -20,7 +20,7 @@
     "experiences": 466,
     "learned": 443,
     "health": {
-        "lastTick": 1797999019075,
+        "lastTick": 1797999072933,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -257,7 +257,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797999019994,
+        "generatedAt": 1797999073945,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -271,7 +271,12 @@
                 "u": "件"
             },
             "中断": {
-                "v": 10,
+                "v": 9,
+                "k": "実測",
+                "u": "件"
+            },
+            "進行中": {
+                "v": 1,
                 "k": "実測",
                 "u": "件"
             }
@@ -374,37 +379,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 92173038,
-                        "n": 4514,
+                        "v": 92259784,
+                        "n": 4518,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 90953896,
-                        "n": 4514,
+                        "v": 91040472,
+                        "n": 4518,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 1219142,
-                        "n": 4514,
+                        "v": 1219312,
+                        "n": 4518,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 61235781,
-                        "n": 4467,
+                        "v": 61293189,
+                        "n": 4471,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 4514,
+                        "v": 4518,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 20419.4,
-                        "n": 4514,
+                        "v": 20420.5,
+                        "n": 4518,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -432,7 +437,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 622790.8,
+                        "v": 623376.9,
                         "n": 148,
                         "k": "実測",
                         "u": "トークン"
@@ -609,14 +614,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 3158,
+                        "v": 3162,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.5,
-                        "n": 3158,
+                        "n": 3162,
                         "k": "集計",
                         "u": "回"
                     },
@@ -785,7 +790,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 221,
+                        "n": 222,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1476,37 +1481,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 197964746,
-                        "n": 8707,
+                        "v": 198051492,
+                        "n": 8711,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 194943789,
-                        "n": 8707,
+                        "v": 195030365,
+                        "n": 8711,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 3020957,
-                        "n": 8707,
+                        "v": 3021127,
+                        "n": 8711,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 118083905,
-                        "n": 8476,
+                        "v": 118141313,
+                        "n": 8480,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 8707,
+                        "v": 8711,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22736.3,
-                        "n": 8707,
+                        "v": 22735.8,
+                        "n": 8711,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -1534,7 +1539,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1229594.7,
+                        "v": 1230133.5,
                         "n": 161,
                         "k": "実測",
                         "u": "トークン"
@@ -1711,14 +1716,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 4898,
+                        "v": 4902,
                         "n": 2,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 4898,
+                        "n": 4902,
                         "k": "集計",
                         "u": "回"
                     },
@@ -1887,7 +1892,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 614,
+                        "n": 615,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2824,37 +2829,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 211049730,
-                        "n": 9243,
+                        "v": 211136476,
+                        "n": 9247,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 207798628,
-                        "n": 9243,
+                        "v": 207885204,
+                        "n": 9247,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 3251102,
-                        "n": 9243,
+                        "v": 3251272,
+                        "n": 9247,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 123934465,
-                        "n": 8993,
+                        "v": 123991873,
+                        "n": 8997,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 9243,
+                        "v": 9247,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22833.5,
-                        "n": 9243,
+                        "v": 22833.0,
+                        "n": 9247,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -2882,7 +2887,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1310867.9,
+                        "v": 1311406.7,
                         "n": 161,
                         "k": "実測",
                         "u": "トークン"
@@ -3059,14 +3064,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 4898,
+                        "v": 4902,
                         "n": 2,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 4898,
+                        "n": 4902,
                         "k": "集計",
                         "u": "回"
                     },
@@ -3235,7 +3240,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 614,
+                        "n": 615,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4172,37 +4177,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 228106301,
-                        "n": 9789,
+                        "v": 228193047,
+                        "n": 9793,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 224725083,
-                        "n": 9789,
+                        "v": 224811659,
+                        "n": 9793,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 3381218,
-                        "n": 9789,
+                        "v": 3381388,
+                        "n": 9793,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 135919949,
-                        "n": 9538,
+                        "v": 135977357,
+                        "n": 9542,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 9789,
+                        "v": 9793,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 23302.3,
-                        "n": 9789,
+                        "v": 23301.6,
+                        "n": 9793,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -4230,7 +4235,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1416809.3,
+                        "v": 1417348.1,
                         "n": 161,
                         "k": "実測",
                         "u": "トークン"
@@ -4407,14 +4412,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 4898,
+                        "v": 4902,
                         "n": 2,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 4898,
+                        "n": 4902,
                         "k": "集計",
                         "u": "回"
                     },
@@ -4583,7 +4588,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 614,
+                        "n": 615,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5520,37 +5525,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 228106301,
-                        "n": 9789,
+                        "v": 228193047,
+                        "n": 9793,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 224725083,
-                        "n": 9789,
+                        "v": 224811659,
+                        "n": 9793,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 3381218,
-                        "n": 9789,
+                        "v": 3381388,
+                        "n": 9793,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 135919949,
-                        "n": 9538,
+                        "v": 135977357,
+                        "n": 9542,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 9789,
+                        "v": 9793,
                         "k": "推定",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 23302.3,
-                        "n": 9789,
+                        "v": 23301.6,
+                        "n": 9793,
                         "k": "推定",
                         "u": "トークン"
                     },
@@ -5578,7 +5583,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1416809.3,
+                        "v": 1417348.1,
                         "n": 161,
                         "k": "推定",
                         "u": "トークン"
@@ -5755,14 +5760,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 4898,
+                        "v": 4902,
                         "n": 2,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 4898,
+                        "n": 4902,
                         "k": "集計",
                         "u": "回"
                     },
@@ -5931,7 +5936,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 614,
+                        "n": 615,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6784,14 +6789,14 @@
                     "u": "%"
                 },
                 "tokensPerVerified": {
-                    "v": 707126.6,
+                    "v": 708079.9,
                     "n": 91,
                     "k": "実測",
                     "u": "トークン"
                 },
                 "guardPer100Calls": {
                     "v": 0.5,
-                    "n": 3158,
+                    "n": 3162,
                     "k": "集計"
                 },
                 "idleMinutes": {
@@ -8585,7 +8590,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 105,
+                        "v": 109,
                         "k": "実測",
                         "u": "回"
                     },
@@ -10044,7 +10049,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 105,
+                        "v": 109,
                         "k": "実測",
                         "u": "回"
                     },
@@ -10626,7 +10631,7 @@
         "TASK auto-87c8460f 中断 親=goal-mid-6ca38a1b 点=0.52 World イベントシステム基盤（発火・購読・履歴）",
         "LEARNING auto-023e78be 中断 親=goal-mid-6ca38a1b 点=0.46 シミュレーションステップ実行スクリプトの雛形作成",
         "TASK auto-4f6c1aff 中断 親=goal-mid-329bfacd 点=0.73 EmotionState.notify_change のイベント発行を単体テストで検証",
-        "TASK auto-cbb2796a 中断 親=goal-mid-329bfacd 点=0.66 EventBus に感情イベントの履歴記録機能を追加",
+        "TASK auto-cbb2796a 進行中 親=goal-mid-329bfacd 点=0.66 EventBus に感情イベントの履歴記録機能を追加",
         "LEARNING auto-0ce34c65 中断 親=goal-mid-329bfacd 点=0.51 EventBus の非同期処理の実装を調査",
         "TASK auto-f6792cc7 中断 親=goal-mid-329bfacd 点=0.67 Agent が感情イベントを受信する最小リスナーを実装",
         "IMPROVEMENT auto-ce794191 中断 親=goal-mid-329bfacd 点=0.60 CIテストでEventBusイベントの出力をログに記録",
@@ -10822,6 +10827,8 @@
         "k-4ccb7a8a RETIRED PITFALL c=0.45 0/0 [CODE edit_file read_file] edit_fileでold_string不在の場合は推測せずread_fileで現状を確認し、インデントや改行を含めて正確に指定"
     ],
     "retrievals": [
+        "auto-cbb2796a 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-7eff946c:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-4be12d51:TRIAL 除外=種類が違う=5,矛盾で負け=77 候補=k-8c942c17:GOAL+LINK,k-7eff946c:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-1b36d229:KEYWORD+GOAL+LINK,k-89f4bea9:KEYWORD+GOAL+LINK,k-1cb68725:KEYWORD+GOAL+LINK,k-0bf40cba:KEYWORD+GOAL,k-6cd7fc54:KEYWORD+GOAL+LINK,k-88857be7:GOAL+LINK,k-",
+        "auto-f8883d25 結果=作業中 入れた=なし 除外=種類が違う=4,矛盾で負け=77,対照群=1 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-19909560:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-2950737d:KEYWORD+GOAL+LINK,k-60f1352a:KEYWORD+GOAL+LINK,k-3dd6dec4:KEYWORD+GOAL+LINK,k-abc3ebda:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-eef5f93d:KEYWORD",
         "auto-4f6c1aff 結果=作業中 入れた=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-4be12d51:TRIAL 除外=種類が違う=6,矛盾で負け=77 候補=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-8c942c17:GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-cde8f41b:KEYWORD+GOAL+LINK,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-7eff946c:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-a7b18a25:KEYWORD+GOAL+LINK,k-1fe11b3c:KEYWORD+GOAL+LINK,k-f5c354d9:KEYWORD",
         "auto-ce794191 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-e4932251:KEYWORD+GOAL+LINK,k-4be12d51:TRIAL 除外=種類が違う=4,矛盾で負け=77 候補=k-8c942c17:GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-e4932251:KEYWORD+GOAL+LINK,k-9678881f:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-32c792f9:KEYWORD+GOAL+LINK,k-9b4613d7:KEYWORD+GOAL+LINK,k-6cd7fc54:KEYWORD+GOAL+LINK,k-88857be7:GOAL+LINK,k-1fe11b3c:KEYWORD+GOAL+LINK,k-934",
         "auto-0ce34c65 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-6cd7fc54:KEYWORD+GOAL+LINK,k-8942c36f:TRIAL 除外=種類が違う=2,矛盾で負け=77 候補=k-8c942c17:GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-6cd7fc54:KEYWORD+GOAL+LINK,k-88857be7:GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-1fe11b3c:KEYWORD+GOAL+LINK,k-e27e8734:KEYWORD+GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-95bcc79c:GOAL+LINK,k-ac819c77:GO",
@@ -10829,8 +10836,6 @@
         "auto-87c8460f 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-cf60bd51:KEYWORD+GOAL,k-4be12d51:TRIAL 除外=種類が違う=4,矛盾で負け=77 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-cf60bd51:KEYWORD+GOAL,k-ec1ecf3d:KEYWORD+GOAL+LINK,k-77dfdf79:KEYWORD+GOAL+LINK,k-6cd7fc54:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-88857be7:GOAL+LINK,k-",
         "auto-175a91da 結果=作業中 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-a16128f4:KEYWORD+GOAL,k-4be12d51:TRIAL 除外=種類が違う=6,矛盾で負け=77 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-a16128f4:KEYWORD+GOAL,k-0c4a4bcb:KEYWORD+GOAL,k-ec1ecf3d:KEYWORD+GOAL+LINK,k-77dfdf79:KEYWORD+GOAL+LINK,k-6cd7fc54:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-9ec0e831:KEYWORD+GOAL+LINK",
         "auto-f6792cc7 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-4be12d51:TRIAL 除外=種類が違う=4,矛盾で負け=77 候補=k-8c942c17:GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-1cb68725:KEYWORD+GOAL+LINK,k-750a7321:KEYWORD+GOAL+LINK,k-6cd7fc54:KEYWORD+GOAL+LINK,k-88857be7:GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-400d3515:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-2c3",
-        "auto-cbb2796a 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-7eff946c:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-4be12d51:TRIAL 除外=種類が違う=5,矛盾で負け=77 候補=k-8c942c17:GOAL+LINK,k-7eff946c:KEYWORD+GOAL+LINK,k-946544a3:KEYWORD+GOAL+LINK,k-07d161c3:KEYWORD+GOAL+LINK,k-da1d1e94:KEYWORD+GOAL+LINK,k-1b36d229:KEYWORD+GOAL+LINK,k-89f4bea9:KEYWORD+GOAL+LINK,k-1cb68725:KEYWORD+GOAL+LINK,k-0bf40cba:KEYWORD+GOAL,k-6cd7fc54:KEYWORD+GOAL+LINK,k-88857be7:GOAL+LINK,k-",
-        "auto-f8883d25 結果=作業中 入れた=なし 除外=種類が違う=4,矛盾で負け=77,対照群=1 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-19909560:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-2950737d:KEYWORD+GOAL+LINK,k-60f1352a:KEYWORD+GOAL+LINK,k-3dd6dec4:KEYWORD+GOAL+LINK,k-abc3ebda:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-eef5f93d:KEYWORD",
         "auto-090c186d 結果=SUCCESS 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-7fc8040f:KEYWORD+GOAL+LINK,k-2d4178d5:TRIAL 除外=種類が違う=4,矛盾で負け=79 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-7fc8040f:KEYWORD+GOAL+LINK,k-cbc54cdb:KEYWORD+GOAL+LINK,k-52a4af52:KEYWORD+GOAL+LINK,k-c7f18746:KEYWORD+GOAL+LINK,k-1f311b14:KEYWORD+GOAL+LINK,k-f3c8ef50:KEYWORD+GOAL+LINK,k-b341ae44:KEYWORD+GOAL+LINK,k-3dd6dec4"
     ],
     "experienceKnowledge": [
@@ -11913,6 +11918,49 @@
             "errors": []
         },
         {
+            "id": "auto-f8883d25",
+            "title": "World.step 最小実装（エージェント水平移動のみ）",
+            "state": "中断",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1797999077741,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3-ultra-550b-a55b=439362/25",
+            "trace": "← read_file 109\t\tdef __init__(self, width: int = 10, height: int = 10, seed: int | None = None, 110\t\t\t\t\t size: int | None = None, resources: list[dict] | None = None) -> None: 111\t\t\t# size 指定時は正方形世界（幅・高さを size に揃〔以下は記録係が省略〕\n→ grep {\\\"path\\\":\\\"world.py\\\",\\\"pattern\\\":\\\"def step\\\"}\n← grep Found 1 match(es) for \"def step\": world.py:214: \tdef step(self, dt: float = 1.0) -> dict: [took 0.1s]\n→ read_file {\\\"path\\\":\\\"world.py\\\",\\\"offset\\\":214,\\\"limit\\\":50}\n← read_file 214\t\tdef step(self, dt: float = 1.0) -> dict: 215\t\t\t\"\"\"Advance the world by one simulation step of duration ``dt``. 216\t 217\t\t\tIncrements the simulation time via :meth:`_increment_time` and 218\t\t\tupda〔以下は記録係が省略〕\n→ grep {\\\"path\\\":\\\"world.py\\\",\\\"pattern\\\":\\\"class Agent\\\"}\n← grep Found 1 match(es) for \"class Agent\": world.py:46: class Agent(Entity): [took 0.1s]\n→ read_file {\\\"path\\\":\\\"world.py\\\",\\\"limit\\\":80,\\\"offset\\\":46}\n← read_file 46\tclass Agent(Entity): 47\t\t\"\"\"エンティティを1ステップごとに World の RNG でランダム移動させるクラス。 48\t 49\t\t乱数は :meth:`World.add_entity` がバインドする ``rng`` 50\t\t（``World(seed=...)`` の ``random.Random`` インスタンス）から引くため、 51\t\t同じ seed の〔以下は記録係が省略〕\n→ grep {\\\"path\\\":\\\"world.py\\\",\\\"pattern\\\":\\\"def add_entity\\\"}\n← grep Found 1 match(es) for \"def add_entity\": world.py:154: \tdef add_entity(self, entity: Entity) -> None: [took 0.0s]\n→ read_file {\\\"path\\\":\\\"world.py\\\",\\\"limit\\\":30,\\\"offset\\\":154}\n← read_file 154\t\tdef add_entity(self, entity: Entity) -> None: 155\t\t\t\"\"\"Register an entity to the world.\"\"\" 156\t\t\t# エンティティに RNG がなければ World の RNG をバインドする。 157\t\t\t# 乱数挙動を World の外部の状態から独立させるため。 158\t\t\tif getattr(ent〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"world.py\\\",\\\"limit\\\":40,\\\"offset\\\":179}\n← read_file 179\t\tdef move_entity(self, agent_id: int, dx: float, dy: float) -> bool: 180\t\t\t\"\"\"Move the entity with ``agent_id`` by ``(dx, dy)``. 181\t 182\t\t\tThe position is changed by the given offsets. If the new〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": [
+                {
+                    "at": 1797996625216,
+                    "stage": "実行",
+                    "class": "TASK_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「World.step 最小実装（エージェント水平移動のみ）」: 返答の繰り返しで打ち切り: repeated_status_answer_suppressed"
+                },
+                {
+                    "at": 1797996625155,
+                    "stage": "ターン処理",
+                    "class": "OUTPUT_LOOP",
+                    "exitCode": null,
+                    "message": "repeated_status_answer_suppressed: AI返答4(ツール付4) ツール結果4(エラー2) ターン1"
+                }
+            ]
+        },
+        {
+            "id": "auto-cbb2796a",
+            "title": "EventBus に感情イベントの履歴記録機能を追加",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 3,
+            "updatedAt": 1797999075917,
+            "workspaceKind": "EXECUTOR",
+            "models": "inclusionai/lingsante-3.1-air-vl=9317/1, nvidia/nemotron-3-ultra-550b-a55b=130705/7, qwen/qwen4-35b-a3b:tee=361053/23",
+            "trace": "← multi_edit Applied 1 edit(s) to ai/virtual_world/event_bus.py [took 0.2s]\n→ read_file {\\\"limit\\\": 12, \\\"offset\\\": 61, \\\"path\\\": \\\"ai/virtual_world/event_bus.py\\\"}\n← read_file 61\t    def __init__(self, max_history: int = MAX_HISTORY, debug: bool = False) -> None: 62\t        self._subscribers: dict[str, list[_SubscriberEntry]] = {} 63\t        self.history: list[tuple[str, An〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"grep -n \\\\\\\"_event_history\\\\\\\" ai/virtual_world/event_bus.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"65:        self._event_history: list[tuple[str, Any, float]] = []  # _event_history = [] で初期〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import sys; sys.path.insert(0, 'ai/virtual_world'); from event_bus import EventBus; bus = EventBus(); bus.publish('emotion', {'happy': True}); bus.publish('reward', 100); print('_event_history:', bus._event_his〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"_event_history: [('emotion', {'happy': True}, 1797998761.91323), ('reward', 100, 1797998761.〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import re; content = open('ai/virtual_world/event_bus.py').read(); print('_event_history = [] found:', bool(re.search(r'_event_history\\\\\\\\s*=\\\\\\\\s*\\\\\\\\[\\\\\\\\]', content))); print('self._event_history.append foun〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"_event_history = [] found: True\\nself._event_history.append found: True\" [took 0.2s]\n→ shell {\\\"command\\\":\\\"python3 -m pytest ai/virtual_world/tests/test_eventbus.py -v\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 2 stderr (JSON string): \"usage: pytest [-h] [-q] [paths ...]\\npytest: error: unrecognized arguments: -v\" [took 0.5s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -s ai/virtual_world/tests -p \\\\\\\"test_*.py\\\\\\\" -v 2>&1 | head -50\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest ai.virtual_world.tests.test_eventbus -v\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"test_eventbus (unittest.loader._FailedTest.test_eventbus) ... ERROR\\n\\n=====================〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
             "id": "auto-4f6c1aff",
             "title": "EmotionState.notify_change のイベント発行を単体テストで検証",
             "state": "中断",
@@ -12009,49 +12057,6 @@
             "children": [],
             "verifications": [],
             "errors": []
-        },
-        {
-            "id": "auto-cbb2796a",
-            "title": "EventBus に感情イベントの履歴記録機能を追加",
-            "state": "中断",
-            "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1797998774281,
-            "workspaceKind": "EXECUTOR",
-            "models": "inclusionai/lingsante-3.1-air-vl=9317/1, nvidia/nemotron-3-ultra-550b-a55b=109815/6, qwen/qwen4-35b-a3b:tee=361053/23",
-            "trace": "← multi_edit Applied 2 edit(s) to ai/virtual_world/event_bus.py [took 0.2s]\n→ multi_edit {\\\"edits\\\": [{\\\"new_string\\\": \\\"        self.debug: bool = debug\\\", \\\"old_string\\\": \\\"        self.debug: bool = False\\\"}], \\\"path\\\": \\\"ai/virtual_world/event_bus.py\\\"}\n← multi_edit Applied 1 edit(s) to ai/virtual_world/event_bus.py [took 0.2s]\n→ read_file {\\\"limit\\\": 12, \\\"offset\\\": 61, \\\"path\\\": \\\"ai/virtual_world/event_bus.py\\\"}\n← read_file 61\t    def __init__(self, max_history: int = MAX_HISTORY, debug: bool = False) -> None: 62\t        self._subscribers: dict[str, list[_SubscriberEntry]] = {} 63\t        self.history: list[tuple[str, An〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"grep -n \\\\\\\"_event_history\\\\\\\" ai/virtual_world/event_bus.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"65:        self._event_history: list[tuple[str, Any, float]] = []  # _event_history = [] で初期〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import sys; sys.path.insert(0, 'ai/virtual_world'); from event_bus import EventBus; bus = EventBus(); bus.publish('emotion', {'happy': True}); bus.publish('reward', 100); print('_event_history:', bus._event_his〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"_event_history: [('emotion', {'happy': True}, 1797998761.91323), ('reward', 100, 1797998761.〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import re; content = open('ai/virtual_world/event_bus.py').read(); print('_event_history = [] found:', bool(re.search(r'_event_history\\\\\\\\s*=\\\\\\\\s*\\\\\\\\[\\\\\\\\]', content))); print('self._event_history.append foun〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"_event_history = [] found: True\\nself._event_history.append found: True\" [took 0.2s]\n→ shell {\\\"command\\\":\\\"python3 -m pytest ai/virtual_world/tests/test_eventbus.py -v\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 2 stderr (JSON string): \"usage: pytest [-h] [-q] [paths ...]\\npytest: error: unrecognized arguments: -v\" [took 0.5s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -s ai/virtual_world/tests -p \\\\\\\"test_*.py\\\\\\\" -v 2>&1 | head -50\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Traceback (most recent call last):\\n  File \\\"<frozen runpy>\\\", line 203, in _run_module_as_m〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [],
-            "errors": []
-        },
-        {
-            "id": "auto-f8883d25",
-            "title": "World.step 最小実装（エージェント水平移動のみ）",
-            "state": "中断",
-            "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1797998759613,
-            "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3-ultra-550b-a55b=329675/20",
-            "trace": "← grep No matches for \"TestWorldStep\". [took 0.8s]\n→ grep {\\\"pattern\\\":\\\"test.*step\\\",\\\"path\\\":\\\"tests\\\"}\n← grep Found 3 match(es) for \"test.*step\": tests/test_emotion_integration.py:38:     def test_world_step_notifies_agent_via_eventbus(self): tests/test_world.py:50:         self.world.fire_event(\"history_test〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"tests/test_world.py\\\"}\n← read_file 1\timport unittest 2\tfrom world import World 3\t 4\t 5\tclass TestWorldEvents(unittest.TestCase): 6\t    def setUp(self): 7\t        self.world = World(width=10, height=10, seed=42) 8\t 9\t    def test_subscr〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests.test_world.TestWorldEvents -v\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"test_event_history (tests.test_world.TestWorldEvents.test_event_history)\\nイベント履歴取得のテスト ... E〔以下は記録係が省略〕\n→ grep {\\\"path\\\":\\\"world.py\\\",\\\"pattern\\\":\\\"def __init__\\\"}\n← grep Found 3 match(es) for \"def __init__\": world.py:31: \tdef __init__(self, entity_id: int, x: float = 0.0, y: float = 0.0) -> None: world.py:55: \tdef __init__(self, entity_id: int, x: float = 0.0, y: floa〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"world.py\\\",\\\"offset\\\":109,\\\"limit\\\":30}\n← read_file 109\t\tdef __init__(self, width: int = 10, height: int = 10, seed: int | None = None, 110\t\t\t\t\t size: int | None = None, resources: list[dict] | None = None) -> None: 111\t\t\t# size 指定時は正方形世界（幅・高さを size に揃〔以下は記録係が省略〕\n→ grep {\\\"path\\\":\\\"world.py\\\",\\\"pattern\\\":\\\"def step\\\"}\n← grep Found 1 match(es) for \"def step\": world.py:214: \tdef step(self, dt: float = 1.0) -> dict: [took 0.1s]\n→ read_file {\\\"path\\\":\\\"world.py\\\",\\\"offset\\\":214,\\\"limit\\\":50}\n← read_file 214\t\tdef step(self, dt: float = 1.0) -> dict: 215\t\t\t\"\"\"Advance the world by one simulation step of duration ``dt``. 216\t 217\t\t\tIncrements the simulation time via :meth:`_increment_time` and 218\t\t\tupda〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [],
-            "errors": [
-                {
-                    "at": 1797996625216,
-                    "stage": "実行",
-                    "class": "TASK_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「World.step 最小実装（エージェント水平移動のみ）」: 返答の繰り返しで打ち切り: repeated_status_answer_suppressed"
-                },
-                {
-                    "at": 1797996625155,
-                    "stage": "ターン処理",
-                    "class": "OUTPUT_LOOP",
-                    "exitCode": null,
-                    "message": "repeated_status_answer_suppressed: AI返答4(ツール付4) ツール結果4(エラー2) ターン1"
-                }
-            ]
         },
         {
             "id": "auto-0f596bde",
