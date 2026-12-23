@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-24T02:52:56.528272+09:00",
+    "generatedAt": "2026-12-24T02:54:51.531304+09:00",
     "appSha": "c5ab902",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "GIT: 3 件、成功 100%、初回合格 33%、平均 157247 トークン・7 分、失敗 []、モデル別 {nvidia/nemotron-3.5-lightning-30b-a3b=1/1, nvidia/nemotron-3.5-super-vl:free=1/1, gemma-4-26b-a4b-it=1/1}"
     ],
     "experiences": 500,
-    "learned": 586,
+    "learned": 587,
     "health": {
-        "lastTick": 1798048375154,
+        "lastTick": 1798048489943,
         "lastClean": 1798006311836,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 7 件・診断ファイル 0 件を削除",
         "notes": [
@@ -88,7 +88,7 @@
         "根拠不足で予測しなかった作業 1 件"
     ],
     "efficiency": [
-        "12/24 完了 45/52・初回合格 32%・同時 平均 3.1 最大 9・提供元 平均 1.2・成功 1 件 434k トークン・止まり 3 分・自分で作った作業 完了 40/46・初回合格 36%・成功 1 件 450k・渡された作業 完了 5/6・初回合格 0%・成功 1 件 310k",
+        "12/24 完了 45/52・初回合格 32%・同時 平均 3.1 最大 9・提供元 平均 1.3・成功 1 件 434k トークン・止まり 3 分・自分で作った作業 完了 40/46・初回合格 36%・成功 1 件 450k・渡された作業 完了 5/6・初回合格 0%・成功 1 件 310k",
         "12/23 完了 217/299・初回合格 24%・同時 平均 1.3 最大 22・提供元 平均 0.7・成功 1 件 512k トークン・止まり 273 分・自分で作った作業 完了 212/286・初回合格 25%・成功 1 件 519k・渡された作業 完了 5/13・初回合格 0%・成功 1 件 193k",
         "12/22 完了 121/158・初回合格 37%・同時 平均 0.6 最大 6・提供元 平均 0.4・成功 1 件 639k トークン・止まり 534 分・自分で作った作業 完了 121/157・初回合格 37%・成功 1 件 634k・渡された作業 完了 0/1・初回合格 0%・成功 1 件 －",
         "12/21 完了 75/108・初回合格 32%・同時 平均 0.4 最大 5・提供元 平均 0.2・成功 1 件 670k トークン・止まり 41 分・自分で作った作業 完了 75/108・初回合格 32%・成功 1 件 670k・渡された作業 0 件",
@@ -269,7 +269,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798048377069,
+        "generatedAt": 1798048492330,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -401,37 +401,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 176511567,
-                        "n": 8043,
+                        "v": 176544307,
+                        "n": 8044,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 174379887,
-                        "n": 8043,
+                        "v": 174412603,
+                        "n": 8044,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 2131680,
-                        "n": 8043,
+                        "v": 2131704,
+                        "n": 8044,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
                         "v": 130145410,
-                        "n": 7875,
+                        "n": 7876,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 8043,
+                        "v": 8044,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 21946.0,
-                        "n": 8043,
+                        "v": 21947.3,
+                        "n": 8044,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -459,7 +459,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 661092.0,
+                        "v": 661214.6,
                         "n": 267,
                         "k": "実測",
                         "u": "トークン"
@@ -614,14 +614,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 1451,
+                        "v": 1452,
                         "n": 1,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 2.8,
-                        "n": 1451,
+                        "n": 1452,
                         "k": "集計",
                         "u": "回"
                     },
@@ -814,7 +814,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.1,
-                        "n": 31,
+                        "n": 32,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1505,37 +1505,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 309278743,
-                        "n": 13685,
+                        "v": 309311483,
+                        "n": 13686,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 305094270,
-                        "n": 13685,
+                        "v": 305126986,
+                        "n": 13686,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4184473,
-                        "n": 13685,
+                        "v": 4184497,
+                        "n": 13686,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
                         "v": 202531868,
-                        "n": 13331,
+                        "n": 13332,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 13685,
+                        "v": 13686,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22599.8,
-                        "n": 13685,
+                        "v": 22600.6,
+                        "n": 13686,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -1563,7 +1563,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 901687.3,
+                        "v": 901782.7,
                         "n": 343,
                         "k": "実測",
                         "u": "トークン"
@@ -1740,14 +1740,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 10251,
+                        "v": 10252,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 10251,
+                        "n": 10252,
                         "k": "集計",
                         "u": "回"
                     },
@@ -1940,7 +1940,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 765,
+                        "n": 766,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2877,37 +2877,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 329823645,
-                        "n": 14492,
+                        "v": 329856385,
+                        "n": 14493,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 325221115,
-                        "n": 14492,
+                        "v": 325253831,
+                        "n": 14493,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4602530,
-                        "n": 14492,
+                        "v": 4602554,
+                        "n": 14493,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
                         "v": 213348684,
-                        "n": 14108,
+                        "n": 14109,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 14492,
+                        "v": 14493,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 22759.0,
-                        "n": 14492,
+                        "v": 22759.7,
+                        "n": 14493,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -2935,7 +2935,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 961585.0,
+                        "v": 961680.4,
                         "n": 343,
                         "k": "実測",
                         "u": "トークン"
@@ -3112,14 +3112,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 10251,
+                        "v": 10252,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 10251,
+                        "n": 10252,
                         "k": "集計",
                         "u": "回"
                     },
@@ -3312,7 +3312,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 831,
+                        "n": 832,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4249,37 +4249,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 347019740,
-                        "n": 15043,
+                        "v": 347052480,
+                        "n": 15044,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 342286407,
-                        "n": 15043,
+                        "v": 342319123,
+                        "n": 15044,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4733333,
-                        "n": 15043,
+                        "v": 4733357,
+                        "n": 15044,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
                         "v": 225413080,
-                        "n": 14658,
+                        "n": 14659,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 15043,
+                        "v": 15044,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 23068.5,
-                        "n": 15043,
+                        "v": 23069.2,
+                        "n": 15044,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -4307,7 +4307,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1011719.4,
+                        "v": 1011814.8,
                         "n": 343,
                         "k": "実測",
                         "u": "トークン"
@@ -4484,14 +4484,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 10251,
+                        "v": 10252,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 10251,
+                        "n": 10252,
                         "k": "集計",
                         "u": "回"
                     },
@@ -4684,7 +4684,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 831,
+                        "n": 832,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5621,37 +5621,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 347019740,
-                        "n": 15043,
+                        "v": 347052480,
+                        "n": 15044,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 342286407,
-                        "n": 15043,
+                        "v": 342319123,
+                        "n": 15044,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 4733333,
-                        "n": 15043,
+                        "v": 4733357,
+                        "n": 15044,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "tokensCached": {
                         "v": 225413080,
-                        "n": 14658,
+                        "n": 14659,
                         "k": "推定",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 15043,
+                        "v": 15044,
                         "k": "推定",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 23068.5,
-                        "n": 15043,
+                        "v": 23069.2,
+                        "n": 15044,
                         "k": "推定",
                         "u": "トークン"
                     },
@@ -5679,7 +5679,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 1011719.4,
+                        "v": 1011814.8,
                         "n": 343,
                         "k": "推定",
                         "u": "トークン"
@@ -5856,14 +5856,14 @@
                         "u": "回"
                     },
                     "toolCalls": {
-                        "v": 10251,
+                        "v": 10252,
                         "n": 3,
                         "k": "実測",
                         "u": "回"
                     },
                     "per100Calls": {
                         "v": 0.4,
-                        "n": 10251,
+                        "n": 10252,
                         "k": "集計",
                         "u": "回"
                     },
@@ -6056,7 +6056,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 831,
+                        "n": 832,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6909,14 +6909,14 @@
                     "u": "%"
                 },
                 "tokensPerVerified": {
-                    "v": 755626.5,
+                    "v": 756354.0,
                     "n": 45,
                     "k": "実測",
                     "u": "トークン"
                 },
                 "guardPer100Calls": {
                     "v": 0.3,
-                    "n": 1451,
+                    "n": 1452,
                     "k": "集計"
                 },
                 "idleMinutes": {
@@ -8282,7 +8282,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 217,
+                        "v": 218,
                         "k": "実測",
                         "u": "回"
                     },
@@ -9749,7 +9749,7 @@
                         "u": "件"
                     },
                     "calls": {
-                        "v": 220,
+                        "v": 221,
                         "k": "実測",
                         "u": "回"
                     },
@@ -11017,24 +11017,24 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.23999999463558197,
-    "learnerError": "nvidia/nemotron-3.5-lightning-30b-a3b: 応答なし",
-    "knowledgeCount": 1549,
-    "knowledgeByStatus": "ACTIVE=1421 SUSPECT=61 RETIRED=67",
-    "linkCount": 2984,
-    "linksByRelation": "CONTRADICTS=197 DERIVED_FROM=1330 SIMILAR=1230 SOLVES=227",
+    "knowledgeCount": 1550,
+    "knowledgeByStatus": "ACTIVE=1422 SUSPECT=61 RETIRED=67",
+    "linkCount": 2989,
+    "linksByRelation": "CONTRADICTS=201 DERIVED_FROM=1331 SIMILAR=1230 SOLVES=227",
     "contradictions": [
+        "k-5b323009 ⇔ k-5916c4fe（根拠 auto-c6decfe9@1798048026311）",
+        "k-5b323009 ⇔ k-d370f248（根拠 auto-c6decfe9@1798048026311）",
+        "k-5b323009 ⇔ k-6f1fe6e9（根拠 auto-c6decfe9@1798048026311）",
+        "k-5b323009 ⇔ k-4599b6a1（根拠 auto-c6decfe9@1798048026311）",
         "k-cc3acbdb ⇔ k-5d411a29（根拠 auto-7cf266bf@1798045688931）",
         "k-8764ed5c ⇔ k-c2cad81e（根拠 auto-7cf266bf@1798045688931）",
         "k-541b7780 ⇔ k-4d0e62bc（根拠 auto-70b7aff4@1798027580275）",
         "k-c254b856 ⇔ k-f411529c（根拠 auto-dada9486@1798026648994）",
         "k-65e9f409 ⇔ k-ae9ae20e（根拠 auto-1576e398@1798024329908）",
-        "k-661e25cd ⇔ k-0b7f75c1（根拠 bench-2612231957-cli@1798023762594）",
-        "k-b5829367 ⇔ k-58cdf329（根拠 auto-182b0e74@1798022757300）",
-        "k-cfe3c423 ⇔ k-6929eef5（根拠 auto-182b0e74@1798022757300）",
-        "k-24bc83a8 ⇔ k-6929eef5（根拠 auto-182b0e74@1798022757300）",
-        "k-7e7f18bf ⇔ k-f9d504c3（根拠 auto-8e8850d8@1798018920308）"
+        "k-661e25cd ⇔ k-0b7f75c1（根拠 bench-2612231957-cli@1798023762594）"
     ],
     "knowledge": [
+        "k-5b323009 ACTIVE PITFALL c=0.30 0/0 [CODE ci_runner.py run_ci.sh] ci_runner.py 作成時、run_ci.sh を subprocess.run や sh 経由で実際に実行しようとすると executor がハングして exit 137（約27秒）、続く再実行で「実行用アプリが応答しませんでした」（75秒）に。実行は避け、ファイル存在と内容の確認に留める。",
         "k-880e5325 ACTIVE PITFALL c=0.40 2/4 [DATA analyze_self_data.py JSON 出力] Python で subprocess.run(..., check=True) を使ってスクリプトの JSON 出力を取得すると、スクリプトが stderr に何か出力しただけで例外が発生し、json.loads が実行できなくなる。対策は check=False にし、戻り値の returncode を自分で確認してから stdout を JSON として解析すること",
         "k-ba4a4248 ACTIVE PITFALL c=0.30 1/1 [CODE test_emotion_loop.py executor shell] executor shell では `cd /workspace` が No such file or directory（CWD は /data/.../tasks/<task>）。テスト実行は CWD のまま `python3 -m unittest tests/test_emotion_loop.py` で良い。",
         "k-8c942c17 ACTIVE PITFALL c=0.60 91/304 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
@@ -11183,8 +11183,7 @@
         "k-f5fd8803 ACTIVE PROCEDURE c=0.45 3/5 [GIT ci.yml] GitHub Actions のワークフローファイルは必ずリポジトリ直下の `.github/workflows/` ディレクトリに配置し、拡張子は `.yml` とする。配置後は `git add .github/workflows/ci.yml && git commit -m \"Add CI workflow\"` でステージング・コミットし、push すれば CI が有効になる。",
         "k-b7193427 ACTIVE PITFALL c=0.48 2/3 [GIT .github/workflows read_file list_dir] .github/workflows はディレクトリなので read_file で開くと「Not a file」エラーになる。list_dir で中身を確認し、個別の .yml ファイルを読む。",
         "k-41cb3b9f ACTIVE FACT c=0.30 0/0 [CODE executor core import サンドボックス] executor の shell は分離サンドボックスで動き、__init__.py がなくても python3 -c \"import core\" は成功する（core.__file__ は None）。新規パッケージの動作確認にそのまま使える。",
-        "k-c692e03c ACTIVE PROCEDURE c=0.30 0/0 [CODE create_dir heredoc emotion_calc apply_decay] 新規モジュール作成は、search_files で「No files matched」を確認→create_dir→heredoc の cat > で一括作成→python3 -c で関数を直接呼び出し戻り値（例: 0.9）を確認、の流れが有効。",
-        "k-42a51fda ACTIVE FACT c=0.30 0/0 [CODE emotion_calc apply_decay 減衰] 感情値の減衰は core/emotion_calc.py に純粋関数 apply_decay(value, decay) として実装する。decay は 0〜1 の減衰率で範囲外は ValueError を投げる。"
+        "k-c692e03c ACTIVE PROCEDURE c=0.30 0/0 [CODE create_dir heredoc emotion_calc apply_decay] 新規モジュール作成は、search_files で「No files matched」を確認→create_dir→heredoc の cat > で一括作成→python3 -c で関数を直接呼び出し戻り値（例: 0.9）を確認、の流れが有効。"
     ],
     "retrievals": [
         "auto-b96c3fb9 結果=作業中 入れた=なし 除外=種類が違う=2,矛盾で負け=76,対照群=1 候補=k-8c942c17:GOAL+LINK,k-8e7d9dc2:KEYWORD+GOAL+LINK,k-e7a127c5:GOAL+LINK,k-59f41932:KEYWORD+GOAL,k-c21c91c3:KEYWORD+GOAL+LINK,k-880e5325:KEYWORD+GOAL+LINK,k-d370f248:KEYWORD+GOAL+LINK,k-99cf1463:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-32743fac:KEYWORD+GOAL+LINK,k-c4574f38:KEYWORD+GOAL+LINK,k-13eb743c",
@@ -11655,55 +11654,55 @@
         "openai/gpt-oss-20b 138〜138 分（1 回）"
     ],
     "cooling": [
-        "openai/gpt-oss-safeguard-20b あと 14 分",
-        "google/gemma-4-31b-it あと 26 分",
-        "mimo-v2.6-flash:free あと 26 分",
-        "z-ai/glm-5.3-flash-free あと 26 分",
-        "deepseek-v4-flash:free あと 26 分",
-        "mimo-v2.5:free あと 26 分",
-        "nvidia/nemotron-3.5-lightning-30b-a3b あと 32 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 36 分",
-        "kilo-auto/free あと 91 分",
-        "qwen/qwen3.8-27b あと 102 分",
-        "openai/gpt-oss-20b あと 112 分",
-        "gpt-6-luna あと 114 分",
-        "nvidia/nemotron-3.5-super-vl:free あと 115 分",
-        "nemotron-3-ultra-550b-a55b:free あと 186 分",
-        "gpt-oss-120b:free あと 186 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 186 分",
-        "mistral-small-4-119b-2603:free あと 186 分",
-        "gemini-3-flash-preview あと 186 分",
-        "gemini-3.6-flash あと 186 分",
-        "gemini-4-helium あと 187 分",
-        "gemini-3.7-flash あと 187 分",
-        "gemini-3.5-flash あと 187 分",
-        "gemini-helium あと 187 分",
-        "gemini-3.1-flash-lite あと 187 分",
-        "gemini-4-hydrogen あと 191 分",
-        "@cf/qwen/qwen3.8-27b あと 367 分",
-        "@cf/meta/llama-4-scout-17b-16e-instruct あと 367 分",
-        "~z-ai/glm-latest:free あと 367 分",
-        "@cf/zai-org/glm-4.7-flash あと 367 分",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 367 分",
-        "google/gemma-4-31b-it:free あと 367 分",
-        "recursive/flint-v1.1:free あと 367 分",
-        "z-ai/glm-5.3:free あと 367 分",
-        "prime-intellect/intellect-4:free あと 367 分",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 367 分",
-        "nvidia/nemotron-3.5-lightning:free あと 367 分",
-        "liquid/lfm-3-1.7b:free あと 367 分",
-        "@cf/openai/gpt-oss-120b あと 367 分",
-        "google/gemma-4-26b-a4b-it:free あと 367 分",
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 367 分",
-        "~recursive/flint-latest:free あと 367 分",
-        "@cf/openai/gpt-oss-20b あと 367 分",
-        "@cf/google/gemma-4-26b-a4b-it あと 367 分",
-        "@cf/daily-co/phonellm-mini-alpha-2 あと 367 分",
-        "nvidia/nemotron-3.5-super-vl:free あと 367 分",
-        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 367 分",
-        "openai/gpt-oss-120b あと 600 分",
-        "gemma-4-26b-a4b-it あと 611 分",
-        "gemini-robotics-er-2-preview あと 792 分"
+        "openai/gpt-oss-safeguard-20b あと 12 分",
+        "google/gemma-4-31b-it あと 24 分",
+        "mimo-v2.6-flash:free あと 24 分",
+        "z-ai/glm-5.3-flash-free あと 24 分",
+        "deepseek-v4-flash:free あと 24 分",
+        "mimo-v2.5:free あと 24 分",
+        "nvidia/nemotron-3.5-lightning-30b-a3b あと 30 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 34 分",
+        "kilo-auto/free あと 89 分",
+        "qwen/qwen3.8-27b あと 100 分",
+        "openai/gpt-oss-20b あと 110 分",
+        "gpt-6-luna あと 112 分",
+        "nvidia/nemotron-3.5-super-vl:free あと 113 分",
+        "nemotron-3-ultra-550b-a55b:free あと 184 分",
+        "gpt-oss-120b:free あと 184 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 184 分",
+        "mistral-small-4-119b-2603:free あと 185 分",
+        "gemini-3-flash-preview あと 185 分",
+        "gemini-3.6-flash あと 185 分",
+        "gemini-4-helium あと 185 分",
+        "gemini-3.7-flash あと 185 分",
+        "gemini-3.5-flash あと 185 分",
+        "gemini-helium あと 185 分",
+        "gemini-3.1-flash-lite あと 185 分",
+        "gemini-4-hydrogen あと 189 分",
+        "@cf/qwen/qwen3.8-27b あと 365 分",
+        "@cf/meta/llama-4-scout-17b-16e-instruct あと 365 分",
+        "~z-ai/glm-latest:free あと 365 分",
+        "@cf/zai-org/glm-4.7-flash あと 365 分",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 365 分",
+        "google/gemma-4-31b-it:free あと 365 分",
+        "recursive/flint-v1.1:free あと 365 分",
+        "z-ai/glm-5.3:free あと 365 分",
+        "prime-intellect/intellect-4:free あと 365 分",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 365 分",
+        "nvidia/nemotron-3.5-lightning:free あと 365 分",
+        "liquid/lfm-3-1.7b:free あと 365 分",
+        "@cf/openai/gpt-oss-120b あと 365 分",
+        "google/gemma-4-26b-a4b-it:free あと 365 分",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 365 分",
+        "~recursive/flint-latest:free あと 365 分",
+        "@cf/openai/gpt-oss-20b あと 365 分",
+        "@cf/google/gemma-4-26b-a4b-it あと 365 分",
+        "@cf/daily-co/phonellm-mini-alpha-2 あと 365 分",
+        "nvidia/nemotron-3.5-super-vl:free あと 365 分",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 365 分",
+        "openai/gpt-oss-120b あと 598 分",
+        "gemma-4-26b-a4b-it あと 609 分",
+        "gemini-robotics-er-2-preview あと 790 分"
     ],
     "advisor": {
         "calls": 142,
@@ -12198,7 +12197,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798048377937,
+            "updatedAt": 1798048497986,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=377317/22",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Grid: [[None, None, None], [None, <world.entity.Entity object at 0x7af708aa50>, None], [None〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"⏎from world.world import World⏎⏎w = World({'world': {'width': 3, 'height': 3}, 'resources': [{'name': 'wood', 'initial_amount': 5, 'regen_rate': 1, 'max_amount': 10}]})⏎print('Resources:', w.resources)⏎print('〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: -1 stderr (JSON string): \"実行用アプリが応答しませんでした。\" [took 135s]\n→ shell {\\\"command\\\": \\\"python3 << 'EOF'⏎from world.world import World⏎w = World({'world': {'width': 3, 'height': 3}, 'resources': [{'name': 'wood', 'initial_amount': 5, 'regen_rate': 1, 'max_amount': 10}]})⏎print('Resources:', w.resources)⏎EOF\\\", 〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Resources: {'wood': {'name': 'wood', 'amount': 5, 'initial_amount': 5, 'regen_rate': 1, 'max〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 << 'EOF'⏎from world.world import World⏎w = World({'world': {'width': 3, 'height': 3}, 'resources': [{'name': 'wood', 'initial_amount': 5, 'regen_rate': 1, 'max_amount': 10}]})⏎# Check if resources have positions⏎res 〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Resource keys: dict_keys(['name', 'amount', 'initial_amount', 'regen_rate', 'max_amount'])\" 〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 << 'EOF'⏎from world.world import World⏎from world.entity import Entity⏎⏎# Create world with resource and entity⏎w = World({'world': {'width': 3, 'height': 3}, 'resources': [{'name': 'wood', 'initial_amount': 5, 'rege〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"y=0: ...\\ny=1: .E.\\ny=2: ...\" [took 40.4s]\n→ write_file {\\\"path\\\": \\\"world/render.py\\\", \\\"content\\\": \\\"\\\\\\\"\\\\\\\"\\\\\\\"ASCII renderer for the World class.\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎from __future__ import annotations⏎⏎from typing import Any⏎⏎# Symbol constant table for rendering⏎SYMBOL_RESOURCE = \\\\\\\"#\\\\\\\"⏎SYMBOL〔以下は記録係が省略〕\n← write_file（誤り） Could not save undo for workspace/world/render.py: 実行用アプリが応答しません（stat tasks/goal-rsi/world/render.py）. No edit was made.\n→ shell {\\\"command\\\": \\\"mkdir -p world\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 (no output) [took 0.1s]\n→ write_file {\\\"path\\\": \\\"world/render.py\\\", \\\"content\\\": \\\"\\\\\\\"\\\\\\\"\\\\\\\"ASCII renderer for the World class.\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎from __future__ import annotations⏎⏎from typing import Any⏎⏎⏎# Symbol constant table for rendering⏎SYMBOL_RESOURCE = \\\\\\\"#\\\\\\\"⏎SYMBO〔以下は記録係が省略〕\n← write_file Created world/render.py (1574 characters, 1574 bytes, trailing newline added) [took 0.2s]",
@@ -12212,10 +12211,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798048377213,
+            "updatedAt": 1798048497255,
             "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3-ultra-550b-a55b:free=61244/2",
-            "trace": "→ list_dir {\\\"path\\\":\\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ ai/ analysis/ ci/ config/ core/ coverage_html/ dashboards/ data/ docs/ emotion/ emotions/ event/ executor:/ helpers/ investigation/ logs/ notes/〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"run_ci.sh\\\"}\n← read_file 1\t#!/usr/bin/env bash 2\t# CI script - unittest execution with optional coverage 3\t# Usage: bash run_ci.sh [--verbose|--quiet|--coverage] 4\t#   --verbose : show detailed logs (includes \"Running tests\")〔以下は記録係が省略〕",
+            "models": "nvidia/nemotron-3-ultra-550b-a55b:free=93984/3",
+            "trace": "→ list_dir {\\\"path\\\":\\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ ai/ analysis/ ci/ config/ core/ coverage_html/ dashboards/ data/ docs/ emotion/ emotions/ event/ executor:/ helpers/ investigation/ logs/ notes/〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"run_ci.sh\\\"}\n← read_file 1\t#!/usr/bin/env bash 2\t# CI script - unittest execution with optional coverage 3\t# Usage: bash run_ci.sh [--verbose|--quiet|--coverage] 4\t#   --verbose : show detailed logs (includes \"Running tests\")〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\":\\\"tests\\\"}\n← list_dir .harness-scratch/ __pycache__/ fixtures/ __init__.py _test_emotion_action_chain.py fake_fail.log integration_fixture.py integration_report.py integration_smoke_log.txt test_action_summary.py test_acti〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
@@ -12226,7 +12225,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798048376465,
+            "updatedAt": 1798048496514,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=734292/40",
             "trace": "← read_file 1\t\"\"\"Test for ci_runner module.\"\"\" 2\t 3\timport unittest 4\timport ci_runner 5\t 6\t 7\tclass TestCiRunner(unittest.TestCase): 8\t    \"\"\"Tests for the ci_runner module.\"\"\" 9\t 10\t    def test_run_ci_success(〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\": \\\"tests/test_ci_runner.py\\\", \\\"old_string\\\": \\\"self.assertIn('CI OK', result['stdout'],⏎                      f\\\\\\\"Expected \\\\\\\"CI OK\\\\\\\" in stdout, got: {result['stdout'][-100:]}\\\\\\\")\\\", \\\"new_string\\\": \\\"self.assertIn('CI OK', 〔以下は記録係が省略〕\n← edit_file Edited tests/test_ci_runner.py (1 replacement) [took 0.3s]\n→ read_file {\\\"path\\\": \\\"tests/test_ci_runner.py\\\"}\n← read_file 1\t\"\"\"Test for ci_runner module.\"\"\" 2\t 3\timport unittest 4\timport ci_runner 5\t 6\t 7\tclass TestCiRunner(unittest.TestCase): 8\t    \"\"\"Tests for the ci_runner module.\"\"\" 9\t 10\t    def test_run_ci_success(〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_ci_runner.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"E\\n======================================================================\\nERROR: test_run_c〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"which bash && ls -la $(which bash)\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash\\n-rwxrwxrwx. 1 u0_a577 u0_a577〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"bash run_ci.sh\\\", \\\"cwd\\\": \\\".\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: -1 stderr (JSON string): \"実行用アプリが応答しませんでした。\" [took 135s]\n→ shell {\\\"command\\\": \\\"timeout 30 bash run_ci.sh 2>&1 || echo \\\\\\\"Exit code: $?\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"timeout: failed to run command ‘bash’: Permission denied\\nExit code: 126\" [took 0.3s]\n→ shell {\\\"command\\\": \\\"/system/bin/sh run_ci.sh 2>&1 || echo \\\\\\\"Exit code: $?\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 137 stdout (JSON string): \"Script CWD: /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi\\nRunning〔以下は記録係が省略〕",
