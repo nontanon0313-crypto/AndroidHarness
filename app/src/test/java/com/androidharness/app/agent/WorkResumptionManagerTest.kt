@@ -372,6 +372,9 @@ class WorkResumptionManagerTest {
         // 12/23：選び直しで一覧から外れた切り替え先（許可外）も、その送信は断ったうえで作業は待って続ける。
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
             "Groq is outside this chat's allowed fallback routes. Review Fallbacks or the subagent model."))
+        // 12/23：提供元の一時的な混雑も待って続ける。
+        assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
+            "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."))
     }
 
     @Test

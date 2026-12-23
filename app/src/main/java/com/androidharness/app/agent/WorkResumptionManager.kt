@@ -633,6 +633,9 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             // （上の「Fallback routing changed」と同じ原因で、文言の出る場所だけが違う）。その送信は従来どおり断り、作業は待ってから
             // 再開する（再開時は新しく選ばれたモデルを起点にする。再開の回数は自動再開の上限で数える）。許可の判定は変えない。
             lower.contains("outside this chat's allowed fallback routes") ||
+            // 12/23 17:35 定期点検 auto-69a750dd：「This model is currently experiencing high demand. … Please try again later.」が
+            // どの種類にも当たらず「回復できない停止」で即失敗になった。提供元の一時的な混雑なので待って続ける。
+            lower.contains("experiencing high demand") || lower.contains("model is overloaded") ||
             lower.contains("upstream server error") || lower.contains("output limit while reasoning") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->
