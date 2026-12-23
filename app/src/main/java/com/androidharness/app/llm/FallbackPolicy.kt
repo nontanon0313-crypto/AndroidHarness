@@ -22,7 +22,9 @@ data class FallbackPolicy(
     companion object {
         // 無料のモデルを順に回すため、切り替え先を増やす（12/16）。
         // 12/21：使えるモデルを全部記録して順に使う（利用者の仕様）ため 40 まで。
-        const val MAX_TARGETS = 40
+        // 12/23：使えるモデル 60 のうち 40 しか切り替え先に入らず、その 40 が 1 日の上限に達すると、残り 20 があるのに
+        // 作業も作業探しも「モデルが使えない」で止まっていた。全部入るように広げる。
+        const val MAX_TARGETS = 200
         private val json = Json { ignoreUnknownKeys = true }
         fun decode(raw: String?): FallbackPolicy = raw?.let {
             runCatching { json.decodeFromString(serializer(), it).also { policy -> require(policy.valid()) } }.getOrNull()

@@ -174,6 +174,11 @@ class HarnessApp : Application() {
             // 定期の点検はやめ、提供元が追加・変更されたときだけ動かす（試していないモデルだけを試す）。
             if (container.modelScout.providersChanged()) {
                 runCatching { container.modelScout.run(apply = true) }
+            } else if (runCatching { container.settings.settings.first().fallbackPolicy.targets.size }.getOrDefault(0) <
+                runCatching { container.modelScout.lastResults().count { it.ok } }.getOrDefault(0)) {
+                // 12/23：切り替え先が使えるモデルより少ない（上限 40 の時代の並び）なら並べ直す。試験は前回の結果を使い、
+                // まだ試していないモデルが無ければ通信はしない（点検の繰り返しではない）。
+                runCatching { container.modelScout.run(apply = true) }
             }
             com.androidharness.app.agent.PlanApproval.notifier = { ctx, parent, titles -> com.androidharness.app.agent.PlanApproval.post(ctx, parent, titles) }
             runCatching { container.taskInbox.sync() }
