@@ -277,7 +277,7 @@ class Discovery(private val app: HarnessApp) {
             mids.take(6)[i % mids.take(6).size]
         } else null
         val widen = focus == null && prefs().getInt("empty_runs", 0) >= 2
-        val reply = app.container.learner.ask(prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals,
+        val reply = app.container.learner.ask(maxOutputTokens = 8192, accept = { arraySlice(it) != null }, prompt = prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals,
             tasks, widen, focus)) ?: return note("モデルが使えず発見できなかった")
         if (focus != null) note("作業の無い中期目標「${focus.title.take(30)}」の最初の作業だけを探す")
         val made = register(reply, goals, tasks, now).toMutableList()
@@ -286,7 +286,7 @@ class Discovery(private val app: HarnessApp) {
         if (made.isEmpty() && arraySlice(reply) == null) {
             val shortAsk = prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals, tasks, widen, focus) +
                 "\n\n重要：前の応答は途中で切れて読めなかった。候補は 2 件まで、purpose は 200 字まで、道具は呼ばずに JSON の配列だけを返す。"
-            app.container.learner.ask(shortAsk)?.let { r2 -> val m2 = register(r2, goals, tasks, now); made += m2; note("短くして聞き直した：${m2.size} 件") }
+            app.container.learner.ask(shortAsk, accept = { arraySlice(it) != null })?.let { r2 -> val m2 = register(r2, goals, tasks, now); made += m2; note("短くして聞き直した：${m2.size} 件") }
         }
         // 12/24 利用者「より多くのモデルを同時に動かし、早く消化してほしい」：実測では同時に動く作業は平均 2.4 件で、
         // 上限（12）ではなく作業の供給が足りなかった（作業探しは 15 分ごとに 1 回・1 回 0〜2 件）。
@@ -297,7 +297,8 @@ class Discovery(private val app: HarnessApp) {
             val extra = mids.filter { it.id != focus?.id }.let { l -> val i = prefs().getInt("focus_idx", 0); (l.drop(i % l.size) + l.take(i % l.size)) }.take(minOf(if (charging()) 5 else 3, deficit))
             prefs().edit().putInt("focus_idx", prefs().getInt("focus_idx", 0) + extra.size).apply()
             val replies = kotlinx.coroutines.coroutineScope {
-                extra.map { m -> async { m to app.container.learner.ask(prompt(goals.filter { it.id == m.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }, tasks, false, m)) } }.awaitAll()
+                extra.map { m -> async { m to app.container.learner.ask(maxOutputTokens = 8192, accept = { arraySlice(it) != null },
+                    prompt = prompt(goals.filter { it.id == m.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }, tasks, false, m)) } }.awaitAll()
             }
             for ((m, r) in replies) {
                 if (r == null) continue
@@ -448,7 +449,10 @@ class Discovery(private val app: HarnessApp) {
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
                 "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest・mypy・flake8 などは無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。python3 -c は作業で作ったファイルを import か open して確かめる（その場で関数を定義して試すだけの確認は作業の出来を見ない）。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。file_exists・file_contains の path はファイルにする（フォルダは確かめられない）。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
-            if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」を進める、次の短期の作業（level=SHORT, parent=${focus.id}）を 3〜5 件出してください。" +
+            // 12/24 利用者「大量にタスクが残っているのに、用意する作業が少ないのが問題」：目標ごとに次の 3〜5 件だけ聞いていたのを、
+            // 目標を完了させるまでの短期の作業を一度に全部（最大 8 件・順番は dependsOn）出させる。並行で進められるよう、別のファイルを直す作業に分ける。
+            if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」を完了させるまでに必要な短期の作業（level=SHORT, parent=${focus.id}）を、まだ無いものは全部（最大 8 件）出してください。" +
+                "同時に進められるよう、なるべく別々のファイルを作る・直す作業に分け、前の作業の成果が要るものだけ dependsOn で順番を示す。purpose は 200 字以内。" +
                 "上に書いた完了済み・進行中の作業と重ならない、次の段階のもの。1 件は数十分で終わる大きさ。中期目標（level=MID）は出さない。\n\n")
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
@@ -476,7 +480,7 @@ class Discovery(private val app: HarnessApp) {
         // 12/23：承認済みの中期目標が 12 件も作業なしのまま、発見が中期目標ばかり出して作業が止まった。
         val emptyMidCount = goals.count { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
-        for (el in arr.take(8)) {
+        for (el in arr.take(10)) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
             fun num(k: String) = (o[k]?.jsonPrimitive?.doubleOrNull ?: 0.5).coerceIn(0.0, 1.0)

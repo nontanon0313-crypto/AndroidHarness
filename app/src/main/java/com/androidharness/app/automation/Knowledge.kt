@@ -419,9 +419,21 @@ class Learner(
         return true
     }
 
+    /** 道具なしで頼むときの指示（作業用の指示は道具の使い方を含み、道具の呼び出しの形で返すモデルがあった）。 */
+    private val NO_TOOL_PROMPT = "あなたは自律エージェントの計画・分析の補助です。道具は使えません。道具の呼び出しの形（<|…|> や {\"name\":…}）や、" +
+        "「まず調べます」のような前置きは書かず、指示された形式（JSON など）の答えだけを返してください。"
+
     /** 使うモデル→切り替え先の順に、休み中でないものへ 1 回ずつ頼む。道具は渡さない。 */
     /** [avoidModels]：使わないモデル（相談役で、作業役と同じモデルを避ける）。 */
-    suspend fun ask(prompt: String, avoidModels: Set<String> = emptySet(), maxOutputTokens: Int = 4096): String? {
+    /**
+     * [accept]：返事の形を確かめる（作業探しなら JSON の配列があるか）。合わなければそのモデルを 24 時間この用途で使わず、次のモデルに聞く。
+     * 12/24 実測：作業探しの返事が「<|message_model|>shell…」（道具の呼び出しの形）や「Let me first explore…」で、1 件も読めない回が続いた。
+     * 道具を渡していないのに、作業用の指示（道具の使い方が書いてある）を渡していたのが一因なので、指示も道具なし用にした。
+     */
+    suspend fun ask(prompt: String, avoidModels: Set<String> = emptySet(), maxOutputTokens: Int = 4096, accept: ((String) -> Boolean)? = null): String? {
+        val now0 = System.currentTimeMillis()
+        val badForm = if (accept != null) prefs().getString("bad_form", "").orEmpty().lines().mapNotNull { l ->
+            l.substringAfterLast('\t').toLongOrNull()?.takeIf { it > now0 }?.let { l.substringBeforeLast('\t') } }.toSet() else emptySet()
         val s = settings.settings.first()
         val order = buildList {
             val p = s.activeProviderId; val m = s.activeModel
@@ -430,7 +442,7 @@ class Learner(
         }.distinct()
         val configs = providers.providers.first()
         for ((pid, model) in order) {
-            if (ModelCooldown.isCooling(pid, model) || model in avoidModels) continue
+            if (ModelCooldown.isCooling(pid, model) || model in avoidModels || "$pid|$model" in badForm) continue
             val cfg = configs.firstOrNull { it.id == pid && it.enabled } ?: continue
             val key = providers.apiKey(pid)?.takeIf { it.isNotBlank() } ?: continue
             val text = StringBuilder()
@@ -445,7 +457,7 @@ class Learner(
             }
             val job = CoroutineScope(Dispatchers.IO + SupervisorJob()).async {
                 runCatching {
-                    ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, LeanMode.WORK_PROMPT,
+                    ProviderFactory.create(cfg).streamChat(cfg.copy(model = model), key, NO_TOOL_PROMPT,
                         listOf(ChatMessage(Role.USER, prompt)), emptyList(), RequestOptions(maxOutputTokens = maxOutputTokens, cacheKey = "learner"))
                         .collect { handle(it) }
                 }.onFailure { failed = it.message ?: it.javaClass.simpleName }
@@ -453,7 +465,15 @@ class Learner(
             val ok = withTimeoutOrNull(TIMEOUT_MS) { job.await() }
             if (ok == null) job.cancel()
             val err = failed
-            if (ok != null && err == null && text.isNotBlank()) { ModelCooldown.succeeded(pid, model); return text.toString() }
+            if (ok != null && err == null && text.isNotBlank()) {
+                ModelCooldown.succeeded(pid, model)
+                if (accept == null || accept(text.toString())) return text.toString()
+                val until = System.currentTimeMillis() + 24 * 60 * 60_000L
+                val kept = prefs().getString("bad_form", "").orEmpty().lines().filter { it.isNotBlank() && (it.substringAfterLast('\t').toLongOrNull() ?: 0) > System.currentTimeMillis() }
+                prefs().edit().putString("bad_form", (kept + "$pid|$model\t$until").takeLast(200).joinToString("\n"))
+                    .putString(KEY_ERR, "$model: 返事の形が違う（${text.take(60)}）").apply()
+                continue
+            }
             if (err != null && (err.startsWith("429") || "quota" in err.lowercase())) ModelCooldown.limited(pid, model, err, null)
             prefs().edit().putString(KEY_ERR, "$model: ${err ?: "応答なし"}".take(200)).apply()
         }
