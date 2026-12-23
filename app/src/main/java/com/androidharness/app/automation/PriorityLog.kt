@@ -21,7 +21,8 @@ object PriorityLog {
     suspend fun snapshot(context: Context, dao: HarnessDao): JsonObject {
         val now = System.currentTimeMillis()
         val plan = Prioritizer.plan(dao.getAllWorkTasks(), dao.allTaskMeta().associateBy { it.taskId }, now)
-        val work = plan.runnable.filter { it.task.phase != null }
+        // 12/24：順番に「失敗」「進行中」の作業まで並び、失敗が上位を占めていた（実際に始めるのは未着手・中断だけ：WorkResumptionManager.RESUMABLE_STATES）。
+        val work = plan.runnable.filter { it.task.phase != null && it.task.progressState in com.androidharness.app.agent.WorkResumptionManager.RESUMABLE_STATES }
         val p = prefs(context)
         val prev = p.getString("order", "").orEmpty().split(',').filter { it.isNotBlank() }
         val order = work.map { it.task.id }
