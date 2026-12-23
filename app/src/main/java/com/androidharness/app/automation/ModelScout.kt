@@ -96,7 +96,8 @@ class ModelScout(
                 // 一度試したモデルは、結果（使える・上限・失敗）に関わらず試し直さない。試すのは、まだ試していないモデルと、
                 // キーが変わった提供元のモデルだけ。実際の作業での失敗は、作業中の休ませる仕組み（ModelCooldown）が扱う。
                 val keySig = key.hashCode().toString()
-                val sameKey = prefs().getString("keysig_${cfg.id}", null) == keySig
+                // キーの記録がまだ無い（この版で初めて）ときは、変わっていないものとして試し直さない（12/23 利用者）。
+                val sameKey = prefs().getString("keysig_${cfg.id}", null).let { it == null || it == keySig }
                 prefs().edit().putString("keysig_${cfg.id}", keySig).apply()
                 for (m in models) {
                     val prev = previous["${cfg.id}|$m"]

@@ -114,8 +114,8 @@ class Housekeeping(private val app: HarnessApp) {
      * 設定済みの提供元の一覧は日々変わる（新しい無料モデル・上限の戻ったモデル）ので、それを拾う。鍵の要らない組み込みの無料も回す。
      * 選び直しても使えるモデルが 1 つも無く、それが 6 時間続いたら、新しい提供元のキーの登録が要る＝利用者にしかできないので通知する。
      */
+    @Suppress("UNUSED_PARAMETER")
     private suspend fun watchQuota(now: Long) {
-        val p = prefs()
         // 12/22：利用者が提供元を追加・変更したら、次の見回り（15 分以内）で全モデルを試す。
         if (app.container.modelScout.providersChanged()) {
             // 12/23：点検は数分〜十数分かかるので、見回りの中で待たずに裏で動かす（同時には 1 つだけ：ModelScout の lock）。
@@ -123,19 +123,7 @@ class Housekeeping(private val app: HarnessApp) {
                 note("提供元が追加・変更されたので、まだ試していないモデルを試した：${r.take(160)}") }
             return
         }
-        if (com.androidharness.app.llm.ModelCooldown.allLimitedSince(60 * 60_000L) < 3) {
-            p.edit().remove("quota_dry_since").apply(); return
-        }
-        if (now - p.getLong("quota_rescout", 0L) < 60 * 60_000L) return
-        p.edit().putLong("quota_rescout", now).apply()
-        background { val result = runCatching { app.container.modelScout.run() }.getOrElse { "失敗: ${it.message}" }
-            note("トークンが尽きたので、まだ試していないモデルを試した：${result.take(160)}") }
-        val usable = app.container.modelScout.lastResults().count { it.ok }
-        if (usable > 0) { p.edit().remove("quota_dry_since").apply(); return }
-        val since = p.getLong("quota_dry_since", 0L).takeIf { it > 0 } ?: now.also { p.edit().putLong("quota_dry_since", it).apply() }
-        if (now - since > 6 * 60 * 60_000L) needsUser("quota", "無料のモデルを使い切りました",
-            "6 時間、設定済みの提供元のどのモデルも上限で使えません。新しい提供元のキーを登録すると作業を続けられます。" +
-                "課金が必要な提供元は勧めません（利用者の方針）。鍵の要らない組み込みの無料モデルは、上限が戻りしだい自動で使います。")
+        // 12/23 利用者：使えるモデルを探し直す点検はしない（上限は作業中の休ませる仕組み ModelCooldown が扱う）。
     }
 
     private fun background(block: suspend () -> Unit) {

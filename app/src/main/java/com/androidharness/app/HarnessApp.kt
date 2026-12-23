@@ -170,8 +170,9 @@ class HarnessApp : Application() {
             com.androidharness.app.llm.ModelCooldown.enabled = true
             com.androidharness.app.automation.KnowledgeBase.appContext = this@HarnessApp
             com.androidharness.app.agent.GuardEvents.appContext = this@HarnessApp
-            // 1 日に 1 回、使えるモデルを探して選び直す（サービスの提供終了や無料枠の変更に追従する）。
-            if (System.currentTimeMillis() - container.modelScout.lastRunAt() > 24 * 60 * 60_000L || container.modelScout.providersChanged()) {
+            // 12/23 利用者「点検は 1 回終わったらしなくていい。新しい提供元を登録したときに、その提供元だけ」：
+            // 定期の点検はやめ、提供元が追加・変更されたときだけ動かす（試していないモデルだけを試す）。
+            if (container.modelScout.providersChanged()) {
                 runCatching { container.modelScout.run(apply = true) }
             }
             com.androidharness.app.agent.PlanApproval.notifier = { ctx, parent, titles -> com.androidharness.app.agent.PlanApproval.post(ctx, parent, titles) }
