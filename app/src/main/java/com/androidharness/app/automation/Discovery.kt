@@ -459,7 +459,7 @@ class Discovery(private val app: HarnessApp) {
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
             append("# 出力（これ以外は書かない）\nJSON の配列だけ：[{\"level\":\"MID|SHORT\",\"parent\":\"目標の id\",\"kind\":\"TASK|LEARNING|IMPROVEMENT\",")
             append("\"title\":\"…（40 字まで）\",\"purpose\":\"…（具体的な手順。400 字まで）\",\"completion\":\"…\",\"checks\":[…],")
-            append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0,\"ask\":{…中期目標だけ}}]。提案が無ければ []。")
+            append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0,\"after\":[\"この中の先に終える作業の title\"],\"ask\":{…中期目標だけ}}]。after は前の作業の成果が要るときだけ。提案が無ければ []。")
         }
     }
 
@@ -475,6 +475,7 @@ class Discovery(private val app: HarnessApp) {
         val failed = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED }
         val live = tasks - failed.toSet()
         val made = mutableListOf<String>()
+        val madeIds = HashMap<String, String>() // 同じ返事の中で先に登録した作業の title → id（after による順番に使う）
         val rejectedNow = mutableListOf<String>()
         // 中期目標どうしは言い回しの違い（「〜エンジンの基盤構築」と「〜基盤の構築」）で Jaccard が 0.6 を下回るので、包含でも見る（12/19）。
         // 12/23：承認済みの中期目標が 12 件も作業なしのまま、発見が中期目標ばかり出して作業が止まった。
@@ -538,12 +539,15 @@ class Discovery(private val app: HarnessApp) {
                 continue
             }
             val id = (if (level == "MID") "goal-mid-" else "auto-") + java.util.UUID.randomUUID().toString().take(8)
+            // 12/24：同じ返事の中の先の作業（title）を after で指していれば、その完了を待つ（依存）。見つからない名前は無視する。
+            val after = ((o["after"] as? JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.trim() } ?: emptyList())
+                .mapNotNull { t -> madeIds[t] ?: madeIds.entries.firstOrNull { Learner.similarity(it.key, t) >= 0.8 }?.value }.distinct()
             val checksJson = """{"checks":${JsonArray(checks)}}"""
             dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = parent.id, phase = if (level == "MID") null else 9,
                 title = title, purpose = purpose, completionCondition = str("completion").take(400).ifEmpty { "確認がすべて通ること" },
                 verificationMethod = checksJson,
                 progressState = if (level == "MID") WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL else WorkTimelineRepository.TASK_STATE_NOT_STARTED,
-                dependsOn = null, createdAt = now, updatedAt = now))
+                dependsOn = after.joinToString(",").ifEmpty { null }, createdAt = now, updatedAt = now))
             dao.upsertTaskMeta(TaskMetaEntity(id, if (level == "MID") "GOAL_MID" else kindNow, "DISCOVERY", num("value"), num("urgency"),
                 num("cost"), num("risk"), fingerprint(title), now))
             if (level == "MID") {
@@ -554,6 +558,7 @@ class Discovery(private val app: HarnessApp) {
                 ApprovalPolicy.post(context, id, title, checks, purpose)
             }
             made += title
+            madeIds[title] = id
         }
         prefs().edit().putString("last_rejected", rejectedNow.joinToString("・").ifEmpty { null }).apply()
         return made
