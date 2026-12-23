@@ -77,6 +77,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
 <div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
 <section><h2>現在の作業（開発）</h2><div id="r-now"></div></section>
+<section><h2>最近の改修（自動で更新）</h2><p class="small" id="r-upd"></p><div id="r-recent"></div></section>
 <section><div class="ghead"><h2>タスクスケジュール</h2><div class="seg" id="r-scale"><button type="button" data-s="day" aria-pressed="false">1日</button><button type="button" data-s="week" aria-pressed="true">1週</button><button type="button" data-s="month" aria-pressed="false">1ヶ月</button></div><button type="button" class="tonow" id="r-tonow">現在に移動</button></div>
 <div class="legend" id="r-legend"></div><div class="gantt" id="r-gantt"></div><p class="small" id="r-note"></p></section>
 <div class="two"><section><h2>遅延・停滞のあるタスク <span id="r-stall-n" class="cnt"></span></h2><div id="r-stall"></div></section>
@@ -212,6 +213,9 @@ function drawRoad(){
     (unest?`<br>見積もった ${est.length} 件まで。残り ${unest} 件は未見積もり`:'')+`<br>Claude の見積もり（根拠は下）`;
   // 現在の作業
   const run=items.filter(x=>x.state==='実行中');
+  // 12/24：予定表の手書きとは別に、main への実際の改修を時刻つきで自動で出す（Claude が予定表を書かなくても進みが見える）。
+  $('r-upd').textContent=`予定表の最終更新：${RD.roadmapUpdated||'－'}　｜　下は main に入った改修（新しい順・コミットから自動）`;
+  $('r-recent').innerHTML=(RD.recent||[]).slice(0,15).map(c=>`<div class="small" style="padding:3px 0;border-bottom:1px solid rgba(127,127,127,.15)"><b>${esc(c.at)}</b>　<span style="opacity:.75">[${esc(c.kind)}]</span>　${esc(c.subject)}</div>`).join('')||'<p class="small">なし</p>';
   $('r-now').innerHTML=run.length?run.map(x=>`<div class="item" data-n="${esc(x.name)}"><span class="st2" style="background:${SC['実行中']}">実行中</span><div style="flex:1"><b style="font-size:18px">${esc(x.name)}</b><div class="small">${esc(x.note)}</div>
     <div class="small">開始 ${f2(x.as)}・経過 ${x.as?dur(now-x.as):'－'}・見積もり完了 ${f2(x.ee)}${x.late?` <span style="color:${SC['失敗']}">（${dur(now-x.ee)} 超過）</span>`:''}・フェーズ ${esc(x.phase||'－')}</div>
     ${x.stotal?`<div class="pbar"><i style="width:${x.sdone*100/x.stotal}%"></i></div><div class="small"><b>進捗 ${Math.round(x.sdone*100/x.stotal)}%</b>（子の作業 ${x.sdone}/${x.stotal} 完了）</div>
