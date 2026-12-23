@@ -30,4 +30,11 @@ class ModelAssignmentTest {
         val m = ModelAvoid.parse("h|kilo@${now - 1000};g|x@${now - ModelAvoid.TTL_MS - 1};bad", now)
         assertEquals(setOf("h|kilo"), m.keys)
     }
+
+    @Test fun weakModelsAreUsedOnlyWhenNothingElseIsAvailable() {
+        val weak = ModelAssignment.Candidate("p1", "weak", 0.9, available = true, busy = false, weak = true)
+        val ok = ModelAssignment.Candidate("p2", "ok", 0.4, available = true, busy = true)
+        assertEquals("ok", (ModelAssignment.choose(listOf(weak, ok), false, 0) as ModelAssignment.Choice.Pick).c.model)
+        assertEquals("weak", (ModelAssignment.choose(listOf(weak, ok.copy(available = false)), false, 0) as ModelAssignment.Choice.Pick).c.model)
+    }
 }

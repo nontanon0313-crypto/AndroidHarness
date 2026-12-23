@@ -37,7 +37,8 @@ object ModelAssignment {
     const val MAX_DEFERS = 3
     const val DEFER_MS = 10 * 60_000L
 
-    data class Candidate(val providerId: String, val model: String, val strength: Double, val available: Boolean, val busy: Boolean)
+    /** [weak]：自分の作業で 10 回以上使い、最終的な成功が 5 割未満のモデル（12/22 予定：失敗に消えるトークンを減らす）。 */
+    data class Candidate(val providerId: String, val model: String, val strength: Double, val available: Boolean, val busy: Boolean, val weak: Boolean = false)
 
     sealed class Choice {
         data class Pick(val c: Candidate) : Choice()
@@ -54,7 +55,8 @@ object ModelAssignment {
      * - 同じ提供元で動いている作業が無いものを先に、強い順に選ぶ。
      */
     fun choose(all: List<Candidate>, hard: Boolean, defers: Int): Choice {
-        val usable = all.filter { it.available }
+        // 成功率の低いモデルは、他に使えるものが 1 つも無いときだけ使う（作業を止めないため完全には外さない）。
+        val usable = all.filter { it.available && !it.weak }.ifEmpty { all.filter { it.available } }
         if (usable.isEmpty()) return Choice.None
         val median = all.map { it.strength }.sorted().let { s -> s[(s.size - 1) / 2] }
         val strong = usable.filter { it.strength >= median }

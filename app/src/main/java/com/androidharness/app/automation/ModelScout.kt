@@ -205,6 +205,25 @@ class ModelScout(
         }
     }
 
+    /**
+     * 12/22 予定「失敗に消えるトークンを減らす」：自分の作業で主に使った回数が 10 回以上で、最終的な成功が 5 割未満のモデル。
+     * 実測（12/22）：kilo-auto/free が 3,800 万トークン・scaledown の成功 20% など、弱いモデルが作業の大半を担っていた。
+     */
+    suspend fun weakModels(minUses: Int = 10, maxSuccess: Double = 0.5): Set<String> {
+        val dao = KnowledgeBase.dao ?: return emptySet()
+        val ex = runCatching { dao.recentExperiences(3000) }.getOrDefault(emptyList()).filter { it.outcome != "INFRA" }
+        val stats = mutableMapOf<String, Pair<Int, Int>>()
+        for (e in ex) {
+            val main = e.models.orEmpty().split(',').mapNotNull { part ->
+                val name = part.substringBefore('=').trim(); val tok = part.substringAfter('=', "").substringBefore('/').trim().toLongOrNull()
+                if (name.isEmpty() || tok == null) null else name to tok
+            }.maxByOrNull { it.second }?.first ?: continue
+            val (n, g) = stats[main] ?: (0 to 0)
+            stats[main] = (n + 1) to (g + if (e.outcome == "SUCCESS") 1 else 0)
+        }
+        return stats.filter { (_, v) -> v.first >= minUses && v.second.toDouble() / v.first < maxSuccess }.keys
+    }
+
     /** 作業の割り振り（MT4）用：モデル名から強さ（経験の初回合格率と名前の規模の見積もりを混ぜたもの）を返す関数。 */
     suspend fun strength(): (String) -> Double { val q = quality(); return { m -> q(m, score(m)) } }
 

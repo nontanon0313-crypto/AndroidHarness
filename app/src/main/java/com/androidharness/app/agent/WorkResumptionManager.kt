@@ -339,12 +339,13 @@ class WorkResumptionManager(
             val avoided = ModelAvoid.avoided(c.appContext, task.id)
             // 作業の種類ごとの成績で強さを測る（種類の記録が少なければ全体の強さに寄る）。
             val strength = runCatching { c.modelScout.strengthFor(com.androidharness.app.automation.ExperienceRecorder.categorize(task, emptySet())) }.getOrNull()
+            val weak = runCatching { c.modelScout.weakModels() }.getOrDefault(emptySet())
             val cands = configured.map { cfg ->
                 ModelAssignment.Candidate(cfg.id, cfg.model, strength?.invoke(cfg.model) ?: 0.5,
                     available = ModelAvoid.key(cfg.id, cfg.model) !in avoided &&
                         !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) &&
                         (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank()),
-                    busy = cfg.id in busy)
+                    busy = cfg.id in busy, weak = cfg.model in weak)
             }
             // 難しい作業：前の回で失敗・中断した（やり直し・再開の回数がある）。
             val hard = task.retryCount > 0 || runCatching { c.workTimeline.getResumptionAttemptCount(task.id) }.getOrDefault(0) > 0
