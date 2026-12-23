@@ -79,6 +79,17 @@ class Discovery(private val app: HarnessApp) {
 
         const val LONG_GOAL_ID = "goal-rsi"
         /** これ以上使って終わらない作業は分ける（12/23 実測：1 件で 100 万〜150 万トークン使って上限で止まる作業があった）。 */
+        /** 1 つの中期目標を分けるときの聞き直しの回数の歯止め（6 件×5 回＝30 件まで 1 回の作業探しで出せる）。 */
+        const val MAX_ROUNDS = 5
+
+        /** 端末の負荷に応じた同時実行の上限（熱いとき 2・充電中 [MAX_OPEN_CHARGING]・電池 50% 以上 [MAX_OPEN_BUSY]・それ以外 [MAX_OPEN]）。 */
+        fun limitFor(context: Context): Int = runCatching {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            if (android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_SEVERE) return@runCatching 2
+            val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            if (bm.isCharging) MAX_OPEN_CHARGING
+            else if (bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) MAX_OPEN_BUSY else MAX_OPEN
+        }.getOrDefault(MAX_OPEN)
         const val SPLIT_TOKENS = 800_000L
         const val MAX_OPEN = 3
         /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */
@@ -259,9 +270,13 @@ class Discovery(private val app: HarnessApp) {
         // 12/23 利用者「絶対に止まらないように」：すぐ動ける作業が 1 件も無いときは間をあけず 2 分ごとに探す（今日は止まり 241 分）。
         val nothing = mine.none { readySoon(it, now) || it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
         val wait = if (nothing) 2 * 60_000L else (5L shl prefs().getInt("empty_runs", 0).coerceAtMost(3)).coerceAtMost(30L) * 60_000L
-        if (!force && !daily && !(idle && now - prefs().getLong("last_run", 0L) > wait)) return
+        // 12/24 利用者「先にタスクを見積もりきってから着手する」：まだ分けていない中期目標があれば、手の空き具合・未完了の件数に関係なく分ける
+        // （同時に動かす数は再開の側で上限をかける）。
+        val pendingSplit = tasks.any { g -> g.phase == null && g.progressState !in DONE && dao.taskMeta(g.id)?.kind == "GOAL_MID" &&
+            g.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && g.id !in prefs().getStringSet("decomposed", emptySet()).orEmpty() }
+        if (!force && !daily && !pendingSplit && !(idle && now - prefs().getLong("last_run", 0L) > wait)) return
         val maxOpen = maxOpen()
-        if (mine.size >= maxOpen) return note("負荷：自分で作った未完了の作業が ${mine.size} 件（いまの上限 $maxOpen）あるので発見しない")
+        if (mine.size >= maxOpen && !pendingSplit) return note("負荷：自分で作った未完了の作業が ${mine.size} 件（いまの上限 $maxOpen）あるので発見しない")
         if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")
         prefs().edit().putLong("last_run", now).apply()
         // 12/21：前回までに 2 回続けて 1 件も登録できなかったら、目標の下の作業は出尽くしている。探す向きを変えて、
@@ -270,17 +285,21 @@ class Discovery(private val app: HarnessApp) {
         // 1 件も登録できず止まった。前回 0 件なら、作業の無い中期目標を 1 つだけ選び、その下の最初の作業だけを聞く（順番に回す）。
         // 12/23：広い問いは重複ばかりになる。前回 0 件か、手が空いているときは、中期目標を 1 つずつ順に選び、その下の作業だけを聞く
         // （作業の無い目標、未完了の作業が少ない目標から）。
+        // 12/24：分け終えた目標は、その下の作業が全部終わるまで聞き直さない。分けていない目標から順に。
+        val decomposed = prefs().getStringSet("decomposed", emptySet()).orEmpty()
         val mids = goals.filter { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" }
-            .sortedWith(compareBy<WorkTaskEntity>({ g -> tasks.count { it.parentId == g.id && it.progressState !in DONE } }, { it.createdAt }))
-        val focus = if (mids.isNotEmpty() && (prefs().getInt("empty_runs", 0) >= 1 || idle)) {
+            .filter { g -> g.id !in decomposed || tasks.none { it.parentId == g.id && it.progressState !in DONE } }
+            .sortedWith(compareBy<WorkTaskEntity>({ it.id in decomposed }, { g -> tasks.count { it.parentId == g.id && it.progressState !in DONE } }, { it.createdAt }))
+        val undone = mids.filter { it.id !in decomposed }
+        val focus = if (undone.isNotEmpty()) undone.first() else if (mids.isNotEmpty() && (prefs().getInt("empty_runs", 0) >= 1 || idle)) {
             val i = prefs().getInt("focus_idx", 0); prefs().edit().putInt("focus_idx", i + 1).apply()
             mids.take(6)[i % mids.take(6).size]
         } else null
         val widen = focus == null && prefs().getInt("empty_runs", 0) >= 2
-        val reply = app.container.learner.ask(maxOutputTokens = 8192, accept = { arraySlice(it) != null }, prompt = prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals,
-            tasks, widen, focus)) ?: return note("モデルが使えず発見できなかった")
-        if (focus != null) note("作業の無い中期目標「${focus.title.take(30)}」の最初の作業だけを探す")
-        val made = register(reply, goals, tasks, now).toMutableList()
+        val made = mutableListOf<String>()
+        val reply = if (focus != null) { made += decompose(focus, goals, now); "[]" } else
+            app.container.learner.ask(maxOutputTokens = 8192, accept = { arraySlice(it) != null }, prompt = prompt(goals, tasks, widen, null)) ?: return note("モデルが使えず発見できなかった")
+        if (focus == null) made += register(reply, goals, tasks, now)
         // 12/24 実測：応答が最初の候補の途中で切れる（短い出力上限のモデル）か、道具の呼び出しの形で返り、1 件も読めなかった。
         // 読める候補が 0 件で、応答に完全な候補が 1 つも無いときは、件数と長さを絞って別のモデルに 1 回だけ聞き直す。
         if (made.isEmpty() && arraySlice(reply) == null) {
@@ -293,24 +312,47 @@ class Discovery(private val app: HarnessApp) {
         // すぐ動ける作業が目標より 2 件以上足りないときは、別の中期目標を最大 3 つ選び、同時に（別々のモデルで）聞いて足す。
         val readyNow = dao.getAllWorkTasks().count { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null && readySoon(t, now) }
         val deficit = readyTarget() - readyNow
-        if (deficit >= 2 && mids.size > 1) {
-            val extra = mids.filter { it.id != focus?.id }.let { l -> val i = prefs().getInt("focus_idx", 0); (l.drop(i % l.size) + l.take(i % l.size)) }.take(minOf(if (charging()) 5 else 3, deficit))
+        // 12/24：まだ分けていない目標があれば、足りる足りないに関係なく先に全部分ける（同時に聞くのは充電中 5・それ以外 3 つまで）。
+        val undoneRest = undone.filter { it.id != focus?.id }
+        if (undoneRest.isNotEmpty() || (deficit >= 2 && mids.size > 1)) {
+            val width = if (charging()) 5 else 3
+            val extra = if (undoneRest.isNotEmpty()) undoneRest.take(width) else
+                mids.filter { it.id != focus?.id }.let { l -> val i = prefs().getInt("focus_idx", 0); (l.drop(i % l.size) + l.take(i % l.size)) }.take(minOf(width, deficit))
             prefs().edit().putInt("focus_idx", prefs().getInt("focus_idx", 0) + extra.size).apply()
-            val replies = kotlinx.coroutines.coroutineScope {
-                extra.map { m -> async { m to app.container.learner.ask(maxOutputTokens = 8192, accept = { arraySlice(it) != null },
-                    prompt = prompt(goals.filter { it.id == m.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }, tasks, false, m)) } }.awaitAll()
-            }
-            for ((m, r) in replies) {
-                if (r == null) continue
-                val more = register(r, goals, dao.getAllWorkTasks(), now)
-                if (more.isNotEmpty()) note("同時の作業探し「${m.title.take(20)}」：${more.size} 件")
-                made += more
-            }
+            val results = kotlinx.coroutines.coroutineScope { extra.map { m -> async { m to decompose(m, goals, now) } }.awaitAll() }
+            for ((m, more) in results) { if (more.isNotEmpty()) note("同時の作業探し「${m.title.take(20)}」：${more.size} 件"); made += more }
         }
         prefs().edit().putInt("empty_runs", if (made.isEmpty()) prefs().getInt("empty_runs", 0) + 1 else 0).apply()
         if (made.isEmpty() && nothing) retryFailed(tasks, now)?.let { note("作業が無いので、失敗した作業「${it.take(30)}」を強いモデルでやり直す") }
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
         if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
+    }
+
+    /**
+     * 12/24 利用者「先にタスクを見積もりきってから着手するのが仕事の流れ」：中期目標を、完了までに要る短期の作業へ最初に全部分ける。
+     * 件数の上限は設けない。1 回の返事は出力の長さで切れるので、「まだ出していない残り」を聞き直し、モデルが [] と答えたら分け終わり。
+     * 聞き直しは [MAX_ROUNDS] 回まで（同じ問いを延々と繰り返さないための歯止め。件数の制限ではない）。分け終えた目標は記録する。
+     */
+    private suspend fun decompose(mid: WorkTaskEntity, goals: List<WorkTaskEntity>, now: Long): List<String> {
+        val dao = app.container.dao
+        val made = mutableListOf<String>()
+        val scope = goals.filter { it.id == mid.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }
+        for (round in 1..MAX_ROUNDS) {
+            val reply = app.container.learner.ask(maxOutputTokens = 8192, accept = { arraySlice(it) != null },
+                prompt = prompt(scope, dao.getAllWorkTasks(), false, mid, round > 1)) ?: break
+            val arr = arraySlice(reply)?.let { runCatching { Json.parseToJsonElement(it) as? JsonArray }.getOrNull() }
+            if (arr != null && arr.isEmpty()) { markDecomposed(mid.id); break }
+            val more = register(reply, goals, dao.getAllWorkTasks(), now)
+            made += more
+            if (more.isEmpty()) { if (round > 1) markDecomposed(mid.id); break } // 出てきた候補が全部既にある＝出し尽くした
+        }
+        note("中期目標「${mid.title.take(20)}」を分けた：${made.size} 件" + if (mid.id in prefs().getStringSet("decomposed", emptySet()).orEmpty()) "（分け終わり）" else "（続きは次回）")
+        return made
+    }
+
+    private fun markDecomposed(id: String) {
+        val cur = prefs().getStringSet("decomposed", emptySet()).orEmpty()
+        prefs().edit().putStringSet("decomposed", cur + id).apply()
     }
 
     /**
@@ -377,14 +419,8 @@ class Discovery(private val app: HarnessApp) {
      * 実行用アプリは 3 つなので、4 件目からは同じ実行用アプリを分け合う（作業どうしの隔離は弱まるが、判定側・ネットワークからの
      * 隔離は変わらない）。
      */
-    fun maxOpen(): Int = runCatching {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-        if (android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_SEVERE) return@runCatching 2
-        val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-        // 12/24 利用者「充電中は電力を気にしなくていいので最大限動かす」：充電中は上限を 20 に（熱いときは上で 2 に絞る）。
-        if (bm.isCharging) MAX_OPEN_CHARGING
-        else if (bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) MAX_OPEN_BUSY else MAX_OPEN
-    }.getOrDefault(MAX_OPEN)
+    fun maxOpen(): Int = limitFor(context)
+
 
     /** 前もって用意しておく、すぐ動ける作業の数（上限の半分）。 */
     fun readyTarget(): Int = if (charging()) maxOpen() else (maxOpen() / 2).coerceAtLeast(READY_TARGET)
@@ -397,7 +433,7 @@ class Discovery(private val app: HarnessApp) {
         bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 0..29 && !bm.isCharging
     }.getOrDefault(false)
 
-    private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, widen: Boolean = false, focus: WorkTaskEntity? = null): String {
+    private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, widen: Boolean = false, focus: WorkTaskEntity? = null, cont: Boolean = false): String {
         val dao = app.container.dao
         val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
         val check = SelfCheck(app).lastReport().orEmpty()
@@ -451,9 +487,11 @@ class Discovery(private val app: HarnessApp) {
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
             // 12/24 利用者「大量にタスクが残っているのに、用意する作業が少ないのが問題」：目標ごとに次の 3〜5 件だけ聞いていたのを、
             // 目標を完了させるまでの短期の作業を一度に全部（最大 8 件・順番は dependsOn）出させる。並行で進められるよう、別のファイルを直す作業に分ける。
-            if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」を完了させるまでに必要な短期の作業（level=SHORT, parent=${focus.id}）を、まだ無いものは全部（最大 8 件）出してください。" +
+            if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」を完了させるまでに必要な短期の作業（level=SHORT, parent=${focus.id}）を、まだ無いものは全部出してください。" +
+                "1 回の返事が長くなりすぎて途中で切れないよう、1 回は 6 件までにし、残りは次に聞かれたときに出す。もう要る作業が無ければ [] だけを返す。" +
+                (if (cont) "これは続きの問いです。上の作業一覧にある（今回登録した）ものは出さず、残りだけを出す。" else "") +
                 "同時に進められるよう、なるべく別々のファイルを作る・直す作業に分け、前の作業の成果が要るものだけ dependsOn で順番を示す。purpose は 200 字以内。" +
-                "上に書いた完了済み・進行中の作業と重ならない、次の段階のもの。1 件は数十分で終わる大きさ。中期目標（level=MID）は出さない。\n\n")
+                "上に書いた完了済み・進行中・未着手の作業と重ならないもの。1 件は数十分で終わる大きさ。cost にはかかる見積もり（0〜1）を入れる。中期目標（level=MID）は出さない。\n\n")
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
@@ -481,7 +519,7 @@ class Discovery(private val app: HarnessApp) {
         // 12/23：承認済みの中期目標が 12 件も作業なしのまま、発見が中期目標ばかり出して作業が止まった。
         val emptyMidCount = goals.count { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
-        for (el in arr.take(10)) {
+        for (el in arr.take(20)) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
             fun num(k: String) = (o[k]?.jsonPrimitive?.doubleOrNull ?: 0.5).coerceIn(0.0, 1.0)

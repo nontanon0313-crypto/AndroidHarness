@@ -287,6 +287,14 @@ class WorkResumptionManagerTest {
     }
 
     @Test
+    fun `同時実行の上限を超えて始めない`() = runBlocking {
+        val deps = FakeDeps(listOf(task("a"), task("b"), task("c")))
+        val m = WorkResumptionManager(deps = deps, classify = deps.classify,
+            resumeTask = { t, r -> deps.resume(t, r) }, runLimit = { 2 })
+        assertEquals(2, m.detectAndResume().size)
+    }
+
+    @Test
     fun `待機中のタスクが無ければ再開判定を予約しない`() = runBlocking {
         val deps = FakeDeps(listOf(task("a")))
         val wakes = mutableListOf<Long>()

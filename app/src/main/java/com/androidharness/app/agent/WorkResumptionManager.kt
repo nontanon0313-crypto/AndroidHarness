@@ -100,6 +100,11 @@ class WorkResumptionManager(
     private val errorRecorder: ErrorRecordRepository? = null,
     /** 指定ミリ秒後に再開判定を予約する（待機中のタスクを時刻どおりに再開するため）。 */
     private val scheduleWake: (Long) -> Unit = {},
+    /**
+     * 12/24：同時に動かす作業の上限（端末の負荷次第。充電中 20 など）。これまでは「作業探しが用意する件数の上限」が
+     * 実質の同時実行の上限だった。目標を最初に全部の作業へ分けるようにしたので、同時に動かす数はここで絞る。
+     */
+    private val runLimit: () -> Int = { Int.MAX_VALUE },
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -161,7 +166,10 @@ class WorkResumptionManager(
             .filter { it.retryAfter == null || it.retryAfter <= now }
             .filter { it.id !in waitingParents }
         val started = mutableListOf<String>()
+        val running = all.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+        val limit = runCatching { runLimit() }.getOrDefault(Int.MAX_VALUE)
         for (task in tasks) {
+            if (running + started.size >= limit) break
             val files = TaskFiles.of(task)
             if (files.any { it in busyFiles }) continue
             if (!resuming.add(task.id)) continue
@@ -323,6 +331,7 @@ class WorkResumptionManager(
             resumeTask = { task, reason -> resumeTaskWithContainer(c, task, reason) },
             errorRecorder = c.errorRecordRepository,
             scheduleWake = { delay -> com.androidharness.app.automation.ResumptionWorker.scheduleWake(c.appContext, delay) },
+            runLimit = { com.androidharness.app.automation.Discovery.limitFor(c.appContext) },
         )
 
         /** 中断理由の判定に使うテキストを組み立てる。 */
