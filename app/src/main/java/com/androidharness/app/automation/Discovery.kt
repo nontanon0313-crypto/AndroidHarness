@@ -269,6 +269,7 @@ class Discovery(private val app: HarnessApp) {
             }
         }
         // 12/23 利用者「トークンを多く使う・上限を超えた作業は分割すべき」：大きすぎて止まった作業を小さく分ける（1 回に 1 件）。
+        runCatching { dedupeConcurrent1224(tasks, now) }
         runCatching { splitHeavy(tasks, goals, now) }.getOrNull()?.let { return }
         val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
         // 手が空いた＝すぐ動ける自分の作業が無い（待っている中断だけなら空いているとみなす。件数の上限 MAX_OPEN はそのまま）。
@@ -338,6 +339,35 @@ class Discovery(private val app: HarnessApp) {
         if (made.isEmpty() && nothing) retryFailed(tasks, now)?.let { note("作業が無いので、失敗した作業「${it.take(30)}」を強いモデルでやり直す") }
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
         if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
+    }
+
+    /**
+     * 12/24 一度だけ：作業探しが同時に動いていた 04:14〜05:58（4d6b9cb・b613af9）に、同じ中期目標を重ねて分けた分を却下する。
+     * 記録：「シミュレーション用イベントバス」を 05:16・05:17・05:17・05:19 に（23・17・15・18 件）、「自動テスト CI スクリプト作成」を
+     * 04:57 に 2 回（5・9 件）。1 回の作業探しで登録した作業は登録時刻（その回の開始時刻）が同じなので、目標ごとに登録時刻でまとめ、
+     * 前のまとまりから 10 分以内に始まった 5 件以上のまとまりを「同時の重複」とみなす（正しい続きの分け直しは 30 分以上あいていた）。
+     * 却下するのは未着手・中断のものだけ（進行中・完了は残す）。重複の側の作業に依存する作業も同じまとまりの中にしか無い。
+     */
+    private suspend fun dedupeConcurrent1224(tasks: List<WorkTaskEntity>, now: Long) {
+        if (prefs().getBoolean("dedupe_1224", false)) return
+        val dao = app.container.dao
+        val from = 1798052400000L; val to = 1798059600000L // 12/24 04:00〜06:00（日本時間）
+        val mine = tasks.filter { it.phase != null && it.createdAt in from until to && it.parentId != null && dao.taskMeta(it.id)?.origin == "DISCOVERY" }
+        var rejected = 0; val where = mutableListOf<String>()
+        for ((parent, ts) in mine.groupBy { it.parentId!! }) {
+            var keptAt = -1L
+            for ((at, group) in ts.groupBy { it.createdAt }.toSortedMap()) {
+                if (keptAt >= 0 && at - keptAt <= 10 * 60_000L && group.size >= 5) {
+                    val drop = group.filter { it.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED, WorkTimelineRepository.TASK_STATE_PAUSED) }
+                    for (t in drop) dao.insertWorkTask(t.copy(progressState = WorkTimelineRepository.TASK_STATE_REJECTED, retryAfter = null,
+                        interruptionReason = "重複：作業探しが同時に動き、同じ目標を重ねて分けた分（12/24 の修正で却下）", updatedAt = now))
+                    rejected += drop.size
+                    if (drop.isNotEmpty()) where += "${tasks.firstOrNull { it.id == parent }?.title?.take(20) ?: parent} ${drop.size} 件"
+                } else keptAt = at
+            }
+        }
+        prefs().edit().putBoolean("dedupe_1224", true).apply()
+        note("同時の作業探しで重ねて登録した作業を却下：$rejected 件（${where.joinToString("・").ifEmpty { "なし" }}）")
     }
 
     /**
