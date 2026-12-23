@@ -82,6 +82,9 @@ class ModelScout(
             val results = java.util.Collections.synchronizedList(mutableListOf<Probe>())
             for (cfg in configs) {
                 val key = providers.apiKey(cfg.id)?.takeIf { it.isNotBlank() } ?: continue
+                // 12/23：キーそのものが使えない（前回、その提供元の全モデルが 401）なら、キーが変わるまで試さない
+                // （UnoRouter：キーが表示されないまま作られ、243 モデル全部が「このキーは使えない状態」）。
+                if (prefs().getString("bad_key_${cfg.id}", null) == key.hashCode().toString()) continue
                 // 12/23 実測：新しく登録した提供元（EmpirioLabs・Token Harbor・OrcaRouter）は、モデル一覧が画面で一度も
                 // 取られておらず、登録時に選んだ 1 件（音声用や有料のもの）しか試していなかった。一覧が空なら、ここで取りに行く。
                 if (runCatching { providers.catalog(cfg.id) }.getOrDefault(emptyList()).isEmpty())
@@ -100,6 +103,12 @@ class ModelScout(
             val gate = kotlinx.coroutines.sync.Semaphore(4)
             kotlinx.coroutines.coroutineScope {
                 jobs.map { (cfg, key, m) -> async { gate.withPermit { results += probe(cfg, key, m) } } }.forEach { it.await() }
+            }
+            results.groupBy { it.providerId }.forEach { (pid, rs) ->
+                val key = runCatching { providers.apiKey(pid) }.getOrNull() ?: return@forEach
+                if (rs.size >= 3 && rs.all { !it.ok && it.error.orEmpty().startsWith("401") })
+                    prefs().edit().putString("bad_key_$pid", key.hashCode().toString()).apply()
+                else prefs().edit().remove("bad_key_$pid").apply()
             }
             // 有料（402・残高なし）、文章の会話に使えない（400 で非対応）、無料の割り当てが 0 のモデルは、1 件ずつ外して次から試さない。
             results.filter { !it.ok && excludable(it.error.orEmpty()) }.forEach { markExcluded(it.providerId, it.model) }
@@ -323,7 +332,7 @@ class ModelScout(
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
         /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
         /** 8：優秀さ（初回合格の実績＋事前の見積もり）の順に並べる。DeepSeek・OpenAI のキー登録（12/21）。 */
-        const val VERSION = 12
+        const val VERSION = 13
         const val PRIOR_WEIGHT = 5.0
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
