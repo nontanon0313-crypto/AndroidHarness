@@ -178,6 +178,19 @@ def main(out):
     shutil.copy(os.path.join(ROOT, "docs/wiki/template.html"), os.path.join(out, "index.html"))
     rm = roadmap()
     if rm:
+        # 12/24 利用者「Claude が作業しないと進捗が見えないのはおかしい」：予定表の手書きとは別に、
+        # 実際の改修（main のコミット）を時刻つきで自動で載せる。予定表の最終更新時刻も出す。
+        jst = datetime.timezone(datetime.timedelta(hours=9))
+        def at(ts): return datetime.datetime.fromtimestamp(int(ts), jst).strftime("%m/%d %H:%M")
+        recent = []
+        for l in git("log", "-30", "--no-merges", "--format=%at\t%h\t%s").split("\n"):
+            if not l: continue
+            ts, sha, subj = l.split("\t", 2)
+            kind = "修正" if subj.startswith("fix") else "機能" if subj.startswith("feat") else "文書" if subj.startswith("docs") else "整理" if subj.startswith("chore") else "その他"
+            recent.append({"at": at(ts), "sha": sha, "kind": kind, "subject": subj.split(":", 1)[-1].strip()[:140]})
+        rm["recent"] = recent
+        last = git("log", "-1", "--format=%at", "--", "docs/autonomy/ROADMAP.md").strip()
+        rm["roadmapUpdated"] = at(last) if last else None
         with open(os.path.join(out, "roadmap.json"), "w", encoding="utf-8") as fp:
             json.dump(rm, fp, ensure_ascii=False)
     stale = [(p["id"], p["stale"]) for p in pages if p.get("stale")]
