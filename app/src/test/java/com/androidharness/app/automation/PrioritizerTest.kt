@@ -35,6 +35,12 @@ class PrioritizerTest {
         assertEquals(listOf("u", "a", "r"), p.runnable.filter { it.task.phase != null }.map { it.task.id })
     }
 
+    @Test fun benchProblemIsNotLeftBehindDiscoveredTasks() {
+        val all = listOf(t("bench-x"), t("a"), t("b"))
+        val p = Prioritizer.plan(all, mapOf("bench-x" to m("bench-x", 0.3, Bench.KIND), "a" to m("a", 0.9), "b" to m("b", 0.8)), now)
+        assertEquals("bench-x", p.runnable.first().task.id)
+    }
+
     @Test fun deadDependencyAndCycleAreReportedNotRunnable() {
         val all = listOf(goal, t("f", state = "失敗"), t("x", deps = "f"), t("c1", deps = "c2"), t("c2", deps = "c1"))
         val p = Prioritizer.plan(all, emptyMap(), now)
