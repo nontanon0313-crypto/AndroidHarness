@@ -16,6 +16,15 @@ object ContextHygiene {
     const val STALE_TOOL_CHARS = 4_000
 
     /**
+     * 12/23 利用者の了承（Anthropic の「道具の出力をコードで絞る」）：コマンドの出力は新しいものでも、
+     * この長さを超えたら頭と尻だけを渡し、全文は read_tool_output の pattern（正規表現）や行の範囲で絞って読ませる。
+     * 実測：shell は最大 10 万文字をそのまま返し、テストのログや grep の大量の結果が毎回まるごと文脈に入っていた。
+     * 全文は DB に残る（画面と read_tool_output からは見える）。
+     */
+    const val FRESH_SHELL_CHARS = 8_000
+    private val bulkyTools = setOf("shell", "shell_background")
+
+    /**
      * Maximum number of recent images to keep in model context across the
      * older conversation. Every image in the newest tool batch is additionally
      * retained for the next request so a fresh inspection is never silently dropped.
@@ -69,7 +78,10 @@ object ContextHygiene {
         }.asReversed()
 
         return withEvictedImages.mapIndexed { i, m ->
-            if (m.role != Role.TOOL || i in keepFull || m.text.length <= maxChars) m
+            if (m.role != Role.TOOL) m
+            else if (i in keepFull) {
+                if (m.toolName in bulkyTools && m.text.length > FRESH_SHELL_CHARS) m.copy(text = truncate(m.text, FRESH_SHELL_CHARS, m.toolCallId)) else m
+            } else if (m.text.length <= maxChars) m
             else m.copy(text = truncate(m.text, maxChars, m.toolCallId))
         }
     }
@@ -129,7 +141,7 @@ object ContextHygiene {
     }
 
     private fun truncate(text: String, maxChars: Int, toolCallId: String?): String {
-        val recovery = toolCallId?.let { " Use read_tool_output with tool_call_id=${kotlinx.serialization.json.JsonPrimitive(it)} and offset/limit to retrieve omitted text." }.orEmpty()
+        val recovery = toolCallId?.let { " Use read_tool_output with tool_call_id=${kotlinx.serialization.json.JsonPrimitive(it)} and pattern (regex, e.g. \"error|FAIL\") or lines (e.g. \"120-180\") to read only the part you need, or offset/limit to page." }.orEmpty()
         val marker = "\n[truncated ${text.length - maxChars} chars of tool output.$recovery]\n"
         val keep = ((maxChars - marker.length) / 2).coerceAtLeast(64)
         return text.take(keep) + marker + text.takeLast(keep)

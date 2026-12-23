@@ -156,8 +156,10 @@ object ModelCatalog {
 
     /** Pure parser, unit-testable without HTTP. */
     internal fun parseCatalog(type: ProviderType, body: String): List<ModelEntry> {
-        val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
-            ?: return emptyList()
+        val parsed = runCatching { json.parseToJsonElement(body) }.getOrNull() ?: return emptyList()
+        // 12/23：一覧を {"data":[…]} ではなく配列そのもので返す提供元がある（EmpirioLabs でモデルが 1 件も取れなかった）。
+        val root = (parsed as? kotlinx.serialization.json.JsonArray)?.let { JsonObject(mapOf("data" to it)) }
+            ?: (parsed as? JsonObject) ?: return emptyList()
         // Cloudflare のモデル検索：{"result":[{"name":"@cf/openai/gpt-oss-120b",…}],"success":true}
         if (root["data"] == null && root["models"] == null) root["result"]?.jsonArrayOrAbsent()?.let { arr ->
             return arr.mapNotNull { el ->
