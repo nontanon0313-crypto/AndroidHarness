@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-23T13:00:48.863863+09:00",
+    "generatedAt": "2026-12-23T13:01:39.430718+09:00",
     "appSha": "7302864",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -18,9 +18,9 @@
         "REVIEW: 1 件、成功 100%、初回合格 100%、平均 285833 トークン・5 分、失敗 []、モデル別 {kilo-auto/free=1/1}"
     ],
     "experiences": 465,
-    "learned": 442,
+    "learned": 443,
     "health": {
-        "lastTick": 1797998448328,
+        "lastTick": 1797998498843,
         "lastClean": 1797919799213,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 10 件・診断ファイル 0 件を削除",
         "notes": [
@@ -257,7 +257,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1797998449332,
+        "generatedAt": 1797998499903,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -785,7 +785,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 213,
+                        "n": 214,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1887,7 +1887,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 606,
+                        "n": 607,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3235,7 +3235,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 606,
+                        "n": 607,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4583,7 +4583,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 606,
+                        "n": 607,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5931,7 +5931,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 606,
+                        "n": 607,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10652,10 +10652,10 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.23999999463558197,
-    "knowledgeCount": 1192,
-    "knowledgeByStatus": "ACTIVE=1075 SUSPECT=51 RETIRED=66",
-    "linkCount": 2498,
-    "linksByRelation": "CONTRADICTS=173 DERIVED_FROM=977 SIMILAR=1181 SOLVES=167",
+    "knowledgeCount": 1193,
+    "knowledgeByStatus": "ACTIVE=1076 SUSPECT=51 RETIRED=66",
+    "linkCount": 2499,
+    "linksByRelation": "CONTRADICTS=173 DERIVED_FROM=978 SIMILAR=1181 SOLVES=167",
     "contradictions": [
         "k-c2cad81e ⇔ k-9912c66d（根拠 auto-cf291b3e@1797996521865）",
         "k-c2cad81e ⇔ k-58cdf329（根拠 auto-cf291b3e@1797996521865）",
@@ -10669,6 +10669,7 @@
         "k-8e7d9dc2 ⇔ k-08e3744f（根拠 auto-e33875c6@1797991009442）"
     ],
     "knowledge": [
+        "k-bb0484e9 ACTIVE PITFALL c=0.30 0/0 [DATA マーキダウン報告書生成] 出力先ディレクトリ`reports`が存在しない環境で`reports/analysis.md`への書き込みを試すと「ファイルがありません」エラーになる。事前にディレクトリの存在確認と作成が必要。",
         "d-30a5d2ee-1797996456527 ACTIVE DECISION c=1.00 1/1 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b／他の候補=nvidia/nemotron-3-ultra-550b-a55b・nemotron-3-ultra-550b-a55b:free・reflection/beam-1.0-501b-a23b・qwen/qwen3.5-397",
         "d-30a5d2ee-1797996783012 ACTIVE DECISION c=1.00 1/1 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b／他の候補=nvidia/nemotron-3-ultra-550b-a55b・nemotron-3-ultra-550b-a55b:free・reflection/beam-1.0-501b-a23b・qwen/qwen3.5-397",
         "k-c9a29ac0 ACTIVE PITFALL c=0.30 1/1 [DATA log_parser.py 検証失敗 コマンド python3 log_parser.py] シェル実行の stdout は正しく「[{'timestamp': '2023-01-01'...」と表示され exit 0 でも、検証は期待文字列との部分一致で判定されるため合格しない。実行前に検証が要求する正確な出力形式を失敗メッセージから逆算してスクリプトの出力を合わせること。",
@@ -10817,8 +10818,7 @@
         "k-4ccb7a8a RETIRED PITFALL c=0.45 0/0 [CODE edit_file read_file] edit_fileでold_string不在の場合は推測せずread_fileで現状を確認し、インデントや改行を含めて正確に指定",
         "k-f44631f3 RETIRED PITFALL c=0.25 1/5 [RESEARCH 内発的動機づけ curiosity web_search] web_search を使うと Marginalia(api2.marginalia-search.com) が HTTP 429 を繰り返し返す。即リトライせず別クエリに変えるか web_fetch で Wikipedia を直接読む。",
         "k-f0f3318f ACTIVE DECISION_RULE c=0.30 0/2 [CODE ci_build_result 統合テスト トークン上限] ci_build_result が同一エラーや「Interrupted: outcome unknown」を返したら再実行も同内容の todo_write 更新もしない。1 回で shell 検証に切り替える（同作業はトークン 1.8M で上限到達）。",
-        "k-e0ed09ea ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_observe.py] テスト側のインポートパスが実装と合っていないと ImportError が起きるので、世界モジュールのインポートを統一し PYTHONPATH を適切に設定すること。",
-        "k-78f0321d ACTIVE PITFALL c=0.30 0/0 [CODE grep] grep の正規表現が複雑すぎると実行タイムアウトになるので、パターンを簡素化または検索範囲を狭めること。"
+        "k-e0ed09ea ACTIVE PITFALL c=0.30 0/0 [CODE tests/test_observe.py] テスト側のインポートパスが実装と合っていないと ImportError が起きるので、世界モジュールのインポートを統一し PYTHONPATH を適切に設定すること。"
     ],
     "retrievals": [
         "auto-f8883d25 結果=作業中 入れた=なし 除外=種類が違う=4,矛盾で負け=77,対照群=1 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-2c394d37:KEYWORD+GOAL+LINK,k-19909560:KEYWORD+GOAL+LINK,k-d073f546:KEYWORD+GOAL+LINK,k-2950737d:KEYWORD+GOAL+LINK,k-60f1352a:KEYWORD+GOAL+LINK,k-3dd6dec4:KEYWORD+GOAL+LINK,k-abc3ebda:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-832e7e7b:KEYWORD+GOAL+LINK,k-eef5f93d:KEYWORD",
