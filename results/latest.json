@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-23T21:17:28.791744+09:00",
+    "generatedAt": "2026-12-23T21:20:08.731711+09:00",
     "appSha": "bbe26f9",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "GIT: 4 件、成功 100%、初回合格 100%、平均 85107 トークン・4 分、失敗 []、モデル別 {gemma-4-26b-a4b-it=1/1, gemini-flash-lite-latest=1/1, z-ai/glm-5.3-flash=2/2}"
     ],
     "experiences": 500,
-    "learned": 548,
+    "learned": 549,
     "health": {
-        "lastTick": 1798028247462,
+        "lastTick": 1798028407485,
         "lastClean": 1798006311836,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 7 件・診断ファイル 0 件を削除",
         "notes": [
@@ -267,7 +267,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798028249491,
+        "generatedAt": 1798028409409,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -823,7 +823,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.3,
-                        "n": 390,
+                        "n": 391,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1943,7 +1943,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 783,
+                        "n": 784,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3309,7 +3309,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 783,
+                        "n": 784,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4675,7 +4675,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 783,
+                        "n": 784,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6041,7 +6041,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 783,
+                        "n": 784,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10942,10 +10942,10 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.23999999463558197,
-    "knowledgeCount": 1437,
-    "knowledgeByStatus": "ACTIVE=1315 SUSPECT=56 RETIRED=66",
-    "linkCount": 2835,
-    "linksByRelation": "CONTRADICTS=195 DERIVED_FROM=1218 SIMILAR=1219 SOLVES=203",
+    "knowledgeCount": 1440,
+    "knowledgeByStatus": "ACTIVE=1318 SUSPECT=56 RETIRED=66",
+    "linkCount": 2839,
+    "linksByRelation": "CONTRADICTS=195 DERIVED_FROM=1221 SIMILAR=1220 SOLVES=203",
     "contradictions": [
         "k-541b7780 ⇔ k-4d0e62bc（根拠 auto-70b7aff4@1798027580275）",
         "k-c254b856 ⇔ k-f411529c（根拠 auto-dada9486@1798026648994）",
@@ -10959,6 +10959,9 @@
         "k-4f840b42 ⇔ k-5916c4fe（根拠 auto-df5802d5@1798018406344）"
     ],
     "knowledge": [
+        "k-008ee3e9 ACTIVE PITFALL c=0.30 0/0 [CODE shell] `bash -c \"export ENV_PASS=1; python3 test_env.py\"` のように一行で実行すると、python3 ラッパーが 126 を返す。環境変数設定は別コマンドにし、スクリプト内で正しい python パスを使用する。",
+        "k-c2681d92 ACTIVE PITFALL c=0.30 0/0 [CODE python3] executor では python3 がシェル関数で /system/bin/linker64 を経由するため、直接バイナリパスを呼び出さないと失敗する。フルパスと実行権限を事前確認すること。",
+        "k-56a3f160 ACTIVE PITFALL c=0.30 0/0 [CODE run_with_env.sh] run_with_env.sh の shebang が /data/.../bin/bash など実行環境に存在しないパスだと exit 126 になる。`#!/usr/bin/env bash` か実際に存在するパスに変更すべき。",
         "k-5caa530b ACTIVE PITFALL c=0.30 0/0 [CODE verify_pipeline.sh run_with_env.sh __pycache__ OK] verify_pipeline.sh の検証で、スクリプト実行の出力に ss-scratch/ や __pycache__/ などディレクトリ一覧が混ざると「コマンドが失敗しました」と判定され不合格になった。スクリプトから find・ls 等の余計な出力を流さず、OK 出力と終了コードのみに整えてから bash verify_pi",
         "k-8c942c17 ACTIVE PITFALL c=0.60 77/265 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
         "k-ccd0601d SUSPECT PITFALL c=0.15 0/4 [CODE read_file notes/eventbus_investigation.md EventBus] EventBus は4系統並存し、tests/test_eventbus_sub.py はテスト内で独自 class EventBus を定義している。編集前に notes/eventbus_investigation.md で対象ファイルを確認する。",
@@ -11105,10 +11108,7 @@
         "k-21e4fc41 ACTIVE PITFALL c=0.30 0/0 [CODE リスナーの登録・解除テスト test_event_bus_edge_cases.py unittest] boundary テスト初回実行が FAIL になり、unsubscribe 関連テストの期待値/条件を edit_file で修正して合格した。初回の確認で合格しないまま終了せず、FAIL の stderr を読んで実装とテスト期待値の不一致を切り分け、修正後に再実行して exit 0 を確認する。",
         "k-5dcec888 ACTIVE PROCEDURE c=0.30 0/1 [CODE emotions/emotion_actions.py unittest] emotions/__init__.py で act_based_on_emotion を再エクスポートすると、ルートで python3 -m unittest tests.test_emotion_actions が PYTHONPATH 無しで通り、既存 tests.test_emotion_state も退行確認に使える。",
         "k-80d55abc ACTIVE PITFALL c=0.34 3/8 [CODE diagnosis_analysis.csv wc -l *.csv] verification で `wc -l *.py *.json *.csv` を一括実行すると、巨大 CSV が含まれる場合コマンド全体が失敗する。検証時は対象を限定し、large.csv を除外して実行するか別途行数カウントスクリプトを用意する。",
-        "k-df0ee093 ACTIVE PITFALL c=0.40 5/10 [CODE preflight_check verify標準チェック scripts/preflight_check.py tests/test_preflight_check.py] 指示書の tests/test_preflight.py は存在せず、実体は tests/test_preflight_check.py。テスト追加の前に list_dir tests で実際のファイル名を確認してから edit_file すること。",
-        "k-2be8e155 ACTIVE PROCEDURE c=0.30 0/0 [CODE workspace exploration] CLI 等のファイル存在確認は list_dir でディレクトリ構造を把握した後に file_info でパスを特定し、存在すれば read_file で中身を確認する手順が有効だった。",
-        "k-9e9de7fb ACTIVE FACT c=0.30 0/0 [CODE list_dir] list_dir 「.」でルートの .git/.github/.harness 等が表示され、目的のファイルは tests/ や src/ などサブディレクトリに分散するため、まずサブディレクトリで探すこと。",
-        "k-644b25a1 ACTIVE PITFALL c=0.30 0/0 [CODE file_info] file_info でルート直下の bare ファイル名を使うと「Path does not exist」に。正しい相対パス（src/analysis_tool.py 等）を指定すること。"
+        "k-df0ee093 ACTIVE PITFALL c=0.40 5/10 [CODE preflight_check verify標準チェック scripts/preflight_check.py tests/test_preflight_check.py] 指示書の tests/test_preflight.py は存在せず、実体は tests/test_preflight_check.py。テスト追加の前に list_dir tests で実際のファイル名を確認してから edit_file すること。"
     ],
     "retrievals": [
         "auto-03288426 結果=作業中 入れた=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-6518844a:TRIAL 除外=種類が違う=2,矛盾で負け=74 候補=k-8c942c17:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-6d8e3125:KEYWORD+GOAL+LINK,k-ac246618:KEYWORD+GOAL+LINK,k-9e5640bb:KEYWORD+GOAL+LINK,k-32743fac:KEYWORD+GOAL+LINK,k-4a128dd7:KEYWORD+GOAL+LINK,k-bb97f273:KEYWORD+GOAL+LINK,k-3fa8dd4c:KEYWORD+GOAL+LINK,k-5de0a4ac:KEYWORD+GOAL+LINK,k-fed",
@@ -11546,7 +11546,7 @@
     "cooldownCycles": [
         "openai/gpt-oss-safeguard-20b 136〜139 分（1 回）",
         "qwen/qwen3.8-27b 45〜62 分（2 回）",
-        "openai/gpt-oss-120b 5〜9 分（2 回）",
+        "openai/gpt-oss-120b 22〜55 分（1 回）",
         "gemma-4-26b-a4b-it 10〜18 分（1 回）",
         "gemma-4-31b-it 10〜13 分（2 回）",
         "openai/gpt-oss-20b 13〜13 分（2 回）",
@@ -11554,52 +11554,52 @@
         "thinkingmachines/inkling-2-mini 0〜0 分（3 回）"
     ],
     "cooling": [
-        "mimo-v2.6-flash:free あと 4 分",
-        "z-ai/glm-5.3-flash-free あと 4 分",
-        "openai/gpt-oss-20b あと 7 分",
-        "nvidia/nemotron-3.5-lightning-30b-a3b あと 10 分",
-        "google/gemma-4-31b-it あと 16 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 16 分",
-        "nvidia/nemotron-3.5-lightning:free あと 32 分",
-        "qwen/qwen3.8-27b あと 38 分",
-        "deepseek-v4-flash:free あと 59 分",
-        "mimo-v2.5:free あと 59 分",
-        "nemotron-3-ultra-550b-a55b:free あと 90 分",
-        "gpt-oss-120b:free あと 90 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 90 分",
-        "mistral-small-4-119b-2603:free あと 90 分",
-        "gemini-robotics-er-2-preview あと 91 分",
-        "gemini-3.1-flash-lite あと 91 分",
-        "gemini-4-hydrogen あと 91 分",
-        "gemini-3-flash-preview あと 103 分",
-        "gemini-3.6-flash あと 103 分",
-        "gemini-3.7-flash あと 103 分",
-        "gemini-4-helium あと 103 分",
-        "gemini-3.5-flash あと 103 分",
-        "gemini-helium あと 103 分",
-        "scaledown/toolcall:free あと 303 分",
-        "gpt-6-luna あと 449 分",
-        "@cf/qwen/qwen3.8-27b あと 703 分",
-        "@cf/meta/llama-4-scout-17b-16e-instruct あと 703 分",
-        "~z-ai/glm-latest:free あと 703 分",
-        "@cf/zai-org/glm-4.7-flash あと 703 分",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 703 分",
-        "google/gemma-4-31b-it:free あと 703 分",
-        "recursive/flint-v1.1:free あと 703 分",
-        "z-ai/glm-5.3:free あと 703 分",
-        "prime-intellect/intellect-4:free あと 703 分",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 703 分",
-        "nvidia/nemotron-3.5-lightning:free あと 703 分",
-        "liquid/lfm-3-1.7b:free あと 703 分",
-        "@cf/openai/gpt-oss-120b あと 703 分",
-        "google/gemma-4-26b-a4b-it:free あと 703 分",
-        "~recursive/flint-latest:free あと 703 分",
-        "@cf/openai/gpt-oss-20b あと 703 分",
-        "@cf/google/gemma-4-26b-a4b-it あと 703 分",
-        "@cf/daily-co/phonellm-mini-alpha-2 あと 703 分",
-        "nvidia/nemotron-3.5-super-vl:free あと 703 分",
-        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 703 分",
-        "gemma-4-26b-a4b-it あと 946 分"
+        "mimo-v2.6-flash:free あと 2 分",
+        "z-ai/glm-5.3-flash-free あと 2 分",
+        "openai/gpt-oss-20b あと 5 分",
+        "nvidia/nemotron-3.5-lightning-30b-a3b あと 7 分",
+        "google/gemma-4-31b-it あと 14 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 14 分",
+        "nvidia/nemotron-3.5-lightning:free あと 29 分",
+        "qwen/qwen3.8-27b あと 36 分",
+        "deepseek-v4-flash:free あと 56 分",
+        "mimo-v2.5:free あと 56 分",
+        "nemotron-3-ultra-550b-a55b:free あと 87 分",
+        "gpt-oss-120b:free あと 87 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 87 分",
+        "mistral-small-4-119b-2603:free あと 87 分",
+        "gemini-robotics-er-2-preview あと 88 分",
+        "gemini-3.1-flash-lite あと 88 分",
+        "gemini-4-hydrogen あと 88 分",
+        "gemini-3-flash-preview あと 100 分",
+        "gemini-3.6-flash あと 100 分",
+        "gemini-3.7-flash あと 100 分",
+        "gemini-4-helium あと 100 分",
+        "gemini-3.5-flash あと 100 分",
+        "gemini-helium あと 100 分",
+        "scaledown/toolcall:free あと 300 分",
+        "gpt-6-luna あと 446 分",
+        "@cf/qwen/qwen3.8-27b あと 700 分",
+        "@cf/meta/llama-4-scout-17b-16e-instruct あと 700 分",
+        "~z-ai/glm-latest:free あと 700 分",
+        "@cf/zai-org/glm-4.7-flash あと 700 分",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 700 分",
+        "google/gemma-4-31b-it:free あと 700 分",
+        "recursive/flint-v1.1:free あと 700 分",
+        "z-ai/glm-5.3:free あと 700 分",
+        "prime-intellect/intellect-4:free あと 700 分",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 700 分",
+        "nvidia/nemotron-3.5-lightning:free あと 700 分",
+        "liquid/lfm-3-1.7b:free あと 700 分",
+        "@cf/openai/gpt-oss-120b あと 700 分",
+        "google/gemma-4-26b-a4b-it:free あと 700 分",
+        "~recursive/flint-latest:free あと 700 分",
+        "@cf/openai/gpt-oss-20b あと 700 分",
+        "@cf/google/gemma-4-26b-a4b-it あと 700 分",
+        "@cf/daily-co/phonellm-mini-alpha-2 あと 700 分",
+        "nvidia/nemotron-3.5-super-vl:free あと 700 分",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 700 分",
+        "gemma-4-26b-a4b-it あと 944 分"
     ],
     "advisor": {
         "calls": 121,
@@ -12094,7 +12094,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798028248242,
+            "updatedAt": 1798028408327,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=918005/44",
             "trace": "← apply_patch（誤り） Hunk @@ -13,7 +13,7 @@ declares 7 old / 7 new lines but its body has 10 old / 10 new; fix the @@ counts or the hunk body [took 0.4s]\n→ read_file {\\\"path\\\": \\\"verify_pipeline.sh\\\"}\n← read_file 1\t#!/bin/bash 2\t# verify_pipeline.sh - 統合検証スクリプト 3\t# run_with_env.sh を使用して重要なスクリプトを順に実行し、 4\t# すべて成功したら \"OK\" を出力する。 5\t 6\tset -e 7\t 8\techo \"=== verify_pipeline.sh 開始 ===\" 9\t 10\t# ステップ1: run_with_env.sh 〔以下は記録係が省略〕\n→ write_file {\\\"path\\\": \\\"verify_pipeline.sh\\\", \\\"content\\\": \\\"#!/bin/bash⏎# verify_pipeline.sh - 統合検証スクリプト⏎# Pythonスクリプトを順に実行し、すべて成功したら \\\\\\\"OK\\\\\\\" を出力する。⏎⏎set -e⏎⏎echo \\\\\\\"=== verify_pipeline.sh 開始 ===\\\\\\\"⏎⏎# ステップ1: Pythonスクリプトを実行⏎echo \\\\\\\"--- ステップ1: a〔以下は記録係が省略〕\n← write_file Overwrote verify_pipeline.sh (947 characters, 1169 bytes, trailing newline added) [took 0.2s]\n→ shell {\\\"command\\\": \\\"bash verify_pipeline.sh 2>&1; echo \\\\\\\"EXIT_CODE=$?\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"=== verify_pipeline.sh 開始 ===\\n--- ステップ1: aggregate_sample_logs.py の実行 ---\\ntotal: 15\\nsucce〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"bash verify_pipeline.sh 2>&1 | tail -1\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.6s]\n→ shell {\\\"command\\\": \\\"bash verify_pipeline.sh 2>&1; echo \\\\\\\"EXIT_CODE=$?\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"=== verify_pipeline.sh 開始 ===\\n--- ステップ1: aggregate_sample_logs.py の実行 ---\\ntotal: 15\\nsucce〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"verify_pipeline.sh の実行権限確認と最小動作テスト\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"bash verify_pipeline.sh 2>&1 | grep -c \\\\\\\"OK\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"1\" [took 0.7s]",
