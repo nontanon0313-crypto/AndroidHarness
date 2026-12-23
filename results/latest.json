@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-24T01:18:53.405358+09:00",
+    "generatedAt": "2026-12-24T01:19:16.362743+09:00",
     "appSha": "8bfaf06",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1798042562325,
+    "resumptionLastRun": 1798042743101,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1798011971405,
@@ -19,7 +19,7 @@
     "experiences": 500,
     "learned": 573,
     "health": {
-        "lastTick": 1798042731332,
+        "lastTick": 1798042755452,
         "lastClean": 1798006311836,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 7 件・診断ファイル 0 件を削除",
         "notes": [
@@ -88,7 +88,7 @@
         "根拠不足で予測しなかった作業 1 件"
     ],
     "efficiency": [
-        "12/24 完了 28/28・初回合格 42%・同時 平均 2.5 最大 6・提供元 平均 1.1・成功 1 件 295k トークン・止まり 0 分・自分で作った作業 完了 28/28・初回合格 42%・成功 1 件 295k・渡された作業 0 件",
+        "12/24 完了 28/28・初回合格 42%・同時 平均 2.4 最大 6・提供元 平均 1.1・成功 1 件 295k トークン・止まり 0 分・自分で作った作業 完了 28/28・初回合格 42%・成功 1 件 295k・渡された作業 0 件",
         "12/23 完了 217/299・初回合格 24%・同時 平均 1.3 最大 22・提供元 平均 0.7・成功 1 件 512k トークン・止まり 273 分・自分で作った作業 完了 212/286・初回合格 25%・成功 1 件 519k・渡された作業 完了 5/13・初回合格 0%・成功 1 件 193k",
         "12/22 完了 121/158・初回合格 37%・同時 平均 0.6 最大 6・提供元 平均 0.4・成功 1 件 639k トークン・止まり 534 分・自分で作った作業 完了 121/157・初回合格 37%・成功 1 件 634k・渡された作業 完了 0/1・初回合格 0%・成功 1 件 －",
         "12/21 完了 75/108・初回合格 32%・同時 平均 0.4 最大 5・提供元 平均 0.2・成功 1 件 670k トークン・止まり 41 分・自分で作った作業 完了 75/108・初回合格 32%・成功 1 件 670k・渡された作業 0 件",
@@ -267,7 +267,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798042734365,
+        "generatedAt": 1798042757367,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -281,12 +281,17 @@
                 "u": "件"
             },
             "中断": {
-                "v": 3,
+                "v": 2,
                 "k": "実測",
                 "u": "件"
             },
             "却下": {
                 "v": 11,
+                "k": "実測",
+                "u": "件"
+            },
+            "進行中": {
+                "v": 1,
                 "k": "実測",
                 "u": "件"
             }
@@ -795,8 +800,8 @@
                 },
                 "multitask": {
                     "avgConcurrency": {
-                        "v": 2.5,
-                        "n": 11,
+                        "v": 2.4,
+                        "n": 12,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1916,7 +1921,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 745,
+                        "n": 746,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3282,7 +3287,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 811,
+                        "n": 812,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4648,7 +4653,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 811,
+                        "n": 812,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6014,7 +6019,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.0,
-                        "n": 811,
+                        "n": 812,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -11575,7 +11580,7 @@
         "mimo-v2.6-flash:free あと 13 分",
         "z-ai/glm-5.3-flash-free あと 13 分",
         "nvidia/nemotron-3.5-lightning-30b-a3b あと 18 分",
-        "qwen/qwen3.8-27b あと 47 分",
+        "qwen/qwen3.8-27b あと 46 分",
         "openai/gpt-oss-20b あと 58 分",
         "scaledown/toolcall:free あと 61 分",
         "openai/gpt-oss-safeguard-20b あと 108 分",
@@ -11615,8 +11620,8 @@
         "nvidia/nemotron-3.5-super-vl:free あと 461 分",
         "@cf/mistralai/mistral-small-3.1-24b-instruct あと 461 分",
         "openai/gpt-oss-120b あと 693 分",
-        "gemma-4-26b-a4b-it あと 705 分",
-        "gemini-robotics-er-2-preview あと 886 分"
+        "gemma-4-26b-a4b-it あと 704 分",
+        "gemini-robotics-er-2-preview あと 885 分"
     ],
     "advisor": {
         "calls": 135,
@@ -12111,7 +12116,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798042754743,
+            "updatedAt": 1798042774741,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "trace": "",
