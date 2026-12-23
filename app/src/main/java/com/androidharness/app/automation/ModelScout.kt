@@ -75,16 +75,13 @@ class ModelScout(
             val previous = lastResults().associateBy { "${it.providerId}|${it.model}" }
             val confirmedUntil = System.currentTimeMillis() - 3 * 24 * 60 * 60_000L
             val confirmedAt = prefs().getLong("run_at", 0L)
-            // 12/23：選び方を変えた版では、前の版で付けた「課金が要る提供元」の印を消して試し直す
-            // （モデル一覧を取らずに 1 件だけ試し、有料の 1 件で提供元ごと 24 時間外していた）。
-            if (prefs().getInt("version", 1) < VERSION) prefs().edit().apply { prefs().all.keys.filter { it.startsWith("paid_only_") }.forEach { remove(it) } }.apply()
+            // 12/23 利用者「1 つ試して駄目なら提供元ごとやめるのではなく、提供元のモデルを全部 1 回ずつ試す。有料だったものだけ外す。
+            // 一度も試していないものは無しで」：提供元ごと外す印（paid_only_）は廃止し、モデル 1 件ごとに外す（[markExcluded]）。
+            prefs().edit().apply { prefs().all.keys.filter { it.startsWith("paid_only_") }.forEach { remove(it) } }.apply()
             val jobs = mutableListOf<Triple<ProviderConfig, String, String>>()
             val results = java.util.Collections.synchronizedList(mutableListOf<Probe>())
             for (cfg in configs) {
                 val key = providers.apiKey(cfg.id)?.takeIf { it.isNotBlank() } ?: continue
-                // 前回、試験に通ったものが無く、全部が残高・課金の要る返答だった提供元は 24 時間試さない（12/21：OpenAI と
-                // DeepSeek で 60 件近くを試し、全部「残高なし」だった。利用者は課金しない）。
-                if (System.currentTimeMillis() < prefs().getLong("paid_only_${cfg.id}", 0L)) continue
                 // 12/23 実測：新しく登録した提供元（EmpirioLabs・Token Harbor・OrcaRouter）は、モデル一覧が画面で一度も
                 // 取られておらず、登録時に選んだ 1 件（音声用や有料のもの）しか試していなかった。一覧が空なら、ここで取りに行く。
                 if (runCatching { providers.catalog(cfg.id) }.getOrDefault(emptyList()).isEmpty())
@@ -104,10 +101,8 @@ class ModelScout(
             kotlinx.coroutines.coroutineScope {
                 jobs.map { (cfg, key, m) -> async { gate.withPermit { results += probe(cfg, key, m) } } }.forEach { it.await() }
             }
-            results.groupBy { it.providerId }.forEach { (pid, rs) ->
-                if (rs.none { it.ok } && rs.all { needsPayment(it.error.orEmpty()) })
-                    prefs().edit().putLong("paid_only_$pid", System.currentTimeMillis() + 24 * 60 * 60_000L).apply()
-            }
+            // 有料（402・残高なし）、文章の会話に使えない（400 で非対応）、無料の割り当てが 0 のモデルは、1 件ずつ外して次から試さない。
+            results.filter { !it.ok && excludable(it.error.orEmpty()) }.forEach { markExcluded(it.providerId, it.model) }
             // 404 はモデルの提供終了。覚えておき、次から試さない。
             results.filter { it.error.orEmpty().startsWith("404") }.forEach { markDead(it.providerId, it.model) }
             prefs().edit().putString("results", json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), results))
@@ -163,19 +158,24 @@ class ModelScout(
     }
 
     /** 道具を呼べる見込みのある、文章生成のモデルだけ。OpenRouter は無料のものだけ。 */
+    /** 一度も試していないモデルは残さない（12/23 利用者）。名前での除外はやめ、試した結果で外したものだけを除く。 */
     private fun candidateModel(cfg: ProviderConfig, model: String): Boolean {
-        val m = model.lowercase()
-        // 文章で作業するモデル以外（音声・画像・音楽・調査専用・試験版の特殊なもの）は外す（12/16 実測で lyria・orpheus・antigravity などを試していた）。
-        if (listOf("embed", "whisper", "tts", "speech", "audio", "image", "vision-only", "guard", "moderation", "rerank", "transcribe",
-                "lyria", "orpheus", "imagen", "veo", "research", "antigravity", "computer-use", "live", "native-audio", "robotics")
-                .any { it in m }) return false
-        if (cfg.type == com.androidharness.app.llm.ProviderType.GEMINI && !(m.startsWith("gemini") || m.startsWith("models/gemini"))) return false
-        // 12/21：Gemini の無料枠では pro 系の割り当てが 0（毎回 429 "exceeded your current quota"）。無料で使える flash・flash-lite を試す。
-        if (cfg.type == com.androidharness.app.llm.ProviderType.GEMINI && "pro" in m) return false
-        // 前に 404（提供が終わったモデル）だったものは試さない（6 枠を無駄にしていた：gemini-2.5-flash など）。
-        if ("${cfg.id}|$model" in deadModels()) return false
-        if ("openrouter" in cfg.baseUrl.lowercase()) return m.endsWith(":free")
-        return true
+        val k = "${cfg.id}|$model"
+        return k !in deadModels() && k !in excludedModels()
+    }
+
+    private fun excludedModels(): Set<String> = prefs().getStringSet("excluded", emptySet()).orEmpty()
+    private fun markExcluded(providerId: String, model: String) {
+        prefs().edit().putStringSet("excluded", (excludedModels() + "$providerId|$model").toList().takeLast(5000).toSet()).apply()
+    }
+
+    /** 試した結果、次から試さないもの：有料、会話に非対応、無料の割り当てが 0。一時的な上限（429）や通信の失敗は外さない。 */
+    fun excludable(error: String): Boolean {
+        val e = error.lowercase()
+        return needsPayment(error) ||
+            (e.startsWith("400") && listOf("not support", "does not support", "unsupported", "not a chat", "only supports", "not available on").any { it in e }) ||
+            (e.startsWith("403") && "not available on" in e) ||
+            "limit: 0" in e
     }
 
     private fun deadModels(): Set<String> = prefs().getStringSet("dead", emptySet()).orEmpty()
@@ -230,7 +230,8 @@ class ModelScout(
 
     /** 課金や残高が必要という返答か（利用者は課金しない。12/21）。 */
     fun needsPayment(error: String): Boolean = error.startsWith("402") ||
-        listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment", "no credits").any { it in error.lowercase() }
+        listOf("insufficient_quota", "insufficient balance", "billing", "subscription", "payment", "no credits", "out of credits",
+            "no active plan", "wallet balance", "add credits", "requires a paid", "paid plan").any { it in error.lowercase() }
 
     /** 名前から見積もった強さ（規模の対数）を 0.5〜0.85 の事前の初回合格率に直す。 */
     private fun prior(size: Double): Double = 0.5 + 0.35 * (kotlin.math.ln(size.coerceAtLeast(1.0)) / kotlin.math.ln(1000.0)).coerceIn(0.0, 1.0)
@@ -303,7 +304,7 @@ class ModelScout(
         /** 6：Gemini は pro を外し flash 系を試す、404 のモデルを覚える（12/21）。 */
         /** 7：登録済みの全モデルを試し、使えるものを全部切り替え先に入れる（12/21 利用者の仕様）。 */
         /** 8：優秀さ（初回合格の実績＋事前の見積もり）の順に並べる。DeepSeek・OpenAI のキー登録（12/21）。 */
-        const val VERSION = 11
+        const val VERSION = 12
         const val PRIOR_WEIGHT = 5.0
         const val PER_PROVIDER = 6
         const val PROBE_TIMEOUT_MS = 45_000L
