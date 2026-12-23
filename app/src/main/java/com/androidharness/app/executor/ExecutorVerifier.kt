@@ -62,7 +62,7 @@ class ExecutorVerifier(
                 ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
             val out = buildString {
                 append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
-                if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでないため写さなかったもの: ${skipped.take(5).joinToString()}）\n")
+                if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでない・一時のため写さなかったもの: ${skipped.take(5).joinToString()}）\n")
                 append("exit code: ").append(if (r.timedOut) "killed (timeout)" else r.exit.toString()).append('\n')
                 if (r.stdout.isNotBlank()) append("stdout: ").append(clip(r.stdout.trimEnd())).append('\n')
                 if (r.stderr.isNotBlank()) append("stderr: ").append(clip(r.stderr.trimEnd())).append('\n')
@@ -77,9 +77,16 @@ class ExecutorVerifier(
         var bytes = 0L
         target.resolve(".").mkdirs()
         // 検索用の除外（.git など）は使わず、すべてを写す。確認で git を使うことがあるため（12/14 実機 T12A）。
+        // 一時置き場（.harness-scratch：TMPDIR・pip などの一時ファイル）と __pycache__（Python が作り直す）は確認に要らないので写さない。
+        // 12/23 共有の作業場所が 1134 ファイルから数分で上限を超え、以後の確認が「作業場所が大きすぎます」で
+        // すべて不合格になっていた（auto-81b7df33・auto-b844c7df・auto-64d3be4b）。
+        val perTop = HashMap<String, LongArray>()
         fun all(node: com.androidharness.app.workspace.FsNode): Sequence<com.androidharness.app.workspace.FsNode> = sequence {
             yield(node)
-            if (node.isDirectory) for (child in node.list()) yieldAll(all(child))
+            if (node.isDirectory) for (child in node.list()) {
+                if (child.isDirectory && isDisposableDir(child.relPath)) { skipped += child.relPath + "/"; continue }
+                yieldAll(all(child))
+            }
         }
         for (node in all(source.resolve("."))) {
             if (node.relPath == ".") continue
@@ -99,13 +106,25 @@ class ExecutorVerifier(
                 if (m.contains("not a file") || m.contains("path is outside the workspace")) { skipped += node.relPath; continue } else throw e
             }
             bytes += data.size
-            if (++files > MAX_FILES || bytes > MAX_BYTES) error("作業場所が大きすぎます（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）")
+            perTop.getOrPut(node.relPath.substringBefore('/')) { LongArray(2) }.let { it[0]++; it[1] += data.size.toLong() }
+            if (++files > MAX_FILES || bytes > MAX_BYTES) {
+                // 何が大きいのかを記録で確かめられるよう、上位のフォルダ別のファイル数・大きさを出す。
+                val top = perTop.entries.sortedByDescending { it.value[0] }.take(5)
+                    .joinToString { "${it.key}=${it.value[0]}件/${it.value[1] / 1024 / 1024}MB" }
+                error("作業場所が大きすぎます（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）。多いもの: $top")
+            }
             target.resolve(node.relPath).writeBytes(data)
         }
         return files
     }
 
     companion object {
+        /** 確認に要らない一時・作り直せるフォルダ（作業場所の直下の .harness-scratch と、どこでもの __pycache__）。 */
+        fun isDisposableDir(relPath: String): Boolean {
+            val p = relPath.trim('/').removePrefix("./")
+            return p == ".harness-scratch" || p.substringAfterLast('/') == "__pycache__"
+        }
+
         const val MAX_FILES = 2000
         const val MAX_BYTES = 64L * 1024 * 1024
     }
