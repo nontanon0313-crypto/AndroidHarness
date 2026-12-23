@@ -106,6 +106,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <p class="small">各値の横の印はデータの種類（実測・集計・推定・未取得・未検証・評価不能）。欠けた値は 0 にせず「－」。n は評価対象の件数。定義と計算式は docs/autonomy/EVALUATION_DESIGN.md。</p>
 </section></div>
 <div class="panel" id="p-device2"><section><h2>いま動いている作業</h2><ul id="running"></ul></section>
+<section><h2>実行の順番（次に始める順）</h2><p class="small" id="q-note"></p><ol id="q-order"></ol><h3 style="font-size:15px;margin:10px 0 4px">待っている作業と理由</h3><ul id="q-blocked"></ul><h3 style="font-size:15px;margin:10px 0 4px">順番の入れ替え（最新 20 件）</h3><ul id="q-changes"></ul></section>
 <section><h2>次に動く作業（待ち・中断）</h2><ul id="waiting"></ul></section>
 <section><h2>目標</h2><ul id="goals"></ul></section>
 <section><h2>日ごとの効率</h2><ul id="eff"></ul></section>
@@ -296,6 +297,10 @@ async function load(){
     const row=g=>`<span class="st ${g.state==='進行中'?'run':''}">${esc(g.state)}</span>${esc(KIND[g.kind]||g.kind)}：${esc(g.title)}`;
     $('running').innerHTML=li(running,row);
     $('waiting').innerHTML=li(waiting,row);
+    const q=d.queue||{};$('q-note').textContent=q.evaluatedAt?`評価 ${q.evaluatedAt}・${q.note||''}`:'まだ記録がありません（新しい版が端末に入ると出ます）';
+    $('q-order').innerHTML=(q.order||[]).map(x=>`<li class="small">${esc(x.replace(/^\d+\.\s*/,''))}</li>`).join('')||'<li class="small">今すぐ始められる作業はありません</li>';
+    $('q-blocked').innerHTML=(q.blocked||[]).map(x=>`<li class="small">${esc(x)}</li>`).join('')||'<li class="small">なし</li>';
+    $('q-changes').innerHTML=(q.changes||[]).map(x=>`<li class="small">${esc(x)}</li>`).join('')||'<li class="small">まだありません</li>';
     $('goals').innerHTML=li(gs.filter(g=>g.kind.startsWith('GOAL')),g=>{const n=tasks.filter(t=>t.parent===g.id);return row(g)+` <span class="small">（下の作業 完了 ${n.filter(t=>t.state==='完了').length}・失敗 ${n.filter(t=>t.state==='失敗').length}・残り ${n.filter(t=>!['完了','失敗','却下'].includes(t.state)).length}）</span>`});
     EV=d.evaluation||null; if(EV)drawEval(); else $('ev-out').innerHTML='<div><b>－</b><span>評価の記録はまだありません（新しい版が端末に入ると出ます）</span></div>';
     $('eff').innerHTML=li(d.efficiency||[]);
