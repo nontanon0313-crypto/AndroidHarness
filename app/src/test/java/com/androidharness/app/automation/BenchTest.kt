@@ -53,8 +53,8 @@ for k,v in sorted(t.items(),key=lambda x:-x[1]): print(k, int(v) if float(v).is_
         answers.forEach { (name, code) -> File(dir, name).writeText(code) }
         for (p in Bench.PROBLEMS) {
             val proc = ProcessBuilder("bash", "-c", p.check("bench/r")).directory(root).redirectErrorStream(true).start()
-            val out = proc.inputStream.bufferedReader().readText(); proc.waitFor()
-            assertTrue("${p.key}: $out", out.contains("BENCH-OK-${p.key}"))
+            val out = proc.inputStream.bufferedReader().readText(); val code = proc.waitFor()
+            assertTrue("${p.key}: exit=$code $out", code == 0 && out.contains("BENCH-OK-${p.key}"))
         }
         root.deleteRecursively()
     }
@@ -65,8 +65,10 @@ for k,v in sorted(t.items(),key=lambda x:-x[1]): print(k, int(v) if float(v).is_
         File(root, "bench/r").mkdirs()
         for (p in Bench.PROBLEMS) {
             val proc = ProcessBuilder("bash", "-c", p.check("bench/r")).directory(root).redirectErrorStream(true).start()
-            val out = proc.inputStream.bufferedReader().readText(); proc.waitFor()
-            assertTrue("${p.key}: $out", !out.contains("BENCH-OK-${p.key}"))
+            val out = proc.inputStream.bufferedReader().readText(); val code = proc.waitFor()
+            // 確認用アプリは「終了コード 0 かつ出力に文字を含む」で合格にする。Python 3.13 以降は誤りの表示に -c のコード
+            // （合格の文字を含む）を出すので、文字だけでなく終了コードで不合格を確かめる。
+            assertTrue("${p.key}: exit=$code $out", code != 0)
         }
         root.deleteRecursively()
     }
