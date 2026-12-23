@@ -257,7 +257,14 @@ class Discovery(private val app: HarnessApp) {
         val reply = app.container.learner.ask(prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals,
             tasks, widen, focus)) ?: return note("モデルが使えず発見できなかった")
         if (focus != null) note("作業の無い中期目標「${focus.title.take(30)}」の最初の作業だけを探す")
-        val made = register(reply, goals, tasks, now)
+        var made = register(reply, goals, tasks, now)
+        // 12/24 実測：応答が最初の候補の途中で切れる（短い出力上限のモデル）か、道具の呼び出しの形で返り、1 件も読めなかった。
+        // 読める候補が 0 件で、応答に完全な候補が 1 つも無いときは、件数と長さを絞って別のモデルに 1 回だけ聞き直す。
+        if (made.isEmpty() && arraySlice(reply) == null) {
+            val shortAsk = prompt(if (focus != null) goals.filter { it.id == focus.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" } else goals, tasks, widen, focus) +
+                "\n\n重要：前の応答は途中で切れて読めなかった。候補は 2 件まで、purpose は 200 字まで、道具は呼ばずに JSON の配列だけを返す。"
+            app.container.learner.ask(shortAsk)?.let { r2 -> made = register(r2, goals, tasks, now); note("短くして聞き直した：${made.size} 件") }
+        }
         prefs().edit().putInt("empty_runs", if (made.isEmpty()) prefs().getInt("empty_runs", 0) + 1 else 0).apply()
         if (made.isEmpty() && nothing) retryFailed(tasks, now)?.let { note("作業が無いので、失敗した作業「${it.take(30)}」を強いモデルでやり直す") }
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
