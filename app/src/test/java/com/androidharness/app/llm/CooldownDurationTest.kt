@@ -28,4 +28,15 @@ class CooldownDurationTest {
     @Test fun fiveHourWindowIsParsed() = assertEquals(5 * 3_600_000L, ModelCooldown.durationFor("You have reached your 5-hour usage limit", null, "", now))
 
     @Test fun perFiveHoursIsParsed() = assertEquals(5 * 3_600_000L, ModelCooldown.durationFor("limit: 50 requests per 5 hours", null, "", now))
+
+    @Test fun recoveryCycleIsMeasuredPerModel() {
+        ModelCooldown.limited("p", "m-cycle", "429 too many", null)
+        Thread.sleep(20)
+        ModelCooldown.succeeded("p", "m-cycle")
+        val l = ModelCooldown.learnedCycles()["p|m-cycle"]!!
+        assertEquals(1, l.n)
+        assertEquals(0L, l.loMs)
+        assertEquals(true, l.hiMs >= 20)
+        assertEquals(false, ModelCooldown.isCooling("p", "m-cycle"))
+    }
 }

@@ -153,14 +153,13 @@ class FallbackProvider(
                     true
                 }
             }.collect { }
-            val failed = failure ?: return@flow
+            val failed = failure ?: run { if (ModelCooldown.enabled) ModelCooldown.succeeded(current.id, current.model); return@flow }
             lastFailure = failed
             val kind = fallbackFailureKind(failed, cause)
             // 送る量や回数の上限（413・429）と使い切り（402 など）は、そのモデルをしばらく休ませる。
             val rotate = ModelCooldown.enabled
             val limited = rotate && (kind == FallbackFailureKind.QUOTA || failed.code == 413 || failed.code == 429)
-            if (limited) ModelCooldown.cool(current.id, current.model,
-                ModelCooldown.durationFor(failed.message, failed.retryAfterSeconds?.toLong(), current.model))
+            if (limited) ModelCooldown.limited(current.id, current.model, failed.message, failed.retryAfterSeconds?.toLong())
             // 返事が始まる前の失敗なら、モデル固有の失敗（提供終了・道具の非対応など）でも次のモデルへ進む。
             if (output || (!rotate && kind == FallbackFailureKind.TERMINAL)) {
                 emit(failed.copy(retryable = false))

@@ -453,8 +453,8 @@ class Learner(
             val ok = withTimeoutOrNull(TIMEOUT_MS) { job.await() }
             if (ok == null) job.cancel()
             val err = failed
-            if (ok != null && err == null && text.isNotBlank()) return text.toString()
-            if (err != null && (err.startsWith("429") || "quota" in err.lowercase())) ModelCooldown.cool(pid, model, ModelCooldown.durationFor(err, null, model))
+            if (ok != null && err == null && text.isNotBlank()) { ModelCooldown.succeeded(pid, model); return text.toString() }
+            if (err != null && (err.startsWith("429") || "quota" in err.lowercase())) ModelCooldown.limited(pid, model, err, null)
             prefs().edit().putString(KEY_ERR, "$model: ${err ?: "応答なし"}".take(200)).apply()
         }
         return null

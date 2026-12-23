@@ -54,10 +54,73 @@ object ModelCooldown {
         if (loaded) return
         val p = appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE) ?: return
         loaded = true
+        p.getString("episodes", "").orEmpty().lines().forEach { l -> val f = l.split('\t'); if (f.size >= 3) {
+            f[1].toLongOrNull()?.let { episodeStart[f[0]] = it }; f[2].toLongOrNull()?.takeIf { it > 0 }?.let { episodeLastFail[f[0]] = it } } }
+        p.getString("learned", "").orEmpty().lines().forEach { l -> val f = l.split('\t'); if (f.size >= 4) {
+            val lo = f[1].toLongOrNull(); val hi = f[2].toLongOrNull(); val n = f[3].toIntOrNull()
+            if (lo != null && hi != null && n != null) learned[f[0]] = Learned(lo, hi, n) } }
         p.getString("until", "").orEmpty().lines().forEach { l ->
             val t = l.substringAfterLast('\t').toLongOrNull() ?: return@forEach
             until.merge(l.substringBeforeLast('\t'), t) { a, b -> maxOf(a, b) }
         }
+    }
+
+    /**
+     * 12/23 利用者「回復の周期は基本的に同じ時間。ちゃんと計ってモデルごとに記録しておけばいい」：
+     * 上限に当たってから（期間の始まり）、また使えた（成功）までを測って、モデルごとに覚える。
+     * 戻る時刻は「最後に断られた時刻」と「使えた時刻」の間にあるので、その幅（下限・上限）を記録し、次は真ん中で試す。
+     * 回を重ねると幅が狭まり、ほぼ正確な周期になる。誤りの文に待ち時間が書いてあれば、それを優先する。
+     */
+    data class Learned(val loMs: Long, val hiMs: Long, val n: Int)
+
+    private val episodeStart = ConcurrentHashMap<String, Long>()
+    private val episodeLastFail = ConcurrentHashMap<String, Long>()
+    private val learned = ConcurrentHashMap<String, Learned>()
+
+    /** 上限に当たった。誤りの中身・相手の指定・覚えた周期から休ませる長さを決めて休ませる。 */
+    fun limited(providerId: String, model: String, message: String, retryAfterSeconds: Long?) {
+        loadOnce()
+        val k = key(providerId, model); val now = System.currentTimeMillis()
+        val start = episodeStart.getOrPut(k) { now }
+        if (now != start) episodeLastFail[k] = now
+        val explicit = retryAfterSeconds != null || Regex("(?:try again|retry|reset)[^0-9]{0,20}in\\s+\\d").containsMatchIn(message.lowercase())
+        val l = learned[k]
+        val ms = if (!explicit && l != null) {
+            // 覚えた周期の真ん中（測った回数が増えるほど幅が狭い）から、期間の始まりからの経過を引く
+            val target = l.loMs + (l.hiMs - l.loMs) / 2
+            (target - (now - start)).coerceAtLeast(60_000L)
+        } else durationFor(message, retryAfterSeconds, model, now)
+        cool(providerId, model, ms)
+        saveEpisodes()
+    }
+
+    /** 使えた（返事が来た）。上限の期間の途中なら、周期を測って記録する。 */
+    fun succeeded(providerId: String, model: String) {
+        loadOnce()
+        val k = key(providerId, model)
+        val start = episodeStart.remove(k) ?: return
+        val now = System.currentTimeMillis()
+        val lo = (episodeLastFail.remove(k) ?: start) - start
+        val hi = now - start
+        if (hi <= 0) return
+        val prev = learned[k]
+        // 前の記録と合わせて幅を狭める（周期は同じという前提。合わなければ新しい測定を採る）
+        val next = if (prev == null) Learned(lo, hi, 1) else {
+            val nlo = maxOf(prev.loMs, lo); val nhi = minOf(prev.hiMs, hi)
+            if (nlo <= nhi) Learned(nlo, nhi, prev.n + 1) else Learned(lo, hi, 1)
+        }
+        learned[k] = next
+        until.remove(k); lastLen.remove(k)
+        saveEpisodes()
+    }
+
+    /** 覚えた周期（書き戻し用）。 */
+    fun learnedCycles(): Map<String, Learned> { loadOnce(); return learned.toMap() }
+
+    private fun saveEpisodes() {
+        val p = appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE) ?: return
+        p.edit().putString("episodes", episodeStart.entries.joinToString("\n") { "${it.key}\t${it.value}\t${episodeLastFail[it.key] ?: 0}" })
+            .putString("learned", learned.entries.joinToString("\n") { "${it.key}\t${it.value.loMs}\t${it.value.hiMs}\t${it.value.n}" }).apply()
     }
 
     /**
