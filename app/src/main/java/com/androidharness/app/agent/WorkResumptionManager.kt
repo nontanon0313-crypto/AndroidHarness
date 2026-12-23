@@ -465,7 +465,9 @@ class WorkResumptionManager(
                 c.runManager.startRun(
                     sessionId = sid,
                     text = buildResumptionPrompt(task, reason, Blackboard.read(c.appContext, task.parentId),
-                        runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, task, task.interruptionReason) }.getOrNull()),
+                        runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, task, task.interruptionReason) }.getOrNull(),
+                        task.sessionId?.let { sid -> runCatching { Handoff.build(c.dao.messages(sid).map { m ->
+                            Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() }),
                     imageRefs = emptyList(),
                     config = config,
                     apiKey = apiKey,
@@ -489,7 +491,7 @@ class WorkResumptionManager(
             }
         }
 
-        private fun buildResumptionPrompt(task: WorkTaskEntity, reason: InterruptionReason, board: List<String> = emptyList(), advice: String? = null): String {
+        private fun buildResumptionPrompt(task: WorkTaskEntity, reason: InterruptionReason, board: List<String> = emptyList(), advice: String? = null, handoff: String? = null): String {
             val firstStart = task.progressState == WorkTimelineRepository.TASK_STATE_NOT_STARTED
             val spec = CompletionVerifier.parse(task.verificationMethod)
             val sb = StringBuilder()
@@ -503,6 +505,8 @@ class WorkResumptionManager(
             if (!firstStart) sb.append("中断理由: ").append(reason.label).append("\n")
             task.interruptionReason?.let { sb.append("前回の結果: ").append(it).append("\n") }
             sb.append(Blackboard.section(board))
+            // 12/23 引き継ぎ：前回までの記録から作った、書き換えたファイル・読んだファイル・失敗したコマンド。
+            if (!firstStart && !handoff.isNullOrBlank()) sb.append(handoff)
             // 12/23 相談役：やり直しのとき、別の強いモデルが前回の失敗を見て書いた方針（参考。判定には使わない）。
             if (!advice.isNullOrBlank()) sb.append("相談役（別のモデル）の方針：\n").append(advice).append("\n")
             if (!firstStart) sb.append("保存済みの判断・イベント・状態を参照し、残りの作業を完了させてください。\n")
