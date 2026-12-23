@@ -76,7 +76,7 @@ class Discovery(private val app: HarnessApp) {
         const val LONG_GOAL_ID = "goal-rsi"
         const val MAX_OPEN = 3
         /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */
-        const val MAX_OPEN_BUSY = 8
+        const val MAX_OPEN_BUSY = 12
         /** 前もって用意しておく、すぐ動ける自分の作業の数。 */
         const val READY_TARGET = 2
         const val MIN_WORTH = 0.2
@@ -257,7 +257,7 @@ class Discovery(private val app: HarnessApp) {
 
     /**
      * 12/21 利用者：マルチタスクで沢山回して早く終わらせる。同時に抱える自分の作業の数を、端末の負荷で決める
-     * （利用者の決定「上限は端末の負荷次第」）：充電中か電池 50% 以上で、本体が熱くなければ 8、そうでなければ 3、熱いときは 2。
+     * （利用者の決定「上限は端末の負荷次第」）：充電中か電池 50% 以上で、本体が熱くなければ 8、そうでなければ 3、熱いときは 2（12/23 利用者の了承で 8→12）。
      * 実行用アプリは 3 つなので、4 件目からは同じ実行用アプリを分け合う（作業どうしの隔離は弱まるが、判定側・ネットワークからの
      * 隔離は変わらない）。
      */
@@ -281,7 +281,7 @@ class Discovery(private val app: HarnessApp) {
         val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
         val check = SelfCheck(app).lastReport().orEmpty()
         return buildString {
-            append("あなたは自律エージェント（Android 上のハーネス）の計画係です。最終目標を前に進めるために、今すぐ着手できることを 4〜8 件提案してください（互いに独立して同時に進められるものを多めに）。" +
+            append("あなたは自律エージェント（Android 上のハーネス）の計画係です。最終目標を前に進めるために、今すぐ着手できることを 4〜8 件提案してください（互いに独立して同時に進められるものを多めに。進行中の作業や他の候補と同じファイルを直す候補は、順番待ちになり同時に進まないので避け、別のファイル・別の目標の作業を選ぶ）。" +
                 "順番の次の一歩だけでなく、前の作業の完了を待たずに並行して進められる独立した作業（調査・試作・評価の仕組み・基盤・道具づくり）も出してください。\n\n")
             append("# 目標（承認済み）\n")
             for (g in goals) {
