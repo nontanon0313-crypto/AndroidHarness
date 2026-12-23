@@ -104,7 +104,7 @@ def roadmap():
     text = open(path, encoding="utf-8").read()
     cols = ["区分", "名前", "状態", "実績開始", "実績完了", "見積もり開始", "見積もり完了", "当初の見積もり完了", "補足"]
     keys = ["kind", "name", "state", "actualStart", "actualEnd", "estStart", "estEnd", "baseEnd", "note"]
-    items, phase = [], None
+    items, phase, item = [], None, None
     for line in text.split("\n"):
         if not line.startswith("|") or line.startswith("|---"):
             continue
@@ -113,9 +113,14 @@ def roadmap():
             continue
         row = dict(zip(keys, cells))
         if row["kind"] == "フェーズ":
-            phase = row["name"]; row["phase"] = None
+            phase = row["name"]; row["phase"] = None; item = None
         else:
             row["phase"] = phase
+            # 「子」の行は、直前の「項目」の子（項目の進捗率＝完了した子 ÷ 子の数）。
+            if row["kind"] == "子":
+                row["parent"] = item
+            else:
+                item = row["name"]
         items.append(row)
     def section(title):
         m = re.search(r"^## " + re.escape(title) + r"\n(.*?)(?=^## |\Z)", text, re.S | re.M)
