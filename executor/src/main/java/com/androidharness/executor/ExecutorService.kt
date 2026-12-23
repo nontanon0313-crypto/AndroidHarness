@@ -33,11 +33,20 @@ import java.util.zip.GZIPInputStream
 class ExecutorService : Service() {
 
     private lateinit var worker: HandlerThread
+    /**
+     * ファイル操作・情報の問い合わせ専用のスレッド。12/24 03:13 定期点検：命令の実行（最長 600 秒）と同じ 1 本のスレッドで
+     * 受けていたため、同時に動く作業が増えるとファイル操作が前の命令の後ろで待たされ、判定側の待ち（75 秒）を超えて
+     * 「実行用アプリが応答しません（stat tasks/goal-rsi/harness.json）」で 3 件が同時に失敗した。命令の実行は従来どおり 1 本で順に行う。
+     */
+    private lateinit var fsWorker: HandlerThread
+    private lateinit var fsHandler: Handler
     private lateinit var messenger: Messenger
 
     override fun onCreate() {
         super.onCreate()
         worker = HandlerThread("executor").apply { start() }
+        fsWorker = HandlerThread("executor-fs").apply { start() }
+        fsHandler = Handler(fsWorker.looper)
         messenger = Messenger(object : Handler(worker.looper) {
             override fun handleMessage(msg: Message) = handle(msg)
         })
@@ -47,32 +56,44 @@ class ExecutorService : Service() {
 
     override fun onDestroy() {
         worker.quitSafely()
+        fsWorker.quitSafely()
         super.onDestroy()
     }
 
     private fun handle(msg: Message) {
+        // 呼び出し元の確かめは受け取ったスレッドでその場で行う（sendingUid は受け取った間だけ確か）。
+        val judge = isJudge(msg.sendingUid)
+        val what = msg.what
+        val data = msg.data ?: Bundle()
+        val replyTo = msg.replyTo
+        if (judge && (what == WHAT_FS || what == WHAT_INFO)) {
+            fsHandler.post { answer(true, what, data, replyTo) }
+        } else answer(judge, what, data, replyTo)
+    }
+
+    private fun answer(judge: Boolean, what: Int, data: Bundle, replyTo: Messenger?) {
         val reply = Bundle()
-        if (!isJudge(msg.sendingUid)) {
+        if (!judge) {
             reply.putInt(KEY_EXIT, -1)
             reply.putString(KEY_STDERR, "rejected: caller is not the harness")
         } else runCatching {
-            when (msg.what) {
-                WHAT_RUN -> run(msg.data, reply)
+            when (what) {
+                WHAT_RUN -> run(data, reply)
                 WHAT_INFO -> {
                     reply.putInt(KEY_EXIT, 0)
                     reply.putString(KEY_STDOUT, "uid=${Process.myUid()} workspace=${workspace().absolutePath} version=$VERSION")
                     reply.putString(KEY_FILES_DIR, filesDir.absolutePath)
                     reply.putString(KEY_TAG, envTag())
                 }
-                WHAT_INSTALL_ENV -> installEnv(msg.data, reply)
-                WHAT_FS -> fs(msg.data, reply)
+                WHAT_INSTALL_ENV -> installEnv(data, reply)
+                WHAT_FS -> fs(data, reply)
                 else -> { reply.putInt(KEY_EXIT, -1); reply.putString(KEY_STDERR, "unknown request") }
             }
         }.onFailure {
             reply.putInt(KEY_EXIT, -1)
             reply.putString(KEY_STDERR, "${it.javaClass.simpleName}: ${it.message}")
         }
-        runCatching { msg.replyTo?.send(Message.obtain(null, msg.what).apply { data = reply }) }
+        runCatching { replyTo?.send(Message.obtain(null, what).apply { this.data = reply }) }
     }
 
     private fun isJudge(uid: Int): Boolean {
@@ -309,7 +330,7 @@ class ExecutorService : Service() {
     }
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2
         const val WHAT_INSTALL_ENV = 3
