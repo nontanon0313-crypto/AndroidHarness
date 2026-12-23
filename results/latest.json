@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-23T17:35:46.211956+09:00",
+    "generatedAt": "2026-12-23T17:38:18.522843+09:00",
     "appSha": "ddad82c",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "GIT: 4 件、成功 75%、初回合格 75%、平均 101194 トークン・3 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {gemini-flash-lite-latest=1/1, z-ai/glm-5.3-flash=2/2, @cf/openai/gpt-oss-120b=0/1}"
     ],
     "experiences": 500,
-    "learned": 498,
+    "learned": 499,
     "health": {
-        "lastTick": 1798014945526,
+        "lastTick": 1798015097628,
         "lastClean": 1798006311836,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 7 件・診断ファイル 0 件を削除",
         "notes": [
@@ -266,7 +266,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798014946851,
+        "generatedAt": 1798015099189,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -393,37 +393,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 107516602,
-                        "n": 5162,
+                        "v": 107384620,
+                        "n": 5158,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 106105969,
-                        "n": 5162,
+                        "v": 105974961,
+                        "n": 5158,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 1410633,
-                        "n": 5162,
+                        "v": 1409659,
+                        "n": 5158,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 74433450,
-                        "n": 5032,
+                        "v": 74403386,
+                        "n": 5028,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 5162,
+                        "v": 5158,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 20828.5,
-                        "n": 5162,
+                        "v": 20819.0,
+                        "n": 5158,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -451,7 +451,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 545769.6,
+                        "v": 545099.6,
                         "n": 197,
                         "k": "実測",
                         "u": "トークン"
@@ -804,7 +804,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 326,
+                        "n": 327,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1906,7 +1906,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 719,
+                        "n": 720,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3254,7 +3254,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 719,
+                        "n": 720,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4602,7 +4602,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 719,
+                        "n": 720,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5950,7 +5950,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 719,
+                        "n": 720,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -10774,10 +10774,10 @@
         "GOAL_MID goal-mid-f9e99b47 未着手 親=goal-rsi 点=0.61 自律行動ループの感情-行動マッピング検証テスト"
     ],
     "textSimilarity": 0.23999999463558197,
-    "knowledgeCount": 1302,
-    "knowledgeByStatus": "ACTIVE=1188 RETIRED=66 SUSPECT=48",
-    "linkCount": 2641,
-    "linksByRelation": "CONTRADICTS=184 DERIVED_FROM=1082 SIMILAR=1192 SOLVES=183",
+    "knowledgeCount": 1303,
+    "knowledgeByStatus": "ACTIVE=1189 RETIRED=66 SUSPECT=48",
+    "linkCount": 2642,
+    "linksByRelation": "CONTRADICTS=184 DERIVED_FROM=1083 SIMILAR=1192 SOLVES=183",
     "contradictions": [
         "k-bf25ba62 ⇔ k-d0dc2648（根拠 auto-07230f84@1798012388289）",
         "k-b63d4c40 ⇔ k-48b7cfe3（根拠 auto-4757aed4@1798009579317）",
@@ -10791,6 +10791,7 @@
         "k-48c0380d ⇔ k-58cdf329（根拠 auto-f8883d25@1798001711951）"
     ],
     "knowledge": [
+        "k-c9ffb39a ACTIVE PITFALL c=0.30 0/0 [CODE world/__init__.py vertical_move hasattr] 新規メソッド追加でhasattr判定がFalseの場合、Pythonキャッシュの混在が原因。`rm -rf world/__pycache__ tests/__pycache__` を実行してから再検証することで `True` が返ることを確認済み（world/__init__.py 修改後のケース）。",
         "k-37baa900 ACTIVE PITFALL c=0.30 0/0 [OTHER World シリアライズのバージョン管理追加 world.py] grep の正規表現が実際の関数名と一致しないとマッチしません。to_json、from_json、save_to_file、load_from_file など実際のメソッド名を inspect.getsource で確認してから検索する方が確実です。",
         "k-c8bd6d8b ACTIVE PITFALL c=0.30 0/0 [OTHER World シリアライズのバージョン管理追加 world.py] モデルが大量の入力や複雑なコードを受け取ると、予期せず出力が空になることがあります。変更はできるだけ小さくし、実行前に小さなテストスクリプトで動作確認を行うと安全です。",
         "d-30a5d2ee-1797645462240 ACTIVE DECISION c=1.00 3/9 [モデルの選択 nvidia/nemotron-3-ultra-550b-a55b:free] ［モデルの選択］選んだもの=nvidia/nemotron-3-ultra-550b-a55b:free／他の候補=openai/gpt-oss-120b・nvidia/nemotron-3.5-super-vl:free・nvidia/nemotron-3.5-lightning:free・scaledown/too",
@@ -10939,8 +10940,7 @@
         "k-57c12d70 ACTIVE PITFALL c=0.30 0/0 [CODE EmotionState emotion/state.py ai/virtual_world/emotion_state.py] emotion/state.py と ai/virtual_world/emotion_state.py の両方に EmotionState があるため、grep や read_file で確認するファイル名を誤ると別のクラスに変更してしまう。目的のファイルが複数存在する場合は、import 元や te",
         "k-946544a3 ACTIVE FACT c=0.36 3/7 [CODE event_bus.py EventBus 履歴 deque] event_bus.py の履歴は公開属性 history（collections.deque）で持つ。publish を1回呼ぶと len(bus.history) が 1 になる形が通った。",
         "k-712e4f25 ACTIVE FACT c=0.30 0/2 [CODE 統合テスト一覧 docs/INTEGRATION_TESTS.md] 統合テスト一覧の文書化では確認が file_contains で docs/INTEGRATION_TESTS.md 内の見出しの存在を検査する。表形式（テスト名・検証データフロー・実行コマンド）でまとめる。",
-        "k-2089f58d ACTIVE PITFALL c=0.30 0/0 [RESEARCH shell separated executor app no network access] shell はネットワークのない分離した executor サンドボックス内で実行される。ローカルファイルの ls や python3 実行は可能だが、外部 API 呼び出し等のネットワーク処理には依存しないプローブ設計にする。",
-        "k-f6f0e9db ACTIVE PITFALL c=0.30 0/0 [RESEARCH scripts/event_bus.py read_file] event_bus.py を scripts/ にあると想定して read_file すると File does not exist になる。実際はルート直下に存在するため、read_file で読み込む前に list_dir で配置場所を確認する。"
+        "k-2089f58d ACTIVE PITFALL c=0.30 0/0 [RESEARCH shell separated executor app no network access] shell はネットワークのない分離した executor サンドボックス内で実行される。ローカルファイルの ls や python3 実行は可能だが、外部 API 呼び出し等のネットワーク処理には依存しないプローブ設計にする。"
     ],
     "retrievals": [
         "auto-38d62925 結果=FAIL 入れた=k-8c942c17:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-a16128f4:KEYWORD+GOAL,k-0c4a4bcb:KEYWORD+GOAL,k-207e367c:TRIAL 除外=種類が違う=6,矛盾で負け=69 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-a16128f4:KEYWORD+GOAL,k-0c4a4bcb:KEYWORD+GOAL,k-ec1ecf3d:KEYWORD+GOAL+LINK,k-77dfdf79:KEYWORD+GOAL+LINK,k-759d211f:KEYWORD+GOAL+LINK,k-9ec0e831:KEYWORD+GOAL+LINK,k-b74f29bb:KEYWORD+GOAL+LINK,k-9c485b29:KEYWORD+GOAL+LINK,k-7fc8040f:KEYWORD+GOAL+LINK",
@@ -11375,51 +11375,50 @@
         }
     ],
     "cooldownCycles": [
-        "qwen/qwen3.8-27b 0〜2 分（1 回）",
+        "qwen/qwen3.8-27b 0〜2 分（2 回）",
         "openai/gpt-oss-20b 0〜8 分（1 回）"
     ],
     "cooling": [
-        "qwen/qwen3.8-27b あと 0 分",
-        "google/gemma-4-31b-it あと 8 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 8 分",
-        "nvidia/nemotron-3.5-lightning-30b-a3b あと 8 分",
-        "mimo-v2.6-flash:free あと 19 分",
-        "z-ai/glm-5.3-flash-free あと 19 分",
-        "deepseek-v4-flash:free あと 19 分",
-        "mimo-v2.5:free あと 19 分",
-        "nemotron-3-ultra-550b-a55b:free あと 312 分",
-        "gpt-oss-120b:free あと 312 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 312 分",
-        "mistral-small-4-119b-2603:free あと 312 分",
-        "gemini-robotics-er-2-preview あと 312 分",
-        "gemini-3.1-flash-lite あと 312 分",
-        "gemini-4-hydrogen あと 313 分",
-        "gemini-3-flash-preview あと 325 分",
-        "gemini-3.6-flash あと 325 分",
-        "gemini-3.7-flash あと 325 分",
-        "gemini-4-helium あと 325 分",
-        "gemini-3.5-flash あと 325 分",
-        "gemini-helium あと 325 分",
-        "gpt-6-luna あと 671 分",
-        "@cf/qwen/qwen3.8-27b あと 925 分",
-        "@cf/meta/llama-4-scout-17b-16e-instruct あと 925 分",
-        "prime-intellect/intellect-4:free あと 925 分",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 925 分",
-        "~z-ai/glm-latest:free あと 925 分",
-        "nvidia/nemotron-3.5-lightning:free あと 925 分",
-        "liquid/lfm-3-1.7b:free あと 925 分",
-        "@cf/zai-org/glm-4.7-flash あと 925 分",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 925 分",
-        "google/gemma-4-26b-a4b-it:free あと 925 分",
-        "google/gemma-4-31b-it:free あと 925 分",
-        "recursive/flint-v1.1:free あと 925 分",
-        "~recursive/flint-latest:free あと 925 分",
-        "z-ai/glm-5.3:free あと 925 分",
-        "@cf/openai/gpt-oss-20b あと 925 分",
-        "@cf/google/gemma-4-26b-a4b-it あと 925 分",
-        "@cf/daily-co/phonellm-mini-alpha-2 あと 925 分",
-        "nvidia/nemotron-3.5-super-vl:free あと 925 分",
-        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 925 分"
+        "google/gemma-4-31b-it あと 5 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 5 分",
+        "nvidia/nemotron-3.5-lightning-30b-a3b あと 6 分",
+        "mimo-v2.6-flash:free あと 17 分",
+        "z-ai/glm-5.3-flash-free あと 17 分",
+        "deepseek-v4-flash:free あと 17 分",
+        "mimo-v2.5:free あと 17 分",
+        "nemotron-3-ultra-550b-a55b:free あと 309 分",
+        "gpt-oss-120b:free あと 309 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 309 分",
+        "mistral-small-4-119b-2603:free あと 309 分",
+        "gemini-robotics-er-2-preview あと 310 分",
+        "gemini-3.1-flash-lite あと 310 分",
+        "gemini-4-hydrogen あと 310 分",
+        "gemini-3-flash-preview あと 322 分",
+        "gemini-3.6-flash あと 322 分",
+        "gemini-3.7-flash あと 322 分",
+        "gemini-4-helium あと 322 分",
+        "gemini-3.5-flash あと 322 分",
+        "gemini-helium あと 322 分",
+        "gpt-6-luna あと 668 分",
+        "@cf/qwen/qwen3.8-27b あと 922 分",
+        "@cf/meta/llama-4-scout-17b-16e-instruct あと 922 分",
+        "prime-intellect/intellect-4:free あと 922 分",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 922 分",
+        "~z-ai/glm-latest:free あと 922 分",
+        "nvidia/nemotron-3.5-lightning:free あと 922 分",
+        "liquid/lfm-3-1.7b:free あと 922 分",
+        "@cf/zai-org/glm-4.7-flash あと 922 分",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 922 分",
+        "google/gemma-4-26b-a4b-it:free あと 922 分",
+        "google/gemma-4-31b-it:free あと 922 分",
+        "recursive/flint-v1.1:free あと 922 分",
+        "~recursive/flint-latest:free あと 922 分",
+        "z-ai/glm-5.3:free あと 922 分",
+        "@cf/openai/gpt-oss-20b あと 922 分",
+        "@cf/google/gemma-4-26b-a4b-it あと 922 分",
+        "@cf/daily-co/phonellm-mini-alpha-2 あと 922 分",
+        "nvidia/nemotron-3.5-super-vl:free あと 922 分",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 922 分"
     ],
     "advisor": {
         "calls": 91,
@@ -11914,7 +11913,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798014957167,
+            "updatedAt": 1798015097220,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "trace": "",
