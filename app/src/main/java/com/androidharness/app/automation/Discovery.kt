@@ -116,6 +116,18 @@ class Discovery(private val app: HarnessApp) {
         }
 
         /**
+         * フォルダを指すファイルの確認（12/23 auto-b7873776「reports」と「reports/analysis.md」・auto-df033499「logs」）。
+         * 確認はファイルしか読まないので、フォルダの path は中身があっても必ず「ファイルがありません」になる。
+         * 末尾が「/」か、ほかの確認の path の親フォルダになっている path を返す。
+         */
+        fun directoryPaths(paths: List<String>): Set<String> {
+            val all = paths.map { it.trim() }.filter { it.isNotEmpty() }
+            return all.filter { p ->
+                p.endsWith("/") || all.any { other -> other != p && other.startsWith(p.trimEnd('/') + "/") }
+            }.toSet()
+        }
+
+        /**
          * unittest は成功すると「OK」（大文字）を出すのに text が小文字などの「ok」（12/22 auto-5f7a5d3b：照合は大文字小文字を区別するので必ず不合格）。
          */
         fun unittestCaseMismatch(command: String, text: String): Boolean {
@@ -326,7 +338,7 @@ class Discovery(private val app: HarnessApp) {
             append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
             prefs().getString("last_rejected", null)?.let { append("- 前回「似た作業がある」で断った候補（出し直さない）：").append(it).append("\n") }
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
-                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。\n")
+                "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest は無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。file_exists・file_contains の path はファイルにする（フォルダは確かめられない）。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
             if (focus != null) append("# 今回の向き\n中期目標 id=${focus.id}「${focus.title}」を進める、次の短期の作業（level=SHORT, parent=${focus.id}）を 3〜5 件出してください。" +
                 "上に書いた完了済み・進行中の作業と重ならない、次の段階のもの。1 件は数十分で終わる大きさ。中期目標（level=MID）は出さない。\n\n")
@@ -387,6 +399,10 @@ class Discovery(private val app: HarnessApp) {
                             c["text"]?.jsonPrimitive?.contentOrNull.orEmpty()))
                     else -> false
                 }
+            }.let { list ->
+                val dirs = directoryPaths(list.filter { it["type"]?.jsonPrimitive?.contentOrNull != "command" }
+                    .mapNotNull { it["path"]?.jsonPrimitive?.contentOrNull })
+                list.filter { c -> c["type"]?.jsonPrimitive?.contentOrNull == "command" || c["path"]?.jsonPrimitive?.contentOrNull?.trim() !in dirs }
             }
             val reason = when {
                 title.length < 4 || purpose.length < 10 -> "題名か目的が短い"

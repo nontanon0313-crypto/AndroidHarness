@@ -34,6 +34,12 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("bash run_ci.sh"))
     }
 
+    @Test fun directoryPathsCatchesFolders() {
+        assertEquals(setOf("reports"), Discovery.directoryPaths(listOf("reports", "reports/analysis.md")))
+        assertEquals(setOf("logs/"), Discovery.directoryPaths(listOf("logs/", "a.py")))
+        assertEquals(emptySet<String>(), Discovery.directoryPaths(listOf("report.md", "reports.md", "a/b.txt")))
+    }
+
     @Test fun unittestCaseMismatchCatchesLowercaseOk() {
         val cmd = "python3 -m unittest tests/test_export_emotion_csv.py"
         assertTrue(Discovery.unittestCaseMismatch(cmd, "ok"))
