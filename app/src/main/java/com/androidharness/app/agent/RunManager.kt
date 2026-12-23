@@ -979,7 +979,11 @@ class RunManager(
                                                         commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
                                                     // 評価基盤：自己申告・実装の確認（ファイルの確認）・検証の成功を分けて残す。目的の達成は確かめる方法が無いので未検証（null）。
                                                     runCatching { OutcomeRecorder.record(task.id, sid, saved.provider?.model, spec, result, tampered) }
+                                                    // 12/24：確認の準備（写し）が実行用・確認用アプリの応答待ちで失敗したのは作業の誤りではない。
+                                                    // 同じ不合格の数に入れず、失敗の記録も残さずに待って確かめ直す（合格にはしない）。
+                                                    val infraDown = !result.passed && VerifyRepeat.infraUnavailable(result.summary())
                                                     val stopWhy = if (result.passed) { VerifyRepeat.clear(context, task.id); null }
+                                                        else if (infraDown) null
                                                         else VerifyRepeat.stop(context, task.id, result.summary())
                                                     if (result.passed) {
                                                         repo.setWorkTaskInterruptionReason(task.id, null)
@@ -991,6 +995,12 @@ class RunManager(
                                                         repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
                                                         // このタスクの過去の失敗は解決済みにする（教訓としては残る）。
                                                         runCatching { errorRecords?.resolveTaskErrors(task.id, "検証に合格して完了") }
+                                                    } else if (infraDown) {
+                                                        repo.setWorkTaskInterruptionReason(task.id,
+                                                            "確認を実行できなかった（実行用・確認用アプリの応答待ち。作業の誤りではないので、作業を変えずに確かめ直す）: ${result.summary().take(300)}")
+                                                        repo.setWorkTaskRetryAfter(task.id,
+                                                            JstTimeUtils.nowEpochMillis() + WorkResumptionManager.TRANSIENT_WAIT_MS)
+                                                        repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                                     } else if (stopWhy != null) {
                                                         // 12/22：直らない不合格（確認の命令が環境で動かない・同じ不合格の繰り返し）を何度も再開しない。
                                                         // 検証の判定そのものは変えない（合格にはしない）。打ち切って、発見に計画し直させる。

@@ -20,6 +20,14 @@ object VerifyRepeat {
      */
     fun envBroken(summary: String): Boolean = CMD_TMP.containsMatchIn(summary) && DENIED.containsMatchIn(summary)
 
+    private val INFRA = Regex("""作業場所の写しに失敗しました: 実行用アプリが応答しません|確認用アプリが応答しませんでした""")
+
+    /**
+     * 確認そのものが実行用・確認用アプリの応答待ちで動かなかった（作業の誤りではない）。
+     * 12/24 実測：auto-58a4b33a・auto-d33a4d7d が「作業場所の写しに失敗しました: 実行用アプリが応答しません（read …）」で不合格になった。
+     */
+    fun infraUnavailable(summary: String): Boolean = INFRA.containsMatchIn(summary)
+
     /** 数字・パスの揺れを落とした不合格の指紋。 */
     fun fingerprint(summary: String): String = summary.replace(Regex("[0-9]+"), "#").replace(Regex("\\s+"), " ").take(400)
 

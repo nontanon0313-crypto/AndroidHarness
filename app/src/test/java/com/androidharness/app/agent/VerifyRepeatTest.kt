@@ -19,4 +19,10 @@ class VerifyRepeatTest {
         assertNull(VerifyRepeat.decide(s, 1)); assertNotNull(VerifyRepeat.decide(s, 2))
         assertEquals(VerifyRepeat.fingerprint("x 12 行目"), VerifyRepeat.fingerprint("x 345 行目"))
     }
+
+    @Test fun executorNotRespondingIsNotWorkFailure() {
+        val s = "合格: verify_demo.sh / 不合格: コマンド「bash verify_demo.sh」（コマンドが失敗しました: 作業場所の写しに失敗しました: 実行用アプリが応答しません（read tasks/goal-rsi/x.py））"
+        assertEquals(true, VerifyRepeat.infraUnavailable(s))
+        assertEquals(false, VerifyRepeat.infraUnavailable("不合格: コマンド「python3 -m unittest」（FAILED (failures=1)）"))
+    }
 }
