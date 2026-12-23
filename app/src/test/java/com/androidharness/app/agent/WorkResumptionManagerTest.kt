@@ -369,8 +369,8 @@ class WorkResumptionManagerTest {
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
             "Fallback routing changed. Choose a model or resume after reviewing Fallbacks."))
         assertEquals(InterruptionReason.NETWORK_ERROR, classifyInterruptionText(StreamRetrier.STALLED_STREAM_MESSAGE))
-        // 許可外の切り替え先は設定の問題なので、これまでどおり失敗のまま。
-        assertEquals(InterruptionReason.UNEXPECTED_FAILURE, classifyInterruptionText(
+        // 12/23：選び直しで一覧から外れた切り替え先（許可外）も、その送信は断ったうえで作業は待って続ける。
+        assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
             "Groq is outside this chat's allowed fallback routes. Review Fallbacks or the subagent model."))
     }
 
