@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-23T17:48:04.603609+09:00",
+    "generatedAt": "2026-12-23T17:48:45.070030+09:00",
     "appSha": "ddad82c",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "GIT: 4 件、成功 75%、初回合格 75%、平均 101194 トークン・3 分、失敗 [VERIFICATION_FAILED×1]、モデル別 {gemini-flash-lite-latest=1/1, z-ai/glm-5.3-flash=2/2, @cf/openai/gpt-oss-120b=0/1}"
     ],
     "experiences": 500,
-    "learned": 503,
+    "learned": 504,
     "health": {
-        "lastTick": 1798015683852,
+        "lastTick": 1798015724887,
         "lastClean": 1798006311836,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 7 件・診断ファイル 0 件を削除",
         "notes": [
@@ -266,7 +266,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798015685061,
+        "generatedAt": 1798015725349,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -804,7 +804,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 1.1,
-                        "n": 331,
+                        "n": 332,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1906,7 +1906,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 724,
+                        "n": 725,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3254,7 +3254,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 724,
+                        "n": 725,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4602,7 +4602,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 724,
+                        "n": 725,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5950,7 +5950,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 0.8,
-                        "n": 724,
+                        "n": 725,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -11380,26 +11380,26 @@
         "openai/gpt-oss-20b 0〜8 分（1 回）"
     ],
     "cooling": [
-        "mimo-v2.6-flash:free あと 7 分",
-        "z-ai/glm-5.3-flash-free あと 7 分",
-        "deepseek-v4-flash:free あと 7 分",
-        "mimo-v2.5:free あと 7 分",
+        "mimo-v2.6-flash:free あと 6 分",
+        "z-ai/glm-5.3-flash-free あと 6 分",
+        "deepseek-v4-flash:free あと 6 分",
+        "mimo-v2.5:free あと 6 分",
         "google/gemma-4-31b-it あと 19 分",
         "deepseek/deepseek-v4.1-flash-1214-free あと 19 分",
         "nemotron-3-ultra-550b-a55b:free あと 299 分",
         "gpt-oss-120b:free あと 299 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 300 分",
-        "mistral-small-4-119b-2603:free あと 300 分",
-        "gemini-robotics-er-2-preview あと 300 分",
-        "gemini-3.1-flash-lite あと 300 分",
-        "gemini-4-hydrogen あと 301 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 299 分",
+        "mistral-small-4-119b-2603:free あと 299 分",
+        "gemini-robotics-er-2-preview あと 299 分",
+        "gemini-3.1-flash-lite あと 299 分",
+        "gemini-4-hydrogen あと 300 分",
         "gemini-3-flash-preview あと 312 分",
         "gemini-3.6-flash あと 312 分",
         "gemini-3.7-flash あと 312 分",
         "gemini-4-helium あと 312 分",
         "gemini-3.5-flash あと 312 分",
         "gemini-helium あと 312 分",
-        "gpt-6-luna あと 659 分",
+        "gpt-6-luna あと 658 分",
         "@cf/qwen/qwen3.8-27b あと 912 分",
         "@cf/meta/llama-4-scout-17b-16e-instruct あと 912 分",
         "prime-intellect/intellect-4:free あと 912 分",
@@ -11913,7 +11913,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798015675051,
+            "updatedAt": 1798015735058,
             "workspaceKind": "EXECUTOR",
             "models": "gemma-4-26b-a4b-it=8484/1",
             "trace": "→ list_dir {\\\"path\\\":\\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ ai/ analysis/ ci/ config/ coverage_html/ dashboards/ data/ docs/ emotion/ emotions/ event/ executor:/ helpers/ investigation/ logs/ notes/ patte〔以下は記録係が省略〕",
