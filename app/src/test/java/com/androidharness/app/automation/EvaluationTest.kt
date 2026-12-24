@@ -112,4 +112,20 @@ class EvaluationTest {
         val r = Evaluation.risk(ps)["OUTPUT_LOOP"]!!.jsonObject
         assertEquals("2", r.at("falseAlarms").v()); assertEquals("1", r.at("missed").v()); assertEquals("33.3", r.at("precision").v())
     }
+
+    @Test fun taskSizeComparesBigAndNormalTasks() {
+        fun task(id: String, title: String) = com.androidharness.app.data.db.WorkTaskEntity(id = id, title = title, progressState = "完了", createdAt = 0, updatedAt = 0,
+            verificationMethod = """{"checks":[{"type":"file_exists","path":"a.py"},{"type":"command","command":"python3 a.py"}]}""")
+        val runs = listOf(
+            RunEventEntity("r1", "a", "s-a", now - 900, now - 800, "paused", "Token limit reached", "m1"),
+            RunEventEntity("r2", "b", "s-b", now - 750, now - 650, "completed", null, "m1"),
+            RunEventEntity("r3", "c", "s-c", now - 750, now - 650, "completed", null, "m1"),
+        )
+        val tasks = listOf(task("a", "統合テストの実装"), task("b", "テストの追加"), task("c", "調査メモ"))
+        val ts = Evaluation.build(input().copy(runs = runs, tasks = tasks)).at("windows", "24h", "taskSize")
+        assertEquals("1", ts.at("big")["n"]!!.jsonPrimitive.content)
+        assertEquals("2", ts.at("normal")["n"]!!.jsonPrimitive.content)
+        assertEquals("2.0", ts.at("big", "checks").v())
+        assertEquals("1/2", ts["bigRateByWord"]!!.jsonObject["テスト"]!!.jsonPrimitive.content)
+    }
 }

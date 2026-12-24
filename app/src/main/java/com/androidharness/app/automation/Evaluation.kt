@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.put
 
 /**
@@ -126,6 +127,7 @@ object Evaluation {
             put("learning", learning(ex, i.errors, i.retrievals))
             put("improvement", improvement(i, from))
             put("parallel", parallel(rn, i.tasks))
+            put("taskSize", taskSize(rn, us, i.tasks))
         }
     }
 
@@ -544,6 +546,47 @@ object Evaluation {
     }
 
     /** 2.7 並列：実行の履歴から、実行時間の合計と実際の経過時間（重なりを 1 回に数える）。依存の守り。 */
+    /** 大きい作業の目印に使う語（題名・目的に含むか）。 */
+    private val SIZE_WORDS = listOf("テスト", "スクリプト", "ツール", "調査", "分析", "実装", "統合", "設計", "レポート", "試作", "CI", "自動化", "確認", "仕組み", "モジュール", "完了確認")
+
+    /**
+     * 12/24 21:35：トークンの上限での中断が 24h で 51 回・727 分・7400 万トークンと中断の中で最大。止まってから分ける（splitHeavy）だけでなく
+     * 始める前に分けたいが、見積もり（Predictor）の的中が低く、何が大きい作業の目印になるかが記録で分からない。
+     * 大きかった作業（上限で止まった・合計 100 万トークン以上）と、ふつうに完了した作業で、確認の数・題名と目的の長さ・語の有無を比べる。
+     */
+    fun taskSize(rn: List<RunEventEntity>, us: List<UsageEventEntity>, tasks: List<WorkTaskEntity>) = buildJsonObject {
+        if (rn.isEmpty()) { put("note", "実行の履歴が無い"); return@buildJsonObject }
+        val bySession = us.groupBy { it.sessionId }
+        fun tok(r: RunEventEntity) = bySession[r.sessionId].orEmpty().filter { it.createdAt in r.startedAt..r.endedAt }.sumOf { it.inputTokens + it.outputTokens }
+        val byId = tasks.associateBy { it.id }
+        val byTask = rn.groupBy { it.taskId }.mapValues { (_, v) -> v.sortedBy { it.startedAt } }
+        val big = mutableListOf<WorkTaskEntity>(); val normal = mutableListOf<WorkTaskEntity>()
+        for ((id, v) in byTask) {
+            val t = byId[id] ?: continue
+            val total = v.sumOf(::tok)
+            if (v.any { it.reason == com.androidharness.app.agent.TaskBudget.TOKEN_LIMIT } || total >= 1_000_000) big += t
+            else if (v.last().status == "completed") normal += t
+        }
+        fun group(ts: List<WorkTaskEntity>) = buildJsonObject {
+            val specs = ts.map { com.androidharness.app.agent.CompletionVerifier.parse(it.verificationMethod) }
+            put("n", ts.size)
+            put("checks", ratio(specs.sumOf { it?.checks?.size ?: 0 }.toDouble(), ts.size, "集計", "件"))
+            put("commandChecks", ratio(specs.sumOf { s -> s?.checks?.count { it.type == "command" } ?: 0 }.toDouble(), ts.size, "集計", "件"))
+            put("titleChars", ratio(ts.sumOf { it.title.length }.toDouble(), ts.size, "集計", "文字"))
+            put("purposeChars", ratio(ts.sumOf { it.purpose.orEmpty().length }.toDouble(), ts.size, "集計", "文字"))
+        }
+        put("big", group(big))
+        put("normal", group(normal))
+        put("bigRateByWord", buildJsonObject {
+            SIZE_WORDS.map { w -> val b = big.count { w in it.title + it.purpose.orEmpty() }; val n = normal.count { w in it.title + it.purpose.orEmpty() }; Triple(w, b, n) }
+                .filter { (_, b, n) -> b + n >= 3 }
+                .sortedByDescending { (_, b, n) -> b.toDouble() / (b + n) }
+                .forEach { (w, b, n) -> put(w, "${b}/${b + n}") }
+        })
+        put("bigExamples", buildJsonArray { big.take(5).forEach { add(it.title.take(40)) } })
+        put("note", "大きい＝トークンの上限で止まった回がある、または合計 100 万トークン以上。ふつう＝それ以外で最後の回が完了。語は題名と目的に含むか（大きい件数/両方の件数）")
+    }
+
     fun parallel(rn: List<RunEventEntity>, tasks: List<WorkTaskEntity>) = buildJsonObject {
         if (rn.isEmpty()) { put("note", "実行の履歴はこの版から記録（それより前は未取得）"); return@buildJsonObject }
         val sum = rn.sumOf { it.endedAt - it.startedAt }
