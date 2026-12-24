@@ -251,6 +251,16 @@ object Evaluation {
                 add(buildJsonObject {
                     put("reason", k); put("tasks", v.size); put("tokens", v.sumOf { it.tokens }); put("minutes", v.sumOf { it.minutes })
                     put("examples", buildJsonArray { v.take(2).forEach { add(JsonPrimitive(it.title.take(40))) } })
+                    // 12/24 19:40：「再開が 3 回完了しなかった（実行中の予期しない失敗）」が 27 作業・3000 万トークンで最多だが、
+                    // 最後の記録は再開の打ち切りだけで、その前に何で止まっていたか（返答の繰り返し・トークンの上限など）が分からない。
+                    // その作業の最後より前の誤りの記録を種類＋原因の要約でまとめ、作業数の多い順に 3 件出す。
+                    val ids = v.map { it.taskId }.toSet()
+                    put("priorErrors", buildJsonObject {
+                        er.filter { it.taskId in ids && it.id != lastErr[it.taskId]?.id }
+                            .groupBy { it.errorClass + "|" + SelfDiagnosisCause.of(it.message) }
+                            .entries.sortedByDescending { e -> e.value.mapNotNull { it.taskId }.toSet().size }.take(3)
+                            .forEach { (c, r) -> put(c.take(80), r.mapNotNull { it.taskId }.toSet().size) }
+                    })
                 })
             }
     }
