@@ -503,6 +503,8 @@ object Evaluation {
         val causeOf = { e: ErrorRecordEntity -> e.errorClass + "|" + SelfDiagnosisCause.of(e.message) }
         val injected = rets.filter { it.injected.length > 2 }.map { it.taskId }.toSet()
         var exposed = 0; var recurred = 0; var expWith = 0; var recWith = 0; var expWo = 0; var recWo = 0
+        // 12/24 22:40 定期点検：再発率は記憶あり 9.1%・なし 10.8% でほとんど差が無い。どの原因が記憶を渡してもまた起きるのかを見分ける。
+        val byCause = mutableMapOf<String, IntArray>() // [再発 計, 再発 記憶あり, 再発 記憶なし]
         for (e in ex) {
             val start = e.createdAt - e.minutes * 60_000L
             val known = fails.filter { it.taskId != e.taskId && it.occurredAt < start && catOf[it.taskId] == e.category }.map(causeOf).toSet()
@@ -511,6 +513,10 @@ object Evaluation {
             val mine = fails.filter { it.taskId == e.taskId }.map(causeOf).toSet()
             val again = mine.any { it in known }
             if (again) recurred++
+            for (c in mine.filter { it in known }) {
+                val a = byCause.getOrPut(c.take(100)) { IntArray(3) }
+                a[0]++; if (e.taskId in injected) a[1]++ else a[2]++
+            }
             if (e.taskId in injected) { expWith++; if (again) recWith++ } else { expWo++; if (again) recWo++ }
         }
         put("tasksFacingKnownFailure", metric(exposed, ex.size, "集計", "件"))
@@ -518,6 +524,11 @@ object Evaluation {
         put("recurredWithMemory", rate(recWith, expWith, "推定"))
         put("recurredWithoutMemory", rate(recWo, expWo, "推定"))
         put("failuresRecorded", metric(fails.size, null, "実測", "件"))
+        put("recurredCauses", buildJsonArray {
+            byCause.entries.sortedByDescending { it.value[0] }.take(8).forEach { (c, a) ->
+                add(buildJsonObject { put("cause", c); put("tasks", a[0]); put("withMemory", a[1]); put("withoutMemory", a[2]) })
+            }
+        })
         put("note", "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定")
     }
 
