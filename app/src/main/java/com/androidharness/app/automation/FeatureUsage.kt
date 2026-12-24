@@ -48,4 +48,7 @@ object FeatureUsage {
     const val MODEL_AVOID_HARNESS_AUTO = "modelAvoidHarnessAuto"
     const val MODEL_AVOID_OTHER = "modelAvoidOther"
     const val MODEL_AVOID_ERROR = "modelAvoidError"
+    // 打ち切りの多いモデルの後回し（12/25：打ち切り 94 回中 67 回が 1 つのモデル）
+    const val MODEL_LOOP_PRONE_SKIPPED = "modelLoopProneSkipped"
+    const val MODEL_LOOP_PRONE_KEPT = "modelLoopProneKept"
 }

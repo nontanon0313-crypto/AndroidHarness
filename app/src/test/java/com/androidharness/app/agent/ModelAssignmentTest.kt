@@ -46,4 +46,20 @@ class ModelAssignmentTest {
         assertEquals(com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_HARNESS_AUTO, ModelAvoid.startKind(av, "h", "auto", false, true))
         assertEquals(com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_OTHER, ModelAvoid.startKind(av, "p3", "glm", false, false))
     }
+
+    @Test fun loopProneModelIsPickedLast() {
+        val loopy = c("loopy", 0.9).copy(loopProne = true)
+        val other = c("other", 0.5, busy = true)
+        assertEquals("other", (ModelAssignment.choose(listOf(loopy, other), false, 0) as ModelAssignment.Choice.Pick).c.model)
+        assertTrue(ModelAssignment.wouldPickLoopProne(listOf(loopy, other), false, 0))
+        // 他に使えるものが無ければ打ち切りの多いモデルでも始める
+        assertEquals("loopy", (ModelAssignment.choose(listOf(loopy, other.copy(available = false)), false, 0) as ModelAssignment.Choice.Pick).c.model)
+    }
+
+    @Test fun loopProneNeedsEnoughRunsAndHighRate() {
+        val runs = List(40) { ("a" to (it < 8)) } + List(100) { ("b" to (it < 2)) } + List(10) { ("c" to (it < 5)) }
+        // 全体 15/150=10%。a は 20%（1.5 倍以上・10% 以上）、b は 2%、c は 50% だが回数不足
+        assertEquals(setOf("a"), ModelAssignment.loopProne(runs))
+        assertTrue(ModelAssignment.loopProne(emptyList()).isEmpty())
+    }
 }

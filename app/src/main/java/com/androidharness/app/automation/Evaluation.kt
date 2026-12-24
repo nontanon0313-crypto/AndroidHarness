@@ -434,6 +434,11 @@ object Evaluation {
                 put("byModel", buildJsonObject {
                     loopRuns.groupBy { it.model ?: "不明" }.entries.sortedByDescending { it.value.size }.take(6).forEach { (k, v) -> put(k, v.size) }
                 })
+                // 12/25：打ち切りの割合をモデルごとに比べるための分母（そのモデルの実行の回数）。
+                put("runsByModel", buildJsonObject {
+                    val all = rn.groupBy { it.model ?: "不明" }
+                    loopRuns.groupBy { it.model ?: "不明" }.entries.sortedByDescending { it.value.size }.take(6).forEach { (k, _) -> put(k, all[k]?.size ?: 0) }
+                })
                 val mins = loopRuns.map { (it.endedAt - it.startedAt) / 60_000 }.sorted()
                 put("runMinutesP50", if (mins.isEmpty()) 0L else mins[(mins.size - 1) / 2])
                 put("runTokensP50", loopRuns.map { tok(it).toLong() }.sorted().let { if (it.isEmpty()) 0L else it[(it.size - 1) / 2] })

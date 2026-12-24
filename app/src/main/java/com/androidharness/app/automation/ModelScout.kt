@@ -244,6 +244,14 @@ class ModelScout(
         return stats.filter { (_, v) -> v.first >= minUses && v.second.toDouble() / v.first < maxSuccess }.keys
     }
 
+    /** 直近 24 時間の実行の記録で、返答の繰り返し・出力のループの打ち切りが多いモデル（12/25 定期点検。[com.androidharness.app.agent.ModelAssignment.loopProne]）。 */
+    suspend fun loopProneModels(now: Long = System.currentTimeMillis()): Set<String> {
+        val dao = KnowledgeBase.dao ?: return emptySet()
+        val rn = runCatching { dao.runEventsSince(now - 24 * 60 * 60_000L) }.getOrDefault(emptyList())
+        return com.androidharness.app.agent.ModelAssignment.loopProne(rn.mapNotNull { r ->
+            r.model?.let { m -> m to r.reason.orEmpty().let { s -> com.androidharness.app.agent.LoopStopSummary.LOOP_REASONS.any { it in s } } } })
+    }
+
     /** 作業の割り振り（MT4）用：モデル名から強さ（経験の初回合格率と名前の規模の見積もりを混ぜたもの）を返す関数。 */
     suspend fun strength(): (String) -> Double { val q = quality(); return { m -> q(m, score(m)) } }
 

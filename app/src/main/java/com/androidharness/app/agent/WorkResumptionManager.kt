@@ -355,21 +355,28 @@ class WorkResumptionManager(
             // 作業の種類ごとの成績で強さを測る（種類の記録が少なければ全体の強さに寄る）。
             val strength = runCatching { c.modelScout.strengthFor(com.androidharness.app.automation.ExperienceRecorder.categorize(task, emptySet())) }.getOrNull()
             val weak = runCatching { c.modelScout.weakModels() }.getOrDefault(emptySet())
+            val loopy = runCatching { c.modelScout.loopProneModels() }.getOrDefault(emptySet())
             val cands = configured.map { cfg ->
                 ModelAssignment.Candidate(cfg.id, cfg.model, strength?.invoke(cfg.model) ?: 0.5,
                     available = ModelAvoid.key(cfg.id, cfg.model) !in avoided &&
                         !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) &&
                         (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank()),
-                    busy = cfg.id in busy, weak = cfg.model in weak)
+                    busy = cfg.id in busy, weak = cfg.model in weak, loopProne = cfg.model in loopy)
             }
             // 難しい作業：前の回で失敗・中断した（やり直し・再開の回数がある）。
             val hard = task.retryCount > 0 || runCatching { c.workTimeline.getResumptionAttemptCount(task.id) }.getOrDefault(0) > 0
             val dp = c.appContext.getSharedPreferences("model_assign", android.content.Context.MODE_PRIVATE)
-            val picked = when (val ch = ModelAssignment.choose(cands, hard, dp.getInt(task.id, 0))) {
+            val defers = dp.getInt(task.id, 0)
+            val wouldLoopy = ModelAssignment.wouldPickLoopProne(cands, hard, defers)
+            val picked = when (val ch = ModelAssignment.choose(cands, hard, defers)) {
                 is ModelAssignment.Choice.Pick -> { dp.edit().remove(task.id).apply(); configured.first { it.id == ch.c.providerId && it.model == ch.c.model } }
                 ModelAssignment.Choice.Defer -> { dp.edit().putInt(task.id, dp.getInt(task.id, 0) + 1).apply(); null }
                 ModelAssignment.Choice.None -> primary
             }
+            // 12/25：打ち切りの多いモデルを後回しにして別のモデルで始めた回・それでも使った回（候補が他に無い）を数える。
+            if (wouldLoopy && picked != null) com.androidharness.app.automation.FeatureUsage.hit(
+                if (picked.model in loopy) com.androidharness.app.automation.FeatureUsage.MODEL_LOOP_PRONE_KEPT
+                else com.androidharness.app.automation.FeatureUsage.MODEL_LOOP_PRONE_SKIPPED)
             // 12/24 20:30 定期点検：返答の繰り返しで打ち切った作業の次の回が同じモデルだったのが 28/77。避けるモデルを覚えているのに
             // どの道で同じモデルに戻るのか（別の提供元の同じモデル・候補が無く選ばれているモデルに戻る・自動の振り分け）を見分ける記録。動作は変えない。
             if (avoided.isNotEmpty() && picked != null) com.androidharness.app.automation.FeatureUsage.hit(
