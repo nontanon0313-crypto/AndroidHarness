@@ -70,10 +70,18 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 @media(max-width:700px){.gname{width:128px;font-size:13px;padding:5px 6px}.gname .sub .span{display:none}.ghead h2{font-size:18px;flex:1 0 100%}.sum{grid-template-columns:100px minmax(0,1fr);gap:12px}.ring svg{width:100px;height:100px}.cnts{grid-template-columns:repeat(4,minmax(0,1fr))}.cnts b{font-size:18px;white-space:nowrap}.cnts span{font-size:12px;white-space:nowrap}.eta{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid light-dark(#e3e5e9,#2c3036);padding-top:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pbar{height:8px;border-radius:4px;background:rgba(127,127,127,.2);margin:6px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:#2e9d5b}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}.gl section{margin:0}
+.gl h2{margin:0 0 6px;font-size:17px}.gl .bigv{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gl .row{display:flex;align-items:center;gap:10px;margin:8px 0}.gl .row .lab{flex:1;min-width:0;font-size:14px}.gl .row .lab b{font-size:18px;font-variant-numeric:tabular-nums}
+.gl .up{color:var(--ok);font-weight:700}.gl .dn{color:var(--ng);font-weight:700}.gl .eq{color:var(--sub)}
+.gl svg.sp{width:110px;height:34px;flex:none}.gl .meter{height:12px;border-radius:99px;background:light-dark(#e3e5e9,#2c3036);overflow:hidden;margin:4px 0 2px}.gl .meter i{display:block;height:100%;background:#2e9e5b}
 </style></head><body><main>
 <div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
 <nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
 <div class="panel" id="p-progress">
+<div class="gl" id="glance"><section><h2>作業効率（日ごと）</h2><div id="g-eff"><p class="small">読み込み中…</p></div></section>
+<section><h2>端末の作業の進み具合</h2><div id="g-dev"><p class="small">読み込み中…</p></div></section>
+<section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
 <section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
 <div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
 <section><h2>現在の作業（開発）</h2><div id="r-now"></div></section>
@@ -195,7 +203,36 @@ function prep(r){
   }
   return rows;
 }
-function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
+
+/* 12/24 利用者「パッと見てわかる形で」：効率の推移・端末の作業・開発の進み具合を最初に並べる。 */
+function spark(vals,goodUp){const v=vals.map(x=>x==null?NaN:x),ok=v.filter(x=>!isNaN(x));if(ok.length<2)return'';const mn=Math.min(...ok),mx=Math.max(...ok),w=110,h=34,n=v.length;
+  const pts=v.map((x,i)=>isNaN(x)?null:[4+i*(w-8)/(n-1),h-4-(mx===mn?0.5:(x-mn)/(mx-mn))*(h-8)]).filter(Boolean);
+  const last=pts[pts.length-1];return `<svg class="sp" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="var(--acc)"/></svg>`}
+function trend(cur,prev,goodUp,unit,fmt){if(cur==null)return'<span class="eq">－</span>';const f=fmt||(x=>x);if(prev==null)return`<b>${f(cur)}${unit}</b>`;
+  const d=cur-prev,good=goodUp?d>0:d<0,tiny=Math.abs(d)<(Math.abs(prev)*0.03+1e-9);
+  return `<b>${f(cur)}${unit}</b> <span class="${tiny?'eq':good?'up':'dn'}">${tiny?'→ 横ばい':(d>0?'↑':'↓')+' '+(good?'良くなった':'悪くなった')}</span> <span class="small">（前日 ${f(prev)}${unit}）</span>`}
+function parseEff(line){const m=line.match(/^(\d+\/\d+) 完了 (\d+)\/(\d+)・初回合格 (\d+)%・同時 平均 ([\d.]+|－) 最大 (\d+).*?成功 1 件 (\d+|－)k? トークン・止まり (\d+) 分/);
+  if(!m)return null;return{day:m[1],done:+m[2],all:+m[3],fp:+m[4],conc:m[5]==='－'?null:+m[5],tok:m[7]==='－'?null:+m[7],stall:+m[8]}}
+async function drawGlance(){let d;try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){$('g-eff').innerHTML='<p class="small">端末の記録を読めませんでした</p>';return}
+  const days=(d.efficiency||[]).map(parseEff).filter(Boolean).reverse().slice(-7),t=days[days.length-1],y=days[days.length-2];
+  const col=k=>days.map(x=>x[k]);
+  const rows=[['1 回目で合格する割合','fp',true,'%'],['合格 1 件のトークン','tok',false,'k'],['1 日に完了した作業','done',true,' 件'],['同時に動いた数（平均）','conc',true,''],['止まっていた時間','stall',false,' 分']];
+  const b=(d.bench||[])[0],bp=(d.bench||[])[1];
+  $('g-eff').innerHTML=(t?rows.map(([l,k,up,u])=>`<div class="row"><div class="lab">${l}<br>${trend(t[k],y?y[k]:null,up,u)}</div>${spark(col(k),up)}</div>`).join(''):'<p class="small">まだ記録がありません</p>')+
+    (b?`<div class="row"><div class="lab">定期評価（同じ 6 問）<br><b>${b.passed}/${b.problems} 合格</b>・1 回目で ${b.firstPass}・${Math.round(b.tokens/1000)}k トークン・平均 ${b.minutesToPassAvg} 分${bp?` <span class="small">（前回 ${bp.passed}/${bp.problems}・${Math.round(bp.tokens/1000)}k・${bp.minutesToPassAvg} 分）</span>`:''}</div></div>`:'')+
+    `<p class="small">今日の値は途中経過（${esc((d.generatedAt||'').slice(5,16).replace('T',' '))} 時点）。線は直近 ${days.length} 日、点が今日。</p>`;
+  const mids=(d.goals||[]).filter(x=>x.startsWith('GOAL_MID ')),md=mids.filter(x=>x.split(' ')[2]==='完了').length;
+  const pctM=mids.length?Math.round(100*md/mids.length):0;
+  $('g-dev').innerHTML=`<div class="lab">中期目標の完了</div><div class="bigv">${md} / ${mids.length}</div><div class="meter"><i style="width:${pctM}%"></i></div><div class="small">${pctM}%</div>`+
+    (t?`<div class="row"><div class="lab">今日の作業<br><b>${t.done} 件完了</b> <span class="small">／ ${t.all} 件（残りは進行中・待ち・失敗）</span></div>${spark(col('done'),true)}</div>`:'')+
+    `<p class="small">ハーネスが自分で立てた目標の作業。ハーネス本体のコードは変えないので、「ハーネス開発の進み具合」には数えない。</p>`;
+  drawGlanceRoad()}
+function drawGlanceRoad(){if(!RD){return}const its=(RD.items||[]).filter(x=>x.kind!=='フェーズ'),isR=x=>(x.phase||'').startsWith('反省');
+  const grp=(l)=>({done:l.filter(x=>x.state==='完了').length,tot:l.length,wait:l.filter(x=>x.state==='実行中'&&/端末確認待ち/.test(x.note||'')).length});
+  const a=grp(its.filter(x=>!isR(x))),r=grp(its.filter(isR));
+  const bar=(g,l)=>`<div class="lab" style="margin-top:8px">${l}</div><div class="row"><div class="lab"><b>${g.done} / ${g.tot}</b> 完了${g.wait?` <span class="small">・端末確認待ち ${g.wait}</span>`:''}</div></div><div class="meter"><i style="width:${g.tot?Math.round(100*g.done/g.tot):0}%"></i></div>`;
+  $('g-road').innerHTML=bar(a,'予定の機能（フェーズ 1〜8）')+bar(r,'反省と改善（問題が起きるたびに足す）')+`<p class="small">私（Claude Code）がハーネス本体を直す・作る項目。端末の記録で動作を確かめてから完了にする。</p>`}
+function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
 function drawRoad(){
   if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
   if(OPEN===null)OPEN=new Set(rows.filter(p=>p.children&&p.state!=='完了').map(p=>p.name));
@@ -314,6 +351,6 @@ async function load(){
     $('limits').textContent=(d.modelLimits||'').slice(0,300);
   }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
 }
-load();loadExt();loadRoad();setInterval(()=>{load();loadRoad()},60000);
+load();loadExt();loadRoad();drawGlance();setInterval(()=>{load();loadRoad();drawGlance()},60000);
 }
 </script></body></html>
