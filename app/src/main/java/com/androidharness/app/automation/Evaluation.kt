@@ -456,6 +456,37 @@ object Evaluation {
                 put("runMinutesP50", if (mins.isEmpty()) 0L else mins[(mins.size - 1) / 2])
                 put("runTokensP50", loopRuns.map { tok(it).toLong() }.sorted().let { if (it.isEmpty()) 0L else it[(it.size - 1) / 2] })
             })
+            // 12/25 04:40：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」が 26→33 作業・2800 万トークン・5745 分に増えた。
+            // 再開の回数は完了でしか 0 に戻らないため、混雑・実行用アプリの応答なし・トークンの上限など一時的な止まりでも
+            // 3 回の枠を使い切っている疑いがある。打ち切りで失敗にした作業ごとに、最後に完了した回より後の止まり方を出し、
+            // 一時的な止まりが枠を使ったのか、同じ打ち切り（ループ）を繰り返したのかを見分ける（推測で直さないため、先に記録）。
+            val cbIds = er.filter { it.taskId != null && it.message.contains("回完了しなかったため自動再開を停止") }.mapNotNull { it.taskId }.toSet()
+            put("circuitTasks", buildJsonObject {
+                val tails = cbIds.mapNotNull { id -> byTask[id]?.let { v -> val i = v.indexOfLast { it.status == "completed" }; v.drop(i + 1) } }.filter { it.isNotEmpty() }
+                fun kind(r: RunEventEntity): String {
+                    val s = r.reason.orEmpty().lowercase()
+                    return when {
+                        isLoop(r) -> "ループの打ち切り"
+                        r.reason == com.androidharness.app.agent.TaskBudget.TOKEN_LIMIT -> "トークンの上限"
+                        "high demand" in s || "overloaded" in s || "rate limit" in s || "429" in s -> "混雑・利用制限"
+                        "実行用アプリが応答しません" in s || "stream stalled" in s || "connection" in s || "timeout" in s || "timed out" in s -> "通信・実行用アプリ"
+                        "reasoning without producing" in s || "no output" in s -> "空の返答"
+                        else -> "その他"
+                    }
+                }
+                put("n", cbIds.size)
+                put("withRuns", tails.size)
+                put("tailRuns", tails.sumOf { it.size })
+                put("tailRunsByKind", buildJsonObject { tails.flatten().groupBy(::kind).entries.sortedByDescending { it.value.size }.forEach { (k, v) -> put(k, v.size) } })
+                put("tasksAllLoop", tails.count { t -> t.all(::isLoop) })
+                put("tasksWithTransient", tails.count { t -> t.any { kind(it) in setOf("混雑・利用制限", "通信・実行用アプリ", "空の返答") } })
+                put("tasksWithTokenLimit", tails.count { t -> t.any { kind(it) == "トークンの上限" } })
+                put("tasksSameModelAll", tails.count { t -> t.size > 1 && t.mapNotNull { it.model }.toSet().size == 1 })
+                put("patterns", buildJsonObject {
+                    tails.groupBy { t -> t.takeLast(3).joinToString("→") { kind(it) } }.entries.sortedByDescending { it.value.size }.take(6).forEach { (k, v) -> put(k, v.size) }
+                })
+                put("note", "最後に完了した回より後の止まり方（24h の実行の履歴の範囲だけ）。一時的な止まり＝混雑・利用制限・通信・実行用アプリ・空の返答")
+            })
         }
         // 12/24 利用者「効率の改善を最優先で」：完了以外で終わった回（中断 471 回 / 1199 回）の理由の内訳。数字は # にまとめ、多い順に 15 件。
         put("pauseReasons", buildJsonArray {
