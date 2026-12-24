@@ -170,4 +170,27 @@ class EvaluationTest {
         assertEquals("1", t["stalledRetryDue"]!!.jsonPrimitive.content)
         assertEquals("1", t["stalledNoTask"]!!.jsonPrimitive.content)
     }
+
+    @Test fun providerLoad_countsCongestionByOverlap() {
+        val runs = listOf(
+            RunEventEntity("r1", "a", "s1", 0, 100, "completed", null, "m"),
+            RunEventEntity("r2", "b", "s2", 10, 50, "paused", "This model is currently experiencing high demand", "m"),
+            RunEventEntity("r3", "c", "s3", 200, 300, "completed", null, "m"),
+            RunEventEntity("r4", "d", "s4", 210, 260, "paused", "x", "m2"),
+        )
+        val us = listOf(
+            UsageEventEntity(sessionId = "s1", providerName = "P", model = "m", inputTokens = 1, outputTokens = 1, createdAt = 5),
+            UsageEventEntity(sessionId = "s2", providerName = "P", model = "m", inputTokens = 1, outputTokens = 1, createdAt = 20),
+            UsageEventEntity(sessionId = "s3", providerName = "P", model = "m", inputTokens = 1, outputTokens = 1, createdAt = 205),
+            UsageEventEntity(sessionId = "s4", providerName = "Q", model = "m2", inputTokens = 1, outputTokens = 1, createdAt = 215),
+        ).groupBy { it.sessionId }
+        val o = Evaluation.providerLoad(runs, us)
+        val b = o["byOverlap"]!!.jsonObject
+        assertEquals(3, b["0"]!!.jsonObject["runs"]!!.jsonPrimitive.content.toInt())
+        assertEquals(0, b["0"]!!.jsonObject["congestion"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1, b["1"]!!.jsonObject["congestion"]!!.jsonPrimitive.content.toInt())
+        val p = o["byProvider"]!!.jsonArray.first().jsonObject
+        assertEquals("P", p["provider"]!!.jsonPrimitive.content)
+        assertEquals(2, p["peakConcurrent"]!!.jsonPrimitive.content.toInt())
+    }
 }

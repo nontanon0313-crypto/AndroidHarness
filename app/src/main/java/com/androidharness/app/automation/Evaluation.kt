@@ -491,6 +491,10 @@ object Evaluation {
                 put("note", "最後に完了した回より後の止まり方（24h の実行の履歴の範囲だけ）。一時的な止まり＝混雑・利用制限・通信・実行用アプリ・空の返答")
             })
         }
+        // 12/25 MT5（提供元ごとの同時実行の上限）：上限を入れる前に、同じ提供元を同時に使う作業が多いほど混雑・利用制限で止まるのかを確かめる。
+        // 1 回の実行の提供元は、その実行の時間内の呼び出しの記録で最も多い提供元。始めたときに同じ提供元で動いていた他の実行の数ごとに、
+        // 混雑・利用制限で終わった割合を出す（差が無ければ上限は効かないので入れない）。
+        put("providerLoad", providerLoad(rn, bySession))
         // 12/24 利用者「効率の改善を最優先で」：完了以外で終わった回（中断 471 回 / 1199 回）の理由の内訳。数字は # にまとめ、多い順に 15 件。
         put("pauseReasons", buildJsonArray {
             rn.filter { it.status != "completed" }.groupBy { (it.reason ?: "理由なし").replace(Regex("[0-9a-f]{7,}|\\d+"), "#").take(80) }
@@ -503,6 +507,46 @@ object Evaluation {
         val needUser = er.filter { it.errorClass == "NEEDS_USER_DECISION" }.mapNotNull { it.taskId }.toSet()
         val interrupted = byTask.filter { (_, v) -> v.dropLast(1).any { it.status != "completed" } || (v.size > 1 && v.first().status != "completed") }
         put("autonomousRecovery", rate(interrupted.count { (id, v) -> v.last().status == "completed" && id !in needUser }, interrupted.size, "実測"))
+    }
+
+    /** 混雑・利用制限で終わった回か（429・high demand・overloaded・rate limit）。 */
+    fun isCongestion(r: RunEventEntity): Boolean = r.status != "completed" && r.reason.orEmpty().lowercase().let { s ->
+        "high demand" in s || "overloaded" in s || "rate limit" in s || "429" in s || "too many requests" in s }
+
+    /** 提供元ごとの同時実行と混雑の関係（MT5 の前の記録）。 */
+    fun providerLoad(rn: List<RunEventEntity>, bySession: Map<String, List<UsageEventEntity>>): JsonObject = buildJsonObject {
+        fun provider(r: RunEventEntity): String = bySession[r.sessionId].orEmpty().filter { it.createdAt in r.startedAt..r.endedAt }
+            .groupingBy { it.providerName }.eachCount().maxByOrNull { it.value }?.key ?: "不明"
+        val withP = rn.map { it to provider(it) }
+        val known = withP.filter { it.second != "不明" }
+        // 始めたときに同じ提供元で動いていた他の実行の数（0・1・2・3 以上）。
+        fun overlap(r: RunEventEntity, p: String) = known.count { (o, op) -> op == p && o.id != r.id && o.startedAt <= r.startedAt && o.endedAt > r.startedAt }
+        val buckets = known.groupBy { (r, p) -> overlap(r, p).coerceAtMost(3) }
+        put("byOverlap", buildJsonObject {
+            for (k in 0..3) {
+                val v = buckets[k].orEmpty()
+                put(if (k == 3) "3以上" else k.toString(), buildJsonObject {
+                    put("runs", v.size); put("congestion", v.count { isCongestion(it.first) })
+                    put("congestionRate", if (v.isEmpty()) 0.0 else Math.round(v.count { isCongestion(it.first) } * 1000.0 / v.size) / 10.0)
+                })
+            }
+        })
+        put("byProvider", buildJsonArray {
+            withP.groupBy { it.second }.entries.sortedByDescending { it.value.size }.take(8).forEach { (p, v) ->
+                val rs = v.map { it.first }
+                // 同じ提供元で同時に動いた実行の最大数（開始と終了の並びを順に数える）。
+                val ev = rs.flatMap { listOf(it.startedAt to 1, it.endedAt to -1) }.sortedWith(compareBy({ it.first }, { it.second }))
+                var cur = 0; var peak = 0
+                for ((_, d) in ev) { cur += d; if (cur > peak) peak = cur }
+                add(buildJsonObject {
+                    put("provider", p); put("runs", rs.size); put("peakConcurrent", peak)
+                    put("congestion", rs.count(::isCongestion))
+                    put("congestionMinutes", rs.filter(::isCongestion).sumOf { it.endedAt - it.startedAt } / 60_000)
+                })
+            }
+        })
+        put("unknownProvider", withP.size - known.size)
+        put("note", "提供元は実行の時間内の呼び出しの記録で最も多いもの（呼び出しが無い回は不明）。byOverlap は始めたときに同じ提供元で動いていた他の実行の数ごとの、混雑・利用制限で終わった割合")
     }
 
     /** 2.2 目的の達成：完了の根拠（確認の合格）と、完了後の不具合（完了後にまた確認・実行された）。目的そのものは未検証。 */
