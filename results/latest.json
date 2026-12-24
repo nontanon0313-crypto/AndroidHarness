@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-25T08:22:32.889532+09:00",
+    "generatedAt": "2026-12-25T08:22:37.207083+09:00",
     "appSha": "14fb3f2",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 500,
     "learned": 853,
     "health": {
-        "lastTick": 1798154551580,
+        "lastTick": 1798154555819,
         "lastClean": 1798092797500,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 13 件・診断ファイル 0 件を削除",
         "notes": [
@@ -274,7 +274,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798154553745,
+        "generatedAt": 1798154557831,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -952,7 +952,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 9.7,
-                        "n": 105,
+                        "n": 106,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2775,7 +2775,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.6,
-                        "n": 800,
+                        "n": 801,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4739,7 +4739,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1193,
+                        "n": 1194,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6703,7 +6703,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1193,
+                        "n": 1194,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -8667,7 +8667,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1193,
+                        "n": 1194,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -15090,21 +15090,21 @@
         "nvidia/nemotron-3.5-lightning:free あと 36 分",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 36 分",
         "recursive/flint-v1.1:free あと 36 分",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 37 分",
-        "@cf/zai-org/glm-4.7-flash あと 37 分",
-        "@cf/qwen/qwen3.8-27b あと 38 分",
-        "@cf/google/gemma-4-26b-a4b-it あと 38 分",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 38 分",
-        "@cf/openai/gpt-oss-20b あと 38 分",
-        "@cf/daily-co/phonellm-mini-alpha-2 あと 38 分",
-        "@cf/meta/llama-4-scout-17b-16e-instruct あと 38 分",
-        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 38 分",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 36 分",
+        "@cf/zai-org/glm-4.7-flash あと 36 分",
+        "@cf/qwen/qwen3.8-27b あと 37 分",
+        "@cf/google/gemma-4-26b-a4b-it あと 37 分",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 37 分",
+        "@cf/openai/gpt-oss-20b あと 37 分",
+        "@cf/daily-co/phonellm-mini-alpha-2 あと 37 分",
+        "@cf/meta/llama-4-scout-17b-16e-instruct あと 37 分",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 37 分",
         "google/gemma-4-31b-it:free あと 43 分",
         "prime-intellect/intellect-4:free あと 45 分",
         "z-ai/glm-5.3:free あと 45 分",
-        "qwen/qwen3.8-27b あと 46 分",
+        "qwen/qwen3.8-27b あと 45 分",
         "liquid/lfm-3-1.7b:free あと 58 分",
-        "openai/gpt-oss-safeguard-20b あと 189 分",
+        "openai/gpt-oss-safeguard-20b あと 188 分",
         "nvidia/nemotron-3-ultra-550b-a55b:free あと 214 分",
         "nemotron-3-ultra-550b-a55b:free あと 220 分",
         "gpt-oss-120b:free あと 220 分",
@@ -15120,7 +15120,7 @@
         "gemini-3-flash-preview あと 509 分",
         "gemini-3.6-flash あと 590 分",
         "gemini-3.5-flash あと 590 分",
-        "gpt-6-luna あと 687 分",
+        "gpt-6-luna あと 686 分",
         "z-ai/glm-5.3-flash-free あと 737 分"
     ],
     "featureUsage": {
@@ -15622,6 +15622,54 @@
             "errors": []
         },
         {
+            "id": "auto-6e82525e",
+            "title": "時間進行と資源再生の最小モジュール",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 3,
+            "updatedAt": 1798154650131,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=914445/47, thinkingmachines/inkling-2-mini=27123/1",
+            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | head -10\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | tail -5\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la simulation/time_resources.py tests/test_time_resources.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 1402 Dec 25 06:44 simulation/time_resources.py\\n-rw-------. 1 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"Create simulation/time_resources.py with tick() function\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"Create tests/test_time_resources.py with unit tests\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"comple〔以下は記録係が省略〕\n← todo_write Task list updated (3/3 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | grep \\\\\\\"OK\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.1s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [
+                "command=python3 -m unittest tests/test_time_resources.py\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=391件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
+            ],
+            "errors": [
+                {
+                    "at": 1798145608133,
+                    "stage": "実行",
+                    "class": "EXCEPTION",
+                    "exitCode": null,
+                    "message": "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました"
+                }
+            ]
+        },
+        {
+            "id": "auto-8bbc52b1",
+            "title": "行動ログのデータ構造定義（クラス作成）",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 3,
+            "updatedAt": 1798154649391,
+            "workspaceKind": "EXECUTOR",
+            "models": "gemma-4-26b-a4b-it=8618/1, nvidia/nemotron-3.5-lightning-30b-a3b=180805/14",
+            "trace": "← file_info path: scripts/sim_test/action_log.py type: file size_bytes: 437 is_empty: false line_count: 11 trailing_newline: present [took 0.1s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ read_file {\\\"path\\\": \\\"scripts/sim_test/action_log.py\\\"}\n← read_file 1\tclass ActionLog: 2\t    \"\"\"Minimum data structure to record what the agent did.\"\"\" 3\t 4\t    def __init__(self, timestamp: str, action: str, target: str, result: str): 5\t        self.timestamp = times〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from scripts.sim_test.action_log import ActionLog; print('Success')\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Success\" [took 0.2s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ read_file {\\\"path\\\": \\\"scripts/sim_test/action_log.py\\\"}\n← read_file 1\tclass ActionLog: 2\t    \"\"\"Minimum data structure to record what the agent did.\"\"\" 3\t 4\t    def __init__(self, timestamp: str, action: str, target: str, result: str): 5\t        self.timestamp = times〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from scripts.sim_test.action_log import ActionLog; print('Success')\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Success\" [took 0.3s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
+            "children": [],
+            "verifications": [
+                "command=python3 -c \"from scripts.sim_test.action_log import ActionLog; print('Success')\"\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=391件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
+            ],
+            "errors": [
+                {
+                    "at": 1798148318093,
+                    "stage": "実行",
+                    "class": "EXCEPTION",
+                    "exitCode": null,
+                    "message": "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました"
+                }
+            ]
+        },
+        {
             "id": "auto-03e94cf0",
             "title": "報酬計算の最小ロジック作成",
             "state": "進行中",
@@ -15704,54 +15752,6 @@
                 "command=./run_ci.sh\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=391件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
             ],
             "errors": []
-        },
-        {
-            "id": "auto-6e82525e",
-            "title": "時間進行と資源再生の最小モジュール",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 3,
-            "updatedAt": 1798154630125,
-            "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=914445/47, thinkingmachines/inkling-2-mini=27123/1",
-            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | head -10\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | tail -5\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la simulation/time_resources.py tests/test_time_resources.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 1402 Dec 25 06:44 simulation/time_resources.py\\n-rw-------. 1 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"Create simulation/time_resources.py with tick() function\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"Create tests/test_time_resources.py with unit tests\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"comple〔以下は記録係が省略〕\n← todo_write Task list updated (3/3 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | grep \\\\\\\"OK\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.1s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [
-                "command=python3 -m unittest tests/test_time_resources.py\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=391件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
-            ],
-            "errors": [
-                {
-                    "at": 1798145608133,
-                    "stage": "実行",
-                    "class": "EXCEPTION",
-                    "exitCode": null,
-                    "message": "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました"
-                }
-            ]
-        },
-        {
-            "id": "auto-8bbc52b1",
-            "title": "行動ログのデータ構造定義（クラス作成）",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 3,
-            "updatedAt": 1798154629383,
-            "workspaceKind": "EXECUTOR",
-            "models": "gemma-4-26b-a4b-it=8618/1, nvidia/nemotron-3.5-lightning-30b-a3b=180805/14",
-            "trace": "← file_info path: scripts/sim_test/action_log.py type: file size_bytes: 437 is_empty: false line_count: 11 trailing_newline: present [took 0.1s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ read_file {\\\"path\\\": \\\"scripts/sim_test/action_log.py\\\"}\n← read_file 1\tclass ActionLog: 2\t    \"\"\"Minimum data structure to record what the agent did.\"\"\" 3\t 4\t    def __init__(self, timestamp: str, action: str, target: str, result: str): 5\t        self.timestamp = times〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from scripts.sim_test.action_log import ActionLog; print('Success')\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Success\" [took 0.2s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ read_file {\\\"path\\\": \\\"scripts/sim_test/action_log.py\\\"}\n← read_file 1\tclass ActionLog: 2\t    \"\"\"Minimum data structure to record what the agent did.\"\"\" 3\t 4\t    def __init__(self, timestamp: str, action: str, target: str, result: str): 5\t        self.timestamp = times〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from scripts.sim_test.action_log import ActionLog; print('Success')\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Success\" [took 0.3s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
-            "children": [],
-            "verifications": [
-                "command=python3 -c \"from scripts.sim_test.action_log import ActionLog; print('Success')\"\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=391件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
-            ],
-            "errors": [
-                {
-                    "at": 1798148318093,
-                    "stage": "実行",
-                    "class": "EXCEPTION",
-                    "exitCode": null,
-                    "message": "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました"
-                }
-            ]
         },
         {
             "id": "auto-a8918272",
