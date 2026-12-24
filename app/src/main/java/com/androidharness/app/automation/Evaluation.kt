@@ -138,6 +138,7 @@ object Evaluation {
         put("succeeded", metric(ok, null, "集計", "件"))
         put("failed", metric(ex.count { it.outcome != "SUCCESS" }, null, "集計", "件"))
         put("resumed", metric(ex.count { it.attempts > 0 }, null, "集計", "件"))
+        put("failReasons", failReasons(ex, er))
         put("humanInterventions", metric(er.count { it.errorClass == "NEEDS_USER_DECISION" } + gd.count { it.kind == "USER" }, null, "集計", "回"))
         val byTask = oc.groupBy { it.taskId }
         if (recorded == null) {
@@ -235,6 +236,23 @@ object Evaluation {
         val withGuard = gd.mapNotNull { it.taskId }.toSet()
         val tasks = ex.map { it.taskId }.toSet()
         put("B_firstChoiceOk", if (recorded == null) metric(null, 0, "未取得", "%") else rate(tasks.count { it !in withGuard }, tasks.size))
+    }
+
+    /**
+     * 12/24 失敗した作業の理由の内訳。失敗 87 件のうち run_ci.sh の作業だけで 10 件以上失敗しているが、
+     * 書き戻しに作業ごとの理由が無く、同じ原因の繰り返しかを確かめられなかった。
+     * 失敗した作業ごとに最後の誤りの記録（種類＋原因の要約）でまとめ、多い順に 10 件。題名は 2 件まで例として出す。
+     */
+    fun failReasons(ex: List<ExperienceEntity>, er: List<ErrorRecordEntity>) = buildJsonArray {
+        val lastErr = er.filter { it.taskId != null }.groupBy { it.taskId!! }.mapValues { (_, v) -> v.maxByOrNull { it.occurredAt }!! }
+        ex.filter { it.outcome == "FAIL" }.groupBy { it.taskId }.values.map { it.maxByOrNull { e -> e.createdAt }!! }
+            .groupBy { e -> lastErr[e.taskId]?.let { it.errorClass + "|" + SelfDiagnosisCause.of(it.message) } ?: ("記録なし|" + (e.errorClasses ?: "誤りの記録なし")) }
+            .entries.sortedByDescending { it.value.size }.take(10).forEach { (k, v) ->
+                add(buildJsonObject {
+                    put("reason", k); put("tasks", v.size); put("tokens", v.sumOf { it.tokens }); put("minutes", v.sumOf { it.minutes })
+                    put("examples", buildJsonArray { v.take(2).forEach { add(JsonPrimitive(it.title.take(40))) } })
+                })
+            }
     }
 
     private fun memory(ex: List<ExperienceEntity>, er: List<ErrorRecordEntity>) = buildJsonObject {

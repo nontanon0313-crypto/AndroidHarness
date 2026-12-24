@@ -8,6 +8,7 @@ import com.androidharness.app.data.db.RunEventEntity
 import com.androidharness.app.data.db.UsageEventEntity
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -77,6 +78,18 @@ class EvaluationTest {
         val e = Evaluation.build(input(ex("old", true, true, 5, at = now - 5 * 24 * 60 * 60_000L)))
         assertEquals("3", e.at("windows", "24h", "outcome", "finished").v())
         assertEquals("4", e.at("windows", "7d", "outcome", "finished").v())
+    }
+
+    @Test fun failReasonsGroupFailedTasksByLastError() {
+        fun err(id: String, task: String, at: Long, msg: String) = com.androidharness.app.data.db.ErrorRecordEntity(id = id, occurredAt = at, recordAt = at,
+            taskId = task, stage = "実行", errorClass = "VERIFICATION_FAILED", message = msg)
+        val errs = listOf(err("1", "c", now - 900, "古い 1"), err("2", "c", now - 800, "不合格: run_ci.sh 12"), err("3", "d", now - 700, "不合格: run_ci.sh 34"))
+        val w = Evaluation.build(input(ex("d", false, false, 50)).copy(errors = errs)).at("windows", "24h")
+        val fr = w["outcome"]!!.jsonObject["failReasons"]!!.jsonArray
+        assertEquals(1, fr.size)
+        assertEquals("VERIFICATION_FAILED|不合格: run_ci.sh #", fr[0].jsonObject["reason"]!!.jsonPrimitive.content)
+        assertEquals("2", fr[0].jsonObject["tasks"]!!.jsonPrimitive.content)
+        assertEquals("650", fr[0].jsonObject["tokens"]!!.jsonPrimitive.content)
     }
 
     @Test fun retriesCountAllRunsEvenAfterCompletion() {
