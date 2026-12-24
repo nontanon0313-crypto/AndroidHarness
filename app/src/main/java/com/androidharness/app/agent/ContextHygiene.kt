@@ -80,7 +80,12 @@ object ContextHygiene {
         return withEvictedImages.mapIndexed { i, m ->
             if (m.role != Role.TOOL) m
             else if (i in keepFull) {
-                if (m.toolName in bulkyTools && m.text.length > FRESH_SHELL_CHARS) m.copy(text = truncate(m.text, FRESH_SHELL_CHARS, m.toolCallId)) else m
+                if (m.toolName in bulkyTools && m.text.length > FRESH_SHELL_CHARS) {
+                    // 12/24：read_tool_output が端末で 1 回も使われていない。絞った出力を渡した回数を数え、
+                    // 「絞る場面が無い」のか「案内を読まない」のかを書き戻しで見分ける（直後の 1 回だけ数える・動作は変えない）。
+                    if (m.toolCallId in freshToolIds) com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.FRESH_SHELL_TRUNCATED)
+                    m.copy(text = truncate(m.text, FRESH_SHELL_CHARS, m.toolCallId))
+                } else m
             } else if (m.text.length <= maxChars) m
             else m.copy(text = truncate(m.text, maxChars, m.toolCallId))
         }

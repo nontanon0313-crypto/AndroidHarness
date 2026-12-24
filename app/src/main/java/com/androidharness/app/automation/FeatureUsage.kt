@@ -40,4 +40,5 @@ object FeatureUsage {
     const val READ_OUTPUT_PATTERN = "readToolOutputPattern"
     const val READ_OUTPUT_LINES = "readToolOutputLines"
     const val READ_OUTPUT_PAGE = "readToolOutputPage"
+    const val FRESH_SHELL_TRUNCATED = "freshShellTruncated"
 }
