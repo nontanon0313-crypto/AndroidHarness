@@ -366,6 +366,13 @@ object Evaluation {
         put("retryTokens", metric(extra.sumOf(::tok), extra.size, "集計", "トークン"))
         put("retryMinutes", metric(extra.sumOf { it.endedAt - it.startedAt } / 60_000.0, extra.size, "実測", "分"))
         put("endings", buildJsonObject { rn.groupBy { it.status }.forEach { (k, v) -> put(k, v.size) } })
+        // 12/24：1 回の実行の上限（150 万トークン）を下げて早めに分けるかを決めるため、完了した作業 1 件の合計トークンの分布を出す。
+        run {
+            val per = byTask.filter { (_, v) -> v.last().status == "completed" }.map { (_, v) -> v.sumOf(::tok) }.sorted()
+            fun q(p: Double) = if (per.isEmpty()) 0L else per[((per.size - 1) * p).toInt()]
+            put("successTokens", buildJsonObject { put("n", per.size); put("p50", q(0.5)); put("p75", q(0.75)); put("p90", q(0.9)); put("p95", q(0.95))
+                put("over500k", per.count { it > 500_000 }); put("over800k", per.count { it > 800_000 }); put("over1200k", per.count { it > 1_200_000 }) })
+        }
         // 12/24 利用者「効率の改善を最優先で」：完了以外で終わった回（中断 471 回 / 1199 回）の理由の内訳。数字は # にまとめ、多い順に 15 件。
         put("pauseReasons", buildJsonArray {
             rn.filter { it.status != "completed" }.groupBy { (it.reason ?: "理由なし").replace(Regex("[0-9a-f]{7,}|\\d+"), "#").take(80) }
