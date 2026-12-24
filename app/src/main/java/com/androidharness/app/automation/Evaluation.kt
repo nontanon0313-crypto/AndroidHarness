@@ -372,6 +372,18 @@ object Evaluation {
             fun q(p: Double) = if (per.isEmpty()) 0L else per[((per.size - 1) * p).toInt()]
             put("successTokens", buildJsonObject { put("n", per.size); put("p50", q(0.5)); put("p75", q(0.75)); put("p90", q(0.9)); put("p95", q(0.95))
                 put("over500k", per.count { it > 500_000 }); put("over800k", per.count { it > 800_000 }); put("over1200k", per.count { it > 1_200_000 }) })
+            // 12/24 13:35：上限（150 万）で止まった回（24h で 50 回・563 分・7600 万トークン）を早めに止めて良いかを決めるため、
+            // 完了で終わった 1 回の実行のトークンの分布と、上限で止まった作業がその後どう終わったか（最後の回の状態）を出す。
+            val runTok = rn.filter { it.status == "completed" }.map(::tok).sorted()
+            fun rq(p: Double) = if (runTok.isEmpty()) 0L else runTok[((runTok.size - 1) * p).toInt()]
+            put("completedRunTokens", buildJsonObject { put("n", runTok.size); put("p50", rq(0.5)); put("p90", rq(0.9)); put("p95", rq(0.95)); put("p99", rq(0.99))
+                put("over600k", runTok.count { it > 600_000 }); put("over1000k", runTok.count { it > 1_000_000 }) })
+            val hit = byTask.filter { (_, v) -> v.any { it.reason == com.androidharness.app.agent.TaskBudget.TOKEN_LIMIT } }
+            put("tokenLimitTasks", buildJsonObject {
+                put("n", hit.size)
+                put("laterCompletedRun", hit.count { (_, v) -> val i = v.indexOfLast { it.reason == com.androidharness.app.agent.TaskBudget.TOKEN_LIMIT }; v.drop(i + 1).any { it.status == "completed" } })
+                put("lastStatus", buildJsonObject { hit.values.groupBy { it.last().status }.forEach { (k, v) -> put(k, v.size) } })
+            })
         }
         // 12/24 利用者「効率の改善を最優先で」：完了以外で終わった回（中断 471 回 / 1199 回）の理由の内訳。数字は # にまとめ、多い順に 15 件。
         put("pauseReasons", buildJsonArray {
