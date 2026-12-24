@@ -82,6 +82,12 @@ class Discovery(private val app: HarnessApp) {
         /** 1 つの中期目標を分けるときの聞き直しの回数の歯止め（6 件×5 回＝30 件まで 1 回の作業探しで出せる）。 */
         const val MAX_ROUNDS = 5
 
+        /** 中期目標の完了確認の作業の id の先頭。 */
+        const val GOAL_CHECK_PREFIX = "goalcheck-"
+
+        /** 完了した作業がこの件数を超えたら、残りがあっても完了確認をする（6 時間に 1 回）。 */
+        const val GOAL_CHECK_AFTER = 10
+
         /** 作業探しを端末の中で 1 つずつだけ動かすための鍵。 */
         private val RUN_LOCK = kotlinx.coroutines.sync.Mutex()
 
@@ -270,6 +276,7 @@ class Discovery(private val app: HarnessApp) {
         }
         // 12/23 利用者「トークンを多く使う・上限を超えた作業は分割すべき」：大きすぎて止まった作業を小さく分ける（1 回に 1 件）。
         runCatching { dedupeConcurrent1224(tasks, now) }
+        runCatching { goalLifecycle(tasks, now) }
         runCatching { splitHeavy(tasks, goals, now) }.getOrNull()?.let { return }
         val mine = tasks.filter { t -> t.progressState !in DONE && dao.taskMeta(t.id)?.origin == "DISCOVERY" && t.phase != null }
         // 手が空いた＝すぐ動ける自分の作業が無い（待っている中断だけなら空いているとみなす。件数の上限 MAX_OPEN はそのまま）。
@@ -301,7 +308,7 @@ class Discovery(private val app: HarnessApp) {
         // 12/24：分け終えた目標は、その下の作業が全部終わるまで聞き直さない。分けていない目標から順に。
         val decomposed = prefs().getStringSet("decomposed", emptySet()).orEmpty()
         val mids = goals.filter { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" }
-            .filter { g -> g.id !in decomposed || tasks.none { it.parentId == g.id && it.progressState !in DONE } }
+            .filter { g -> g.id !in decomposed }
             .sortedWith(compareBy<WorkTaskEntity>({ it.id in decomposed }, { g -> tasks.count { it.parentId == g.id && it.progressState !in DONE } }, { it.createdAt }))
         val undone = mids.filter { it.id !in decomposed }
         val focus = if (undone.isNotEmpty()) undone.first() else if (mids.isNotEmpty() && (prefs().getInt("empty_runs", 0) >= 1 || idle)) {
@@ -339,6 +346,54 @@ class Discovery(private val app: HarnessApp) {
         if (made.isEmpty() && nothing) retryFailed(tasks, now)?.let { note("作業が無いので、失敗した作業「${it.take(30)}」を強いモデルでやり直す") }
         note("発見：候補から ${made.size} 件を登録（${made.joinToString("・") { it.take(30) }}）")
         if (made.isNotEmpty()) ResumptionWorker.scheduleNow(context)
+    }
+
+    /**
+     * 12/24 利用者「タスクが終わったら進まないとおかしい」：中期目標を完了にする仕組みが無く、下の作業が 50〜90 件終わっても
+     * 19 個の中期目標はすべて「未着手」のままで、作業探しが同じ目標の作業を足し続けていた。
+     * 目標ごとに「完了確認」の作業（承認済みの目標の確認と同じ内容）を作り、通常の作業と同じ検証（別アプリの検証役）で合格したら
+     * 目標を完了にする。完了した目標の残りの未着手・中断の作業は「目標達成済み」で却下する。
+     * 完了確認を作るのは、①分け終わって残りの作業が無いとき、②完了した作業が [GOAL_CHECK_AFTER] 件以上あり、前回の確認から 6 時間たったとき。
+     * 完了確認が不合格で残りの作業が無ければ「分け終わり」を外し、作業探しが足りない作業を出し直す。モデルは使わない。
+     */
+    private suspend fun goalLifecycle(tasks: List<WorkTaskEntity>, now: Long) {
+        val dao = app.container.dao
+        val decomposed = prefs().getStringSet("decomposed", emptySet()).orEmpty()
+        val open = setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED, WorkTimelineRepository.TASK_STATE_PAUSED, WorkTimelineRepository.TASK_STATE_IN_PROGRESS)
+        for (g in tasks.filter { it.phase == null && it.progressState !in DONE && it.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL &&
+                dao.taskMeta(it.id)?.kind == "GOAL_MID" }) {
+            val kids = tasks.filter { it.parentId == g.id }
+            val checks = kids.filter { it.id.startsWith(GOAL_CHECK_PREFIX) }.sortedBy { it.createdAt }
+            val work = kids.filter { !it.id.startsWith(GOAL_CHECK_PREFIX) }
+            val last = checks.lastOrNull()
+            if (last?.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED) {
+                dao.insertWorkTask(g.copy(progressState = WorkTimelineRepository.TASK_STATE_COMPLETED, updatedAt = now))
+                val rest = work.filter { it.progressState in setOf(WorkTimelineRepository.TASK_STATE_NOT_STARTED, WorkTimelineRepository.TASK_STATE_PAUSED) }
+                for (t in rest) dao.insertWorkTask(t.copy(progressState = WorkTimelineRepository.TASK_STATE_REJECTED, retryAfter = null,
+                    interruptionReason = "目標達成済み（中期目標の完了確認に合格）", updatedAt = now))
+                note("中期目標「${g.title.take(30)}」の完了確認に合格したので完了にした（下の作業 完了 ${work.count { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED }} 件・残り ${rest.size} 件は却下）")
+                continue
+            }
+            if (last != null && last.progressState in open) continue // 確認中
+            val openWork = work.count { it.progressState in open }
+            val doneWork = work.count { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED }
+            if (last?.progressState == WorkTimelineRepository.TASK_STATE_FAILED && openWork == 0 && g.id in decomposed) {
+                prefs().edit().putStringSet("decomposed", decomposed - g.id).apply()
+                note("中期目標「${g.title.take(30)}」の完了確認が不合格で残りの作業が無いので、足りない作業を出し直す")
+            }
+            val due = (g.id in decomposed && openWork == 0) || (doneWork >= GOAL_CHECK_AFTER && now - (last?.createdAt ?: 0L) >= 6 * 60 * 60_000L)
+            if (!due) continue
+            if (g.verificationMethod.isNullOrBlank() || "\"checks\":[]" in g.verificationMethod.orEmpty()) { note("中期目標「${g.title.take(30)}」に確認の方法が無く、完了を確かめられない"); continue }
+            val id = "$GOAL_CHECK_PREFIX${g.id.removePrefix("goal-mid-")}-${checks.size + 1}"
+            val title = "中期目標の完了確認：${g.title}".take(60)
+            dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = g.id, phase = 9, title = title,
+                purpose = "中期目標「${g.title}」の確認（承認済み）が、ここまでの作業の成果で通るかを確かめる。足りない部分が小さければ最小限で直す。" +
+                    "大きく足りなければ直さずに、何が足りないかを書き残して終える。目的：${g.purpose.orEmpty().take(300)}",
+                completionCondition = g.completionCondition ?: "確認がすべて通ること", verificationMethod = g.verificationMethod,
+                progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, dependsOn = null, createdAt = now, updatedAt = now))
+            dao.upsertTaskMeta(TaskMetaEntity(id, "TASK", "DISCOVERY", 1.0, 1.0, 0.2, 0.0, fingerprint(title), now))
+            note("中期目標「${g.title.take(30)}」の完了確認を作った（下の作業 完了 $doneWork 件・残り $openWork 件）")
+        }
     }
 
     /**
