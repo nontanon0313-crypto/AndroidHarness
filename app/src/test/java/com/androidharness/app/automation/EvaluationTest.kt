@@ -153,4 +153,21 @@ class EvaluationTest {
         assertEquals("2.0", ts.at("big", "checks").v())
         assertEquals("1/3", ts["bigRateByWord"]!!.jsonObject["テスト"]!!.jsonPrimitive.content)
     }
+
+    @Test fun tokenLimitTasksShowWhyTheyStall() {
+        fun task(id: String, state: String, reason: String?, retryAfter: Long?) = com.androidharness.app.data.db.WorkTaskEntity(id = id, title = id,
+            progressState = state, createdAt = 0, updatedAt = 0, interruptionReason = reason, retryAfter = retryAfter)
+        val runs = listOf(
+            RunEventEntity("r1", "a", "s-a", now - 900, now - 800, "paused", "Token limit reached", "m1"),
+            RunEventEntity("r2", "b", "s-b", now - 900, now - 800, "paused", "Token limit reached", "m1"),
+            RunEventEntity("r3", "c", "s-c", now - 900, now - 800, "paused", "Token limit reached", "m1"),
+            RunEventEntity("r4", "c", "s-c", now - 700, now - 600, "completed", null, "m1"),
+        )
+        val tasks = listOf(task("a", "中断", "使用量の上限に達しました（12k）", now - 50), task("c", "完了", null, null))
+        val t = Evaluation.build(input().copy(runs = runs, tasks = tasks)).at("windows", "24h", "retries", "tokenLimitTasks")
+        assertEquals("1", t.at("stalledState")["中断"]!!.jsonPrimitive.content)
+        assertEquals("1", t.at("stalledReasons")["使用量の上限に達しました（#k）"]!!.jsonPrimitive.content)
+        assertEquals("1", t["stalledRetryDue"]!!.jsonPrimitive.content)
+        assertEquals("1", t["stalledNoTask"]!!.jsonPrimitive.content)
+    }
 }

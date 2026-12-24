@@ -124,7 +124,7 @@ object Evaluation {
             put("multitask", multitask(i, gd, days))
             put("autonomy", autonomy(ex, er, gd))
             val rn = i.runs.filter { it.startedAt >= from }
-            put("retries", retries(rn, us, er))
+            put("retries", retries(rn, us, er, i.tasks, i.now))
             put("purpose", purpose(oc, i.tasks))
             put("risk", risk(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }))
             put("learning", learning(ex, i.errors, i.retrievals, i.knowledge, i.experiences))
@@ -386,7 +386,8 @@ object Evaluation {
     // ───────── 12/22 追加：評価材料の不足の補い ─────────
 
     /** 2.1 再試行・再開：実行の履歴から。累積の試行回数（実行の回数）と、2 回目以降の実行の消費。 */
-    fun retries(rn: List<RunEventEntity>, us: List<UsageEventEntity>, er: List<ErrorRecordEntity>) = buildJsonObject {
+    fun retries(rn: List<RunEventEntity>, us: List<UsageEventEntity>, er: List<ErrorRecordEntity>,
+                tasks: List<WorkTaskEntity> = emptyList(), now: Long = System.currentTimeMillis()) = buildJsonObject {
         if (rn.isEmpty()) { put("note", "実行の履歴はこの版から記録（それより前は未取得）"); put("runs", metric(null, 0, "未取得", "回")); return@buildJsonObject }
         val byTask = rn.groupBy { it.taskId }.mapValues { (_, v) -> v.sortedBy { it.startedAt } }
         val extra = byTask.values.flatMap { it.drop(1) }
@@ -416,6 +417,18 @@ object Evaluation {
                 put("n", hit.size)
                 put("laterCompletedRun", hit.count { (_, v) -> val i = v.indexOfLast { it.reason == com.androidharness.app.agent.TaskBudget.TOKEN_LIMIT }; v.drop(i + 1).any { it.status == "completed" } })
                 put("lastStatus", buildJsonObject { hit.values.groupBy { it.last().status }.forEach { (k, v) -> put(k, v.size) } })
+                // 12/25 11:40：上限で止まった 47 作業のうち 39 作業は、その後 24h に実行が無いまま（30 分後に別のモデルで続けるはず）。
+                // 続かない理由（今の状態・中断の理由・再試行の時刻を過ぎたのに動いていないか）を見分けるため、今の作業の状態を出す。
+                val byId = tasks.associateBy { it.id }
+                val stalled = hit.filter { (_, v) -> v.last().status != "completed" }.keys.mapNotNull { byId[it] }
+                put("stalledState", buildJsonObject { stalled.groupBy { it.progressState }.forEach { (k, v) -> put(k, v.size) } })
+                put("stalledReasons", buildJsonObject {
+                    stalled.groupBy { it.interruptionReason.orEmpty().replace(Regex("[0-9]+"), "#").take(60) }
+                        .entries.sortedByDescending { it.value.size }.take(5).forEach { (k, v) -> put(k.ifBlank { "（なし）" }, v.size) }
+                })
+                put("stalledRetryDue", stalled.count { it.progressState == com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_PAUSED && (it.retryAfter ?: 0L) <= now })
+                put("stalledRunning", stalled.count { it.runState != null })
+                put("stalledNoTask", hit.count { (_, v) -> v.last().status != "completed" } - stalled.size)
             })
             // 12/24 16:40：「同じ返事の繰り返し」での打ち切りが 24h で 50→58 回（444 分・2300 万トークン）と増え続けている。
             // 打ち切り後に別のモデルで再開して完了しているのか（打ち切りが早すぎる）、同じことを繰り返すのか（作業の書き方の問題）、
