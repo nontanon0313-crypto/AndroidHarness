@@ -243,8 +243,8 @@ function drawIssues(){if(!RD)return;const its=(RD.items||[]).filter(x=>x.kind===
   const sent=(t,k)=>{const i=t.indexOf(k);if(i<0)return'';let r=t.slice(i+k.length);const j=r.search(/。|端末確認待ち|確かめ方/);return(j>=0?r.slice(0,j):r).replace(/（）/g,'').trim().slice(0,110)};
   const L=its.sort((a,b)=>key(b)-key(a)).map(x=>{const n=x.note||'',first=(n.split('。').find(t=>t.trim()&&!/^\s*原因/.test(t))||'').trim().slice(0,110),plan=sent(n,'対策：')||first||'（改善案は未記入）';
     const em=n.match(/効果：(あり|なし|不明)([^。]*)/),bad=(em&&em[1]==='なし')||/効果なし/.test(n),good=em&&em[1]==='あり',ok=x.state==='完了',ev=(em&&em[2]?em[2].replace(/^[（(]/,'').replace(/[）)]$/,''):'')||sent(n,'端末で確認')||sent(n,'確認（')||'';
-    const [lab,col]=bad?['効果なし','#d93025']:good?['効果あり','#2e9e5b']:ok?['対応済み（数字の前後比較なし）','#2f6fe4']:['判定待ち','#8a909a'];
-    return `<li><div class="t">${esc(x.name)}</div><div class="a">改善案：${esc(plan)}</div><div><span class="j" style="background:${col}">${lab}</span>${ok&&ev?`<span class="ev">${esc(ev.replace(/^[：:）)]+/,''))}</span>`:''}</div></li>`});
+    const [lab,col]=bad?['効果なし','#d93025']:good?['効果あり','#2e9e5b']:ok?['対応済み（効果は未判定）','#2f6fe4']:['判定待ち','#8a909a'];
+    return `<li><div class="t">${esc(x.name)}</div><div class="a">改善案：${esc(plan)}</div><div><span class="j" style="background:${col}">${lab}</span>${(good||bad)&&ev?`<span class="ev">${esc(ev.replace(/^[：:）)]+/,''))}</span>`:''}</div></li>`});
   const lim=window.ISS_ALL?L.length:8;$('g-iss').innerHTML=L.slice(0,lim).join('');
   const c=k=>its.filter(x=>k(x)).length;
   $('g-iss-more').innerHTML=`全 ${its.length} 件（効果あり ${c(x=>/効果：あり/.test(x.note||''))}・対応済み ${c(x=>x.state==='完了'&&!/効果：(あり|なし)|効果なし/.test(x.note||''))}・判定待ち ${c(x=>x.state!=='完了'&&!/効果：なし|効果なし/.test(x.note||''))}・効果なし ${c(x=>/効果：なし|効果なし/.test(x.note||''))}）`+(L.length>8?` <a href="#" onclick="window.ISS_ALL=!window.ISS_ALL;drawIssues();return false">${window.ISS_ALL?'新しい 8 件だけ表示':'すべて表示'}</a>`:'')}
