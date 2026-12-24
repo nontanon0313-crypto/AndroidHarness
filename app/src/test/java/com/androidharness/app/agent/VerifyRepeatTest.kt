@@ -24,5 +24,7 @@ class VerifyRepeatTest {
         val s = "合格: verify_demo.sh / 不合格: コマンド「bash verify_demo.sh」（コマンドが失敗しました: 作業場所の写しに失敗しました: 実行用アプリが応答しません（read tasks/goal-rsi/x.py））"
         assertEquals(true, VerifyRepeat.infraUnavailable(s))
         assertEquals(false, VerifyRepeat.infraUnavailable("不合格: コマンド「python3 -m unittest」（FAILED (failures=1)）"))
+        val big = "不合格: コマンド「bash scripts/ci_analyze.sh」（コマンドが失敗しました: 作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: push-repo=240件/34MB）"
+        assertEquals(true, VerifyRepeat.infraUnavailable(big))
     }
 }
