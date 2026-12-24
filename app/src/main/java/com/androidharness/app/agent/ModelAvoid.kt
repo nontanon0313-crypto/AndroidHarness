@@ -20,6 +20,21 @@ object ModelAvoid {
     fun avoided(c: Context, taskId: String, now: Long = System.currentTimeMillis()): Set<String> =
         parse(prefs(c).getString(taskId, null), now).keys
 
+    /**
+     * 避けるモデルがある作業の始めのモデルが、どの道で決まったか（FeatureUsage の名前）。
+     * 同じ提供元・同じモデル＝避けたはずのものに戻った、別の提供元の同じ名前のモデル、自動の振り分け、別のモデル、を分ける。
+     */
+    fun startKind(avoided: Set<String>, providerId: String, model: String, isPrimary: Boolean, harnessAuto: Boolean): String {
+        val names = avoided.map { it.substringAfter('|') }.toSet()
+        return when {
+            key(providerId, model) in avoided -> if (isPrimary) com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_PRIMARY_SAME
+                else com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_PICKED_SAME
+            model in names -> com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_OTHER_PROVIDER_SAME_NAME
+            harnessAuto -> com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_HARNESS_AUTO
+            else -> com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_OTHER
+        }
+    }
+
     /** "提供元|モデル@時刻;…" を読み、期限切れを落とす。 */
     internal fun parse(raw: String?, now: Long): Map<String, Long> = raw.orEmpty().split(';').mapNotNull { part ->
         val at = part.substringAfterLast('@', "").toLongOrNull() ?: return@mapNotNull null

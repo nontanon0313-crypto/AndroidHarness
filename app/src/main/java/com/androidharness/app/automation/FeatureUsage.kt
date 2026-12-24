@@ -41,4 +41,11 @@ object FeatureUsage {
     const val READ_OUTPUT_LINES = "readToolOutputLines"
     const val READ_OUTPUT_PAGE = "readToolOutputPage"
     const val FRESH_SHELL_TRUNCATED = "freshShellTruncated"
+    // 避けるモデルがある作業の始めのモデル（12/24 20:30：繰り返しで打ち切った後も 28/77 が同じモデルで再開していた）
+    const val MODEL_AVOID_PRIMARY_SAME = "modelAvoidPrimarySame"
+    const val MODEL_AVOID_PICKED_SAME = "modelAvoidPickedSame"
+    const val MODEL_AVOID_OTHER_PROVIDER_SAME_NAME = "modelAvoidOtherProviderSameName"
+    const val MODEL_AVOID_HARNESS_AUTO = "modelAvoidHarnessAuto"
+    const val MODEL_AVOID_OTHER = "modelAvoidOther"
+    const val MODEL_AVOID_ERROR = "modelAvoidError"
 }

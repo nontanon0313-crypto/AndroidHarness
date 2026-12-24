@@ -37,4 +37,13 @@ class ModelAssignmentTest {
         assertEquals("ok", (ModelAssignment.choose(listOf(weak, ok), false, 0) as ModelAssignment.Choice.Pick).c.model)
         assertEquals("weak", (ModelAssignment.choose(listOf(weak, ok.copy(available = false)), false, 0) as ModelAssignment.Choice.Pick).c.model)
     }
+
+    @Test fun startKindSeparatesHowTheAvoidedModelCameBack() {
+        val av = setOf("p1|nemo")
+        assertEquals(com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_PRIMARY_SAME, ModelAvoid.startKind(av, "p1", "nemo", true, false))
+        assertEquals(com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_PICKED_SAME, ModelAvoid.startKind(av, "p1", "nemo", false, false))
+        assertEquals(com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_OTHER_PROVIDER_SAME_NAME, ModelAvoid.startKind(av, "p2", "nemo", false, false))
+        assertEquals(com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_HARNESS_AUTO, ModelAvoid.startKind(av, "h", "auto", false, true))
+        assertEquals(com.androidharness.app.automation.FeatureUsage.MODEL_AVOID_OTHER, ModelAvoid.startKind(av, "p3", "glm", false, false))
+    }
 }
