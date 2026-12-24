@@ -2,6 +2,7 @@ package com.androidharness.app.automation
 
 import com.androidharness.app.data.db.ErrorRecordEntity
 import com.androidharness.app.data.db.ExperienceEntity
+import com.androidharness.app.data.db.KnowledgeEntity
 import com.androidharness.app.data.db.GuardEventEntity
 import com.androidharness.app.data.db.OutcomeEventEntity
 import com.androidharness.app.data.db.PredictionEntity
@@ -59,6 +60,8 @@ object Evaluation {
         val tasks: List<WorkTaskEntity> = emptyList(),
         /** 知識の検索の記録（失敗からの学習に使う）。 */
         val retrievals: List<RetrievalEntity> = emptyList(),
+        /** 知識（渡した知識に、その失敗の元の作業の経験が含まれていたかを見るのに使う）。 */
+        val knowledge: List<KnowledgeEntity> = emptyList(),
     )
 
     fun metric(v: Number?, n: Int?, k: String, u: String? = null): JsonObject = buildJsonObject {
@@ -124,7 +127,7 @@ object Evaluation {
             put("retries", retries(rn, us, er))
             put("purpose", purpose(oc, i.tasks))
             put("risk", risk(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }))
-            put("learning", learning(ex, i.errors, i.retrievals))
+            put("learning", learning(ex, i.errors, i.retrievals, i.knowledge, i.experiences))
             put("improvement", improvement(i, from))
             put("parallel", parallel(rn, i.tasks))
             put("taskSize", taskSize(rn, us, i.tasks))
@@ -497,25 +500,39 @@ object Evaluation {
     }
 
     /** 2.4 失敗からの学習：同じ種類の作業で前に起きた失敗の原因が、また起きたか。知識を渡した作業と渡さなかった作業で比べる（関連であって因果ではない＝推定）。 */
-    fun learning(ex: List<ExperienceEntity>, allErrors: List<ErrorRecordEntity>, rets: List<RetrievalEntity>) = buildJsonObject {
+    fun learning(ex: List<ExperienceEntity>, allErrors: List<ErrorRecordEntity>, rets: List<RetrievalEntity>,
+                 knowledge: List<KnowledgeEntity> = emptyList(), allEx: List<ExperienceEntity> = ex) = buildJsonObject {
         val catOf = ex.associate { it.taskId to it.category }
         val fails = allErrors.filter { it.taskId != null && it.errorClass in setOf("TASK_FAILED", "VERIFICATION_FAILED", "OUTPUT_LOOP", "EXCEPTION") }
         val causeOf = { e: ErrorRecordEntity -> e.errorClass + "|" + SelfDiagnosisCause.of(e.message) }
         val injected = rets.filter { it.injected.length > 2 }.map { it.taskId }.toSet()
+        // 12/24 23:40 定期点検：記憶ありでも再発するとき、渡した知識にその原因の元の作業（失敗した作業の経験）が含まれていたか。
+        // 含まれていれば「注意書きはあったが効かなかった」（書き方・強制の仕方の問題）、無ければ「取り出せていない」（取り出し方の問題）。
+        val taskOfEx = allEx.associate { it.id to it.taskId }
+        val evTasksOf = knowledge.associate { k -> k.id to k.evidence.split(',').mapNotNull { taskOfEx[it.trim()] }.toSet() }
+        val injectedTasksOf = rets.filter { it.injected.length > 2 }.groupBy { it.taskId }.mapValues { (_, rs) ->
+            rs.flatMap { r -> r.injected.split(',').map { it.substringBefore(':').trim() } }.flatMap { evTasksOf[it] ?: emptySet() }.toSet()
+        }
         var exposed = 0; var recurred = 0; var expWith = 0; var recWith = 0; var expWo = 0; var recWo = 0
         // 12/24 22:40 定期点検：再発率は記憶あり 9.1%・なし 10.8% でほとんど差が無い。どの原因が記憶を渡してもまた起きるのかを見分ける。
-        val byCause = mutableMapOf<String, IntArray>() // [再発 計, 再発 記憶あり, 再発 記憶なし]
+        val byCause = mutableMapOf<String, IntArray>() // [再発 計, 再発 記憶あり, 再発 記憶なし, 記憶あり・注意書きあり, 記憶あり・注意書きなし]
         for (e in ex) {
             val start = e.createdAt - e.minutes * 60_000L
-            val known = fails.filter { it.taskId != e.taskId && it.occurredAt < start && catOf[it.taskId] == e.category }.map(causeOf).toSet()
+            val knownErrs = fails.filter { it.taskId != e.taskId && it.occurredAt < start && catOf[it.taskId] == e.category }
+            val known = knownErrs.map(causeOf).toSet()
             if (known.isEmpty()) continue
             exposed++
             val mine = fails.filter { it.taskId == e.taskId }.map(causeOf).toSet()
             val again = mine.any { it in known }
             if (again) recurred++
             for (c in mine.filter { it in known }) {
-                val a = byCause.getOrPut(c.take(100)) { IntArray(3) }
-                a[0]++; if (e.taskId in injected) a[1]++ else a[2]++
+                val a = byCause.getOrPut(c.take(100)) { IntArray(5) }
+                a[0]++
+                if (e.taskId in injected) {
+                    a[1]++
+                    val src = knownErrs.filter { causeOf(it) == c }.mapNotNull { it.taskId }.toSet()
+                    if ((injectedTasksOf[e.taskId] ?: emptySet()).any { it in src }) a[3]++ else a[4]++
+                } else a[2]++
             }
             if (e.taskId in injected) { expWith++; if (again) recWith++ } else { expWo++; if (again) recWo++ }
         }
@@ -526,7 +543,8 @@ object Evaluation {
         put("failuresRecorded", metric(fails.size, null, "実測", "件"))
         put("recurredCauses", buildJsonArray {
             byCause.entries.sortedByDescending { it.value[0] }.take(8).forEach { (c, a) ->
-                add(buildJsonObject { put("cause", c); put("tasks", a[0]); put("withMemory", a[1]); put("withoutMemory", a[2]) })
+                add(buildJsonObject { put("cause", c); put("tasks", a[0]); put("withMemory", a[1]); put("withoutMemory", a[2])
+                    put("withMemoryNoteGiven", a[3]); put("withMemoryNoteMissing", a[4]) })
             }
         })
         put("note", "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定")

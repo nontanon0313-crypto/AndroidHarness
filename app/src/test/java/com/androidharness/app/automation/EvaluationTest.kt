@@ -2,6 +2,8 @@ package com.androidharness.app.automation
 
 import com.androidharness.app.data.db.ExperienceEntity
 import com.androidharness.app.data.db.GuardEventEntity
+import com.androidharness.app.data.db.KnowledgeEntity
+import com.androidharness.app.data.db.RetrievalEntity
 import com.androidharness.app.data.db.OutcomeEventEntity
 import com.androidharness.app.data.db.PredictionEntity
 import com.androidharness.app.data.db.RunEventEntity
@@ -90,6 +92,26 @@ class EvaluationTest {
         assertEquals("VERIFICATION_FAILED|不合格: run_ci.sh #", fr[0].jsonObject["reason"]!!.jsonPrimitive.content)
         assertEquals("2", fr[0].jsonObject["tasks"]!!.jsonPrimitive.content)
         assertEquals("650", fr[0].jsonObject["tokens"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun recurredCausesSplitByWhetherTheNoteWasGiven() {
+        fun err(id: String, task: String, at: Long) = com.androidharness.app.data.db.ErrorRecordEntity(id = id, occurredAt = at, recordAt = at,
+            taskId = task, stage = "実行", errorClass = "VERIFICATION_FAILED", message = "不合格: run_ci.sh 12")
+        fun k(id: String, ev: String) = KnowledgeEntity(id = id, type = "PITFALL", text = "t", conditions = "", evidence = ev, source = "OBSERVED",
+            confidence = 0.5, uses = 0, successesWhenUsed = 0, lastUsedAt = null, status = "ACTIVE", createdAt = now, updatedAt = now)
+        fun ret(task: String, kid: String) = RetrievalEntity(id = "r-$task", taskId = task, query = "q", candidates = "", excluded = "",
+            injected = "$kid:語", outcome = null, createdAt = now - 2000)
+        val errs = listOf(err("1", "p", now - 3_000_000), err("2", "x", now - 900), err("3", "y", now - 900), err("4", "z", now - 900))
+        val i = input(ex("p", false, false, 10, now - 2_900_000), ex("x", false, false, 10), ex("y", false, false, 10), ex("z", false, false, 10)).copy(
+            errors = errs, retrievals = listOf(ret("x", "k1"), ret("y", "k2")), knowledge = listOf(k("k1", "e-p"), k("k2", "e-other")))
+        val rc = Evaluation.build(i).at("windows", "24h", "learning")["recurredCauses"]!!.jsonArray
+        assertEquals(1, rc.size)
+        val c = rc[0].jsonObject
+        assertEquals("3", c["tasks"]!!.jsonPrimitive.content)
+        assertEquals("2", c["withMemory"]!!.jsonPrimitive.content)
+        assertEquals("1", c["withoutMemory"]!!.jsonPrimitive.content)
+        assertEquals("1", c["withMemoryNoteGiven"]!!.jsonPrimitive.content)
+        assertEquals("1", c["withMemoryNoteMissing"]!!.jsonPrimitive.content)
     }
 
     @Test fun retriesCountAllRunsEvenAfterCompletion() {

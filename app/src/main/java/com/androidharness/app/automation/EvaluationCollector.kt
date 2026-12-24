@@ -33,6 +33,7 @@ object EvaluationCollector {
             runs = dao.runEventsSince(now - 30 * day),
             tasks = allTasks,
             retrievals = dao.recentRetrievals(3000),
+            knowledge = dao.allKnowledge(5000),
         )
         return Evaluation.build(input)
     }
