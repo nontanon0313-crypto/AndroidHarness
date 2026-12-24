@@ -121,11 +121,11 @@ class EvaluationTest {
             RunEventEntity("r2", "b", "s-b", now - 750, now - 650, "completed", null, "m1"),
             RunEventEntity("r3", "c", "s-c", now - 750, now - 650, "completed", null, "m1"),
         )
-        val tasks = listOf(task("a", "統合テストの実装"), task("b", "テストの追加"), task("c", "調査メモ"))
+        val tasks = listOf(task("a", "統合テストの実装"), task("b", "テストの追加"), task("c", "テスト結果の調査メモ"))
         val ts = Evaluation.build(input().copy(runs = runs, tasks = tasks)).at("windows", "24h", "taskSize")
         assertEquals("1", ts.at("big")["n"]!!.jsonPrimitive.content)
         assertEquals("2", ts.at("normal")["n"]!!.jsonPrimitive.content)
         assertEquals("2.0", ts.at("big", "checks").v())
-        assertEquals("1/2", ts["bigRateByWord"]!!.jsonObject["テスト"]!!.jsonPrimitive.content)
+        assertEquals("1/3", ts["bigRateByWord"]!!.jsonObject["テスト"]!!.jsonPrimitive.content)
     }
 }
