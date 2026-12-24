@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-25T08:39:56.809280+09:00",
+    "generatedAt": "2026-12-25T08:41:45.567881+09:00",
     "appSha": "14fb3f2",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 8 件、成功 62%、初回合格 100%、平均 280864 トークン・68 分、失敗 [EXCEPTION×3, TASK_FAILED×2, OUTPUT_LOOP×2]、モデル別 {gemma-4-26b-a4b-it=1/3, agnes-2.5-flash=0/1, nvidia/nemotron-3.5-lightning-30b-a3b=3/3, kilo-auto/free=1/1}"
     ],
     "experiences": 500,
-    "learned": 857,
+    "learned": 858,
     "health": {
-        "lastTick": 1798155595541,
+        "lastTick": 1798155703538,
         "lastClean": 1798092797500,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 13 件・診断ファイル 0 件を削除",
         "notes": [
@@ -93,7 +93,7 @@
         "MINUTES：範囲（25〜75%）に入った 292/424（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/25 完了 91/117・初回合格 46%・同時 平均 9.6 最大 20・提供元 平均 1.7・成功 1 件 437k トークン・止まり 0 分・自分で作った作業 完了 83/107・初回合格 46%・成功 1 件 425k・渡された作業 完了 8/10・初回合格 40%・成功 1 件 557k",
+        "12/25 完了 91/117・初回合格 46%・同時 平均 9.5 最大 20・提供元 平均 1.7・成功 1 件 437k トークン・止まり 0 分・自分で作った作業 完了 83/107・初回合格 46%・成功 1 件 425k・渡された作業 完了 8/10・初回合格 40%・成功 1 件 557k",
         "12/24 完了 701/766・初回合格 35%・同時 平均 10.0 最大 30・提供元 平均 1.7・成功 1 件 355k トークン・止まり 3 分・自分で作った作業 完了 654/711・初回合格 35%・成功 1 件 364k・渡された作業 完了 47/55・初回合格 43%・成功 1 件 233k",
         "12/23 完了 217/299・初回合格 24%・同時 平均 1.3 最大 22・提供元 平均 0.7・成功 1 件 512k トークン・止まり 273 分・自分で作った作業 完了 212/286・初回合格 25%・成功 1 件 519k・渡された作業 完了 5/13・初回合格 0%・成功 1 件 193k",
         "12/22 完了 121/158・初回合格 37%・同時 平均 0.6 最大 6・提供元 平均 0.4・成功 1 件 639k トークン・止まり 534 分・自分で作った作業 完了 121/157・初回合格 37%・成功 1 件 634k・渡された作業 完了 0/1・初回合格 0%・成功 1 件 －",
@@ -274,7 +274,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798155597548,
+        "generatedAt": 1798155706539,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -293,7 +293,7 @@
                 "u": "件"
             },
             "中断": {
-                "v": 11,
+                "v": 12,
                 "k": "実測",
                 "u": "件"
             },
@@ -303,7 +303,7 @@
                 "u": "件"
             },
             "進行中": {
-                "v": 4,
+                "v": 3,
                 "k": "実測",
                 "u": "件"
             }
@@ -479,56 +479,56 @@
                         "u": "回"
                     },
                     "level1SelfReported": {
-                        "v": 644,
-                        "n": 644,
+                        "v": 642,
+                        "n": 642,
                         "k": "実測",
                         "u": "件"
                     },
                     "level2ImplConfirmed": {
-                        "v": 394,
-                        "n": 400,
+                        "v": 392,
+                        "n": 398,
                         "k": "実測",
                         "u": "件"
                     },
                     "level3Verified": {
-                        "v": 555,
-                        "n": 644,
+                        "v": 553,
+                        "n": 642,
                         "k": "実測",
                         "u": "件"
                     },
                     "level4PurposeConfirmed": {
                         "v": null,
-                        "n": 644,
+                        "n": 642,
                         "k": "未検証",
                         "u": "件"
                     },
                     "verifyPass": {
-                        "v": 555,
-                        "n": 789,
+                        "v": 553,
+                        "n": 788,
                         "k": "実測",
                         "u": "回"
                     },
                     "verifyFail": {
-                        "v": 234,
-                        "n": 789,
+                        "v": 235,
+                        "n": 788,
                         "k": "実測",
                         "u": "回"
                     },
                     "reworked": {
                         "v": 50,
-                        "n": 644,
+                        "n": 642,
                         "k": "集計",
                         "u": "件"
                     },
                     "tampered": {
                         "v": 0,
-                        "n": 789,
+                        "n": 788,
                         "k": "実測",
                         "u": "回"
                     },
                     "verifiedRate": {
-                        "v": 86.2,
-                        "n": 644,
+                        "v": 86.1,
+                        "n": 642,
                         "k": "集計",
                         "u": "%"
                     }
@@ -593,20 +593,20 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 558645.2,
-                        "n": 555,
+                        "v": 560665.6,
+                        "n": 553,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 25.3,
-                        "n": 555,
+                        "v": 25.4,
+                        "n": 553,
                         "k": "実測",
                         "u": "回"
                     },
                     "minutesPerVerified": {
-                        "v": 336.6,
-                        "n": 555,
+                        "v": 337.8,
+                        "n": 553,
                         "k": "集計",
                         "u": "分"
                     },
@@ -951,8 +951,8 @@
                 },
                 "multitask": {
                     "avgConcurrency": {
-                        "v": 9.6,
-                        "n": 110,
+                        "v": 9.5,
+                        "n": 111,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1316,28 +1316,28 @@
                 },
                 "purpose": {
                     "completedWithEvidence": {
-                        "v": 555,
-                        "n": 644,
+                        "v": 553,
+                        "n": 642,
                         "k": "実測",
                         "u": "件"
                     },
                     "evidenceStrength": {
                         "fileAndCommand": {
-                            "v": 237,
-                            "n": 555,
+                            "v": 235,
+                            "n": 553,
                             "k": "実測",
                             "u": "件"
                         },
                         "commandOnly": {
                             "v": 208,
-                            "n": 555,
+                            "n": 553,
                             "k": "実測",
                             "u": "件"
                         }
                     },
                     "brokenAfterPass": {
                         "v": 0,
-                        "n": 644,
+                        "n": 642,
                         "k": "実測",
                         "u": "件"
                     },
@@ -1351,7 +1351,7 @@
                     },
                     "purposeAchieved": {
                         "v": null,
-                        "n": 644,
+                        "n": 642,
                         "k": "未検証"
                     },
                     "note": "要求と成果物の一致は、確認の内容が要求を正しく表しているかを確かめる方法が無いため未検証。人間による修正は、利用者が直した記録を取っていないため未取得。成功と断定しない"
@@ -2338,13 +2338,13 @@
                     },
                     "verifyPass": {
                         "v": 1087,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
                     "verifyFail": {
-                        "v": 398,
-                        "n": 1485,
+                        "v": 399,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -2356,7 +2356,7 @@
                     },
                     "tampered": {
                         "v": 0,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -2816,7 +2816,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.6,
-                        "n": 805,
+                        "n": 806,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4302,13 +4302,13 @@
                     },
                     "verifyPass": {
                         "v": 1087,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
                     "verifyFail": {
-                        "v": 398,
-                        "n": 1485,
+                        "v": 399,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -4320,7 +4320,7 @@
                     },
                     "tampered": {
                         "v": 0,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -4780,7 +4780,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1198,
+                        "n": 1199,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6266,13 +6266,13 @@
                     },
                     "verifyPass": {
                         "v": 1087,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
                     "verifyFail": {
-                        "v": 398,
-                        "n": 1485,
+                        "v": 399,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -6284,7 +6284,7 @@
                     },
                     "tampered": {
                         "v": 0,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -6744,7 +6744,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1198,
+                        "n": 1199,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -8230,13 +8230,13 @@
                     },
                     "verifyPass": {
                         "v": 1087,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
                     "verifyFail": {
-                        "v": 398,
-                        "n": 1485,
+                        "v": 399,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -8248,7 +8248,7 @@
                     },
                     "tampered": {
                         "v": 0,
-                        "n": 1485,
+                        "n": 1486,
                         "k": "実測",
                         "u": "回"
                     },
@@ -8708,7 +8708,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1198,
+                        "n": 1199,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -13337,7 +13337,7 @@
             {
                 "item": "成果（自己申告・実装確認・検証）",
                 "status": "実装済み・評価可能",
-                "n7d": 1485,
+                "n7d": 1486,
                 "need": 20,
                 "reason": "作業の確認のたびに記録"
             },
@@ -14258,7 +14258,7 @@
         "TASK auto-ac7865da 中断 親=goal-mid-2af557f0 点=0.59 再現性確認テスト",
         "TASK auto-82806d50 失敗 親=goal-mid-2af557f0 点=0.71 行動ログの最小実装（構造定義）",
         "IMPROVEMENT auto-05efdaaa 失敗 親=goal-mid-2af557f0 点=0.62 シミュレーション用ディレクトリ構造の整備",
-        "TASK auto-8bbc52b1 進行中 親=goal-mid-2af557f0 点=0.62 行動ログのデータ構造定義（クラス作成）",
+        "TASK auto-8bbc52b1 中断 親=goal-mid-2af557f0 点=0.62 行動ログのデータ構造定義（クラス作成）",
         "TASK auto-376f8552 中断 親=goal-mid-2af557f0 点=0.59 時間進行モジュールの最小実装",
         "TASK auto-03e94cf0 中断 親=goal-mid-2af557f0 点=0.53 報酬計算の最小ロジック作成",
         "TASK auto-dab5f70c 失敗 親=goal-mid-2af557f0 点=0.60 行動ログの最小実装（保存機能）",
@@ -14319,10 +14319,10 @@
         "GOAL_MID goal-mid-5fb692d4 完了 親=goal-rsi 点=0.62 自己診断による失敗パターンの定量的集計"
     ],
     "textSimilarity": 0.2199999988079071,
-    "knowledgeCount": 2327,
-    "knowledgeByStatus": "ACTIVE=2120 RETIRED=102 SUSPECT=105",
-    "linkCount": 4400,
-    "linksByRelation": "CONTRADICTS=308 DERIVED_FROM=2112 SIMILAR=1617 SOLVES=363",
+    "knowledgeCount": 2329,
+    "knowledgeByStatus": "ACTIVE=2122 RETIRED=102 SUSPECT=105",
+    "linkCount": 4403,
+    "linksByRelation": "CONTRADICTS=308 DERIVED_FROM=2114 SIMILAR=1618 SOLVES=363",
     "contradictions": [
         "k-23e5006c ⇔ k-9cbf0f14（根拠 selfdiag-12250429@1798146253666）",
         "k-02c22387 ⇔ k-4ebeabba（根拠 selfdiag-12250429@1798146253666）",
@@ -14336,6 +14336,8 @@
         "k-29eafeab ⇔ k-cfe3c423（根拠 auto-a72818b3@1798136250738）"
     ],
     "knowledge": [
+        "k-0adb5e65 ACTIVE FACT c=0.30 0/0 [CODE gen_skip_list.py -h --help] `-h` または `--help` が指定された場合は使い方を表示して終了し、標準入力の読み取りや `scripts/skip_list.txt` への書き込みを行わない。",
+        "k-db71ece2 ACTIVE FACT c=0.30 0/0 [CODE scripts/gen_skip_list.py skip_list.txt output format] スクリプトは `FAIL: test_foo (tests.TestA)` や `ERROR: test_bar (tests.TestB)` といった行からプレフィックスを除き、`test_foo (tests.TestA)` などを 1 行 1 件で `scripts/skip_list.txt` に書き出す。",
         "k-919f2d1b ACTIVE DECISION_RULE c=0.30 0/0 [CODE 自己診断レポート ハーネス修正] ハーネス本体の修正が必要な場合は、提案内容に「修正する場所」と「理由」を明記する。ただし、実際の反映はプルリクエストと利用者のマージを介して行う。",
         "k-ad61c4b1 ACTIVE PROCEDURE c=0.60 0/0 [CODE self-diagnosis-selfdiag-*.md] 自己診断レポートでは、必ず見出し「## 起きたこと」「## 原因」「## 対策（作業の進め方）」「## プログラムの提案」を含めること。",
         "k-e7a127c5 ACTIVE PITFALL c=0.62 187/547 [CODE edit_file] edit_file の old_string が見つからない場合、推測で修正せず必ず read_file で現在の内容を確認し、インデントや改行コードを正確に反映させる。",
@@ -14483,9 +14485,7 @@
         "d-665d37e6-1798141422191 ACTIVE DECISION c=1.00 0/0 [目標の確認の承認 goal-mid-2af557f0] ［目標の確認の承認］選んだもの=承認／他の候補=却下／理由=利用者が通知で選んだ／前提=目標「仮想世界で1体の生活記録を動かす試作基盤」の確認の方法",
         "k-1a186936 ACTIVE PITFALL c=0.30 0/0 [DATA repeated_status_answer_suppressed OUTPUT_LOOP todo_write] 同一の確認用ステータス返答を繰り返すと repeated_status_answer_suppressed で打ち切られる（本作業もターン1で発生）。同じ file_info や grep の再実行ではなく、todo_write で完了報告に進むことで回避できた。",
         "k-c7ccec41 ACTIVE FACT c=0.30 0/0 [DATA Aggregated Number 集計 injection_verification_plan.md] docs/injection_verification_plan.md には '## Aggregated Number (集計)' の見出しで集約数字の節を置く。既存データでは初期合格率90%(11/12)、GOAL/LINK/KEYWORD/TRIALは31-32%、欠落310件・誤適用120件が検証対象の基準値。",
-        "k-f310c1d5 ACTIVE PROCEDURE c=0.30 0/0 [DATA docs/injection_verification_plan.md knowledge_injection_misuse.md knowledge_routing_notes.md] 知識注入の検証計画は docs/injection_verification_plan.md に作る。既存の docs/knowledge_injection_memo の骨組みや docs/knowledge_routing_notes.m",
-        "k-0729d45a ACTIVE DECISION_RULE c=0.30 0/0 [DATA injection_verification_plan.md 知識注入 計画メモ 集約] 集計自動化の計画メモはコードを書かず「どのログを何で集計し、どの数字を1箇所に集約するか」を1つだけ示す。docs/injection_verification_plan.md のように知識注入メモの骨組みファイルとは別ファイルに分けて作る。",
-        "k-ca21020a ACTIVE FACT c=0.30 0/0 [DATA read_file knowledge_routing_notes.md knowledge_injection_misuse.md 知識注入 集計] 知識注入の集計元の数値は既存文書にある。docs/knowledge_routing_notes.md に PROVEN 初回合格90%(11/12)、GOAL/LINK/KEYWORD/TRIAL 31–32%（対照32%未満）。docs/knowledge_injection_mis"
+        "k-f310c1d5 ACTIVE PROCEDURE c=0.30 0/0 [DATA docs/injection_verification_plan.md knowledge_injection_misuse.md knowledge_routing_notes.md] 知識注入の検証計画は docs/injection_verification_plan.md に作る。既存の docs/knowledge_injection_memo の骨組みや docs/knowledge_routing_notes.m"
     ],
     "retrievals": [
         "auto-7cba3164 結果=作業中 入れた=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-b5e1ae36:TRIAL 除外=種類が違う=9,矛盾で負け=179 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-8c942c17:GOAL+LINK,k-7eff946c:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-88857be7:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-277e8bbb:GOAL+LINK,k-32c792f9:GOAL+LINK,k-3c7cd95d:GOAL+LINK,k-1beae680:GOAL+LINK,k-bcec5650:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-934d",
@@ -15014,7 +15014,7 @@
         }
     ],
     "queue": {
-        "evaluatedAt": "12/25 08:41",
+        "evaluatedAt": "12/25 08:42",
         "note": "上から順に次に始める（実行中は止めない）。順番はモデルを使わない規則で毎回計算：元の点＋後ろで待つ作業の分＋待ち時間＋利用者の作業−やり直し",
         "order": [
             "1. [中断] 中期目標の完了確認：自動テスト CI スクリプト作成（1.11：元 0.81・目標の完了確認 +0.30）",
@@ -15028,25 +15028,25 @@
             "9. [未着手] 行動ログのJSONL追記保存関数の最小実装（0.71：元 0.71）",
             "10. [未着手] テストの個別実行とトレース取得（0.70：元 0.70）",
             "11. [未着手] 保存されたログの読み込みと整合性検証（0.67：元 0.67）",
-            "12. [未着手] 故障購読者の最小再現スクリプト（0.62：元 0.62）",
-            "13. [未着手] 行動ログ管理クラスへの統合設計と実装（0.60：元 0.60）",
-            "14. [未着手] 行動ログの最小実装（0.59：元 0.59）",
-            "15. [中断] 再現性確認テスト（0.59：元 0.59）",
-            "16. [中断] 時間進行モジュールの最小実装（0.59：元 0.59）",
-            "17. [中断] Extract unique keywords from memory records（0.56：元 0.51・待ち時間 +0.05）",
-            "18. [中断] 重複記録検出の最小試作（0.56：元 0.51・待ち時間 +0.05）",
-            "19. [中断] 新しさ×重要度スコア試作（0.56：元 0.51・待ち時間 +0.05）",
-            "20. [中断] テスト共通データヘルパー（0.55：元 0.50・待ち時間 +0.05）",
-            "21. [中断] 格子マップの最小試作（0.54：元 0.49・待ち時間 +0.05）",
-            "22. [中断] 報酬計算の最小モジュール（0.53：元 0.53）",
-            "23. [中断] 報酬計算の最小ロジック作成（0.53：元 0.53）",
-            "24. [中断] 検索ログ保存の小関数（0.52：元 0.47・待ち時間 +0.05）",
-            "25. [中断] 振り返り出力の整形関数（0.52：元 0.47・待ち時間 +0.05）",
-            "26. [未着手] Serialize a memory record（0.52：元 0.47・待ち時間 +0.05）",
-            "27. [未着手] 生活記録の1ステップ出力試作（0.50：元 0.50）",
-            "28. [未着手] 格子マップ最小試作の設計調査（0.49：元 0.49）",
-            "29. [未着手] Format timestamp helper（0.47：元 0.42・待ち時間 +0.05）",
-            "30. [未着手] 統合テスト用環境構築スクリプトの作成（0.47：元 0.47）"
+            "12. [中断] 行動ログのデータ構造定義（クラス作成）（0.62：元 0.62）",
+            "13. [未着手] 故障購読者の最小再現スクリプト（0.62：元 0.62）",
+            "14. [未着手] 行動ログ管理クラスへの統合設計と実装（0.60：元 0.60）",
+            "15. [未着手] 行動ログの最小実装（0.59：元 0.59）",
+            "16. [中断] 再現性確認テスト（0.59：元 0.59）",
+            "17. [中断] 時間進行モジュールの最小実装（0.59：元 0.59）",
+            "18. [中断] Extract unique keywords from memory records（0.56：元 0.51・待ち時間 +0.05）",
+            "19. [中断] 重複記録検出の最小試作（0.56：元 0.51・待ち時間 +0.05）",
+            "20. [中断] 新しさ×重要度スコア試作（0.56：元 0.51・待ち時間 +0.05）",
+            "21. [中断] テスト共通データヘルパー（0.55：元 0.50・待ち時間 +0.05）",
+            "22. [中断] 格子マップの最小試作（0.54：元 0.49・待ち時間 +0.05）",
+            "23. [中断] 報酬計算の最小モジュール（0.53：元 0.53）",
+            "24. [中断] 報酬計算の最小ロジック作成（0.53：元 0.53）",
+            "25. [中断] 検索ログ保存の小関数（0.52：元 0.47・待ち時間 +0.05）",
+            "26. [中断] 振り返り出力の整形関数（0.52：元 0.47・待ち時間 +0.05）",
+            "27. [未着手] Serialize a memory record（0.52：元 0.47・待ち時間 +0.05）",
+            "28. [未着手] 生活記録の1ステップ出力試作（0.50：元 0.50）",
+            "29. [未着手] 格子マップ最小試作の設計調査（0.49：元 0.49）",
+            "30. [未着手] Format timestamp helper（0.47：元 0.42・待ち時間 +0.05）"
         ],
         "blocked": [
             "[未着手] エラー発生箇所の分析メモ作成：依存先の完了待ち（auto-03f6424b,auto-d07b4245）"
@@ -15107,53 +15107,53 @@
         "google/gemma-4-31b-it 9〜10 分（1 回）"
     ],
     "cooling": [
-        "nvidia/nemotron-3.5-super-vl:free あと 4 分",
-        "nvidia/nemotron-3.5-lightning-30b-a3b あと 5 分",
-        "google/gemma-4-31b-it あと 11 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 11 分",
-        "~recursive/flint-latest:free あと 11 分",
-        "openai/gpt-oss-20b あと 17 分",
-        "~z-ai/glm-latest:free あと 19 分",
-        "@cf/openai/gpt-oss-120b あと 19 分",
-        "google/gemma-4-26b-a4b-it:free あと 19 分",
-        "nvidia/nemotron-3.5-lightning:free あと 19 分",
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 19 分",
-        "recursive/flint-v1.1:free あと 19 分",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 20 分",
-        "@cf/zai-org/glm-4.7-flash あと 20 分",
-        "@cf/qwen/qwen3.8-27b あと 21 分",
-        "@cf/google/gemma-4-26b-a4b-it あと 21 分",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 21 分",
-        "@cf/openai/gpt-oss-20b あと 21 分",
-        "@cf/daily-co/phonellm-mini-alpha-2 あと 21 分",
-        "@cf/meta/llama-4-scout-17b-16e-instruct あと 21 分",
-        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 21 分",
-        "google/gemma-4-31b-it:free あと 26 分",
-        "deepseek-v4-flash:free あと 28 分",
-        "mimo-v2.5:free あと 28 分",
-        "prime-intellect/intellect-4:free あと 28 分",
-        "z-ai/glm-5.3:free あと 28 分",
-        "qwen/qwen3.8-27b あと 29 分",
-        "mimo-v2.6-flash:free あと 38 分",
-        "liquid/lfm-3-1.7b:free あと 41 分",
-        "openai/gpt-oss-safeguard-20b あと 171 分",
-        "nvidia/nemotron-3-ultra-550b-a55b:free あと 197 分",
-        "nemotron-3-ultra-550b-a55b:free あと 203 分",
-        "gpt-oss-120b:free あと 203 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 203 分",
-        "mistral-small-4-119b-2603:free あと 203 分",
-        "gemini-3.7-flash あと 224 分",
-        "gemini-3.1-flash-lite あと 224 分",
-        "scaledown/toolcall:free あと 229 分",
-        "gemini-robotics-er-2-preview あと 443 分",
-        "gemini-helium あと 466 分",
-        "gemini-4-helium あと 466 分",
-        "gemini-4-hydrogen あと 470 分",
-        "gemini-3-flash-preview あと 492 分",
-        "gemini-3.6-flash あと 573 分",
-        "gemini-3.5-flash あと 573 分",
-        "gpt-6-luna あと 669 分",
-        "z-ai/glm-5.3-flash-free あと 720 分"
+        "nvidia/nemotron-3.5-super-vl:free あと 2 分",
+        "nvidia/nemotron-3.5-lightning-30b-a3b あと 3 分",
+        "google/gemma-4-31b-it あと 10 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 10 分",
+        "~recursive/flint-latest:free あと 10 分",
+        "openai/gpt-oss-20b あと 15 分",
+        "~z-ai/glm-latest:free あと 18 分",
+        "@cf/openai/gpt-oss-120b あと 18 分",
+        "google/gemma-4-26b-a4b-it:free あと 18 分",
+        "nvidia/nemotron-3.5-lightning:free あと 18 分",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 18 分",
+        "recursive/flint-v1.1:free あと 18 分",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 18 分",
+        "@cf/zai-org/glm-4.7-flash あと 18 分",
+        "@cf/qwen/qwen3.8-27b あと 19 分",
+        "@cf/google/gemma-4-26b-a4b-it あと 19 分",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 19 分",
+        "@cf/openai/gpt-oss-20b あと 19 分",
+        "@cf/daily-co/phonellm-mini-alpha-2 あと 19 分",
+        "@cf/meta/llama-4-scout-17b-16e-instruct あと 19 分",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 19 分",
+        "google/gemma-4-31b-it:free あと 24 分",
+        "deepseek-v4-flash:free あと 26 分",
+        "mimo-v2.5:free あと 26 分",
+        "prime-intellect/intellect-4:free あと 26 分",
+        "z-ai/glm-5.3:free あと 26 分",
+        "qwen/qwen3.8-27b あと 27 分",
+        "mimo-v2.6-flash:free あと 36 分",
+        "liquid/lfm-3-1.7b:free あと 39 分",
+        "openai/gpt-oss-safeguard-20b あと 170 分",
+        "nvidia/nemotron-3-ultra-550b-a55b:free あと 195 分",
+        "nemotron-3-ultra-550b-a55b:free あと 201 分",
+        "gpt-oss-120b:free あと 201 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 201 分",
+        "mistral-small-4-119b-2603:free あと 201 分",
+        "gemini-3.7-flash あと 222 分",
+        "gemini-3.1-flash-lite あと 222 分",
+        "scaledown/toolcall:free あと 227 分",
+        "gemini-robotics-er-2-preview あと 441 分",
+        "gemini-helium あと 464 分",
+        "gemini-4-helium あと 465 分",
+        "gemini-4-hydrogen あと 469 分",
+        "gemini-3-flash-preview あと 491 分",
+        "gemini-3.6-flash あと 571 分",
+        "gemini-3.5-flash あと 572 分",
+        "gpt-6-luna あと 668 分",
+        "z-ai/glm-5.3-flash-free あと 718 分"
     ],
     "featureUsage": {
         "freshShellTruncated": "167 回・最後 12/25 08:10",
@@ -15659,7 +15659,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798155651546,
+            "updatedAt": 1798155751567,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=66448/4, thinkingmachines/inkling-2-mini=148444/9",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"Score-sorted ranking of memory records.\\n\\nThis module provides a single function ``ra〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"sed -n 1,60p tests/test_search_memory.py; echo ===; ls tests/ | grep -E \\\\\\\"search|sort\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"memories.search_memory の単体テスト。\\n\\nキーワード検索と最近の記録読み取りを確認する unittest。\\n\\\"\\\"\\\"\\n\\nimport j〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"memory_search.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"Search-result sorting for memory lists.⏎⏎This module sorts a list of memory records by a combined score that blends⏎recency (how new the record is) and importance (how significant it 〔以下は記録係が省略〕\n← write_file Created memory_search.py (1950 characters, 1950 bytes) [took 0.6s]\n→ write_file {\\\"path\\\":\\\"tests/test_memory_search.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"Unit tests for memory_search.sort_memory_results.⏎⏎Covers:⏎  1. Normal sorting – higher combined scores come first.⏎  2. Importance weighting – a high-importance older reco〔以下は記録係が省略〕\n← write_file Created tests/test_memory_search.py (3081 characters, 3089 bytes) [took 0.4s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests/test_memory_search.py\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \".F.....\\n======================================================================\\nFAIL: test_〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 - <<'EOF'⏎from datetime import datetime, timedelta⏎import re⏎p='tests/test_memory_search.py'⏎s=open(p).read()⏎s=s.replace('''        # 60 days old, importance 1.0 vs 1 day old, importance 0.4⏎        old_high = rec(60〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_memory_search.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"検索結果の並べ替え関数プロトタイプ作成\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
@@ -15675,7 +15675,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798155650562,
+            "updatedAt": 1798155719753,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=914445/47, thinkingmachines/inkling-2-mini=27123/1",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | head -10\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | tail -5\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la simulation/time_resources.py tests/test_time_resources.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 1402 Dec 25 06:44 simulation/time_resources.py\\n-rw-------. 1 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"Create simulation/time_resources.py with tick() function\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"Create tests/test_time_resources.py with unit tests\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"comple〔以下は記録係が省略〕\n← todo_write Task list updated (3/3 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | grep \\\\\\\"OK\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.1s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕",
@@ -15696,15 +15696,17 @@
         {
             "id": "auto-8bbc52b1",
             "title": "行動ログのデータ構造定義（クラス作成）",
-            "state": "進行中",
+            "state": "中断",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798155600742,
+            "updatedAt": 1798155719751,
             "workspaceKind": "EXECUTOR",
             "models": "gemma-4-26b-a4b-it=8618/1, nvidia/nemotron-3.5-lightning-30b-a3b=180805/14",
             "trace": "← file_info path: scripts/sim_test/action_log.py type: file size_bytes: 437 is_empty: false line_count: 11 trailing_newline: present [took 0.1s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ read_file {\\\"path\\\": \\\"scripts/sim_test/action_log.py\\\"}\n← read_file 1\tclass ActionLog: 2\t    \"\"\"Minimum data structure to record what the agent did.\"\"\" 3\t 4\t    def __init__(self, timestamp: str, action: str, target: str, result: str): 5\t        self.timestamp = times〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from scripts.sim_test.action_log import ActionLog; print('Success')\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Success\" [took 0.2s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ read_file {\\\"path\\\": \\\"scripts/sim_test/action_log.py\\\"}\n← read_file 1\tclass ActionLog: 2\t    \"\"\"Minimum data structure to record what the agent did.\"\"\" 3\t 4\t    def __init__(self, timestamp: str, action: str, target: str, result: str): 5\t        self.timestamp = times〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"from scripts.sim_test.action_log import ActionLog; print('Success')\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Success\" [took 0.3s]\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"行動ログのデータ構造定義（クラス作成）\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
             "children": [],
-            "verifications": [],
+            "verifications": [
+                "command=python3 -c \"from scripts.sim_test.action_log import ActionLog; print('Success')\"\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=389件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
+            ],
             "errors": [
                 {
                     "at": 1798148318093,
@@ -15743,8 +15745,7 @@
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"74M\\tah-repo/\\n33M\\t.harness-scratch\\n5.2M\\ttests/\\n3.0M\\texecutor:/\\n1.2M\\tscripts/\\n1.2M\\t〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"du -sh ah-repo/* 2>/dev/null | sort -rh | head -10; ls ah-repo 2>/dev/null | head\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"54M\\tah-repo/app\\n1.4M\\tah-repo/repowiki\\n493K\\tah-repo/docs\\n188K\\tah-repo/CHANGELOG.md\\n16〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"du -sh ah-repo/app ah-repo/app/* 2>/dev/null | sort -rh | head -5\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"54M\\tah-repo/app\" [took 0.2s]\n→ shell {\\\"command\\\":\\\"du -sh ah-repo/app/* . 2>/dev/null | sort -rh | head -5\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"72M\\t.\\n54M\\tah-repo/app/src\\n20K\\tah-repo/app/build.gradle.kts\\n4.0K\\tah-repo/app/proguard-〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"du -sh ah-repo/app ah-repo/app/* . 2>/dev/null | sort -rh | head -5\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"72M\\t.\\n54M\\tah-repo/app\" [took 0.4s]\n→ shell {\\\"command\\\":\\\"du -sh ah-repo/app ah-repo/app/* . 2>/dev/null | sort -rh | head -5\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"72M\\t.\\n54M\\tah-repo/app\" [took 0.3s]\n→ shell {\\\"command\\\":\\\"du -sh ah-repo/app ah-repo/app/* . 2>/dev/null | sort -rh | head -5\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"72M\\t.\\n54M\\tah-repo/app\" [took 0.2s]\n→ shell {\\\"command\\\":\\\"du -sh ah-repo/app ah-repo/app/* . 2>/dev/null | sort -rh | head -5\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"72M\\t.\\n54M\\tah-repo/app\" [took 0.2s]",
             "children": [],
             "verifications": [
-                "command=python3 -m unittest tests/test_memory_score.py\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=389件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB",
-                "command=python3 -m unittest tests/test_memory_score.py\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=391件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
+                "command=python3 -m unittest tests/test_memory_score.py\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=592件/1MB, tests=389件/1MB, .git=171件/0MB, scripts=143件/0MB, docs=56件/0MB"
             ],
             "errors": []
         },
