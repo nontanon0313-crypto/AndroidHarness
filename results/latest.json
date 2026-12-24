@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-25T08:39:39.314853+09:00",
+    "generatedAt": "2026-12-25T08:39:56.809280+09:00",
     "appSha": "14fb3f2",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 8 件、成功 62%、初回合格 100%、平均 280864 トークン・68 分、失敗 [EXCEPTION×3, TASK_FAILED×2, OUTPUT_LOOP×2]、モデル別 {gemma-4-26b-a4b-it=1/3, agnes-2.5-flash=0/1, nvidia/nemotron-3.5-lightning-30b-a3b=3/3, kilo-auto/free=1/1}"
     ],
     "experiences": 500,
-    "learned": 856,
+    "learned": 857,
     "health": {
-        "lastTick": 1798155578105,
+        "lastTick": 1798155595541,
         "lastClean": 1798092797500,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 13 件・診断ファイル 0 件を削除",
         "notes": [
@@ -274,7 +274,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798155579984,
+        "generatedAt": 1798155597548,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -952,7 +952,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 9.6,
-                        "n": 109,
+                        "n": 110,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2816,7 +2816,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.6,
-                        "n": 804,
+                        "n": 805,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4780,7 +4780,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1197,
+                        "n": 1198,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6744,7 +6744,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1197,
+                        "n": 1198,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -8708,7 +8708,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.9,
-                        "n": 1197,
+                        "n": 1198,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -15014,7 +15014,7 @@
         }
     ],
     "queue": {
-        "evaluatedAt": "12/25 08:40",
+        "evaluatedAt": "12/25 08:41",
         "note": "上から順に次に始める（実行中は止めない）。順番はモデルを使わない規則で毎回計算：元の点＋後ろで待つ作業の分＋待ち時間＋利用者の作業−やり直し",
         "order": [
             "1. [中断] 中期目標の完了確認：自動テスト CI スクリプト作成（1.11：元 0.81・目標の完了確認 +0.30）",
@@ -15109,16 +15109,16 @@
     "cooling": [
         "nvidia/nemotron-3.5-super-vl:free あと 4 分",
         "nvidia/nemotron-3.5-lightning-30b-a3b あと 5 分",
-        "google/gemma-4-31b-it あと 12 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 12 分",
-        "~recursive/flint-latest:free あと 12 分",
+        "google/gemma-4-31b-it あと 11 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 11 分",
+        "~recursive/flint-latest:free あと 11 分",
         "openai/gpt-oss-20b あと 17 分",
-        "~z-ai/glm-latest:free あと 20 分",
-        "@cf/openai/gpt-oss-120b あと 20 分",
-        "google/gemma-4-26b-a4b-it:free あと 20 分",
-        "nvidia/nemotron-3.5-lightning:free あと 20 分",
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 20 分",
-        "recursive/flint-v1.1:free あと 20 分",
+        "~z-ai/glm-latest:free あと 19 分",
+        "@cf/openai/gpt-oss-120b あと 19 分",
+        "google/gemma-4-26b-a4b-it:free あと 19 分",
+        "nvidia/nemotron-3.5-lightning:free あと 19 分",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 19 分",
+        "recursive/flint-v1.1:free あと 19 分",
         "@cf/ibm-granite/granite-4.0-h-micro あと 20 分",
         "@cf/zai-org/glm-4.7-flash あと 20 分",
         "@cf/qwen/qwen3.8-27b あと 21 分",
@@ -15136,7 +15136,7 @@
         "qwen/qwen3.8-27b あと 29 分",
         "mimo-v2.6-flash:free あと 38 分",
         "liquid/lfm-3-1.7b:free あと 41 分",
-        "openai/gpt-oss-safeguard-20b あと 172 分",
+        "openai/gpt-oss-safeguard-20b あと 171 分",
         "nvidia/nemotron-3-ultra-550b-a55b:free あと 197 分",
         "nemotron-3-ultra-550b-a55b:free あと 203 分",
         "gpt-oss-120b:free あと 203 分",
@@ -15147,12 +15147,12 @@
         "scaledown/toolcall:free あと 229 分",
         "gemini-robotics-er-2-preview あと 443 分",
         "gemini-helium あと 466 分",
-        "gemini-4-helium あと 467 分",
-        "gemini-4-hydrogen あと 471 分",
-        "gemini-3-flash-preview あと 493 分",
-        "gemini-3.6-flash あと 574 分",
-        "gemini-3.5-flash あと 574 分",
-        "gpt-6-luna あと 670 分",
+        "gemini-4-helium あと 466 分",
+        "gemini-4-hydrogen あと 470 分",
+        "gemini-3-flash-preview あと 492 分",
+        "gemini-3.6-flash あと 573 分",
+        "gemini-3.5-flash あと 573 分",
+        "gpt-6-luna あと 669 分",
         "z-ai/glm-5.3-flash-free あと 720 分"
     ],
     "featureUsage": {
@@ -15659,7 +15659,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798155631545,
+            "updatedAt": 1798155651546,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=66448/4, thinkingmachines/inkling-2-mini=148444/9",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"Score-sorted ranking of memory records.\\n\\nThis module provides a single function ``ra〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"sed -n 1,60p tests/test_search_memory.py; echo ===; ls tests/ | grep -E \\\\\\\"search|sort\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"memories.search_memory の単体テスト。\\n\\nキーワード検索と最近の記録読み取りを確認する unittest。\\n\\\"\\\"\\\"\\n\\nimport j〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"memory_search.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"Search-result sorting for memory lists.⏎⏎This module sorts a list of memory records by a combined score that blends⏎recency (how new the record is) and importance (how significant it 〔以下は記録係が省略〕\n← write_file Created memory_search.py (1950 characters, 1950 bytes) [took 0.6s]\n→ write_file {\\\"path\\\":\\\"tests/test_memory_search.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"Unit tests for memory_search.sort_memory_results.⏎⏎Covers:⏎  1. Normal sorting – higher combined scores come first.⏎  2. Importance weighting – a high-importance older reco〔以下は記録係が省略〕\n← write_file Created tests/test_memory_search.py (3081 characters, 3089 bytes) [took 0.4s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests/test_memory_search.py\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \".F.....\\n======================================================================\\nFAIL: test_〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 - <<'EOF'⏎from datetime import datetime, timedelta⏎import re⏎p='tests/test_memory_search.py'⏎s=open(p).read()⏎s=s.replace('''        # 60 days old, importance 1.0 vs 1 day old, importance 0.4⏎        old_high = rec(60〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_memory_search.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"検索結果の並べ替え関数プロトタイプ作成\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
@@ -15675,7 +15675,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798155630560,
+            "updatedAt": 1798155650562,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=914445/47, thinkingmachines/inkling-2-mini=27123/1",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | head -10\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[]\\\"}\n← todo_write Task list updated (0/0 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | tail -5\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la simulation/time_resources.py tests/test_time_resources.py\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 1402 Dec 25 06:44 simulation/time_resources.py\\n-rw-------. 1 〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"Create simulation/time_resources.py with tick() function\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"Create tests/test_time_resources.py with unit tests\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"comple〔以下は記録係が省略〕\n← todo_write Task list updated (3/3 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1 | grep \\\\\\\"OK\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK\" [took 0.1s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_time_resources.py 2>&1\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \".......\\n----------------------------------------------------------------------\\nRan 7 tests〔以下は記録係が省略〕",
