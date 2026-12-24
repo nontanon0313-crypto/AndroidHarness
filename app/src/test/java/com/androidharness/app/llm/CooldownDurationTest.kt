@@ -39,4 +39,11 @@ class CooldownDurationTest {
         assertEquals(true, l.hiMs >= 20)
         assertEquals(false, ModelCooldown.isCooling("p", "m-cycle"))
     }
+
+    @org.junit.Test fun permanentErrors() {
+        org.junit.Assert.assertTrue(ModelCooldown.permanent("HTTP 401: {\"error\":{\"message\":\"This token status is unavailable\"}}"))
+        org.junit.Assert.assertTrue(ModelCooldown.permanent("OpenRouter: HTTP 402: This request requires more credits, or fewer max_tokens"))
+        org.junit.Assert.assertTrue(ModelCooldown.permanent("Gemini: Function call is missing a thought_signature in functionCall parts"))
+        org.junit.Assert.assertFalse(ModelCooldown.permanent("HTTP 429: You've hit the rate limit"))
+    }
 }

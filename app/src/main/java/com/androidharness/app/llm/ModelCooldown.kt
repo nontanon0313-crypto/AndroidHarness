@@ -41,6 +41,20 @@ object ModelCooldown {
         }
     }
 
+    /** 直らない失敗（キーが無効・有料でしか使えない・道具の呼び出しの形が合わない）のときの休み（30 日＝実質外す）。 */
+    const val PERMANENT_MS = 30L * 24 * 60 * 60_000L
+
+    /**
+     * 12/24 実測（24 時間の中断 437 回の内訳）：直らない失敗のモデルを何度も選び、作業が中断していた。
+     * 「This token status is unavailable」129 回・40 件、OpenRouter「requires more credits」「maximum cost exceeds」28 回（有料。使ってはいけない）、
+     * Gemini「Function call is missing a thought_signature」21 回。これらはそのモデルを 30 日休ませる（作業の開始・切り替え先・作業探しのどれでも選ばない）。
+     */
+    fun permanent(message: String): Boolean {
+        val m = message.lowercase()
+        return "token status is unavailable" in m || "requires more credits" in m || "maximum cost exceeds" in m ||
+            ("function call is missing" in m && "thought" in m)
+    }
+
     fun isCooling(providerId: String, model: String): Boolean {
         loadOnce()
         return (until[key(providerId, model)] ?: 0L) > System.currentTimeMillis()

@@ -48,7 +48,10 @@ class FallbackProvider(
         messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> = flow {
         val consent = coroutineContext[FallbackRun]
         if (consent == null) {
-            factory(config).streamChat(config, apiKey, systemPrompt, messages, tools, options).collect { emit(it) }
+            factory(config).streamChat(config, apiKey, systemPrompt, messages, tools, options).collect {
+                if (it is StreamEvent.Failure && ModelCooldown.enabled && ModelCooldown.permanent(it.message)) ModelCooldown.cool(config.id, config.model, ModelCooldown.PERMANENT_MS)
+                emit(it)
+            }
             return@flow
         }
         var current = config
@@ -160,6 +163,7 @@ class FallbackProvider(
             val rotate = ModelCooldown.enabled
             val limited = rotate && (kind == FallbackFailureKind.QUOTA || failed.code == 413 || failed.code == 429)
             if (limited) ModelCooldown.limited(current.id, current.model, failed.message, failed.retryAfterSeconds?.toLong())
+            if (rotate && ModelCooldown.permanent(failed.message)) ModelCooldown.cool(current.id, current.model, ModelCooldown.PERMANENT_MS)
             // 返事が始まる前の失敗なら、モデル固有の失敗（提供終了・道具の非対応など）でも次のモデルへ進む。
             if (output || (!rotate && kind == FallbackFailureKind.TERMINAL)) {
                 emit(failed.copy(retryable = false))
