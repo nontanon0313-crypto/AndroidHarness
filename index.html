@@ -75,6 +75,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 .gl .row{display:flex;align-items:center;gap:10px;margin:8px 0}.gl .row .lab{flex:1;min-width:0;font-size:14px}.gl .row .lab b{font-size:18px;font-variant-numeric:tabular-nums}
 .gl .up{color:var(--ok);font-weight:700}.gl .dn{color:var(--ng);font-weight:700}.gl .eq{color:var(--sub)}
 .gl svg.sp{width:110px;height:34px;flex:none}.gl .meter{height:12px;border-radius:99px;background:light-dark(#e3e5e9,#2c3036);overflow:hidden;margin:4px 0 2px}.gl .meter i{display:block;height:100%;background:#2e9e5b}
+.iss{list-style:none;margin:0;padding:0}.iss li{padding:10px 0;border-top:1px solid light-dark(#e3e5e9,#2c3036)}.iss li:first-child{border-top:0}
+.iss .t{font-weight:600}.iss .a{font-size:14px;margin-top:2px}.iss .j{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px;color:#fff}
+.iss .ev{font-size:13px;color:var(--sub)}
 </style></head><body><main>
 <div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
 <nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
@@ -82,6 +85,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <div class="gl" id="glance"><section><h2>作業効率（日ごと）</h2><div id="g-eff"><p class="small">読み込み中…</p></div></section>
 <section><h2>端末の作業の進み具合</h2><div id="g-dev"><p class="small">読み込み中…</p></div></section>
 <section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
+<section id="g-iss-s"><h2 style="margin:0 0 6px;font-size:17px">定期確認で見つかった課題（反省と改善案・効果の判定）</h2><ul class="iss" id="g-iss"><li class="small">読み込み中…</li></ul><p class="small" id="g-iss-more"></p></section>
 <section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
 <div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
 <section><h2>現在の作業（開発）</h2><div id="r-now"></div></section>
@@ -232,7 +236,19 @@ function drawGlanceRoad(){if(!RD){return}const its=(RD.items||[]).filter(x=>x.ki
   const a=grp(its.filter(x=>!isR(x))),r=grp(its.filter(isR));
   const bar=(g,l)=>`<div class="lab" style="margin-top:8px">${l}</div><div class="row"><div class="lab"><b>${g.done} / ${g.tot}</b> 完了${g.wait?` <span class="small">・端末確認待ち ${g.wait}</span>`:''}</div></div><div class="meter"><i style="width:${g.tot?Math.round(100*g.done/g.tot):0}%"></i></div>`;
   $('g-road').innerHTML=bar(a,'予定の機能（フェーズ 1〜8）')+bar(r,'反省と改善（問題が起きるたびに足す）')+`<p class="small">私（Claude Code）がハーネス本体を直す・作る項目。端末の記録で動作を確かめてから完了にする。</p>`}
-function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
+
+/* 12/25 利用者「反省と改善案、効果の判定だけ提示すれば良い。状況等は必要ない」 */
+function drawIssues(){if(!RD)return;const its=(RD.items||[]).filter(x=>x.kind==='項目'&&(x.phase||'').startsWith('反省'));
+  const key=x=>{const m=(x.actualStart||'').match(/(\d+)\/(\d+) (\d+):(\d+)/);return m?((+m[1])*1e6+(+m[2])*1e4+(+m[3])*100+(+m[4])):0};
+  const sent=(t,k)=>{const i=t.indexOf(k);if(i<0)return'';let r=t.slice(i+k.length);const j=r.search(/。|端末確認待ち|確かめ方/);return(j>=0?r.slice(0,j):r).replace(/（）/g,'').trim().slice(0,110)};
+  const L=its.sort((a,b)=>key(b)-key(a)).map(x=>{const n=x.note||'',first=(n.split('。').find(t=>t.trim()&&!/^\s*原因/.test(t))||'').trim().slice(0,110),plan=sent(n,'対策：')||first||'（改善案は未記入）';
+    const em=n.match(/効果：(あり|なし|不明)([^。]*)/),bad=(em&&em[1]==='なし')||/効果なし/.test(n),good=em&&em[1]==='あり',ok=x.state==='完了',ev=(em&&em[2]?em[2].replace(/^[（(]/,'').replace(/[）)]$/,''):'')||sent(n,'端末で確認')||sent(n,'確認（')||'';
+    const [lab,col]=bad?['効果なし','#d93025']:good?['効果あり','#2e9e5b']:ok?['対応済み（数字の前後比較なし）','#2f6fe4']:['判定待ち','#8a909a'];
+    return `<li><div class="t">${esc(x.name)}</div><div class="a">改善案：${esc(plan)}</div><div><span class="j" style="background:${col}">${lab}</span>${ok&&ev?`<span class="ev">${esc(ev.replace(/^[：:）)]+/,''))}</span>`:''}</div></li>`});
+  const lim=window.ISS_ALL?L.length:8;$('g-iss').innerHTML=L.slice(0,lim).join('');
+  const c=k=>its.filter(x=>k(x)).length;
+  $('g-iss-more').innerHTML=`全 ${its.length} 件（効果あり ${c(x=>/効果：あり/.test(x.note||''))}・対応済み ${c(x=>x.state==='完了'&&!/効果：(あり|なし)|効果なし/.test(x.note||''))}・判定待ち ${c(x=>x.state!=='完了'&&!/効果：なし|効果なし/.test(x.note||''))}・効果なし ${c(x=>/効果：なし|効果なし/.test(x.note||''))}）`+(L.length>8?` <a href="#" onclick="window.ISS_ALL=!window.ISS_ALL;drawIssues();return false">${window.ISS_ALL?'新しい 8 件だけ表示':'すべて表示'}</a>`:'')}
+function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad();drawIssues()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
 function drawRoad(){
   if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
   if(OPEN===null)OPEN=new Set(rows.filter(p=>p.children&&p.state!=='完了').map(p=>p.name));
