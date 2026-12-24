@@ -28,7 +28,14 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
         return try {
             // 12/23：更新の確認を最初に行う（後ろの処理が長引くと確認まで進まず、修正版が入らなかった）。
             val ci = app.container.ciBuildResult
-            runCatching { ci.backgroundCheck() }
+            // 12/25：定期・追いかけ・すぐの 3 つの名前の回が同時に動くと、2 つが同じ版を取りに行き、
+            // 取得の始めに互いの書きかけ（ci-*）を消し合って両方とも入らなかった（05:07・05:08 に「入れる」が 2 回で、その後の記録なし）。
+            // 更新の確認は 1 つずつにし、重なった回は飛ばす（次の回でまた見る）。
+            if (INSTALL_LOCK.tryLock()) {
+                try { runCatching { ci.backgroundCheck() } } finally { INSTALL_LOCK.unlock() }
+            } else {
+                SilentInstaller.note(applicationContext, "更新の確認が別の回と重なったので、この回は飛ばした")
+            }
             // main に置かれた新しい作業タスクを拾う（自動ループ）。失敗しても CI の確認は続ける。
             runCatching { app.container.taskInbox.sync() }
             runCatching { app.container.reviewWatcher.scan() }
@@ -56,6 +63,8 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
     }
 
     companion object {
+        /** 更新の確認（APK の取得とインストール）を同時に 1 つだけにする。 */
+        private val INSTALL_LOCK = kotlinx.coroutines.sync.Mutex()
         const val WORK_NAME = "ci-update-periodic"
         // Android の定期実行の最短間隔。ビルドは 15〜30 分で終わるので、終わってから最大 15 分で気づく（12/13 利用者指摘で 60→15）。
         const val INTERVAL_MINUTES = 15L
