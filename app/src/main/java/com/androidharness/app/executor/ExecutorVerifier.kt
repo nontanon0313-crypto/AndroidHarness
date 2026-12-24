@@ -54,7 +54,17 @@ class ExecutorVerifier(
             val copied = try {
                 // 前の写しを消してから写す（前の確認の残りを使わせない）。
                 ExecutorFs(verifier, "verify").resolve("w").delete()
-                copy(source, ExecutorFs(verifier, "verify/w"), skipped)
+                try {
+                    copy(source, ExecutorFs(verifier, "verify/w"), skipped, skipNestedRepos = false)
+                } catch (e: IllegalStateException) {
+                    if (e.message?.startsWith(TOO_BIG) != true) throw e
+                    // 12/24 実測：作業場所に AI が置いた別リポジトリの複製（remote-clone=1641件/56MB）が残り続け、
+                    // 進行中の 8 件すべての確認が「大きすぎます」で待ち→再開を繰り返していた。上限を超えたときだけ、
+                    // 作業場所の中の別のリポジトリ（.git を持つ下のフォルダ）を写さずにやり直す。写さなかった名前は出力に出す。
+                    skipped.clear()
+                    ExecutorFs(verifier, "verify").resolve("w").delete()
+                    copy(source, ExecutorFs(verifier, "verify/w"), skipped, skipNestedRepos = true)
+                }
             } catch (e: Exception) {
                 return@withContext VerificationCommandRun(false, "作業場所の写しに失敗しました: ${e.message}")
             }
@@ -62,7 +72,7 @@ class ExecutorVerifier(
                 ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
             val out = buildString {
                 append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
-                if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでない・一時のため写さなかったもの: ${skipped.take(5).joinToString()}）\n")
+                if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでない・一時のため写さなかったもの: ${skipped.sortedByDescending { it.endsWith("（別のリポジトリ）") }.take(5).joinToString()}）\n")
                 append("exit code: ").append(if (r.timedOut) "killed (timeout)" else r.exit.toString()).append('\n')
                 if (r.stdout.isNotBlank()) append("stdout: ").append(clip(r.stdout.trimEnd())).append('\n')
                 if (r.stderr.isNotBlank()) append("stderr: ").append(clip(r.stderr.trimEnd())).append('\n')
@@ -72,7 +82,7 @@ class ExecutorVerifier(
     }
 
     /** 作業場所のファイルを写す。大きすぎる作業場所は写さない。 */
-    private fun copy(source: ExecutorFs, target: ExecutorFs, skipped: MutableList<String>): Int {
+    private fun copy(source: ExecutorFs, target: ExecutorFs, skipped: MutableList<String>, skipNestedRepos: Boolean): Int {
         var files = 0
         var bytes = 0L
         target.resolve(".").mkdirs()
@@ -85,6 +95,9 @@ class ExecutorVerifier(
             yield(node)
             if (node.isDirectory) for (child in node.list()) {
                 if (child.isDirectory && isDisposableDir(child.relPath)) { skipped += child.relPath + "/"; continue }
+                if (skipNestedRepos && child.isDirectory && isNestedRepo(child.relPath, child.list().map { it.relPath })) {
+                    skipped += child.relPath + "/（別のリポジトリ）"; continue
+                }
                 yieldAll(all(child))
             }
         }
@@ -111,7 +124,7 @@ class ExecutorVerifier(
                 // 何が大きいのかを記録で確かめられるよう、上位のフォルダ別のファイル数・大きさを出す。
                 val top = perTop.entries.sortedByDescending { it.value[0] }.take(5)
                     .joinToString { "${it.key}=${it.value[0]}件/${it.value[1] / 1024 / 1024}MB" }
-                error("作業場所が大きすぎます（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）。多いもの: $top")
+                error("$TOO_BIG（$MAX_FILES ファイル・${MAX_BYTES / 1024 / 1024}MB まで）。多いもの: $top")
             }
             target.resolve(node.relPath).writeBytes(data)
         }
@@ -125,6 +138,17 @@ class ExecutorVerifier(
             return p == ".harness-scratch" || p.substringAfterLast('/') == "__pycache__"
         }
 
+        /**
+         * 作業場所の中の別のリポジトリ（作業場所の直下でない、.git を子に持つフォルダ）か。
+         * 上限を超えたときのやり直しだけで使う（ふだんは .git も含めてすべて写す）。
+         */
+        fun isNestedRepo(relPath: String, children: List<String>): Boolean {
+            val p = relPath.trim('/').removePrefix("./")
+            if (p.isEmpty() || p == ".") return false
+            return children.any { it.trim('/').substringAfterLast('/') == ".git" }
+        }
+
+        const val TOO_BIG = "作業場所が大きすぎます"
         const val MAX_FILES = 2000
         const val MAX_BYTES = 64L * 1024 * 1024
     }
