@@ -1,0 +1,43 @@
+package com.androidharness.app.automation
+
+import android.content.Context
+import android.content.SharedPreferences
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。
+ * 回数と最後の時刻だけを残し、書き戻しの featureUsage に出す。動作には影響しない。
+ */
+object FeatureUsage {
+    @Volatile private var prefs: SharedPreferences? = null
+
+    fun attach(context: Context) {
+        prefs = context.applicationContext.getSharedPreferences("feature_usage", Context.MODE_PRIVATE)
+    }
+
+    fun hit(key: String, now: Long = System.currentTimeMillis()) {
+        val p = prefs ?: return
+        runCatching {
+            synchronized(this) {
+                p.edit().putLong("n_$key", p.getLong("n_$key", 0) + 1).putLong("t_$key", now).apply()
+            }
+        }
+    }
+
+    /** 「回数 回・最後 MM/dd HH:mm」の形。 */
+    fun snapshot(): Map<String, String> {
+        val p = prefs ?: return emptyMap()
+        val fmt = SimpleDateFormat("MM/dd HH:mm", Locale.JAPAN)
+        return p.all.keys.filter { it.startsWith("n_") }.map { it.removePrefix("n_") }.sorted().associateWith { k ->
+            "${p.getLong("n_$k", 0)} 回・最後 ${fmt.format(Date(p.getLong("t_$k", 0)))}"
+        }
+    }
+
+    const val HANDOFF_RESUME = "handoffResume"
+    const val HANDOFF_SPLIT = "handoffSplit"
+    const val READ_OUTPUT_PATTERN = "readToolOutputPattern"
+    const val READ_OUTPUT_LINES = "readToolOutputLines"
+    const val READ_OUTPUT_PAGE = "readToolOutputPage"
+}

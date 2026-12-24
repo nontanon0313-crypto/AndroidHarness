@@ -480,7 +480,8 @@ class WorkResumptionManager(
                     text = buildResumptionPrompt(task, reason, Blackboard.read(c.appContext, task.parentId),
                         runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, task, task.interruptionReason) }.getOrNull(),
                         task.sessionId?.let { sid -> runCatching { Handoff.build(c.dao.messages(sid).map { m ->
-                            Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() }),
+                            Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() }
+                            ?.also { if (it.isNotBlank()) com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.HANDOFF_RESUME) }),
                     imageRefs = emptyList(),
                     config = config,
                     apiKey = apiKey,

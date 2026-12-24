@@ -31,9 +31,14 @@ class ReadToolOutputTool(private val loader: ToolOutputLoader) : Tool {
         if (limit !in 1..12000) throw ToolFailure("limit must be between 1 and 12000.")
         val output = loader(sessionId, id) ?: throw ToolFailure("No tool output with that ID exists in this chat.")
         args["pattern"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }?.let { pat ->
+            com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.READ_OUTPUT_PATTERN)
             return ToolResult(true, grep(output, pat, (args["context"]?.jsonPrimitive?.intOrNull ?: 2).coerceIn(0, 10)))
         }
-        args["lines"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }?.let { return ToolResult(true, lineRange(output, it)) }
+        args["lines"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }?.let {
+            com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.READ_OUTPUT_LINES)
+            return ToolResult(true, lineRange(output, it))
+        }
+        com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.READ_OUTPUT_PAGE)
         if (offset > output.length) return ToolResult(true, "[offset $offset is beyond end of output: ${output.length} chars]")
         var start = offset - 1
         if (start > 0 && output[start].isLowSurrogate() && output[start - 1].isHighSurrogate()) start--

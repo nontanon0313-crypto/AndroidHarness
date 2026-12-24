@@ -473,6 +473,7 @@ class Discovery(private val app: HarnessApp) {
         val base = prompt(goals.filter { it.id == parent.id || dao.taskMeta(it.id)?.kind == "GOAL_LONG" }, others, false, null)
         val handoff = t.sessionId?.let { sid -> runCatching { com.androidharness.app.agent.Handoff.build(dao.messages(sid).map { m ->
             com.androidharness.app.agent.Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() }.orEmpty()
+        if (handoff.isNotBlank()) FeatureUsage.hit(FeatureUsage.HANDOFF_SPLIT)
         val ask = base.replace("# 出力（これ以外は書かない）", "# 今回の向き（作業の分割）\n作業「${t.title}」は大きすぎて、${tok / 1000}k トークンを使っても終わらなかった" +
             "（${t.interruptionReason.orEmpty().take(120)}）。目的：${t.purpose.orEmpty().take(400)}\n" +
             (if (handoff.isNotBlank()) "ここまでの作業：\n$handoff\n" else "") +

@@ -149,6 +149,7 @@ class ResultsReporter(
                     kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} ${it.value.loMs / 60_000}〜${it.value.hiMs / 60_000} 分（${it.value.n} 回）") })) }
                 runCatching { val now = System.currentTimeMillis(); put("cooling", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.cooling().entries
                     .sortedBy { it.value }.map { kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} あと ${(it.value - now) / 60_000} 分") })) }
+                runCatching { put("featureUsage", kotlinx.serialization.json.JsonObject(FeatureUsage.snapshot().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) })) }
                 runCatching { put("advisor", Advisor.report(context, (context.applicationContext as com.androidharness.app.HarnessApp).container)) }
                 put("models", buildJsonArray {
                     for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
