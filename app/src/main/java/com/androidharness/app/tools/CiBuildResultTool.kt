@@ -173,6 +173,24 @@ class CiBuildResultTool(
         }
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
         if (File(dir, "ci-$sha.apk").exists()) return@withContext null
+        // 12/24 利用者の了承：入れるたびに本体が終了し、動いている 10〜20 件の作業が中断する（12/24 は 02:51〜09:54 に 10 回入れた）。
+        // 端末の動きが変わらない版は入れない・急がない版はまとめて入れる。決め方は [installDecision]。
+        val cmp = runCatching { compare(auth, com.androidharness.app.BuildConfig.GIT_SHA, sha) }.getOrNull()
+        val running = runCatching { (context.applicationContext as com.androidharness.app.HarnessApp).container.dao.getAllWorkTasks()
+            .count { it.phase != null && it.progressState == com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_IN_PROGRESS } }.getOrDefault(0)
+        val ip = context.getSharedPreferences("ci_install", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val since = ip.getLong("pending_since", 0L).takeIf { it > 0 && ip.getString("pending_base", null) == com.androidharness.app.BuildConfig.GIT_SHA }
+            ?: now.also { ip.edit().putLong("pending_since", it).putString("pending_base", com.androidharness.app.BuildConfig.GIT_SHA).apply() }
+        val decision = installDecision(cmp?.first, cmp?.second, running, now - since)
+        if (!decision.install) {
+            if (ip.getString("deferred_note", null) != "$sha|${decision.reason}") {
+                ip.edit().putString("deferred_note", "$sha|${decision.reason}").apply()
+                com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha は今は入れない：${decision.reason}")
+            }
+            return@withContext null
+        }
+        com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha を入れる：${decision.reason}")
         // APK は約 100MB で取得に数分かかる。ビルドが終わったことは先に知らせる（12/14 実測：完了から通知まで約 6 分）。
         notifyDownloading(sha)
         val apk = runCatching { downloadApk(auth, run.num("id"), sha) }.getOrNull() ?: run {
@@ -181,7 +199,7 @@ class CiBuildResultTool(
             return@withContext null
         }
         // 12/19：確認なしの自動インストール。安全の仕組みに関わる変更が含まれるとき・差分を確かめられないときは従来どおり。
-        val changed = runCatching { changedFiles(auth, com.androidharness.app.BuildConfig.GIT_SHA, sha) }.getOrNull()
+        val changed = cmp?.first
         val silent = com.androidharness.app.automation.SilentInstaller.supported() && changed != null &&
             !com.androidharness.app.automation.SilentInstaller.touchesSafety(changed)
         if (silent) {
@@ -291,6 +309,16 @@ class CiBuildResultTool(
     }
 
     /** 入っている版から新しい版までに変わったファイル（GitHub の比較）。取れなければ例外。 */
+    /** 比較：変わったファイルと、間のコミットの説明。 */
+    private fun compare(auth: String, from: String, to: String): Pair<List<String>, List<String>> {
+        val cmp = getJson(auth, "/repos/$REPO/compare/$from...$to")
+        check(cmp.str("status") == "ahead") { "比較の状態が ${cmp.str("status")}" }
+        val files = cmp["files"]?.jsonArray?.map { it.jsonObject.str("filename") }.orEmpty()
+        check(files.size < 300) { "変更が多すぎて全部を確かめられない" }
+        val msgs = cmp["commits"]?.jsonArray?.mapNotNull { (it.jsonObject["commit"] as? JsonObject)?.str("message") }.orEmpty()
+        return files to msgs
+    }
+
     private fun changedFiles(auth: String, from: String, to: String): List<String> {
         val cmp = getJson(auth, "/repos/$REPO/compare/$from...$to")
         check(cmp.str("status") == "ahead") { "比較の状態が ${cmp.str("status")}" }
@@ -298,6 +326,8 @@ class CiBuildResultTool(
         check(files.size < 300) { "変更が多すぎて全部を確かめられない" } // 比較 API は 300 件で切れる
         return files
     }
+
+    data class InstallDecision(val install: Boolean, val reason: String)
 
     private fun request(auth: String, url: String) = http.newCall(
         Request.Builder().url(if (url.startsWith("http")) url else API + url)
@@ -327,6 +357,32 @@ class CiBuildResultTool(
     private fun JsonObject.obj(key: String) = this[key] as? JsonObject
 
     companion object {
+        /** まとめて入れるまでの最長の待ち（最初の新しい版から）。 */
+        const val BATCH_MAX_WAIT_MS = 3 * 60 * 60_000L
+        /** 動いている作業がこの件数以下なら、急がない版もいま入れる（中断が少ない）。 */
+        const val IDLE_RUNNING = 2
+
+        /** 端末の動きに関わらないファイル（テスト・説明書など）。これだけの変更なら入れない。 */
+        fun noRuntimeEffect(f: String): Boolean = f.startsWith("app/src/test/") || f.startsWith("app/src/androidTest/") ||
+            f.startsWith("executor/src/test/") || f.startsWith("docs/") || f.endsWith(".md") || f.startsWith("scripts/") || f.startsWith("wiki/")
+
+        /**
+         * 12/24 利用者の了承「ビルドが必要なケースとインストールが必要なケースを整理」：
+         * ・入れない：今の版からの違いがテスト・説明書だけ
+         * ・すぐ入れる：コミットの説明に「[急ぎ]」（止まる・失敗し続ける不具合の修正など）／データベースの形の変更／差分を確かめられない（従来どおり）
+         * ・まとめて入れる：上以外は、動いている作業が [IDLE_RUNNING] 件以下になったとき、または最初の新しい版から [BATCH_MAX_WAIT_MS] たったとき
+         */
+        fun installDecision(files: List<String>?, messages: List<String>?, running: Int, waitedMs: Long): InstallDecision {
+            if (files == null) return InstallDecision(true, "差分を確かめられないので従来どおり")
+            val runtime = files.filterNot(::noRuntimeEffect)
+            if (runtime.isEmpty()) return InstallDecision(false, "違いがテスト・説明書だけで、端末の動きは変わらない")
+            if (messages.orEmpty().any { "[急ぎ]" in it }) return InstallDecision(true, "急ぎの修正を含む")
+            if (runtime.any { "/data/db/" in it }) return InstallDecision(true, "データベースの形に関わる変更を含む")
+            if (running <= IDLE_RUNNING) return InstallDecision(true, "動いている作業が $running 件で、中断が少ない")
+            if (waitedMs >= BATCH_MAX_WAIT_MS) return InstallDecision(true, "最初の新しい版から ${waitedMs / 60_000} 分たった（まとめて入れる）")
+            return InstallDecision(false, "急がない変更で、動いている作業が $running 件ある。作業が減るか、${(BATCH_MAX_WAIT_MS - waitedMs) / 60_000} 分後にまとめて入れる")
+        }
+
         const val NAME = "ci_build_result"
         /** 通知から MainActivity に渡す、インストールする APK のパス。 */
         const val EXTRA_INSTALL_APK = "ci_install_apk"
