@@ -366,6 +366,14 @@ object Evaluation {
         put("retryTokens", metric(extra.sumOf(::tok), extra.size, "集計", "トークン"))
         put("retryMinutes", metric(extra.sumOf { it.endedAt - it.startedAt } / 60_000.0, extra.size, "実測", "分"))
         put("endings", buildJsonObject { rn.groupBy { it.status }.forEach { (k, v) -> put(k, v.size) } })
+        // 12/24 利用者「効率の改善を最優先で」：完了以外で終わった回（中断 471 回 / 1199 回）の理由の内訳。数字は # にまとめ、多い順に 15 件。
+        put("pauseReasons", buildJsonArray {
+            rn.filter { it.status != "completed" }.groupBy { (it.reason ?: "理由なし").replace(Regex("[0-9a-f]{7,}|\\d+"), "#").take(80) }
+                .entries.sortedByDescending { it.value.size }.take(15).forEach { (k, v) ->
+                    add(buildJsonObject { put("reason", k); put("runs", v.size); put("tasks", v.map { it.taskId }.toSet().size)
+                        put("minutes", v.sumOf { it.endedAt - it.startedAt } / 60_000); put("tokens", v.sumOf(::tok)) })
+                }
+        })
         // 自律的な復旧：途中で止まった（完了以外で終わった）回があり、その後に利用者の判断なしで完了した作業の割合。
         val needUser = er.filter { it.errorClass == "NEEDS_USER_DECISION" }.mapNotNull { it.taskId }.toSet()
         val interrupted = byTask.filter { (_, v) -> v.dropLast(1).any { it.status != "completed" } || (v.size > 1 && v.first().status != "completed") }
