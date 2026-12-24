@@ -612,8 +612,18 @@ internal class RegexStepBudget(
 ) {
     var steps = 0L
         internal set
-    val deadlineMs = System.currentTimeMillis() + timeoutMs
+    var deadlineMs = System.currentTimeMillis() + timeoutMs
+        private set
+    /** 12/24：時間の上限はファイルごとに数える（正規表現の暴走を止めるためのもので、ファイルの数で尽きないように）。 */
+    fun restartClock() { deadlineMs = System.currentTimeMillis() + timeoutMs }
 }
+
+/**
+ * 12/24 実測：作業場所のファイルが数百に増え（実行用アプリ経由で 1 件ずつ読む）、単純な文字（"def export_stats" など）の grep でも
+ * 検索全体が 2 秒を超えて「Regex execution timed out (pathological backtracking)」になっていた（直近の記録の grep 2 回とも）。
+ * モデルは正規表現を直そうとして空回りし、繰り返しの打ち切りにつながる。正規表現の上限（2 秒）はファイルごとにし、検索全体は別の上限にする。
+ */
+internal const val DEFAULT_SEARCH_TIMEOUT_MS = 30_000L
 
 /**
  * A CharSequence that charges one step per charAt against [budget]. The
@@ -877,6 +887,7 @@ class GrepTool(
                         continue
                     }
                     val lines = splitLines(text)
+                    budget.restartClock()
                     try {
                         lines.forEachIndexed { idx, line ->
                             if (matches.size > limit) return@forEachIndexed
@@ -923,13 +934,13 @@ class GrepTool(
             })
 
             try {
-                future.get(regexTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                future.get(maxOf(regexTimeoutMs, DEFAULT_SEARCH_TIMEOUT_MS), java.util.concurrent.TimeUnit.MILLISECONDS)
             } catch (e: java.util.concurrent.TimeoutException) {
                 future.cancel(true)
                 executor.shutdownNow()
                 throw ToolFailure(
-                    "Regex execution timed out after ${regexTimeoutMs / 1000}s (pathological backtracking). " +
-                        "Simplify the pattern or narrow the search."
+                    "Search took longer than ${maxOf(regexTimeoutMs, DEFAULT_SEARCH_TIMEOUT_MS) / 1000}s because there are many files under '$path'. " +
+                        "The pattern is fine; narrow the search with a more specific 'path' (a subfolder) or 'include' (e.g. \"*.py\")."
                 )
             } catch (e: java.util.concurrent.ExecutionException) {
                 val cause = e.cause ?: e
