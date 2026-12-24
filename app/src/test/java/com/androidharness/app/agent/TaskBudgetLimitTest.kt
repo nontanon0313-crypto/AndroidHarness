@@ -13,7 +13,7 @@ class TaskBudgetLimitTest {
     @Test
     fun トークンの上限で止まり理由は上限の一覧に入る() {
         val b = TaskBudget(TaskLimits(tokens = WorkResumptionManager.TASK_TOKEN_LIMIT), 0, 0.0, 0, clock = { 0L })
-        b.add(1_000_000, 499_999, null)
+        b.add(WorkResumptionManager.TASK_TOKEN_LIMIT - 1, 0, null)
         assertEquals(null, reasonOf(b))
         b.add(1, 0, null)
         val r = reasonOf(b) ?: return fail("止まらなかった")
