@@ -301,7 +301,7 @@ async function load(){
     $('q-order').innerHTML=(q.order||[]).map(x=>`<li class="small">${esc(x.replace(/^\d+\.\s*/,''))}</li>`).join('')||'<li class="small">今すぐ始められる作業はありません</li>';
     $('q-blocked').innerHTML=(q.blocked||[]).map(x=>`<li class="small">${esc(x)}</li>`).join('')||'<li class="small">なし</li>';
     $('q-changes').innerHTML=(q.changes||[]).map(x=>`<li class="small">${esc(x)}</li>`).join('')||'<li class="small">まだありません</li>';
-    $('goals').innerHTML=li(gs.filter(g=>g.kind.startsWith('GOAL')),g=>{const n=tasks.filter(t=>t.parent===g.id);return row(g)+` <span class="small">（下の作業 完了 ${n.filter(t=>t.state==='完了').length}・失敗 ${n.filter(t=>t.state==='失敗').length}・残り ${n.filter(t=>!['完了','失敗','却下'].includes(t.state)).length}）</span>`});
+    $('goals').innerHTML=li(gs.filter(g=>g.kind.startsWith('GOAL')),g=>{const n=tasks.filter(t=>t.parent===g.id);return row(g)+(()=>{const dn=n.filter(t=>t.state==='完了').length,rm=n.filter(t=>!['完了','失敗','却下'].includes(t.state)).length,ck=n.filter(t=>t.id.startsWith('goalcheck-'));const lc=ck[ck.length-1];return ` <b>${g.state==='完了'?'完了':(dn+rm?Math.round(100*dn/(dn+rm))+'%':'0%')}</b> <span class="small">（下の作業 完了 ${dn}・失敗 ${n.filter(t=>t.state==='失敗').length}・残り ${rm}${lc?'・完了確認 '+lc.state:''}）</span>`})()});
     EV=d.evaluation||null; if(EV)drawEval(); else $('ev-out').innerHTML='<div><b>－</b><span>評価の記録はまだありません（新しい版が端末に入ると出ます）</span></div>';
     $('eff').innerHTML=li(d.efficiency||[]);
     $('bymodel').innerHTML=li(d.efficiencyByModel||[]);
