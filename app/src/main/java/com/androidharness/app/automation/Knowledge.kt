@@ -57,6 +57,14 @@ object KnowledgeBase {
     }
     /** 関連をたどって足す候補の上限。 */
     const val LINK_LIMIT = 20
+
+    /**
+     * 探す対象にする知識の上限。12/25 01:40 定期点検：取り消していない知識が 2028 件（ACTIVE 1927・SUSPECT 101）あるのに、
+     * 確からしさの高い順に 1000 件だけを見ていたため、新しい知識（確からしさ 0.30 から始まる）が探す対象にも、
+     * 重複・矛盾の照合にも入らなかった（記憶ありで再発した作業の多くで、元の失敗の経験からの知識が渡っていない：
+     * 返答の繰り返し 29 件中 20 件・出力のループ 12 件中 12 件）。全件が入る上限にし、同じ確からしさでは新しい順にする。
+     */
+    const val POOL_LIMIT = 5000
     /** 廃止した知識との近さ（2 文字組の重なり）。これ以上で、その知識に従った経験から学んだものは廃止。 */
     const val TAINT_SIMILARITY = 0.3
 
@@ -90,7 +98,7 @@ object KnowledgeBase {
         val cat = ExperienceRecorder.categorize(task, emptySet())
         val text = (task.title + " " + task.purpose.orEmpty()).lowercase()
         val now = System.currentTimeMillis()
-        val all = runCatching { d.activeKnowledge(1000) }.getOrDefault(emptyList()).filter { it.type != Decisions.TYPE }
+        val all = runCatching { d.activeKnowledge(POOL_LIMIT) }.getOrDefault(emptyList()).filter { it.type != Decisions.TYPE }
         val found = linkedMapOf<String, Candidate>()
         fun add(k: KnowledgeEntity, r: Route, sc: Double) {
             val c = found.getOrPut(k.id) { Candidate(k, mutableSetOf(), 0.0) }
@@ -386,7 +394,7 @@ class Learner(
         // 条件の先頭は必ず経験の種類にそろえる（モデルが別の種類を書いても、経験から言える範囲に限る）。
         val tokens = item.conditions.split(' ', ',', '、').filter { it.isNotBlank() }
         val cond = (listOf(e.category) + tokens.filterNot { it.equals(e.category, true) }).joinToString(" ").take(120)
-        val existing = dao.activeKnowledge(1000)
+        val existing = dao.activeKnowledge(KnowledgeBase.POOL_LIMIT)
         // 似ていても、決め手の値（「…」・<…>・[…]・ファイル名・数字入りの語）が違えば別の知識（12/18：「TOTAL[合計]」が
         // 「SUM<合計>」の知識に吸収されると、同じ形の別の決まりを学べない）。
         val similar = existing.firstOrNull { it.type == item.type &&
@@ -504,7 +512,7 @@ class Learner(
      * 食い違う組だけをモデルに答えさせて CONTRADICTS で結ぶ。どちらかを消すことはしない（成績の良い方を検索で選ぶ）。
      */
     private suspend fun checkContradictions(fresh: List<KnowledgeEntity>, e: ExperienceEntity) {
-        val others = dao.activeKnowledge(1000).filter { k -> k.id !in fresh.map { it.id } &&
+        val others = dao.activeKnowledge(KnowledgeBase.POOL_LIMIT).filter { k -> k.id !in fresh.map { it.id } &&
             k.conditions.substringBefore(' ').equals(e.category, true) && e.id !in k.evidence.split(',') }
         fun words(k: KnowledgeEntity) = k.conditions.split(' ').drop(1).map { it.lowercase() }.filter { it.length >= 4 }.toSet()
         val near = others.map { o -> o to fresh.maxOf { f -> similarity(f.text, o.text) + if ((words(f) intersect words(o)).isNotEmpty()) 0.3 else 0.0 } }

@@ -112,6 +112,9 @@ class EvaluationTest {
         assertEquals("1", c["withoutMemory"]!!.jsonPrimitive.content)
         assertEquals("1", c["withMemoryNoteGiven"]!!.jsonPrimitive.content)
         assertEquals("1", c["withMemoryNoteMissing"]!!.jsonPrimitive.content)
+        // y に渡したのは k2 だが、元の作業 p からの知識 k1 は取り消されずにある（取り出せていない）
+        assertEquals("1", c["noteMissingKnowledgeExists"]!!.jsonPrimitive.content)
+        assertEquals("0", c["noteMissingNoKnowledge"]!!.jsonPrimitive.content)
     }
 
     @Test fun retriesCountAllRunsEvenAfterCompletion() {

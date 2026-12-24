@@ -515,12 +515,14 @@ object Evaluation {
         // 含まれていれば「注意書きはあったが効かなかった」（書き方・強制の仕方の問題）、無ければ「取り出せていない」（取り出し方の問題）。
         val taskOfEx = allEx.associate { it.id to it.taskId }
         val evTasksOf = knowledge.associate { k -> k.id to k.evidence.split(',').mapNotNull { taskOfEx[it.trim()] }.toSet() }
+        // 12/25 01:40：注意書きが無かったとき、元の作業からの知識が（取り消されずに）あったのか、そもそも書き残していないのか。
+        val usableEvTasks = knowledge.filter { it.status != "RETIRED" && it.supersededBy == null }.flatMap { evTasksOf[it.id] ?: emptySet() }.toSet()
         val injectedTasksOf = rets.filter { it.injected.length > 2 }.groupBy { it.taskId }.mapValues { (_, rs) ->
             rs.flatMap { r -> r.injected.split(',').map { it.substringBefore(':').trim() } }.flatMap { evTasksOf[it] ?: emptySet() }.toSet()
         }
         var exposed = 0; var recurred = 0; var expWith = 0; var recWith = 0; var expWo = 0; var recWo = 0
         // 12/24 22:40 定期点検：再発率は記憶あり 9.1%・なし 10.8% でほとんど差が無い。どの原因が記憶を渡してもまた起きるのかを見分ける。
-        val byCause = mutableMapOf<String, IntArray>() // [再発 計, 再発 記憶あり, 再発 記憶なし, 記憶あり・注意書きあり, 記憶あり・注意書きなし]
+        val byCause = mutableMapOf<String, IntArray>() // [再発 計, 再発 記憶あり, 再発 記憶なし, 記憶あり・注意書きあり, 記憶あり・注意書きなし, うち元の作業の知識はある, うち元の作業の知識が無い]
         for (e in ex) {
             val start = e.createdAt - e.minutes * 60_000L
             val knownErrs = fails.filter { it.taskId != e.taskId && it.occurredAt < start && catOf[it.taskId] == e.category }
@@ -531,12 +533,13 @@ object Evaluation {
             val again = mine.any { it in known }
             if (again) recurred++
             for (c in mine.filter { it in known }) {
-                val a = byCause.getOrPut(c.take(100)) { IntArray(5) }
+                val a = byCause.getOrPut(c.take(100)) { IntArray(7) }
                 a[0]++
                 if (e.taskId in injected) {
                     a[1]++
                     val src = knownErrs.filter { causeOf(it) == c }.mapNotNull { it.taskId }.toSet()
-                    if ((injectedTasksOf[e.taskId] ?: emptySet()).any { it in src }) a[3]++ else a[4]++
+                    if ((injectedTasksOf[e.taskId] ?: emptySet()).any { it in src }) a[3]++
+                    else { a[4]++; if (src.any { it in usableEvTasks }) a[5]++ else a[6]++ }
                 } else a[2]++
             }
             if (e.taskId in injected) { expWith++; if (again) recWith++ } else { expWo++; if (again) recWo++ }
@@ -549,7 +552,8 @@ object Evaluation {
         put("recurredCauses", buildJsonArray {
             byCause.entries.sortedByDescending { it.value[0] }.take(8).forEach { (c, a) ->
                 add(buildJsonObject { put("cause", c); put("tasks", a[0]); put("withMemory", a[1]); put("withoutMemory", a[2])
-                    put("withMemoryNoteGiven", a[3]); put("withMemoryNoteMissing", a[4]) })
+                    put("withMemoryNoteGiven", a[3]); put("withMemoryNoteMissing", a[4])
+                    put("noteMissingKnowledgeExists", a[5]); put("noteMissingNoKnowledge", a[6]) })
             }
         })
         put("note", "同じ種類の作業で前に起きた失敗の原因（誤りの種類＋原因の要約）が、後の作業でまた起きた割合。記憶を渡したかどうかで分けるが、作業の選ばれ方が違うので差は推定")
