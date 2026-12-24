@@ -993,6 +993,7 @@ class RunManager(
                                                         // 完了したら自動再開の試行回数と遮断状態を戻す。
                                                         repo.saveResumptionAttemptCount(task.id, 0)
                                                         repo.saveResumptionCircuitBreaker(task.id, WorkResumptionManager.CIRCUIT_BREAKER_CLOSED)
+                                                        TransientRefund.clear(context, task.id)
                                                         // このタスクの過去の失敗は解決済みにする（教訓としては残る）。
                                                         runCatching { errorRecords?.resolveTaskErrors(task.id, "検証に合格して完了") }
                                                     } else if (infraDown) {
@@ -1030,6 +1031,10 @@ class RunManager(
                                                     // 試行回数を戻して、回復するまで待機と再開を繰り返す（B-8）。
                                                     repo.saveResumptionAttemptCount(task.id,
                                                         (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
+                                                } else if (TransientRefund.take(context, task.id, saved.reason.orEmpty())) {
+                                                    // 12/25：混雑・通信・実行用アプリの応答なし・空の返答も作業の誤りではない。回数を返す（上限つき）。
+                                                    repo.saveResumptionAttemptCount(task.id,
+                                                        (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
                                                 }
                                                 val wait = WorkResumptionManager.waitMillisFor(reasonClass)
                                                 repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + wait)
@@ -1065,8 +1070,10 @@ class RunManager(
                                                 // 6 件を同時に流し、無料枠の毎分の上限で 5 件が「失敗」になった）。待ってから続ける。
                                                 val reasonClass = classifyInterruptionText(saved.reason.orEmpty())
                                                 repo.setWorkTaskInterruptionReason(task.id, "モデル・通信の誤りで中断: ${saved.reason.orEmpty().take(200)}")
-                                                if (reasonClass == InterruptionReason.API_QUOTA) repo.saveResumptionAttemptCount(task.id,
-                                                    (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
+                                                // 12/25：利用制限に加え、混雑・通信・実行用アプリの応答なし・空の返答でも回数を返す（同じ作業で上限つき。
+                                                // circuitTasks で打ち切りの 13 作業中 7 作業がこれらで 3 回の枠を使っていた）。
+                                                if (reasonClass == InterruptionReason.API_QUOTA || TransientRefund.take(context, task.id, saved.reason.orEmpty()))
+                                                    repo.saveResumptionAttemptCount(task.id, (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
                                                 repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + WorkResumptionManager.waitMillisFor(reasonClass))
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }

@@ -1,0 +1,46 @@
+package com.androidharness.app.agent
+
+import android.content.Context
+
+/**
+ * 12/25 08:40 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」（24h で 38 作業・2830 万トークン）の
+ * 打ち切りで失敗にした作業のうち、履歴のある 13 作業中 7 作業は、最後の完了より後に一時的な止まり（混雑・通信・
+ * 実行用アプリの応答なし・空の返答）を含んでいた（retries.circuitTasks）。再開の回数は完了でしか 0 に戻らず、
+ * 利用制限（API_QUOTA）だけが回数を返していたため、作業の誤りではない止まりでも 3 回の枠を使っていた。
+ *
+ * 一時的な止まりで終わった回は再開の回数を 1 つ返す。ただし同じ作業で返すのは [MAX_REFUNDS] 回まで
+ * （提供元が長く落ちていても、無限に待って再開を繰り返さない）。ループの打ち切り・トークンの上限・道具の形の誤りなど、
+ * 作業やモデルの中身による止まりは返さない（従来どおり 3 回で打ち切る）。判定・確認は変えない。
+ */
+object TransientRefund {
+    const val MAX_REFUNDS = 6
+    private fun prefs(c: Context) = c.getSharedPreferences("transient_refund", Context.MODE_PRIVATE)
+
+    /** 作業の中身によらない一時的な止まりか（利用制限は従来どおり別に返すので含めない）。 */
+    fun isTransient(rawText: String): Boolean {
+        val s = rawText.lowercase()
+        if ("output_loop_aborted" in s || "repeated_status_answer_suppressed" in s) return false
+        if (rawText == TaskBudget.TOKEN_LIMIT) return false
+        return "experiencing high demand" in s || "model is overloaded" in s || "overloaded" in s ||
+            "returned no output at all" in s || "stopped after reasoning without producing an answer" in s ||
+            "upstream server error" in s || "実行用アプリが応答しません" in s ||
+            "software caused connection abort" in s || "connection reset" in s || "connection refused" in s ||
+            "timed out" in s || "timeout" in s || StreamRetrier.isStallFailure(rawText) ||
+            Regex("http 5\\d\\d").containsMatchIn(s)
+    }
+
+    /** 返すかを決め、返すなら数を 1 足して true。数は作業が完了したら [clear] で消す。 */
+    fun take(c: Context, taskId: String, rawText: String): Boolean {
+        if (!isTransient(rawText)) return false
+        val p = prefs(c)
+        val n = p.getInt(taskId, 0)
+        if (n >= MAX_REFUNDS) return false
+        p.edit().putInt(taskId, n + 1).apply()
+        com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.TRANSIENT_REFUND)
+        return true
+    }
+
+    fun clear(c: Context, taskId: String) {
+        runCatching { prefs(c).edit().remove(taskId).apply() }
+    }
+}
