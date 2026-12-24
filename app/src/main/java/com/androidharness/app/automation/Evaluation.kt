@@ -384,6 +384,27 @@ object Evaluation {
                 put("laterCompletedRun", hit.count { (_, v) -> val i = v.indexOfLast { it.reason == com.androidharness.app.agent.TaskBudget.TOKEN_LIMIT }; v.drop(i + 1).any { it.status == "completed" } })
                 put("lastStatus", buildJsonObject { hit.values.groupBy { it.last().status }.forEach { (k, v) -> put(k, v.size) } })
             })
+            // 12/24 16:40：「同じ返事の繰り返し」での打ち切りが 24h で 50→58 回（444 分・2300 万トークン）と増え続けている。
+            // 打ち切り後に別のモデルで再開して完了しているのか（打ち切りが早すぎる）、同じことを繰り返すのか（作業の書き方の問題）、
+            // 特定のモデルに偏るのかを見分けるため、ループの打ち切りで止まった作業のその後と、止まった回のモデル・長さを出す。
+            fun isLoop(r: RunEventEntity) = r.reason.orEmpty().let { s -> com.androidharness.app.agent.LoopStopSummary.LOOP_REASONS.any { it in s } }
+            val loopHit = byTask.filter { (_, v) -> v.any(::isLoop) }
+            val loopRuns = rn.filter(::isLoop)
+            put("loopStopTasks", buildJsonObject {
+                put("n", loopHit.size)
+                put("runs", loopRuns.size)
+                put("laterCompletedRun", loopHit.count { (_, v) -> val i = v.indexOfLast(::isLoop); v.drop(i + 1).any { it.status == "completed" } })
+                put("nextRunCompleted", loopHit.count { (_, v) -> val i = v.indexOfFirst(::isLoop); v.getOrNull(i + 1)?.status == "completed" })
+                put("nextRunLoopAgain", loopHit.count { (_, v) -> val i = v.indexOfFirst(::isLoop); v.getOrNull(i + 1)?.let(::isLoop) == true })
+                put("nextRunSameModel", loopHit.count { (_, v) -> val i = v.indexOfFirst(::isLoop); val nx = v.getOrNull(i + 1); nx != null && nx.model != null && nx.model == v[i].model })
+                put("lastStatus", buildJsonObject { loopHit.values.groupBy { it.last().status }.forEach { (k, v) -> put(k, v.size) } })
+                put("byModel", buildJsonObject {
+                    loopRuns.groupBy { it.model ?: "不明" }.entries.sortedByDescending { it.value.size }.take(6).forEach { (k, v) -> put(k, v.size) }
+                })
+                val mins = loopRuns.map { (it.endedAt - it.startedAt) / 60_000 }.sorted()
+                put("runMinutesP50", if (mins.isEmpty()) 0L else mins[(mins.size - 1) / 2])
+                put("runTokensP50", loopRuns.map { tok(it).toLong() }.sorted().let { if (it.isEmpty()) 0L else it[(it.size - 1) / 2] })
+            })
         }
         // 12/24 利用者「効率の改善を最優先で」：完了以外で終わった回（中断 471 回 / 1199 回）の理由の内訳。数字は # にまとめ、多い順に 15 件。
         put("pauseReasons", buildJsonArray {
