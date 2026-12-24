@@ -18,6 +18,10 @@ object Predictor {
     const val METHOD = "種類別の過去の割合 v1"
     /** 成功・初回合格の方式（12/25）：v1 は全期間の種類別の割合で、成功率が上がった今は低く出すぎた（予測 33〜67% の実際が 91%）。 */
     const val METHOD_RATE = "直近の種類別割合を全体で縮める v2"
+    /** トークン・時間の範囲の方式（12/25）：v1 は全期間の種類別で、時間の範囲（25〜75%）に 66% が入り広すぎた。 */
+    const val METHOD_RANGE = "直近の種類別の範囲 v2"
+    /** 範囲を作る同じ種類の直近の経験の数（新しい順）。 */
+    const val RANGE_N = 60
     const val MIN_N = 3
     /** 直近とみなす経験の数（新しい順）。 */
     const val RECENT_N = 400
@@ -54,10 +58,13 @@ object Predictor {
         val rateBasis = "直近 ${recent.size} 件のうち種類 $cat の ${recent.count { it.category == cat }} 件を全体の割合へ縮めた（強さ ${SHRINK_M.toInt()}）"
         dao.insertPrediction(row("SUCCESS", shrunkRate(recent, cat) { it.outcome == "SUCCESS" }, null, null, rateBasis, METHOD_RATE))
         dao.insertPrediction(row("FIRST_PASS", shrunkRate(recent, cat) { it.outcome == "SUCCESS" && it.verifyPassedFirst }, null, null, rateBasis, METHOD_RATE))
-        val tok = same.map { it.tokens.toDouble() }.sorted()
-        dao.insertPrediction(row("TOKENS", q(tok, 0.5), q(tok, 0.25), q(tok, 0.75), basis))
-        val min = same.map { it.minutes.toDouble() }.sorted()
-        dao.insertPrediction(row("MINUTES", q(min, 0.5), q(min, 0.25), q(min, 0.75), basis))
+        // 範囲は同じ種類の直近 RANGE_N 件だけで作る（past は新しい順）。今の作業の大きさに近い分布で範囲を狭める。
+        val sameRecent = same.take(RANGE_N)
+        val rangeBasis = "種類 $cat の直近 ${sameRecent.size} 件（全 $n 件・予測時点より前）"
+        val tok = sameRecent.map { it.tokens.toDouble() }.sorted()
+        dao.insertPrediction(row("TOKENS", q(tok, 0.5), q(tok, 0.25), q(tok, 0.75), rangeBasis, METHOD_RANGE))
+        val min = sameRecent.map { it.minutes.toDouble() }.sorted()
+        dao.insertPrediction(row("MINUTES", q(min, 0.5), q(min, 0.25), q(min, 0.75), rangeBasis, METHOD_RANGE))
     }
 
     /** 経験ができたら結果を書く。 */
@@ -102,10 +109,11 @@ object Predictor {
             out += "  校正 " + bins.entries.joinToString(" / ") { (b, r) -> "予測 ${listOf("0〜33", "33〜67", "67〜100")[b]}%：実際 ${(r.count { it.actual == 1.0 } * 100 / r.size)}%（${r.size} 件）" }
         }
         for (t in listOf("TOKENS", "MINUTES")) {
-            val rows = all.filter { it.target == t && it.low != null && it.high != null }
-            if (rows.isEmpty()) continue
-            val inside = rows.count { it.actual!! >= it.low!! && it.actual!! <= it.high!! }
-            out += "$t：範囲（25〜75%）に入った ${inside}/${rows.size}（よく校正されていれば約 50%）"
+            for ((method, rows) in all.filter { it.target == t && it.low != null && it.high != null }.groupBy { it.method }) {
+                val label = if (method == METHOD) "" else "［${method}］"
+                val inside = rows.count { it.actual!! >= it.low!! && it.actual!! <= it.high!! }
+                out += "$t$label：範囲（25〜75%）に入った ${inside}/${rows.size}（よく校正されていれば約 50%）"
+            }
         }
         val none = dao.recentPredictions(4000).count { it.predicted == null && it.target == "SUCCESS" }
         if (none > 0) out += "根拠不足で予測しなかった作業 $none 件"

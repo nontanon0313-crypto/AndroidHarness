@@ -300,6 +300,9 @@ object Evaluation {
         for (t in listOf("TOKENS", "MINUTES")) {
             val xs = ps.filter { it.target == t && it.actual != null && it.low != null && it.high != null }
             put(t + "_intervalHit", rate(xs.count { it.actual!! in it.low!!..it.high!! }, xs.size, "実測"))
+            // 方式別（12/25 範囲 v2）：直近の種類別の範囲だけの当たり。約 50% に近いほど良い。
+            val v2 = xs.filter { it.method == Predictor.METHOD_RANGE }
+            put(t + "_intervalHitV2", rate(v2.count { it.actual!! in it.low!!..it.high!! }, v2.size, "実測"))
         }
         put("insufficient", metric(ps.count { it.predicted == null && it.target == "SUCCESS" }, null, "実測", "件"))
         put("note", "予測は作業の開始前に保存し、後から書き換えない（insert のみ）。見落とした・誤検知したリスクは未取得")
