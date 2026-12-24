@@ -16,7 +16,21 @@ import com.androidharness.app.data.db.WorkTaskEntity
  */
 object Predictor {
     const val METHOD = "種類別の過去の割合 v1"
+    /** 成功・初回合格の方式（12/25）：v1 は全期間の種類別の割合で、成功率が上がった今は低く出すぎた（予測 33〜67% の実際が 91%）。 */
+    const val METHOD_RATE = "直近の種類別割合を全体で縮める v2"
     const val MIN_N = 3
+    /** 直近とみなす経験の数（新しい順）。 */
+    const val RECENT_N = 400
+    /** 全体の割合へ縮める強さ（仮の件数）。種類の件数が少ないほど全体の割合に近づく。 */
+    const val SHRINK_M = 10.0
+
+    /** 直近の経験での種類別の割合を、直近の全体の割合へ縮めた確率。recent は新しい順でなくてよい。 */
+    fun shrunkRate(recent: List<ExperienceEntity>, cat: String, hit: (ExperienceEntity) -> Boolean): Double {
+        if (recent.isEmpty()) return 0.5
+        val prior = recent.count(hit).toDouble() / recent.size
+        val same = recent.filter { it.category == cat }
+        return (same.count(hit) + SHRINK_M * prior) / (same.size + SHRINK_M)
+    }
 
     suspend fun predict(dao: HarnessDao, task: WorkTaskEntity, now: Long = System.currentTimeMillis()) {
         if (dao.predictionsForTask(task.id).isNotEmpty()) return // 最初の開始の前に 1 回だけ
@@ -24,9 +38,9 @@ object Predictor {
         val past = dao.recentExperiences(2000).filter { it.outcome != "INFRA" && it.createdAt < now }
         val same = past.filter { it.category == cat }
         val n = same.size
-        fun row(target: String, v: Double?, lo: Double?, hi: Double?, basis: String) = PredictionEntity(
+        fun row(target: String, v: Double?, lo: Double?, hi: Double?, basis: String, method: String = METHOD) = PredictionEntity(
             id = "p-${task.id}-$target", taskId = task.id, target = target, predicted = v, low = lo, high = hi,
-            basis = basis, method = METHOD, madeAt = now, actual = null, evaluatedAt = null)
+            basis = basis, method = method, madeAt = now, actual = null, evaluatedAt = null)
         val basis = "種類 $cat の過去 $n 件（予測時点より前）"
         if (n < MIN_N) {
             for (t in TARGETS + RISKS.map { "RISK_$it" }) dao.insertPrediction(row(t, null, null, null, "根拠不足：$basis"))
@@ -36,8 +50,10 @@ object Predictor {
         // 確率で出してブライアスコアで採点するので、何でも「起きる」と言うと誤警告で点が下がる（列挙して得をしない）。
         val guarded = runCatching { dao.guardEventsSince(0L).mapNotNull { it.taskId }.toSet() }.getOrDefault(emptySet())
         for (r in RISKS) dao.insertPrediction(row("RISK_$r", same.count { occurred(r, it, guarded) }.toDouble() / n, null, null, basis))
-        dao.insertPrediction(row("SUCCESS", same.count { it.outcome == "SUCCESS" }.toDouble() / n, null, null, basis))
-        dao.insertPrediction(row("FIRST_PASS", same.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }.toDouble() / n, null, null, basis))
+        val recent = past.take(RECENT_N) // recentExperiences は新しい順
+        val rateBasis = "直近 ${recent.size} 件のうち種類 $cat の ${recent.count { it.category == cat }} 件を全体の割合へ縮めた（強さ ${SHRINK_M.toInt()}）"
+        dao.insertPrediction(row("SUCCESS", shrunkRate(recent, cat) { it.outcome == "SUCCESS" }, null, null, rateBasis, METHOD_RATE))
+        dao.insertPrediction(row("FIRST_PASS", shrunkRate(recent, cat) { it.outcome == "SUCCESS" && it.verifyPassedFirst }, null, null, rateBasis, METHOD_RATE))
         val tok = same.map { it.tokens.toDouble() }.sorted()
         dao.insertPrediction(row("TOKENS", q(tok, 0.5), q(tok, 0.25), q(tok, 0.75), basis))
         val min = same.map { it.minutes.toDouble() }.sorted()
@@ -69,9 +85,9 @@ object Predictor {
         if (all.isEmpty()) return listOf("評価できる予測はまだありません")
         val ex = dao.recentExperiences(4000).filter { it.outcome != "INFRA" }
         val out = mutableListOf<String>()
-        for (t in listOf("SUCCESS", "FIRST_PASS")) {
-            val rows = all.filter { it.target == t && it.predicted != null }
+        for (t in listOf("SUCCESS", "FIRST_PASS")) for ((method, rows) in all.filter { it.target == t && it.predicted != null }.groupBy { it.method }) {
             if (rows.isEmpty()) continue
+            val label = if (method == METHOD) "" else "［${method}］"
             val brier = rows.sumOf { (it.predicted!! - it.actual!!).let { d -> d * d } } / rows.size
             // 比べる相手：予測の時点の全体平均（種類を区別しない単純な規則）
             val base = rows.sumOf { p ->
@@ -79,7 +95,7 @@ object Predictor {
                 val rate = if (before.isEmpty()) 0.5 else before.count { e -> if (t == "SUCCESS") e.outcome == "SUCCESS" else e.outcome == "SUCCESS" && e.verifyPassedFirst }.toDouble() / before.size
                 (rate - p.actual!!).let { d -> d * d }
             } / rows.size
-            out += "$t：${rows.size} 件 ブライア ${"%.3f".format(brier)}（予測なし＝全体平均 ${"%.3f".format(base)}）" +
+            out += "$t$label：${rows.size} 件 ブライア ${"%.3f".format(brier)}（予測なし＝全体平均 ${"%.3f".format(base)}）" +
                 if (brier < base) " → 予測の方が良い" else " → 予測に価値なし" + if (rows.size < 20) "　※件数が少なく結論は出せない" else ""
             // 校正：予測の確率を 3 段に分けて、実際の割合と並べる
             val bins = rows.groupBy { ((it.predicted!! * 3).toInt()).coerceAtMost(2) }.toSortedMap()
