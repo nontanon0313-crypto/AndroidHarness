@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-25T03:05:17.637025+09:00",
+    "generatedAt": "2026-12-25T03:05:28.473989+09:00",
     "appSha": "b616d81",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -19,7 +19,7 @@
     "experiences": 500,
     "learned": 795,
     "health": {
-        "lastTick": 1798135515612,
+        "lastTick": 1798135527863,
         "lastClean": 1798092797500,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 13 件・診断ファイル 0 件を削除",
         "notes": [
@@ -87,7 +87,7 @@
         "MINUTES：範囲（25〜75%）に入った 272/422（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/25 完了 67/69・初回合格 44%・同時 平均 9.6 最大 20・提供元 平均 2.0・成功 1 件 313k トークン・止まり 0 分・自分で作った作業 完了 61/63・初回合格 46%・成功 1 件 337k・渡された作業 完了 6/6・初回合格 33%・成功 1 件 73k",
+        "12/25 完了 67/69・初回合格 44%・同時 平均 9.5 最大 20・提供元 平均 2.0・成功 1 件 313k トークン・止まり 0 分・自分で作った作業 完了 61/63・初回合格 46%・成功 1 件 337k・渡された作業 完了 6/6・初回合格 33%・成功 1 件 73k",
         "12/24 完了 701/766・初回合格 35%・同時 平均 10.0 最大 30・提供元 平均 1.7・成功 1 件 355k トークン・止まり 3 分・自分で作った作業 完了 654/711・初回合格 35%・成功 1 件 364k・渡された作業 完了 47/55・初回合格 43%・成功 1 件 233k",
         "12/23 完了 217/299・初回合格 24%・同時 平均 1.3 最大 22・提供元 平均 0.7・成功 1 件 512k トークン・止まり 273 分・自分で作った作業 完了 212/286・初回合格 25%・成功 1 件 519k・渡された作業 完了 5/13・初回合格 0%・成功 1 件 193k",
         "12/22 完了 121/158・初回合格 37%・同時 平均 0.6 最大 6・提供元 平均 0.4・成功 1 件 639k トークン・止まり 534 分・自分で作った作業 完了 121/157・初回合格 37%・成功 1 件 634k・渡された作業 完了 0/1・初回合格 0%・成功 1 件 －",
@@ -269,7 +269,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798135518403,
+        "generatedAt": 1798135528786,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -946,8 +946,8 @@
                 },
                 "multitask": {
                     "avgConcurrency": {
-                        "v": 9.6,
-                        "n": 37,
+                        "v": 9.5,
+                        "n": 38,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2650,7 +2650,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.2,
-                        "n": 732,
+                        "n": 733,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4486,7 +4486,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.6,
-                        "n": 1125,
+                        "n": 1126,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6322,7 +6322,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.6,
-                        "n": 1125,
+                        "n": 1126,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -8158,7 +8158,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 3.6,
-                        "n": 1125,
+                        "n": 1126,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -13528,7 +13528,7 @@
         "TASK auto-a59dd276 却下 親=goal-rsi 点=0.55 経験記憶の検索・振り返り最小試作",
         "TASK auto-2e53ffff 完了 親=goal-mid-f32704e7 点=0.66 キーワード検索関数と単体テスト",
         "TASK auto-3b1f5978 完了 親=goal-mid-f32704e7 点=0.60 失敗パターン集計関数の試作",
-        "TASK auto-8209e61c 中断 親=goal-mid-f32704e7 点=0.58 検索評価用サンプル記録の生成",
+        "TASK auto-8209e61c 失敗 親=goal-mid-f32704e7 点=0.58 検索評価用サンプル記録の生成",
         "TASK auto-f8205e74 失敗 親=goal-mid-f32704e7 点=0.61 振り返りサマリ生成の最小関数",
         "TASK auto-8a36c84d 未着手 親=goal-mid-f32704e7 点=0.54 検索精度の簡易評価スクリプト",
         "TASK auto-a0bcfd63 失敗 親=goal-mid-f32704e7 点=0.59 直近記録一覧取得の最小関数",
@@ -13579,7 +13579,7 @@
         "TASK auto-5357a96d 完了 親=goal-mid-e473cc7d 点=0.68 CIスクリプトへのテスト実行処理追加",
         "TASK auto-dd2bf2b6 未着手 親=goal-mid-e473cc7d 点=0.67 CIスクリプトの結果判定処理追加",
         "TASK goalcheck-f32704e7-1 中断 親=goal-mid-f32704e7 点=0.81 中期目標の完了確認：経験記憶の検索と振り返り機能の構築",
-        "TASK auto-c3d9d789 中断 親=goal-mid-e473cc7d 点=0.71 統合テストの現状把握と実行検証",
+        "TASK auto-c3d9d789 進行中 親=goal-mid-e473cc7d 点=0.71 統合テストの現状把握と実行検証",
         "TASK auto-ceb8c8fe 未着手 親=goal-mid-e473cc7d 点=0.58 統合テストの不足シナリオの特定と追記",
         "IMPROVEMENT auto-9d49901a 中断 親=goal-mid-e473cc7d 点=0.52 テスト結果の差異分析準備",
         "GOAL_LONG goal-rsi 中断 親=24ede8920430421295c2f6d20fde6c40 点=0.58 長期目標：人間のように自発的に考え、最終的に再帰的自己改善（RSI）を実現する",
@@ -13779,11 +13779,11 @@
     ],
     "retrievals": [
         "goalcheck-873d7287-4 結果=作業中 入れた=k-f5fd8803:KEYWORD+GOAL+LINK,k-50377d0a:KEYWORD+GOAL+LINK,k-bdd03164:KEYWORD+GOAL+LINK,k-73ad47ea:KEYWORD+GOAL,k-102ddf91:TRIAL 除外=種類が違う=6,矛盾で負け=173 候補=k-f5fd8803:KEYWORD+GOAL+LINK,k-50377d0a:KEYWORD+GOAL+LINK,k-bdd03164:KEYWORD+GOAL+LINK,k-73ad47ea:KEYWORD+GOAL,k-c681d56c:KEYWORD+GOAL,k-16f2a6e9:KEYWORD+GOAL+LINK,k-2d77852b:KEYWORD+GOAL+LINK,k-b7193427:KEYWORD+GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-ca32374d:KEYWORD+GOAL+LINK,k-752e6282:KEYWORD+G",
+        "auto-c3d9d789 結果=作業中 入れた=k-b43aa02f:KEYWORD+GOAL+LINK,k-c2a6df8a:KEYWORD+GOAL,k-33d1c5b2:KEYWORD+GOAL,k-a4eb9d47:KEYWORD+GOAL,k-342d99df:TRIAL 除外=種類が違う=6,矛盾で負け=173 候補=k-b43aa02f:KEYWORD+GOAL+LINK,k-c2a6df8a:KEYWORD+GOAL,k-33d1c5b2:KEYWORD+GOAL,k-a4eb9d47:KEYWORD+GOAL,k-88857be7:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-ff91bf2a:KEYWORD+GOAL+LINK,k-f49697d1:KEYWORD+GOAL+LINK,k-c9e0c0b4:KEYWORD+GOAL+L",
         "auto-fc9890eb 結果=作業中 入れた=k-7ffb5cc9:KEYWORD+GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-5d5b3a92:KEYWORD+GOAL+LINK,k-24c4d8af:TRIAL 除外=種類が違う=3,矛盾で負け=175 候補=k-7ffb5cc9:KEYWORD+GOAL+LINK,k-e7a127c5:GOAL+LINK,k-8c942c17:GOAL+LINK,k-7eff946c:GOAL+LINK,k-5d5b3a92:KEYWORD+GOAL+LINK,k-30cfe3e6:KEYWORD+GOAL,k-d85ea150:KEYWORD+GOAL,k-fe51a0a9:KEYWORD+GOAL,k-16f2a6e9:KEYWORD+GOAL+LINK,k-f25a715e:KEYWORD+GOAL+LINK,k-a81cbfff:KEYWORD+GOAL+LINK,k-f721018e:KEYWORD+G",
         "auto-9d49901a 結果=作業中 入れた=k-88857be7:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-3b5d3e39:TRIAL 除外=種類が違う=8,矛盾で負け=173 候補=k-88857be7:KEYWORD+GOAL+LINK,k-8c942c17:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-8018c917:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-1ef0c0c5:KEYWORD+GOAL+LINK,k-1d02f6e5:KEYWORD+GOAL,k-feaeea10:KEYWORD+GOAL,k-52d85d4f:KEYWORD+GOAL,k-a9c78e72:K",
         "auto-5357a96d 結果=作業中 入れた=なし 除外=種類が違う=6,矛盾で負け=173,対照群=1 候補=k-e7a127c5:GOAL+LINK,k-8c942c17:GOAL+LINK,k-7eff946c:GOAL+LINK,k-c258cdf0:KEYWORD+GOAL+LINK,k-1392758c:KEYWORD+GOAL+LINK,k-f0f3318f:KEYWORD+GOAL+LINK,k-c24e9d2c:KEYWORD+GOAL+LINK,k-0f992df2:KEYWORD+GOAL,k-e5d0d195:KEYWORD+GOAL,k-ae8b4079:KEYWORD+GOAL,k-7a32a0d2:KEYWORD+GOAL,k-bf25ba62:KEYWORD+GOAL,k",
         "goalcheck-f32704e7-1 結果=作業中 入れた=なし 除外=種類が違う=6,矛盾で負け=173,対照群=1 候補=k-e7a127c5:GOAL+LINK,k-8c942c17:GOAL+LINK,k-7eff946c:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-88857be7:GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-277e8bbb:GOAL+LINK,k-32c792f9:GOAL+LINK,k-3c7cd95d:GOAL+LINK,k-7bfc6bbb:GOAL+LINK,k-7b64c265:KEYWORD+GOAL+LINK,k-934d39d0:KEYWORD+GOAL+LINK,k-bf953e84:GOAL+LINK,k-bcec5650:",
-        "auto-c3d9d789 結果=作業中 入れた=k-b43aa02f:KEYWORD+GOAL+LINK,k-c2a6df8a:KEYWORD+GOAL,k-33d1c5b2:KEYWORD+GOAL,k-a4eb9d47:KEYWORD+GOAL,k-342d99df:TRIAL 除外=種類が違う=6,矛盾で負け=173 候補=k-b43aa02f:KEYWORD+GOAL+LINK,k-c2a6df8a:KEYWORD+GOAL,k-33d1c5b2:KEYWORD+GOAL,k-a4eb9d47:KEYWORD+GOAL,k-88857be7:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-3c7cd95d:KEYWORD+GOAL+LINK,k-7d882a94:KEYWORD+GOAL+LINK,k-ff91bf2a:KEYWORD+GOAL+LINK,k-f49697d1:KEYWORD+GOAL+LINK,k-c9e0c0b4:KEYWORD+GOAL+L",
         "auto-2aa32bea 結果=作業中 入れた=k-ff91bf2a:KEYWORD+GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-e7a127c5:GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-fab128af:TRIAL 除外=種類が違う=4,矛盾で負け=175 候補=k-ff91bf2a:KEYWORD+GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-e7a127c5:GOAL+LINK,k-8c942c17:GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-0b5dec51:KEYWORD+GOAL+LINK,k-7eff946c:GOAL+LINK,k-bf953e84:KEYWORD+GOAL+LINK,k-b43aa02f:KEYWORD+GOAL+LINK,k-f49697d1:KEYWORD+GOAL+LINK,k-1d36a30a:KEYWORD+GOAL,k-bf88bc43:KEYW",
         "auto-8209e61c 結果=作業中 入れた=なし 除外=種類が違う=3,矛盾で負け=175,対照群=1 候補=k-e7a127c5:GOAL+LINK,k-8c942c17:GOAL+LINK,k-7eff946c:GOAL+LINK,k-d85ea150:KEYWORD+GOAL,k-a81cbfff:KEYWORD+GOAL+LINK,k-f721018e:KEYWORD+GOAL+LINK,k-e4932251:KEYWORD+GOAL+LINK,k-efcc6a35:KEYWORD+GOAL+LINK,k-41e92f9e:KEYWORD+GOAL+LINK,k-5d5b3a92:KEYWORD+GOAL+LINK,k-5517cb86:KEYWORD+GOAL+LINK,k-c24e9d2c",
         "auto-6b707588 結果=作業中 入れた=k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-bf953e84:KEYWORD+GOAL+LINK,k-ff91bf2a:KEYWORD+GOAL+LINK,k-fab128af:TRIAL 除外=種類が違う=4,矛盾で負け=176 候補=k-8c942c17:KEYWORD+GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-bf953e84:KEYWORD+GOAL+LINK,k-ff91bf2a:KEYWORD+GOAL+LINK,k-b76f1285:KEYWORD+GOAL+LINK,k-d2ccf460:KEYWORD+GOAL,k-98785d67:KEYWORD+GOAL,k-410249eb:KEYWORD+GOAL,k-ba7ad09b:KEYWORD+GOAL,k-4b069881:KEYWORD+GOAL,k-22e56f93:KEYWORD+GOA",
@@ -14285,36 +14285,34 @@
         "order": [
             "1. [中断] 中期目標の完了確認：経験記憶の検索と振り返り機能の構築（1.11：元 0.81・目標の完了確認 +0.30）",
             "2. [中断] テスト結果の差異分析準備（0.82：元 0.52・やり方の改善 +0.30）",
-            "3. [中断] 統合テストの現状把握と実行検証（0.71：元 0.71）",
-            "4. [未着手] CIスクリプトの結果判定処理追加（0.67：元 0.67）",
-            "5. [中断] 検索評価用サンプル記録の生成（0.58：元 0.58）",
-            "6. [中断] 記憶記録の取り込み変換関数（0.55：元 0.55）",
-            "7. [中断] キーワード索引の作成関数（0.55：元 0.55）",
-            "8. [中断] 記憶ファイルの壊れ対処テスト（0.55：元 0.55）",
-            "9. [未着手] 最近記録取得関数作成（0.54：元 0.54）",
-            "10. [未着手] 失敗タグ辞書のデータ作成（0.54：元 0.54）",
-            "11. [未着手] ログレベル調整設定（0.53：元 0.53）",
-            "12. [未着手] 検索結果の並べ替え関数（0.53：元 0.53）",
-            "13. [未着手] Validate memory record fields（0.52：元 0.52）",
-            "14. [未着手] メモリ記録バリデーション（0.52：元 0.52）",
-            "15. [未着手] 検索実行の小道具（CLI）（0.51：元 0.51）",
-            "16. [中断] 知識注入を効かせる集計の自動化計画（0.51：元 0.51）",
-            "17. [未着手] Extract unique keywords from memory records（0.51：元 0.51）",
-            "18. [未着手] 重複記録検出の最小試作（0.51：元 0.51）",
-            "19. [未着手] 新しさ×重要度スコア試作（0.51：元 0.51）",
-            "20. [未着手] タイムスタンプフォーマットヘルパー（0.50：元 0.50）",
-            "21. [未着手] テスト共通データヘルパー（0.50：元 0.50）",
-            "22. [中断] 格子マップの最小試作（0.49：元 0.49）",
-            "23. [中断] 対話メッセージ形式の最小試作（0.49：元 0.49）",
-            "24. [中断] テスト結果の機械読み取り用JSON出力（0.49：元 0.49）",
-            "25. [未着手] 検索→振り返り接続メモ作成（0.48：元 0.48）",
-            "26. [未着手] 検索ログ保存の小関数（0.47：元 0.47）",
-            "27. [未着手] 振り返り出力の整形関数（0.47：元 0.47）",
-            "28. [未着手] Serialize a memory record（0.47：元 0.47）",
-            "29. [未着手] Format timestamp helper（0.42：元 0.42）"
+            "3. [未着手] CIスクリプトの結果判定処理追加（0.67：元 0.67）",
+            "4. [中断] 記憶記録の取り込み変換関数（0.55：元 0.55）",
+            "5. [中断] キーワード索引の作成関数（0.55：元 0.55）",
+            "6. [中断] 記憶ファイルの壊れ対処テスト（0.55：元 0.55）",
+            "7. [未着手] 最近記録取得関数作成（0.54：元 0.54）",
+            "8. [未着手] 失敗タグ辞書のデータ作成（0.54：元 0.54）",
+            "9. [未着手] ログレベル調整設定（0.53：元 0.53）",
+            "10. [未着手] 検索結果の並べ替え関数（0.53：元 0.53）",
+            "11. [未着手] Validate memory record fields（0.52：元 0.52）",
+            "12. [未着手] メモリ記録バリデーション（0.52：元 0.52）",
+            "13. [未着手] 検索実行の小道具（CLI）（0.51：元 0.51）",
+            "14. [中断] 知識注入を効かせる集計の自動化計画（0.51：元 0.51）",
+            "15. [未着手] Extract unique keywords from memory records（0.51：元 0.51）",
+            "16. [未着手] 重複記録検出の最小試作（0.51：元 0.51）",
+            "17. [未着手] 新しさ×重要度スコア試作（0.51：元 0.51）",
+            "18. [未着手] タイムスタンプフォーマットヘルパー（0.50：元 0.50）",
+            "19. [未着手] テスト共通データヘルパー（0.50：元 0.50）",
+            "20. [中断] 格子マップの最小試作（0.49：元 0.49）",
+            "21. [中断] 対話メッセージ形式の最小試作（0.49：元 0.49）",
+            "22. [中断] テスト結果の機械読み取り用JSON出力（0.49：元 0.49）",
+            "23. [未着手] 検索→振り返り接続メモ作成（0.48：元 0.48）",
+            "24. [未着手] 検索ログ保存の小関数（0.47：元 0.47）",
+            "25. [未着手] 振り返り出力の整形関数（0.47：元 0.47）",
+            "26. [未着手] Serialize a memory record（0.47：元 0.47）",
+            "27. [未着手] Format timestamp helper（0.42：元 0.42）"
         ],
         "blocked": [
-            "[未着手] 検索精度の簡易評価スクリプト：依存先の完了待ち（auto-8209e61c）",
+            "[未着手] 検索精度の簡易評価スクリプト：依存先が失敗・却下（auto-8209e61c）",
             "[未着手] 直近読み出し関数の内容確認：依存先の完了待ち（auto-fc9890eb）",
             "[未着手] キーワード検索スクリプト作成：依存先の完了待ち（auto-e6b6871e）",
             "[未着手] 検索スクリプトのテスト作成：依存先の完了待ち（auto-909ff474）",
@@ -14322,31 +14320,31 @@
             "[未着手] 統合テストの不足シナリオの特定と追記：依存先の完了待ち（auto-c3d9d789）"
         ],
         "changes": [
-            "12/25 03:06 Format timestamp helper 25位→29位 元 0.42",
-            "12/25 03:06 Serialize a memory record 24位→28位 元 0.47",
-            "12/25 03:06 振り返り出力の整形関数 23位→27位 元 0.47",
-            "12/25 03:06 検索ログ保存の小関数 22位→26位 元 0.47",
-            "12/25 03:06 検索→振り返り接続メモ作成 21位→25位 元 0.48",
-            "12/25 03:06 テスト結果の機械読み取り用JSON出力 20位→24位 元 0.49",
-            "12/25 03:06 対話メッセージ形式の最小試作 19位→23位 元 0.49",
-            "12/25 03:06 格子マップの最小試作 18位→22位 元 0.49",
-            "12/25 03:06 テスト共通データヘルパー 17位→21位 元 0.50",
-            "12/25 03:06 タイムスタンプフォーマットヘルパー 16位→20位 元 0.50",
-            "12/25 03:06 新しさ×重要度スコア試作 15位→19位 元 0.51",
-            "12/25 03:06 重複記録検出の最小試作 14位→18位 元 0.51",
-            "12/25 03:06 Extract unique keywords from memory reco 13位→17位 元 0.51",
-            "12/25 03:06 知識注入を効かせる集計の自動化計画 12位→16位 元 0.51",
-            "12/25 03:06 検索実行の小道具（CLI） 11位→15位 元 0.51",
-            "12/25 03:06 メモリ記録バリデーション 10位→14位 元 0.52",
-            "12/25 03:06 Validate memory record fields 9位→13位 元 0.52",
-            "12/25 03:06 検索結果の並べ替え関数 8位→12位 元 0.53",
-            "12/25 03:06 ログレベル調整設定 7位→11位 元 0.53",
-            "12/25 03:06 失敗タグ辞書のデータ作成 6位→10位 元 0.54"
+            "12/25 03:06 Format timestamp helper 29位→27位 元 0.42",
+            "12/25 03:06 Serialize a memory record 28位→26位 元 0.47",
+            "12/25 03:06 振り返り出力の整形関数 27位→25位 元 0.47",
+            "12/25 03:06 検索ログ保存の小関数 26位→24位 元 0.47",
+            "12/25 03:06 検索→振り返り接続メモ作成 25位→23位 元 0.48",
+            "12/25 03:06 テスト結果の機械読み取り用JSON出力 24位→22位 元 0.49",
+            "12/25 03:06 対話メッセージ形式の最小試作 23位→21位 元 0.49",
+            "12/25 03:06 格子マップの最小試作 22位→20位 元 0.49",
+            "12/25 03:06 テスト共通データヘルパー 21位→19位 元 0.50",
+            "12/25 03:06 タイムスタンプフォーマットヘルパー 20位→18位 元 0.50",
+            "12/25 03:06 新しさ×重要度スコア試作 19位→17位 元 0.51",
+            "12/25 03:06 重複記録検出の最小試作 18位→16位 元 0.51",
+            "12/25 03:06 Extract unique keywords from memory reco 17位→15位 元 0.51",
+            "12/25 03:06 知識注入を効かせる集計の自動化計画 16位→14位 元 0.51",
+            "12/25 03:06 検索実行の小道具（CLI） 15位→13位 元 0.51",
+            "12/25 03:06 メモリ記録バリデーション 14位→12位 元 0.52",
+            "12/25 03:06 Validate memory record fields 13位→11位 元 0.52",
+            "12/25 03:06 検索結果の並べ替え関数 12位→10位 元 0.53",
+            "12/25 03:06 ログレベル調整設定 11位→9位 元 0.53",
+            "12/25 03:06 失敗タグ辞書のデータ作成 10位→8位 元 0.54"
         ]
     },
     "cooldownCycles": [
         "z-ai/glm-5.3-flash 0〜0 分（2 回）",
-        "gemma-4-26b-a4b-it 1〜1 分（4 回）",
+        "gemma-4-26b-a4b-it 0〜1 分（1 回）",
         "gemma-4-31b-it 15〜37 分（1 回）",
         "gemini-4-helium 0〜2 分（1 回）",
         "thinkingmachines/inkling-2-mini 0〜0 分（2 回）",
@@ -14379,7 +14377,7 @@
     "cooling": [
         "openai/gpt-oss-20b あと 1 分",
         "mimo-v2.5:free あと 6 分",
-        "gemini-flash-lite-latest あと 43 分",
+        "gemini-flash-lite-latest あと 42 分",
         "qwen/qwen3.8-27b あと 52 分",
         "google/gemma-4-31b-it あと 55 分",
         "deepseek/deepseek-v4.1-flash-1214-free あと 55 分",
@@ -14388,7 +14386,7 @@
         "nvidia/nemotron-3.5-lightning-30b-a3b あと 61 分",
         "mimo-v2.6-flash:free あと 69 分",
         "deepseek-v4-flash:free あと 69 分",
-        "openai/gpt-oss-safeguard-20b あと 77 分",
+        "openai/gpt-oss-safeguard-20b あと 76 分",
         "scaledown/toolcall:free あと 125 分",
         "nemotron-3-ultra-550b-a55b:free あと 177 分",
         "gpt-oss-120b:free あと 177 分",
@@ -14414,22 +14412,22 @@
         "@cf/meta/llama-4-scout-17b-16e-instruct あと 355 分",
         "@cf/mistralai/mistral-small-3.1-24b-instruct あと 355 分",
         "google/gemma-4-31b-it:free あと 360 分",
-        "prime-intellect/intellect-4:free あと 363 分",
-        "z-ai/glm-5.3:free あと 363 分",
+        "prime-intellect/intellect-4:free あと 362 分",
+        "z-ai/glm-5.3:free あと 362 分",
         "liquid/lfm-3-1.7b:free あと 375 分",
-        "gemini-robotics-er-2-preview あと 778 分",
-        "gemini-helium あと 801 分",
+        "gemini-robotics-er-2-preview あと 777 分",
+        "gemini-helium あと 800 分",
         "gemini-4-helium あと 801 分",
         "gemini-4-hydrogen あと 805 分",
         "gemini-3-flash-preview あと 827 分",
-        "gemini-3.6-flash あと 908 分",
+        "gemini-3.6-flash あと 907 分",
         "gemini-3.5-flash あと 908 分",
         "gpt-6-luna あと 1004 分",
         "z-ai/glm-5.3-flash-free あと 1054 分"
     ],
     "featureUsage": {
         "freshShellTruncated": "128 回・最後 12/25 02:56",
-        "handoffResume": "264 回・最後 12/25 03:00",
+        "handoffResume": "266 回・最後 12/25 03:06",
         "handoffSplit": "33 回・最後 12/25 02:49",
         "modelAvoidHarnessAuto": "1 回・最後 12/25 00:29",
         "modelAvoidOther": "32 回・最後 12/25 02:23",
@@ -14439,10 +14437,10 @@
         "readToolOutputPattern": "2 回・最後 12/24 23:48"
     },
     "advisor": {
-        "calls": 356,
+        "calls": 358,
         "advisedFinished": 60,
         "advisedCompleted": 33,
-        "controlFinished": 24,
+        "controlFinished": 25,
         "controlCompleted": 15,
         "note": "やり直しの作業のうち、相談役の方針を添えたもの／添えなかったもの（作業 id で 4 件に 1 件）が、その後に完了した数。各 10 件未満なら差は判断しない"
     },
@@ -14931,9 +14929,9 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798135582315,
+            "updatedAt": 1798135597803,
             "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=151641/9, z-ai/glm-5.3-flash=183878/9",
+            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=175234/10, z-ai/glm-5.3-flash=183878/9",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"executor:\\nexecutor:/tasks\\nexecutor:/tasks/goal-rsi\\n---\\ntotal 7\\ndrwx------. 2 u0_a577 u0〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"du -sh scripts tests memories data 2>/dev/null; find scripts tests memories data -type f | wc -l; find scripts tests memories data -type f -size +1M | head\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"1.5M\\tscripts\\n5.1M\\ttests\\n15K\\tmemories\\n157K\\tdata\\n1117\" [took 0.2s]\n→ shell {\\\"command\\\":\\\"mkdir -p \\\\\\\"executor:/tasks/goal-rsi/scripts\\\\\\\" \\\\\\\"executor:/tasks/goal-rsi/tests\\\\\\\" \\\\\\\"executor:/tasks/goal-rsi/memories\\\\\\\" \\\\\\\"executor:/tasks/goal-rsi/data\\\\\\\" && cp -r scripts/. \\\\\\\"executor:/tasks/goal-rsi/scripts/〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"COPY_OK\\n__pycache__\\nrecent.py\\n-rw-------. 1 u0_a577 u0_a577 9 Dec 25 02:29 executor:/task〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd executor://tasks/goal-rsi && ls scripts/ 2>&1; echo \\\\\\\"===\\\\\\\"; ls tests/ 2>&1; echo \\\\\\\"===\\\\\\\"; ls memories/ 2>&1; echo \\\\\\\"===\\\\\\\"; ls data/ 2>&1\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"REPORT_FORMAT.md\\n__init__.py\\n__pycache__\\n_probe.sh\\naggregate_sample_logs.py\\nanalysis_co〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\": \\\"scripts\\\", \\\"limit\\\": 50}\n← list_dir __pycache__/ tests/ __init__.py _probe.sh aggregate_sample_logs.py analysis_config.py analysis_schema.py analyze_ci_failures.py analyze_failures.py analyze_logs.py analyze_success.py analyze_success_l〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\": \\\"tests\\\", \\\"limit\\\": 50}\n← list_dir .harness-scratch/ __pycache__/ data/ fixtures/ invalid_logs/ tmp_test/ utils/ __init__.py _test_emotion_action_chain.py agent_stub.py checklist_output.json conftest.py conftest_utils.py coverage_map.j〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\": \\\"memories\\\", \\\"limit\\\": 50}\n← list_dir __pycache__/ recent.py search_memory.py [took 0.0s]\n→ list_dir {\\\"path\\\": \\\"data\\\", \\\"limit\\\": 50}\n← list_dir data/ candidate_drafts.json candidate_template.json expected_queries.json memory.jsonl sample_records.jsonl self_stats.json stats_output.json stats_sample.json [took 0.0s]",
             "children": [],
             "verifications": [
@@ -14942,15 +14940,64 @@
             "errors": []
         },
         {
+            "id": "auto-8209e61c",
+            "title": "検索評価用サンプル記録の生成",
+            "state": "失敗",
+            "retryCount": 0,
+            "resumptionAttempts": 3,
+            "updatedAt": 1798135596560,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=163333/11, thinkingmachines/inkling-2-mini=67661/4, z-ai/glm-5.3-flash=24426/2, gemma-4-31b-it=14837/1",
+            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"{\\\"id\\\": 1, \\\"situation\\\": \\\"バッテリー切れが発生しました。状況を説明します。\\\", \\\"failure_tags\\\": [\\\"バッテリー切れ\\\", \\\"タ〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 - <<'EOF'⏎import re⏎p='scripts/make_sample_records.py'⏎s=open(p).read()⏎s=s.replace('''        kw_index = (i - 1) % len(KEYWORDS)''','''        kw_index = (i - 1) // 5''')⏎open(p,'w').write(s)⏎print('done')⏎EOF⏎python〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"done\\nGenerated 20 records to /data/data/com.androidharness.executor/files/workspace/tasks/g〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 scripts/make_sample_records.py && python3 -c \\\\\\\"import json; print(len(json.load(open('data/expected_queries.json'))))\\\\\\\"\\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Generated 20 records to /data/data/com.androidharness.executor/files/workspace/tasks/goal-rs〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"ls -l scripts/make_sample_records.py data/sample_records.jsonl data/expected_queries.json\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577  408 Dec 25 01:34 data/expected_queries.json\\n-rw-------. 1 u0〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 scripts/make_sample_records.py && python3 -c \\\\\\\"import json; print(len(json.load(open('data/expected_queries.json'))))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Generated 20 records to /data/data/com.androidharness.executor/files/workspace/tasks/goal-rs〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 - <<'EOF'⏎import json⏎recs=[json.loads(l) for l in open('data/sample_records.jsonl')]⏎queries=json.load(open('data/expected_queries.json'))⏎for kw,v in queries.items():⏎    ids=v['record_ids']⏎    for rid in ids:⏎    〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK all queries match\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"ls -la data/sample_records.jsonl data/expected_queries.json scripts/make_sample_records.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577  408 Dec 25 02:15 data/expected_queries.json\\n-rw-------. 1 u0〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 scripts/make_sample_records.py && python3 -c \\\\\\\"import json; print(len(json.load(open('data/expected_queries.json'))))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON ",
+            "children": [],
+            "verifications": [
+                "command=python3 scripts/make_sample_records.py && python3 -c \"import json; print(len(json.load(open('data/expected_queries.json'))))\"\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=591件/1MB, tests=437件/1MB, .git=171件/0MB, scripts=135件/0MB, docs=55件/0MB",
+                "command=python3 scripts/make_sample_records.py && python3 -c \"import json; print(len(json.load(open('data/expected_queries.json'))))\"\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=591件/1MB, tests=441件/1MB, .git=165件/0MB, scripts=135件/0MB, docs=55件/0MB"
+            ],
+            "errors": [
+                {
+                    "at": 1798135596561,
+                    "stage": "実行",
+                    "class": "EXCEPTION",
+                    "exitCode": null,
+                    "message": "再開が 3 回完了しなかったため自動再開を停止しました: 実行中の予期しない失敗"
+                }
+            ]
+        },
+        {
+            "id": "auto-c3d9d789",
+            "title": "統合テストの現状把握と実行検証",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 2,
+            "updatedAt": 1798135596551,
+            "workspaceKind": "EXECUTOR",
+            "models": "gemini-3.5-flash-lite=51413/5",
+            "trace": "→ shell {\\\"command\\\":\\\"python3 -m unittest tests/test_integrated_agent_loop.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"......\\n----------------------------------------------------------------------\\nRan 6 tests 〔以下は記録係が省略〕\n→ file_info {\\\"path\\\":\\\"tests/test_integrated_agent_loop.py\\\"}\n← file_info path: tests/test_integrated_agent_loop.py type: file size_bytes: 6632 is_empty: false line_count: 161 trailing_newline: present [took 0.1s]\n→ search_files {\\\"pattern\\\":\\\"discover-fix-plan.md\\\"}\n← search_files docs/discover-fix-plan.md [took 39.1s]\n→ read_file {\\\"path\\\":\\\"docs/discover-fix-plan.md\\\",\\\"limit\\\":100}\n← read_file 1\t# discover 全体 OK 化のための修正計画 2\t 3\t## 経緯と判断の変更 4\t- タスク「中期目標の完了確認：自律行動ループの統合テスト套件作成」の成果物 5\t  `tests/test_integrated_agent_loop.py` は完成済みで、単独実行（6テスト）は OK。 6\t- しかし完了条件のもう一つ「python3 -m unittest discover -v〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [
+                "command=python3 -m unittest tests/test_integrated_agent_loop.py\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=591件/1MB, tests=437件/1MB, .git=171件/0MB, scripts=135件/0MB, docs=55件/0MB"
+            ],
+            "errors": [
+                {
+                    "at": 1798135237294,
+                    "stage": "実行",
+                    "class": "EXCEPTION",
+                    "exitCode": null,
+                    "message": "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました"
+                }
+            ]
+        },
+        {
             "id": "goalcheck-873d7287-4",
             "title": "中期目標の完了確認：自動テスト CI スクリプト作成",
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798135573344,
+            "updatedAt": 1798135593346,
             "workspaceKind": "EXECUTOR",
-            "models": "gemini-flash-lite-latest=289056/22, nvidia/nemotron-3.5-lightning-30b-a3b=395965/13, thinkingmachines/inkling-2-mini=64553/2, z-ai/glm-5.3-flash=1802574/50",
-            "trace": "→ shell {\\\"command\\\":\\\"cat .gitignore; echo ---; git ls-files --others --exclude-standard | wc -l; git ls-files --cached --others --exclude-standard | wc -l\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"__pycache__/\\n*.pyc\\n.harness-scratch/\\n.harness/\\ntmp/\\ntmp_test/\\ntestdata/\\ncoverage_html〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"head -60 notes/verify_convert.md; echo ===; head -40 notes/ci_troubleshooting.md\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"# 旧 verify コマンド変換表\\n\\n`notes/verify_standards.md`（条項1-5）と `notes/verify_samples.md` の標準に\\n合わ〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"./run_ci.sh; echo \\\\\\\"dot_exit=$?\\\\\\\"; bash run_ci.sh; echo \\\\\\\"bash_exit=$?\\\\\\\"; /system/bin/sh run_ci.sh; echo \\\\\\\"sh_exit=$?\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK: unittest finished (exit=1); details in ci_results.log\\nCI Completed\\ndot_exit=0\\nOK: uni〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"printf '#!/system/bin/sh⏎echo mode600-ok⏎' > .harness-scratch/m600b.sh; chmod 600 .harness-scratch/m600b.sh; ./.harness-scratch/m600b.sh 2>&1; echo \\\\\\\"rc600=$?\\\\\\\"; chmod 755 .harness-scratch/m600b.sh; ./.harness-scratch/m60〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: ./.harness-scratch/m6〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"git add run_ci.sh .github/workflows/ci.yml && git commit -m \\\\\\\"Fix run_ci.sh for sandboxed exec and correct ci.yml Slack step indentation\\\\\\\" -- run_ci.sh .github/workflows/ci.yml 2>&1 | tail -3; git ls-files -s run_ci.sh .g〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"[ai/ai-branch 723e83b] Fix run_ci.sh for sandboxed exec and correct ci.yml Slack step indent〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cat >> .harness/memory/run-ci.md << 'EOF'⏎⏎- 12/25 02:35 完了確認タスクの検証失敗の切分け: 検証用アプリの写しは実行権を維持しないため `./run_ci.sh` が常に exit 126（bash が EACCES）。再現実験: 600 のスクリプトを `./` 実行 → 同一エラーメッセージ、755 なら成功。つまり不合格の原因はリポジトリ側ではなく検証環境の写しのモード。リポジトリ側〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"done\" [took 0.1s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests.test_run_ci_executable tests.test_run_ci_sh tests.test_ci_config tests.test_run_ci_exit 2>&1 | tail -3\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Ran 11 tests in 4.935s\\n\\nOK\" [took 5.3s]\n→ shell {\\\"command\\\": \\\"du -sh . 2>/dev/null; echo",
+            "models": "gemini-flash-lite-latest=289056/22, nvidia/nemotron-3.5-lightning-30b-a3b=493590/15, thinkingmachines/inkling-2-mini=64553/2, z-ai/glm-5.3-flash=1802574/50",
+            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"# 旧 verify コマンド変換表\\n\\n`notes/verify_standards.md`（条項1-5）と `notes/verify_samples.md` の標準に\\n合わ〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"./run_ci.sh; echo \\\\\\\"dot_exit=$?\\\\\\\"; bash run_ci.sh; echo \\\\\\\"bash_exit=$?\\\\\\\"; /system/bin/sh run_ci.sh; echo \\\\\\\"sh_exit=$?\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK: unittest finished (exit=1); details in ci_results.log\\nCI Completed\\ndot_exit=0\\nOK: uni〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"printf '#!/system/bin/sh⏎echo mode600-ok⏎' > .harness-scratch/m600b.sh; chmod 600 .harness-scratch/m600b.sh; ./.harness-scratch/m600b.sh 2>&1; echo \\\\\\\"rc600=$?\\\\\\\"; chmod 755 .harness-scratch/m600b.sh; ./.harness-scratch/m60〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/bash: line 1: ./.harness-scratch/m6〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"git add run_ci.sh .github/workflows/ci.yml && git commit -m \\\\\\\"Fix run_ci.sh for sandboxed exec and correct ci.yml Slack step indentation\\\\\\\" -- run_ci.sh .github/workflows/ci.yml 2>&1 | tail -3; git ls-files -s run_ci.sh .g〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"[ai/ai-branch 723e83b] Fix run_ci.sh for sandboxed exec and correct ci.yml Slack step indent〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cat >> .harness/memory/run-ci.md << 'EOF'⏎⏎- 12/25 02:35 完了確認タスクの検証失敗の切分け: 検証用アプリの写しは実行権を維持しないため `./run_ci.sh` が常に exit 126（bash が EACCES）。再現実験: 600 のスクリプトを `./` 実行 → 同一エラーメッセージ、755 なら成功。つまり不合格の原因はリポジトリ側ではなく検証環境の写しのモード。リポジトリ側〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"done\" [took 0.1s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests.test_run_ci_executable tests.test_run_ci_sh tests.test_ci_config tests.test_run_ci_exit 2>&1 | tail -3\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Ran 11 tests in 4.935s\\n\\nOK\" [took 5.3s]\n→ shell {\\\"command\\\": \\\"du -sh . 2>/dev/null; echo \\\\\\\"---\\\\\\\"; find . -type f -name \\\\\\\"*.pyc\\\\\\\" -o -name \\\\\\\"__pycache__\\\\\\\" -o -name \\\\\\\"*.log\\\\\\\" | grep -v \\\\\\\".git\\\\\\\" | head -30; echo \\\\\\\"---\\\\\\\"; ls -la .final_*.md .final_*.txt 2>/dev/null\\〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"118M\\t.\\n---\\n./emotion/__pycache__\\n./emotion/__pycache__/__init__.cpython-314.pyc\\n./emoti〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"find . -type d -name \\\\\\\"__pycache__\\\\\\\" -exec rm -rf {} + 2>/dev/null; echo \\\\\\\"pycache cleaned\\\\\\\"; find . -type f -name \\\\\\\"*.pyc\\\\\\\" -delete 2>/dev/null; echo \\\\\\\"pycache files deleted\\\\\\\"; du -sh . 2>/dev/null\\\"}\n← shell [ran ",
             "children": [],
             "verifications": [
                 "command=./run_ci.sh\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=591件/1MB, tests=438件/1MB, .git=171件/0MB, scripts=135件/0MB, docs=55件/0MB"
@@ -15044,30 +15091,6 @@
             "errors": []
         },
         {
-            "id": "auto-c3d9d789",
-            "title": "統合テストの現状把握と実行検証",
-            "state": "中断",
-            "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1798135350279,
-            "workspaceKind": "EXECUTOR",
-            "models": "gemini-3.5-flash-lite=51413/5",
-            "trace": "→ shell {\\\"command\\\":\\\"python3 -m unittest tests/test_integrated_agent_loop.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"......\\n----------------------------------------------------------------------\\nRan 6 tests 〔以下は記録係が省略〕\n→ file_info {\\\"path\\\":\\\"tests/test_integrated_agent_loop.py\\\"}\n← file_info path: tests/test_integrated_agent_loop.py type: file size_bytes: 6632 is_empty: false line_count: 161 trailing_newline: present [took 0.1s]\n→ search_files {\\\"pattern\\\":\\\"discover-fix-plan.md\\\"}\n← search_files docs/discover-fix-plan.md [took 39.1s]\n→ read_file {\\\"path\\\":\\\"docs/discover-fix-plan.md\\\",\\\"limit\\\":100}\n← read_file 1\t# discover 全体 OK 化のための修正計画 2\t 3\t## 経緯と判断の変更 4\t- タスク「中期目標の完了確認：自律行動ループの統合テスト套件作成」の成果物 5\t  `tests/test_integrated_agent_loop.py` は完成済みで、単独実行（6テスト）は OK。 6\t- しかし完了条件のもう一つ「python3 -m unittest discover -v〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [
-                "command=python3 -m unittest tests/test_integrated_agent_loop.py\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=591件/1MB, tests=437件/1MB, .git=171件/0MB, scripts=135件/0MB, docs=55件/0MB"
-            ],
-            "errors": [
-                {
-                    "at": 1798135237294,
-                    "stage": "実行",
-                    "class": "EXCEPTION",
-                    "exitCode": null,
-                    "message": "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました"
-                }
-            ]
-        },
-        {
             "id": "auto-2aa32bea",
             "title": "キーワード索引の作成関数",
             "state": "中断",
@@ -15098,23 +15121,6 @@
                     "message": "実行が終わったのに「進行中」のまま残っていたため、中断に戻しました"
                 }
             ]
-        },
-        {
-            "id": "auto-8209e61c",
-            "title": "検索評価用サンプル記録の生成",
-            "state": "中断",
-            "retryCount": 0,
-            "resumptionAttempts": 3,
-            "updatedAt": 1798134881222,
-            "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=163333/11, thinkingmachines/inkling-2-mini=67661/4, z-ai/glm-5.3-flash=24426/2, gemma-4-31b-it=14837/1",
-            "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"{\\\"id\\\": 1, \\\"situation\\\": \\\"バッテリー切れが発生しました。状況を説明します。\\\", \\\"failure_tags\\\": [\\\"バッテリー切れ\\\", \\\"タ〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 - <<'EOF'⏎import re⏎p='scripts/make_sample_records.py'⏎s=open(p).read()⏎s=s.replace('''        kw_index = (i - 1) % len(KEYWORDS)''','''        kw_index = (i - 1) // 5''')⏎open(p,'w').write(s)⏎print('done')⏎EOF⏎python〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"done\\nGenerated 20 records to /data/data/com.androidharness.executor/files/workspace/tasks/g〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 scripts/make_sample_records.py && python3 -c \\\\\\\"import json; print(len(json.load(open('data/expected_queries.json'))))\\\\\\\"\\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Generated 20 records to /data/data/com.androidharness.executor/files/workspace/tasks/goal-rs〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"ls -l scripts/make_sample_records.py data/sample_records.jsonl data/expected_queries.json\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577  408 Dec 25 01:34 data/expected_queries.json\\n-rw-------. 1 u0〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 scripts/make_sample_records.py && python3 -c \\\\\\\"import json; print(len(json.load(open('data/expected_queries.json'))))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Generated 20 records to /data/data/com.androidharness.executor/files/workspace/tasks/goal-rs〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 - <<'EOF'⏎import json⏎recs=[json.loads(l) for l in open('data/sample_records.jsonl')]⏎queries=json.load(open('data/expected_queries.json'))⏎for kw,v in queries.items():⏎    ids=v['record_ids']⏎    for rid in ids:⏎    〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"OK all queries match\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"ls -la data/sample_records.jsonl data/expected_queries.json scripts/make_sample_records.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577  408 Dec 25 02:15 data/expected_queries.json\\n-rw-------. 1 u0〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 scripts/make_sample_records.py && python3 -c \\\\\\\"import json; print(len(json.load(open('data/expected_queries.json'))))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON ",
-            "children": [],
-            "verifications": [
-                "command=python3 scripts/make_sample_records.py && python3 -c \"import json; print(len(json.load(open('data/expected_queries.json'))))\"\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=591件/1MB, tests=437件/1MB, .git=171件/0MB, scripts=135件/0MB, docs=55件/0MB",
-                "command=python3 scripts/make_sample_records.py && python3 -c \"import json; print(len(json.load(open('data/expected_queries.json'))))\"\nok=false\n作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: executor:=591件/1MB, tests=441件/1MB, .git=165件/0MB, scripts=135件/0MB, docs=55件/0MB"
-            ],
-            "errors": []
         },
         {
             "id": "auto-0c44ddcc",
