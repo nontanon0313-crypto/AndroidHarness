@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-24T13:04:14.213359+09:00",
+    "generatedAt": "2026-12-24T13:04:16.803032+09:00",
     "appSha": "c21405a",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -268,7 +268,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798085055429,
+        "generatedAt": 1798085057699,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -813,7 +813,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 10.2,
-                        "n": 152,
+                        "n": 153,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2128,7 +2128,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 2.6,
-                        "n": 886,
+                        "n": 887,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3606,8 +3606,8 @@
                 },
                 "multitask": {
                     "avgConcurrency": {
-                        "v": 2.4,
-                        "n": 952,
+                        "v": 2.5,
+                        "n": 953,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5085,8 +5085,8 @@
                 },
                 "multitask": {
                     "avgConcurrency": {
-                        "v": 2.4,
-                        "n": 952,
+                        "v": 2.5,
+                        "n": 953,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6564,8 +6564,8 @@
                 },
                 "multitask": {
                     "avgConcurrency": {
-                        "v": 2.4,
-                        "n": 952,
+                        "v": 2.5,
+                        "n": 953,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -12875,14 +12875,14 @@
         "mimo-v2.6-flash:free あと 7 分",
         "mimo-v2.5:free あと 7 分",
         "deepseek-v4-flash:free あと 17 分",
-        "openai/gpt-oss-safeguard-20b あと 19 分",
+        "openai/gpt-oss-safeguard-20b あと 18 分",
         "gemma-4-31b-it あと 36 分",
         "openai/gpt-oss-20b あと 40 分",
         "qwen/qwen3.8-27b あと 114 分",
         "openai/gpt-oss-120b あと 155 分",
         "gemini-3-flash-preview あと 177 分",
-        "gemini-robotics-er-2-preview あと 180 分",
-        "gemini-4-hydrogen あと 181 分",
+        "gemini-robotics-er-2-preview あと 179 分",
+        "gemini-4-hydrogen あと 180 分",
         "scaledown/toolcall:free あと 195 分",
         "gemini-flash-lite-latest あと 224 分",
         "gemini-3.5-flash-lite あと 225 分",
@@ -12897,7 +12897,7 @@
         "gemini-helium あと 295 分",
         "gemini-3.1-flash-lite あと 295 分",
         "gpt-6-luna あと 461 分",
-        "z-ai/glm-5.3-flash-free あと 628 分",
+        "z-ai/glm-5.3-flash-free あと 627 分",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning あと 1068 分",
         "~z-ai/glm-latest:free あと 1195 分",
         "@cf/openai/gpt-oss-120b あと 1195 分",
@@ -12916,7 +12916,7 @@
         "@cf/mistralai/mistral-small-3.1-24b-instruct あと 1196 分",
         "google/gemma-4-31b-it:free あと 1201 分",
         "prime-intellect/intellect-4:free あと 1203 分",
-        "z-ai/glm-5.3:free あと 1204 分",
+        "z-ai/glm-5.3:free あと 1203 分",
         "liquid/lfm-3-1.7b:free あと 1216 分"
     ],
     "featureUsage": {
@@ -13411,6 +13411,49 @@
             "errors": []
         },
         {
+            "id": "goalcheck-5b0be02f-1",
+            "title": "中期目標の完了確認：EmotionStateイベント通知システムの拡張",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 2,
+            "updatedAt": 1798085140713,
+            "workspaceKind": "EXECUTOR",
+            "models": "google/gemma-4-31b-it=19366/2, nvidia/nemotron-3.5-lightning-30b-a3b=257782/14",
+            "trace": "← shell（誤り） 同じ失敗（[ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"test_multiple_notify_change_calls_accumulate_in_history (tests.test_emotion_event.TestE〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests.test_emotion_event -v 2>&1 | head -40\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_multiple_notify_change_calls_accumulate_in_history (tests.test_emotion_event.TestEmotio〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la emotion/state.py emotion/emotion_actions.py\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 2 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 6896 Dec 24 10:03 emotion/state.py\" stderr (JSON string): \"ls:〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls emotion/\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"__init__.py\\n__pycache__\\ncorrelation.py\\nintrospect_log.py\\nintrospection.py\\nlogger.py\\nlo〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls emotions/\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"__init__.py\\n__pycache__\\nemotion_actions.py\\nemotion_handler.py\\nemotion_payload.py\\nemotio〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la emotions/emotion_actions.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 4023 Dec 24 09:34 emotions/emotion_actions.py\" [took 0.1s]\n→ shell {\\\"command\\\": \\\"ls -la emotion/emotion_actions.py 2>&1 || echo \\\\\\\"Not found at emotion/emotion_actions.py\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"ls: cannot access 'emotion/emotion_actions.py': No such file or directory\\nNot found at emot〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"find . -name \\\\\\\"emotion_actions.py\\\\\\\" 2>/dev/null\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"./emotions/emotion_actions.py\" [took 0.1s]",
+            "children": [],
+            "verifications": [],
+            "errors": [
+                {
+                    "at": 1798084284541,
+                    "stage": "実行",
+                    "class": "TASK_FAILED",
+                    "exitCode": null,
+                    "message": "タスク「中期目標の完了確認：EmotionStateイベント通知システムの拡張」: 返答の繰り返しで打ち切り: repeated_status_answer_suppressed"
+                },
+                {
+                    "at": 1798084284505,
+                    "stage": "ターン処理",
+                    "class": "OUTPUT_LOOP",
+                    "exitCode": null,
+                    "message": "repeated_status_answer_suppressed: AI返答7(ツール付7) ツール結果11(エラー2) ターン1"
+                }
+            ]
+        },
+        {
+            "id": "goalcheck-3ba8aed7-1",
+            "title": "中期目標の完了確認：失敗ログからのチェックリスト自動生成スクリプト作成",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1798085137371,
+            "workspaceKind": "EXECUTOR",
+            "models": "openai/gpt-oss-120b=7545/1, nvidia/nemotron-3.5-lightning-30b-a3b=150128/10, thinkingmachines/inkling-2-mini=21657/1, z-ai/glm-5.3-flash=108777/6",
+            "trace": "← read_file 1\t#!/usr/bin/env python3 2\t\"\"\"ログ走査CLIの骨組み。 3\t 4\t/logs 配下の .log を走査し、抽出関数で得たエラータイプ 5\t(TASK_FAILED / VERIFICATION_FAILED / OUTPUT_LOOP / EXCEPTION など) を 6\tパターン別に集計し、チェックリスト雛形を JSON に整形して 7\tworkspace 内の 〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 scripts/generate_checklist.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"checklist_generated: 8 patterns, 10 checks -> logs/checklist_from_failures.json\" [took 0.4s]\n→ shell {\\\"command\\\":\\\"cat logs/checklist_from_failures.json | head -40\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"{\\n  \\\"generated_at\\\": \\\"2026-12-24T03:58:54.203463+00:00\\\",\\n  \\\"source\\\": \\\"fallback_built〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"scripts/generate_checklist.py\\\",\\\"offset\\\":56,\\\"limit\\\":120}\n← read_file 56\t        \"json_parse_error\", 57\t        re.compile(r\"JSON parse error|Expecting value|json\\.decoder\", re.I), 58\t        \"JSON パースエラー\", 59\t        \"ログ出力を json.dumps で生成し、空文字を feed しない\", 60\t    ), 61\t〔以下は記録係が省略〕\n→ grep {\\\"pattern\\\":\\\"checklist_from_failures\\\"}\n← grep（誤り） Regex execution timed out after 2s (pathological backtracking). Simplify the pattern or narrow the search. [took 2.0s]\n→ shell {\\\"command\\\":\\\"grep -rn \\\\\\\"checklist_from_failures\\\\\\\" --include=\\\\\\\"*.py\\\\\\\" --include=\\\\\\\"*.sh\\\\\\\" --include=\\\\\\\"*.md\\\\\\\" . | head -20; echo ---; grep -rn \\\\\\\"generate_checklist\\\\\\\" scripts tests checklist_cli.py 2>/dev/null | grep -v ge〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"./scripts/generate_checklist.py:10:  必ず含む）を logs/checklist_from_failures.json に書き出す。\\n./scri〔以下は記録係が省略〕\n→ multi_edit {\\\"path\\\":\\\"scripts/generate_checklist.py\\\",\\\"edits\\\":[{\\\"old_string\\\":\\\"- 正規表現パターンで失敗要因を抽出し、チェックリスト（top-level に checks 配列を⏎必ず含む）を logs/checklist_from_failures.json に書き出す。\\\",\\\"new_string\\\":\\\"- 正規表現パターンで失敗要因を抽出し、チェックリスト（top-level に checks 配列〔以下は記録係が省略〕\n← multi_edit Applied 2 edit(s) to scripts/generate_checklist.py (some matched with whitespace tolerance) [took 1.5s]\n→ shell {\\\"command\\\":\\\"rm -f checklist.json logs/checklist_from_failures.json && python3 scripts/generate_checklist.py && echo --- && cat checklist.json | head -20 && echo --- && python3 scripts/save_checklist.py checklist.json /dev/stdout | head -〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"/data/data/com.androidharness.executor/files/wo〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
             "id": "auto-614542fc",
             "title": "テンプレと失敗記録の統合確認",
             "state": "進行中",
@@ -13472,53 +13515,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798085122596,
+            "updatedAt": 1798085142604,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=128150/8, thinkingmachines/inkling-2-mini=27054/2, z-ai/glm-5.3-flash=236421/13",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"......\\n----------------------------------------------------------------------\\nRan 6 tests 〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"grep -c \\\\\\\"class Resource\\\\\\\" world/entity.py; grep -c \\\\\\\"def update_need\\\\\\\" emotion/need_state.py; python3 -c \\\\\\\"from world import World, Resource; from world.entity import Resource as ER; print('ok', ER)\\\\\\\" 2>&1; pytho〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"1\\n2\\nok <class 'world.entity.Resource'>\\n...........\\n-------------------------------------〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cat world/__init__.py; echo ---; python3 -m unittest discover -s tests -p \\\\\\\"test_resource*.py\\\\\\\" 2>&1 | tail -4\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"World simulation package.\\\"\\\"\\\"\\n\\nfrom world.entity import Entity\\nfrom world.world i〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest discover -s tests -p \\\\\\\"test_resource*.py\\\\\\\" 2>&1 | grep -A 12 \\\\\\\"FAIL:\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"FAIL: test_depletion_after_consumption (test_resource_consume.TestResourceConsume.test_deple〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cat world/resource.py; echo ===; head -30 tests/test_resource_consume.py; echo ===; head -30 tests/test_resource_event.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"Resource entity for needs and rewards system.\\\"\\\"\\\"\\n\\nfrom __future__ import annotati〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"head -60 resource.py; echo ===; grep -n \\\\\\\"import\\\\\\\" resource.py | head\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"\\\"\\\"\\\"Resource class: position, type, and remaining amount.\\\"\\\"\\\"\\n\\nfrom __future__ import 〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"git status --short 2>&1 | head -20; echo ===; git stash list | head; git log --oneline -3\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \" M analyze_logs.py\\n M event_bus.py\\n M scripts/log_loader.py\\n?? .github/workflows/ci.yml\\n〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests/test_need_state.py -v 2>&1 | tail -12; echo \\\\\\\"EXIT=$?\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSO",
-            "children": [],
-            "verifications": [],
-            "errors": []
-        },
-        {
-            "id": "goalcheck-5b0be02f-1",
-            "title": "中期目標の完了確認：EmotionStateイベント通知システムの拡張",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 2,
-            "updatedAt": 1798085120711,
-            "workspaceKind": "EXECUTOR",
-            "models": "google/gemma-4-31b-it=19366/2, nvidia/nemotron-3.5-lightning-30b-a3b=257782/14",
-            "trace": "← shell（誤り） 同じ失敗（[ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"test_multiple_notify_change_calls_accumulate_in_history (tests.test_emotion_event.TestE〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests.test_emotion_event -v 2>&1 | head -40\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"test_multiple_notify_change_calls_accumulate_in_history (tests.test_emotion_event.TestEmotio〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la emotion/state.py emotion/emotion_actions.py\\\"}\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 2 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 6896 Dec 24 10:03 emotion/state.py\" stderr (JSON string): \"ls:〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls emotion/\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"__init__.py\\n__pycache__\\ncorrelation.py\\nintrospect_log.py\\nintrospection.py\\nlogger.py\\nlo〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls emotions/\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"__init__.py\\n__pycache__\\nemotion_actions.py\\nemotion_handler.py\\nemotion_payload.py\\nemotio〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"ls -la emotions/emotion_actions.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"-rw-------. 1 u0_a577 u0_a577 4023 Dec 24 09:34 emotions/emotion_actions.py\" [took 0.1s]\n→ shell {\\\"command\\\": \\\"ls -la emotion/emotion_actions.py 2>&1 || echo \\\\\\\"Not found at emotion/emotion_actions.py\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"ls: cannot access 'emotion/emotion_actions.py': No such file or directory\\nNot found at emot〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"find . -name \\\\\\\"emotion_actions.py\\\\\\\" 2>/dev/null\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"./emotions/emotion_actions.py\" [took 0.1s]",
-            "children": [],
-            "verifications": [],
-            "errors": [
-                {
-                    "at": 1798084284541,
-                    "stage": "実行",
-                    "class": "TASK_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「中期目標の完了確認：EmotionStateイベント通知システムの拡張」: 返答の繰り返しで打ち切り: repeated_status_answer_suppressed"
-                },
-                {
-                    "at": 1798084284505,
-                    "stage": "ターン処理",
-                    "class": "OUTPUT_LOOP",
-                    "exitCode": null,
-                    "message": "repeated_status_answer_suppressed: AI返答7(ツール付7) ツール結果11(エラー2) ターン1"
-                }
-            ]
-        },
-        {
-            "id": "goalcheck-3ba8aed7-1",
-            "title": "中期目標の完了確認：失敗ログからのチェックリスト自動生成スクリプト作成",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1798085137371,
-            "workspaceKind": "EXECUTOR",
-            "models": "openai/gpt-oss-120b=7545/1, nvidia/nemotron-3.5-lightning-30b-a3b=150128/10, thinkingmachines/inkling-2-mini=21657/1, z-ai/glm-5.3-flash=108777/6",
-            "trace": "← read_file 1\t#!/usr/bin/env python3 2\t\"\"\"ログ走査CLIの骨組み。 3\t 4\t/logs 配下の .log を走査し、抽出関数で得たエラータイプ 5\t(TASK_FAILED / VERIFICATION_FAILED / OUTPUT_LOOP / EXCEPTION など) を 6\tパターン別に集計し、チェックリスト雛形を JSON に整形して 7\tworkspace 内の 〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 scripts/generate_checklist.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"checklist_generated: 8 patterns, 10 checks -> logs/checklist_from_failures.json\" [took 0.4s]\n→ shell {\\\"command\\\":\\\"cat logs/checklist_from_failures.json | head -40\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"{\\n  \\\"generated_at\\\": \\\"2026-12-24T03:58:54.203463+00:00\\\",\\n  \\\"source\\\": \\\"fallback_built〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"scripts/generate_checklist.py\\\",\\\"offset\\\":56,\\\"limit\\\":120}\n← read_file 56\t        \"json_parse_error\", 57\t        re.compile(r\"JSON parse error|Expecting value|json\\.decoder\", re.I), 58\t        \"JSON パースエラー\", 59\t        \"ログ出力を json.dumps で生成し、空文字を feed しない\", 60\t    ), 61\t〔以下は記録係が省略〕\n→ grep {\\\"pattern\\\":\\\"checklist_from_failures\\\"}\n← grep（誤り） Regex execution timed out after 2s (pathological backtracking). Simplify the pattern or narrow the search. [took 2.0s]\n→ shell {\\\"command\\\":\\\"grep -rn \\\\\\\"checklist_from_failures\\\\\\\" --include=\\\\\\\"*.py\\\\\\\" --include=\\\\\\\"*.sh\\\\\\\" --include=\\\\\\\"*.md\\\\\\\" . | head -20; echo ---; grep -rn \\\\\\\"generate_checklist\\\\\\\" scripts tests checklist_cli.py 2>/dev/null | grep -v ge〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"./scripts/generate_checklist.py:10:  必ず含む）を logs/checklist_from_failures.json に書き出す。\\n./scri〔以下は記録係が省略〕\n→ multi_edit {\\\"path\\\":\\\"scripts/generate_checklist.py\\\",\\\"edits\\\":[{\\\"old_string\\\":\\\"- 正規表現パターンで失敗要因を抽出し、チェックリスト（top-level に checks 配列を⏎必ず含む）を logs/checklist_from_failures.json に書き出す。\\\",\\\"new_string\\\":\\\"- 正規表現パターンで失敗要因を抽出し、チェックリスト（top-level に checks 配列〔以下は記録係が省略〕\n← multi_edit Applied 2 edit(s) to scripts/generate_checklist.py (some matched with whitespace tolerance) [took 1.5s]\n→ shell {\\\"command\\\":\\\"rm -f checklist.json logs/checklist_from_failures.json && python3 scripts/generate_checklist.py && echo --- && cat checklist.json | head -20 && echo --- && python3 scripts/save_checklist.py checklist.json /dev/stdout | head -〔以下は記録係が省略〕\n← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"/data/data/com.androidharness.executor/files/wo〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
