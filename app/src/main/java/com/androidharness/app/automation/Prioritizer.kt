@@ -21,6 +21,7 @@ import com.androidharness.app.data.db.WorkTaskEntity
  * - 利用者が渡した作業：+0.3。
  * - 定期評価の問題（[Bench]）：+0.3。12/24 08:28 の実測で、07:57 に登録した 6 問が元の点 0.45 のまま、作業探しの作業（0.62〜0.66）の
  *   後ろに並び 30 分以上どれも始まらなかった。合格までの分に待ちが入り版ごとの比較が崩れるので先に回す（試験の中身・判定は変えない）。
+ * - やり方の改善の作業・中期目標の完了確認：+0.3（12/24 利用者：効率が上がる作業を先にしないと全体が最短にならない）。
  * - 失敗の回数：やり直し 1 回ごとに −0.05（失敗し続ける作業を先頭に置き続けない）。
  * 実行中の作業は止めない（順番が効くのは次に始める作業を選ぶときだけ。中断の判断は今まで通り Lease と再開の仕組み）。
  */
@@ -66,14 +67,18 @@ object Prioritizer {
             val age = (((now - t.createdAt).coerceAtLeast(0) / (6 * 3_600_000L)) * 0.05).coerceAtMost(0.2)
             val user = if (metas[t.id]?.origin == "USER") 0.3 else 0.0
             val bench = if (metas[t.id]?.origin == Bench.KIND) 0.3 else 0.0
+            // 12/24 利用者「作業効率の改善が期待できる作業は優先順位を上げないと、全体の完了時間が最短にならない」：
+            // 自己改善（やり方の改善）の作業と、中期目標の完了確認（合格すれば残りの作業が要らなくなる）を先に回す。
+            val improve = if (metas[t.id]?.kind == "IMPROVEMENT" || t.id.startsWith(Discovery.GOAL_CHECK_PREFIX)) 0.3 else 0.0
             val fail = 0.05 * t.retryCount
-            val eff = b + inherit + age + user + bench - fail
+            val eff = b + inherit + age + user + bench + improve - fail
             val why = buildList {
                 add("元 %.2f".format(b))
                 if (inherit > 0) add("後ろで待つ作業（$who）の分 +%.2f".format(inherit))
                 if (age > 0) add("待ち時間 +%.2f".format(age))
                 if (user > 0) add("利用者の作業 +0.30")
                 if (bench > 0) add("定期評価 +0.30")
+                if (improve > 0) add(if (t.id.startsWith(Discovery.GOAL_CHECK_PREFIX)) "目標の完了確認 +0.30" else "やり方の改善 +0.30")
                 if (fail > 0) add("やり直し ${t.retryCount} 回 −%.2f".format(fail))
             }.joinToString("・")
             runnable += Ranked(t, eff, b, why)

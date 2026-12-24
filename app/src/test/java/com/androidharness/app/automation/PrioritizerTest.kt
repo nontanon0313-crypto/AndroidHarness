@@ -48,4 +48,12 @@ class PrioritizerTest {
         assertTrue(p.blocked.filter { it.cycle }.map { it.task.id }.toSet() == setOf("c1", "c2"))
         assertTrue(p.runnable.none { it.task.id in setOf("x", "c1", "c2") })
     }
+
+    @Test fun improvementAndGoalCheckGoFirst() {
+        val all = listOf(goal, t("work"), t("imp"), t("goalcheck-x-1"))
+        val metas = mapOf("work" to m("work", 0.8), "imp" to TaskMetaEntity("imp", "IMPROVEMENT", "DISCOVERY", 0.6, 0.5, 0.3, 0.1, null, 0),
+            "goalcheck-x-1" to m("goalcheck-x-1", 0.6))
+        val order = Prioritizer.plan(all, metas, now).runnable.filter { it.task.phase != null }.map { it.task.id }
+        assertEquals("work", order.last())
+    }
 }
