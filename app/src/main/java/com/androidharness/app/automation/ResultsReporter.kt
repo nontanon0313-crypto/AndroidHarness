@@ -124,6 +124,7 @@ class ResultsReporter(
                 val allK = runCatching { dao.allKnowledge(5000) }.getOrDefault(emptyList())
                 put("knowledgeCount", allK.size)
                 put("knowledgeByStatus", allK.groupingBy { it.status }.eachCount().entries.joinToString(" ") { "${it.key}=${it.value}" })
+                runCatching { put("knowledgeProfile", KnowledgeProfile.build(allK)) }
                 put("linkCount", runCatching { dao.linkCount() }.getOrDefault(0))
                 put("linksByRelation", runCatching { dao.linkCountsByRelation().joinToString(" ") }.getOrDefault(""))
                 put("contradictions", buildJsonArray {
