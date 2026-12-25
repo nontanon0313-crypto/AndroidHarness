@@ -193,4 +193,24 @@ class EvaluationTest {
         assertEquals("P", p["provider"]!!.jsonPrimitive.content)
         assertEquals(2, p["peakConcurrent"]!!.jsonPrimitive.content.toInt())
     }
+
+    @Test fun providerLoad_guessesProviderFromModelWhenNoCalls() {
+        val runs = listOf(
+            RunEventEntity("r1", "a", "s1", 0, 100, "completed", null, "m"),
+            RunEventEntity("r2", "b", "s2", 10, 50, "paused", "429 Too Many Requests", "m"),
+            RunEventEntity("r3", "c", "s3", 10, 50, "paused", "high demand", "z"),
+        )
+        val us = listOf(
+            UsageEventEntity(sessionId = "s1", providerName = "P", model = "m", inputTokens = 1, outputTokens = 1, createdAt = 5),
+        ).groupBy { it.sessionId }
+        val o = Evaluation.providerLoad(runs, us)
+        assertEquals(1, o["providerFromModel"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1, o["unknownProvider"]!!.jsonPrimitive.content.toInt())
+        val u = o["unknownByModel"]!!.jsonArray.first().jsonObject
+        assertEquals("z", u["model"]!!.jsonPrimitive.content)
+        assertEquals(1, u["congestion"]!!.jsonPrimitive.content.toInt())
+        val p = o["byProvider"]!!.jsonArray.first().jsonObject
+        assertEquals("P", p["provider"]!!.jsonPrimitive.content)
+        assertEquals(1, p["congestion"]!!.jsonPrimitive.content.toInt())
+    }
 }

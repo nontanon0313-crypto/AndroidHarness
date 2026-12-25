@@ -515,8 +515,13 @@ object Evaluation {
 
     /** 提供元ごとの同時実行と混雑の関係（MT5 の前の記録）。 */
     fun providerLoad(rn: List<RunEventEntity>, bySession: Map<String, List<UsageEventEntity>>): JsonObject = buildJsonObject {
+        // 呼び出しの記録が無い回（混雑などで最初の呼び出しが失敗した回）は、モデル名から提供元を当てる（他の回の呼び出しの記録で最も多い提供元）。
+        val providerByModel: Map<String, String> = bySession.values.flatten().groupBy { it.model }
+            .mapValues { (_, v) -> v.groupingBy { it.providerName }.eachCount().maxByOrNull { it.value }!!.key }
+        var fromModel = 0
         fun provider(r: RunEventEntity): String = bySession[r.sessionId].orEmpty().filter { it.createdAt in r.startedAt..r.endedAt }
-            .groupingBy { it.providerName }.eachCount().maxByOrNull { it.value }?.key ?: "不明"
+            .groupingBy { it.providerName }.eachCount().maxByOrNull { it.value }?.key
+            ?: r.model?.let { providerByModel[it] }?.also { fromModel++ } ?: "不明"
         val withP = rn.map { it to provider(it) }
         val known = withP.filter { it.second != "不明" }
         // 始めたときに同じ提供元で動いていた他の実行の数（0・1・2・3 以上）。
@@ -546,7 +551,15 @@ object Evaluation {
             }
         })
         put("unknownProvider", withP.size - known.size)
-        put("note", "提供元は実行の時間内の呼び出しの記録で最も多いもの（呼び出しが無い回は不明）。byOverlap は始めたときに同じ提供元で動いていた他の実行の数ごとの、混雑・利用制限で終わった割合")
+        put("providerFromModel", fromModel)
+        // まだ不明の回のモデル（混雑で終わった回の数つき）。
+        put("unknownByModel", buildJsonArray {
+            withP.filter { it.second == "不明" }.map { it.first }.groupBy { it.model ?: "（なし）" }.entries
+                .sortedByDescending { it.value.size }.take(5).forEach { (m, v) ->
+                    add(buildJsonObject { put("model", m); put("runs", v.size); put("congestion", v.count(::isCongestion)) })
+                }
+        })
+        put("note", "提供元は実行の時間内の呼び出しの記録で最も多いもの。呼び出しが無い回はモデル名から当てる（providerFromModel）。それでも分からない回は不明（unknownByModel）。byOverlap は始めたときに同じ提供元で動いていた他の実行の数ごとの、混雑・利用制限で終わった割合")
     }
 
     /** 2.2 目的の達成：完了の根拠（確認の合格）と、完了後の不具合（完了後にまた確認・実行された）。目的そのものは未検証。 */
