@@ -145,6 +145,7 @@ class ResultsReporter(
                         add(kotlinx.serialization.json.JsonPrimitive("${e.taskId} ${e.outcome} first=${e.verifyPassedFirst} ${e.tokens}tok ${e.minutes}分 k=${e.knowledgeUsed}"))
                 })
                 runCatching { put("bench", Bench.report(context)) }
+                runCatching { put("daily", dailyBreakdown(dao)) }
                 runCatching { put("queue", PriorityLog.snapshot(context, dao)) }
                 runCatching { put("cooldownCycles", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.learnedCycles().entries.map {
                     kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} ${it.value.loMs / 60_000}〜${it.value.hiMs / 60_000} 分（${it.value.n} 回）") })) }
@@ -269,5 +270,39 @@ class ResultsReporter(
         const val REPO = TaskInbox.REPO
         const val BRANCH = "harness-results"
         const val PATH = "results/latest.json"
+    }
+
+    /**
+     * 12/26 利用者「25 日の完了件数が前日の半分だったのは問題ないか」：日ごと（日本時間・直近 3 日）に、実行の枠の使い道を比べる。
+     * 実行の回の状態ごとの分とトークン、作業の外（作業探し・相談役など、作業のチャット以外）のトークン、モデルごとのトークンと 1 分あたりのトークン。
+     */
+    private suspend fun dailyBreakdown(dao: HarnessDao) = kotlinx.serialization.json.buildJsonArray {
+        val z = java.time.ZoneId.of("Asia/Tokyo")
+        val today = java.time.LocalDate.now(z)
+        val since = today.minusDays(2).atStartOfDay(z).toInstant().toEpochMilli()
+        val runs = dao.runEventsSince(since)
+        val usage = dao.usageEventsSince(since)
+        val taskSessions = runs.map { it.sessionId }.toSet()
+        for (d in 2 downTo 0) {
+            val day = today.minusDays(d.toLong()); val a = day.atStartOfDay(z).toInstant().toEpochMilli(); val b = a + 24 * 60 * 60_000L
+            val rn = runs.filter { it.startedAt in a until b }
+            val us = usage.filter { it.createdAt in a until b }
+            fun tokOf(r: com.androidharness.app.data.db.RunEventEntity) = us.filter { it.sessionId == r.sessionId && it.createdAt in r.startedAt..r.endedAt }.sumOf { it.inputTokens + it.outputTokens }
+            add(kotlinx.serialization.json.buildJsonObject {
+                put("day", day.toString())
+                put("runs", rn.size)
+                put("byStatus", kotlinx.serialization.json.buildJsonObject { rn.groupBy { it.status }.forEach { (k, v) -> put(k, kotlinx.serialization.json.buildJsonObject {
+                    put("runs", v.size); put("minutes", v.sumOf { it.endedAt - it.startedAt } / 60_000); put("tokens", v.sumOf(::tokOf)) }) } })
+                put("tokensAll", us.sumOf { it.inputTokens + it.outputTokens })
+                put("tokensOutsideTasks", us.filter { it.sessionId !in taskSessions }.sumOf { it.inputTokens + it.outputTokens })
+                put("byModel", kotlinx.serialization.json.buildJsonArray {
+                    rn.groupBy { it.model ?: "不明" }.entries.sortedByDescending { e -> e.value.sumOf { it.endedAt - it.startedAt } }.take(8).forEach { (m, v) ->
+                        val min = v.sumOf { it.endedAt - it.startedAt } / 60_000.0; val t = v.sumOf(::tokOf)
+                        add(kotlinx.serialization.json.buildJsonObject { put("model", m); put("runs", v.size); put("completed", v.count { it.status == "completed" })
+                            put("minutes", min.toLong()); put("tokens", t); put("tokensPerMin", if (min > 0) (t / min).toLong() else 0L) })
+                    }
+                })
+            })
+        }
     }
 }
