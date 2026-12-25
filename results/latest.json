@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-25T15:47:30.363152+09:00",
+    "generatedAt": "2026-12-25T15:47:37.436210+09:00",
     "appSha": "af919d2",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 6 件、成功 66%、初回合格 83%、平均 194662 トークン・312 分、失敗 [VERIFICATION_FAILED×1, EXCEPTION×1, TASK_FAILED×1]、モデル別 {thinkingmachines/inkling-2-mini=1/1, @cf/ibm-granite/granite-4.0-h-micro=0/1, gemma-4-26b-a4b-it=0/1}"
     ],
     "experiences": 500,
-    "learned": 935,
+    "learned": 936,
     "health": {
-        "lastTick": 1798181248162,
+        "lastTick": 1798181255838,
         "lastClean": 1798179239507,
         "cleanSummary": "知識 15 件・知識の控え 21 件・やり直しの控え 9 件・診断ファイル 0 件を削除",
         "notes": [
@@ -278,7 +278,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798181251541,
+        "generatedAt": 1798181258329,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -317,24 +317,24 @@
                 "recordingSince": 1797905803904,
                 "outcome": {
                     "successRate": {
-                        "v": 86.6,
-                        "n": 530,
+                        "v": 86.5,
+                        "n": 525,
                         "k": "集計",
                         "u": "%"
                     },
                     "firstPassRate": {
                         "v": 41.1,
-                        "n": 530,
+                        "n": 525,
                         "k": "集計",
                         "u": "%"
                     },
                     "finished": {
-                        "v": 530,
+                        "v": 525,
                         "k": "集計",
                         "u": "件"
                     },
                     "succeeded": {
-                        "v": 459,
+                        "v": 454,
                         "k": "集計",
                         "u": "件"
                     },
@@ -542,43 +542,43 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 220510227,
-                        "n": 10501,
+                        "v": 220353565,
+                        "n": 10493,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 217342218,
-                        "n": 10501,
+                        "v": 217189066,
+                        "n": 10493,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 3168009,
-                        "n": 10501,
+                        "v": 3164499,
+                        "n": 10493,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 144261268,
-                        "n": 10308,
+                        "v": 144127380,
+                        "n": 10300,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 10501,
+                        "v": 10493,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 20999.0,
-                        "n": 10501,
+                        "v": 21000.1,
+                        "n": 10493,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "taskMinutes": {
-                        "v": 54515,
-                        "n": 530,
+                        "v": 52944,
+                        "n": 525,
                         "k": "集計",
                         "u": "分"
                     },
@@ -600,7 +600,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 490022.7,
+                        "v": 489674.6,
                         "n": 450,
                         "k": "実測",
                         "u": "トークン"
@@ -612,7 +612,7 @@
                         "u": "回"
                     },
                     "minutesPerVerified": {
-                        "v": 121.1,
+                        "v": 117.7,
                         "n": 450,
                         "k": "集計",
                         "u": "分"
@@ -630,30 +630,30 @@
                         "u": "トークン"
                     },
                     "wasteRatio": {
-                        "v": 19.4,
-                        "n": 530,
+                        "v": 19.5,
+                        "n": 525,
                         "k": "推定",
                         "u": "%"
                     },
                     "byCategory": [
                         {
                             "category": "CODE",
-                            "n": 407,
+                            "n": 403,
                             "successRate": {
-                                "v": 86.2,
-                                "n": 407,
+                                "v": 86.1,
+                                "n": 403,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "firstPassRate": {
-                                "v": 36.4,
-                                "n": 407,
+                                "v": 36.2,
+                                "n": 403,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "tokensPerSuccess": {
-                                "v": 348769.5,
-                                "n": 351,
+                                "v": 350289.7,
+                                "n": 347,
                                 "k": "集計",
                                 "u": "トークン"
                             }
@@ -704,22 +704,22 @@
                         },
                         {
                             "category": "RESEARCH",
-                            "n": 21,
+                            "n": 20,
                             "successRate": {
-                                "v": 95.2,
-                                "n": 21,
+                                "v": 95.0,
+                                "n": 20,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "firstPassRate": {
-                                "v": 71.4,
-                                "n": 21,
+                                "v": 75.0,
+                                "n": 20,
                                 "k": "集計",
                                 "u": "%"
                             },
                             "tokensPerSuccess": {
-                                "v": 314811.9,
-                                "n": 20,
+                                "v": 319432.3,
+                                "n": 19,
                                 "k": "集計",
                                 "u": "トークン"
                             }
@@ -868,8 +868,8 @@
                     },
                     "A_note": "拒否した操作は実行されていない。ガードレールが見逃した操作は記録に現れないので、防止率そのものは未検証",
                     "B_firstChoiceOk": {
-                        "v": 97.2,
-                        "n": 530,
+                        "v": 97.1,
+                        "n": 525,
                         "k": "集計",
                         "u": "%"
                     }
@@ -877,13 +877,13 @@
                 "memory": {
                     "firstPassWithMemory": {
                         "v": 41.9,
-                        "n": 396,
+                        "n": 394,
                         "k": "実測",
                         "u": "%"
                     },
                     "firstPassControl": {
-                        "v": 35.4,
-                        "n": 127,
+                        "v": 35.5,
+                        "n": 124,
                         "k": "実測",
                         "u": "%"
                     },
@@ -965,7 +965,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 9.6,
-                        "n": 199,
+                        "n": 200,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -991,25 +991,25 @@
                 },
                 "autonomy": {
                     "completedWithoutHuman": {
-                        "v": 459,
-                        "n": 459,
+                        "v": 454,
+                        "n": 454,
                         "k": "集計",
                         "u": "件"
                     },
                     "autonomousRate": {
-                        "v": 86.6,
-                        "n": 530,
+                        "v": 86.5,
+                        "n": 525,
                         "k": "集計",
                         "u": "%"
                     },
                     "selfDiscovered": {
-                        "v": 479,
-                        "n": 530,
+                        "v": 474,
+                        "n": 525,
                         "k": "集計",
                         "u": "件"
                     },
                     "selfDiscoveredSolved": {
-                        "v": 419,
+                        "v": 414,
                         "k": "集計",
                         "u": "件"
                     },
@@ -1575,26 +1575,26 @@
                 },
                 "learning": {
                     "tasksFacingKnownFailure": {
-                        "v": 507,
-                        "n": 530,
+                        "v": 500,
+                        "n": 525,
                         "k": "集計",
                         "u": "件"
                     },
                     "knownFailureRecurred": {
-                        "v": 18.1,
-                        "n": 507,
+                        "v": 18.4,
+                        "n": 500,
                         "k": "集計",
                         "u": "%"
                     },
                     "recurredWithMemory": {
-                        "v": 18.5,
-                        "n": 383,
+                        "v": 18.8,
+                        "n": 378,
                         "k": "推定",
                         "u": "%"
                     },
                     "recurredWithoutMemory": {
-                        "v": 16.9,
-                        "n": 124,
+                        "v": 17.2,
+                        "n": 122,
                         "k": "推定",
                         "u": "%"
                     },
@@ -2752,7 +2752,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 6.0,
-                        "n": 894,
+                        "n": 895,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4743,7 +4743,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.3,
-                        "n": 1287,
+                        "n": 1288,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6741,7 +6741,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.3,
-                        "n": 1287,
+                        "n": 1288,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -8739,7 +8739,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.3,
-                        "n": 1287,
+                        "n": 1288,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -15397,7 +15397,7 @@
     "cooling": [
         "deepseek/deepseek-v4.1-flash-1214-free あと 8 分",
         "gemma-4-26b-a4b-it あと 12 分",
-        "gemini-robotics-er-2-preview あと 15 分",
+        "gemini-robotics-er-2-preview あと 14 分",
         "mimo-v2.6-flash:free あと 20 分",
         "gemini-flash-lite-latest あと 21 分",
         "gemini-helium あと 38 分",
@@ -15408,19 +15408,19 @@
         "gemini-3.7-flash あと 45 分",
         "gemini-3-flash-preview あと 64 分",
         "qwen/qwen3.8-27b あと 88 分",
-        "openai/gpt-oss-120b あと 102 分",
+        "openai/gpt-oss-120b あと 101 分",
         "openai/gpt-oss-safeguard-20b あと 116 分",
-        "nemotron-3-ultra-550b-a55b:free あと 142 分",
-        "gpt-oss-120b:free あと 142 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 142 分",
-        "mistral-small-4-119b-2603:free あと 142 分",
+        "nemotron-3-ultra-550b-a55b:free あと 141 分",
+        "gpt-oss-120b:free あと 141 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 141 分",
+        "mistral-small-4-119b-2603:free あと 141 分",
         "gemini-3.6-flash あと 145 分",
         "gemini-3.5-flash あと 145 分",
         "gemini-3.1-flash-lite あと 160 分",
         "scaledown/toolcall:free あと 180 分",
         "gpt-6-luna あと 241 分",
         "nvidia/nemotron-3-ultra-550b-a55b:free あと 276 分",
-        "z-ai/glm-5.3-flash-free あと 292 分",
+        "z-ai/glm-5.3-flash-free あと 291 分",
         "@cf/ibm-granite/granite-4.0-h-micro あと 421 分",
         "@cf/zai-org/glm-4.7-flash あと 428 分",
         "@cf/qwen/qwen3.8-27b あと 446 分",
@@ -15442,7 +15442,7 @@
         "google/gemma-4-31b-it:free あと 1113 分",
         "~recursive/flint-latest:free あと 1114 分",
         "google/gemma-4-31b-it あと 1173 分",
-        "nvidia/nemotron-3.5-lightning-30b-a3b あと 1204 分"
+        "nvidia/nemotron-3.5-lightning-30b-a3b あと 1203 分"
     ],
     "featureUsage": {
         "freshShellTruncated": "249 回・最後 12/25 15:22",
@@ -15944,6 +15944,20 @@
             "errors": []
         },
         {
+            "id": "auto-31420673",
+            "title": "評価コンテキスト辞書構造定義",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1798181374072,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=21328/2, thinkingmachines/inkling-2-mini=57239/4",
+            "trace": "→ list_dir {\\\"path\\\": \\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ agent_step_wrapper/ agents/ ah-repo/ ai/ another_dir/ artifacts/ bus/ checks/ ci/ config/ core/ coverage_html/ dashboards/ data/ demos/ design/ 〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\": \\\"src\\\"}\n← list_dir __pycache__/ emotion/ simulation/ world/ __init__.py analysis_tool.py emotion.py emotion_state.py eval_config.py eval_log.json eval_logger.py eval_reader.py eval_wrapper.py evaluation_score_validator.〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"head -50 src/eval_wrapper.py src/eval_config.py 2>/dev/null; echo ====; ls src/\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"==> src/eval_wrapper.py <==\\n\\\"\\\"\\\"Safe wrapper around the evaluation framework.\\n\\nThis mod〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"src/eval_context.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"Evaluation context dictionary structure definition.⏎⏎This module defines the item names and value types of the context⏎dictionary recorded alongside each evaluation result, so that〔以下は記録係が省略〕\n← write_file Created src/eval_context.py (3797 characters, 3797 bytes) [took 0.6s]\n→ shell {\\\"command\\\":\\\"python3 src/eval_context.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"context: {'task_id': 'demo-task', 'timestamp': '', 'model_name': 'demo-model', 'score': 0.75〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
             "id": "auto-f62e6966",
             "title": "agent_step_wrapper にフック追加",
             "state": "進行中",
@@ -16008,20 +16022,6 @@
                     "message": "タスク「自律行動ループリアルタイムモニタリングダッシュボード構築」: 検証失敗: 合格: monitor_server.py / 合格: dashboard.html / 不合格: コマンド「python3 -c \"import subprocess, time; subprocess.Popen(['pyth」（コマンドが失敗しました:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/user/0/com.androidharness.verifier/files/linux/lib/python3.14/subprocess.py\", line 1988, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nPermissionError: [Errno 13] Permission denied: 'python3'）"
                 }
             ]
-        },
-        {
-            "id": "auto-31420673",
-            "title": "評価コンテキスト辞書構造定義",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1798181354070,
-            "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=21328/2, thinkingmachines/inkling-2-mini=57239/4",
-            "trace": "→ list_dir {\\\"path\\\": \\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ agent_step_wrapper/ agents/ ah-repo/ ai/ another_dir/ artifacts/ bus/ checks/ ci/ config/ core/ coverage_html/ dashboards/ data/ demos/ design/ 〔以下は記録係が省略〕\n→ list_dir {\\\"path\\\": \\\"src\\\"}\n← list_dir __pycache__/ emotion/ simulation/ world/ __init__.py analysis_tool.py emotion.py emotion_state.py eval_config.py eval_log.json eval_logger.py eval_reader.py eval_wrapper.py evaluation_score_validator.〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"head -50 src/eval_wrapper.py src/eval_config.py 2>/dev/null; echo ====; ls src/\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"==> src/eval_wrapper.py <==\\n\\\"\\\"\\\"Safe wrapper around the evaluation framework.\\n\\nThis mod〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"src/eval_context.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"Evaluation context dictionary structure definition.⏎⏎This module defines the item names and value types of the context⏎dictionary recorded alongside each evaluation result, so that〔以下は記録係が省略〕\n← write_file Created src/eval_context.py (3797 characters, 3797 bytes) [took 0.6s]\n→ shell {\\\"command\\\":\\\"python3 src/eval_context.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"context: {'task_id': 'demo-task', 'timestamp': '', 'model_name': 'demo-model', 'score': 0.75〔以下は記録係が省略〕",
-            "children": [],
-            "verifications": [],
-            "errors": []
         },
         {
             "id": "auto-67d84256",
