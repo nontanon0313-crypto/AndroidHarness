@@ -1050,7 +1050,8 @@ class RunManager(
                                                 repo.setWorkTaskRetryAfter(task.id, Long.MAX_VALUE)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }
-                                            saved.reason.orEmpty().let { r -> "output_loop_aborted" in r || "repeated_status_answer_suppressed" in r } -> {
+                                            LoopStopSummary.containsLoopStop(saved.reason) -> {
+                                                // 12/26：tool_call_signature_repeat などほかの打ち切りも同じ扱い（以前は 1 回目で「失敗」になっていた）。
                                                 // 12/20：モデルが同じ返答・道具の呼び出しを繰り返して打ち切られた。作業そのものの失敗とは限らない
                                                 // （同じ時間帯に 3 件がこれで即「失敗」になり、何時間も作業が無くなった）。30 分あけて再開する。
                                                 // 再開の回数は自動再開の上限で数えるので、何度も続けば失敗になる。

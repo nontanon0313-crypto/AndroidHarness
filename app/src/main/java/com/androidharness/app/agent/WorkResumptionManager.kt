@@ -449,8 +449,7 @@ class WorkResumptionManager(
             // 別のモデルでも最初の返答が前の回の返答と比べられ、1 つも返さないうちにまた打ち切られていた（AI返答0・ターン0 が 3 件、
             // 3 回の再開すべてで失敗）。この場合は新しいチャットで始め直す（繰り返しの判定そのものは変えない）。
             val loopStopped = !sessionGone && task.sessionId != null && runCatching {
-                c.runManager.controls.flow(task.sessionId).value.reason.orEmpty()
-                    .let { r -> "output_loop_aborted" in r || "repeated_status_answer_suppressed" in r }
+                LoopStopSummary.containsLoopStop(c.runManager.controls.flow(task.sessionId).value.reason)
             }.getOrDefault(false)
             val forceNewSession = (reason == InterruptionReason.CONTEXT_LIMIT) || (task.sessionId == null) || sessionGone || wrongPlace || loopStopped
             val sid: String = try {

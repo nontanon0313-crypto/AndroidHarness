@@ -54,4 +54,14 @@ class LoopStopSummaryTest {
         assertEquals(com.androidharness.app.automation.FeatureUsage.LOOP_STOP_START_MODEL_FOLLOW_UP, LoopStopSummary.loopStopPath(r, "a", "a", true))
         assertEquals(com.androidharness.app.automation.FeatureUsage.LOOP_STOP_START_MODEL_NEW, LoopStopSummary.loopStopPath("output_loop_aborted", "a", "a", false))
     }
+
+    @Test
+    fun 打ち切りの文はどの種類でも再開の対象になる() {
+        assertTrue(LoopStopSummary.containsLoopStop("tool_call_signature_repeat"))
+        assertTrue(LoopStopSummary.containsLoopStop("output_loop_session_killed"))
+        assertTrue(LoopStopSummary.containsLoopStop("repeated_status_answer_suppressed: AI返答3"))
+        assertFalse(LoopStopSummary.containsLoopStop("Token limit reached"))
+        assertFalse(LoopStopSummary.containsLoopStop(null))
+        assertFalse(TransientRefund.isTransient("tool_call_signature_repeat"))
+    }
 }

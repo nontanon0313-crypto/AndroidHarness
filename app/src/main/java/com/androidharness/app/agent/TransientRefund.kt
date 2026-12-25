@@ -19,7 +19,7 @@ object TransientRefund {
     /** 作業の中身によらない一時的な止まりか（利用制限は従来どおり別に返すので含めない）。 */
     fun isTransient(rawText: String): Boolean {
         val s = rawText.lowercase()
-        if ("output_loop_aborted" in s || "repeated_status_answer_suppressed" in s) return false
+        if (LoopStopSummary.containsLoopStop(rawText)) return false
         if (rawText == TaskBudget.TOKEN_LIMIT) return false
         return "experiencing high demand" in s || "model is overloaded" in s || "overloaded" in s ||
             "returned no output at all" in s || "stopped after reasoning without producing an answer" in s ||

@@ -27,11 +27,18 @@ object LoopStopSummary {
     fun isLoopStop(reason: String?): Boolean = reason != null && reason in LOOP_REASONS
 
     /**
+     * 12/26 08:40 定期点検：停止理由の文にループの打ち切りが含まれるか。作業の再開の扱い（別のモデルで続ける・新しいチャット）で使う。
+     * 以前は output_loop_aborted と repeated_status_answer_suppressed だけを見ていたため、tool_call_signature_repeat などの
+     * ほかの打ち切りは「回復できない停止」として 1 回目でその作業が失敗になっていた（24h で 13 作業・695 分）。
+     */
+    fun containsLoopStop(reason: String?): Boolean = reason != null && LOOP_REASONS.any { it in reason }
+
+    /**
      * 打ち切りで終わった回のモデルがどの道で決まったか（FeatureUsage の名前）。打ち切りでなければ null。
      * 途中の切り替えで来た・自動継続の回の始めのモデル・新しく始めた回の始めのモデル、を分ける。
      */
     fun loopStopPath(reason: String?, startModel: String?, endModel: String?, followUp: Boolean): String? {
-        if (reason == null || LOOP_REASONS.none { it in reason }) return null
+        if (!containsLoopStop(reason)) return null
         return when {
             endModel != null && endModel != startModel -> com.androidharness.app.automation.FeatureUsage.LOOP_STOP_SWITCHED_MODEL
             followUp -> com.androidharness.app.automation.FeatureUsage.LOOP_STOP_START_MODEL_FOLLOW_UP
