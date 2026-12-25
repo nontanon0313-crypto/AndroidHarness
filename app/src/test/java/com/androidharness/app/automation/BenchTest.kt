@@ -40,6 +40,114 @@ t={}
 for e in json.load(open(sys.argv[1])): t[e['cat']]=t.get(e['cat'],0)+e['n']
 for k,v in sorted(t.items(),key=lambda x:-x[1]): print(k, int(v) if float(v).is_integer() else v)
 """,
+        "calc.py" to """def calc(s: str) -> float:
+    toks = []
+    i = 0
+    s = s.replace(' ', '').replace('\t', '')
+    while i < len(s):
+        c = s[i]
+        if c.isdigit() or c == '.':
+            j = i
+            while j < len(s) and (s[j].isdigit() or s[j] == '.'):
+                j += 1
+            num = s[i:j]
+            if num.count('.') > 1 or num == '.':
+                raise ValueError(num)
+            toks.append(float(num)); i = j
+        elif c in '+-*/()':
+            toks.append(c); i += 1
+        else:
+            raise ValueError(c)
+    pos = 0
+    def peek():
+        return toks[pos] if pos < len(toks) else None
+    def take():
+        nonlocal pos
+        t = peek(); pos += 1; return t
+    def expr():
+        v = term()
+        while peek() in ('+', '-'):
+            op = take(); r = term()
+            v = v + r if op == '+' else v - r
+        return v
+    def term():
+        v = factor()
+        while peek() in ('*', '/'):
+            op = take(); r = factor()
+            if op == '*': v = v * r
+            else:
+                if r == 0: raise ZeroDivisionError
+                v = v / r
+        return v
+    def factor():
+        t = peek()
+        if t == '-': take(); return -factor()
+        if t == '+': take(); return factor()
+        if t == '(':
+            take(); v = expr()
+            if take() != ')': raise ValueError('paren')
+            return v
+        if isinstance(t, float): take(); return t
+        raise ValueError('unexpected')
+    if not toks: raise ValueError('empty')
+    v = expr()
+    if pos != len(toks): raise ValueError('trailing')
+    return float(v)
+""",
+        "topo.py" to """import heapq
+def order(deps):
+    nodes = set(deps)
+    for v in deps.values(): nodes.update(v)
+    indeg = {n: 0 for n in nodes}; out = {n: [] for n in nodes}
+    for k, pre in deps.items():
+        for p in set(pre):
+            out[p].append(k); indeg[k] += 1
+    h = [n for n in nodes if indeg[n] == 0]; heapq.heapify(h); res = []
+    while h:
+        n = heapq.heappop(h); res.append(n)
+        for m in out[n]:
+            indeg[m] -= 1
+            if indeg[m] == 0: heapq.heappush(h, m)
+    if len(res) != len(nodes): raise ValueError('cycle')
+    return res
+""",
+        "graph.py" to """import heapq
+def shortest(edges, start, goal):
+    g = {}
+    for line in edges.splitlines():
+        p = line.split()
+        if not p: continue
+        a, b, w = p[0], p[1], float(p[2])
+        g.setdefault(a, []).append((b, w))
+    if start == goal: return (0.0, [start])
+    dist = {start: 0.0}; prev = {}; h = [(0.0, start)]; seen = set()
+    while h:
+        d, u = heapq.heappop(h)
+        if u in seen: continue
+        seen.add(u)
+        if u == goal: break
+        for v, w in g.get(u, []):
+            nd = d + w
+            if nd < dist.get(v, float('inf')):
+                dist[v] = nd; prev[v] = u; heapq.heappush(h, (nd, v))
+    if goal not in dist: return (float('inf'), [])
+    path = [goal]
+    while path[-1] != start: path.append(prev[path[-1]])
+    return (dist[goal], path[::-1])
+""",
+        "limiter.py" to """import time
+from collections import defaultdict, deque
+class Limiter:
+    def __init__(self, n, per, clock=time.monotonic):
+        self.n, self.per, self.clock = n, per, clock
+        self.hits = defaultdict(deque)
+    def allow(self, key):
+        now = self.clock(); q = self.hits[key]
+        while q and q[0] <= now - self.per: q.popleft()
+        if len(q) < self.n:
+            q.append(now); return True
+        return False
+""",
         "stats_util.py" to """def moving_average(xs,n):
     if n<1: raise ValueError
     return [sum(xs[i:i+n])/n for i in range(len(xs)-n+1)] if len(xs)>=n else []

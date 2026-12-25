@@ -31,7 +31,7 @@ object Bench {
     const val KIND = "BENCH"
 
     /** 試験問題。path は回ごとのフォルダからの相対。check は確認用アプリが流す。token は合格時に出す文字。 */
-    data class Problem(val key: String, val title: String, val spec: String, val check: (dir: String) -> String)
+    data class Problem(val key: String, val title: String, val spec: String, val level: Int = 1, val check: (dir: String) -> String)
 
     // 12/23 定期点検：Python 3.13 は -c の誤りの表示に元の文を出すため、合格の印をそのまま書くと失敗でも印が出力に現れた
     // （BenchTest.everyCheckFailsWithoutAnswers が不合格）。印は 'BENCH-OK-'+'<key>' と分けて書く。
@@ -69,6 +69,37 @@ object Bench {
                 "sys.path.insert(0, '$d'); sys.argv=[os.path.join('$d','report.py'), p]; b=io.StringIO(); " +
                 "exec('try:\\n with contextlib.redirect_stdout(b): runpy.run_path(sys.argv[0], run_name=\\'__main__\\')\\nexcept SystemExit as e:\\n assert e.code in (None, 0), e.code'); " +
                 "o=b.getvalue().split(); assert o==['y','5','x','3'], o; print('BENCH-OK-'+'cli')\""
+        },
+        // 12/25 利用者の了承（Claude との性能比較・段階的に難しくなる問題集）：難しさ 2 の 4 問。仕様だけで解けるように書き、
+        // 確認は仕様の範囲の隠れた試験。Claude（Claude Code）も同じ仕様・同じ確認で解いて比べる（docs/autonomy/COMPARISON.md）。
+        Problem("expr", "定期評価（難しさ 2）：式の文字列を計算する関数",
+            "calc.py に関数 calc(s: str) -> float を作る。四則演算（+ - * /）・括弧・単項マイナス・小数を含む式の文字列を計算して返す（'2*(3+4)-5/2' → 11.5、'-(1+2)*-3' → 9.0）。" +
+            "演算子の優先順位は通常どおり（* / が + - より先、同じ強さは左から）。空白は無視する。式として正しくない文字列（'1+'、'(2'、'2a'）は ValueError、0 で割ったら ZeroDivisionError。eval・exec・compile は使わない。", 2) { d ->
+            py(d, "calc", "T=__import__('unittest').TestCase(); assert calc('2*(3+4)-5/2')==11.5; assert calc('-(1+2)*-3')==9.0; assert calc(' 1 - 2 - 3 ')==-4.0; " +
+                "assert calc('8/4/2')==1.0; assert abs(calc('0.1+0.2*3')-0.7)<1e-9; assert calc('((2))')==2.0; " +
+                "[T.assertRaises(ValueError, calc, x) for x in ['1+','(2','2a','','()','2**3']]; T.assertRaises(ZeroDivisionError, calc, '1/(2-2)'); " +
+                "src=open('$d/calc.py').read(); assert not any(w+'(' in src for w in ['eval','exec','compile']); print('BENCH-OK-'+'expr')")
+        },
+        Problem("topo", "定期評価（難しさ 2）：依存の順番を決める関数",
+            "topo.py に関数 order(deps: dict[str, list[str]]) -> list[str] を作る。deps は「作業 → 先に終えるべき作業の一覧」。すべての作業（一覧にだけ出てくる作業も含む）を、先に終えるべきものが前に来る順で返す。" +
+            "順番が一つに決まらないときは、その時点で始められるもののうち名前の辞書順で最も小さいものを先にする。依存が輪になっていたら ValueError。", 2) { d ->
+            py(d, "topo", "T=__import__('unittest').TestCase(); assert order({'c':['a','b'],'b':['a']})==['a','b','c']; assert order({'b':[],'a':[]})==['a','b']; " +
+                "assert order({'z':['y'],'x':[]})==['x','y','z']; assert order({})==[]; assert order({'d':['b','c'],'c':['a'],'b':['a']})==['a','b','c','d']; " +
+                "T.assertRaises(ValueError, order, {'a':['b'],'b':['a']}); T.assertRaises(ValueError, order, {'a':['a']}); print('BENCH-OK-'+'topo')")
+        },
+        Problem("path", "定期評価（難しさ 2）：最短経路の関数",
+            "graph.py に関数 shortest(edges: str, start: str, goal: str) -> tuple[float, list[str]] を作る。edges は 1 行に「A B 距離」（向きのある辺、距離は 0 以上の数）が並ぶ文字列（空行は無視）。" +
+            "start から goal への最短距離と通る点の列を返す。たどり着けなければ (float('inf'), [])。start と goal が同じなら (0.0, [start])。", 2) { d ->
+            py(d, "graph", "e='A B 4\\nA C 1\\n\\nC B 2\\nB D 1\\nC D 5\\nD A 1\\n'; r=shortest(e,'A','D'); assert r==(4.0,['A','C','B','D']), r; " +
+                "assert shortest(e,'D','C')==(2.0,['D','A','C']); assert shortest(e,'A','Z')==(float('inf'),[]); assert shortest(e,'B','B')==(0.0,['B']); " +
+                "assert shortest('X Y 0.5\\nY Z 0.25','X','Z')==(0.75,['X','Y','Z']); print('BENCH-OK-'+'path')")
+        },
+        Problem("limit", "定期評価（難しさ 2）：回数の制限",
+            "limiter.py にクラス Limiter(n: int, per: float, clock=time.monotonic) を作る。allow(key: str) -> bool は、その key について直近 per 秒の間に許した回数が n 未満なら True を返して 1 回と数え、" +
+            "そうでなければ False（数えない）。clock は引数なしで秒を返す関数で、試験では差し替える。key ごとに別々に数える。", 2) { d ->
+            py(d, "limiter", "t=[0.0]; L=Limiter(2, 10, clock=lambda: t[0]); assert L.allow('a') and L.allow('a'); assert not L.allow('a'); assert L.allow('b'); " +
+                "t[0]=5; assert not L.allow('a'); t[0]=10.5; assert L.allow('a'); assert L.allow('a'); assert not L.allow('a'); " +
+                "t[0]=100; M=Limiter(1, 1, clock=lambda: t[0]); assert M.allow('k'); t[0]=100.5; assert not M.allow('k'); t[0]=101.5; assert M.allow('k'); print('BENCH-OK-'+'limit')")
         },
     )
 
