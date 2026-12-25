@@ -121,6 +121,27 @@ class Discovery(private val app: HarnessApp) {
          * - /tmp を使う：確認用アプリでは /tmp に書けず PermissionError（auto-a808f91d・auto-7a4e0f73）。
          * - grep -c：件数が出るので text の数字と合わない（text「1」に出力「5」：auto-4541476b）。
          */
+        /**
+         * 中期目標の確認に残る「./x.sh」を「bash x.sh」に直す（12/25 20:40 定期点検）。完了確認は目標の確認をそのまま写すので、
+         * 登録の決まり（unusableCommand）より前に作られた目標の「./run_ci.sh」が写しの実行権なしで毎回 exit 126 になり、
+         * goalcheck-873d7287 は 8 回目まで不合格→足りない作業の出し直しを繰り返していた。直した数と確認の JSON を返す。
+         */
+        fun runnableGoalChecks(verificationMethod: String?): Pair<String?, Int> {
+            val root = runCatching { Json.parseToJsonElement(verificationMethod.orEmpty()) as JsonObject }.getOrNull()
+                ?: return verificationMethod to 0
+            val checks = root["checks"] as? JsonArray ?: return verificationMethod to 0
+            var fixed = 0
+            val out = checks.map { el ->
+                val c = el as? JsonObject ?: return@map el
+                val cmd = c["command"]?.jsonPrimitive?.contentOrNull
+                if (c["type"]?.jsonPrimitive?.contentOrNull != "command" || cmd == null) return@map el
+                val rewritten = Regex("(^|[;&|]\\s*)\\./([\\w./-]+\\.sh)\\b").replace(cmd.trim()) { m -> m.groupValues[1] + "bash " + m.groupValues[2] }
+                if (rewritten == cmd.trim()) el else { fixed++; JsonObject(c + ("command" to kotlinx.serialization.json.JsonPrimitive(rewritten))) }
+            }
+            if (fixed == 0) return verificationMethod to 0
+            return JsonObject(root + ("checks" to JsonArray(out))).toString() to fixed
+        }
+
         fun unusableCommand(command: String): Boolean {
             val c = command.trim()
             if (c.startsWith("./")) return true
@@ -397,12 +418,17 @@ class Discovery(private val app: HarnessApp) {
             val due = (g.id in decomposed && openWork == 0) || (doneWork >= GOAL_CHECK_AFTER && now - (last?.createdAt ?: 0L) >= 6 * 60 * 60_000L)
             if (!due) continue
             if (g.verificationMethod.isNullOrBlank() || "\"checks\":[]" in g.verificationMethod.orEmpty()) { note("中期目標「${g.title.take(30)}」に確認の方法が無く、完了を確かめられない"); continue }
+            val (goalChecks, rewrittenChecks) = runnableGoalChecks(g.verificationMethod)
+            if (rewrittenChecks > 0) {
+                repeat(rewrittenChecks) { FeatureUsage.hit(FeatureUsage.GOAL_CHECK_SH_REWRITTEN) }
+                note("中期目標「${g.title.take(30)}」の確認の「./〜.sh」$rewrittenChecks 件を「bash 〜.sh」にして完了確認を作る（写しには実行権が付かない）")
+            }
             val id = "$GOAL_CHECK_PREFIX${g.id.removePrefix("goal-mid-")}-${checks.size + 1}"
             val title = "中期目標の完了確認：${g.title}".take(60)
             dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = g.id, phase = 9, title = title,
                 purpose = "中期目標「${g.title}」の確認（承認済み）が、ここまでの作業の成果で通るかを確かめる。足りない部分が小さければ最小限で直す。" +
                     "大きく足りなければ直さずに、何が足りないかを書き残して終える。目的：${g.purpose.orEmpty().take(300)}",
-                completionCondition = g.completionCondition ?: "確認がすべて通ること", verificationMethod = g.verificationMethod,
+                completionCondition = g.completionCondition ?: "確認がすべて通ること", verificationMethod = goalChecks,
                 progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, dependsOn = null, createdAt = now, updatedAt = now))
             dao.upsertTaskMeta(TaskMetaEntity(id, "TASK", "DISCOVERY", 1.0, 1.0, 0.2, 0.0, fingerprint(title), now))
             note("中期目標「${g.title.take(30)}」の完了確認を作った（下の作業 完了 $doneWork 件・残り $openWork 件）")

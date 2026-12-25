@@ -27,6 +27,19 @@ class DiscoveryTest {
         assertTrue(!Discovery.unusableCommand("grep -n 'x' notes/tmp/a.md"))
     }
 
+    @Test fun runnableGoalChecksRewritesDirectShellScripts() {
+        val (json, n) = Discovery.runnableGoalChecks(
+            """{"checks":[{"type":"file_exists","path":"run_ci.sh"},{"type":"command","command":"./run_ci.sh","text":"OK"},""" +
+                """{"type":"command","command":"cd x && ./scripts/t.sh --v","text":"OK"},{"type":"command","command":"bash run_ci.sh","text":"OK"}]}""")
+        assertEquals(2, n)
+        assertTrue(json!!.contains("\"command\":\"bash run_ci.sh\""))
+        assertTrue(json.contains("cd x && bash scripts/t.sh --v"))
+        assertTrue(!json.contains("./"))
+        assertEquals("x" to 0, Discovery.runnableGoalChecks("x"))
+        val same = """{"checks":[{"type":"command","command":"python3 a.py","text":"1"}]}"""
+        assertEquals(same to 0, Discovery.runnableGoalChecks(same))
+    }
+
     @Test fun unusableCommandCatchesChecksIndependentOfTheWork() {
         assertTrue(Discovery.unusableCommand("python3 -c"))
         assertTrue(Discovery.unusableCommand("python3 -c "))

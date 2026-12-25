@@ -59,4 +59,6 @@ object FeatureUsage {
     const val LOOP_STOP_SWITCHED_MODEL = "loopStopSwitchedModel"
     const val LOOP_STOP_START_MODEL_FOLLOW_UP = "loopStopStartModelFollowUp"
     const val LOOP_STOP_START_MODEL_NEW = "loopStopStartModelNew"
+    /** 中期目標の完了確認で「./x.sh」を「bash x.sh」に直した数（12/25 20:40）。 */
+    const val GOAL_CHECK_SH_REWRITTEN = "goalCheckShRewritten"
 }
