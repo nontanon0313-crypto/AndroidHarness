@@ -364,6 +364,8 @@ class WorkResumptionManager(
             val weak = runCatching { c.modelScout.weakModels() }.getOrDefault(emptySet())
             val loopy = runCatching { c.modelScout.loopProneModels() }.getOrDefault(emptySet())
             val verifyBad = runCatching { c.modelScout.verifyProneModels() }.getOrDefault(emptySet())
+            // 12/26：途中の切り替え先でも同じモデルを後回しにする（FallbackDefer）。
+            com.androidharness.app.llm.FallbackDefer.models = loopy + verifyBad
             val cands = configured.map { cfg ->
                 ModelAssignment.Candidate(cfg.id, cfg.model, strength?.invoke(cfg.model) ?: 0.5,
                     available = ModelAvoid.key(cfg.id, cfg.model) !in avoided &&

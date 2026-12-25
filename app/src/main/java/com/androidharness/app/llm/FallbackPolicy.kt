@@ -50,3 +50,20 @@ fun effectiveFallback(default: FallbackPolicy, mode: FallbackMode, custom: Fallb
 class FallbackRun(val primary: ProviderConfig? = null, val policy: suspend () -> FallbackPolicy?) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<FallbackRun>
 }
+
+/**
+ * 12/26 定期点検：打ち切り（返答の繰り返し・出力のループ）で終わった回の 8 割強が、途中の切り替え（混雑・上限で切り替え先へ）で
+ * 来たモデルの回だった（loopStopSwitchedModel 35・新規 5）。始めのモデルの並びでは打ち切り・検証の不合格が多いモデルを後回しにしたが、
+ * 途中の切り替え先は設定の順に回していた。切り替え先でも同じモデルを後回しにする（外さない：他に使えるものが無ければ使う）。
+ * 中身は作業を始めるたびに [com.androidharness.app.agent.WorkResumptionManager] が直近 24 時間の記録から入れ直す。
+ */
+object FallbackDefer {
+    @Volatile var models: Set<String> = emptySet()
+
+    /** 後回しにするモデルを、並びの順を保ったまま後ろへ回す純粋な関数。 */
+    fun order(targets: List<FallbackTarget>, prone: Set<String> = models): List<FallbackTarget> {
+        if (prone.isEmpty()) return targets
+        val (keep, later) = targets.partition { it.model !in prone }
+        return keep + later
+    }
+}

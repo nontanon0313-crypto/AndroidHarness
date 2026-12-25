@@ -86,7 +86,7 @@ class FallbackProvider(
         }
         // 使用量の上限などで休ませているモデルは飛ばし、休んでいない切り替え先から始める（12/16 利用者の決定：無料分を使い回して止まらない）。
         if (ModelCooldown.enabled && ModelCooldown.isCooling(current.id, current.model)) {
-            for (target in initialPolicy.targets) {
+            for (target in FallbackDefer.order(initialPolicy.targets)) {
                 if (target in tried || ModelCooldown.isCooling(target.providerId, target.model)) continue
                 val candidate = resolve(target) ?: continue
                 if (!allowed(candidate, initialPolicy) || keyFor(candidate).isBlank()) continue
@@ -182,8 +182,10 @@ class FallbackProvider(
             val currentIndex = if (managedChanged) policy.targets.indexOf(FallbackTarget(current.id, current.model)) else -1
             var next: ProviderConfig? = null
             // 順に回す：今のモデルの次から最後まで、続けて先頭から今のモデルの手前まで。休ませているものは飛ばす。
-            val ordered = if (rotate) policy.targets.drop(currentIndex + 1) + policy.targets.take((currentIndex + 1).coerceAtLeast(0))
+            val rotated = if (rotate) policy.targets.drop(currentIndex + 1) + policy.targets.take((currentIndex + 1).coerceAtLeast(0))
                 else policy.targets.drop(currentIndex + 1)
+            // 12/26：打ち切り・検証の不合格が多いモデルは、切り替え先でも後回しにする（[FallbackDefer]）。
+            val ordered = if (rotate) FallbackDefer.order(rotated) else rotated
             for (target in ordered) {
                 if (target in tried || (rotate && ModelCooldown.isCooling(target.providerId, target.model))) continue
                 val livePolicy = consent.policy()?.takeIf { it.enabled && it.valid() } ?: break
@@ -200,6 +202,13 @@ class FallbackProvider(
                 if (limited) ModelCooldown.recordAllLimited()
                 emit(failed.copy(message = "${current.name}: ${failed.message}\nNo allowed fallback model could continue. Review Fallbacks in the model picker.", retryable = false))
                 return@flow
+            }
+            // 12/26：後回しにしなければ選ばれていたはずの切り替え先が、打ち切り・検証の不合格が多いモデルだったか（記録用）。
+            if (rotate && FallbackDefer.models.isNotEmpty()) runCatching {
+                val plain = rotated.firstOrNull { t -> t !in tried && !ModelCooldown.isCooling(t.providerId, t.model) && t in livePolicy.targets }
+                if (plain != null && plain.model in FallbackDefer.models) com.androidharness.app.automation.FeatureUsage.hit(
+                    if (next.model in FallbackDefer.models) com.androidharness.app.automation.FeatureUsage.FALLBACK_PRONE_KEPT
+                    else com.androidharness.app.automation.FeatureUsage.FALLBACK_PRONE_SKIPPED)
             }
             current = next
             managedChanged = true
