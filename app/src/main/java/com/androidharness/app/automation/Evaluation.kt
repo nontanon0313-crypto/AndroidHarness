@@ -580,6 +580,9 @@ object Evaluation {
     }
 
     /** 2.3 リスク予測：作業前に確率で出したリスクと、実際に起きたかを対応させる。警告＝確率 50% 以上。 */
+    /** リスク予測の段（0〜10%・10〜25%・25% 以上）。 */
+    val RISK_BANDS = listOf("0-10" to 0.0.rangeUntil(0.10), "10-25" to 0.10.rangeUntil(0.25), "25-100" to 0.25.rangeUntil(1.0001))
+
     fun risk(ps: List<PredictionEntity>) = buildJsonObject {
         var any = false
         for (r in Predictor.RISKS) {
@@ -601,6 +604,19 @@ object Evaluation {
                 put("recall", rate(hit, occurred, "実測"))
                 put("brier", metric(Math.round(brier * 1000) / 1000.0, xs.size, "実測"))
                 put("skill", metric(if (baseBrier == 0.0) null else Math.round((1 - brier / baseBrier) * 1000) / 1000.0, xs.size, if (baseBrier == 0.0) "評価不能" else "集計"))
+                // 12/25 15:35 予測したリスクへの対策（P3）の前に：0.5 以上の警告は 0 件なので、予測の段ごとの実際の発生率と、
+                // 予測の上位 20% の発生率が全体の何倍か（lift）を出し、対策を当てる閾値があるかを確かめる（記録だけ）。
+                put("bands", buildJsonObject {
+                    for ((label, range) in RISK_BANDS) {
+                        val b = xs.filter { it.predicted!! >= range.start && it.predicted!! < range.endExclusive }
+                        put(label, rate(b.count { it.actual == 1.0 }, b.size, "実測"))
+                    }
+                })
+                val top = xs.sortedByDescending { it.predicted!! }.take(maxOf(1, xs.size / 5))
+                val topRate = top.count { it.actual == 1.0 }.toDouble() / top.size
+                put("top20Rate", rate(top.count { it.actual == 1.0 }, top.size, "実測"))
+                put("top20Lift", if (occurred == 0) metric(null, xs.size, "評価不能")
+                    else metric(Math.round(topRate / (occurred.toDouble() / xs.size) * 100) / 100.0, top.size, "集計", "倍"))
             })
         }
         put("mitigation", metric(null, null, "未取得"))

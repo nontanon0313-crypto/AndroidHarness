@@ -138,6 +138,15 @@ class EvaluationTest {
         assertEquals("2", r.at("falseAlarms").v()); assertEquals("1", r.at("missed").v()); assertEquals("33.3", r.at("precision").v())
     }
 
+    @Test fun riskBandsAndTopLift() {
+        fun p(id: String, pr: Double, a: Double) = PredictionEntity("p$id", id, "RISK_OUTPUT_LOOP", pr, null, null, "b", "m", now - 100, a, now - 10)
+        val ps = (1..8).map { p("l$it", 0.05, if (it == 1) 1.0 else 0.0) } + listOf(p("h1", 0.3, 1.0), p("h2", 0.2, 0.0))
+        val r = Evaluation.risk(ps)["OUTPUT_LOOP"]!!.jsonObject
+        assertEquals("12.5", r.at("bands", "0-10").v()); assertEquals("0.0", r.at("bands", "10-25").v()); assertEquals("100.0", r.at("bands", "25-100").v())
+        // 上位 20%（2 件）の発生 1/2＝50%、全体 2/10＝20% → 2.5 倍
+        assertEquals("50.0", r.at("top20Rate").v()); assertEquals("2.5", r.at("top20Lift").v())
+    }
+
     @Test fun taskSizeComparesBigAndNormalTasks() {
         fun task(id: String, title: String) = com.androidharness.app.data.db.WorkTaskEntity(id = id, title = title, progressState = "完了", createdAt = 0, updatedAt = 0,
             verificationMethod = """{"checks":[{"type":"file_exists","path":"a.py"},{"type":"command","command":"python3 a.py"}]}""")
