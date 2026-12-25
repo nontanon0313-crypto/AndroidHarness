@@ -1,5 +1,6 @@
 package com.androidharness.app.automation
 
+import com.androidharness.app.data.WorkTimelineRepository
 import com.androidharness.app.data.db.ErrorRecordEntity
 import com.androidharness.app.data.db.ExperienceEntity
 import com.androidharness.app.data.db.KnowledgeEntity
@@ -99,6 +100,34 @@ object Evaluation {
             put("7d", models(i, 7 * DAY)); put("all", models(i, Long.MAX_VALUE))
         })
         put("coverage", coverage(i))
+        put("goalChecks", goalChecks(i))
+    }
+
+    /**
+     * 12/26 中期目標の完了確認が同じ目標で何度も不合格になる（goalcheck-e473cc7d は 10 回・goalcheck-873d7287 は 8 回）。
+     * failReasons の理由は 60 字で切れ、どのコマンドがなぜ落ちたか（「不合格: コマンド「py…」まで）が分からず、推測で直せない。
+     * 完了確認が 2 回以上不合格になった目標ごとに、回数・今の確認の中身・最後の不合格の誤りの全文（600 字まで）を出す（記録だけ）。
+     */
+    fun goalChecks(i: Input) = buildJsonArray {
+        val prefix = Discovery.GOAL_CHECK_PREFIX
+        i.tasks.filter { it.id.startsWith(prefix) && it.parentId != null }.groupBy { it.parentId!! }
+            .map { (g, cs) -> g to cs.sortedBy { it.createdAt } }
+            .filter { (_, cs) -> cs.count { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED } >= 2 }
+            .sortedByDescending { (_, cs) -> cs.size }.take(10).forEach { (g, cs) ->
+                val lastFailed = cs.last { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED }
+                val lastErr = i.errors.filter { it.taskId == lastFailed.id && it.errorClass == "VERIFICATION_FAILED" }.maxByOrNull { it.occurredAt }
+                    ?: i.errors.filter { it.taskId == lastFailed.id }.maxByOrNull { it.occurredAt }
+                add(buildJsonObject {
+                    put("goal", g)
+                    put("title", (i.tasks.firstOrNull { it.id == g }?.title ?: cs.last().title).take(60))
+                    put("checks", cs.size)
+                    put("byState", buildJsonObject { cs.groupBy { it.progressState }.forEach { (k, v) -> put(k, v.size) } })
+                    put("lastFailedId", lastFailed.id)
+                    put("verificationMethod", lastFailed.verificationMethod.orEmpty().take(600))
+                    put("lastError", lastErr?.let { "${it.errorClass}: ${it.message}".take(600) } ?: "記録なし")
+                    put("lastInterruption", lastFailed.interruptionReason.orEmpty().take(300))
+                })
+            }
     }
 
     private fun since(i: Input, span: Long) = if (span == Long.MAX_VALUE) Long.MIN_VALUE else i.now - span
