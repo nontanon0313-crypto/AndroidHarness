@@ -543,6 +543,28 @@ class Discovery(private val app: HarnessApp) {
         bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 0..29 && !bm.isCharging
     }.getOrDefault(false)
 
+    /**
+     * 12/25 利用者の決定（新しい課題を思いつかない問題の対策 1「弱点から課題を作る」）：直近 24 時間の失敗の理由・中断の理由の上位を
+     * 作業探しに渡し、新しい目標・作業はそれを減らすものを優先させる。数字が残る限り課題が尽きない。モデルは使わない（集計だけ）。
+     */
+    private suspend fun weaknessBrief(): String {
+        val dao = app.container.dao
+        val since = System.currentTimeMillis() - 24 * 60 * 60_000L
+        val ex = dao.recentExperiences(1500).filter { it.createdAt >= since }
+        val er = dao.errorRecordsSince(since)
+        val fails = Evaluation.failReasons(ex, er).take(5).mapNotNull { it as? JsonObject }.map { o ->
+            "失敗：${(o["reason"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull} ${o["tasks"]} 件"
+        }
+        val pauses = dao.runEventsSince(since).filter { it.status != "completed" }
+            .groupBy { (it.reason ?: "理由なし").replace(Regex("\\d+"), "#").take(60) }.entries.sortedByDescending { it.value.size }.take(5)
+            .map { (k, v) -> "中断：$k ${v.size} 回" }
+        val firstPass = if (ex.isEmpty()) null else 100 * ex.count { it.outcome == "SUCCESS" && it.verifyPassedFirst } / ex.size
+        if (fails.isEmpty() && pauses.isEmpty()) return ""
+        prefs().edit().putLong("weakness_brief_at", System.currentTimeMillis()).apply()
+        return "# 今の弱点（直近 24 時間の記録。新しい中期目標・学習・自己改善の作業は、これを減らすものを優先する）\n" +
+            (firstPass?.let { "- 1 回目で合格した作業の割合 約 $it%\n" } ?: "") + (fails + pauses).joinToString("\n") { "- $it" } + "\n\n"
+    }
+
     private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, widen: Boolean = false, focus: WorkTaskEntity? = null, cont: Boolean = false): String {
         val dao = app.container.dao
         val selfModel = SelfModel.compute(dao).joinToString("\n") { "- " + SelfModel.format(it).take(200) }
@@ -602,6 +624,7 @@ class Discovery(private val app: HarnessApp) {
                 (if (cont) "これは続きの問いです。上の作業一覧にある（今回登録した）ものは出さず、残りだけを出す。" else "") +
                 "同時に進められるよう、なるべく別々のファイルを作る・直す作業に分け、前の作業の成果が要るものだけ dependsOn で順番を示す。purpose は 200 字以内。" +
                 "上に書いた完了済み・進行中・未着手の作業と重ならないもの。1 件は数十分で終わる大きさ。cost にはかかる見積もり（0〜1）を入れる。中期目標（level=MID）は出さない。\n\n")
+            if (focus == null) runCatching { weaknessBrief() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { append(it) }
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
