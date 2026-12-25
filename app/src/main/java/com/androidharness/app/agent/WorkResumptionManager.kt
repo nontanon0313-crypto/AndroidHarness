@@ -347,8 +347,10 @@ class WorkResumptionManager(
         private suspend fun spreadAcrossProviders(c: AppContainer, task: WorkTaskEntity, primary: com.androidharness.app.llm.ProviderConfig,
                                                   configs: List<com.androidharness.app.llm.ProviderConfig>,
                                                   settings: com.androidharness.app.data.AppSettings): com.androidharness.app.llm.ProviderConfig? = runCatching {
-            val busy = c.workTimeline.getRunnableWorkTasks().filter { it.id != task.id && it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
-                .mapNotNull { t -> t.sessionId?.let { sid -> c.runManager.controls.flow(sid).value.provider?.id } }.toSet()
+            val runningCfgs = c.workTimeline.getRunnableWorkTasks().filter { it.id != task.id && it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+                .mapNotNull { t -> t.sessionId?.let { sid -> c.runManager.controls.flow(sid).value.provider } }
+            val busy = runningCfgs.map { it.id }.toSet()
+            val runningByModel = runningCfgs.groupingBy { it.id + "|" + it.model }.eachCount()
             val configured = (listOf(primary) + settings.fallbackPolicy.targets.mapNotNull { t ->
                 configs.firstOrNull { it.id == t.providerId && it.enabled }?.copy(model = t.model) }).distinctBy { it.id + "|" + it.model }
             // 12/25：定期評価の多モデルの回は、決めたモデルで始める（休み中なら始めずに待つ）。
@@ -366,7 +368,7 @@ class WorkResumptionManager(
                     available = ModelAvoid.key(cfg.id, cfg.model) !in avoided &&
                         !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) &&
                         (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank()),
-                    busy = cfg.id in busy, weak = cfg.model in weak, loopProne = cfg.model in loopy)
+                    busy = cfg.id in busy, weak = cfg.model in weak, loopProne = cfg.model in loopy, running = runningByModel[cfg.id + "|" + cfg.model] ?: 0)
             }
             // 難しい作業：前の回で失敗・中断した（やり直し・再開の回数がある）。
             val hard = task.retryCount > 0 || runCatching { c.workTimeline.getResumptionAttemptCount(task.id) }.getOrDefault(0) > 0

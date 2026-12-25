@@ -55,7 +55,9 @@ object ModelAssignment {
     /** [weak]：自分の作業で 10 回以上使い、最終的な成功が 5 割未満のモデル（12/22 予定：失敗に消えるトークンを減らす）。 */
     data class Candidate(val providerId: String, val model: String, val strength: Double, val available: Boolean, val busy: Boolean, val weak: Boolean = false,
                          /** 直近 24 時間で返答の繰り返し・出力のループの打ち切りが多いモデル（[loopProne]）。後回しにする（外さない）。 */
-                         val loopProne: Boolean = false)
+                         val loopProne: Boolean = false,
+                         /** 12/26：このモデルで今動いている作業の数（同じモデルに集めると毎分・毎日の上限に早く当たる）。 */
+                         val running: Int = 0)
 
     sealed class Choice {
         data class Pick(val c: Candidate) : Choice()
@@ -81,7 +83,10 @@ object ModelAssignment {
         if (pool.isEmpty()) return Choice.Defer
         // 12/25 定期点検：打ち切り 94 回のうち 67 回が 1 つのモデル（nemotron-3.5-lightning）。打ち切りの 1 回は中央値 6 分・25 万トークンで、
         // 提供元の毎分の上限に当たる（混雑の中断は 24h で 30 回・34 分）より高くつくため、打ち切りの多いモデルを先に後回しにする。
-        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.busy }.thenByDescending { it.strength }).first())
+        // 12/26 利用者「全体で一日の最大効率を目指して。単体の効率は重要ではない」：1 つの強いモデルに作業を集めると、そのモデルだけが
+        // 早く上限に当たり、残りの時間は遅いモデルと待ちになる（12/25 は動いていた時間が前日の 65%・1 分あたりのトークンが 74%）。
+        // 動いている作業の少ないモデルから順に配り、全部のモデルの枠を 1 日の中で使い切る。強さは同じ数のときの順番にだけ使う。
+        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
     }
 
     /** 旧来の並び（打ち切りの多さを見ない）で選ばれたはずの候補が、打ち切りの多いモデルだったか（記録用）。 */

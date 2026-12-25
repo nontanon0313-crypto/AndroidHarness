@@ -62,4 +62,11 @@ class ModelAssignmentTest {
         assertEquals(setOf("a"), ModelAssignment.loopProne(runs))
         assertTrue(ModelAssignment.loopProne(emptyList()).isEmpty())
     }
+
+    @Test fun spreadsToLessLoadedModelFirst() {
+        val strongLoaded = ModelAssignment.Candidate("p1", "strong", 0.9, available = true, busy = true, running = 3)
+        val weakerFree = ModelAssignment.Candidate("p1", "other", 0.6, available = true, busy = true, running = 0)
+        val pick = ModelAssignment.choose(listOf(strongLoaded, weakerFree), hard = false, defers = 0)
+        assertEquals("other", (pick as ModelAssignment.Choice.Pick).c.model)
+    }
 }
