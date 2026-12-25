@@ -65,6 +65,39 @@ object KnowledgeBase {
      * 返答の繰り返し 29 件中 20 件・出力のループ 12 件中 12 件）。全件が入る上限にし、同じ確からしさでは新しい順にする。
      */
     const val POOL_LIMIT = 5000
+    /** 同じ種類の作業で最近起きた失敗の経験から学んだ注意書きを探す期間（12/25 18:40）。 */
+    const val RECENT_FAIL_DAYS = 3
+    /** 失敗として数える誤りの種類（評価の learning の「再発」と同じ）。 */
+    val FAIL_CLASSES = setOf("TASK_FAILED", "VERIFICATION_FAILED", "OUTPUT_LOOP", "EXCEPTION")
+
+    /**
+     * 12/25 18:40 定期点検：記憶ありで同じ失敗が再発した作業の多くで、元の失敗の作業から学んだ知識が検索の候補（上位 30）にも
+     * 入っていなかった（返答の繰り返し 17/22・予期しない失敗 19/20・進行中のまま残った 18/21）。候補は同じ目標＋関連の経路で
+     * 何度も使われた確からしさの高い数件（k-f44ccd5d など）が毎回上位を占め、新しい注意書き（確からしさ 0.30・関連なし）は
+     * 埋もれていた。同じ種類の作業で直近 [RECENT_FAIL_DAYS] 日に失敗（[FAIL_CLASSES]）した作業の経験から学んだ注意書き
+     * （PITFALL）を経路 RECENT_FAIL で拾い、新しい失敗ほど点を高くする（知識 id → 点）。
+     * 種類は、経験の種類（道具で決まる）と始める前の種類（題名だけ）のどちらかが今の作業と同じなら同じと見る。
+     */
+    fun recentFailurePitfalls(task: WorkTaskEntity, cat: String, exps: List<ExperienceEntity>,
+                              all: List<KnowledgeEntity>, now: Long): Map<String, Double> {
+        val since = now - RECENT_FAIL_DAYS * 86_400_000L
+        val startCat = ExperienceRecorder.startCategory(task.id, task.title)
+        val failAt = exps.filter { e ->
+            e.taskId != task.id && e.createdAt >= since &&
+                e.errorClasses.orEmpty().split(',').any { it.trim() in FAIL_CLASSES } &&
+                (e.category == cat || ExperienceRecorder.startCategory(e.taskId, e.title) == startCat)
+        }.associate { it.id to it.createdAt }
+        if (failAt.isEmpty()) return emptyMap()
+        val out = mutableMapOf<String, Double>()
+        for (k in all) {
+            if (k.type != "PITFALL") continue
+            val latest = k.evidence.split(',').mapNotNull { failAt[it.trim()] }.maxOrNull() ?: continue
+            // 新しい失敗ほど高い（今 4.0、3 日前 2.0）
+            out[k.id] = 4.0 - 2.0 * (now - latest).toDouble() / (RECENT_FAIL_DAYS * 86_400_000L)
+        }
+        return out
+    }
+
     /** 廃止した知識との近さ（2 文字組の重なり）。これ以上で、その知識に従った経験から学んだものは廃止。 */
     const val TAINT_SIMILARITY = 0.3
 
@@ -81,7 +114,7 @@ object KnowledgeBase {
     private fun prefs() = appContext?.getSharedPreferences("knowledge_used", Context.MODE_PRIVATE)
 
     /** 見つけた経路（記憶の設計 §2-2）。 */
-    enum class Route { KEYWORD, TEXT, GOAL, PROVEN, LINK, TRIAL }
+    enum class Route { KEYWORD, TEXT, GOAL, PROVEN, LINK, TRIAL, RECENT_FAIL }
 
     data class Candidate(val k: KnowledgeEntity, val routes: MutableSet<Route>, var score: Double)
 
@@ -119,6 +152,11 @@ object KnowledgeBase {
             val goalExp = runCatching { d.recentExperiences(2000) }.getOrDefault(emptyList()).filter { it.goalId == goal }.map { it.id }.toSet()
             if (goalExp.isNotEmpty()) for (k in all) if (k.evidence.split(',').any { it in goalExp }) add(k, Route.GOAL, 1.5)
         }
+        // ⑥ 同じ種類の作業で最近失敗した作業の経験から学んだ注意書き（12/25 18:40）
+        val recentExp = runCatching { d.recentExperiences(2000) }.getOrDefault(emptyList())
+        val failPitfalls = recentFailurePitfalls(task, cat, recentExp, all, now)
+        if (failPitfalls.isNotEmpty()) { val byIdAll = all.associateBy { it.id }
+            for ((id, sc) in failPitfalls) byIdAll[id]?.let { add(it, Route.RECENT_FAIL, sc) } }
         // ⑤ 関連を 2 段まで
         val byId = all.associateBy { it.id }
         var frontier = found.keys.toList(); var weight = 1.0; var linked = 0
@@ -144,7 +182,7 @@ object KnowledgeBase {
             when {
                 k.supersededBy != null -> { drop("置き換え済み"); false }
                 k.validUntil != null && k.validUntil < now -> { drop("期限切れ"); false }
-                !matches(k, cat, text) && c.routes.none { it == Route.KEYWORD || it == Route.TEXT || it == Route.GOAL } -> { drop("種類が違う"); false }
+                !matches(k, cat, text) && c.routes.none { it == Route.KEYWORD || it == Route.TEXT || it == Route.GOAL || it == Route.RECENT_FAIL } -> { drop("種類が違う"); false }
                 else -> true
             }
         }
@@ -172,7 +210,7 @@ object KnowledgeBase {
             .onEach { c -> c.score += c.k.confidence + (if (c.k.status == "ACTIVE") 0.5 else 0.0) -
                 (now - c.k.updatedAt) / (60.0 * 86_400_000) }
             .sortedByDescending { it.score }
-        val specific = ranked.take(MAX_INJECT - 1)
+        val specific = reserveRecentFail(ranked, MAX_INJECT - 1)
         val trial = all.filter { k -> k.id !in specific.map { it.k.id } && k.status == "ACTIVE" && !proven(k) &&
             matches(k, cat, "") && k.supersededBy == null && (k.validUntil == null || k.validUntil >= now) }
             .minWithOrNull(compareBy<KnowledgeEntity> { it.uses }.thenByDescending { it.createdAt })
@@ -194,7 +232,21 @@ object KnowledgeBase {
                 outcome = null, createdAt = now))
         }
         if (picked.isNotEmpty()) recordUse(task.id, picked.map { it.k.id })
+        // 最近の失敗からの注意書きを渡した回・候補はあったが渡せなかった回（対照群を除く）を数える
+        if (!control && failPitfalls.isNotEmpty()) FeatureUsage.hit(
+            if (picked.any { Route.RECENT_FAIL in it.routes }) "recentFailNoteGiven" else "recentFailNoteDropped")
         return picked.map { it.k }
+    }
+
+    /**
+     * 上位 [n] 件を選ぶ。最近の失敗からの注意書き（RECENT_FAIL）が上位に 1 件も無く、候補にはあるなら、
+     * 最後の 1 枠をその最上位と入れ替える（同じ失敗の再発を防ぐ注意書きの枠。12/25 18:40）。
+     */
+    fun reserveRecentFail(ranked: List<Candidate>, n: Int): List<Candidate> {
+        val top = ranked.take(n)
+        if (n <= 0 || top.any { Route.RECENT_FAIL in it.routes }) return top
+        val best = ranked.drop(n).firstOrNull { Route.RECENT_FAIL in it.routes } ?: return top
+        return top.dropLast(1) + best
     }
 
     private suspend fun rootId(d: HarnessDao, t: WorkTaskEntity): String? {

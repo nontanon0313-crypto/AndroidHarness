@@ -88,4 +88,27 @@ class KnowledgeTest {
         assertTrue(Learner.VOLATILE.containsMatchIn("Groq は HTTP 400 を返す"))
         assertFalse(Learner.VOLATILE.containsMatchIn("ledger の作業では、結果は必ず 1 行で GRAND(合計) と書く"))
     }
+
+    @Test fun recentFailurePitfallsPickKnowledgeFromSameCategoryFailures() {
+        val now = 10L * 86_400_000L
+        fun ex(id: String, cat: String, err: String?, at: Long) = com.androidharness.app.data.db.ExperienceEntity(id = id, taskId = "t-$id",
+            goalId = null, category = cat, title = "調査 $id", models = null, tokens = 1, minutes = 1, attempts = 0, outcome = "SUCCESS",
+            verifyPassedFirst = true, errorClasses = err, toolsUsed = null, knowledgeUsed = null, createdAt = at)
+        fun kn(id: String, type: String, ev: String) = KnowledgeEntity(id, type, "注意 $id", "CODE", ev, "INFERRED", 0.3, 0, 0, null, "ACTIVE", 0, 0)
+        val task = com.androidharness.app.data.db.WorkTaskEntity(id = "now", title = "新しい作業", progressState = "未着手", createdAt = 0, updatedAt = 0)
+        val exps = listOf(ex("e1", "CODE", "OUTPUT_LOOP", now - 1000), ex("e2", "CODE", null, now - 1000),
+            ex("e3", "CODE", "EXCEPTION", now - 5L * 86_400_000L), ex("e4", "RESEARCH_ONLY", "OUTPUT_LOOP", now - 1000))
+        val all = listOf(kn("k1", "PITFALL", "e1"), kn("k2", "PITFALL", "e2"), kn("k3", "PITFALL", "e3"), kn("k4", "FACT", "e1"), kn("k5", "PITFALL", "e4"))
+        val got = KnowledgeBase.recentFailurePitfalls(task, "CODE", exps, all, now)
+        assertEquals(setOf("k1"), got.keys)
+        assertTrue(got["k1"]!! > 3.9)
+    }
+
+    @Test fun reserveRecentFailSwapsLastSlot() {
+        fun c(id: String, vararg r: KnowledgeBase.Route) = KnowledgeBase.Candidate(k(id).copy(id = id), r.toMutableSet(), 0.0)
+        val ranked = listOf(c("a", KnowledgeBase.Route.GOAL), c("b", KnowledgeBase.Route.GOAL), c("c", KnowledgeBase.Route.LINK),
+            c("d", KnowledgeBase.Route.RECENT_FAIL))
+        assertEquals(listOf("a", "b", "d"), KnowledgeBase.reserveRecentFail(ranked, 3).map { it.k.id })
+        assertEquals(listOf("a", "b"), KnowledgeBase.reserveRecentFail(ranked.take(3), 2).map { it.k.id })
+    }
 }
