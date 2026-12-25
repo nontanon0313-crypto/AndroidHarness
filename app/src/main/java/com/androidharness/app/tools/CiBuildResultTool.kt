@@ -39,6 +39,16 @@ class CiBuildResultTool(
         .followRedirects(true)
         .build()
 
+    /**
+     * APK（約 85MB）の取得用。12/25：取得に 3 分ほどかかり（15:50→15:53・17:50→17:53）、通信が遅い夜は
+     * 全体 5 分の上限（callTimeout）を超えて切れ、20:08〜22:09 に「入れる」が 6 回出ても 1 回も入らなかった
+     * （記録も残らず、修正版が端末に届かなかった）。全体の上限は 9 分（WorkManager の 10 分の枠の内）にし、
+     * 途切れは読み取りの 60 秒で見分ける。
+     */
+    private val downloadHttp = http.newBuilder()
+        .callTimeout(9, TimeUnit.MINUTES)
+        .build()
+
     override val name = NAME
     override val description =
         "Get the result of the latest CI build (GitHub Actions nightly workflow) of this harness's repository in one call. " +
@@ -193,7 +203,13 @@ class CiBuildResultTool(
         com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha を入れる：${decision.reason}")
         // APK は約 100MB で取得に数分かかる。ビルドが終わったことは先に知らせる（12/14 実測：完了から通知まで約 6 分）。
         notifyDownloading(sha)
-        val apk = runCatching { downloadApk(auth, run.num("id"), sha) }.getOrNull() ?: run {
+        val dlStart = System.currentTimeMillis()
+        val dl = runCatching { downloadApk(auth, run.num("id"), sha) }
+        val apk = dl.getOrNull() ?: run {
+            // 12/25：取得の失敗を記録に残す（理由と秒数。以前は何も残らず、入らない原因が分からなかった）。
+            val secs = (System.currentTimeMillis() - dlStart) / 1000
+            com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha の取得に失敗（${secs} 秒）：" +
+                (dl.exceptionOrNull()?.let { "${it.javaClass.simpleName} ${it.message.orEmpty().take(100)}" } ?: "APK が見つからないか壊れていた"))
             // 取得に失敗したら「取得中」を残さない。次の確認でやり直す。
             runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(INSTALL_NOTIFICATION_ID) }
             return@withContext null
@@ -278,7 +294,7 @@ class CiBuildResultTool(
         // 名前に版のコミットを入れ、アプリを開いたときに「入っている版と違うか」を見分ける。
         val out = File(dir, "ci-$sha.apk")
         var found = false
-        request(auth, art.str("archive_download_url")).use { resp ->
+        request(auth, art.str("archive_download_url"), downloadHttp).use { resp ->
             if (!resp.isSuccessful) return null
             ZipInputStream(resp.body!!.byteStream()).use { zip ->
                 while (true) {
@@ -329,7 +345,7 @@ class CiBuildResultTool(
 
     data class InstallDecision(val install: Boolean, val reason: String)
 
-    private fun request(auth: String, url: String) = http.newCall(
+    private fun request(auth: String, url: String, client: OkHttpClient = http) = client.newCall(
         Request.Builder().url(if (url.startsWith("http")) url else API + url)
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
