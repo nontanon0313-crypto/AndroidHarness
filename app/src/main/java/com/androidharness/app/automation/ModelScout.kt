@@ -252,6 +252,23 @@ class ModelScout(
             r.model?.let { m -> m to r.reason.orEmpty().let { s -> com.androidharness.app.agent.LoopStopSummary.LOOP_REASONS.any { it in s } } } })
     }
 
+    /**
+     * 12/26：直近 24 時間の経験で、主に使ったモデル（トークンの最も多いもの）ごとに検証の不合格（VERIFICATION_FAILED）が多いモデル
+     * （[com.androidharness.app.agent.ModelAssignment.verifyProne]）。
+     */
+    suspend fun verifyProneModels(now: Long = System.currentTimeMillis()): Set<String> {
+        val dao = KnowledgeBase.dao ?: return emptySet()
+        val ex = runCatching { dao.recentExperiences(3000) }.getOrDefault(emptyList())
+            .filter { it.outcome != "INFRA" && now - it.createdAt <= 24 * 60 * 60_000L }
+        return com.androidharness.app.agent.ModelAssignment.verifyProne(ex.mapNotNull { e ->
+            val main = e.models.orEmpty().split(',').mapNotNull { part ->
+                val name = part.substringBefore('=').trim(); val tok = part.substringAfter('=', "").substringBefore('/').trim().toLongOrNull()
+                if (name.isEmpty() || tok == null) null else name to tok
+            }.maxByOrNull { it.second }?.first ?: return@mapNotNull null
+            main to Predictor.occurred("VERIFICATION_FAILED", e, emptySet())
+        })
+    }
+
     /** 作業の割り振り（MT4）用：モデル名から強さ（経験の初回合格率と名前の規模の見積もりを混ぜたもの）を返す関数。 */
     suspend fun strength(): (String) -> Double { val q = quality(); return { m -> q(m, score(m)) } }
 

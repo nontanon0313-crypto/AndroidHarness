@@ -63,6 +63,25 @@ class ModelAssignmentTest {
         assertTrue(ModelAssignment.loopProne(emptyList()).isEmpty())
     }
 
+    @Test fun verifyProneModelIsPickedAfterOthers() {
+        val bad = ModelAssignment.Candidate("p1", "bad", 0.9, available = true, busy = false, verifyProne = true, running = 0)
+        val ok = ModelAssignment.Candidate("p1", "ok", 0.5, available = true, busy = true, running = 2)
+        assertEquals("ok", (ModelAssignment.choose(listOf(bad, ok), false, 0) as ModelAssignment.Choice.Pick).c.model)
+        assertTrue(ModelAssignment.wouldPickVerifyProne(listOf(bad, ok), false, 0))
+        // 他に使えるものが無ければ検証の不合格が多いモデルでも始める
+        assertEquals("bad", (ModelAssignment.choose(listOf(bad, ok.copy(available = false)), false, 0) as ModelAssignment.Choice.Pick).c.model)
+        // 打ち切りの多いモデルより先に選ぶ
+        val loopy = ok.copy(model = "loopy", loopProne = true)
+        assertEquals("bad", (ModelAssignment.choose(listOf(bad, loopy), false, 0) as ModelAssignment.Choice.Pick).c.model)
+    }
+
+    @Test fun verifyProneNeedsEnoughRunsAndHighRate() {
+        val runs = List(24) { ("granite" to (it < 18)) } + List(200) { ("b" to (it < 20)) } + List(9) { ("c" to true) }
+        // 全体 47/233≈20%。granite は 75%（2 倍以上・25% 以上）、b は 10%、c は 100% だが件数不足
+        assertEquals(setOf("granite"), ModelAssignment.verifyProne(runs))
+        assertTrue(ModelAssignment.verifyProne(emptyList()).isEmpty())
+    }
+
     @Test fun spreadsToLessLoadedModelFirst() {
         val strongLoaded = ModelAssignment.Candidate("p1", "strong", 0.9, available = true, busy = true, running = 3)
         val weakerFree = ModelAssignment.Candidate("p1", "other", 0.6, available = true, busy = true, running = 0)

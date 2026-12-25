@@ -51,6 +51,9 @@ object FeatureUsage {
     // 打ち切りの多いモデルの後回し（12/25：打ち切り 94 回中 67 回が 1 つのモデル）
     const val MODEL_LOOP_PRONE_SKIPPED = "modelLoopProneSkipped"
     const val MODEL_LOOP_PRONE_KEPT = "modelLoopProneKept"
+    /** 12/26：検証の不合格が多いモデルを後回しにした回・他に候補が無く使った回。 */
+    const val MODEL_VERIFY_PRONE_SKIPPED = "modelVerifyProneSkipped"
+    const val MODEL_VERIFY_PRONE_KEPT = "modelVerifyProneKept"
     // 一時的な止まり（混雑・通信・実行用アプリの応答なし・空の返答）で再開の回数を返した（12/25）
     const val TRANSIENT_REFUND = "transientRefund"
     // 「進行中」のまま残った作業を拾い直したときに再開の回数を返した回（12/25 10:35）

@@ -56,6 +56,8 @@ object ModelAssignment {
     data class Candidate(val providerId: String, val model: String, val strength: Double, val available: Boolean, val busy: Boolean, val weak: Boolean = false,
                          /** 直近 24 時間で返答の繰り返し・出力のループの打ち切りが多いモデル（[loopProne]）。後回しにする（外さない）。 */
                          val loopProne: Boolean = false,
+                         /** 12/26：直近 24 時間で検証の不合格が多いモデル（[verifyProne]）。打ち切りの次に後回しにする（外さない）。 */
+                         val verifyProne: Boolean = false,
                          /** 12/26：このモデルで今動いている作業の数（同じモデルに集めると毎分・毎日の上限に早く当たる）。 */
                          val running: Int = 0)
 
@@ -86,7 +88,18 @@ object ModelAssignment {
         // 12/26 利用者「全体で一日の最大効率を目指して。単体の効率は重要ではない」：1 つの強いモデルに作業を集めると、そのモデルだけが
         // 早く上限に当たり、残りの時間は遅いモデルと待ちになる（12/25 は動いていた時間が前日の 65%・1 分あたりのトークンが 74%）。
         // 動いている作業の少ないモデルから順に配り、全部のモデルの枠を 1 日の中で使い切る。強さは同じ数のときの順番にだけ使う。
-        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
+        // 12/26 05:35 予測したリスクへの対策（P3）：risk.VERIFICATION_FAILED.features で、主に使ったモデルによって検証の不合格が全体の 2〜6 倍
+        // （granite-4.0-h-micro 75%・24 件、全体 12.2%）。不合格の作業は直しと再確認で時間とトークンを使い、1 日の合格数を減らすので、打ち切りの次に後回しにする。
+        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
+    }
+
+    /** 検証の不合格の多さを見ない並びで選ばれたはずの候補が、検証の不合格が多いモデルだったか（記録用）。 */
+    fun wouldPickVerifyProne(all: List<Candidate>, hard: Boolean, defers: Int): Boolean {
+        val usable = all.filter { it.available && !it.weak }.ifEmpty { all.filter { it.available } }
+        if (usable.isEmpty()) return false
+        val median = all.map { it.strength }.sorted().let { s -> s[(s.size - 1) / 2] }
+        val pool = if (hard && defers < MAX_DEFERS) usable.filter { it.strength >= median } else usable
+        return pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).firstOrNull()?.verifyProne == true
     }
 
     /** 旧来の並び（打ち切りの多さを見ない）で選ばれたはずの候補が、打ち切りの多いモデルだったか（記録用）。 */
@@ -107,6 +120,24 @@ object ModelAssignment {
      * 直近の実行（モデル・打ち切りだったか）から、打ち切りの多いモデルを選ぶ純粋な関数。
      * 実行が [LOOP_MIN_RUNS] 回以上あり、打ち切りの割合が [LOOP_MIN_RATE] 以上かつ全体の割合の [LOOP_RATE_FACTOR] 倍以上のもの。
      */
+    /** 検証の不合格が多いモデルとみなす下限：作業の数・不合格の割合・全体の割合に対する倍率。 */
+    const val VERIFY_MIN_RUNS = 10
+    const val VERIFY_MIN_RATE = 0.25
+    const val VERIFY_RATE_FACTOR = 2.0
+
+    /**
+     * 直近の作業（主に使ったモデル・検証の不合格があったか）から、検証の不合格が多いモデルを選ぶ純粋な関数。
+     * 作業が [VERIFY_MIN_RUNS] 件以上あり、不合格の割合が [VERIFY_MIN_RATE] 以上かつ全体の割合の [VERIFY_RATE_FACTOR] 倍以上のもの。
+     */
+    fun verifyProne(runs: List<Pair<String, Boolean>>): Set<String> {
+        if (runs.isEmpty()) return emptySet()
+        val overall = runs.count { it.second }.toDouble() / runs.size
+        return runs.groupBy { it.first }.filter { (_, v) ->
+            val rate = v.count { it.second }.toDouble() / v.size
+            v.size >= VERIFY_MIN_RUNS && rate >= VERIFY_MIN_RATE && rate >= overall * VERIFY_RATE_FACTOR
+        }.keys
+    }
+
     fun loopProne(runs: List<Pair<String, Boolean>>): Set<String> {
         if (runs.isEmpty()) return emptySet()
         val overall = runs.count { it.second }.toDouble() / runs.size
