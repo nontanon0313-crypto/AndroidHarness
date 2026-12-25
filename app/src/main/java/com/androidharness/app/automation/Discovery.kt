@@ -82,6 +82,9 @@ class Discovery(private val app: HarnessApp) {
         /** 1 つの中期目標を分けるときの聞き直しの回数の歯止め（6 件×5 回＝30 件まで 1 回の作業探しで出せる）。 */
         const val MAX_ROUNDS = 5
 
+        /** 12/25 利用者の決定：内容が固まるまで、ハーネスが提案した中期目標は承認を待たずに始め、承認の通知も出さない。 */
+        const val AUTO_APPROVE_MID = true
+
         /** 中期目標の完了確認の作業の id の先頭。 */
         const val GOAL_CHECK_PREFIX = "goalcheck-"
 
@@ -251,6 +254,15 @@ class Discovery(private val app: HarnessApp) {
         }
         // 12/22：承認待ちの中期目標のうち、やり方の改善でしかないものは承認を求めず、自己改善の作業として始める。
         for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && dao.taskMeta(it.id)?.kind == "GOAL_MID" }) {
+            // 12/25 利用者「承認の通知が来るけど、まだ内容がどうでもいいので承認は要らない」：中期目標は承認を待たずに始める（通知も出さない）。
+            if (AUTO_APPROVE_MID) {
+                dao.insertWorkTask(t.copy(progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, updatedAt = now))
+                context.getSystemService(android.app.NotificationManager::class.java)?.cancel(GoalApproval.notificationId(t.id))
+                runCatching { Decisions.record("目標の確認の承認", "自動で承認", listOf("利用者の承認を待つ"),
+                    "12/25 利用者の決定：内容が固まるまで中期目標の承認は要らない", "目標「${t.title.take(60)}」の確認の方法", validDays = 3650, subject = t.id) }
+                note("中期目標「${t.title.take(30)}」を承認を待たずに始める（12/25 利用者の決定）")
+                continue
+            }
             if (ApprovalPolicy.needsApproval(t.title, t.purpose.orEmpty())) continue
             dao.taskMeta(t.id)?.let { m -> dao.upsertTaskMeta(m.copy(kind = "IMPROVEMENT")) }
             dao.insertWorkTask(t.copy(phase = 9, progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, updatedAt = now))
@@ -691,7 +703,7 @@ class Discovery(private val app: HarnessApp) {
                 fun ak(k: String) = (a?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.let { ApprovalPolicy.plain(it) }?.takeIf { it.length >= 8 }
                 val fb = ApprovalPolicy.fallback(title)
                 ApprovalPolicy.save(context, id, ApprovalPolicy.Ask(ak("what") ?: fb.what, ak("why") ?: fb.why, ak("ifNo") ?: fb.ifNo))
-                ApprovalPolicy.post(context, id, title, checks, purpose)
+                if (!AUTO_APPROVE_MID) ApprovalPolicy.post(context, id, title, checks, purpose)
             }
             made += title
             madeIds[title] = id
