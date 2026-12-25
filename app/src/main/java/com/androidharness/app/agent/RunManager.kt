@@ -879,7 +879,11 @@ class RunManager(
             // 評価基盤：1 回分の実行を残す（完了で消えない累積の試行回数・再試行の消費のため）。
             taskId?.let { id -> val st = controls.flow(sid).value
                 GuardEvents.recordRun(id, sid, runStartedAt, System.currentTimeMillis(),
-                    if (st.completed) "completed" else st.status, st.reason?.take(120), st.provider?.model) }
+                    if (st.completed) "completed" else st.status, st.reason?.take(120), st.provider?.model)
+                // 12/25 14:40 定期点検：打ち切り 65 回中 61 回が 1 つのモデルで、始めのモデルでは 20 回後回しにしているのに
+                // そのモデルの実行が 24h で 338 回ある。打ち切った回のモデルが、始めのモデルのままか・途中の切り替えで来たかを数える（動作は変えない）。
+                LoopStopSummary.loopStopPath(st.reason, runConfig.model, st.provider?.model, followUpRunId != null)
+                    ?.let(com.androidharness.app.automation.FeatureUsage::hit) }
             val ended = end ?: run {
                 // End が記録されずに終わった（起動途中の例外等）。延長だけ止め、Lease は期限切れで回収させる。
                 taskId?.let(::stopLeaseHeartbeat)

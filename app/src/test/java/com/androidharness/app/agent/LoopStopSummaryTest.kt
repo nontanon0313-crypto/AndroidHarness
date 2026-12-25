@@ -44,4 +44,14 @@ class LoopStopSummaryTest {
         assertFalse(LoopStopSummary.isLoopStop(null))
         assertFalse(LoopStopSummary.isLoopStop("empty_answer"))
     }
+
+    @Test
+    fun loopStopPathSeparatesSwitchedAndStartModels() {
+        val r = "repeated_status_answer_suppressed: AI返答3"
+        assertEquals(null, LoopStopSummary.loopStopPath("Token limit reached", "a", "b", false))
+        assertEquals(null, LoopStopSummary.loopStopPath(null, "a", "a", false))
+        assertEquals(com.androidharness.app.automation.FeatureUsage.LOOP_STOP_SWITCHED_MODEL, LoopStopSummary.loopStopPath(r, "a", "b", true))
+        assertEquals(com.androidharness.app.automation.FeatureUsage.LOOP_STOP_START_MODEL_FOLLOW_UP, LoopStopSummary.loopStopPath(r, "a", "a", true))
+        assertEquals(com.androidharness.app.automation.FeatureUsage.LOOP_STOP_START_MODEL_NEW, LoopStopSummary.loopStopPath("output_loop_aborted", "a", "a", false))
+    }
 }

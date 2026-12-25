@@ -27,6 +27,19 @@ object LoopStopSummary {
     fun isLoopStop(reason: String?): Boolean = reason != null && reason in LOOP_REASONS
 
     /**
+     * 打ち切りで終わった回のモデルがどの道で決まったか（FeatureUsage の名前）。打ち切りでなければ null。
+     * 途中の切り替えで来た・自動継続の回の始めのモデル・新しく始めた回の始めのモデル、を分ける。
+     */
+    fun loopStopPath(reason: String?, startModel: String?, endModel: String?, followUp: Boolean): String? {
+        if (reason == null || LOOP_REASONS.none { it in reason }) return null
+        return when {
+            endModel != null && endModel != startModel -> com.androidharness.app.automation.FeatureUsage.LOOP_STOP_SWITCHED_MODEL
+            followUp -> com.androidharness.app.automation.FeatureUsage.LOOP_STOP_START_MODEL_FOLLOW_UP
+            else -> com.androidharness.app.automation.FeatureUsage.LOOP_STOP_START_MODEL_NEW
+        }
+    }
+
+    /**
      * 最後の利用者発言より後の流れを数える。
      * 例: 「AI返答12(ツール付2) ツール結果2(エラー1) ターン3 最多行x9: まず、…を確認します。」
      */

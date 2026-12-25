@@ -55,4 +55,8 @@ object FeatureUsage {
     const val TRANSIENT_REFUND = "transientRefund"
     // 「進行中」のまま残った作業を拾い直したときに再開の回数を返した回（12/25 10:35）
     const val ORPHAN_REFUND = "orphanRefund"
+    // 打ち切りで終わった回のモデルの決まり方（12/25 14:40：始めでは後回しにしているのに打ち切りが 1 つのモデルに偏る）
+    const val LOOP_STOP_SWITCHED_MODEL = "loopStopSwitchedModel"
+    const val LOOP_STOP_START_MODEL_FOLLOW_UP = "loopStopStartModelFollowUp"
+    const val LOOP_STOP_START_MODEL_NEW = "loopStopStartModelNew"
 }
