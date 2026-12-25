@@ -110,6 +110,7 @@ class ResultsReporter(
                 runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }.onSuccess { put("evaluation", it) }
                     .onFailure { put("evaluationError", kotlinx.serialization.json.JsonPrimitive(it.message.orEmpty().take(200))) }
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                runCatching { put("weaknessEffect", buildJsonArray { com.androidharness.app.automation.Discovery(app).weaknessEffect().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) }
                 put("goals", buildJsonArray {
                     val all = runCatching { dao.getAllWorkTasks() }.getOrDefault(emptyList())
                     for (g in all) {
