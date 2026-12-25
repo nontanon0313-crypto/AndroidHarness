@@ -110,8 +110,12 @@ object Predictor {
                 p.id to (rate - p.actual!!).let { d -> d * d }
             }
             val base = baseOf.values.sum() / rows.size
-            out += "$t$label：${rows.size} 件 ブライア ${"%.3f".format(brier)}（予測なし＝全体平均 ${"%.3f".format(base)}）" +
-                if (brier < base) " → 予測の方が良い" else " → 予測に価値なし" + if (rows.size < 20) "　※件数が少なく結論は出せない" else ""
+            // 12/26 利用者「予測しない方が成功率が高いと出ている」と読めた：比べる相手は「毎回、全体の平均と答える」だけの予測で、
+            // 予測をすると成功率が下がるという意味ではない。外れの大きさの比べ方と、目標（平均より 1 割以上小さい）をそのまま書く。
+            val gain = if (base > 0) (base - brier) / base * 100 else 0.0
+            out += "$t$label：${rows.size} 件 外れの大きさ ${"%.3f".format(brier)}（毎回平均と答えた場合 ${"%.3f".format(base)}・${if (gain >= 0) "%.0f%% 小さい".format(gain) else "%.0f%% 大きい".format(-gain)}）" +
+                (if (gain >= 10) " → 予測は役に立っている（目標達成：平均より 1 割以上小さい）" else if (gain > 0) " → 予測はわずかに当たっているが目標未達（平均より 1 割以上小さくする）"
+                 else " → 予測は役に立っていない（平均と答えるのと同じかそれ以下）") + if (rows.size < 20) "　※件数が少なく結論は出せない" else ""
             // 校正：予測の確率を 3 段に分けて、実際の割合と並べる
             val bins = rows.groupBy { ((it.predicted!! * 3).toInt()).coerceAtMost(2) }.toSortedMap()
             out += "  校正 " + bins.entries.joinToString(" / ") { (b, r) -> "予測 ${listOf("0〜33", "33〜67", "67〜100")[b]}%：実際 ${(r.count { it.actual == 1.0 } * 100 / r.size)}%（${r.size} 件）" }
@@ -141,7 +145,7 @@ object Predictor {
             val nb = r.sumOf { baseOf[it.id] ?: 0.0 } / r.size
             val avgP = r.sumOf { it.predicted!! } / r.size * 100
             val act = r.count { it.actual == 1.0 } * 100.0 / r.size
-            "$cat ${r.size} 件 ブライア ${"%.3f".format(b)}（予測なし ${"%.3f".format(nb)}）予測の平均 ${"%.0f".format(avgP)}%・実際 ${"%.0f".format(act)}%"
+            "$cat ${r.size} 件 外れ ${"%.3f".format(b)}（平均と答えた場合 ${"%.3f".format(nb)}）予測の平均 ${"%.0f".format(avgP)}%・実際 ${"%.0f".format(act)}%"
         }
         return "  種類別 " + parts.joinToString(" / ")
     }
