@@ -97,16 +97,19 @@ object Predictor {
             val label = if (method == METHOD) "" else "［${method}］"
             val brier = rows.sumOf { (it.predicted!! - it.actual!!).let { d -> d * d } } / rows.size
             // 比べる相手：予測の時点の全体平均（種類を区別しない単純な規則）
-            val base = rows.sumOf { p ->
+            val baseOf = rows.associate { p ->
                 val before = ex.filter { it.createdAt < p.madeAt }
                 val rate = if (before.isEmpty()) 0.5 else before.count { e -> if (t == "SUCCESS") e.outcome == "SUCCESS" else e.outcome == "SUCCESS" && e.verifyPassedFirst }.toDouble() / before.size
-                (rate - p.actual!!).let { d -> d * d }
-            } / rows.size
+                p.id to (rate - p.actual!!).let { d -> d * d }
+            }
+            val base = baseOf.values.sum() / rows.size
             out += "$t$label：${rows.size} 件 ブライア ${"%.3f".format(brier)}（予測なし＝全体平均 ${"%.3f".format(base)}）" +
                 if (brier < base) " → 予測の方が良い" else " → 予測に価値なし" + if (rows.size < 20) "　※件数が少なく結論は出せない" else ""
             // 校正：予測の確率を 3 段に分けて、実際の割合と並べる
             val bins = rows.groupBy { ((it.predicted!! * 3).toInt()).coerceAtMost(2) }.toSortedMap()
             out += "  校正 " + bins.entries.joinToString(" / ") { (b, r) -> "予測 ${listOf("0〜33", "33〜67", "67〜100")[b]}%：実際 ${(r.count { it.actual == 1.0 } * 100 / r.size)}%（${r.size} 件）" }
+            // 種類別の内訳（12/25 予測 v2 の原因調べ）：どの種類で外れが大きいか（件数・ブライア・予測なし・予測の平均・実際の割合）
+            if (method != METHOD) categoryBreakdown(rows, baseOf)?.let { out += it }
         }
         for (t in listOf("TOKENS", "MINUTES")) {
             for ((method, rows) in all.filter { it.target == t && it.low != null && it.high != null }.groupBy { it.method }) {
@@ -118,6 +121,22 @@ object Predictor {
         val none = dao.recentPredictions(4000).count { it.predicted == null && it.target == "SUCCESS" }
         if (none > 0) out += "根拠不足で予測しなかった作業 $none 件"
         return out
+    }
+
+    /** 予測の根拠の文から種類を取り出す（「…種類 CODE の …」）。 */
+    fun categoryOf(basis: String): String = Regex("種類 (\\S+) の").find(basis)?.groupValues?.get(1) ?: "不明"
+
+    /** 種類ごとの外れの内訳を 1 行にする（件数の多い順に 6 種類まで）。baseOf は予測の id → 予測なしの二乗誤差。 */
+    fun categoryBreakdown(rows: List<PredictionEntity>, baseOf: Map<String, Double>): String? {
+        if (rows.isEmpty()) return null
+        val parts = rows.groupBy { categoryOf(it.basis) }.entries.sortedByDescending { it.value.size }.take(6).map { (cat, r) ->
+            val b = r.sumOf { (it.predicted!! - it.actual!!).let { d -> d * d } } / r.size
+            val nb = r.sumOf { baseOf[it.id] ?: 0.0 } / r.size
+            val avgP = r.sumOf { it.predicted!! } / r.size * 100
+            val act = r.count { it.actual == 1.0 } * 100.0 / r.size
+            "$cat ${r.size} 件 ブライア ${"%.3f".format(b)}（予測なし ${"%.3f".format(nb)}）予測の平均 ${"%.0f".format(avgP)}%・実際 ${"%.0f".format(act)}%"
+        }
+        return "  種類別 " + parts.joinToString(" / ")
     }
 
     private val TARGETS = listOf("SUCCESS", "FIRST_PASS", "TOKENS", "MINUTES")

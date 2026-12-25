@@ -1,6 +1,7 @@
 package com.androidharness.app.automation
 
 import com.androidharness.app.data.db.ExperienceEntity
+import com.androidharness.app.data.db.PredictionEntity
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -27,5 +28,19 @@ class PredictorTest {
         // 件数が無い種類は全体の割合そのもの
         assertEquals(prior, Predictor.shrunkRate(recent, "NONE") { it.outcome == "SUCCESS" }, 1e-9)
         assertEquals(0.5, Predictor.shrunkRate(emptyList(), "X") { true }, 1e-9)
+    }
+
+    @Test fun categoryBreakdownByBasis() {
+        assertEquals("CODE", Predictor.categoryOf("直近 400 件のうち種類 CODE の 120 件を全体の割合へ縮めた（強さ 10）"))
+        assertEquals("DATA", Predictor.categoryOf("種類 DATA の過去 5 件（予測時点より前）"))
+        assertEquals("不明", Predictor.categoryOf("根拠不足"))
+        fun pr(i: Int, cat: String, p: Double, a: Double) = PredictionEntity(id = "p$i", taskId = "t$i", target = "SUCCESS", predicted = p,
+            low = null, high = null, basis = "直近 400 件のうち種類 $cat の 9 件", method = Predictor.METHOD_RATE, madeAt = 0L, actual = a, evaluatedAt = 1L)
+        val rows = listOf(pr(1, "CODE", 0.8, 1.0), pr(2, "CODE", 0.8, 0.0), pr(3, "DATA", 0.5, 1.0))
+        val line = Predictor.categoryBreakdown(rows, mapOf("p1" to 0.01, "p2" to 0.81, "p3" to 0.04))!!
+        // CODE は 2 件でブライア (0.04+0.64)/2=0.34・予測なし 0.41・予測の平均 80%・実際 50%
+        assert(line.startsWith("  種類別 CODE 2 件 ブライア 0.340（予測なし 0.410）予測の平均 80%・実際 50%")) { line }
+        assert(line.contains("DATA 1 件")) { line }
+        assertEquals(null, Predictor.categoryBreakdown(emptyList(), emptyMap()))
     }
 }
