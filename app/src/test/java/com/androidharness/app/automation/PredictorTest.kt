@@ -52,7 +52,7 @@ class PredictorTest {
         val rows = listOf(pr(1, "CODE", 0.8, 1.0), pr(2, "CODE", 0.8, 0.0), pr(3, "DATA", 0.5, 1.0))
         val line = Predictor.categoryBreakdown(rows, mapOf("p1" to 0.01, "p2" to 0.81, "p3" to 0.04))!!
         // CODE は 2 件でブライア (0.04+0.64)/2=0.34・予測なし 0.41・予測の平均 80%・実際 50%
-        assert(line.startsWith("  種類別 CODE 2 件 ブライア 0.340（予測なし 0.410）予測の平均 80%・実際 50%")) { line }
+        assert(line.startsWith("  種類別 CODE 2 件 外れ 0.340（平均と答えた場合 0.410）予測の平均 80%・実際 50%")) { line }
         assert(line.contains("DATA 1 件")) { line }
         assertEquals(null, Predictor.categoryBreakdown(emptyList(), emptyMap()))
     }
