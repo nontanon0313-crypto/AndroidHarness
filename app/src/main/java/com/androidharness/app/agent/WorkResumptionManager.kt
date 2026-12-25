@@ -351,6 +351,11 @@ class WorkResumptionManager(
                 .mapNotNull { t -> t.sessionId?.let { sid -> c.runManager.controls.flow(sid).value.provider?.id } }.toSet()
             val configured = (listOf(primary) + settings.fallbackPolicy.targets.mapNotNull { t ->
                 configs.firstOrNull { it.id == t.providerId && it.enabled }?.copy(model = t.model) }).distinctBy { it.id + "|" + it.model }
+            // 12/25：定期評価の多モデルの回は、決めたモデルで始める（休み中なら始めずに待つ）。
+            com.androidharness.app.automation.Bench.forcedModel(c.appContext, task)?.let { (fp, fm) ->
+                val cfg = configured.firstOrNull { it.id == fp && it.model == fm } ?: configs.firstOrNull { it.id == fp && it.enabled }?.copy(model = fm)
+                if (cfg != null) return@runCatching if (com.androidharness.app.llm.ModelCooldown.isCooling(fp, fm)) null else cfg
+            }
             val avoided = ModelAvoid.avoided(c.appContext, task.id)
             // 作業の種類ごとの成績で強さを測る（種類の記録が少なければ全体の強さに寄る）。
             val strength = runCatching { c.modelScout.strengthFor(com.androidharness.app.automation.ExperienceRecorder.categorize(task, emptySet())) }.getOrNull()

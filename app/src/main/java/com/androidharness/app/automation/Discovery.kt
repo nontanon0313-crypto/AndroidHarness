@@ -242,6 +242,7 @@ class Discovery(private val app: HarnessApp) {
         val dao = app.container.dao
         // 12/23：定期評価（決まった試験問題）を 1 日 1 回・版が変わったら登録する。
         runCatching { Bench.maybeSchedule(context, now) }
+        runCatching { Bench.maybeScheduleMulti(context, now) }
         val tasks = dao.getAllWorkTasks()
         // 本文を押せるようにした版で、承認待ちの中期目標の通知を 1 回だけ出し直す（12/19）。
         if (!prefs().getBoolean("reposted_v2", false)) {

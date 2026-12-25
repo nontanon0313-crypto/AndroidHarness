@@ -148,6 +148,72 @@ class Limiter:
             q.append(now); return True
         return False
 """,
+        "rx.py" to """def match(pattern: str, text: str) -> bool:
+    toks = []
+    for ch in pattern:
+        if ch in '*+?':
+            if not toks or toks[-1][1] is not None: raise ValueError('bad quantifier')
+            toks[-1] = (toks[-1][0], ch)
+        else:
+            toks.append((ch, None))
+    from functools import lru_cache
+    @lru_cache(None)
+    def m(i, j):
+        if i == len(toks): return j == len(text)
+        c, q = toks[i]
+        ok = j < len(text) and (c == '.' or c == text[j])
+        if q is None: return ok and m(i + 1, j + 1)
+        if q == '?': return m(i + 1, j) or (ok and m(i + 1, j + 1))
+        if q == '*': return m(i + 1, j) or (ok and m(i, j + 1))
+        if q == '+': return ok and (m(i + 1, j + 1) or m(i, j + 1))
+    return m(0, 0)
+""",
+        "jobs.py" to """from functools import lru_cache
+import bisect
+def best(jobs):
+    js = sorted(jobs, key=lambda j: (j[1], j[2], j[0]))
+    starts = [j[1] for j in js]
+    @lru_cache(None)
+    def f(i):
+        if i >= len(js): return (0, ())
+        skip = f(i + 1)
+        n, s, e, p = js[i]
+        k = bisect.bisect_left(starts, e, i + 1)
+        t = f(k); take = (t[0] + p, (n,) + t[1])
+        if take[0] != skip[0]: return take if take[0] > skip[0] else skip
+        return take if list(take[1]) < list(skip[1]) else skip
+    tot, names = f(0)
+    return (tot, list(names))
+""",
+        "sudoku.py" to """def solve(grid):
+    g = [row[:] for row in grid]
+    if len(g) != 9 or any(len(r) != 9 for r in g): return None
+    rows = [set() for _ in range(9)]; cols = [set() for _ in range(9)]; boxes = [set() for _ in range(9)]
+    empty = []
+    for r in range(9):
+        for c in range(9):
+            v = g[r][c]
+            if v == 0: empty.append((r, c)); continue
+            b = (r // 3) * 3 + c // 3
+            if not (1 <= v <= 9) or v in rows[r] or v in cols[c] or v in boxes[b]: return None
+            rows[r].add(v); cols[c].add(v); boxes[b].add(v)
+    def bt():
+        if not empty: return True
+        best_i, best_opts = None, None
+        for i, (r, c) in enumerate(empty):
+            opts = [v for v in range(1, 10) if v not in rows[r] and v not in cols[c] and v not in boxes[(r // 3) * 3 + c // 3]]
+            if best_opts is None or len(opts) < len(best_opts):
+                best_i, best_opts = i, opts
+                if not opts: return False
+        r, c = empty.pop(best_i); b = (r // 3) * 3 + c // 3
+        for v in best_opts:
+            g[r][c] = v; rows[r].add(v); cols[c].add(v); boxes[b].add(v)
+            if bt(): return True
+            rows[r].discard(v); cols[c].discard(v); boxes[b].discard(v)
+        g[r][c] = 0; empty.insert(best_i, (r, c))
+        return False
+    return g if bt() else None
+""",
         "stats_util.py" to """def moving_average(xs,n):
     if n<1: raise ValueError
     return [sum(xs[i:i+n])/n for i in range(len(xs)-n+1)] if len(xs)>=n else []
@@ -179,5 +245,13 @@ class Limiter:
             assertTrue("${p.key}: exit=$code $out", code != 0)
         }
         root.deleteRecursively()
+    }
+
+    @Test fun passAtKEstimates() {
+        org.junit.Assert.assertEquals(1.0, Bench.passAtK(3, 3, 1), 1e-9)
+        org.junit.Assert.assertEquals(0.0, Bench.passAtK(3, 0, 3), 1e-9)
+        org.junit.Assert.assertEquals(1.0 / 3, Bench.passAtK(3, 1, 1), 1e-9)
+        org.junit.Assert.assertEquals(1.0, Bench.passAtK(3, 1, 3), 1e-9)
+        org.junit.Assert.assertEquals(2.0 / 3, Bench.passAtK(3, 1, 2), 1e-9)
     }
 }

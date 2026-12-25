@@ -101,6 +101,19 @@ object Bench {
                 "t[0]=5; assert not L.allow('a'); t[0]=10.5; assert L.allow('a'); assert L.allow('a'); assert not L.allow('a'); " +
                 "t[0]=100; M=Limiter(1, 1, clock=lambda: t[0]); assert M.allow('k'); t[0]=100.5; assert not M.allow('k'); t[0]=101.5; assert M.allow('k'); print('BENCH-OK-'+'limit')")
         },
+        // 12/25 利用者の了承「どれだけハーネスを動かせば Claude と同じになるか」：難しさ 3 の 3 問（Claude でも差が出る程度）。
+        Problem("regex", "定期評価（難しさ 3）：簡単な正規表現の一致",
+            "rx.py に関数 match(pattern: str, text: str) -> bool を作る。pattern が text 全体に一致すれば True。使える記号は「.」（任意の 1 文字）、「*」（直前の 1 文字か「.」の 0 回以上）、「+」（1 回以上）、「?」（0 回か 1 回）だけで、ほかの文字はその文字自身に一致する。re モジュールは使わない。pattern の先頭が * + ? のような正しくない pattern は ValueError。", 3) { d ->
+            py(d, "rx", "T=__import__('unittest').TestCase(); assert match('a.c','abc') and not match('a.c','ac'); assert match('ab*c','ac') and match('ab*c','abbbc'); assert match('ab+c','abbc') and not match('ab+c','ac'); assert match('colou?r','color') and match('colou?r','colour') and not match('colou?r','colouur'); assert match('.*','') and match('.*x','abcx') and not match('a','aa'); assert match('a*a','aaa'); assert match('.+','z') and not match('.+',''); T.assertRaises(ValueError, match,'*a','a'); T.assertRaises(ValueError, match,'a**','a'); t0=__import__('time').time(); assert not match('a*'*20+'b','a'*40); assert __import__('time').time()-t0<5; src=open('$d/rx.py').read(); assert 'import re' not in src and 'from re' not in src; print('BENCH-OK-'+'regex')")
+        },
+        Problem("jobs", "定期評価（難しさ 3）：利益が最大になる仕事の組み合わせ",
+            "jobs.py に関数 best(jobs: list[tuple[str, int, int, int]]) -> tuple[int, list[str]] を作る。各要素は (名前, 開始, 終了, 利益)。時間の重ならない（終了と開始が同じ時刻なら重ならないとみなす）仕事の組み合わせのうち、利益の合計が最大のものを選び、(合計, 名前の一覧を開始時刻の順) を返す。合計が同じ組み合わせが複数あるときは、名前の一覧（開始時刻の順）を辞書順で比べて最も小さいものを返す。空なら (0, [])。", 3) { d ->
+            py(d, "jobs", "assert best([])==(0,[]); assert best([('a',1,3,5),('b',2,5,6),('c',3,6,5)])==(10,['a','c']); assert best([('x',0,10,7),('y',0,5,3),('z',5,10,4)])==(7,['x']); assert best([('b',0,1,1),('a',0,1,1)])==(1,['a']); assert best([('p',1,2,2),('q',2,3,2),('r',1,3,4)])==(4,['p','q']); print('BENCH-OK-'+'jobs')")
+        },
+        Problem("sudoku", "定期評価（難しさ 3）：数独を解く",
+            "sudoku.py に関数 solve(grid: list[list[int]]) -> list[list[int]] | None を作る。9×9 の数独（0 は空き）を解いた新しい盤を返す（元の盤は変えない）。解が無い・最初から矛盾している（同じ行・列・3×3 に同じ数字）なら None。解が複数あるときはどれか 1 つ。どんな盤でも 10 秒以内に答える。", 3) { d ->
+            py(d, "sudoku", "h=[[8,0,0,0,0,0,0,0,0],[0,0,3,6,0,0,0,0,0],[0,7,0,0,9,0,2,0,0],[0,5,0,0,0,7,0,0,0],[0,0,0,0,4,5,7,0,0],[0,0,0,1,0,0,0,3,0],[0,0,1,0,0,0,0,6,8],[0,0,8,5,0,0,0,1,0],[0,9,0,0,0,0,4,0,0]]; import time; t0=time.time(); r=solve(h); el=time.time()-t0; N=list(range(1,10)); assert r and all(sorted(x)==N for x in r) and all(sorted(c)==N for c in zip(*r)) and all(sorted(r[a+i][b+j] for i in range(3) for j in range(3))==N for a in (0,3,6) for b in (0,3,6)); assert all(h[i][j] in (0,r[i][j]) for i in range(9) for j in range(9)) and h[0][1]==0 and el<10; b=[x[:] for x in h]; b[0][1]=8; assert solve(b) is None; print('BENCH-OK-'+'sudoku')")
+        },
     )
 
     private fun prefs(c: Context) = c.getSharedPreferences("bench", Context.MODE_PRIVATE)
@@ -143,6 +156,69 @@ object Bench {
         ResumptionWorker.scheduleNow(context)
     }
 
+    /** 多モデルの回で、1 問を何個のモデルで解かせるか。 */
+    const val MULTI_K = 3
+    private const val MULTI_EVERY_MS = 48 * 60 * 60_000L
+
+    /**
+     * 12/25 利用者の了承「どれだけハーネスを動かせば Claude と同じパフォーマンスになるか（複数モデルを使ってよい）」：
+     * 2 日に 1 回、全問を [MULTI_K] 個の別々のモデル（別々の提供元から、切り替え先の並びの上から）で 1 回ずつ解かせ、
+     * 問題ごとに「k 個のモデルで試せば 1 つ以上合格する割合（pass@k）」を出す。回ごとに別のフォルダ（bench/<回>-<i>/）。
+     * どのモデルで始めるかは [forcedModel] で決め、普段の作業のモデル選びには関わらない。
+     */
+    suspend fun maybeScheduleMulti(context: Context, now: Long = System.currentTimeMillis()) {
+        val app = context.applicationContext as HarnessApp
+        val dao = app.container.dao
+        if (dao.getAllWorkTasks().any { it.id.startsWith(PREFIX) && it.progressState !in FINISHED }) return
+        val p = prefs(context)
+        if (now - p.getLong("last_multi", 0L) < MULTI_EVERY_MS || dao.getWorkTask(PARENT_ID) == null) return
+        val s = app.container.settings.settings.first()
+        val configs = app.container.providers.providers.first()
+        val picks = buildList {
+            val seen = HashSet<String>()
+            val order = (listOfNotNull(s.activeProviderId?.let { a -> s.activeModel?.let { a to it } }) + s.fallbackPolicy.targets.map { it.providerId to it.model }).distinct()
+            for ((pid, model) in order) {
+                if (size >= MULTI_K || pid in seen) continue
+                if (configs.none { it.id == pid && it.enabled } || app.container.providers.apiKey(pid).isNullOrBlank() && pid != com.androidharness.app.llm.HarnessProvider.ID) continue
+                if (com.androidharness.app.llm.ModelCooldown.isCooling(pid, model)) continue
+                seen += pid; add(pid to model)
+            }
+        }
+        if (picks.size < 2) return
+        val run = "m" + java.text.SimpleDateFormat("yyMMddHHmm", java.util.Locale.JAPAN).format(java.util.Date(now))
+        val force = p.edit()
+        for ((i, pm) in picks.withIndex()) for (pr in PROBLEMS) {
+            val dir = "bench/$run-$i"
+            val id = "$PREFIX$run-${pr.key}-$i"
+            val checks = buildJsonObject { put("checks", buildJsonArray {
+                add(buildJsonObject { put("type", "command"); put("command", pr.check(dir)); put("text", "BENCH-OK-${pr.key}") }) }) }
+            dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = PARENT_ID, phase = 9, title = pr.title + "（多モデル ${i + 1}）",
+                purpose = "定期評価の問題。作業フォルダの $dir/ に作る（他の場所は触らない）。${pr.spec}",
+                completionCondition = "$dir/ の中に作り、確認がすべて通ること", verificationMethod = checks.toString(),
+                progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, dependsOn = null, createdAt = now, updatedAt = now))
+            dao.upsertTaskMeta(TaskMetaEntity(id, KIND, KIND, 0.5, 0.3, 0.3, 0.1, null, now))
+            force.putString("force_$id", "${pm.first}|${pm.second}")
+        }
+        val runs = (p.getString("runs", "").orEmpty().split(',').filter { it.isNotBlank() } + "$run:${com.androidharness.app.BuildConfig.GIT_SHA}").takeLast(60)
+        force.putLong("last_multi", now).putString("runs", runs.joinToString(",")).putString("multi_models_$run", picks.joinToString(",") { "${it.first}|${it.second}" }).apply()
+        ResumptionWorker.scheduleNow(context)
+    }
+
+    /** 多モデルの回の問題なら、決めたモデル（提供元|モデル）を返す。作られて 12 時間たったら決めない（休み続けるモデルで止まらないよう）。 */
+    fun forcedModel(context: Context, task: WorkTaskEntity, now: Long = System.currentTimeMillis()): Pair<String, String>? {
+        if (!task.id.startsWith(PREFIX + "m") || now - task.createdAt > 12 * 60 * 60_000L) return null
+        val v = prefs(context).getString("force_${task.id}", null) ?: return null
+        return v.substringBefore('|') to v.substringAfter('|')
+    }
+
+    /** k 個で試して 1 つ以上合格する割合の不偏推定（n 個中 c 個合格）。 */
+    fun passAtK(n: Int, c: Int, k: Int): Double {
+        if (n - c < k) return 1.0
+        var r = 1.0
+        for (i in n - c + 1..n) r *= 1.0 - k.toDouble() / i
+        return 1.0 - r
+    }
+
     private val FINISHED = setOf(WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED)
 
     /** 回ごとの結果（書き戻し・ダッシュボード用）。数は実測（作業と確認の記録から数える）。 */
@@ -165,7 +241,25 @@ object Bench {
                     put("passed", passed); put("firstPass", firstPass); put("tokens", tokens)
                     put("minutesToPassAvg", if (minutes.isEmpty()) JsonPrimitive(null as String?) else JsonPrimitive(Math.round(minutes.average() * 10) / 10.0))
                     put("note", "作成から確認に合格するまでの分（待ち時間を含む）。合格＝確認用アプリの試験に通った数")
-                    put("detail", buildJsonArray { ts.sortedBy { it.id }.forEach { t -> add(JsonPrimitive("${t.id.substringAfterLast('-')}=${t.progressState}")) } })
+                    put("detail", buildJsonArray { ts.sortedBy { it.id }.forEach { t -> add(JsonPrimitive("${t.id.removePrefix(PREFIX + run + "-")}=${t.progressState}")) } })
+                    if (run.startsWith("m")) {
+                        // 多モデルの回：モデルごとの合格数と、問題ごとの pass@k（k=1..使ったモデルの数）。
+                        val models = prefs(context).getString("multi_models_$run", "").orEmpty().split(',').filter { it.isNotBlank() }
+                        put("models", buildJsonArray { models.withIndex().forEach { (i, m) -> add(buildJsonObject {
+                            put("model", m); put("passed", ts.count { it.id.endsWith("-$i") && it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED })
+                            put("finished", ts.count { it.id.endsWith("-$i") && it.progressState in FINISHED }) }) } })
+                        val byKey = ts.groupBy { it.id.removePrefix(PREFIX + run + "-").substringBeforeLast('-') }
+                        put("passAtK", buildJsonObject { for (k in 1..models.size.coerceAtLeast(1)) {
+                            val vals = byKey.values.filter { g -> g.all { it.progressState in FINISHED } }.map { g ->
+                                passAtK(g.size, g.count { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED }, k) }
+                            if (vals.isNotEmpty()) put("k$k", Math.round(vals.average() * 1000) / 10.0)
+                        } })
+                        put("levels", buildJsonObject { PROBLEMS.groupBy { it.level }.forEach { (lv, ps) ->
+                            val g = ps.mapNotNull { p -> byKey[p.key] }.filter { it.all { t -> t.progressState in FINISHED } }
+                            put("L$lv", "${g.count { x -> x.any { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED } }}/${g.size} 問（どれかのモデルで合格）") } })
+                    } else put("levels", buildJsonObject { PROBLEMS.groupBy { it.level }.forEach { (lv, ps) ->
+                        val g = ts.filter { t -> ps.any { t.id.endsWith("-" + it.key) } }
+                        put("L$lv", "${g.count { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED }}/${g.size}") } })
                 })
             }
         }
