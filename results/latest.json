@@ -1,9 +1,9 @@
 {
-    "generatedAt": "2026-12-25T20:00:28.362876+09:00",
+    "generatedAt": "2026-12-25T20:00:54.742362+09:00",
     "appSha": "77b61cc",
     "executorVersion": 5,
     "verifierVersion": 5,
-    "resumptionLastRun": 1798196410843,
+    "resumptionLastRun": 1798196432243,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1798011971405,
@@ -18,9 +18,9 @@
         "REVIEW: 1 件、成功 100%、初回合格 100%、平均 107435 トークン・54 分、失敗 []、モデル別 {scaledown/toolcall:free=1/1}"
     ],
     "experiences": 500,
-    "learned": 978,
+    "learned": 979,
     "health": {
-        "lastTick": 1798196426187,
+        "lastTick": 1798196452930,
         "lastClean": 1798179239507,
         "cleanSummary": "知識 15 件・知識の控え 21 件・やり直しの控え 9 件・診断ファイル 0 件を削除",
         "notes": [
@@ -285,7 +285,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798196429620,
+        "generatedAt": 1798196455670,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -550,37 +550,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 198227048,
-                        "n": 9435,
+                        "v": 198184233,
+                        "n": 9432,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 195531825,
-                        "n": 9435,
+                        "v": 195489529,
+                        "n": 9432,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 2695223,
-                        "n": 9435,
+                        "v": 2694704,
+                        "n": 9432,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
                         "v": 130227060,
-                        "n": 9237,
+                        "n": 9235,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 9435,
+                        "v": 9432,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 21009.8,
-                        "n": 9435,
+                        "v": 21011.9,
+                        "n": 9432,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -608,13 +608,13 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 467516.6,
+                        "v": 467415.6,
                         "n": 424,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "callsPerVerified": {
-                        "v": 22.3,
+                        "v": 22.2,
                         "n": 424,
                         "k": "実測",
                         "u": "回"
@@ -967,7 +967,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 9.6,
-                        "n": 250,
+                        "n": 251,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1102,7 +1102,7 @@
                             "大きすぎたので # 件に分割した（test_decision_world ・資源観測→行動→世界反映テスト追加・想定外行": 1,
                             "大きすぎたので # 件に分割した（知識注入誤適用メモ：骨組み・知識注入誤適用：集計方法の詰め・知識注入誤適用：仮説の絞り": 1
                         },
-                        "stalledRetryDue": 0,
+                        "stalledRetryDue": 2,
                         "stalledRunning": 0,
                         "stalledNoTask": 1
                     },
@@ -2978,7 +2978,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 6.2,
-                        "n": 945,
+                        "n": 946,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3113,7 +3113,7 @@
                             "大きすぎたので # 件に分割した（ci_report.py に末尾ステータ・末尾ステータス行の検証スクリプト作成・run": 1,
                             "大きすぎたので # 件に分割した（run_ci.sh にシェバン行を追加・CI OK 行を run_ci.sh に・ci": 1
                         },
-                        "stalledRetryDue": 0,
+                        "stalledRetryDue": 2,
                         "stalledRunning": 0,
                         "stalledNoTask": 36
                     },
@@ -5142,7 +5142,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.5,
-                        "n": 1338,
+                        "n": 1339,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5277,7 +5277,7 @@
                             "大きすぎたので # 件に分割した（ci_report.py に末尾ステータ・末尾ステータス行の検証スクリプト作成・run": 1,
                             "大きすぎたので # 件に分割した（run_ci.sh にシェバン行を追加・CI OK 行を run_ci.sh に・ci": 1
                         },
-                        "stalledRetryDue": 0,
+                        "stalledRetryDue": 2,
                         "stalledRunning": 0,
                         "stalledNoTask": 36
                     },
@@ -7313,7 +7313,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.5,
-                        "n": 1338,
+                        "n": 1339,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -7448,7 +7448,7 @@
                             "大きすぎたので # 件に分割した（ci_report.py に末尾ステータ・末尾ステータス行の検証スクリプト作成・run": 1,
                             "大きすぎたので # 件に分割した（run_ci.sh にシェバン行を追加・CI OK 行を run_ci.sh に・ci": 1
                         },
-                        "stalledRetryDue": 0,
+                        "stalledRetryDue": 2,
                         "stalledRunning": 0,
                         "stalledNoTask": 36
                     },
@@ -9484,7 +9484,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.5,
-                        "n": 1338,
+                        "n": 1339,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -9619,7 +9619,7 @@
                             "大きすぎたので # 件に分割した（ci_report.py に末尾ステータ・末尾ステータス行の検証スクリプト作成・run": 1,
                             "大きすぎたので # 件に分割した（run_ci.sh にシェバン行を追加・CI OK 行を run_ci.sh に・ci": 1
                         },
-                        "stalledRetryDue": 0,
+                        "stalledRetryDue": 2,
                         "stalledRunning": 0,
                         "stalledNoTask": 36
                     },
@@ -16406,7 +16406,7 @@
         "thinkingmachines/inkling-2-mini あと 6 分",
         "z-ai/glm-5.3-flash あと 6 分",
         "mimo-v2.6-flash:free あと 7 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 10 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 9 分",
         "openai/gpt-oss-120b あと 10 分",
         "nvidia/nemotron-3-ultra-550b-a55b:free あと 22 分",
         "openai/gpt-oss-20b あと 28 分",
@@ -16416,14 +16416,14 @@
         "mimo-v2.5:free あと 78 分",
         "@cf/ibm-granite/granite-4.0-h-micro あと 167 分",
         "@cf/zai-org/glm-4.7-flash あと 174 分",
-        "gemini-flash-lite-latest あと 175 分",
-        "gemini-3.5-flash-lite あと 175 分",
+        "gemini-flash-lite-latest あと 174 分",
+        "gemini-3.5-flash-lite あと 174 分",
         "gemini-3-flash-preview あと 180 分",
         "gemini-robotics-er-2-preview あと 181 分",
         "@cf/qwen/qwen3.8-27b あと 192 分",
         "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 196 分",
-        "openai/gpt-oss-safeguard-20b あと 224 分",
-        "gemini-4-hydrogen あと 232 分",
+        "openai/gpt-oss-safeguard-20b あと 223 分",
+        "gemini-4-hydrogen あと 231 分",
         "gemini-3.7-flash あと 232 分",
         "nemotron-3-ultra-550b-a55b:free あと 248 分",
         "gpt-oss-120b:free あと 248 分",
@@ -16431,7 +16431,7 @@
         "mistral-small-4-119b-2603:free あと 248 分",
         "gemini-3.5-flash あと 278 分",
         "gemini-3.1-flash-lite あと 278 分",
-        "gpt-6-luna あと 291 分",
+        "gpt-6-luna あと 290 分",
         "scaledown/toolcall:free あと 331 分",
         "@cf/openai/gpt-oss-20b あと 777 分",
         "@cf/meta/llama-4-scout-17b-16e-instruct あと 777 分",
@@ -16447,13 +16447,13 @@
         "google/gemma-4-26b-a4b-it:free あと 777 分",
         "liquid/lfm-3-1.7b:free あと 777 分",
         "@cf/daily-co/phonellm-mini-alpha-2 あと 777 分",
-        "google/gemma-4-31b-it:free あと 859 分",
+        "google/gemma-4-31b-it:free あと 858 分",
         "~recursive/flint-latest:free あと 860 分",
-        "google/gemma-4-31b-it あと 919 分",
+        "google/gemma-4-31b-it あと 918 分",
         "nvidia/nemotron-3.5-lightning-30b-a3b あと 949 分",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning あと 1218 分",
-        "gemini-3.6-flash あと 1241 分",
-        "gemini-helium あと 1253 分",
+        "gemini-3.6-flash あと 1240 分",
+        "gemini-helium あと 1252 分",
         "gemini-4-helium あと 1254 分"
     ],
     "featureUsage": {
@@ -16964,7 +16964,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798196591889,
+            "updatedAt": 1798196631900,
             "workspaceKind": "EXECUTOR",
             "models": "kilo-auto/free=66941/2, gemini-3.6-flash=12376/1, nvidia/nemotron-3.5-lightning-30b-a3b=91518/4, nvidia/nemotron-3.5-super-vl-120b-a12b=432285/15",
             "trace": "→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import os; print(len([f for f in os.listdir('.') if f.startswith('agent_log_')]))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"day 1 complete\\n{\\n  \\\"day\\\": 1,\\n  \\\"agent_count\\\": 5,\\n  \\\"total_acquired\\\": 32,\\n  \\\"tota〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"5\" [took 0.2s]\n→ shell {\\\"command\\\":\\\"python3 scenarios/run_one_day.py\\\"}\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import os; print(len([f for f in os.listdir('.') if f.startswith('agent_log_')]))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Loop finished\" [took 0.4s]\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"5\" [took 0.1s]\n→ read_file {\\\"path\\\":\\\"scenarios/run_one_day.py\\\"}\n← read_file 1\t#!/usr/bin/env python3 2\t\"\"\"統合テスト用の最小限のメインループ骨組み。 3\t 4\t既存の World, Resource, Agent モジュールを初期化し、 5\t空のティックループ（100回）を実行する。 6\t資源の配置やエージェントの行動は行わず、例外なくループが回り切ることを目的とする。 7\t\"\"\" 8\t 9\tfrom __future__ import an〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"scenarios/run_one_day.py\\\",\\\"content\\\":\\\"#!/usr/bin/env python3⏎\\\\\\\"\\\\\\\"\\\\\\\"シミュレーションを1日実行し、各エージェントの生活記録ファイルと⏎社会全体の資源統計を出力するスクリプト.\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎from __future__ import annotations⏎⏎import json⏎import os⏎import random⏎from pathlib 〔以下は記録係が省略〕\n← write_file Overwrote scenarios/run_one_day.py (2826 characters, 3166 bytes) [took 1.0s]\n→ shell {\\\"command\\\":\\\"python3 scenarios/run_one_day.py\\\"}\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import os; print(len([f for f in os.listdir('.') if f.startswith('agent_log_')]))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"day 1 complete\\n{\\n  \\\"day\\\": 1,\\n  \\\"agent_count\\\": 5,\\n  \\\"total_acquired\\\": 18,\\n  \\\"tota〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"5\" [took 0.1s]",
