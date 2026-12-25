@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-25T19:43:38.445119+09:00",
+    "generatedAt": "2026-12-25T19:44:11.811302+09:00",
     "appSha": "77b61cc",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 6 件、成功 83%、初回合格 83%、平均 32802 トークン・299 分、失敗 [VERIFICATION_FAILED×1, TASK_FAILED×1, OUTPUT_LOOP×1]、モデル別 {nvidia/nemotron-3.5-super-vl-120b-a12b=1/1, kilo-auto/free=0/1, thinkingmachines/inkling-2-mini=1/1}"
     ],
     "experiences": 500,
-    "learned": 972,
+    "learned": 973,
     "health": {
-        "lastTick": 1798195417104,
+        "lastTick": 1798195450549,
         "lastClean": 1798179239507,
         "cleanSummary": "知識 15 件・知識の控え 21 件・やり直しの控え 9 件・診断ファイル 0 件を削除",
         "notes": [
@@ -284,7 +284,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798195419133,
+        "generatedAt": 1798195452566,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -944,7 +944,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 9.7,
-                        "n": 244,
+                        "n": 245,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -1002,7 +1002,7 @@
                 },
                 "retries": {
                     "runs": {
-                        "v": 791,
+                        "v": 790,
                         "n": 540,
                         "k": "実測",
                         "u": "回"
@@ -1014,31 +1014,31 @@
                         "u": "回"
                     },
                     "tasksRetried": {
-                        "v": 170,
+                        "v": 169,
                         "n": 540,
                         "k": "実測",
                         "u": "件"
                     },
                     "retryRuns": {
-                        "v": 251,
-                        "n": 791,
+                        "v": 250,
+                        "n": 790,
                         "k": "実測",
                         "u": "回"
                     },
                     "retryTokens": {
-                        "v": 51138959,
-                        "n": 251,
+                        "v": 50828218,
+                        "n": 250,
                         "k": "集計",
                         "u": "トークン"
                     },
                     "retryMinutes": {
-                        "v": 1585.4088833333333,
-                        "n": 251,
+                        "v": 1581.5630166666667,
+                        "n": 250,
                         "k": "実測",
                         "u": "分"
                     },
                     "endings": {
-                        "paused": 107,
+                        "paused": 106,
                         "completed": 684
                     },
                     "successTokens": {
@@ -1141,9 +1141,9 @@
                     "providerLoad": {
                         "byOverlap": {
                             "0": {
-                                "runs": 236,
-                                "congestion": 16,
-                                "congestionRate": 6.8
+                                "runs": 235,
+                                "congestion": 15,
+                                "congestionRate": 6.4
                             },
                             "1": {
                                 "runs": 80,
@@ -1185,9 +1185,9 @@
                             },
                             {
                                 "provider": "Gemini",
-                                "runs": 56,
+                                "runs": 55,
                                 "peakConcurrent": 2,
-                                "congestion": 16,
+                                "congestion": 15,
                                 "congestionMinutes": 13
                             },
                             {
@@ -1213,7 +1213,7 @@
                             }
                         ],
                         "unknownProvider": 1,
-                        "providerFromModel": 16,
+                        "providerFromModel": 15,
                         "unknownByModel": [
                             {
                                 "model": "fastino/gliner2-pii",
@@ -1240,8 +1240,8 @@
                         },
                         {
                             "reason": "This model is currently experiencing high demand. Spikes in demand are usually t",
-                            "runs": 16,
-                            "tasks": 16,
+                            "runs": 15,
+                            "tasks": 15,
                             "minutes": 13,
                             "tokens": 28795
                         },
@@ -1317,8 +1317,8 @@
                         }
                     ],
                     "autonomousRecovery": {
-                        "v": 89.2,
-                        "n": 65,
+                        "v": 89.1,
+                        "n": 64,
                         "k": "実測",
                         "u": "%"
                     }
@@ -2125,33 +2125,33 @@
                 },
                 "parallel": {
                     "runMinutesTotal": {
-                        "v": 5466.859133333333,
-                        "n": 791,
+                        "v": 5466.380883333333,
+                        "n": 790,
                         "k": "実測",
                         "u": "分"
                     },
                     "wallMinutes": {
-                        "v": 864.63355,
-                        "n": 791,
+                        "v": 864.1553,
+                        "n": 790,
                         "k": "実測",
                         "u": "分"
                     },
                     "parallelFactor": {
-                        "v": 6.32,
-                        "n": 791,
+                        "v": 6.33,
+                        "n": 790,
                         "k": "実測",
                         "u": "倍"
                     },
                     "speedupEstimate": {
-                        "v": 6.32,
-                        "n": 791,
+                        "v": 6.33,
+                        "n": 790,
                         "k": "推定",
                         "u": "倍"
                     },
                     "speedupNote": "直列で動かしたら実行時間の合計だけかかったと仮定した推定（並列で遅くなった分・待ちは含まない）",
                     "dependencyViolations": {
                         "v": 0,
-                        "n": 791,
+                        "n": 790,
                         "k": "実測",
                         "u": "回"
                     },
@@ -2956,7 +2956,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 6.2,
-                        "n": 939,
+                        "n": 940,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -5121,7 +5121,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.5,
-                        "n": 1332,
+                        "n": 1333,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -7293,7 +7293,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.5,
-                        "n": 1332,
+                        "n": 1333,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -9465,7 +9465,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.5,
-                        "n": 1332,
+                        "n": 1333,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -15739,6 +15739,7 @@
         "k-10db9b98 ACTIVE PITFALL c=0.30 0/0 [CODE eval_logger eval_log.json] write_file 直後の確認は、`python3 src/eval_logger.py && cat src/eval_log.json` のようにモジュール実行と出力ファイルの中身表示を 1 つの shell で行うと、追記処理と実際の JSON 構造（score・timestamp 等のフィールド）を同時に検証でき、初回合格しやすい。"
     ],
     "retrievals": [
+        "auto-661ef3a7 結果=作業中 入れた=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-b16ad962:GOAL+LINK,k-e546a674:TRIAL 除外=種類が違う=9,矛盾で負け=213 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-b16ad962:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-f035a4bf:GOAL+LINK,k-bb7e7a24:GOAL+LINK,k-8360721e:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-32c792f9:GOAL+LINK,k-f0f3318f:KEYWORD+GOAL+LINK,k-9235b233:GOAL+LINK,k-9ab8e0ea:PROVEN+G",
         "auto-60a7306a 結果=作業中 入れた=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-7eff946c:GOAL+LINK,k-27f7a592:TRIAL 除外=種類が違う=4,矛盾で負け=217 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-b0a9f483:KEYWORD+GOAL+LINK,k-0b5dec51:KEYWORD+GOAL+LINK,k-465a8e06:KEYWORD+TEXT+GOAL+LINK,k-bf953e84:KEYWORD+GOAL+LINK,k-f49697d1:KEYWORD+GOAL+LINK,k-4b069881:KE",
         "auto-ff0c197c 結果=作業中 入れた=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-7eff946c:GOAL+LINK,k-b3a9290f:TRIAL 除外=種類が違う=4,矛盾で負け=217 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-b16ad962:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-67fbb1be:KEYWORD+GOAL+LINK,k-5874c234:KEYWORD+GOAL+LINK,k-bf953e84:KEYWORD+GOAL+LINK,k-f03",
         "auto-72ead447 結果=作業中 入れた=なし 除外=種類が違う=9,矛盾で負け=213,対照群=1 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-b16ad962:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-f035a4bf:GOAL+LINK,k-bb7e7a24:GOAL+LINK,k-8360721e:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-32c792f9:GOAL+LINK,k-9235b233:GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-b05a",
@@ -15747,8 +15748,7 @@
         "goalcheck-57228d9a-1 結果=作業中 入れた=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-b16ad962:GOAL+LINK,k-e546a674:TRIAL 除外=種類が違う=9,矛盾で負け=213 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-b16ad962:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-f035a4bf:GOAL+LINK,k-bb7e7a24:GOAL+LINK,k-8360721e:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-32c792f9:GOAL+LINK,k-9235b233:GOAL+LINK,k-9ab8e0ea:PROVEN+GOAL+LINK,k-16f2a6e9:GOAL+LINK",
         "auto-d07e4de9 結果=SUCCESS 入れた=なし 除外=種類が違う=7,矛盾で負け=213,対照群=1 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-b16ad962:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-f035a4bf:GOAL+LINK,k-bb7e7a24:GOAL+LINK,k-8360721e:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-32c792f9:GOAL+LINK,k-9235b233:GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-b05a",
         "auto-9764285e 結果=SUCCESS 入れた=なし 除外=種類が違う=7,矛盾で負け=213,対照群=1 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-b16ad962:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-f035a4bf:GOAL+LINK,k-bb7e7a24:GOAL+LINK,k-8360721e:GOAL+LINK,k-6813ec5b:GOAL+LINK,k-32c792f9:GOAL+LINK,k-9235b233:GOAL+LINK,k-16f2a6e9:GOAL+LINK,k-ad61c4b1:GOAL+LINK,k-b05a",
-        "goalcheck-873d7287-8 結果=作業中 入れた=k-c681d56c:KEYWORD+TEXT+GOAL,k-73ad47ea:KEYWORD+GOAL,k-7ef5a505:KEYWORD+GOAL,k-4f85d5d7:KEYWORD+GOAL+LINK,k-3bd39be6:TRIAL 除外=種類が違う=9,矛盾で負け=213 候補=k-c681d56c:KEYWORD+TEXT+GOAL,k-73ad47ea:KEYWORD+GOAL,k-7ef5a505:KEYWORD+GOAL,k-4f85d5d7:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-2d77852b:KEYWORD+GOAL+LINK,k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-ca32374d:KEYWORD+GOAL+LINK,k-d38aa92e:KEYWORD+GOAL,k-752e6282:K",
-        "auto-ff0c197c 結果=作業中 入れた=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-7eff946c:GOAL+LINK,k-a182b061:TRIAL 除外=種類が違う=4,矛盾で負け=217 候補=k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-a4eb9d47:KEYWORD+GOAL,k-7eff946c:GOAL+LINK,k-8c942c17:GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-277e8bbb:KEYWORD+GOAL+LINK,k-b16ad962:GOAL+LINK,k-56d00bc3:GOAL+LINK,k-67fbb1be:KEYWORD+GOAL+LINK,k-5874c234:KEYWORD+GOAL+LINK,k-bf953e84:KEYWORD+GOAL+LINK,k-f03"
+        "goalcheck-873d7287-8 結果=作業中 入れた=k-c681d56c:KEYWORD+TEXT+GOAL,k-73ad47ea:KEYWORD+GOAL,k-7ef5a505:KEYWORD+GOAL,k-4f85d5d7:KEYWORD+GOAL+LINK,k-3bd39be6:TRIAL 除外=種類が違う=9,矛盾で負け=213 候補=k-c681d56c:KEYWORD+TEXT+GOAL,k-73ad47ea:KEYWORD+GOAL,k-7ef5a505:KEYWORD+GOAL,k-4f85d5d7:KEYWORD+GOAL+LINK,k-16f2a6e9:KEYWORD+GOAL+LINK,k-2d77852b:KEYWORD+GOAL+LINK,k-f44ccd5d:GOAL+LINK,k-e7a127c5:GOAL+LINK,k-7fbc64e3:KEYWORD+GOAL+LINK,k-ca32374d:KEYWORD+GOAL+LINK,k-d38aa92e:KEYWORD+GOAL,k-752e6282:K"
     ],
     "experienceKnowledge": [
         "auto-b79264f2 SUCCESS first=false 89608tok 56分 k=k-f44ccd5d,k-e7a127c5,k-7eff946c,k-b16ad962,k-42cb601e",
@@ -16384,33 +16384,36 @@
         "google/gemma-4-31b-it 1331〜1349 分（1 回）"
     ],
     "cooling": [
+        "gemma-4-26b-a4b-it あと 0 分",
         "nvidia/nemotron-3.5-lightning-30b-a3b あと 3 分",
         "gpt-6-luna あと 5 分",
-        "deepseek-v4-flash:free あと 16 分",
-        "mimo-v2.5:free あと 16 分",
-        "nvidia/nemotron-3.5-super-vl:free あと 17 分",
+        "thinkingmachines/inkling-2-mini あと 7 分",
+        "z-ai/glm-5.3-flash あと 7 分",
+        "deepseek-v4-flash:free あと 15 分",
+        "mimo-v2.5:free あと 15 分",
+        "nvidia/nemotron-3.5-super-vl:free あと 16 分",
         "mimo-v2.6-flash:free あと 25 分",
-        "deepseek/deepseek-v4.1-flash-1214-free あと 28 分",
+        "deepseek/deepseek-v4.1-flash-1214-free あと 27 分",
         "openai/gpt-oss-120b あと 28 分",
-        "nvidia/nemotron-3-ultra-550b-a55b:free あと 41 分",
+        "nvidia/nemotron-3-ultra-550b-a55b:free あと 40 分",
         "openai/gpt-oss-20b あと 46 分",
-        "z-ai/glm-5.3-flash-free あと 56 分",
-        "qwen/qwen3.8-27b あと 90 分",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 185 分",
+        "z-ai/glm-5.3-flash-free あと 55 分",
+        "qwen/qwen3.8-27b あと 89 分",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 184 分",
         "@cf/zai-org/glm-4.7-flash あと 192 分",
-        "gemini-flash-lite-latest あと 193 分",
-        "gemini-3.5-flash-lite あと 193 分",
+        "gemini-flash-lite-latest あと 192 分",
+        "gemini-3.5-flash-lite あと 192 分",
         "gemini-3-flash-preview あと 198 分",
         "gemini-robotics-er-2-preview あと 199 分",
         "@cf/qwen/qwen3.8-27b あと 210 分",
         "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 214 分",
-        "openai/gpt-oss-safeguard-20b あと 242 分",
-        "gemini-4-hydrogen あと 250 分",
+        "openai/gpt-oss-safeguard-20b あと 241 分",
+        "gemini-4-hydrogen あと 249 分",
         "gemini-3.7-flash あと 250 分",
-        "nemotron-3-ultra-550b-a55b:free あと 266 分",
-        "gpt-oss-120b:free あと 266 分",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 266 分",
-        "mistral-small-4-119b-2603:free あと 266 分",
+        "nemotron-3-ultra-550b-a55b:free あと 265 分",
+        "gpt-oss-120b:free あと 265 分",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 265 分",
+        "mistral-small-4-119b-2603:free あと 265 分",
         "gemini-3.5-flash あと 296 分",
         "gemini-3.1-flash-lite あと 296 分",
         "scaledown/toolcall:free あと 349 分",
@@ -16428,14 +16431,14 @@
         "google/gemma-4-26b-a4b-it:free あと 795 分",
         "liquid/lfm-3-1.7b:free あと 795 分",
         "@cf/daily-co/phonellm-mini-alpha-2 あと 795 分",
-        "google/gemma-4-31b-it:free あと 877 分",
+        "google/gemma-4-31b-it:free あと 876 分",
         "~recursive/flint-latest:free あと 878 分",
-        "google/gemma-4-31b-it あと 937 分",
-        "nvidia/nemotron-3.5-lightning-30b-a3b あと 968 分",
+        "google/gemma-4-31b-it あと 936 分",
+        "nvidia/nemotron-3.5-lightning-30b-a3b あと 967 分",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning あと 1236 分",
-        "gemini-3.6-flash あと 1259 分",
-        "gemini-helium あと 1271 分",
-        "gemini-4-helium あと 1272 分"
+        "gemini-3.6-flash あと 1258 分",
+        "gemini-helium あと 1270 分",
+        "gemini-4-helium あと 1271 分"
     ],
     "featureUsage": {
         "freshShellTruncated": "257 回・最後 12/25 18:55",
@@ -16945,10 +16948,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798195517108,
+            "updatedAt": 1798195557115,
             "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
+            "models": "nvidia/nemotron-3.5-super-vl-120b-a12b=10623/1",
+            "trace": "→ list_dir {\\\"path\\\":\\\".\\\"}\n← list_dir .git/ .github/ .harness/ .harness-scratch/ __pycache__/ agent_step_wrapper/ agents/ ah-repo/ ai/ another_dir/ artifacts/ bus/ checks/ ci/ config/ core/ coverage_html/ dashboards/ data/ demos/ design/ 〔以下は記録係が省略〕",
             "children": [],
             "verifications": [],
             "errors": []
