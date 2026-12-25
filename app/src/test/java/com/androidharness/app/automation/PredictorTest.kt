@@ -30,6 +30,19 @@ class PredictorTest {
         assertEquals(0.5, Predictor.shrunkRate(emptyList(), "X") { true }, 1e-9)
     }
 
+    @Test fun startCategoryIgnoresToolsUsed() {
+        // 経験の種類は道具で CODE になっても、始める前の種類は題名だけで決まる（v3）
+        val e = ex(1, "CODE", true).copy(title = "振り返りの要約を作る")
+        assertEquals("OTHER", ExperienceRecorder.startCategory(e.taskId, e.title))
+        assertEquals("CODE", ExperienceRecorder.startCategory("t", "run_ci.py を直す"))
+        assertEquals("REVIEW", ExperienceRecorder.startCategory("review-pr-3", "x"))
+        // catOf で数え方を変えられる：経験の種類では OTHER 0 件（全体の割合）、始める前の種類では OTHER 1/1
+        val recent = listOf(e, ex(2, "CODE", false).copy(title = "a.py を直す"))
+        val startOf = { x: ExperienceEntity -> ExperienceRecorder.startCategory(x.taskId, x.title) }
+        assertEquals(0.5, Predictor.shrunkRate(recent, "OTHER") { it.outcome == "SUCCESS" }, 1e-9)
+        assertEquals((1 + Predictor.SHRINK_M * 0.5) / (1 + Predictor.SHRINK_M), Predictor.shrunkRate(recent, "OTHER", startOf) { it.outcome == "SUCCESS" }, 1e-9)
+    }
+
     @Test fun categoryBreakdownByBasis() {
         assertEquals("CODE", Predictor.categoryOf("直近 400 件のうち種類 CODE の 120 件を全体の割合へ縮めた（強さ 10）"))
         assertEquals("DATA", Predictor.categoryOf("種類 DATA の過去 5 件（予測時点より前）"))

@@ -17,7 +17,9 @@ import com.androidharness.app.data.db.WorkTaskEntity
 object Predictor {
     const val METHOD = "種類別の過去の割合 v1"
     /** 成功・初回合格の方式（12/25）：v1 は全期間の種類別の割合で、成功率が上がった今は低く出すぎた（予測 33〜67% の実際が 91%）。 */
-    const val METHOD_RATE = "直近の種類別割合を全体で縮める v2"
+    const val METHOD_RATE = "始める前の種類で直近の割合を縮める v3"
+    /** v2（12/25 03:35〜）：経験の種類（使った道具で決まる）で割合を出し、OTHER で予測 79%・実際 57% と外れた。評価の表示のため名前だけ残す。 */
+    const val METHOD_RATE_V2 = "直近の種類別割合を全体で縮める v2"
     /** トークン・時間の範囲の方式（12/25）：v1 は全期間の種類別で、時間の範囲（25〜75%）に 66% が入り広すぎた。 */
     const val METHOD_RANGE = "直近の種類別の範囲 v2"
     /** 範囲を作る同じ種類の直近の経験の数（新しい順）。 */
@@ -29,10 +31,11 @@ object Predictor {
     const val SHRINK_M = 10.0
 
     /** 直近の経験での種類別の割合を、直近の全体の割合へ縮めた確率。recent は新しい順でなくてよい。 */
-    fun shrunkRate(recent: List<ExperienceEntity>, cat: String, hit: (ExperienceEntity) -> Boolean): Double {
+    fun shrunkRate(recent: List<ExperienceEntity>, cat: String, catOf: (ExperienceEntity) -> String = { it.category },
+                   hit: (ExperienceEntity) -> Boolean): Double {
         if (recent.isEmpty()) return 0.5
         val prior = recent.count(hit).toDouble() / recent.size
-        val same = recent.filter { it.category == cat }
+        val same = recent.filter { catOf(it) == cat }
         return (same.count(hit) + SHRINK_M * prior) / (same.size + SHRINK_M)
     }
 
@@ -55,9 +58,12 @@ object Predictor {
         val guarded = runCatching { dao.guardEventsSince(0L).mapNotNull { it.taskId }.toSet() }.getOrDefault(emptySet())
         for (r in RISKS) dao.insertPrediction(row("RISK_$r", same.count { occurred(r, it, guarded) }.toDouble() / n, null, null, basis))
         val recent = past.take(RECENT_N) // recentExperiences は新しい順
-        val rateBasis = "直近 ${recent.size} 件のうち種類 $cat の ${recent.count { it.category == cat }} 件を全体の割合へ縮めた（強さ ${SHRINK_M.toInt()}）"
-        dao.insertPrediction(row("SUCCESS", shrunkRate(recent, cat) { it.outcome == "SUCCESS" }, null, null, rateBasis, METHOD_RATE))
-        dao.insertPrediction(row("FIRST_PASS", shrunkRate(recent, cat) { it.outcome == "SUCCESS" && it.verifyPassedFirst }, null, null, rateBasis, METHOD_RATE))
+        // 確率は始める前の種類（題名だけ）で、今の作業と過去の経験を同じ規則に当てて数える（v3）。
+        val startCat = ExperienceRecorder.startCategory(task.id, task.title)
+        val startOf = { e: ExperienceEntity -> ExperienceRecorder.startCategory(e.taskId, e.title) }
+        val rateBasis = "直近 ${recent.size} 件のうち種類 $startCat の ${recent.count { startOf(it) == startCat }} 件を全体の割合へ縮めた（始める前の種類・強さ ${SHRINK_M.toInt()}）"
+        dao.insertPrediction(row("SUCCESS", shrunkRate(recent, startCat, startOf) { it.outcome == "SUCCESS" }, null, null, rateBasis, METHOD_RATE))
+        dao.insertPrediction(row("FIRST_PASS", shrunkRate(recent, startCat, startOf) { it.outcome == "SUCCESS" && it.verifyPassedFirst }, null, null, rateBasis, METHOD_RATE))
         // 範囲は同じ種類の直近 RANGE_N 件だけで作る（past は新しい順）。今の作業の大きさに近い分布で範囲を狭める。
         val sameRecent = same.take(RANGE_N)
         val rangeBasis = "種類 $cat の直近 ${sameRecent.size} 件（全 $n 件・予測時点より前）"

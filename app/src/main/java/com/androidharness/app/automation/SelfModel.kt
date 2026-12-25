@@ -146,10 +146,19 @@ class ExperienceRecorder(private val dao: HarnessDao) {
         }
 
         /** 題名・目的・使った道具から、作業の種類を決める（決まった規則。モデルは使わない）。 */
-        fun categorize(t: WorkTaskEntity, tools: Set<String>): String {
-            val text = (t.title + " " + t.purpose.orEmpty()).lowercase()
+        fun categorize(t: WorkTaskEntity, tools: Set<String>): String = categorizeText(t.id, t.title, t.title + " " + t.purpose.orEmpty(), tools)
+
+        /**
+         * 始める前に分かる題名だけで決めた種類（12/25 予測 v3）。経験の種類は使った道具でも決まる（書いたら CODE）ため、
+         * 始める前の種類（道具なし）と食い違い、予測で OTHER と見た作業に「道具を使わずに終わった OTHER の経験」の割合を当てていた。
+         * 経験には目的が残っていないので、今の作業も過去の経験も題名（先頭 120 文字）だけで同じ規則に当てる。
+         */
+        fun startCategory(id: String, title: String): String = categorizeText(id, title, title.take(120), emptySet())
+
+        private fun categorizeText(id: String, title: String, raw: String, tools: Set<String>): String {
+            val text = raw.lowercase()
             return when {
-                t.id.startsWith("review-pr-") || "レビュー" in t.title -> "REVIEW"
+                id.startsWith("review-pr-") || "レビュー" in title -> "REVIEW"
                 "research_collect" in tools || "調査" in text || "research" in text -> "RESEARCH"
                 "make_dashboard" in tools || "集計" in text || "dashboard" in text || "csv" in text -> "DATA"
                 tools.any { it.startsWith("isolated_git") || it.startsWith("git_") } || "git" in text || "push" in text -> "GIT"
