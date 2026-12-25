@@ -150,6 +150,15 @@ class EvaluationTest {
         assertEquals("50.0", r.at("top20Rate").v()); assertEquals("2.5", r.at("top20Lift").v())
     }
 
+    @Test fun riskByMethodSplitsOldAndNew() {
+        fun p(id: String, pr: Double, a: Double, m: String) = PredictionEntity("p$id", id, "RISK_OUTPUT_LOOP", pr, null, null, "b", m, now - 100, a, now - 10)
+        val ps = (1..5).map { p("o$it", 0.1, if (it == 1) 1.0 else 0.0, "v1") } + (1..5).map { p("n$it", if (it == 1) 0.4 else 0.05, if (it == 1) 1.0 else 0.0, "v3") }
+        val r = Evaluation.risk(ps)["OUTPUT_LOOP"]!!.jsonObject
+        assertEquals("1", r.at("byMethod", "v1", "occurred").v()); assertEquals("1", r.at("byMethod", "v3", "occurred").v())
+        // v3 は上位 1 件が起きた作業：上位の発生 100%・全体 20% → 5 倍
+        assertEquals("5.0", r.at("byMethod", "v3", "top20Lift").v())
+    }
+
     @Test fun taskSizeComparesBigAndNormalTasks() {
         fun task(id: String, title: String) = com.androidharness.app.data.db.WorkTaskEntity(id = id, title = title, progressState = "完了", createdAt = 0, updatedAt = 0,
             verificationMethod = """{"checks":[{"type":"file_exists","path":"a.py"},{"type":"command","command":"python3 a.py"}]}""")

@@ -583,6 +583,20 @@ object Evaluation {
     /** リスク予測の段（0〜10%・10〜25%・25% 以上）。 */
     val RISK_BANDS = listOf("0-10" to 0.0.rangeUntil(0.10), "10-25" to 0.10.rangeUntil(0.25), "25-100" to 0.25.rangeUntil(1.0001))
 
+    /** リスク予測の組の採点（件数・起きた数・ブライア・予測なしとの差 skill・上位 20% の lift）。 */
+    fun riskScore(xs: List<PredictionEntity>) = buildJsonObject {
+        val occurred = xs.count { it.actual == 1.0 }
+        val base = if (xs.isEmpty()) 0.0 else occurred.toDouble() / xs.size
+        val brier = xs.map { (it.predicted!! - it.actual!!).let { d -> d * d } }.average()
+        val baseBrier = xs.map { (base - it.actual!!).let { d -> d * d } }.average()
+        put("occurred", metric(occurred, xs.size, "実測", "件"))
+        put("brier", metric(Math.round(brier * 1000) / 1000.0, xs.size, "実測"))
+        put("skill", metric(if (baseBrier == 0.0) null else Math.round((1 - brier / baseBrier) * 1000) / 1000.0, xs.size, if (baseBrier == 0.0) "評価不能" else "集計"))
+        val top = xs.sortedByDescending { it.predicted!! }.take(maxOf(1, xs.size / 5))
+        put("top20Lift", if (occurred == 0) metric(null, xs.size, "評価不能")
+            else metric(Math.round(top.count { it.actual == 1.0 }.toDouble() / top.size / base * 100) / 100.0, top.size, "集計", "倍"))
+    }
+
     fun risk(ps: List<PredictionEntity>) = buildJsonObject {
         var any = false
         for (r in Predictor.RISKS) {
@@ -617,6 +631,10 @@ object Evaluation {
                 put("top20Rate", rate(top.count { it.actual == 1.0 }, top.size, "実測"))
                 put("top20Lift", if (occurred == 0) metric(null, xs.size, "評価不能")
                     else metric(Math.round(topRate / (occurred.toDouble() / xs.size) * 100) / 100.0, top.size, "集計", "倍"))
+                // 12/25 19:35：リスクの予測を v3 に変えたので、方式ごとの件数・ブライア・skill・上位 20% の lift を並べて前後を比べる。
+                put("byMethod", buildJsonObject {
+                    for ((m, ys) in xs.groupBy { it.method }) put(m, riskScore(ys))
+                })
             })
         }
         put("mitigation", metric(null, null, "未取得"))

@@ -53,15 +53,16 @@ object Predictor {
             for (t in TARGETS + RISKS.map { "RISK_$it" }) dao.insertPrediction(row(t, null, null, null, "根拠不足：$basis"))
             return
         }
-        // リスク予測（12/22 評価基盤 2.3）：種類ごとに、過去の同じ種類の作業でその問題が起きた割合を確率として出す。
-        // 確率で出してブライアスコアで採点するので、何でも「起きる」と言うと誤警告で点が下がる（列挙して得をしない）。
-        val guarded = runCatching { dao.guardEventsSince(0L).mapNotNull { it.taskId }.toSet() }.getOrDefault(emptySet())
-        for (r in RISKS) dao.insertPrediction(row("RISK_$r", same.count { occurred(r, it, guarded) }.toDouble() / n, null, null, basis))
         val recent = past.take(RECENT_N) // recentExperiences は新しい順
         // 確率は始める前の種類（題名だけ）で、今の作業と過去の経験を同じ規則に当てて数える（v3）。
         val startCat = ExperienceRecorder.startCategory(task.id, task.title)
         val startOf = { e: ExperienceEntity -> ExperienceRecorder.startCategory(e.taskId, e.title) }
         val rateBasis = "直近 ${recent.size} 件のうち種類 $startCat の ${recent.count { startOf(it) == startCat }} 件を全体の割合へ縮めた（始める前の種類・強さ ${SHRINK_M.toInt()}）"
+        // リスク予測（12/22 評価基盤 2.3）：確率で出してブライアスコアで採点するので、何でも「起きる」と言うと誤警告で点が下がる。
+        // 12/25 19:35（P3 の子 2）：v1 は今の作業を道具なしの種類で、過去を道具で決まる種類で数えていた（種類が食い違う）うえ全期間の割合で、
+        // 予測の上位 20% の発生率が全体の 0.84〜1.29 倍しかなく対策を当てる閾値が無かった。成功と同じ v3（始める前の種類・直近 400 件を全体へ縮める）にそろえる。
+        val guarded = runCatching { dao.guardEventsSince(0L).mapNotNull { it.taskId }.toSet() }.getOrDefault(emptySet())
+        for (r in RISKS) dao.insertPrediction(row("RISK_$r", shrunkRate(recent, startCat, startOf) { occurred(r, it, guarded) }, null, null, rateBasis, METHOD_RATE))
         dao.insertPrediction(row("SUCCESS", shrunkRate(recent, startCat, startOf) { it.outcome == "SUCCESS" }, null, null, rateBasis, METHOD_RATE))
         dao.insertPrediction(row("FIRST_PASS", shrunkRate(recent, startCat, startOf) { it.outcome == "SUCCESS" && it.verifyPassedFirst }, null, null, rateBasis, METHOD_RATE))
         // 範囲は同じ種類の直近 RANGE_N 件だけで作る（past は新しい順）。今の作業の大きさに近い分布で範囲を狭める。
