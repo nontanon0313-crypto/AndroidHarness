@@ -40,6 +40,21 @@ object TransientRefund {
         return true
     }
 
+    /**
+     * 12/25 10:35 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」45 作業の前の止まり方で、
+     * 「実行が終わったのに『進行中』のまま残っていた」が 11 回（再発の原因でも 19 作業）。これはハーネスの状態の
+     * 書き残しで、作業の中身の失敗ではないのに、拾い直すときに再開の回数を返していなかった（プロセスの再起動で
+     * 残ったものは起動時に返している）。同じ [MAX_REFUNDS] の枠で 1 つ返す。
+     */
+    fun takeOrphan(c: Context, taskId: String): Boolean {
+        val p = prefs(c)
+        val n = p.getInt(taskId, 0)
+        if (n >= MAX_REFUNDS) return false
+        p.edit().putInt(taskId, n + 1).apply()
+        com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.ORPHAN_REFUND)
+        return true
+    }
+
     fun clear(c: Context, taskId: String) {
         runCatching { prefs(c).edit().remove(taskId).apply() }
     }

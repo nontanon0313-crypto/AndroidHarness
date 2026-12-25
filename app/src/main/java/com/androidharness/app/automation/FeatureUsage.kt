@@ -53,4 +53,6 @@ object FeatureUsage {
     const val MODEL_LOOP_PRONE_KEPT = "modelLoopProneKept"
     // 一時的な止まり（混雑・通信・実行用アプリの応答なし・空の返答）で再開の回数を返した（12/25）
     const val TRANSIENT_REFUND = "transientRefund"
+    // 「進行中」のまま残った作業を拾い直したときに再開の回数を返した回（12/25 10:35）
+    const val ORPHAN_REFUND = "orphanRefund"
 }

@@ -602,6 +602,11 @@ private class ContainerDeps(private val c: AppContainer) : WorkResumptionDeps {
             .onEach { t ->
                 c.workTimeline.setWorkTaskInterruptionReason(t.id, "実行が終わったのに「進行中」のまま残っていたため中断に戻した")
                 c.workTimeline.updateWorkTaskProgress(t.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                // 状態の書き残しは作業の失敗ではないので、その回の再開の回数を返す（同じ作業で上限あり）。
+                runCatching {
+                    val n = c.workTimeline.getResumptionAttemptCount(t.id)
+                    if (n > 0 && TransientRefund.takeOrphan(c.appContext, t.id)) c.workTimeline.saveResumptionAttemptCount(t.id, n - 1)
+                }
             }
             .map { it.id }
     override suspend fun parentsWithActiveChildren(): Set<String> = c.workTimeline.getUnfinishedWorkTasks()
