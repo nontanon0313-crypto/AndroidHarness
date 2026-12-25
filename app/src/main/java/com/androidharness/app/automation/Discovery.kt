@@ -586,8 +586,9 @@ class Discovery(private val app: HarnessApp) {
             .groupBy { (it.reason ?: "理由なし").replace(Regex("\\d+"), "#").take(60) }.entries.sortedByDescending { it.value.size }.take(5)
             .map { (k, v) -> "中断：$k ${v.size} 回" }
         val firstPass = if (ex.isEmpty()) null else 100 * ex.count { it.outcome == "SUCCESS" && it.verifyPassedFirst } / ex.size
-        if (fails.isEmpty() && pauses.isEmpty()) return ""
+        if (fails.isEmpty() && pauses.isEmpty()) { FeatureUsage.hit(FeatureUsage.WEAKNESS_BRIEF_EMPTY); return "" }
         prefs().edit().putLong("weakness_brief_at", System.currentTimeMillis()).apply()
+        FeatureUsage.hit(FeatureUsage.WEAKNESS_BRIEF_GIVEN)
         return "# 今の弱点（直近 24 時間の記録。新しい中期目標・学習・自己改善の作業は、これを減らすものを優先する）\n" +
             (firstPass?.let { "- 1 回目で合格した作業の割合 約 $it%\n" } ?: "") + (fails + pauses).joinToString("\n") { "- $it" } + "\n\n"
     }
