@@ -112,11 +112,34 @@ object CompletionVerifier {
         val run = runCatching { runCommand(command) }.getOrElse { return "実行に失敗しました: ${it.message.orEmpty().take(200)}" }
         val tail = run.output.takeLast(COMMAND_OUTPUT_TAIL)
         return when {
-            !run.ok -> "コマンドが失敗しました: ${executorPathHint(run.output)}$tail"
+            !run.ok -> "コマンドが失敗しました: ${executorPathHint(run.output)}${failureKeyLines(run.output, tail)}$tail"
             !check.text.isNullOrEmpty() && !run.output.contains(check.text) -> "出力に「${check.text}」を含みません: $tail"
             else -> null
         }
     }
+
+    /**
+     * 失敗したコマンドの出力全体から、どの試験がなぜ落ちたかの要点の行（FAIL:・ERROR:・Ran N tests・FAILED・〜Error: など）を拾い、
+     * 末尾 [COMMAND_OUTPUT_TAIL] 字に無いものだけを「要点: … / 末尾: 」の形で返す。判定は変えない（文だけ）。
+     * 12/26 goalcheck-e473cc7d：「python3 -m unittest discover -v 2>&1」が 11 回不合格。unittest の結果と要約は stderr に
+     * すぐ出るが、試験の中の print（stdout）は終わりにまとめて出るため、末尾 300 字は print と購読者の誤りの記録だけで、
+     * 落ちた試験の名前も理由も渡っていなかった。
+     */
+    internal fun failureKeyLines(output: String, tail: String): String {
+        val lines = output.replace("\\r\\n", "\n").replace("\\n", "\n").lines().map { it.trim() }
+        val picked = lines.filter { l -> l.isNotEmpty() && l !in tail && KEY_LINE.containsMatchIn(l) }
+            .distinct()
+            .take(KEY_LINES_MAX)
+        if (picked.isEmpty()) return ""
+        return "要点: " + picked.joinToString(" / ") { it.take(160) }.take(KEY_LINES_CHARS) + " / 末尾: "
+    }
+
+    private val KEY_LINE = Regex(
+        "^(FAIL|ERROR): |^Ran \\d+ tests? |^FAILED( |\\(|$)|^OK( \\(|$)|^[A-Za-z_.]*(Error|Exception|Failure)(: |$)|" +
+            "^E {2,}|^=+ .*\\b(failed|passed|error|errors)\\b",
+    )
+    private const val KEY_LINES_MAX = 8
+    private const val KEY_LINES_CHARS = 500
 
     /**
      * 確認用アプリの出力に実行用アプリの道具の場所が出ていれば、直書きを直す案内を返す。

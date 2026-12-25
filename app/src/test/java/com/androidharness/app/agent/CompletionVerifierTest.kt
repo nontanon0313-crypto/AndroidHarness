@@ -131,6 +131,24 @@ class CompletionVerifierTest {
     }
 
     @Test
+    fun 失敗した試験の要点が末尾に無ければ前に付ける() = kotlinx.coroutines.runBlocking {
+        val noise = (1..20).joinToString("\n") { "EventBus handler error: event='emotion_changed' handler='faulty_subscriber' RuntimeError: boom" }
+        val out = "exit code: 1\ntest_a (test_x.T) ... ok\ntest_b (test_x.T) ... ERROR\n" +
+            "======================================================================\nERROR: test_b (test_x.T)\n" +
+            "Traceback (most recent call last):\n  File \"tests/test_x.py\", line 9, in test_b\nKeyError: 'mood'\n" +
+            "Ran 2 tests in 0.010s\n\nFAILED (errors=1)\n" + noise + "\nResult: {'for': 4}"
+        val r = CompletionVerifier.verifyWithCommands(cmdSpec("python3 -m unittest discover -v 2>&1", "OK"), { null }) {
+            VerificationCommandRun(false, out)
+        }
+        org.junit.Assert.assertFalse(r.passed)
+        val s = r.summary()
+        org.junit.Assert.assertTrue(s, s.contains("要点: ERROR: test_b (test_x.T) / KeyError: 'mood' / Ran 2 tests in 0.010s / FAILED (errors=1) / 末尾: "))
+        org.junit.Assert.assertTrue(s, s.endsWith("Result: {'for': 4}）"))
+        org.junit.Assert.assertEquals("", CompletionVerifier.failureKeyLines("exit code: 1\nFAILED (errors=1)", "exit code: 1\nFAILED (errors=1)"))
+        org.junit.Assert.assertEquals("", CompletionVerifier.failureKeyLines("exit code: 1\nnothing here", ""))
+    }
+
+    @Test
     fun 実行環境がなければコマンドの確認は不合格() = kotlinx.coroutines.runBlocking {
         org.junit.Assert.assertFalse(CompletionVerifier.verifyWithCommands(cmdSpec("true"), { null }, null).passed)
         org.junit.Assert.assertFalse(CompletionVerifier.verify(cmdSpec("true")) { null }.passed)
