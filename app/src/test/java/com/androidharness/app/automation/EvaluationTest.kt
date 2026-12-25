@@ -159,6 +159,15 @@ class EvaluationTest {
         assertEquals("5.0", r.at("byMethod", "v3", "top20Lift").v())
     }
 
+    @Test fun riskFeaturesShowLiftByModel() {
+        fun e(id: String, model: String, loop: Boolean) = ex(id, !loop, !loop, 100).copy(models = "$model=100/1", errorClasses = if (loop) "OUTPUT_LOOP" else null)
+        val xs = (1..10).map { e("a$it", "lightning", it <= 5) } + (1..10).map { e("b$it", "luna", false) }
+        val f = Evaluation.riskFeatures(xs, "OUTPUT_LOOP")
+        assertEquals("25.0", f.at("overall").v())
+        // lightning は 5/10＝50%、全体 5/20＝25% → 2 倍
+        assertEquals("50.0", f.at("byFeature", "モデル:lightning", "rate").v()); assertEquals("2.0", f.at("byFeature", "モデル:lightning", "lift").v())
+    }
+
     @Test fun taskSizeComparesBigAndNormalTasks() {
         fun task(id: String, title: String) = com.androidharness.app.data.db.WorkTaskEntity(id = id, title = title, progressState = "完了", createdAt = 0, updatedAt = 0,
             verificationMethod = """{"checks":[{"type":"file_exists","path":"a.py"},{"type":"command","command":"python3 a.py"}]}""")

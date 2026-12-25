@@ -155,7 +155,7 @@ object Evaluation {
             val rn = i.runs.filter { it.startedAt >= from }
             put("retries", retries(rn, us, er, i.tasks, i.now))
             put("purpose", purpose(oc, i.tasks))
-            put("risk", risk(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }))
+            put("risk", risk(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }, ex))
             put("learning", learning(ex, i.errors, i.retrievals, i.knowledge, i.experiences))
             put("improvement", improvement(i, from))
             put("parallel", parallel(rn, i.tasks))
@@ -626,7 +626,38 @@ object Evaluation {
             else metric(Math.round(top.count { it.actual == 1.0 }.toDouble() / top.size / base * 100) / 100.0, top.size, "集計", "倍"))
     }
 
-    fun risk(ps: List<PredictionEntity>) = buildJsonObject {
+    /**
+     * 12/26 03:35（P3 の子）：種類だけの予測（v1・v3）は上位 20% の lift が 1 倍未満で、対策を当てる目印にならなかった。
+     * 始める前か始めた直後に分かる手がかり（使ったモデル・完了確認か・種類）ごとの発生率と全体との比（lift）を経験から出し、
+     * 次の予測の手がかりを選ぶ（記録だけ。予測の方式は変えない）。件数 [RISK_FEATURE_MIN_N] 以上の手がかりを lift の高い順に 8 件まで。
+     */
+    const val RISK_FEATURE_MIN_N = 10
+
+    fun riskFeatures(ex: List<ExperienceEntity>, r: String) = buildJsonObject {
+        val xs = ex.filter { it.outcome != "INFRA" }
+        val occ = xs.count { Predictor.occurred(r, it, emptySet()) }
+        put("overall", rate(occ, xs.size, "実測"))
+        if (xs.isEmpty() || occ == 0) return@buildJsonObject
+        val base = occ.toDouble() / xs.size
+        fun modelsOf(e: ExperienceEntity) = e.models.orEmpty().split(',').map { it.substringBefore('=').trim() }.filter { it.isNotEmpty() }.toSet()
+        val groups = mutableMapOf<String, MutableList<ExperienceEntity>>()
+        for (e in xs) {
+            for (m in modelsOf(e)) groups.getOrPut("モデル:$m") { mutableListOf() } += e
+            groups.getOrPut(if (e.title.startsWith("中期目標の完了確認")) "完了確認" else "完了確認以外") { mutableListOf() } += e
+            groups.getOrPut("種類:${e.category}") { mutableListOf() } += e
+        }
+        put("byFeature", buildJsonObject {
+            groups.filter { it.value.size >= RISK_FEATURE_MIN_N }.map { (k, g) -> Triple(k, g.size, g.count { Predictor.occurred(r, it, emptySet()) }) }
+                .sortedByDescending { it.third.toDouble() / it.second }.take(8).forEach { (k, n, c) ->
+                    put(k, buildJsonObject {
+                        put("rate", rate(c, n, "実測"))
+                        put("lift", metric(Math.round(c.toDouble() / n / base * 100) / 100.0, n, "集計", "倍"))
+                    })
+                }
+        })
+    }
+
+    fun risk(ps: List<PredictionEntity>, ex: List<ExperienceEntity> = emptyList()) = buildJsonObject {
         var any = false
         for (r in Predictor.RISKS) {
             val xs = ps.filter { it.target == "RISK_$r" && it.actual != null && it.predicted != null }
@@ -664,6 +695,7 @@ object Evaluation {
                 put("byMethod", buildJsonObject {
                     for ((m, ys) in xs.groupBy { it.method }) put(m, riskScore(ys))
                 })
+                if (r != "GUARD" && ex.isNotEmpty()) put("features", riskFeatures(ex, r))
             })
         }
         put("mitigation", metric(null, null, "未取得"))
