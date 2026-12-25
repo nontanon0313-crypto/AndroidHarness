@@ -2,6 +2,7 @@ package com.androidharness.app.automation
 
 import com.androidharness.app.data.db.KnowledgeEntity
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -27,5 +28,19 @@ class KnowledgeProfileTest {
         assertEquals(2, p["activeUsed"]!!.jsonPrimitive.int)
         assertEquals("100.0", p["top10UseShare"]!!.jsonPrimitive.content)
         assertEquals(2, p["byTypeSourceStatus"]!!.jsonObject["FACT/OBSERVED/ACTIVE"]!!.jsonPrimitive.int)
+    }
+
+    @Test fun repeatsGroupSameTextIgnoringDigits() {
+        val all = listOf(
+            k("a", "選んだもの=モデルA 12:00", type = "DECISION", uses = 3),
+            k("b", "選んだもの=モデルA 13:05", type = "DECISION", uses = 2),
+            k("c", "選んだもの=モデルA 14:10", type = "DECISION", status = "RETIRED"),
+            k("d", "選んだもの=モデルA", type = "FACT"),
+            k("e", "別の知識"),
+        )
+        val r = KnowledgeProfile.repeats(all)
+        assertEquals(1, r["groups"]!!.jsonPrimitive.int)
+        assertEquals(3, r["entries"]!!.jsonPrimitive.int)
+        assertEquals(true, r["top"]!!.jsonArray[0].jsonPrimitive.content.startsWith("3 件 使用 5 DECISION"))
     }
 }

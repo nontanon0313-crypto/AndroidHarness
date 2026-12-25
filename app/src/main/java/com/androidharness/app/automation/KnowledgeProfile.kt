@@ -26,6 +26,32 @@ object KnowledgeProfile {
         else -> "OTHER"
     }
 
+    private val noise = Regex("""[0-9０-９]+|[\s、。，．,.:：;；・／/()（）「」［］\[\]{}<>＜＞=＝\-—_'"`|]+""")
+
+    /**
+     * 子 2（段階 1）：同じ問いの繰り返し。同じ定義・計算・判定を何度も覚え直しているものを、
+     * 種類＋数字と記号を除いた本文の先頭 60 字でまとめて数える（状態を問わず全件）。
+     * 回数が多いものほど、確定知識（定義・計算の登録簿）へ移すと推論を削れる候補になる。
+     */
+    fun repeatKey(k: KnowledgeEntity): String = k.type + "|" + k.text.lowercase().replace(noise, "").take(60)
+
+    fun repeats(all: List<KnowledgeEntity>, limit: Int = 20): JsonObject = buildJsonObject {
+        val groups = all.groupBy { repeatKey(it) }.filterValues { it.size >= 2 }
+        put("groups", groups.size)
+        put("entries", groups.values.sumOf { it.size })
+        put("byShape", buildJsonObject {
+            groups.values.groupingBy { shape(it.first()) }.fold(0) { a, g -> a + g.size }
+                .entries.sortedByDescending { it.value }.forEach { put(it.key, it.value) }
+        })
+        put("top", buildJsonArray {
+            groups.values.sortedWith(compareByDescending<List<KnowledgeEntity>> { it.size }.thenByDescending { g -> g.sumOf { it.uses } })
+                .take(limit).forEach { g ->
+                    val f = g.maxByOrNull { it.updatedAt }!!
+                    add(JsonPrimitive("${g.size} 件 使用 ${g.sumOf { it.uses }} ${f.type} ${shape(f)} 有効 ${g.count { it.status == "ACTIVE" }} ${f.id} ${f.text.take(80)}"))
+                }
+        })
+    }
+
     fun build(all: List<KnowledgeEntity>): JsonObject = buildJsonObject {
         val active = all.filter { it.status == "ACTIVE" && it.supersededBy == null }
         put("total", all.size)
@@ -51,6 +77,7 @@ object KnowledgeProfile {
                 add(JsonPrimitive("${k.id} ${k.type} ${shape(k)} c=${"%.2f".format(k.confidence)} ${k.successesWhenUsed}/${k.uses} ${k.text.take(80)}"))
             }
         })
+        put("repeats", repeats(all))
         put("examplesByShape", buildJsonObject {
             for (s in listOf("DEFINITION", "CALCULATION")) put(s, buildJsonArray {
                 active.filter { shape(it) == s }.sortedByDescending { it.uses }.take(5).forEach { add(JsonPrimitive("${it.id} ${it.text.take(100)}")) }
