@@ -14,6 +14,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "sessions")
@@ -1336,7 +1337,13 @@ interface HarnessDao {
 
     // === Work Tasks ===
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    /**
+     * 12/25 12:40 定期点検：REPLACE は既存行を削除してから入れ直すため、外部キーの ON DELETE CASCADE で
+     * 子の作業（parentId）・実行の記録（task_executions）・その出来事（execution_events）まで消えていた
+     * （中期目標を完了にすると下の作業が全部消える・動いている作業の実行の記録が消え、次の書き込みが
+     * 「FOREIGN KEY constraint failed」で止まる：24h で 2 回・139 万トークン）。行を消さずに更新する Upsert にする。
+     */
+    @Upsert
     suspend fun insertWorkTask(task: WorkTaskEntity)
 
     /**
@@ -1527,7 +1534,8 @@ interface HarnessDao {
 
     // === Task Execution ===
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    /** 12/25：REPLACE だと既存の実行の出来事（execution_events）が CASCADE で消えるため Upsert にする。 */
+    @Upsert
     suspend fun insertTaskExecution(execution: TaskExecutionEntity)
 
     @Query("SELECT * FROM task_executions WHERE id = :id")
