@@ -756,7 +756,28 @@ object Evaluation {
                 .forEach { (w, b, n) -> put(w, "${b}/${b + n}") }
         })
         put("bigExamples", buildJsonArray { big.take(5).forEach { add(it.title.take(40)) } })
-        put("note", "大きい＝トークンの上限で止まった回がある、または合計 100 万トークン以上。ふつう＝それ以外で最後の回が完了。語は題名と目的に含むか（大きい件数/両方の件数）")
+        // 12/25 17:35：目印で一番強い「完了確認」（3d で 10/25）は中期目標の完了確認（目標全体を確かめる作業）で、始める前に分けられない。
+        // 完了確認がどこで大きくなるか（何回・何トークン・上限で止まる・最後の状態）と、完了確認を除いた語の割合を分けて出す（記録だけ）。
+        val gc = byTask.filterKeys { it.startsWith(Discovery.GOAL_CHECK_PREFIX) }
+        put("goalCheck", buildJsonObject {
+            put("n", gc.size)
+            put("big", big.count { it.id.startsWith(Discovery.GOAL_CHECK_PREFIX) })
+            put("runs", gc.values.sumOf { it.size })
+            put("tokenLimitRuns", gc.values.sumOf { v -> v.count { it.reason == com.androidharness.app.agent.TaskBudget.TOKEN_LIMIT } })
+            put("tokensPerTask", ratio(gc.values.sumOf { v -> v.sumOf(::tok) }.toDouble(), gc.size, "実測", "トークン"))
+            put("lastStatus", buildJsonObject { gc.values.groupBy { it.last().status }.forEach { (k, v) -> put(k, v.size) } })
+            put("lastReason", buildJsonObject { gc.values.mapNotNull { it.last().reason?.take(60) }.groupingBy { it }.eachCount()
+                .entries.sortedByDescending { it.value }.take(3).forEach { put(it.key, it.value) } })
+        })
+        put("bigRateByWordNoGoalCheck", buildJsonObject {
+            val b2 = big.filterNot { it.id.startsWith(Discovery.GOAL_CHECK_PREFIX) }; val n2 = normal.filterNot { it.id.startsWith(Discovery.GOAL_CHECK_PREFIX) }
+            put("all", "${b2.size}/${b2.size + n2.size}")
+            SIZE_WORDS.filter { it != "完了確認" }.map { w -> Triple(w, b2.count { w in it.title + it.purpose.orEmpty() }, n2.count { w in it.title + it.purpose.orEmpty() }) }
+                .filter { (_, b, n) -> b + n >= 3 }
+                .sortedByDescending { (_, b, n) -> b.toDouble() / (b + n) }
+                .take(5).forEach { (w, b, n) -> put(w, "${b}/${b + n}") }
+        })
+        put("note", "大きい＝トークンの上限で止まった回がある、または合計 100 万トークン以上。ふつう＝それ以外で最後の回が完了。語は題名と目的に含むか（大きい件数/両方の件数）。goalCheck は中期目標の完了確認だけ")
     }
 
     fun parallel(rn: List<RunEventEntity>, tasks: List<WorkTaskEntity>) = buildJsonObject {
