@@ -123,7 +123,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <section><h2>目標</h2><ul id="goals"></ul></section>
 <section><h2>日ごとの効率</h2><ul id="eff"></ul></section>
 <section><h2>モデル別の成績（直近 3 日）</h2><ul id="bymodel"></ul></section>
-<section><h2>予測の当たり具合</h2><ul id="pred"></ul></section>
+<section><h2>予測の当たり具合</h2><p class="small">作業を始める前に「成功するか」「1 回目で合格するか」を予測し、外れの大きさ（小さいほど良い）を「毎回、全体の平均と答えるだけ」の場合と比べる。予測をすると成功率が下がる、という意味ではない。目標は平均より 1 割以上小さいこと。</p><ul id="pred"></ul></section>
 <section><h2>最近の出来事（見回り・作業探し）</h2><ul id="notes"></ul></section>
 <section><h2>使えるモデル</h2><ul id="models"></ul><p class="small" id="limits"></p></section>
 <section><h2>無料モデルのある未登録の提供元（候補）</h2><ul id="freeprov"></ul></section>
@@ -359,7 +359,7 @@ async function load(){
     $('eff').innerHTML=li(d.efficiency||[]);
     $('bymodel').innerHTML=li(d.efficiencyByModel||[]);
     $('freeprov').innerHTML=li(d.freeProviders||[]);
-    $('pred').innerHTML=li(d.predictions||[],x=>esc(x).replace('予測の方が良い','<span class="ok">予測の方が良い</span>').replace('予測に価値なし','<span class="ng">予測に価値なし</span>'));
+    $('pred').innerHTML=li(d.predictions||[],x=>esc(x).replace(/予測は役に立っている[^）]*）/,m=>'<span class="ok">'+m+'</span>').replace(/予測は役に立っていない[^）]*）/,m=>'<span class="ng">'+m+'</span>').replace(/予測はわずかに当たっているが目標未達[^）]*）/,m=>'<span class="ng">'+m+'</span>').replace('予測の方が良い','<span class="ok">予測の方が良い</span>').replace('予測に価値なし','<span class="ng">予測に価値なし</span>'));
     const notes=[...((d.health&&d.health.notes)||[]).slice(-8),...(d.discovery||[]).slice(-8)].sort().reverse().slice(0,14);
     $('notes').innerHTML=li(notes);
     const ok=(d.models||[]).filter(m=>m.startsWith('OK')).map(m=>m.replace(/^OK /,''));
