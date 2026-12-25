@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-25T13:34:41.808857+09:00",
+    "generatedAt": "2026-12-25T13:35:05.800377+09:00",
     "appSha": "af919d2",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "OTHER: 7 件、成功 42%、初回合格 85%、平均 376651 トークン・171 分、失敗 [EXCEPTION×3, TASK_FAILED×2, OUTPUT_LOOP×2]、モデル別 {@cf/ibm-granite/granite-4.0-h-micro=0/1, gemma-4-26b-a4b-it=1/3, agnes-2.5-flash=0/1, nvidia/nemotron-3.5-lightning-30b-a3b=1/1}"
     ],
     "experiences": 500,
-    "learned": 912,
+    "learned": 913,
     "health": {
-        "lastTick": 1798173280276,
+        "lastTick": 1798173303760,
         "lastClean": 1798092797500,
         "cleanSummary": "知識 0 件・知識の控え 0 件・やり直しの控え 13 件・診断ファイル 0 件を削除",
         "notes": [
@@ -95,7 +95,7 @@
         "MINUTES：範囲（25〜75%）に入った 261/327（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/25 完了 184/235・初回合格 40%・同時 平均 9.4 最大 20・提供元 平均 2.0・成功 1 件 375k トークン・止まり 0 分・自分で作った作業 完了 165/209・初回合格 41%・成功 1 件 375k・渡された作業 完了 19/26・初回合格 30%・成功 1 件 378k",
+        "12/25 完了 184/235・初回合格 40%・同時 平均 9.3 最大 20・提供元 平均 2.0・成功 1 件 375k トークン・止まり 0 分・自分で作った作業 完了 165/209・初回合格 41%・成功 1 件 375k・渡された作業 完了 19/26・初回合格 30%・成功 1 件 378k",
         "12/24 完了 701/766・初回合格 35%・同時 平均 10.0 最大 30・提供元 平均 1.7・成功 1 件 355k トークン・止まり 3 分・自分で作った作業 完了 654/711・初回合格 35%・成功 1 件 364k・渡された作業 完了 47/55・初回合格 43%・成功 1 件 233k",
         "12/23 完了 217/299・初回合格 24%・同時 平均 1.3 最大 22・提供元 平均 0.7・成功 1 件 512k トークン・止まり 273 分・自分で作った作業 完了 212/286・初回合格 25%・成功 1 件 519k・渡された作業 完了 5/13・初回合格 0%・成功 1 件 193k",
         "12/22 完了 121/158・初回合格 37%・同時 平均 0.6 最大 6・提供元 平均 0.4・成功 1 件 639k トークン・止まり 534 分・自分で作った作業 完了 121/157・初回合格 37%・成功 1 件 634k・渡された作業 完了 0/1・初回合格 0%・成功 1 件 －",
@@ -278,7 +278,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798173283272,
+        "generatedAt": 1798173307131,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -544,37 +544,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 232031211,
-                        "n": 11096,
+                        "v": 231920180,
+                        "n": 11092,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 228758292,
-                        "n": 11096,
+                        "v": 228650317,
+                        "n": 11092,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 3272919,
-                        "n": 11096,
+                        "v": 3269863,
+                        "n": 11092,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 149789985,
-                        "n": 10896,
+                        "v": 149686497,
+                        "n": 10892,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 11096,
+                        "v": 11092,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 20911.2,
-                        "n": 11096,
+                        "v": 20908.8,
+                        "n": 11092,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -602,7 +602,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 498991.9,
+                        "v": 498753.1,
                         "n": 465,
                         "k": "実測",
                         "u": "トークン"
@@ -966,8 +966,8 @@
                 },
                 "multitask": {
                     "avgConcurrency": {
-                        "v": 9.4,
-                        "n": 171,
+                        "v": 9.3,
+                        "n": 172,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -2314,37 +2314,37 @@
                 },
                 "productivity": {
                     "tokensTotal": {
-                        "v": 655858589,
-                        "n": 30445,
+                        "v": 655812171,
+                        "n": 30442,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensInput": {
-                        "v": 647351884,
-                        "n": 30445,
+                        "v": 647306407,
+                        "n": 30442,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensOutput": {
-                        "v": 8506705,
-                        "n": 30445,
+                        "v": 8505764,
+                        "n": 30442,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "tokensCached": {
-                        "v": 438045427,
-                        "n": 29890,
+                        "v": 438003187,
+                        "n": 29887,
                         "k": "実測",
                         "u": "トークン"
                     },
                     "calls": {
-                        "v": 30445,
+                        "v": 30442,
                         "k": "実測",
                         "u": "回"
                     },
                     "tokensPerCall": {
-                        "v": 21542.4,
-                        "n": 30445,
+                        "v": 21543.0,
+                        "n": 30442,
                         "k": "実測",
                         "u": "トークン"
                     },
@@ -2372,7 +2372,7 @@
                     },
                     "costNote": "無料の提供元だけを使用（課金なし）。金額が 0 でも、処理資源（トークン・時間・端末の電池）は消費している",
                     "tokensPerVerified": {
-                        "v": 562968.7,
+                        "v": 562928.9,
                         "n": 1165,
                         "k": "実測",
                         "u": "トークン"
@@ -2761,7 +2761,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.8,
-                        "n": 866,
+                        "n": 867,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -4751,7 +4751,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.2,
-                        "n": 1259,
+                        "n": 1260,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6748,7 +6748,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.2,
-                        "n": 1259,
+                        "n": 1260,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -8745,7 +8745,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 4.2,
-                        "n": 1259,
+                        "n": 1260,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -15306,21 +15306,21 @@
     ],
     "cooling": [
         "deepseek/deepseek-v4.1-flash-1214-free あと 1 分",
-        "openai/gpt-oss-20b あと 5 分",
+        "openai/gpt-oss-20b あと 4 分",
         "mimo-v2.6-flash:free あと 11 分",
         "nvidia/nemotron-3.5-super-vl:free あと 23 分",
         "deepseek-v4-flash:free あと 25 分",
         "mimo-v2.5:free あと 25 分",
         "gemma-4-31b-it あと 128 分",
-        "gemma-4-26b-a4b-it あと 145 分",
+        "gemma-4-26b-a4b-it あと 144 分",
         "gemini-robotics-er-2-preview あと 147 分",
         "gemini-flash-lite-latest あと 153 分",
         "gemini-helium あと 170 分",
         "gemini-4-helium あと 170 分",
         "gemini-4-hydrogen あと 174 分",
-        "gemini-3.7-flash あと 178 分",
+        "gemini-3.7-flash あと 177 分",
         "gemini-3-flash-preview あと 196 分",
-        "openai/gpt-oss-safeguard-20b あと 249 分",
+        "openai/gpt-oss-safeguard-20b あと 248 分",
         "nemotron-3-ultra-550b-a55b:free あと 274 分",
         "gpt-oss-120b:free あと 274 分",
         "nemotron-sea-lion-v4.8-120b-a12b:free あと 274 分",
@@ -15334,7 +15334,7 @@
         "@cf/ibm-granite/granite-4.0-h-micro あと 553 分",
         "@cf/zai-org/glm-4.7-flash あと 561 分",
         "@cf/qwen/qwen3.8-27b あと 578 分",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 583 分",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 582 分",
         "@cf/openai/gpt-oss-20b あと 1163 分",
         "@cf/meta/llama-4-scout-17b-16e-instruct あと 1163 分",
         "@cf/google/gemma-4-26b-a4b-it あと 1163 分",
@@ -15350,7 +15350,7 @@
         "liquid/lfm-3-1.7b:free あと 1163 分",
         "@cf/daily-co/phonellm-mini-alpha-2 あと 1163 分",
         "google/gemma-4-31b-it:free あと 1245 分",
-        "~recursive/flint-latest:free あと 1247 分",
+        "~recursive/flint-latest:free あと 1246 分",
         "google/gemma-4-31b-it あと 1305 分"
     ],
     "featureUsage": {
