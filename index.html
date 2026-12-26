@@ -254,7 +254,7 @@ function drawIssues(){if(!RD)return;const its=(RD.items||[]).filter(x=>x.kind===
 const PAUSE_JA=[[/Token limit/i,'トークンの上限（1 回 120 万）に達した'],[/output_loop_aborted/,'同じ出力の繰り返しで打ち切り'],[/repeated_status_answer/,'同じ返事の繰り返しで打ち切り'],
   [/tool_call_signature_repeat/,'同じ道具の呼び出しの繰り返しで打ち切り'],[/high demand|overloaded|503/i,'提供元が混雑していた'],[/Stream stalled|timed out/i,'応答が途切れた'],
   [/output limit while reasoning/i,'考えている途中で出力の上限に達した'],[/Stream repetition/i,'同じ文を繰り返した'],[/Time limit/i,'1 回の時間の上限に達した'],
-  [/stopped after reasoning/i,'考えただけで答えを出さずに止まった'],[/429|rate limit|quota/i,'利用制限']];
+  [/stopped after reasoning/i,'考えただけで答えを出さずに止まった'],[/429|rate limit|quota/i,'利用制限'],[/connection abort|connection reset|unexpected end/i,'通信が切れた']];
 function pauseJa(r){for(const [re,ja] of PAUSE_JA)if(re.test(r))return ja;return r.slice(0,40)}
 async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){return}
   const w=((d.evaluation||{}).windows||{})['24h']||{},vf=((w.outcome||{}).verifyFailKinds)||[],pr=((w.retries||{}).pauseReasons)||[];
