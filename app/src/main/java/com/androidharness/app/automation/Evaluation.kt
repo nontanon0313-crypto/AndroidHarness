@@ -194,18 +194,28 @@ object Evaluation {
         // 12/26 利用者「作業効率が 40% 前後のまま上がらない。改善が見つからないか」：1 回目で落ちる理由のうち、確認の不合格（24h で 165 回）が
         // 何で落ちているかの内訳。確認の誤りの文の「不合格:」の部分を、コマンド（終了コード）・ファイル・文字・その他に分けて数える。
         put("verifyFailKinds", buildJsonArray {
-            val parts = er.filter { it.errorClass == "VERIFICATION_FAILED" }.flatMap { e ->
-                e.message.split(" / ").filter { "不合格" in it }.map { it.substringAfter("不合格:").trim() } }
-            fun kind(p: String) = when {
-                "コマンド" in p -> "コマンドが失敗（終了コード ${Regex("コード\\s*(-?\\d+)").find(p)?.groupValues?.get(1) ?: "?"}）"
-                "ファイル" in p || "存在" in p -> "ファイルが無い・違う"
-                "文字" in p || "含ま" in p || "見つから" in p -> "期待した文字が出ない"
-                "時間" in p || "timeout" in p.lowercase() -> "時間切れ"
-                else -> "その他：" + p.take(30)
+            // 12/26 利用者「原因は分かるようにして」：「不合格: …」の部分を取り出し、落ちた理由を人が読める種類に分ける。
+            val rx = Regex("不合格: (.*?)(?= / 合格:| / 不合格:|$)", RegexOption.DOT_MATCHES_ALL)
+            val parts = er.filter { it.errorClass == "VERIFICATION_FAILED" }.flatMap { e -> rx.findAll(e.message).map { it.groupValues[1].trim() }.toList() }
+            fun kind(p: String): String {
+                val l = p.lowercase()
+                return when {
+                    "ファイルがありません" in p -> "作るはずのファイルが無い（別の場所・別の名前に作った）"
+                    "出力に「" in p && "含みません" in p -> "コマンドは動いたが、期待した出力が出ない"
+                    "含みません" in p -> "ファイルの中身に期待した文字が無い"
+                    "modulenotfounderror" in l || "no module named" in l || "importerror" in l -> "コマンドが失敗：読み込むモジュール・ファイルが無い"
+                    "syntaxerror" in l || "indentationerror" in l -> "コマンドが失敗：プログラムの書き間違い（文法）"
+                    "assertionerror" in l || "failed" in l && "test" in l -> "コマンドが失敗：試験の中身が合わない"
+                    "no such file" in l || "can't open file" in l || "not found" in l -> "コマンドが失敗：実行するファイル・コマンドが無い"
+                    "timed out" in l || "timeout" in l || "時間" in p -> "コマンドが失敗：時間切れ"
+                    "traceback" in l || "error" in l -> "コマンドが失敗：実行中のエラー"
+                    "コマンドが失敗" in p -> "コマンドが失敗：その他"
+                    else -> "その他"
+                }
             }
             parts.groupBy(::kind).entries.sortedByDescending { it.value.size }.take(10).forEach { (k, v) ->
                 add(buildJsonObject { put("kind", k); put("count", v.size)
-                    put("examples", buildJsonArray { v.map { it.take(120) }.distinct().take(3).forEach { add(JsonPrimitive(it)) } }) })
+                    put("examples", buildJsonArray { v.map { it.substringBefore("[確認用アプリ").replace("\n", " ").take(110) }.distinct().take(3).forEach { add(JsonPrimitive(it)) } }) })
             }
         })
     }
