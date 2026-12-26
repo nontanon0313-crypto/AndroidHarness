@@ -219,6 +219,40 @@ object Bench {
         return 1.0 - r
     }
 
+    /**
+     * 12/26 フェーズ 9「段階的に難しくなる問題集」の子 3（解けなかった問題を課題にする）：直近 [runsBack] 回の問題集で、
+     * 失敗した・1 回目の確認で落ちた問題を、落ちた回数の多い順に返す（モデルを使わない集計）。作業探しの弱点に足し、
+     * その力を伸ばす学習・自己改善の作業を出させる。rows は (作業の id, 状態, 1 回目の確認に合格したか)。
+     */
+    fun weakProblems(rows: List<Triple<String, String, Boolean?>>, runsBack: Int = 3): List<String> {
+        val byRun = rows.filter { it.first.startsWith(PREFIX) }.groupBy { it.first.removePrefix(PREFIX).substringBefore('-') }
+        val recent = byRun.keys.sortedByDescending { it.removePrefix("m") }.take(runsBack)
+        val fail = HashMap<String, Int>(); val notFirst = HashMap<String, Int>(); val tried = HashMap<String, Int>()
+        for (run in recent) for ((id, state, first) in byRun.getValue(run)) {
+            val rest = id.removePrefix(PREFIX + run + "-")
+            val key = if (run.startsWith("m")) rest.substringBeforeLast('-') else rest
+            if (state != WorkTimelineRepository.TASK_STATE_COMPLETED && state != WorkTimelineRepository.TASK_STATE_FAILED) continue
+            tried[key] = (tried[key] ?: 0) + 1
+            if (state == WorkTimelineRepository.TASK_STATE_FAILED) fail[key] = (fail[key] ?: 0) + 1
+            else if (first == false) notFirst[key] = (notFirst[key] ?: 0) + 1
+        }
+        return tried.keys.filter { (fail[it] ?: 0) + (notFirst[it] ?: 0) > 0 }
+            .sortedWith(compareByDescending<String> { 2 * (fail[it] ?: 0) + (notFirst[it] ?: 0) }.thenBy { it })
+            .map { k ->
+                val pr = PROBLEMS.firstOrNull { it.key == k }
+                "${pr?.title?.substringAfter("：") ?: k}（難しさ ${pr?.level ?: "?"}）：${tried[k]} 回中 失敗 ${fail[k] ?: 0}・1 回目で不合格 ${notFirst[k] ?: 0}"
+            }
+    }
+
+    /** [weakProblems] を端末の記録から作る。 */
+    suspend fun weakProblems(dao: com.androidharness.app.data.db.HarnessDao): List<String> {
+        val tasks = dao.getAllWorkTasks().filter { it.id.startsWith(PREFIX) }
+        if (tasks.isEmpty()) return emptyList()
+        val first = runCatching { dao.outcomeEventsSince(0L) }.getOrDefault(emptyList()).filter { it.taskId.startsWith(PREFIX) }
+            .groupBy { it.taskId }.mapValues { (_, v) -> v.minByOrNull { it.at }?.verified }
+        return weakProblems(tasks.map { Triple(it.id, it.progressState, first[it.id]) })
+    }
+
     private val FINISHED = setOf(WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED)
 
     /** 回ごとの結果（書き戻し・ダッシュボード用）。数は実測（作業と確認の記録から数える）。 */

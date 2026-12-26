@@ -70,4 +70,6 @@ object FeatureUsage {
     /** 作業探しに今の弱点（直近 24h の失敗・中断の理由の上位）を渡した数と、渡すものが無かった数（12/26 02:40。渡した時刻が端末の設定にだけ残り確かめられなかった）。 */
     const val WEAKNESS_BRIEF_GIVEN = "weaknessBriefGiven"
     const val WEAKNESS_BRIEF_EMPTY = "weaknessBriefEmpty"
+    /** 作業探しの弱点に、問題集で解けなかった・1 回目で落ちた問題を足した数（12/26 21:32 フェーズ 9 の問題集の子 3）。 */
+    const val BENCH_WEAK_GIVEN = "benchWeakGiven"
 }

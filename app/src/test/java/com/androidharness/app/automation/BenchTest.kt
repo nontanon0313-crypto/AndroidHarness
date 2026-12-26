@@ -254,4 +254,23 @@ def best(jobs):
         org.junit.Assert.assertEquals(1.0, Bench.passAtK(3, 1, 3), 1e-9)
         org.junit.Assert.assertEquals(2.0 / 3, Bench.passAtK(3, 1, 2), 1e-9)
     }
+
+    @Test
+    fun weakProblemsListsFailedAndNotFirstPassFromRecentRuns() {
+        val ok = "完了"; val ng = "失敗"
+        val rows = listOf(
+            Triple("bench-2612250000-regex", ng, false),          // 古い回（4 回前）は数えない
+            Triple("bench-2612260100-regex", ng, false),
+            Triple("bench-2612260100-case", ok, true),
+            Triple("bench-2612260200-expr", ok, false),
+            Triple("bench-2612260200-regex", ok, true),
+            Triple("bench-m2612260300-regex-0", ng, false),
+            Triple("bench-m2612260300-regex-1", ok, true),
+            Triple("bench-m2612260300-jobs-2", "未着手", null),      // 終わっていない作業は数えない
+        )
+        val r = Bench.weakProblems(rows, runsBack = 3)
+        assertTrue(r.toString(), r.size == 2)
+        assertTrue(r[0], r[0].startsWith("簡単な正規表現の一致（難しさ 3）：4 回中 失敗 2・1 回目で不合格 0"))
+        assertTrue(r[1], r[1].startsWith("式の文字列を計算する関数（難しさ 2）：1 回中 失敗 0・1 回目で不合格 1"))
+    }
 }

@@ -589,13 +589,17 @@ class Discovery(private val app: HarnessApp) {
         val fails = failPairs.map { (k, n) -> "$k $n 件" }
         val pauses = pausePairs.map { (k, n) -> "$k $n 回" }
         val firstPass = if (ex.isEmpty()) null else 100 * ex.count { it.outcome == "SUCCESS" && it.verifyPassedFirst } / ex.size
-        if (fails.isEmpty() && pauses.isEmpty()) { FeatureUsage.hit(FeatureUsage.WEAKNESS_BRIEF_EMPTY); return "" }
+        val bench = runCatching { Bench.weakProblems(dao) }.getOrDefault(emptyList()).take(4)
+        if (fails.isEmpty() && pauses.isEmpty() && bench.isEmpty()) { FeatureUsage.hit(FeatureUsage.WEAKNESS_BRIEF_EMPTY); return "" }
         val now = System.currentTimeMillis()
         prefs().edit().putLong("weakness_brief_at", now)
             .putString("weakness_trend", WeaknessTrend.update(prefs().getString("weakness_trend", "").orEmpty(), failPairs + pausePairs, now)).apply()
         FeatureUsage.hit(FeatureUsage.WEAKNESS_BRIEF_GIVEN)
         return "# 今の弱点（直近 24 時間の記録。新しい中期目標・学習・自己改善の作業は、これを減らすものを優先する）\n" +
-            (firstPass?.let { "- 1 回目で合格した作業の割合 約 $it%\n" } ?: "") + (fails + pauses).joinToString("\n") { "- $it" } + "\n\n"
+            (firstPass?.let { "- 1 回目で合格した作業の割合 約 $it%\n" } ?: "") + (fails + pauses).joinToString("\n") { "- $it" } + "\n" +
+            (if (bench.isEmpty()) "" else { FeatureUsage.hit(FeatureUsage.BENCH_WEAK_GIVEN)
+                "# 問題集（定期評価）で解けなかった・1 回目の確認で落ちた問題（直近 3 回。その力を伸ばす学習・自己改善の作業を出す。問題そのものを解き直す作業は出さない）\n" +
+                    bench.joinToString("\n") { "- $it" } + "\n" }) + "\n"
     }
 
     private suspend fun prompt(goals: List<WorkTaskEntity>, tasks: List<WorkTaskEntity>, widen: Boolean = false, focus: WorkTaskEntity? = null, cont: Boolean = false): String {
