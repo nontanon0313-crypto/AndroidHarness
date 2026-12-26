@@ -199,6 +199,17 @@ def main(out):
             kind = "修正" if subj.startswith("fix") else "機能" if subj.startswith("feat") else "文書" if subj.startswith("docs") else "整理" if subj.startswith("chore") else "その他"
             recent.append({"at": at(ts), "sha": sha, "kind": kind, "subject": subj.split(":", 1)[-1].strip()[:140]})
         rm["recent"] = recent
+        # 12/26 利用者「今後発生する問題も原因究明しなきゃいけない」：失敗の原因の登録簿を画面に渡す。
+        fc = os.path.join(ROOT, "docs/autonomy/FAILURE_CAUSES.md")
+        if os.path.exists(fc):
+            causes = []
+            for line in open(fc, encoding="utf-8").read().split("\n"):
+                if not line.startswith("|") or line.startswith("|---"):
+                    continue
+                c = [x.strip() for x in line.strip().strip("|").split("|")]
+                if len(c) >= 5 and c[0] != "見分け方":
+                    causes.append({"match": c[0], "label": c[1], "cause": c[2], "fix": c[3], "state": c[4]})
+            rm["failureCauses"] = causes
         last = git("log", "-1", "--format=%at", "--", "docs/autonomy/ROADMAP.md").strip()
         rm["roadmapUpdated"] = at(last) if last else None
         with open(os.path.join(out, "roadmap.json"), "w", encoding="utf-8") as fp:
