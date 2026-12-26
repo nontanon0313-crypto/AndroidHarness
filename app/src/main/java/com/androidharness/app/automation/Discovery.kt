@@ -126,6 +126,23 @@ class Discovery(private val app: HarnessApp) {
          * 登録の決まり（unusableCommand）より前に作られた目標の「./run_ci.sh」が写しの実行権なしで毎回 exit 126 になり、
          * goalcheck-873d7287 は 8 回目まで不合格→足りない作業の出し直しを繰り返していた。直した数と確認の JSON を返す。
          */
+        /**
+         * 12/27 04:32 定期点検（反省と改善「中期目標の完了確認を小さくする」）：完了確認の目的が「小さければ直す」だったので、
+         * 中で直しに入って大きくなり（3 日で 73 件・大きい 16・上限で止まった 14 回・1 件 70.9 万トークン）、上限で止まっていた。
+         * 完了確認は確認を動かして結果を報告するだけにし、直さない。足りない所は不合格の文として残り、作業探しが分け直すときに渡す（[lastGoalCheckGap]）。
+         */
+        fun goalCheckPurpose(g: WorkTaskEntity): String =
+            "中期目標「${g.title}」の確認（承認済み）が、ここまでの作業の成果で通るかを確かめるだけの作業。ファイルを作ったり直したりしない。" +
+                "確認のコマンドを順に動かし、通らなかった確認ごとに何が足りないか（無いファイル・失敗した試験・期待と違う出力）を 1〜3 行で答えに書いて終える。" +
+                "足りない所は、あとで別の作業として出し直す。目的：${g.purpose.orEmpty().take(300)}"
+
+        /** 中期目標の直近の完了確認が不合格なら、その不合格の文（足りない所）を返す。無ければ null。 */
+        fun lastGoalCheckGap(goalId: String, tasks: List<WorkTaskEntity>): String? {
+            val last = tasks.filter { it.parentId == goalId && it.id.startsWith(GOAL_CHECK_PREFIX) }.maxByOrNull { it.createdAt } ?: return null
+            if (last.progressState != WorkTimelineRepository.TASK_STATE_FAILED) return null
+            return (last.lastError ?: last.interruptionReason)?.substringAfter("」: ")?.take(400)?.takeIf { it.isNotBlank() }
+        }
+
         fun runnableGoalChecks(verificationMethod: String?): Pair<String?, Int> {
             val root = runCatching { Json.parseToJsonElement(verificationMethod.orEmpty()) as JsonObject }.getOrNull()
                 ?: return verificationMethod to 0
@@ -426,8 +443,7 @@ class Discovery(private val app: HarnessApp) {
             val id = "$GOAL_CHECK_PREFIX${g.id.removePrefix("goal-mid-")}-${checks.size + 1}"
             val title = "中期目標の完了確認：${g.title}".take(60)
             dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = id, parentId = g.id, phase = 9, title = title,
-                purpose = "中期目標「${g.title}」の確認（承認済み）が、ここまでの作業の成果で通るかを確かめる。足りない部分が小さければ最小限で直す。" +
-                    "大きく足りなければ直さずに、何が足りないかを書き残して終える。目的：${g.purpose.orEmpty().take(300)}",
+                purpose = goalCheckPurpose(g),
                 completionCondition = g.completionCondition ?: "確認がすべて通ること", verificationMethod = goalChecks,
                 progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, dependsOn = null, createdAt = now, updatedAt = now))
             dao.upsertTaskMeta(TaskMetaEntity(id, "TASK", "DISCOVERY", 1.0, 1.0, 0.2, 0.0, fingerprint(title), now))
@@ -660,7 +676,9 @@ class Discovery(private val app: HarnessApp) {
                 "1 回の返事が長くなりすぎて途中で切れないよう、1 回は 6 件までにし、残りは次に聞かれたときに出す。もう要る作業が無ければ [] だけを返す。" +
                 (if (cont) "これは続きの問いです。上の作業一覧にある（今回登録した）ものは出さず、残りだけを出す。" else "") +
                 "同時に進められるよう、なるべく別々のファイルを作る・直す作業に分け、前の作業の成果が要るものだけ dependsOn で順番を示す。purpose は 200 字以内。" +
-                "上に書いた完了済み・進行中・未着手の作業と重ならないもの。1 件は数十分で終わる大きさ。cost にはかかる見積もり（0〜1）を入れる。中期目標（level=MID）は出さない。\n\n")
+                "上に書いた完了済み・進行中・未着手の作業と重ならないもの。1 件は数十分で終わる大きさ。cost にはかかる見積もり（0〜1）を入れる。中期目標（level=MID）は出さない。\n" +
+                (lastGoalCheckGap(focus.id, tasks)?.let { gap -> FeatureUsage.hit(FeatureUsage.GOAL_CHECK_GAP_GIVEN)
+                    "前回の完了確認は次の理由で不合格だった。まずこの不足を埋める作業を出す（確認のコマンドが通るようにする）：$gap\n" } ?: "") + "\n")
             if (focus == null) runCatching { weaknessBrief() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { append(it) }
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
