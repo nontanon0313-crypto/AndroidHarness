@@ -75,4 +75,14 @@ class PredictorTest {
         assert(line.contains("DATA 1 件")) { line }
         assertEquals(null, Predictor.categoryBreakdown(emptyList(), emptyMap()))
     }
+
+    @Test fun binCostJoinsExperienceByTask() {
+        fun pr(i: Int, p: Double) = PredictionEntity(id = "p$i", taskId = "t-$i", target = "FIRST_PASS", predicted = p,
+            low = null, high = null, basis = "", method = Predictor.METHOD_RATE_V4, madeAt = 0L, actual = 1.0, evaluatedAt = 1L)
+        val exs = listOf(ex(1, "OTHER", false).copy(minutes = 60, tokens = 300_000, attempts = 2),
+            ex(2, "OTHER", true).copy(minutes = 10, tokens = 100_000, attempts = 0))
+        val line = Predictor.binCost(listOf(pr(1, 0.2), pr(2, 0.5), pr(3, 0.5)), exs)!!
+        assertEquals("  段ごとの費用 予測 0〜33%：1 件 60 分・300k トークン・やり直し 2.0 回・失敗 100%（1 件） / 予測 33〜67%：1 件 10 分・100k トークン・やり直し 0.0 回・失敗 0%（1 件）", line)
+        assertEquals(null, Predictor.binCost(listOf(pr(9, 0.5)), exs))
+    }
 }

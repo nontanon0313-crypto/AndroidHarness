@@ -153,6 +153,9 @@ object Predictor {
             out += "  校正 " + bins.entries.joinToString(" / ") { (b, r) -> "予測 ${listOf("0〜33", "33〜67", "67〜100")[b]}%：実際 ${(r.count { it.actual == 1.0 } * 100 / r.size)}%（${r.size} 件）" }
             // 種類別の内訳（12/25 予測 v2 の原因調べ）：どの種類で外れが大きいか（件数・ブライア・予測なし・予測の平均・実際の割合）
             if (method != METHOD) categoryBreakdown(rows, baseOf)?.let { out += it }
+            // 12/26 フェーズ 9 の子 3 の準備：v4 の初回合格が低い段の作業が、実際にどれだけ時間・トークン・やり直しを使ったか（記録だけ）。
+            // どの判断（始める前に分ける・始めるモデルを変える）に予測を使えば 1 日の合格数が増えるかを、推測でなく数字で選ぶ。
+            if (method == METHOD_RATE_V4) binCost(rows, ex)?.let { out += it }
         }
         for (t in listOf("TOKENS", "MINUTES")) {
             for ((method, rows) in all.filter { it.target == t && it.low != null && it.high != null }.groupBy { it.method }) {
@@ -164,6 +167,22 @@ object Predictor {
         val none = dao.recentPredictions(4000).count { it.predicted == null && it.target == "SUCCESS" }
         if (none > 0) out += "根拠不足で予測しなかった作業 $none 件"
         return out
+    }
+
+    /**
+     * 予測の 3 段ごとに、その作業の経験（同じ taskId の最新）の 1 件あたりの分・トークン・やり直しの回数・失敗の割合を 1 行にする。
+     * 経験が見つかった予測が無ければ null。
+     */
+    fun binCost(rows: List<PredictionEntity>, ex: List<ExperienceEntity>): String? {
+        val byTask = ex.groupBy { it.taskId }.mapValues { (_, v) -> v.maxBy { it.createdAt } }
+        val joined = rows.mapNotNull { p -> byTask[p.taskId]?.let { p to it } }
+        if (joined.isEmpty()) return null
+        val bins = joined.groupBy { ((it.first.predicted!! * 3).toInt()).coerceAtMost(2) }.toSortedMap()
+        return "  段ごとの費用 " + bins.entries.joinToString(" / ") { (b, r) ->
+            val n = r.size
+            "予測 ${listOf("0〜33", "33〜67", "67〜100")[b]}%：1 件 ${r.sumOf { it.second.minutes } / n} 分・${"%.0f".format(r.sumOf { it.second.tokens } / n / 1000.0)}k トークン・" +
+                "やり直し ${"%.1f".format(r.sumOf { it.second.attempts }.toDouble() / n)} 回・失敗 ${r.count { it.second.outcome != "SUCCESS" } * 100 / n}%（$n 件）"
+        }
     }
 
     /** 予測の根拠の文から種類を取り出す（「…種類 CODE の …」）。 */
