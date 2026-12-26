@@ -565,6 +565,8 @@ class WorkResumptionManager(
             // 12/23 相談役：やり直しのとき、別の強いモデルが前回の失敗を見て書いた方針（参考。判定には使わない）。
             if (!advice.isNullOrBlank()) sb.append("相談役（別のモデル）の方針：\n").append(advice).append("\n")
             if (!firstStart) sb.append("保存済みの判断・イベント・状態を参照し、残りの作業を完了させてください。\n")
+            // 12/27 利用者の決定（docs/autonomy/CODE_LAYOUT.md）：エージェントが探しやすい形にする。長いファイルは grep・読み込みが重く、作業同士がぶつかる。
+            sb.append("作るコードは 1 ファイル 400 行までに分け、ファイルの先頭に役割を 1 行書いてください（長いファイルは探しにくく、他の作業とぶつかります）。\n")
             sb.append("完了条件を満たしたら作業を終了してください。")
             return sb.toString()
         }

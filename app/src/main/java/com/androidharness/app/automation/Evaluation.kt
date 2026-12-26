@@ -1,5 +1,6 @@
 package com.androidharness.app.automation
 
+import com.androidharness.app.agent.CompletionVerifier
 import com.androidharness.app.data.WorkTimelineRepository
 import com.androidharness.app.data.db.ErrorRecordEntity
 import com.androidharness.app.data.db.ExperienceEntity
@@ -145,7 +146,7 @@ object Evaluation {
         return buildJsonObject {
             val recorded = i.recordingSince?.let { t -> ex.filter { it.createdAt >= t } }
             put("recordingSince", i.recordingSince?.let { JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
-            put("outcome", outcome(ex, oc, er, gd, recorded))
+            put("outcome", outcome(ex, oc, er, gd, recorded, i.tasks))
             put("productivity", productivity(i, ex, oc, us, er, days, usageKind))
             put("guards", guards(i, recorded, gd, us, days))
             put("memory", memory(ex, er))
@@ -164,7 +165,7 @@ object Evaluation {
     }
 
     private fun outcome(ex: List<ExperienceEntity>, oc: List<OutcomeEventEntity>, er: List<ErrorRecordEntity>, gd: List<GuardEventEntity>,
-                        recorded: List<ExperienceEntity>?) = buildJsonObject {
+                        recorded: List<ExperienceEntity>?, tasks: List<WorkTaskEntity> = emptyList()) = buildJsonObject {
         val ok = ex.count { it.outcome == "SUCCESS" }
         put("successRate", rate(ok, ex.size))
         put("firstPassRate", rate(ex.count(::firstPass), ex.size))
@@ -193,6 +194,19 @@ object Evaluation {
         put("verifiedRate", rate(byTask.values.count { evs -> evs.any { it.verified } }, byTask.size))
         // 12/26 利用者「作業効率が 40% 前後のまま上がらない。改善が見つからないか」：1 回目で落ちる理由のうち、確認の不合格（24h で 165 回）が
         // 何で落ちているかの内訳。確認の誤りの文の「不合格:」の部分を、コマンド（終了コード）・ファイル・文字・その他に分けて数える。
+        // 12/27 利用者の了承（ガイドの「ハリボテの結果で完了にしていないか」を先に測る）：この期間に完了した作業の確認が、
+        // ファイルがあるかを見るだけ（中身を動かして確かめていない）だった割合。
+        run {
+            val doneIds = ex.filter { it.outcome == "SUCCESS" }.map { it.taskId }.toSet()
+            val specs = tasks.filter { it.id in doneIds }.mapNotNull { t -> CompletionVerifier.parse(t.verificationMethod)?.let { t.id to it } }
+            val kinds = specs.map { (_, sp) -> sp.checks.map { it.type }.toSet() }
+            put("checkQuality", buildJsonObject {
+                put("tasks", kinds.size)
+                put("fileOnly", kinds.count { k -> k.isNotEmpty() && k.all { it.contains("file", true) || it.contains("exists", true) } })
+                put("withCommand", kinds.count { k -> k.any { it.contains("command", true) } })
+                put("fileOnlyRate", if (kinds.isNotEmpty()) Math.round(1000.0 * kinds.count { k -> k.isNotEmpty() && k.all { it.contains("file", true) || it.contains("exists", true) } } / kinds.size) / 10.0 else 0.0)
+            })
+        }
         put("verifyFailKinds", buildJsonArray {
             // 12/26 利用者「原因は分かるようにして」：「不合格: …」の部分を取り出し、落ちた理由を人が読める種類に分ける。
             val rx = Regex("不合格: (.*?)(?= / 合格:| / 不合格:|$)", RegexOption.DOT_MATCHES_ALL)
