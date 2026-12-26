@@ -122,6 +122,16 @@ def roadmap():
             else:
                 item = row["name"]
         items.append(row)
+    # 12/26 利用者「進捗が 100% になったのにまだ実行中のものがある」：子がすべて完了した項目は、表の書き忘れがあっても完了として出す
+    # （実績完了は子の実績完了の最も遅いもの）。予定表の本体は定期確認が直す。
+    for it in items:
+        if it["kind"] != "項目" or it["state"] == "完了":
+            continue
+        kids = [c for c in items if c.get("kind") == "子" and c.get("parent") == it["name"] and c.get("phase") == it.get("phase")]
+        if kids and all(c["state"] == "完了" for c in kids):
+            it["state"] = "完了"
+            it["actualEnd"] = it["actualEnd"] or max((c["actualEnd"] for c in kids if c["actualEnd"]), default="")
+            it["note"] = (it["note"] + " （子の作業がすべて完了したので完了として表示）").strip()
     def section(title):
         m = re.search(r"^## " + re.escape(title) + r"\n(.*?)(?=^## |\Z)", text, re.S | re.M)
         return m.group(1).strip() if m else ""
