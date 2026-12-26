@@ -2506,6 +2506,8 @@ class AgentEngine(
             val command = argsObj?.get("command")?.jsonPrimitive?.contentOrNull ?: call.argumentsJson
             val cwd = argsObj?.get("cwd")?.jsonPrimitive?.contentOrNull
                 ?: workspace.shellRoot?.absolutePath ?: workspace.displayPath
+            // 12/26 フェーズ 8 段階 2 の子 1：shell で計算した回数を数える（記録だけ）。
+            CalcUsage.record(command)
             val commandFingerprint = buildCommandFingerprint(call.name, command, cwd)
             val workTaskId = taskId!!
             val workContextFingerprint = buildWorkContextFingerprint(workTaskId, command, cwd)
