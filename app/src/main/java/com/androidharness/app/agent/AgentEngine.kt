@@ -2520,6 +2520,8 @@ class AgentEngine(
             com.androidharness.app.config.ConfigRunContext
         ]
         var taskExecutionId: String? = null
+        // 12/27 フェーズ 12：試験の再実行の回数と時間を数えるための命令（shell だけ・記録だけ）。
+        var testUsageCommand: String? = null
         // 通常チャット（taskId == null）では TaskExecution を作成しない。
         // WorkTask 実行時のみ、本物の WorkTaskEntity.id を workTaskId として使用する。
         val guardShell = (call.name == "shell" || call.name == "shell_background") && taskId != null
@@ -2532,6 +2534,7 @@ class AgentEngine(
                 ?: workspace.shellRoot?.absolutePath ?: workspace.displayPath
             // 12/26 フェーズ 8 段階 2 の子 1：shell で計算した回数を数える（記録だけ）。
             CalcUsage.record(command)
+            if (call.name == "shell") testUsageCommand = command
             val commandFingerprint = buildCommandFingerprint(call.name, command, cwd)
             val workTaskId = taskId!!
             val workContextFingerprint = buildWorkContextFingerprint(workTaskId, command, cwd)
@@ -2562,6 +2565,7 @@ class AgentEngine(
 
         // 3. 実際のツール実行
         var result: ToolResult
+        val toolStartedAt = System.currentTimeMillis()
         var recorded = false
         try {
             result = executeWithPermission(
@@ -2603,6 +2607,7 @@ class AgentEngine(
             throw e
         }
 
+        testUsageCommand?.let { TestRunUsage.record(taskId!!, it, System.currentTimeMillis() - toolStartedAt, result.ok) }
         if (taskExecutionId != null && !recorded) {
             recorded = true
             if (result.ok) {

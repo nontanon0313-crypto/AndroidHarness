@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 820 個・計 181164 行・800 行超 30 個
+ファイル 821 個・計 181244 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 841 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 502 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4743 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4748 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/Blackboard.kt | 42 | 掲示板（12/22 利用者：複数のモデルが何度も呼ばれるので、メモの再利用で費用を減らす。掲示板で費用が下がった実例がある）。 | object Blackboard |
@@ -79,6 +79,7 @@
 | app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 215 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
 | app/src/main/java/com/androidharness/app/agent/TaskExecutionGuard.kt | 259 | ツール実行直前のガードのインターフェース。 | interface TaskExecutionGuardApi, class TaskExecutionGuard |
 | app/src/main/java/com/androidharness/app/agent/TaskFiles.kt | 23 | 作業が作る・直すファイルの見積もり（12/22：同じファイルを直す作業を同時に始めないため）。 | object TaskFiles |
+| app/src/main/java/com/androidharness/app/agent/TestRunUsage.kt | 75 | 12/27 フェーズ 12「記録：試験の再実行の回数と 1 回の実行時間」：作業の中でモデルが shell で試験を動かした回数・時間、 | object TestRunUsage |
 | app/src/main/java/com/androidharness/app/agent/TextFileWrites.kt | 208 | Live file writes for models whose server holds a tool call back until it is | object TextFileWrites, class FileBlockStream |
 | app/src/main/java/com/androidharness/app/agent/ThinkingLevel.kt | 37 | Persisted reasoning intent. ThinkingSpecs resolves this to a model's native | class ThinkingLevel |
 | app/src/main/java/com/androidharness/app/agent/ThinkingSpecs.kt | 320 | One capability policy for the picker and every transport. Unknown models never invent a dial. */ | object ThinkingSpecs |
