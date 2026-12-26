@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 821 個・計 181292 行・800 行超 30 個
+ファイル 822 個・計 181353 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 841 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 502 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4748 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4749 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/Blackboard.kt | 42 | 掲示板（12/22 利用者：複数のモデルが何度も呼ばれるので、メモの再利用で費用を減らす。掲示板で費用が下がった実例がある）。 | object Blackboard |
@@ -76,7 +76,7 @@
 | app/src/main/java/com/androidharness/app/agent/SubagentRuns.kt | 246 | Application-owned jobs. No ViewModel, producer flow or screen owns a background job. */ | class SubagentStatus, class SubagentRun, class SubagentRuns |
 | app/src/main/java/com/androidharness/app/agent/SubtaskPlanner.kt | 135 | モデルが提案する子タスク 1 件（plan_subtasks ツールの入力）。 | class SubtaskDraft, class ValidatedSubtask, object SubtaskPlanValidator |
 | app/src/main/java/com/androidharness/app/agent/TaskContextGuard.kt | 103 | 自動実行タスクの「忘れ」と「資料を読まずに作業を始める」をプログラムで防ぐ（T3-3 / B-6 / B-7）。 | object TaskContextGuard |
-| app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 215 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
+| app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 231 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
 | app/src/main/java/com/androidharness/app/agent/TaskExecutionGuard.kt | 259 | ツール実行直前のガードのインターフェース。 | interface TaskExecutionGuardApi, class TaskExecutionGuard |
 | app/src/main/java/com/androidharness/app/agent/TaskFiles.kt | 23 | 作業が作る・直すファイルの見積もり（12/22：同じファイルを直す作業を同時に始めないため）。 | object TaskFiles |
 | app/src/main/java/com/androidharness/app/agent/TestRunUsage.kt | 75 | 12/27 フェーズ 12「記録：試験の再実行の回数と 1 回の実行時間」：作業の中でモデルが shell で試験を動かした回数・時間、 | object TestRunUsage |
@@ -84,6 +84,7 @@
 | app/src/main/java/com/androidharness/app/agent/ThinkingLevel.kt | 37 | Persisted reasoning intent. ThinkingSpecs resolves this to a model's native | class ThinkingLevel |
 | app/src/main/java/com/androidharness/app/agent/ThinkingSpecs.kt | 320 | One capability policy for the picker and every transport. Unknown models never invent a dial. */ | object ThinkingSpecs |
 | app/src/main/java/com/androidharness/app/agent/ThinkingTiming.kt | 32 | Per-response reasoning spans, measured with a monotonic clock. Answer/tool time is excluded. */ | class ThinkingTiming, class ThinkingTokenCount, fun thinkingTokenCount |
+| app/src/main/java/com/androidharness/app/agent/TimeLimitUsage.kt | 44 | 12/27 登録簿「Time limit」（調査中）の原因を分ける記録：時間の上限で止まった回で、この回の経過のうち | object TimeLimitUsage |
 | app/src/main/java/com/androidharness/app/agent/TodoPrompt.kt | 21 | Renders the live todo list for the system prompt. */ | object TodoPrompt |
 | app/src/main/java/com/androidharness/app/agent/TodoStore.kt | 42 | Session-scoped task list the agent maintains via the todo_write tool. | class TodoItem, class TodoStore |
 | app/src/main/java/com/androidharness/app/agent/ToolFailurePolicy.kt | 33 | Files, dependencies and backends may change between identical calls. */ | fun immutableToolFailureHint, fun emptyArgumentsHint |

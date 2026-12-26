@@ -138,6 +138,18 @@ class TaskBudget(
         val LIMIT_REASONS = setOf(TOKEN_LIMIT, COST_LIMIT, TIME_LIMIT)
     }
     private val started = clock()
+    // 12/27 時間の上限（Time limit）で止まった回の内訳を測る（記録だけ）：この回の道具の実行時間の合計・回数・最長。
+    private var toolMs = 0L
+    private var toolCalls = 0
+    private var longestToolMs = 0L
+    private var timeLimitNoted = false
+    /** 道具の実行が 1 回終わるたびに呼ぶ（サブエージェントも同じ予算を使うので、合計はこの回の経過を超えることがある）。 */
+    @Synchronized fun addTool(ms: Long) {
+        if (ms < 0) return
+        toolMs += ms
+        toolCalls++
+        longestToolMs = maxOf(longestToolMs, ms)
+    }
     @Synchronized fun add(input: Int, output: Int, dollars: Double?) {
         tokens += input.toLong() + output
         cost += dollars ?: 0.0
@@ -150,6 +162,10 @@ class TaskBudget(
             limits.cost > 0 && u.second >= limits.cost -> COST_LIMIT
             limits.minutes > 0 && u.third >= limits.minutes * 60000 -> TIME_LIMIT
             else -> null
+        }
+        if (reason == TIME_LIMIT && !timeLimitNoted) {
+            timeLimitNoted = true
+            TimeLimitUsage.record(clock() - started, toolMs, toolCalls, longestToolMs)
         }
         if (reason != null) throw TaskPaused(reason)
     }

@@ -2608,6 +2608,7 @@ class AgentEngine(
         }
 
         testUsageCommand?.let { TestRunUsage.record(taskId!!, it, System.currentTimeMillis() - toolStartedAt, result.ok) }
+        kotlin.coroutines.coroutineContext[TaskBudget]?.addTool(System.currentTimeMillis() - toolStartedAt)
         if (taskExecutionId != null && !recorded) {
             recorded = true
             if (result.ok) {
