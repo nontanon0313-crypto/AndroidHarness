@@ -85,6 +85,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <div class="gl" id="glance"><section><h2>作業効率（日ごと）</h2><div id="g-eff"><p class="small">読み込み中…</p></div></section>
 <section><h2>端末の作業の進み具合</h2><div id="g-dev"><p class="small">読み込み中…</p></div></section>
 <section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
+<section id="g-why-s"><h2 style="margin:0 0 6px;font-size:17px">1 回目で落ちる理由（直近 24 時間）</h2><div id="g-why"><p class="small">読み込み中…</p></div></section>
 <section id="g-iss-s"><h2 style="margin:0 0 6px;font-size:17px">定期確認で見つかった課題（反省と改善案・効果の判定）</h2><ul class="iss" id="g-iss"><li class="small">読み込み中…</li></ul><p class="small" id="g-iss-more"></p></section>
 <section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
 <div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
@@ -248,6 +249,23 @@ function drawIssues(){if(!RD)return;const its=(RD.items||[]).filter(x=>x.kind===
   const lim=window.ISS_ALL?L.length:8;$('g-iss').innerHTML=L.slice(0,lim).join('');
   const c=k=>its.filter(x=>k(x)).length;
   $('g-iss-more').innerHTML=`全 ${its.length} 件（効果あり ${c(x=>/効果：あり/.test(x.note||''))}・対応済み ${c(x=>x.state==='完了'&&!/効果：(あり|なし)|効果なし/.test(x.note||''))}・判定待ち ${c(x=>x.state!=='完了'&&!/効果：なし|効果なし/.test(x.note||''))}・効果なし ${c(x=>/効果：なし|効果なし/.test(x.note||''))}）`+(L.length>8?` <a href="#" onclick="window.ISS_ALL=!window.ISS_ALL;drawIssues();return false">${window.ISS_ALL?'新しい 8 件だけ表示':'すべて表示'}</a>`:'')}
+
+/* 12/26 利用者「原因は分かるようにして」：1 回目で落ちる理由を、確認の不合格と途中で止まった実行に分けて、多い順に出す。 */
+const PAUSE_JA=[[/Token limit/i,'トークンの上限（1 回 120 万）に達した'],[/output_loop_aborted/,'同じ出力の繰り返しで打ち切り'],[/repeated_status_answer/,'同じ返事の繰り返しで打ち切り'],
+  [/tool_call_signature_repeat/,'同じ道具の呼び出しの繰り返しで打ち切り'],[/high demand|overloaded|503/i,'提供元が混雑していた'],[/Stream stalled|timed out/i,'応答が途切れた'],
+  [/output limit while reasoning/i,'考えている途中で出力の上限に達した'],[/Stream repetition/i,'同じ文を繰り返した'],[/Time limit/i,'1 回の時間の上限に達した'],
+  [/stopped after reasoning/i,'考えただけで答えを出さずに止まった'],[/429|rate limit|quota/i,'利用制限']];
+function pauseJa(r){for(const [re,ja] of PAUSE_JA)if(re.test(r))return ja;return r.slice(0,40)}
+async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){return}
+  const w=((d.evaluation||{}).windows||{})['24h']||{},vf=((w.outcome||{}).verifyFailKinds)||[],pr=((w.retries||{}).pauseReasons)||[];
+  const agg={};pr.forEach(x=>{const k=pauseJa(x.reason);agg[k]=agg[k]||{n:0,min:0};agg[k].n+=x.runs;agg[k].min+=x.minutes});
+  const pl=Object.entries(agg).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+  const vt=vf.reduce((a,x)=>a+x.count,0),pt=pl.reduce((a,x)=>a+x[1].n,0),mx=Math.max(1,...vf.map(x=>x.count),...pl.map(x=>x[1].n));
+  const bar=n=>`<div class="meter" style="height:8px"><i style="width:${Math.round(100*n/mx)}%;background:#d9822b"></i></div>`;
+  $('g-why').innerHTML=`<div class="lab" style="margin-top:4px"><b>確認（試験）で不合格</b> <span class="small">計 ${vt} 回</span></div>`+
+    (vf.length?vf.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${bar(x.count)}</div></div>`).join(''):'<p class="small">まだ記録がありません（新しい版が入ると出ます）</p>')+
+    `<div class="lab" style="margin-top:12px"><b>途中で止まった</b> <span class="small">計 ${pt} 回</span></div>`+
+    pl.map(([k,v])=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(k)} <b>${v.n}</b> 回 <span class="small">（${v.min} 分）</span>${bar(v.n)}</div></div>`).join('')}
 function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad();drawIssues()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
 function drawRoad(){
   if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
@@ -367,6 +385,6 @@ async function load(){
     $('limits').textContent=(d.modelLimits||'').slice(0,300);
   }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
 }
-load();loadExt();loadRoad();drawGlance();setInterval(()=>{load();loadRoad();drawGlance()},60000);
+load();loadExt();loadRoad();drawGlance();drawWhy();setInterval(()=>{load();loadRoad();drawGlance();drawWhy()},60000);
 }
 </script></body></html>
