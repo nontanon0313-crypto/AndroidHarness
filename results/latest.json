@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-26T18:11:06.972103+09:00",
+    "generatedAt": "2026-12-26T18:11:17.808280+09:00",
     "appSha": "dcd116f",
     "executorVersion": 5,
     "verifierVersion": 5,
@@ -17,9 +17,9 @@
         "RESEARCH: 5 件、成功 100%、初回合格 100%、平均 130667 トークン・5 分、失敗 []、モデル別 {nvidia/nemotron-3.5-super-vl-120b-a12b=3/3, agnes-3.0-flash=1/1, thinkingmachines/inkling-2-mini=1/1}"
     ],
     "experiences": 500,
-    "learned": 1153,
+    "learned": 1154,
     "health": {
-        "lastTick": 1798276266176,
+        "lastTick": 1798276276925,
         "lastClean": 1798265822264,
         "cleanSummary": "知識 1 件・知識の控え 6 件・やり直しの控え 5 件・診断ファイル 0 件を削除",
         "notes": [
@@ -97,7 +97,7 @@
         "MINUTES［直近の種類別の範囲 v2］：範囲（25〜75%）に入った 163/425（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/26 完了 560/617・初回合格 46%・同時 平均 9.4 最大 20・提供元 平均 1.9・成功 1 件 286k トークン・止まり 0 分・上限 平均 16.1・空き 平均（作業なし 0.6・再開待ちだけ 3.1・同じファイルの作業待ち 0.0・始められる作業あり 7.6）・上限まで 1/63 回・始められる作業ありの回 2 回（作業 平均 1.0 件・再開の判定から 平均 0 分）・自分で作った作業 完了 455/511・初回合格 51%・成功 1 件 313k・渡された作業 完了 105/106・初回合格 25%・成功 1 件 169k",
+        "12/26 完了 560/617・初回合格 46%・同時 平均 9.4 最大 20・提供元 平均 1.8・成功 1 件 286k トークン・止まり 0 分・上限 平均 16.1・空き 平均（作業なし 0.6・再開待ちだけ 3.3・同じファイルの作業待ち 0.0・始められる作業あり 7.4）・上限まで 1/64 回・始められる作業ありの回 2 回（作業 平均 1.0 件・再開の判定から 平均 0 分）・自分で作った作業 完了 455/511・初回合格 51%・成功 1 件 313k・渡された作業 完了 105/106・初回合格 25%・成功 1 件 169k",
         "12/25 完了 376/450・初回合格 43%・同時 平均 9.3 最大 20・提供元 平均 2.1・成功 1 件 353k トークン・止まり 0 分・自分で作った作業 完了 338/401・初回合格 44%・成功 1 件 348k・渡された作業 完了 38/49・初回合格 34%・成功 1 件 398k",
         "12/24 完了 701/766・初回合格 35%・同時 平均 10.0 最大 30・提供元 平均 1.7・成功 1 件 355k トークン・止まり 3 分・自分で作った作業 完了 654/711・初回合格 35%・成功 1 件 364k・渡された作業 完了 47/55・初回合格 43%・成功 1 件 233k",
         "12/23 完了 217/299・初回合格 24%・同時 平均 1.3 最大 22・提供元 平均 0.7・成功 1 件 512k トークン・止まり 273 分・自分で作った作業 完了 212/286・初回合格 25%・成功 1 件 519k・渡された作業 完了 5/13・初回合格 0%・成功 1 件 193k",
@@ -274,7 +274,7 @@
         "12/21 41 分"
     ],
     "evaluation": {
-        "generatedAt": 1798276268251,
+        "generatedAt": 1798276278967,
         "definitions": "docs/autonomy/EVALUATION_DESIGN.md",
         "snapshot": {
             "完了": {
@@ -1059,7 +1059,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 9.4,
-                        "n": 191,
+                        "n": 192,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -3564,7 +3564,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 9.6,
-                        "n": 762,
+                        "n": 763,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -6180,7 +6180,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.2,
-                        "n": 1562,
+                        "n": 1563,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -8803,7 +8803,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.2,
-                        "n": 1562,
+                        "n": 1563,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -11426,7 +11426,7 @@
                 "multitask": {
                     "avgConcurrency": {
                         "v": 5.2,
-                        "n": 1562,
+                        "n": 1563,
                         "k": "実測"
                     },
                     "maxConcurrency": {
@@ -19997,7 +19997,7 @@
         "gpt-oss-120b:free あと 0 分",
         "nemotron-sea-lion-v4.8-120b-a12b:free あと 0 分",
         "mistral-small-4-119b-2603:free あと 0 分",
-        "nvidia/nemotron-3.5-lightning:free あと 1 分",
+        "nvidia/nemotron-3.5-lightning:free あと 0 分",
         "z-ai/glm-5.3-flash あと 1 分",
         "~recursive/flint-latest:free あと 4 分",
         "nvidia/nemotron-3.5-super-vl:free あと 4 分",
@@ -20028,7 +20028,7 @@
         "gemini-4-hydrogen あと 321 分",
         "gemini-3.7-flash あと 333 分",
         "gpt-6-luna あと 401 分",
-        "gemma-4-26b-a4b-it あと 429 分",
+        "gemma-4-26b-a4b-it あと 428 分",
         "gemini-3.5-flash あと 509 分",
         "~z-ai/glm-latest:free あと 887 分",
         "z-ai/glm-5.3:free あと 887 分",
@@ -20050,8 +20050,8 @@
         "gemini-4-helium あと 1329 分",
         "gemini-robotics-er-2-preview あと 1348 分",
         "liquid/lfm-3-1.7b:free あと 1465 分",
-        "nvidia/nemotron-3.5-lightning:free あと 1662 分",
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 2161 分",
+        "nvidia/nemotron-3.5-lightning:free あと 1661 分",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 2160 分",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free あと 2209 分"
     ],
     "featureUsage": {
@@ -20566,6 +20566,20 @@
             "errors": []
         },
         {
+            "id": "auto-2dcee615",
+            "title": "git ブランチへの自動送信スクリプト作成",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1798276417487,
+            "workspaceKind": "EXECUTOR",
+            "models": "",
+            "trace": "",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
             "id": "auto-6330bc1e",
             "title": "簡単な正規表現問題の復習（難易度 3）",
             "state": "進行中",
@@ -20585,21 +20599,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798276404037,
-            "workspaceKind": "EXECUTOR",
-            "models": "",
-            "trace": "",
-            "children": [],
-            "verifications": [],
-            "errors": []
-        },
-        {
-            "id": "auto-2dcee615",
-            "title": "git ブランチへの自動送信スクリプト作成",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1798276397483,
+            "updatedAt": 1798276424044,
             "workspaceKind": "EXECUTOR",
             "models": "",
             "trace": "",
