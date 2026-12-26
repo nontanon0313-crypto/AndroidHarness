@@ -24,7 +24,7 @@ object TransientRefund {
         return "experiencing high demand" in s || "model is overloaded" in s || "overloaded" in s ||
             "returned no output at all" in s || "stopped after reasoning without producing an answer" in s ||
             "upstream server error" in s || "実行用アプリが応答しません" in s ||
-            "software caused connection abort" in s || "connection reset" in s || "connection refused" in s ||
+            "software caused connection abort" in s || "stream was reset" in s || "connection reset" in s || "connection refused" in s ||
             "timed out" in s || "timeout" in s || StreamRetrier.isStallFailure(rawText) ||
             Regex("http 5\\d\\d").containsMatchIn(s)
     }

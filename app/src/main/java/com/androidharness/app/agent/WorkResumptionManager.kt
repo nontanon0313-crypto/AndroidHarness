@@ -677,6 +677,9 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             // 塞がっている間のファイル操作が待ちを超えて「実行用アプリが応答しません（stat …）」となり、どの種類にも当たらず
             // 「回復できない停止」で即失敗になった。実行用アプリが一時的に塞がっていただけなので待って続ける。
             lower.contains("実行用アプリが応答しません") ||
+            // 12/26 16:32 定期点検：「stream was reset: CANCEL」（提供元が HTTP/2 の流れを途中で打ち切った。OkHttp の StreamResetException）が
+            // どの種類にも当たらず「回復できない停止」で 1 回目から失敗になった（24 時間で 2 作業・91 分）。通信が切れただけなので待って続ける。
+            lower.contains("stream was reset") ||
             // 12/22 定期点検 auto-64ab61ba ほか 4 件：「Stream stalled - no data received for 90s (timed out)」が
             // どの種類にも当たらず「回復できない停止」で即失敗になった。応答が途切れただけなので待って続ける。
             StreamRetrier.isStallFailure(rawText) -> InterruptionReason.NETWORK_ERROR
