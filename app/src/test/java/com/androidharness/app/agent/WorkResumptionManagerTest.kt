@@ -378,6 +378,7 @@ class WorkResumptionManagerTest {
     fun `12月21日に失敗扱いになった一時的な誤りを待って続ける種類に分類する`() {
         assertEquals(InterruptionReason.NETWORK_ERROR, classifyInterruptionText("Software caused connection abort"))
         assertEquals(InterruptionReason.NETWORK_ERROR, classifyInterruptionText("stream was reset: CANCEL"))
+        assertEquals(InterruptionReason.NETWORK_ERROR, classifyInterruptionText("Nvidia: Unable to resolve host \"integrate.api.nvidia.com\": No address associated with hostname"))
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText("Upstream server error"))
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText("Model hit the token limit before producing output."))
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(

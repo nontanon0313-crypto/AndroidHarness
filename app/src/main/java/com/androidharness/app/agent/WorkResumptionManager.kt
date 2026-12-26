@@ -680,6 +680,10 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             // 12/26 16:32 定期点検：「stream was reset: CANCEL」（提供元が HTTP/2 の流れを途中で打ち切った。OkHttp の StreamResetException）が
             // どの種類にも当たらず「回復できない停止」で 1 回目から失敗になった（24 時間で 2 作業・91 分）。通信が切れただけなので待って続ける。
             lower.contains("stream was reset") ||
+            // 12/26 21:32 定期点検：「Nvidia: Unable to resolve host "integrate.api.nvidia.com": No address associated with hostname」
+            // （端末の DNS が一時的に引けない。Java の UnknownHostException）がどの種類にも当たらず「回復できない停止」で
+            // 1 回目から失敗になった（24 時間で 5 作業・146 分）。通信が一時的に切れただけなので待って続ける。
+            lower.contains("unable to resolve host") || lower.contains("no address associated with hostname") ||
             // 12/22 定期点検 auto-64ab61ba ほか 4 件：「Stream stalled - no data received for 90s (timed out)」が
             // どの種類にも当たらず「回復できない停止」で即失敗になった。応答が途切れただけなので待って続ける。
             StreamRetrier.isStallFailure(rawText) -> InterruptionReason.NETWORK_ERROR
