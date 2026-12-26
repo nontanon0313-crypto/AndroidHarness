@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 821 個・計 181244 行・800 行超 30 個
+ファイル 821 個・計 181292 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -92,7 +92,7 @@
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 56 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |
-| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 605 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
+| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 631 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
 | app/src/main/java/com/androidharness/app/agent/events/AgentEvent.kt | 84 | エージェント実行ループが発行するイベントの契約。 | interface AgentEvent |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactAttachment.kt | 30 | Small native composer attachment; internal references never occupy the user's input. */ | class ArtifactAttachment |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactSandbox.kt | 60 | Only the trusted outer document owns the frame. Generated code always has an opaque origin. */ | object ArtifactSandbox |
@@ -129,7 +129,7 @@
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
-| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 283 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause |
+| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 305 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
 | app/src/main/java/com/androidharness/app/automation/SelfModel.kt | 199 | 次世代 B：経験の記録と自己モデル。 | class ExperienceRecorder, object SelfModel |
 | app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 82 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
 | app/src/main/java/com/androidharness/app/automation/Supervision.kt | 363 | 方針と承認だけを利用者が行うための通知（12/17 利用者が導入を決定）。 | class Supervision, class MergeReceiver, class ProposeGoalTool, object GoalApproval, class GoalApprovalReceiver |

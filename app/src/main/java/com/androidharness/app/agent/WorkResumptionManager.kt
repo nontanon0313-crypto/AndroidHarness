@@ -178,23 +178,30 @@ class WorkResumptionManager(
             .filter { it.retryAfter == null || it.retryAfter <= now }
             .filter { it.id !in waitingParents }
         val started = mutableListOf<String>()
+        val startedFiles = mutableSetOf<String>()
         val running = all.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
         val limit = runCatching { runLimit() }.getOrDefault(Int.MAX_VALUE)
         PassStats.candidates = tasks.size; PassStats.running = running; PassStats.started = 0
+        PassStats.resetSkips()
         for (task in tasks) {
-            if (running + started.size >= limit) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_LIMIT_REACHED); break }
+            if (running + started.size >= limit) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_LIMIT_REACHED); PassStats.skipLimit = tasks.size - tasks.indexOf(task); break }
             val files = TaskFiles.of(task)
-            if (files.any { it in busyFiles }) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_SKIP_FILE_BUSY); continue }
-            if (!resuming.add(task.id)) continue
+            if (files.any { it in busyFiles }) {
+                com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_SKIP_FILE_BUSY)
+                PassStats.fileSkip(files.filter { it in busyFiles }, files.any { it in startedFiles })
+                continue
+            }
+            if (!resuming.add(task.id)) { PassStats.skipResuming++; continue }
             // 1 件のタスクで例外が起きても、残りの再開対象は処理を続ける。
             try {
                 val reason = classify(task)
-                if (reason == InterruptionReason.USER_PAUSED) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_SKIP_USER_PAUSED); continue }
+                if (reason == InterruptionReason.USER_PAUSED) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_SKIP_USER_PAUSED); PassStats.skipPaused++; continue }
 
                 // 試行回数は DB を唯一の正とし、プロセス再起動でリセットされない。
                 // 開始のたびに 1 消費し、完了時に RunManager が 0 に戻す。
                 val attempts = deps.getResumptionAttemptCount(task.id)
                 if (attempts >= MAX_RETRY) {
+                    PassStats.skipCircuit++
                     deps.saveCircuitBreaker(task.id, CIRCUIT_BREAKER_OPEN)
                     deps.updateProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                     runCatching {
@@ -232,9 +239,11 @@ class WorkResumptionManager(
                         started.add(task.id)
                         PassStats.started = started.size
                         busyFiles += files
+                        startedFiles += files
                     }
-                    ResumeOutcome.ALREADY_RUNNING, ResumeOutcome.DEFERRED -> Unit
+                    ResumeOutcome.ALREADY_RUNNING, ResumeOutcome.DEFERRED -> PassStats.skipOther++
                     ResumeOutcome.FAILED -> {
+                        PassStats.skipOther++
                         val nextAttempts = attempts + 1
                         deps.saveResumptionAttemptCount(task.id, nextAttempts)
                         deps.saveRetryCount(task.id, nextAttempts)
@@ -284,6 +293,23 @@ class WorkResumptionManager(
         @Volatile var candidates = 0
         @Volatile var running = 0
         @Volatile var started = 0
+        // 12/27 06:32 定期点検：判定が終わっていた 5 回は候補 平均 6.0 件・始めた 平均 0.2 件・所要 0 秒。候補を始めなかった理由を分ける（動作は変えない）。
+        @Volatile var skipFile = 0          // 動いている作業と同じファイル
+        @Volatile var skipFileSelf = 0      // そのうち、この回に始めた作業と同じファイル
+        @Volatile var skipLimit = 0         // 上限に達して見なかった候補
+        @Volatile var skipResuming = 0      // 別の経路が再開中
+        @Volatile var skipPaused = 0        // 利用者の停止
+        @Volatile var skipCircuit = 0       // 再開の回数の上限（失敗にした）
+        @Volatile var skipOther = 0         // 始めようとしたが実行中・先送り・開始の失敗
+        @Volatile var busyNames: List<String> = emptyList() // 重なったファイル名（最初の 3 つ）
+
+        fun resetSkips() { skipFile = 0; skipFileSelf = 0; skipLimit = 0; skipResuming = 0; skipPaused = 0; skipCircuit = 0; skipOther = 0; busyNames = emptyList() }
+
+        fun fileSkip(names: List<String>, self: Boolean) {
+            skipFile++
+            if (self) skipFileSelf++
+            if (busyNames.size < 3) busyNames = (busyNames + names).distinct().take(3)
+        }
     }
 
     companion object {

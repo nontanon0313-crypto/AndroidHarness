@@ -156,6 +156,14 @@ class SelfDiagnosis(private val app: HarnessApp) {
                     .putLong("slot_readycand_$day", p.getLong("slot_readycand_$day", 0L) + ps.candidates)
                     .putLong("slot_readystarted_$day", p.getLong("slot_readystarted_$day", 0L) + ps.started)
                     .putLong("slot_readyprun_$day", p.getLong("slot_readyprun_$day", 0L) + ps.running)
+                    .putLong("slot_skfile_$day", p.getLong("slot_skfile_$day", 0L) + ps.skipFile)
+                    .putLong("slot_skfileself_$day", p.getLong("slot_skfileself_$day", 0L) + ps.skipFileSelf)
+                    .putLong("slot_sklimit_$day", p.getLong("slot_sklimit_$day", 0L) + ps.skipLimit)
+                    .putLong("slot_skresuming_$day", p.getLong("slot_skresuming_$day", 0L) + ps.skipResuming)
+                    .putLong("slot_skpaused_$day", p.getLong("slot_skpaused_$day", 0L) + ps.skipPaused)
+                    .putLong("slot_skcircuit_$day", p.getLong("slot_skcircuit_$day", 0L) + ps.skipCircuit)
+                    .putLong("slot_skother_$day", p.getLong("slot_skother_$day", 0L) + ps.skipOther)
+                    .putString("slot_sknames_$day", SlotSkipNames.merge(p.getString("slot_sknames_$day", "").orEmpty(), ps.busyNames))
                 else -> e.putLong("slot_readynopass_$day", p.getLong("slot_readynopass_$day", 0L) + 1)
             }
             e.putLong("slot_readyn_$day", p.getLong("slot_readyn_$day", 0L) + 1)
@@ -182,7 +190,11 @@ class SelfDiagnosis(private val app: HarnessApp) {
                     "・このプロセスで未実行 ${p.getLong("slot_readynopass_$day", 0L)} 回" +
                     p.getLong("slot_readydone_$day", 0L).let { dn -> if (dn == 0L) "" else "・終わっていた ${dn} 回（所要 平均 ${p.getLong("slot_readydursec_$day", 0L) / dn} 秒・" +
                         "終わってから 平均 ${p.getLong("slot_readysince_$day", 0L) / dn} 分・候補 平均 ${"%.1f".format(p.getLong("slot_readycand_$day", 0L).toDouble() / dn)} 件・" +
-                        "動いていた 平均 ${"%.1f".format(p.getLong("slot_readyprun_$day", 0L).toDouble() / dn)} 件・始めた 平均 ${"%.1f".format(p.getLong("slot_readystarted_$day", 0L).toDouble() / dn)} 件）" } +
+                        "動いていた 平均 ${"%.1f".format(p.getLong("slot_readyprun_$day", 0L).toDouble() / dn)} 件・始めた 平均 ${"%.1f".format(p.getLong("slot_readystarted_$day", 0L).toDouble() / dn)} 件" +
+                        "・始めなかった理由 計：同じファイル ${p.getLong("slot_skfile_$day", 0L)}（この回に始めた作業と ${p.getLong("slot_skfileself_$day", 0L)}）・" +
+                        "上限 ${p.getLong("slot_sklimit_$day", 0L)}・再開中 ${p.getLong("slot_skresuming_$day", 0L)}・利用者の停止 ${p.getLong("slot_skpaused_$day", 0L)}・" +
+                        "回数の上限 ${p.getLong("slot_skcircuit_$day", 0L)}・実行中/先送り/開始の失敗 ${p.getLong("slot_skother_$day", 0L)}" +
+                        p.getString("slot_sknames_$day", "").orEmpty().let { if (it.isEmpty()) "" else "・重なったファイル $it" } + "）" } +
                     "）"
             } + "・依存の完了待ち 平均 ${avg("slot_dep_")} 件"
     }
@@ -279,4 +291,14 @@ object SelfDiagnosisCause {
     /** 失敗の文から原因の種類を取り出す（「回復できない停止: 」の後ろ。題名と数字は落とす）。 */
     fun of(msg: String): String = msg.substringAfter("」: ").substringAfter("回復できない停止: ")
         .replace(Regex("[0-9]+"), "#").take(60).ifBlank { "理由不明" }
+}
+
+/** 12/27：再開の判定で重なったファイル名を日ごとに数える（「名前:回数」を回数の多い順に 5 つまで）。 */
+object SlotSkipNames {
+    fun merge(stored: String, names: List<String>): String {
+        val m = linkedMapOf<String, Long>()
+        stored.split(' ').filter { ':' in it }.forEach { e -> m[e.substringBeforeLast(':')] = e.substringAfterLast(':').toLongOrNull() ?: 0L }
+        names.forEach { m[it] = (m[it] ?: 0L) + 1 }
+        return m.entries.sortedByDescending { it.value }.take(5).joinToString(" ") { "${it.key}:${it.value}" }
+    }
 }
