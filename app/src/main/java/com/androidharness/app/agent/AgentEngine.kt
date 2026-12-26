@@ -2429,11 +2429,23 @@ class AgentEngine(
             defs.isBlank() -> "definitionsNone"
             else -> "definitionsGiven"
         })
-        return if (defs.isBlank()) block else block + "\n\n" + defs
+        // 12/27 03:32 フェーズ 8 段階 4 子 2：「確定した事実」の区切り（今の日時と定義）。対照群は従来どおり定義だけを添える。
+        val facts = runCatching {
+            ConfirmedFacts.forTask(task.id, task.title, task.purpose, defs, System.currentTimeMillis())
+        }.getOrNull()
+        if (facts != null && factsCounted.add(task.id)) {
+            com.androidharness.app.automation.FeatureUsage.hit("triage_" + facts.stage.name)
+            com.androidharness.app.automation.FeatureUsage.hit(if (facts.control) "factsControl" else "factsGiven")
+        }
+        val extra = if (facts != null && facts.block.isNotBlank()) facts.block else defs
+        return if (extra.isBlank()) block else block + "\n\n" + extra
     }
 
     /** 定義を添えたかを数え終えた作業（作業ごとに 1 回だけ数える）。 */
     private val definitionsCounted: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** 確定した事実の区切りと振り分けの段を数え終えた作業（作業ごとに 1 回だけ）。 */
+    private val factsCounted: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** 過去の失敗の参照先（T4-2）。null なら載せない。 */
     @Volatile var errorRecords: com.androidharness.app.data.ErrorRecordRepository? = null
