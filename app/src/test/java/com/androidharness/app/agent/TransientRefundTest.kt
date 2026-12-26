@@ -10,6 +10,7 @@ class TransientRefundTest {
         assertTrue(TransientRefund.isTransient("実行用アプリが応答しません（stat tasks/goal-rsi/harness.json）"))
         assertTrue(TransientRefund.isTransient("Software caused connection abort"))
         assertTrue(TransientRefund.isTransient("stream was reset: CANCEL"))
+        assertTrue(TransientRefund.isTransient("Model hit the token limit before producing output."))
         assertTrue(TransientRefund.isTransient("Stream stalled - no data received for 90s (timed out)"))
         assertTrue(TransientRefund.isTransient("Model stopped after reasoning without producing an answer."))
     }

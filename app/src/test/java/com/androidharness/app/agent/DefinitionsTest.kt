@@ -47,4 +47,12 @@ class DefinitionsTest {
         assertFalse(Definitions.Certainty.GUESS.direct)
         assertEquals(Definitions.BUILTIN.size, Definitions.BUILTIN.map { it.id }.toSet().size)
     }
+
+    @Test fun briefForTaskSkipsControlGroupOnly() {
+        val ids = (1..40).map { "auto-$it" }
+        val (control, given) = ids.partition { Definitions.isControl(it) }
+        assertTrue(control.isNotEmpty() && given.isNotEmpty())
+        control.forEach { assertEquals("", Definitions.briefForTask(it, "確認用アプリの結果", null)) }
+        given.forEach { assertTrue(Definitions.briefForTask(it, "確認用アプリの結果", "掲示板に書く").contains("用語の定義")) }
+    }
 }

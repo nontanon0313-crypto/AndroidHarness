@@ -705,6 +705,9 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             // 12/23 20:35 定期点検 auto-b1651492：「Model stopped after reasoning without producing an answer.」（同じく AgentEngine の
             // 空の返答の理由。考えただけで答えを出さなかった）がどの種類にも当たらず「回復できない停止」で即失敗になった。上と同じく待って続ける。
             lower.contains("stopped after reasoning without producing an answer") ||
+            // 12/26 19:32 定期点検：「Model hit the token limit before producing output.」（AgentEngine の空の返答の理由。考えも答えも出さずに
+            // 出力の上限で止まった）がどの種類にも当たらず「回復できない停止」で 1 回目から失敗になった（24 時間で 1 作業）。上と同じく待って続ける。
+            lower.contains("token limit before producing output") ||
             lower.contains("upstream server error") || lower.contains("output limit while reasoning") || Regex("http 4\\d\\d|http 5\\d\\d").containsMatchIn(lower) ->
             InterruptionReason.MODEL_PROVIDER_ERROR
         lower.contains("interrupted") || lower.contains("プロセス終了") || lower.contains("process death") ->

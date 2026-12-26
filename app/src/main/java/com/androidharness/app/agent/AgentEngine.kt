@@ -2420,8 +2420,20 @@ class AgentEngine(
         val knowledge = runCatching {
             com.androidharness.app.automation.KnowledgeBase.block(com.androidharness.app.automation.KnowledgeBase.forTask(task))
         }.getOrDefault(emptyList())
-        return TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons, rules, knowledge)
+        val block = TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons, rules, knowledge)
+        // 12/26 19:32 フェーズ 8 段階 3 子 2：題名と目的に出てくる登録済みの用語の定義（確定度が直結の段だけ）を添える。
+        // 文脈は毎回組み立て直すので、数えるのは作業ごとに 1 回だけ（definitionsGiven・definitionsNone・definitionsControl）。
+        val defs = runCatching { Definitions.briefForTask(task.id, task.title, task.purpose) }.getOrDefault("")
+        if (definitionsCounted.add(task.id)) com.androidharness.app.automation.FeatureUsage.hit(when {
+            Definitions.isControl(task.id) -> "definitionsControl"
+            defs.isBlank() -> "definitionsNone"
+            else -> "definitionsGiven"
+        })
+        return if (defs.isBlank()) block else block + "\n\n" + defs
     }
+
+    /** 定義を添えたかを数え終えた作業（作業ごとに 1 回だけ数える）。 */
+    private val definitionsCounted: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** 過去の失敗の参照先（T4-2）。null なら載せない。 */
     @Volatile var errorRecords: com.androidharness.app.data.ErrorRecordRepository? = null

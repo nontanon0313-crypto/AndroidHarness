@@ -379,6 +379,7 @@ class WorkResumptionManagerTest {
         assertEquals(InterruptionReason.NETWORK_ERROR, classifyInterruptionText("Software caused connection abort"))
         assertEquals(InterruptionReason.NETWORK_ERROR, classifyInterruptionText("stream was reset: CANCEL"))
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText("Upstream server error"))
+        assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText("Model hit the token limit before producing output."))
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(
             "Tool call validation failed: tool call validation failed: attempted to call tool 'repo_browser.print_tree' which was not in request.tools"))
         assertEquals(InterruptionReason.MODEL_PROVIDER_ERROR, classifyInterruptionText(

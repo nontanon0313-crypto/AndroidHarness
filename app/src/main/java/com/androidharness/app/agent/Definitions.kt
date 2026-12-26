@@ -140,4 +140,14 @@ object Definitions {
         }
         return if (added == 0) "" else sb.toString()
     }
+
+    /**
+     * 作業ごとの対照群（4 件に 1 件は定義を添えない）。知識の対照群（id の hashCode で 4 件に 1 件）とは別の割り当てにして、
+     * 定義の効果と知識の効果が混ざらないようにする（12/26 19:32 段階 3 子 2）。
+     */
+    fun isControl(taskId: String): Boolean = Math.floorMod(("def-" + taskId).hashCode(), 4) == 0
+
+    /** 作業の題名と目的から添える文を作る。対照群は空。 */
+    fun briefForTask(taskId: String, title: String, purpose: String?): String =
+        if (isControl(taskId)) "" else brief(title + "\n" + purpose.orEmpty())
 }
