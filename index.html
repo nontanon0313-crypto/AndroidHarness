@@ -219,17 +219,31 @@ function trend(cur,prev,goodUp,unit,fmt){if(cur==null)return'<span class="eq">�
 function parseEff(line){const m=line.match(/^(\d+\/\d+) 完了 (\d+)\/(\d+)・初回合格 (\d+)%・同時 平均 ([\d.]+|－) 最大 (\d+).*?成功 1 件 (\d+|－)k? トークン・止まり (\d+) 分/);
   if(!m)return null;return{day:m[1],done:+m[2],all:+m[3],fp:+m[4],conc:m[5]==='－'?null:+m[5],tok:m[7]==='－'?null:+m[7],stall:+m[8]}}
 async function drawGlance(){let d;try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){$('g-eff').innerHTML='<p class="small">端末の記録を読めませんでした</p>';return}
-  const days=(d.efficiency||[]).map(parseEff).filter(Boolean).reverse().slice(-7),t=days[days.length-1],y=days[days.length-2];
+  const all=(d.efficiency||[]).map(parseEff).filter(Boolean).reverse().slice(-8);
+  const todayKey=(d.generatedAt||'').slice(5,10).replace('-','/');
+  const cur=all.length&&all[all.length-1].day===todayKey?all[all.length-1]:null,days=cur?all.slice(0,-1):all;
+  const t=days[days.length-1],y=days[days.length-2];
   const col=k=>days.map(x=>x[k]);
+  /* 12/27 利用者「前日との比較だけでなく、日々伸びているかを見る（前日が少ない日がある）」：終わった日だけで、直近の傾き（1 日あたりの増減）と、それまでの平均との比較を出す。今日は途中経過として別に出す。 */
+  const slope=v=>{const p=v.map((x,i)=>[i,x]).filter(q=>q[1]!=null);if(p.length<3)return null;const n=p.length,mx=p.reduce((a,q)=>a+q[0],0)/n,my=p.reduce((a,q)=>a+q[1],0)/n;
+    const num=p.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0),den=p.reduce((a,q)=>a+(q[0]-mx)**2,0);return den?num/den:null};
+  const trendD=(k,up,u)=>{const v=col(k),last=v[v.length-1];if(last==null)return'<span class="eq">－</span>';const prev=v.slice(0,-1).filter(x=>x!=null),avg=prev.length?prev.reduce((a,b)=>a+b,0)/prev.length:null;
+    const sl=slope(v),scale=Math.max(1e-9,Math.abs(avg||last)),rel=sl==null?0:sl/scale,good=up?rel>0:rel<0,flat=Math.abs(rel)<0.03;
+    const r=x=>Math.round(x*10)/10;
+    return `<b>${last}${u}</b> <span class="small">（${esc(t.day)}）</span> <span class="${flat?'eq':good?'up':'dn'}">${sl==null?'':flat?'→ 横ばい':(sl>0?'↗ ':'↘ ')+(good?'良くなっている':'悪くなっている')}</span>`+
+      `<div class="small">日ごと：${days.map(x=>x[k]==null?'－':x[k]).join(' → ')}${avg!=null?`（それまでの平均 ${r(avg)}${u}）`:''}${cur&&cur[k]!=null?`／今日（途中）${cur[k]}${u}`:''}</div>`};
   const rows=[['1 回目で合格する割合','fp',true,'%'],['合格 1 件のトークン','tok',false,'k'],['1 日に完了した作業','done',true,' 件'],['同時に動いた数（平均）','conc',true,''],['止まっていた時間','stall',false,' 分']];
   const b=(d.bench||[])[0],bp=(d.bench||[])[1];
-  $('g-eff').innerHTML=(t?rows.map(([l,k,up,u])=>`<div class="row"><div class="lab">${l}<br>${trend(t[k],y?y[k]:null,up,u)}</div>${spark(col(k),up)}</div>`).join(''):'<p class="small">まだ記録がありません</p>')+
-    (b?`<div class="row"><div class="lab">定期評価（同じ 6 問）<br><b>${b.passed}/${b.problems} 合格</b>・1 回目で ${b.firstPass}・${Math.round(b.tokens/1000)}k トークン・平均 ${b.minutesToPassAvg} 分${bp?` <span class="small">（前回 ${bp.passed}/${bp.problems}・${Math.round(bp.tokens/1000)}k・${bp.minutesToPassAvg} 分）</span>`:''}</div></div>`:'')+
-    `<p class="small">今日の値は途中経過（${esc((d.generatedAt||'').slice(5,16).replace('T',' '))} 時点）。線は直近 ${days.length} 日、点が今日。</p>`;
+  const ap=((((d.evaluation||{}).windows||{})['24h']||{}).retries||{}).attemptsToPass||[];
+  $('g-eff').innerHTML=(t?rows.map(([l,k,up,u])=>`<div class="row"><div class="lab">${l}<br>${trendD(k,up,u)}</div>${spark(col(k),up)}</div>`).join(''):'<p class="small">まだ記録がありません</p>')+
+    (ap.length?`<div class="lab" style="margin-top:10px">何回目の実行で合格したか（直近 24 時間）</div><table class="small" style="width:100%;border-collapse:collapse"><tr><th style="text-align:left">回</th><th>進んだ作業</th><th>その回で合格</th><th>その回の合格率</th><th>累計の合格率</th></tr>`+
+      ap.map(x=>`<tr><td>${esc(x.k)}</td><td style="text-align:center">${x.reached}</td><td style="text-align:center">${x.passed}</td><td style="text-align:center">${x.rate}%</td><td style="text-align:center">${x.cumulative}%</td></tr>`).join('')+'</table>':'')+
+    (b?`<div class="row"><div class="lab">定期評価（同じ問題）<br><b>${b.passed}/${b.problems} 合格</b>・1 回目で ${b.firstPass}・${Math.round(b.tokens/1000)}k トークン・平均 ${b.minutesToPassAvg} 分${bp?` <span class="small">（前回 ${bp.passed}/${bp.problems}・${Math.round(bp.tokens/1000)}k・${bp.minutesToPassAvg} 分）</span>`:''}</div></div>`:'')+
+    `<p class="small">数字は終わった日の値。矢印は直近 ${days.length} 日の傾き（前日との比較ではない）。線は日ごとの値。</p>`;
   const mids=(d.goals||[]).filter(x=>x.startsWith('GOAL_MID ')),md=mids.filter(x=>x.split(' ')[2]==='完了').length;
   const pctM=mids.length?Math.round(100*md/mids.length):0;
   $('g-dev').innerHTML=`<div class="lab">中期目標の完了</div><div class="bigv">${md} / ${mids.length}</div><div class="meter"><i style="width:${pctM}%"></i></div><div class="small">${pctM}%</div>`+
-    (t?`<div class="row"><div class="lab">今日の作業<br><b>${t.done} 件完了</b> <span class="small">／ ${t.all} 件（残りは進行中・待ち・失敗）</span></div>${spark(col('done'),true)}</div>`:'')+
+    (t?`<div class="row"><div class="lab">1 日に完了した作業<br><b>${t.done} 件</b> <span class="small">（${esc(t.day)}・日ごと ${days.map(x=>x.done).join(' → ')}${cur?`／今日（途中）${cur.done} 件`:''}）</span></div>${spark(col('done'),true)}</div>`:'')+
     `<p class="small">ハーネスが自分で立てた目標の作業。ハーネス本体のコードは変えないので、「ハーネス開発の進み具合」には数えない。</p>`;
   drawGlanceRoad()}
 function drawGlanceRoad(){if(!RD){return}const its=(RD.items||[]).filter(x=>x.kind!=='フェーズ'),isR=x=>(x.phase||'').startsWith('反省');
