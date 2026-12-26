@@ -26,12 +26,25 @@ object FeatureUsage {
         }
     }
 
-    /** 「回数 回・最後 MM/dd HH:mm」の形。 */
+    /** かかった時間を足す（12/27：枠が空くのに始まらない原因を測る）。回数・合計・最長を残す。 */
+    fun time(key: String, ms: Long, now: Long = System.currentTimeMillis()) {
+        val p = prefs ?: return
+        runCatching {
+            synchronized(this) {
+                p.edit().putLong("n_$key", p.getLong("n_$key", 0) + 1).putLong("t_$key", now)
+                    .putLong("ms_$key", p.getLong("ms_$key", 0) + ms).putLong("mx_$key", maxOf(p.getLong("mx_$key", 0), ms)).apply()
+            }
+        }
+    }
+
+    /** 「回数 回・最後 MM/dd HH:mm」の形（時間を測るものは「・平均 n 秒・最長 n 秒」を足す）。 */
     fun snapshot(): Map<String, String> {
         val p = prefs ?: return emptyMap()
         val fmt = SimpleDateFormat("MM/dd HH:mm", Locale.JAPAN)
         return p.all.keys.filter { it.startsWith("n_") }.map { it.removePrefix("n_") }.sorted().associateWith { k ->
-            "${p.getLong("n_$k", 0)} 回・最後 ${fmt.format(Date(p.getLong("t_$k", 0)))}"
+            val n = p.getLong("n_$k", 0)
+            val time = if (p.contains("ms_$k") && n > 0) "・平均 ${p.getLong("ms_$k", 0) / n / 1000} 秒・最長 ${p.getLong("mx_$k", 0) / 1000} 秒" else ""
+            "$n 回・最後 ${fmt.format(Date(p.getLong("t_$k", 0)))}$time"
         }
     }
 
@@ -88,4 +101,7 @@ object FeatureUsage {
     const val RESUME_ALREADY_RUNNING = "resumeAlreadyRunning"
     const val RESUME_START_FAILED = "resumeStartFailed"
     const val RESUME_LIMIT_REACHED = "resumeLimitReached"
+    /** 12/27：再開の判定 1 回にかかった時間と、その中で相談役の返事を待った時間（判定はロックの中で 1 件ずつ始める）。 */
+    const val RESUME_JUDGE_TIME = "resumeJudgeTime"
+    const val RESUME_ADVISOR_WAIT = "resumeAdvisorWait"
 }

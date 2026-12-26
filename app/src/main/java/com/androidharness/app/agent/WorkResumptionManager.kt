@@ -138,6 +138,13 @@ class WorkResumptionManager(
     }
 
     suspend fun detectAndResume(): List<String> = lock.withLock {
+        val judgeStart = System.currentTimeMillis()
+        try { detectAndResumeLocked() } finally {
+            com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_JUDGE_TIME, System.currentTimeMillis() - judgeStart)
+        }
+    }
+
+    private suspend fun detectAndResumeLocked(): List<String> {
         // 実行中の Run は Lease を延長し続ける。期限切れは所有者が消えた Lease だけ。
         runCatching { deps.reclaimExpiredLeases() }
         val now = JstTimeUtils.nowEpochMillis()
@@ -253,7 +260,7 @@ class WorkResumptionManager(
         // 待機中（再開可能時刻が未来）のタスクがあれば、その時刻に次の判定を予約する。
         runCatching { nextWakeDelay(deps.runnableTasks(), JstTimeUtils.nowEpochMillis()) }
             .getOrNull()?.let { runCatching { scheduleWake(it) } }
-        started
+        return started
     }
 
     suspend fun trigger(): List<String> = detectAndResume()
@@ -519,7 +526,9 @@ class WorkResumptionManager(
                 c.runManager.startRun(
                     sessionId = sid,
                     text = buildResumptionPrompt(task, reason, Blackboard.read(c.appContext, task.parentId),
-                        runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, task, task.interruptionReason) }.getOrNull(),
+                        run { val t0 = System.currentTimeMillis()
+                            runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, task, task.interruptionReason) }.getOrNull()
+                                .also { val ms = System.currentTimeMillis() - t0; if (ms >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_ADVISOR_WAIT, ms) } },
                         task.sessionId?.let { sid -> runCatching { Handoff.build(c.dao.messages(sid).map { m ->
                             Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() }
                             ?.also { if (it.isNotBlank()) com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.HANDOFF_RESUME) }),
