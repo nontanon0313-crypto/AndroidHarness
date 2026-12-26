@@ -29,6 +29,30 @@ object Predictor {
     const val RECENT_N = 400
     /** 全体の割合へ縮める強さ（仮の件数）。種類の件数が少ないほど全体の割合に近づく。 */
     const val SHRINK_M = 10.0
+    /**
+     * 成功・初回合格の方式 v4（12/26 フェーズ 9「成功するかの予測を役に立つようにする」の子 1）：v3 は 454 件中 398 件が種類 OTHER で
+     * 見分けが付かず、外れの大きさが平均と答えた場合と同じだった（SUCCESS 0.097 対 0.096・FIRST_PASS 0.242 対 0.245）。
+     * 始める前に分かる手がかりを 2 つ足す：作業の出どころ（自分で作った・渡された。12/26 の初回合格 48% 対 17%）と、
+     * 題名の似た過去の作業（文字の 2 つ組の重なり [SIM_MIN] 以上の上位 [SIM_K] 件）。v3 の値を出発点に段階的に縮める。
+     * v3 と並べて記録するだけで、外れの大きさが平均より 1 割以上小さくなる（目標達成）までは判断に使わない。
+     */
+    const val METHOD_RATE_V4 = "出どころと似た題名で縮める v4"
+    const val SIM_MIN = 0.3
+    const val SIM_K = 20
+
+    /**
+     * v4 の確率。base は v3 の確率。同じ出どころで同じ始める前の種類の割合を base へ縮め、さらに題名の似た過去の作業の割合をそれへ縮める。
+     * 手がかりの件数が 0 ならひとつ前の値のまま。
+     */
+    fun rateV4(recent: List<ExperienceEntity>, taskId: String, title: String, startCat: String, base: Double,
+               startOf: (ExperienceEntity) -> String, sim: (String, String) -> Double, hit: (ExperienceEntity) -> Boolean): Double {
+        val own = EfficiencyBreakdown.isOwn(taskId)
+        val src = recent.filter { EfficiencyBreakdown.isOwn(it.taskId) == own && startOf(it) == startCat }
+        val bySrc = (src.count(hit) + SHRINK_M * base) / (src.size + SHRINK_M)
+        val similar = recent.asSequence().map { it to sim(title, it.title) }.filter { it.second >= SIM_MIN }
+            .sortedByDescending { it.second }.take(SIM_K).map { it.first }.toList()
+        return (similar.count(hit) + SHRINK_M * bySrc) / (similar.size + SHRINK_M)
+    }
 
     /** 直近の経験での種類別の割合を、直近の全体の割合へ縮めた確率。recent は新しい順でなくてよい。 */
     fun shrunkRate(recent: List<ExperienceEntity>, cat: String, catOf: (ExperienceEntity) -> String = { it.category },
@@ -64,7 +88,15 @@ object Predictor {
         val guarded = runCatching { dao.guardEventsSince(0L).mapNotNull { it.taskId }.toSet() }.getOrDefault(emptySet())
         for (r in RISKS) dao.insertPrediction(row("RISK_$r", shrunkRate(recent, startCat, startOf) { occurred(r, it, guarded) }, null, null, rateBasis, METHOD_RATE))
         dao.insertPrediction(row("SUCCESS", shrunkRate(recent, startCat, startOf) { it.outcome == "SUCCESS" }, null, null, rateBasis, METHOD_RATE))
-        dao.insertPrediction(row("FIRST_PASS", shrunkRate(recent, startCat, startOf) { it.outcome == "SUCCESS" && it.verifyPassedFirst }, null, null, rateBasis, METHOD_RATE))
+        val firstHit = { e: ExperienceEntity -> e.outcome == "SUCCESS" && e.verifyPassedFirst }
+        val succV3 = shrunkRate(recent, startCat, startOf) { it.outcome == "SUCCESS" }
+        val firstV3 = shrunkRate(recent, startCat, startOf, firstHit)
+        dao.insertPrediction(row("FIRST_PASS", firstV3, null, null, rateBasis, METHOD_RATE))
+        // v4 は同じ対象（SUCCESS・FIRST_PASS）を別の id で並べて記録する。評価（summary）は方式ごとに分けて出る。
+        val sim = { a: String, b: String -> Learner.similarity(a, b) }
+        val v4Basis = "$rateBasis・出どころ ${if (EfficiencyBreakdown.isOwn(task.id)) "自分で作った" else "渡された"}・似た題名（重なり ${SIM_MIN} 以上の上位 $SIM_K 件）で縮めた"
+        dao.insertPrediction(row("SUCCESS", rateV4(recent, task.id, task.title, startCat, succV3, startOf, sim) { it.outcome == "SUCCESS" }, null, null, v4Basis, METHOD_RATE_V4).copy(id = "p-${task.id}-SUCCESS-v4"))
+        dao.insertPrediction(row("FIRST_PASS", rateV4(recent, task.id, task.title, startCat, firstV3, startOf, sim, firstHit), null, null, v4Basis, METHOD_RATE_V4).copy(id = "p-${task.id}-FIRST_PASS-v4"))
         // 範囲は同じ種類の直近 RANGE_N 件だけで作る（past は新しい順）。今の作業の大きさに近い分布で範囲を狭める。
         val sameRecent = same.take(RANGE_N)
         val rangeBasis = "種類 $cat の直近 ${sameRecent.size} 件（全 $n 件・予測時点より前）"

@@ -30,6 +30,25 @@ class PredictorTest {
         assertEquals(0.5, Predictor.shrunkRate(emptyList(), "X") { true }, 1e-9)
     }
 
+    @Test fun rateV4UsesSourceAndSimilarTitles() {
+        val startOf = { x: ExperienceEntity -> "OTHER" }
+        val sim = { a: String, b: String -> Learner.similarity(a, b) }
+        // 自分で作った作業（auto-）は全部成功、渡された作業は全部失敗。題名はばらばら。
+        val recent = (0 until 20).map { ex(it, "OTHER", true).copy(taskId = "auto-$it", title = "自作$it") } +
+            (0 until 20).map { ex(100 + it, "OTHER", false).copy(taskId = "given-$it", title = "渡$it") }
+        val own = Predictor.rateV4(recent, "auto-x", "まったく別の題名", "OTHER", 0.5, startOf, sim) { it.outcome == "SUCCESS" }
+        val given = Predictor.rateV4(recent, "given-x", "まったく別の題名", "OTHER", 0.5, startOf, sim) { it.outcome == "SUCCESS" }
+        assertEquals((20 + Predictor.SHRINK_M * 0.5) / (20 + Predictor.SHRINK_M), own, 1e-9)
+        assertEquals((0 + Predictor.SHRINK_M * 0.5) / (20 + Predictor.SHRINK_M), given, 1e-9)
+        // 似た題名の過去の作業が失敗していれば、同じ出どころでも下がる
+        val withSimilar = recent + (0 until 5).map { ex(200 + it, "OTHER", false).copy(taskId = "auto-s$it", title = "世界モジュール統合テストの作成") }
+        val p = Predictor.rateV4(withSimilar, "auto-y", "世界モジュール統合テストの作成2", "OTHER", 0.5, startOf, sim) { it.outcome == "SUCCESS" }
+        val bySrc = (20 + Predictor.SHRINK_M * 0.5) / (25 + Predictor.SHRINK_M)
+        assertEquals((0 + Predictor.SHRINK_M * bySrc) / (5 + Predictor.SHRINK_M), p, 1e-9)
+        // 手がかりが無ければ base のまま
+        assertEquals(0.7, Predictor.rateV4(emptyList(), "auto-z", "x", "OTHER", 0.7, startOf, sim) { true }, 1e-9)
+    }
+
     @Test fun startCategoryIgnoresToolsUsed() {
         // 経験の種類は道具で CODE になっても、始める前の種類は題名だけで決まる（v3）
         val e = ex(1, "CODE", true).copy(title = "振り返りの要約を作る")
