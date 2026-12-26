@@ -27,8 +27,9 @@ class Migration35To36Test {
     @Test fun `作る表の列はエンティティと一致する`() {
         assertEquals(fields(TaskMetaEntity::class.java).sorted(), columns("task_meta").sorted())
         assertEquals(fields(ExperienceEntity::class.java).sorted(), columns("experiences").sorted())
-        // 36→37 で足す 4 列を除けば一致する。
-        assertEquals((fields(KnowledgeEntity::class.java) - setOf("lastVerifiedAt", "validUntil", "env", "supersededBy")).sorted(),
+        // 36→37 で足す 4 列と 40→41 で足す 3 列を除けば一致する。
+        assertEquals((fields(KnowledgeEntity::class.java) - setOf("lastVerifiedAt", "validUntil", "env", "supersededBy",
+            "certainty", "anchor", "version")).sorted(),
             columns("knowledge").sorted())
     }
 }
