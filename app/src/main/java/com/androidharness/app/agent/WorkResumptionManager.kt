@@ -188,7 +188,7 @@ class WorkResumptionManager(
                         errorRecorder?.recordFailure(
                             stage = ErrorStage.RUN,
                             errorClass = interruptionReasonToErrorClass(reason),
-                            message = "再開が ${attempts} 回完了しなかったため自動再開を停止しました: ${reason.label}",
+                            message = CircuitCause.message(attempts, reason.label, task.interruptionReason),
                             taskId = task.id,
                             dedupKey = "resume-circuit-open|${task.id}",
                         )
