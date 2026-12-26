@@ -137,10 +137,15 @@ class WorkResumptionManager(
         deps.resetStaleResumptionInProgress()
     }
 
-    suspend fun detectAndResume(): List<String> = lock.withLock {
-        val judgeStart = System.currentTimeMillis()
-        try { detectAndResumeLocked() } finally {
-            com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_JUDGE_TIME, System.currentTimeMillis() - judgeStart)
+    suspend fun detectAndResume(): List<String> {
+        PassStats.requestedAt = System.currentTimeMillis()
+        return lock.withLock {
+            val judgeStart = System.currentTimeMillis()
+            PassStats.startedAt = judgeStart
+            try { detectAndResumeLocked() } finally {
+                PassStats.endedAt = System.currentTimeMillis()
+                com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_JUDGE_TIME, System.currentTimeMillis() - judgeStart)
+            }
         }
     }
 
@@ -175,6 +180,7 @@ class WorkResumptionManager(
         val started = mutableListOf<String>()
         val running = all.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
         val limit = runCatching { runLimit() }.getOrDefault(Int.MAX_VALUE)
+        PassStats.candidates = tasks.size; PassStats.running = running; PassStats.started = 0
         for (task in tasks) {
             if (running + started.size >= limit) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_LIMIT_REACHED); break }
             val files = TaskFiles.of(task)
@@ -224,6 +230,7 @@ class WorkResumptionManager(
                     ResumeOutcome.STARTED -> {
                         deps.saveResumptionAttemptCount(task.id, attempts + 1)
                         started.add(task.id)
+                        PassStats.started = started.size
                         busyFiles += files
                     }
                     ResumeOutcome.ALREADY_RUNNING, ResumeOutcome.DEFERRED -> Unit
@@ -264,6 +271,20 @@ class WorkResumptionManager(
     }
 
     suspend fun trigger(): List<String> = detectAndResume()
+
+    /**
+     * 12/27 定期点検：始められる作業が平均 9.9 件あるのに空きが平均 6.8 枠（同時平均 7.1・上限 20）。再開の判定は平均 2 分前に
+     * 動いているのに始めていない。判定がロック待ち・途中で長く止まっているのか、候補を見て始めなかったのかを分けるための記録（動作は変えない）。
+     * 見回りの空きの記録（SelfDiagnosis.recordSlots）が読む。プロセスが変わると 0 に戻る。
+     */
+    object PassStats {
+        @Volatile var requestedAt = 0L
+        @Volatile var startedAt = 0L
+        @Volatile var endedAt = 0L
+        @Volatile var candidates = 0
+        @Volatile var running = 0
+        @Volatile var started = 0
+    }
 
     companion object {
         /**

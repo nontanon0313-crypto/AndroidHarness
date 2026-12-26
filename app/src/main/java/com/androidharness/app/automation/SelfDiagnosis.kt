@@ -143,6 +143,21 @@ class SelfDiagnosis(private val app: HarnessApp) {
             if (upMin < 10) e.putLong("slot_readyboot_$day", p.getLong("slot_readyboot_$day", 0L) + 1)
             val lastRun = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE).getLong("last_run", 0L)
             val gap = if (lastRun == 0L) 0L else ((now - lastRun) / 60_000L).coerceIn(0L, 60L)
+            // 12/27 定期点検：再開の判定が今ロック待ち・途中か、直前の判定の所要と候補・開始の数（WorkResumptionManager.PassStats）。
+            val ps = com.androidharness.app.agent.WorkResumptionManager.PassStats
+            val wall = System.currentTimeMillis()
+            when {
+                ps.requestedAt > ps.startedAt -> e.putLong("slot_readylock_$day", p.getLong("slot_readylock_$day", 0L) + 1)
+                ps.startedAt > ps.endedAt -> e.putLong("slot_readyinpass_$day", p.getLong("slot_readyinpass_$day", 0L) + 1)
+                    .putLong("slot_readyinpasssec_$day", p.getLong("slot_readyinpasssec_$day", 0L) + ((wall - ps.startedAt) / 1000L).coerceIn(0L, 3600L))
+                ps.endedAt > 0L -> e.putLong("slot_readydone_$day", p.getLong("slot_readydone_$day", 0L) + 1)
+                    .putLong("slot_readydursec_$day", p.getLong("slot_readydursec_$day", 0L) + ((ps.endedAt - ps.startedAt) / 1000L).coerceIn(0L, 3600L))
+                    .putLong("slot_readysince_$day", p.getLong("slot_readysince_$day", 0L) + ((wall - ps.endedAt) / 60_000L).coerceIn(0L, 60L))
+                    .putLong("slot_readycand_$day", p.getLong("slot_readycand_$day", 0L) + ps.candidates)
+                    .putLong("slot_readystarted_$day", p.getLong("slot_readystarted_$day", 0L) + ps.started)
+                    .putLong("slot_readyprun_$day", p.getLong("slot_readyprun_$day", 0L) + ps.running)
+                else -> e.putLong("slot_readynopass_$day", p.getLong("slot_readynopass_$day", 0L) + 1)
+            }
             e.putLong("slot_readyn_$day", p.getLong("slot_readyn_$day", 0L) + 1)
                 .putLong("slot_readytasks_$day", p.getLong("slot_readytasks_$day", 0L) + readyFree)
                 .putLong("slot_gap_$day", p.getLong("slot_gap_$day", 0L) + gap)
@@ -161,7 +176,14 @@ class SelfDiagnosis(private val app: HarnessApp) {
             p.getLong("slot_readyn_$day", 0L).let { rn ->
                 if (rn == 0L) "" else "・始められる作業ありの回 $rn 回（作業 平均 ${"%.1f".format(p.getLong("slot_readytasks_$day", 0L).toDouble() / rn)} 件・" +
                     "再開の判定から 平均 ${"%.0f".format(p.getLong("slot_gap_$day", 0L).toDouble() / rn)} 分・" +
-                    "起動から 10 分以内 ${p.getLong("slot_readyboot_$day", 0L)} 回）"
+                    "起動から 10 分以内 ${p.getLong("slot_readyboot_$day", 0L)} 回・" +
+                    "そのとき再開の判定が ロック待ち ${p.getLong("slot_readylock_$day", 0L)} 回・途中 ${p.getLong("slot_readyinpass_$day", 0L)} 回" +
+                    p.getLong("slot_readyinpass_$day", 0L).let { ip -> if (ip == 0L) "" else "（経過 平均 ${p.getLong("slot_readyinpasssec_$day", 0L) / ip} 秒）" } +
+                    "・このプロセスで未実行 ${p.getLong("slot_readynopass_$day", 0L)} 回" +
+                    p.getLong("slot_readydone_$day", 0L).let { dn -> if (dn == 0L) "" else "・終わっていた ${dn} 回（所要 平均 ${p.getLong("slot_readydursec_$day", 0L) / dn} 秒・" +
+                        "終わってから 平均 ${p.getLong("slot_readysince_$day", 0L) / dn} 分・候補 平均 ${"%.1f".format(p.getLong("slot_readycand_$day", 0L).toDouble() / dn)} 件・" +
+                        "動いていた 平均 ${"%.1f".format(p.getLong("slot_readyprun_$day", 0L).toDouble() / dn)} 件・始めた 平均 ${"%.1f".format(p.getLong("slot_readystarted_$day", 0L).toDouble() / dn)} 件）" } +
+                    "）"
             } + "・依存の完了待ち 平均 ${avg("slot_dep_")} 件"
     }
 
