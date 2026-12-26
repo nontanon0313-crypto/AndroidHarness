@@ -169,14 +169,14 @@ class WorkResumptionManager(
         val running = all.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
         val limit = runCatching { runLimit() }.getOrDefault(Int.MAX_VALUE)
         for (task in tasks) {
-            if (running + started.size >= limit) break
+            if (running + started.size >= limit) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_LIMIT_REACHED); break }
             val files = TaskFiles.of(task)
-            if (files.any { it in busyFiles }) continue
+            if (files.any { it in busyFiles }) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_SKIP_FILE_BUSY); continue }
             if (!resuming.add(task.id)) continue
             // 1 件のタスクで例外が起きても、残りの再開対象は処理を続ける。
             try {
                 val reason = classify(task)
-                if (reason == InterruptionReason.USER_PAUSED) continue
+                if (reason == InterruptionReason.USER_PAUSED) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_SKIP_USER_PAUSED); continue }
 
                 // 試行回数は DB を唯一の正とし、プロセス再起動でリセットされない。
                 // 開始のたびに 1 消費し、完了時に RunManager が 0 に戻す。
@@ -207,6 +207,12 @@ class WorkResumptionManager(
                     ResumeOutcome.FAILED
                 }
 
+                com.androidharness.app.automation.FeatureUsage.hit(when (outcome) {
+                    ResumeOutcome.STARTED -> com.androidharness.app.automation.FeatureUsage.RESUME_STARTED
+                    ResumeOutcome.ALREADY_RUNNING -> com.androidharness.app.automation.FeatureUsage.RESUME_ALREADY_RUNNING
+                    ResumeOutcome.DEFERRED -> com.androidharness.app.automation.FeatureUsage.RESUME_DEFERRED
+                    ResumeOutcome.FAILED -> com.androidharness.app.automation.FeatureUsage.RESUME_START_FAILED
+                })
                 when (outcome) {
                     ResumeOutcome.STARTED -> {
                         deps.saveResumptionAttemptCount(task.id, attempts + 1)

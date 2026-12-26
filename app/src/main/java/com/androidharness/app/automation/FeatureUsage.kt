@@ -72,4 +72,15 @@ object FeatureUsage {
     const val WEAKNESS_BRIEF_EMPTY = "weaknessBriefEmpty"
     /** 作業探しの弱点に、問題集で解けなかった・1 回目で落ちた問題を足した数（12/26 21:32 フェーズ 9 の問題集の子 3）。 */
     const val BENCH_WEAK_GIVEN = "benchWeakGiven"
+    /**
+     * 12/26 14:40：見回りで「始められる作業があるのに空いている」が平均 5.9 枠（上限 12・上限まで 0/14 回）。
+     * 再開の判定が、すぐ始められる作業を始めなかった理由ごとの回数（記録だけ。動作は変えない）。
+     */
+    const val RESUME_STARTED = "resumeStarted"
+    const val RESUME_SKIP_FILE_BUSY = "resumeSkipFileBusy"
+    const val RESUME_SKIP_USER_PAUSED = "resumeSkipUserPaused"
+    const val RESUME_DEFERRED = "resumeDeferred"
+    const val RESUME_ALREADY_RUNNING = "resumeAlreadyRunning"
+    const val RESUME_START_FAILED = "resumeStartFailed"
+    const val RESUME_LIMIT_REACHED = "resumeLimitReached"
 }

@@ -100,14 +100,21 @@ class SelfDiagnosis(private val app: HarnessApp) {
         val waitingParents = tasks.filter { it.progressState in com.androidharness.app.agent.WorkResumptionManager.ACTIVE_CHILD_STATES }
             .mapNotNull { it.parentId }.toSet()
         val resumable = tasks.filter { it.phase != null && it.progressState in com.androidharness.app.agent.WorkResumptionManager.RESUMABLE_STATES && it.id !in waitingParents }
-        val ready = resumable.count { it.retryAfter == null || it.retryAfter <= now }
+        val readyTasks = resumable.filter { it.retryAfter == null || it.retryAfter <= now }
+        val ready = readyTasks.size
         val later = resumable.size - ready
+        // 12/26 14:40：「始められる作業あり」の空きが平均 5.9 枠。再開の判定と同じく、動いている作業と同じファイルを扱う作業は
+        // 始めないので、それだけが残っている空きを分ける（file）。残りは、再開の判定が最後に動いてからの分を足す（gap）。
+        val busyFiles = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+            .flatMap { com.androidharness.app.agent.TaskFiles.of(it) }.toSet()
+        val readyFree = readyTasks.count { t -> com.androidharness.app.agent.TaskFiles.of(t).none { it in busyFiles } }
         val free = (limit - running).coerceAtLeast(0).toLong()
         val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
         val p = prefs()
         val key = when {
             free == 0L -> "slot_full_"
-            ready > 0 -> "slot_ready_"
+            readyFree > 0 -> "slot_ready_"
+            ready > 0 -> "slot_file_"
             later > 0 -> "slot_retry_"
             else -> "slot_none_"
         }
@@ -115,6 +122,13 @@ class SelfDiagnosis(private val app: HarnessApp) {
             .putLong("slot_lim_$day", p.getLong("slot_lim_$day", 0L) + limit)
         if (key == "slot_full_") e.putLong("$key$day", p.getLong("$key$day", 0L) + 1)
         else e.putLong("$key$day", p.getLong("$key$day", 0L) + free)
+        if (key == "slot_ready_") {
+            val lastRun = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE).getLong("last_run", 0L)
+            val gap = if (lastRun == 0L) 0L else ((now - lastRun) / 60_000L).coerceIn(0L, 60L)
+            e.putLong("slot_readyn_$day", p.getLong("slot_readyn_$day", 0L) + 1)
+                .putLong("slot_readytasks_$day", p.getLong("slot_readytasks_$day", 0L) + readyFree)
+                .putLong("slot_gap_$day", p.getLong("slot_gap_$day", 0L) + gap)
+        }
         e.apply()
     }
 
@@ -125,7 +139,11 @@ class SelfDiagnosis(private val app: HarnessApp) {
         if (n == 0L) return ""
         fun avg(k: String) = "%.1f".format(p.getLong("$k$day", 0L).toDouble() / n)
         return "・上限 平均 ${avg("slot_lim_")}・空き 平均（作業なし ${avg("slot_none_")}・再開待ちだけ ${avg("slot_retry_")}・" +
-            "始められる作業あり ${avg("slot_ready_")}）・上限まで ${p.getLong("slot_full_$day", 0L)}/$n 回"
+            "同じファイルの作業待ち ${avg("slot_file_")}・始められる作業あり ${avg("slot_ready_")}）・上限まで ${p.getLong("slot_full_$day", 0L)}/$n 回" +
+            p.getLong("slot_readyn_$day", 0L).let { rn ->
+                if (rn == 0L) "" else "・始められる作業ありの回 $rn 回（作業 平均 ${"%.1f".format(p.getLong("slot_readytasks_$day", 0L).toDouble() / rn)} 件・" +
+                    "再開の判定から 平均 ${"%.0f".format(p.getLong("slot_gap_$day", 0L).toDouble() / rn)} 分）"
+            }
     }
 
     /**
