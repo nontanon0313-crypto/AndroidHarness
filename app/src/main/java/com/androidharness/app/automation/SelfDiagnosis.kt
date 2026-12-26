@@ -54,7 +54,13 @@ class SelfDiagnosis(private val app: HarnessApp) {
                 .putLong("conc_max_$day", maxOf(p.getLong("conc_max_$day", 0L), running.size.toLong())).apply()
         }
         // 12/26 同時平均が上限より低い（24h 平均 12.9・最大 20）理由を分ける（記録だけ。動作は変えない）。
-        runCatching { recordSlots(tasks, now) }
+        // 12/27：再開の側は Prioritizer の runnable（依存先の完了待ちを除く）だけを始めるので、同じ集合で数える。
+        runCatching {
+            val plan = Prioritizer.plan(tasks, runCatching { dao.allTaskMeta() }.getOrDefault(emptyList()).associateBy { it.taskId }, now)
+            val depWaiting = plan.blocked.count { !it.deadDependency && !it.cycle && it.task.phase != null &&
+                it.task.progressState in com.androidharness.app.agent.WorkResumptionManager.RESUMABLE_STATES }
+            recordSlots(tasks, now, plan.runnable.map { it.task.id }.toSet(), depWaiting)
+        }
 
         // 失敗の原因ごとの件数
         val failed = auto.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED && now - it.updatedAt < 6 * 60 * 60_000L }
@@ -94,13 +100,14 @@ class SelfDiagnosis(private val app: HarnessApp) {
      * - ready：始められる作業があるのに空いている（同じファイルの作業が動いている・次の再開の回の前）
      * full は上限まで動いていた見回りの回数。
      */
-    private fun recordSlots(tasks: List<WorkTaskEntity>, now: Long) {
+    private fun recordSlots(tasks: List<WorkTaskEntity>, now: Long, runnableIds: Set<String>, depWaiting: Int) {
         val limit = Discovery.limitFor(context)
         val running = tasks.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
         val waitingParents = tasks.filter { it.progressState in com.androidharness.app.agent.WorkResumptionManager.ACTIVE_CHILD_STATES }
             .mapNotNull { it.parentId }.toSet()
         val resumable = tasks.filter { it.phase != null && it.progressState in com.androidharness.app.agent.WorkResumptionManager.RESUMABLE_STATES && it.id !in waitingParents }
-        val readyTasks = resumable.filter { it.retryAfter == null || it.retryAfter <= now }
+        // 12/27：依存先の完了待ちの作業は再開の側が始めないので「始められる作業」に入れない（以前は入れていた）。
+        val readyTasks = resumable.filter { (it.retryAfter == null || it.retryAfter <= now) && it.id in runnableIds }
         val ready = readyTasks.size
         val later = resumable.size - ready
         // 12/26 14:40：「始められる作業あり」の空きが平均 5.9 枠。再開の判定と同じく、動いている作業と同じファイルを扱う作業は
@@ -120,9 +127,20 @@ class SelfDiagnosis(private val app: HarnessApp) {
         }
         val e = p.edit().putLong("slot_n_$day", p.getLong("slot_n_$day", 0L) + 1)
             .putLong("slot_lim_$day", p.getLong("slot_lim_$day", 0L) + limit)
+            .putLong("slot_dep_$day", p.getLong("slot_dep_$day", 0L) + depWaiting)
         if (key == "slot_full_") e.putLong("$key$day", p.getLong("$key$day", 0L) + 1)
-        else e.putLong("$key$day", p.getLong("$key$day", 0L) + free)
+        else if (key == "slot_ready_") {
+            // 12/27：以前は空き全部を「始められる作業あり」に足していた（始められる作業 平均 1.8 件で空き 平均 8.8）。
+            // 始められる作業の数までを ready に、残りは作業が無い側（同じファイル・再開待ち・作業なし）に分ける。
+            val readyPart = minOf(free, readyFree.toLong())
+            val restKey = when { ready > readyFree -> "slot_file_"; later > 0 -> "slot_retry_"; else -> "slot_none_" }
+            e.putLong("$key$day", p.getLong("$key$day", 0L) + readyPart)
+            if (free > readyPart) e.putLong("$restKey$day", p.getLong("$restKey$day", 0L) + (free - readyPart))
+        } else e.putLong("$key$day", p.getLong("$key$day", 0L) + free)
         if (key == "slot_ready_") {
+            // 12/27：始められる作業があるのに空いている回が、プロセスの起動（インストール・再起動）から 10 分以内かを数える。
+            val upMin = (android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()) / 60_000L
+            if (upMin < 10) e.putLong("slot_readyboot_$day", p.getLong("slot_readyboot_$day", 0L) + 1)
             val lastRun = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE).getLong("last_run", 0L)
             val gap = if (lastRun == 0L) 0L else ((now - lastRun) / 60_000L).coerceIn(0L, 60L)
             e.putLong("slot_readyn_$day", p.getLong("slot_readyn_$day", 0L) + 1)
@@ -142,8 +160,9 @@ class SelfDiagnosis(private val app: HarnessApp) {
             "同じファイルの作業待ち ${avg("slot_file_")}・始められる作業あり ${avg("slot_ready_")}）・上限まで ${p.getLong("slot_full_$day", 0L)}/$n 回" +
             p.getLong("slot_readyn_$day", 0L).let { rn ->
                 if (rn == 0L) "" else "・始められる作業ありの回 $rn 回（作業 平均 ${"%.1f".format(p.getLong("slot_readytasks_$day", 0L).toDouble() / rn)} 件・" +
-                    "再開の判定から 平均 ${"%.0f".format(p.getLong("slot_gap_$day", 0L).toDouble() / rn)} 分）"
-            }
+                    "再開の判定から 平均 ${"%.0f".format(p.getLong("slot_gap_$day", 0L).toDouble() / rn)} 分・" +
+                    "起動から 10 分以内 ${p.getLong("slot_readyboot_$day", 0L)} 回）"
+            } + "・依存の完了待ち 平均 ${avg("slot_dep_")} 件"
     }
 
     /**
