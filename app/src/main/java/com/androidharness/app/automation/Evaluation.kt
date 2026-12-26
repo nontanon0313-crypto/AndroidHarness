@@ -459,6 +459,33 @@ object Evaluation {
         put("retryTokens", metric(extra.sumOf(::tok), extra.size, "集計", "トークン"))
         put("retryMinutes", metric(extra.sumOf { it.endedAt - it.startedAt } / 60_000.0, extra.size, "実測", "分"))
         put("endings", buildJsonObject { rn.groupBy { it.status }.forEach { (k, v) -> put(k, v.size) } })
+        // 12/27 利用者「1 回目の合格だけでなく、何回で合格したか、2・3 回と進むにつれて合格率が上がっているかを集計」：
+        // 作業ごとの実行の回数（この期間の実行）で、k 回目に合格した数・k 回目まで進んだのに決まらなかった数を数え、
+        // k 回目の合格率＝k 回目に合格した数 ÷（k 回目まで進んだ作業 − k 回目でまだ進行中の作業）、累計の合格率＝k 回目までに合格した数 ÷ 決着した作業。
+        run {
+            val state = tasks.associateBy({ it.id }, { it.progressState })
+            val done = WorkTimelineRepository.TASK_STATE_COMPLETED
+            val gaveUp = setOf(WorkTimelineRepository.TASK_STATE_FAILED, WorkTimelineRepository.TASK_STATE_REJECTED)
+            val n = byTask.mapValues { it.value.size }
+            val resolved = n.keys.filter { state[it] == done || state[it] in gaveUp }
+            put("attemptsToPass", buildJsonArray {
+                for (k in 1..6) {
+                    val reached = n.filter { it.value >= k }.keys
+                    val open = reached.count { n[it] == k && state[it] != done && state[it] !in gaveUp }
+                    val passed = reached.count { n[it] == k && state[it] == done }
+                    val passedTotal = resolved.count { state[it] == done && n[it]!! <= k }
+                    add(buildJsonObject {
+                        put("k", if (k == 6) "6 回以上" else "$k 回目")
+                        val rs = if (k == 6) n.filter { it.value >= 6 }.keys else reached
+                        val p6 = if (k == 6) rs.count { state[it] == done } else passed
+                        val den = if (k == 6) rs.count { state[it] == done || state[it] in gaveUp } else reached.size - open
+                        put("reached", reached.size); put("passed", p6)
+                        put("rate", if (den > 0) Math.round(1000.0 * p6 / den) / 10.0 else 0.0)
+                        put("cumulative", if (resolved.isNotEmpty()) Math.round(1000.0 * passedTotal / resolved.size) / 10.0 else 0.0)
+                    })
+                }
+            })
+        }
         // 12/24：1 回の実行の上限（150 万トークン）を下げて早めに分けるかを決めるため、完了した作業 1 件の合計トークンの分布を出す。
         run {
             val per = byTask.filter { (_, v) -> v.last().status == "completed" }.map { (_, v) -> v.sumOf(::tok) }.sorted()
