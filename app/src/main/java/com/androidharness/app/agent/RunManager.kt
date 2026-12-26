@@ -1063,6 +1063,9 @@ class RunManager(
                                                 // 再開の回数は自動再開の上限で数えるので、何度も続けば失敗になる。
                                                 // 12/22：同じモデルで再開すると同じ繰り返しに陥る（kilo-auto/free で 28 回）。この作業では 24 時間そのモデルを避ける。
                                                 saved.provider?.let { p -> ModelAvoid.add(context, task.id, p.id, p.model) }
+                                                // 12/26 22:32：別のモデルで続けた次の回は 9 割が完了するので、打ち切りの回は 2 回まで再開の回数を返す。
+                                                if (TransientRefund.takeLoop(context, task.id, saved.reason))
+                                                    repo.saveResumptionAttemptCount(task.id, (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
                                                 repo.setWorkTaskInterruptionReason(task.id, "返答の繰り返しで打ち切り（${saved.reason.orEmpty().take(80)}）。3 分後に別のモデルで再開")
                                                 // 12/21：30 分→3 分（止まる時間を減らす。回数は自動再開の上限で数えるので無限には続かない）。
                                                 repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 3 * 60_000L)

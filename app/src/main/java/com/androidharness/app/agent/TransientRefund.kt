@@ -55,7 +55,27 @@ object TransientRefund {
         return true
     }
 
+    /**
+     * 12/26 22:32 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」（24h で 34 作業・3670 分、09:23 の 21 から増加）の
+     * 前の止まり方は返答の繰り返しの打ち切り（output_loop_aborted 6・repeated_status_answer_suppressed 10）が多い。打ち切りのあとは
+     * そのモデルを避けて別のモデルで続け、次の回は 40 中 36 回が完了している（retries.loopStopTasks.nextRunCompleted）のに、
+     * 打ち切りの回が 3 回の枠を使うため、続く確認の不合格で枠が尽きていた。打ち切りで終わった回は同じ作業で [MAX_LOOP_REFUNDS] 回まで
+     * 再開の回数を 1 つ返す（同じモデルは ModelAvoid で避けるので、同じ繰り返しを無限には続けない）。判定・確認は変えない。
+     */
+    const val MAX_LOOP_REFUNDS = 2
+
+    fun takeLoop(c: Context, taskId: String, rawText: String?): Boolean {
+        if (!LoopStopSummary.containsLoopStop(rawText)) return false
+        val p = prefs(c)
+        val key = "loop:$taskId"
+        val n = p.getInt(key, 0)
+        if (n >= MAX_LOOP_REFUNDS) return false
+        p.edit().putInt(key, n + 1).apply()
+        com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.LOOP_REFUND)
+        return true
+    }
+
     fun clear(c: Context, taskId: String) {
-        runCatching { prefs(c).edit().remove(taskId).apply() }
+        runCatching { prefs(c).edit().remove(taskId).remove("loop:$taskId").apply() }
     }
 }
