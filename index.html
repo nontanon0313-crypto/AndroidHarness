@@ -258,15 +258,18 @@ const PAUSE_JA=[[/Token limit/i,'トークンの上限（1 回 120 万）に達�
 function pauseJa(r){for(const [re,ja] of PAUSE_JA)if(re.test(r))return ja;return r.slice(0,40)}
 async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){return}
   const w=((d.evaluation||{}).windows||{})['24h']||{},vf=((w.outcome||{}).verifyFailKinds)||[],pr=((w.retries||{}).pauseReasons)||[];
-  const agg={};pr.forEach(x=>{const k=pauseJa(x.reason);agg[k]=agg[k]||{n:0,min:0};agg[k].n+=x.runs;agg[k].min+=x.minutes});
+  const agg={};pr.forEach(x=>{const k=pauseJa(x.reason);agg[k]=agg[k]||{n:0,min:0,raw:x.reason};agg[k].n+=x.runs;agg[k].min+=x.minutes});
+  const FC=(RD&&RD.failureCauses)||[];const cause=t=>{const l=(t||'').toLowerCase();const c=FC.find(c=>c.match.split('、').some(m=>m&&l.includes(m.toLowerCase())));
+    if(!c)return `<div class="small" style="color:var(--ng)">原因：未登録（新しい種類。定期確認が原因を調べて登録する）</div>`;
+    const col=c.state==='対処済み'?'var(--ok)':c.state==='調査中'?'var(--ng)':'var(--sub)';return `<div class="small">原因：${esc(c.cause)}<br>対策：${esc(c.fix)} <b style="color:${col}">（${esc(c.state)}）</b></div>`};
   const pl=Object.entries(agg).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
   const vt=vf.reduce((a,x)=>a+x.count,0),pt=pl.reduce((a,x)=>a+x[1].n,0),mx=Math.max(1,...vf.map(x=>x.count),...pl.map(x=>x[1].n));
   const bar=n=>`<div class="meter" style="height:8px"><i style="width:${Math.round(100*n/mx)}%;background:#d9822b"></i></div>`;
   $('g-why').innerHTML=`<div class="lab" style="margin-top:4px"><b>確認（試験）で不合格</b> <span class="small">計 ${vt} 回</span></div>`+
-    (vf.length?vf.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${bar(x.count)}</div></div>`).join(''):'<p class="small">まだ記録がありません（新しい版が入ると出ます）</p>')+
+    (vf.length?vf.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${cause(x.kind+' '+((x.examples||[])[0]||''))}${bar(x.count)}</div></div>`).join(''):'<p class="small">まだ記録がありません（新しい版が入ると出ます）</p>')+
     `<div class="lab" style="margin-top:12px"><b>途中で止まった</b> <span class="small">計 ${pt} 回</span></div>`+
-    pl.map(([k,v])=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(k)} <b>${v.n}</b> 回 <span class="small">（${v.min} 分）</span>${bar(v.n)}</div></div>`).join('')}
-function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad();drawIssues()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
+    pl.map(([k,v])=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(k)} <b>${v.n}</b> 回 <span class="small">（${v.min} 分）</span>${cause(v.raw)}${bar(v.n)}</div></div>`).join('')}
+function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad();drawIssues();drawWhy()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
 function drawRoad(){
   if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
   if(OPEN===null)OPEN=new Set(rows.filter(p=>p.children&&p.state!=='完了').map(p=>p.name));
