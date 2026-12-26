@@ -17,7 +17,7 @@
 | high demand、overloaded、503 | 提供元が混雑していた | 無料モデルの提供元が混雑して受け付けない | 別のモデルへ切り替える（既存）。そのモデルを短く休ませる | 外部 |
 | Stream stalled、timed out、connection abort、connection reset、unexpected end | 応答が途切れた・通信が切れた | 提供元からの応答が止まる・通信が切れる | 自動で続きから再開する（既存） | 外部 |
 | output limit while reasoning、stopped after reasoning | 考えている途中で出力の上限に達した・考えただけで止まった | 考える過程の長いモデルで、1 回の出力の上限が足りない | 調査中 | 調査中 |
-| Time limit | 1 回の時間の上限に達した | 1 回の実行が長すぎる | 調査中 | 調査中 |
+| Time limit | 1 回の時間の上限（60 分）に達した | 1 回の実行が長すぎる。12/27 07:32：24h で 12 回・726 分（分で最大）・1 回 約 60 分で約 2,300 トークン/分と遅い。60 分止まりの回は返事の遅いモデル（nemotron-3-nano-omni 676/分 など）に見えるが、道具（長い試験）の時間か返事待ちかは未確認 | 調査中。時間の上限で止まった回の道具の時間と返事待ちを数える記録を足した（338b75e・featureUsage の timeLimit*） | 調査中 |
 | 429、rate limit、quota | 利用制限 | 無料枠の上限 | モデルごとに休ませて回復の周期を記録（12/23）。動いている作業の少ないモデルから配る（12/26） | 外部 |
 | token status is unavailable、requires more credits、maximum cost exceeds、thought_signature | 直らない失敗（無効なキー・有料・道具の形） | キーが無効、有料でしか使えない、Gemini の道具の呼び出しの形が合わない | そのモデルを 30 日休ませる（12/24） | 対処済み |
 | 作るはずのファイルが無い、ファイルが無い・違う、ファイルがありません | 作るはずのファイルが無い | 確認が見る場所と別の場所・別の名前に作ったのか、まったく作らなかったのかが記録で分からない（24h で 42 回で確認の不合格の最多。例：world/perception.py・tasks/goal-rsi/rsi_safety_research.md） | 不合格の文に同じ名前のファイルの別の場所を添え、別の場所にあった／どこにも無かったを featureUsage の verifyMissingElsewhere・verifyMissingNowhere に数える（12/26 20:32・判定は変えない）。数が出たら多いほうに次の手を当てる | 調査中 |
