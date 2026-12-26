@@ -53,6 +53,8 @@ class SelfDiagnosis(private val app: HarnessApp) {
                 .putLong("prov_sum_$day", p.getLong("prov_sum_$day", 0L) + providers.size)
                 .putLong("conc_max_$day", maxOf(p.getLong("conc_max_$day", 0L), running.size.toLong())).apply()
         }
+        // 12/26 同時平均が上限より低い（24h 平均 12.9・最大 20）理由を分ける（記録だけ。動作は変えない）。
+        runCatching { recordSlots(tasks, now) }
 
         // 失敗の原因ごとの件数
         val failed = auto.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED && now - it.updatedAt < 6 * 60 * 60_000L }
@@ -85,6 +87,48 @@ class SelfDiagnosis(private val app: HarnessApp) {
     }
 
     /**
+     * 12/26：見回りごとに、同時実行の上限（[Discovery.limitFor]）と動いている作業の数の差（空き）を、理由ごとに日ごとに足す。
+     * 再開の側（WorkResumptionManager.resumeInterruptedTasks）と同じ絞り込みで「すぐ始められる作業」を数える。
+     * - none：始められる作業も、あとで再開する中断も無い（作業探しが足りない）
+     * - retry：中断の再開待ち（retryAfter が先）だけが残っている
+     * - ready：始められる作業があるのに空いている（同じファイルの作業が動いている・次の再開の回の前）
+     * full は上限まで動いていた見回りの回数。
+     */
+    private fun recordSlots(tasks: List<WorkTaskEntity>, now: Long) {
+        val limit = Discovery.limitFor(context)
+        val running = tasks.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+        val waitingParents = tasks.filter { it.progressState in com.androidharness.app.agent.WorkResumptionManager.ACTIVE_CHILD_STATES }
+            .mapNotNull { it.parentId }.toSet()
+        val resumable = tasks.filter { it.phase != null && it.progressState in com.androidharness.app.agent.WorkResumptionManager.RESUMABLE_STATES && it.id !in waitingParents }
+        val ready = resumable.count { it.retryAfter == null || it.retryAfter <= now }
+        val later = resumable.size - ready
+        val free = (limit - running).coerceAtLeast(0).toLong()
+        val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
+        val p = prefs()
+        val key = when {
+            free == 0L -> "slot_full_"
+            ready > 0 -> "slot_ready_"
+            later > 0 -> "slot_retry_"
+            else -> "slot_none_"
+        }
+        val e = p.edit().putLong("slot_n_$day", p.getLong("slot_n_$day", 0L) + 1)
+            .putLong("slot_lim_$day", p.getLong("slot_lim_$day", 0L) + limit)
+        if (key == "slot_full_") e.putLong("$key$day", p.getLong("$key$day", 0L) + 1)
+        else e.putLong("$key$day", p.getLong("$key$day", 0L) + free)
+        e.apply()
+    }
+
+    /** 日ごとの空きの内訳（[recordSlots]）。記録が無い日は空文字。 */
+    private fun slotLine(day: String): String {
+        val p = prefs()
+        val n = p.getLong("slot_n_$day", 0L)
+        if (n == 0L) return ""
+        fun avg(k: String) = "%.1f".format(p.getLong("$k$day", 0L).toDouble() / n)
+        return "・上限 平均 ${avg("slot_lim_")}・空き 平均（作業なし ${avg("slot_none_")}・再開待ちだけ ${avg("slot_retry_")}・" +
+            "始められる作業あり ${avg("slot_ready_")}）・上限まで ${p.getLong("slot_full_$day", 0L)}/$n 回"
+    }
+
+    /**
      * 日ごとの効率（課題 K）：完了した作業の数・平均と最大の同時実行数・平均の提供元の数・初回合格率・成功 1 件あたりのトークン・
      * 止まっていた分数。日をまたいで比べ、並列を増やした前後で、速さだけでなく品質と消費も見る。
      */
@@ -102,7 +146,7 @@ class SelfDiagnosis(private val app: HarnessApp) {
             val prov = if (n > 0) "%.1f".format(p.getLong("prov_sum_$day", 0L).toDouble() / n) else "－"
             val (own, given) = es.partition { EfficiencyBreakdown.isOwn(it.taskId) }
             "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}・" +
-                "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分" +
+                "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分" + slotLine(day) +
                 "・自分で作った作業 ${EfficiencyBreakdown.line(own)}・渡された作業 ${EfficiencyBreakdown.line(given)}"
         }
     }
