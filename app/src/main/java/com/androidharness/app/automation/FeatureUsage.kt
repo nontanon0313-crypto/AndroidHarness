@@ -36,6 +36,9 @@ object FeatureUsage {
     }
 
     const val HANDOFF_RESUME = "handoffResume"
+    /** 12/26 20:32：「ファイルがありません」で落ちた確認のうち、同じ名前のファイルが別の場所にあった／どこにも無かった数。 */
+    const val VERIFY_MISSING_ELSEWHERE = "verifyMissingElsewhere"
+    const val VERIFY_MISSING_NOWHERE = "verifyMissingNowhere"
     const val HANDOFF_SPLIT = "handoffSplit"
     const val READ_OUTPUT_PATTERN = "readToolOutputPattern"
     const val READ_OUTPUT_LINES = "readToolOutputLines"

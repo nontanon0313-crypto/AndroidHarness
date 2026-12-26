@@ -161,4 +161,21 @@ class CompletionVerifierTest {
         org.junit.Assert.assertEquals("", spec.checks[0].path)
         org.junit.Assert.assertTrue(CompletionVerifier.describe(spec).contains("が成功する（出力に「1」を含む）"))
     }
+
+    @Test
+    fun missingFileHintNamesSameNameElsewhere() {
+        val spec = CompletionVerifier.parse(
+            """{"checks":[{"type":"file_exists","path":"world/perception.py"},{"type":"file_exists","path":"tasks/a.md"},{"type":"file_exists","path":"ok.txt"}]}""",
+        )!!
+        val raw = CompletionVerifier.verify(spec, reader(mapOf("ok.txt" to "x")))
+        val (hinted, counts) = CompletionVerifier.addMissingFileHints(raw, spec) { name ->
+            if (name == "perception.py") listOf("src/world/perception.py") else emptyList()
+        }
+        assertFalse(hinted.passed)
+        assertTrue(hinted.details[0].contains("src/world/perception.py"))
+        assertTrue(hinted.details[0].contains("ファイルがありません"))
+        assertEquals("不合格: tasks/a.md（ファイルがありません）", hinted.details[1])
+        assertEquals("合格: ok.txt", hinted.details[2])
+        assertEquals(1 to 1, counts)
+    }
 }

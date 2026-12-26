@@ -187,6 +187,44 @@ object CompletionVerifier {
         }
     }
 
+    /**
+     * 12/26 20:32：確認の不合格の最多「作るはずのファイルが無い」（24h で 42 回）の原因を確かめるため、
+     * 「ファイルがありません」で落ちた path と同じ名前のファイルが作業場所の別の場所にあれば、その場所を不合格の文に添える。
+     * 別の場所に作った（＝確認が見る場所と違う）のか、まったく作っていないのかを記録で分けられるようにし、
+     * 次の再開でモデルが置き場所を直せるようにする。判定は変えない（合格にはしない）。
+     * [findByName] はファイル名から作業場所の相対パスの一覧を返す（見つからなければ空）。
+     * 戻り値の second は (別の場所にあった数, どこにも無かった数)。
+     */
+    fun addMissingFileHints(
+        result: TaskVerificationResult,
+        spec: TaskVerificationSpec,
+        findByName: (String) -> List<String>,
+    ): Pair<TaskVerificationResult, Pair<Int, Int>> {
+        if (result.passed) return result to (0 to 0)
+        var found = 0; var none = 0
+        val details = result.details.mapIndexed { i, d ->
+            val check = spec.checks.getOrNull(i)
+            if (check == null || check.type == COMMAND || !d.endsWith("（ファイルがありません）")) return@mapIndexed d
+            val name = check.path.trim().trimEnd('/').substringAfterLast('/')
+            if (name.isEmpty()) return@mapIndexed d
+            val wanted = check.path.trim().trimStart('.', '/')
+            val others = runCatching { findByName(name) }.getOrDefault(emptyList()).filter { it != wanted }.take(3)
+            if (others.isEmpty()) { none++; d } else {
+                found++
+                d.removeSuffix("）") + "。同じ名前のファイルが別の場所にあります：" + others.joinToString("・") +
+                    "。確認は「" + check.path + "」を見ます）"
+            }
+        }
+        return TaskVerificationResult(result.passed, details) to (found to none)
+    }
+
+    /** 本番用：作業場所から同じ名前のファイルを探す（見る数に上限あり）。 */
+    fun workspaceNameFinder(workspace: WorkspaceFs, maxNodes: Int = 5000): (String) -> List<String> = { name ->
+        runCatching {
+            workspace.walk(".").take(maxNodes).filter { it.isFile && it.name == name }.map { it.relPath }.take(5).toList()
+        }.getOrDefault(emptyList())
+    }
+
     /** 本番用: ワークスペースからファイルを読む。外部へのパス・ディレクトリ・読めないファイルは null。 */
     fun workspaceReader(workspace: WorkspaceFs): (String) -> String? = { path ->
         runCatching {

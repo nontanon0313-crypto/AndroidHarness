@@ -978,9 +978,15 @@ class RunManager(
                                                     repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                                     recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid, reason)
                                                 } else {
-                                                    val result = CompletionVerifier.verifyWithCommands(spec,
+                                                    val rawResult = CompletionVerifier.verifyWithCommands(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace),
                                                         commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
+                                                    // 12/26：「ファイルがありません」の不合格に、同じ名前のファイルが別の場所にあればその場所を添え、数える（判定は変えない）。
+                                                    val (result, missing) = runCatching {
+                                                        CompletionVerifier.addMissingFileHints(rawResult, spec, CompletionVerifier.workspaceNameFinder(runWorkspace))
+                                                    }.getOrDefault(rawResult to (0 to 0))
+                                                    repeat(missing.first) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_MISSING_ELSEWHERE) }
+                                                    repeat(missing.second) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_MISSING_NOWHERE) }
                                                     // 評価基盤：自己申告・実装の確認（ファイルの確認）・検証の成功を分けて残す。目的の達成は確かめる方法が無いので未検証（null）。
                                                     runCatching { OutcomeRecorder.record(task.id, sid, saved.provider?.model, spec, result, tampered) }
                                                     // 12/24：確認の準備（写し）が実行用・確認用アプリの応答待ちで失敗したのは作業の誤りではない。
