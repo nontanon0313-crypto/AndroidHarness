@@ -191,6 +191,23 @@ object Evaluation {
         put("reworked", metric(byTask.values.count { evs -> val s = evs.sortedBy { it.at }; s.any { !it.verified } && s.last().verified }, byTask.size, "集計", "件"))
         put("tampered", metric(oc.count { it.tampered }, oc.size, "実測", "回"))
         put("verifiedRate", rate(byTask.values.count { evs -> evs.any { it.verified } }, byTask.size))
+        // 12/26 利用者「作業効率が 40% 前後のまま上がらない。改善が見つからないか」：1 回目で落ちる理由のうち、確認の不合格（24h で 165 回）が
+        // 何で落ちているかの内訳。確認の誤りの文の「不合格:」の部分を、コマンド（終了コード）・ファイル・文字・その他に分けて数える。
+        put("verifyFailKinds", buildJsonArray {
+            val parts = er.filter { it.errorClass == "VERIFICATION_FAILED" }.flatMap { e ->
+                e.message.split(" / ").filter { "不合格" in it }.map { it.substringAfter("不合格:").trim() } }
+            fun kind(p: String) = when {
+                "コマンド" in p -> "コマンドが失敗（終了コード ${Regex("コード\\s*(-?\\d+)").find(p)?.groupValues?.get(1) ?: "?"}）"
+                "ファイル" in p || "存在" in p -> "ファイルが無い・違う"
+                "文字" in p || "含ま" in p || "見つから" in p -> "期待した文字が出ない"
+                "時間" in p || "timeout" in p.lowercase() -> "時間切れ"
+                else -> "その他：" + p.take(30)
+            }
+            parts.groupBy(::kind).entries.sortedByDescending { it.value.size }.take(10).forEach { (k, v) ->
+                add(buildJsonObject { put("kind", k); put("count", v.size)
+                    put("examples", buildJsonArray { v.map { it.take(120) }.distinct().take(3).forEach { add(JsonPrimitive(it)) } }) })
+            }
+        })
     }
 
     private fun productivity(i: Input, ex: List<ExperienceEntity>, oc: List<OutcomeEventEntity>, us: List<UsageEventEntity>,
