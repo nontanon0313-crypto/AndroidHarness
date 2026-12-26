@@ -76,10 +76,14 @@ object CompletionVerifier {
      * 検証仕様を実行する。[readFile] は相対パスのファイル内容を返す（存在しない・読めない場合は null）。
      * 未知の type や必須項目の欠けた check は不合格として扱う。
      */
-    fun verify(
+    fun verify(spec: TaskVerificationSpec, readFile: (String) -> String?): TaskVerificationResult =
+        verifyWithDirs(spec, readFile) { false }
+
+    /** [verify] に、フォルダかを返す [isDirectory] を足したもの（file_exists はフォルダがあれば合格）。 */
+    fun verifyWithDirs(
         spec: TaskVerificationSpec,
         readFile: (String) -> String?,
-        isDirectory: (String) -> Boolean = { false },
+        isDirectory: (String) -> Boolean,
     ): TaskVerificationResult {
         val details = spec.checks.map { check -> label(check) to evaluate(check, readFile, isDirectory) }
         return TaskVerificationResult(
@@ -95,8 +99,8 @@ object CompletionVerifier {
     suspend fun verifyWithCommands(
         spec: TaskVerificationSpec,
         readFile: (String) -> String?,
-        runCommand: (suspend (String) -> VerificationCommandRun)?,
         isDirectory: (String) -> Boolean = { false },
+        runCommand: (suspend (String) -> VerificationCommandRun)?,
     ): TaskVerificationResult {
         val details = spec.checks.map { check ->
             label(check) to if (check.type == COMMAND) evaluateCommand(check, runCommand) else evaluate(check, readFile, isDirectory)

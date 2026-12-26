@@ -982,8 +982,8 @@ class RunManager(
                                                     val dirCheck = CompletionVerifier.workspaceDirChecker(runWorkspace)
                                                     val rawResult = CompletionVerifier.verifyWithCommands(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace),
-                                                        commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } },
-                                                        dirCheck)
+                                                        isDirectory = dirCheck,
+                                                        runCommand = commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
                                                     repeat(runCatching { CompletionVerifier.dirExistsPasses(spec, dirCheck) }.getOrDefault(0)) {
                                                         com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_DIR_EXISTS)
                                                     }

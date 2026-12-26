@@ -185,7 +185,7 @@ class CompletionVerifierTest {
             """{"checks":[{"type":"file_exists","path":"memory"},{"type":"file_exists","path":"tests"},{"type":"file_contains","path":"memory","text":"x"}]}"""
         )
         val dirs = setOf("memory")
-        val r = CompletionVerifier.verify(spec, reader(emptyMap())) { it in dirs }
+        val r = CompletionVerifier.verifyWithDirs(spec, reader(emptyMap())) { it in dirs }
         assertFalse(r.passed)
         assertEquals("合格: memory", r.details[0])
         assertEquals("不合格: tests（ファイルがありません）", r.details[1])
