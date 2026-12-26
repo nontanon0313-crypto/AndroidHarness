@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 817 個・計 181077 行・800 行超 29 個
+ファイル 819 個・計 181089 行・800 行超 29 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -35,6 +35,7 @@
 | app/src/main/java/com/androidharness/app/agent/Handoff.kt | 80 | 引き継ぎ（12/23 利用者の了承。Anthropic の「進捗ファイルで次の回へ状況を渡す」）。 | object Handoff |
 | app/src/main/java/com/androidharness/app/agent/HarnessEnvironmentPrompt.kt | 51 | Built from the same schemas supplied to the provider, never from a second tool catalog. */ | object HarnessEnvironmentPrompt |
 | app/src/main/java/com/androidharness/app/agent/HistoryCompactor.kt | 168 | A bounded transcript, rather than a replay of tool calls from other providers. */ | object HistoryCompactor |
+| app/src/main/java/com/androidharness/app/agent/InterruptionClassifier.kt | 86 | 中断理由の判定。 | fun classifyInterruptionText, class InterruptionReason |
 | app/src/main/java/com/androidharness/app/agent/KeepaliveTracker.kt | 31 | Background services share the wake lease without advertising an active task. */ | class KeepaliveTracker |
 | app/src/main/java/com/androidharness/app/agent/LeanMode.kt | 55 | 軽量モード（12/15 利用者の決定：無料枠のモデルも使えるようにする）。 | object LeanMode |
 | app/src/main/java/com/androidharness/app/agent/LiveCode.kt | 242 | Exact provider total for the response, including reasoning and other output; never per-file. */ | class CodeDraftStage, class LiveCodeFile, class LiveCodeLine, class LiveCodeDraft, object LiveCodePreview, class LiveCodeTracker |
@@ -56,6 +57,7 @@
 | app/src/main/java/com/androidharness/app/agent/RemotePromptIdentity.kt | 13 | Bind a remote decision to the actual displayed operation, even if an upstream reuses call IDs. */ | object RemotePromptIdentity |
 | app/src/main/java/com/androidharness/app/agent/RepeatedAnswerScope.kt | 26 | 「同じ回答の繰り返し」判定で比較対象にする過去のアシスタント回答を選ぶ。 | object RepeatedAnswerScope |
 | app/src/main/java/com/androidharness/app/agent/RequestMetrics.kt | 409 | One model API call's measured metrics. All token counts come from the | class RequestMetrics, class RequestMetricsAccumulator, class SessionMetrics |
+| app/src/main/java/com/androidharness/app/agent/ResumptionContainerDeps.kt | 89 | AppContainer を [WorkResumptionDeps] に適配する本番実装。 */ | class ContainerDeps |
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
@@ -88,7 +90,7 @@
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 56 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |
-| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 768 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager, class ContainerDeps, fun classifyInterruptionText … |
+| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 605 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
 | app/src/main/java/com/androidharness/app/agent/events/AgentEvent.kt | 84 | エージェント実行ループが発行するイベントの契約。 | interface AgentEvent |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactAttachment.kt | 30 | Small native composer attachment; internal references never occupy the user's input. */ | class ArtifactAttachment |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactSandbox.kt | 60 | Only the trusted outer document owns the frame. Generated code always has an opaque origin. */ | object ArtifactSandbox |
