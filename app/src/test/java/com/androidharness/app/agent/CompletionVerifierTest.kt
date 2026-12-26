@@ -178,4 +178,20 @@ class CompletionVerifierTest {
         assertEquals("合格: ok.txt", hinted.details[2])
         assertEquals(1 to 1, counts)
     }
+
+    @Test
+    fun fileExistsPassesForExistingDirectory() {
+        val spec = assertNotNullSpec(
+            """{"checks":[{"type":"file_exists","path":"memory"},{"type":"file_exists","path":"tests"},{"type":"file_contains","path":"memory","text":"x"}]}"""
+        )
+        val dirs = setOf("memory")
+        val r = CompletionVerifier.verify(spec, reader(emptyMap())) { it in dirs }
+        assertFalse(r.passed)
+        assertEquals("合格: memory", r.details[0])
+        assertEquals("不合格: tests（ファイルがありません）", r.details[1])
+        assertTrue(r.details[2].contains("フォルダです"))
+        assertEquals(1, CompletionVerifier.dirExistsPasses(spec) { it in dirs })
+        // 既定（フォルダを見ない）は従来どおり不合格。
+        assertEquals("不合格: memory（ファイルがありません）", CompletionVerifier.verify(spec, reader(emptyMap())).details[0])
+    }
 }

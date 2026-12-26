@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 822 個・計 181353 行・800 行超 30 個
+ファイル 822 個・計 181384 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -23,7 +23,7 @@
 | app/src/main/java/com/androidharness/app/agent/CircuitCause.kt | 33 | 12/26 18:32 定期点検：失敗の最多「再開が 3 回完了しなかった（実行中の予期しない失敗）」（24h で 33 作業・3542 分）は、 | object CircuitCause |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityCapture.kt | 50 | Bounded local snapshots for foreground shell calls; never scans remote hosts or device-wide roots. */ | object CodeActivityCapture |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityGroups.kt | 139 | Code feed layout for a turn. Read-only "explore" calls (reading, searching, listing, | object CodeActivityGroups |
-| app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 247 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
+| app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 270 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
 | app/src/main/java/com/androidharness/app/agent/ConfirmedFacts.kt | 43 | 題名・目的の振り分けの段（記録用）。 */ | object ConfirmedFacts |
 | app/src/main/java/com/androidharness/app/agent/ContextBreakdown.kt | 168 | What fills the next request, split far enough to act on. Sizes use the same | class ContextBreakdown |
 | app/src/main/java/com/androidharness/app/agent/ContextHygiene.kt | 155 | Keeps the model-facing history small without lying that the user said the | object ContextHygiene |
@@ -62,7 +62,7 @@
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
-| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2196 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2202 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
 | app/src/main/java/com/androidharness/app/agent/SideQuestions.kt | 185 | The exact request the main loop last sent for a chat. A side question | class SideContext, class SideContexts, class SideTurn, interface SideEvent, object SideQuestion |
 | app/src/main/java/com/androidharness/app/agent/SignatureProbeCaller.kt | 115 | 診断APK (com.androidharness.signatureprobe) を呼び出し、 | object SignatureProbeCaller |
@@ -115,7 +115,7 @@
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 805 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 987 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 41 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 110 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 112 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
 | app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 651 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |

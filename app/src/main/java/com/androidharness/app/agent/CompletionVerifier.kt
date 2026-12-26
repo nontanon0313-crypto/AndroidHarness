@@ -76,8 +76,12 @@ object CompletionVerifier {
      * 検証仕様を実行する。[readFile] は相対パスのファイル内容を返す（存在しない・読めない場合は null）。
      * 未知の type や必須項目の欠けた check は不合格として扱う。
      */
-    fun verify(spec: TaskVerificationSpec, readFile: (String) -> String?): TaskVerificationResult {
-        val details = spec.checks.map { check -> label(check) to evaluate(check, readFile) }
+    fun verify(
+        spec: TaskVerificationSpec,
+        readFile: (String) -> String?,
+        isDirectory: (String) -> Boolean = { false },
+    ): TaskVerificationResult {
+        val details = spec.checks.map { check -> label(check) to evaluate(check, readFile, isDirectory) }
         return TaskVerificationResult(
             passed = details.all { it.second == null },
             details = details.map { (path, failure) -> if (failure == null) "合格: $path" else "不合格: $path（$failure）" },
@@ -92,9 +96,10 @@ object CompletionVerifier {
         spec: TaskVerificationSpec,
         readFile: (String) -> String?,
         runCommand: (suspend (String) -> VerificationCommandRun)?,
+        isDirectory: (String) -> Boolean = { false },
     ): TaskVerificationResult {
         val details = spec.checks.map { check ->
-            label(check) to if (check.type == COMMAND) evaluateCommand(check, runCommand) else evaluate(check, readFile)
+            label(check) to if (check.type == COMMAND) evaluateCommand(check, runCommand) else evaluate(check, readFile, isDirectory)
         }
         return TaskVerificationResult(
             passed = details.all { it.second == null },
@@ -161,12 +166,20 @@ object CompletionVerifier {
         if (check.type == COMMAND) "コマンド「${check.command.orEmpty().take(60)}」" else check.path
 
     /** 不合格の理由。合格なら null。 */
-    private fun evaluate(check: TaskVerificationCheck, readFile: (String) -> String?): String? {
+    private fun evaluate(
+        check: TaskVerificationCheck,
+        readFile: (String) -> String?,
+        isDirectory: (String) -> Boolean = { false },
+    ): String? {
         val content = runCatching { readFile(check.path) }.getOrNull()
+        // 12/27：フォルダを作る作業（memory・tests など）の file_exists は、フォルダが読めない（null）ため
+        // 必ず「ファイルがありません」で落ち、何度再開しても合格できなかった。フォルダがあれば有るとみなす。
+        val dir = content == null && runCatching { isDirectory(check.path) }.getOrDefault(false)
         return when (check.type) {
-            FILE_EXISTS -> if (content == null) "ファイルがありません" else null
+            FILE_EXISTS -> if (content == null && !dir) "ファイルがありません" else null
             FILE_CONTAINS -> when {
                 check.text.isNullOrEmpty() -> "text が指定されていません"
+                dir -> "フォルダです（中身を確かめるにはフォルダの中のファイルを指定してください）"
                 content == null -> "ファイルがありません"
                 !content.contains(check.text) -> "「${check.text}」を含みません"
                 else -> null
@@ -175,6 +188,7 @@ object CompletionVerifier {
                 val line = check.line
                 when {
                     check.text == null || line == null || line < 1 -> "line と text が指定されていません"
+                    dir -> "フォルダです（中身を確かめるにはフォルダの中のファイルを指定してください）"
                     content == null -> "ファイルがありません"
                     else -> {
                         val actual = content.lines().getOrNull(line - 1)?.trimEnd()
@@ -232,6 +246,15 @@ object CompletionVerifier {
             if (node.exists && node.isFile) node.readText() else null
         }.getOrNull()
     }
+
+    /** 本番用：作業場所の中のフォルダか。外部へのパスは false。 */
+    fun workspaceDirChecker(workspace: WorkspaceFs): (String) -> Boolean = { path ->
+        runCatching { val node = workspace.resolve(path); node.exists && node.isDirectory }.getOrDefault(false)
+    }
+
+    /** file_exists がフォルダで合格した数（12/27 の修正の効果を測る）。 */
+    fun dirExistsPasses(spec: TaskVerificationSpec, isDirectory: (String) -> Boolean): Int =
+        spec.checks.count { it.type == FILE_EXISTS && runCatching { isDirectory(it.path) }.getOrDefault(false) }
 
     /** 再開プロンプトに載せる、人が読める形の検証仕様。 */
     fun describe(spec: TaskVerificationSpec): String = spec.checks.joinToString("\n") { c ->

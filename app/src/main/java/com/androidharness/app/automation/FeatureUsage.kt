@@ -52,6 +52,8 @@ object FeatureUsage {
     /** 12/26 20:32：「ファイルがありません」で落ちた確認のうち、同じ名前のファイルが別の場所にあった／どこにも無かった数。 */
     const val VERIFY_MISSING_ELSEWHERE = "verifyMissingElsewhere"
     const val VERIFY_MISSING_NOWHERE = "verifyMissingNowhere"
+    /** 12/27：file_exists がフォルダを指し、フォルダがあって合格した数。 */
+    const val VERIFY_DIR_EXISTS = "verifyDirExists"
     const val HANDOFF_SPLIT = "handoffSplit"
     const val READ_OUTPUT_PATTERN = "readToolOutputPattern"
     const val READ_OUTPUT_LINES = "readToolOutputLines"

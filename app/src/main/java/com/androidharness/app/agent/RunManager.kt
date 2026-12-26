@@ -978,9 +978,15 @@ class RunManager(
                                                     repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_FAILED)
                                                     recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid, reason)
                                                 } else {
+                                                    // 12/27：file_exists がフォルダを指すときはフォルダがあれば合格（以前は必ず不合格）。
+                                                    val dirCheck = CompletionVerifier.workspaceDirChecker(runWorkspace)
                                                     val rawResult = CompletionVerifier.verifyWithCommands(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace),
-                                                        commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
+                                                        commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } },
+                                                        dirCheck)
+                                                    repeat(runCatching { CompletionVerifier.dirExistsPasses(spec, dirCheck) }.getOrDefault(0)) {
+                                                        com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_DIR_EXISTS)
+                                                    }
                                                     // 12/26：「ファイルがありません」の不合格に、同じ名前のファイルが別の場所にあればその場所を添え、数える（判定は変えない）。
                                                     val (result, missing) = runCatching {
                                                         CompletionVerifier.addMissingFileHints(rawResult, spec, CompletionVerifier.workspaceNameFinder(runWorkspace))
