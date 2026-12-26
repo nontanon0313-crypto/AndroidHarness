@@ -468,7 +468,7 @@ class Learner(
             text = item.text, conditions = cond, evidence = e.id, source = "INFERRED", confidence = 0.3, uses = 0,
             successesWhenUsed = 0, lastUsedAt = null, status = "ACTIVE", createdAt = now, updatedAt = now,
             lastVerifiedAt = now, validUntil = if (volatile) now + VOLATILE_DAYS * 86_400_000L else null,
-            env = com.androidharness.app.BuildConfig.GIT_SHA))
+            env = com.androidharness.app.BuildConfig.GIT_SHA, certainty = "GUESS"))
         // 関連：元の経験、同じ経験から出た他の知識（同じ作業の決まりと手順は一緒に役立つ）、同じ種類で中身が近い知識。
         link(id, e.id, "DERIVED_FROM", 1.0, e.id)
         existing.filter { e.id in it.evidence.split(',') }.forEach { link(id, it.id, "SIMILAR", 0.8, e.id) }

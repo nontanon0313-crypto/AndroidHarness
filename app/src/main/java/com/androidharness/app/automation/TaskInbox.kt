@@ -86,7 +86,7 @@ class TaskInbox(
             val cond = s("conditions")?.take(120) ?: continue
             if (dao.knowledge(id) != null) continue
             dao.upsertKnowledge(com.androidharness.app.data.db.KnowledgeEntity(id, type, text, cond, "", "SEEDED", 0.6, 0, 0, null,
-                "ACTIVE", now, now))
+                "ACTIVE", now, now, certainty = "HEURISTIC"))
         }
     }
 

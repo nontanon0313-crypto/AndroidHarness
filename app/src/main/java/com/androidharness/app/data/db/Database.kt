@@ -1806,7 +1806,7 @@ interface HarnessDao {
         GuardEventEntity::class,
         RunEventEntity::class,
     ],
-    version = 40,
+    version = 41,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -2407,6 +2407,17 @@ abstract class AppDatabase : RoomDatabase() {
 
         /** 次の課題 A：予測の記録の表。既存の表は変えない。 */
         /** 評価基盤：作業の実行の履歴（累積の試行回数のため）。既存の表は変えない。 */
+        /** 12/26 フェーズ 8 段階 3 子 3：知識の表に確定度・根拠の固定先・版を足し、既存の知識を出どころで割り当てる。 */
+        val MIGRATION_40_41 = object : androidx.room.migration.Migration(40, 41) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE knowledge ADD COLUMN certainty TEXT")
+                db.execSQL("ALTER TABLE knowledge ADD COLUMN anchor TEXT")
+                db.execSQL("ALTER TABLE knowledge ADD COLUMN version INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("UPDATE knowledge SET certainty = CASE WHEN type = 'DECISION' OR id LIKE 'd-%' THEN NULL " +
+                    "WHEN source = 'INFERRED' THEN 'GUESS' ELSE 'HEURISTIC' END")
+            }
+        }
+
         val MIGRATION_39_40 = object : androidx.room.migration.Migration(39, 40) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS run_events (id TEXT NOT NULL, taskId TEXT NOT NULL, sessionId TEXT NOT NULL, " +
@@ -2533,7 +2544,23 @@ data class KnowledgeEntity(
     val env: String? = null,
     /** 新しい知識に置き換えられたらその id。置き換えられた知識は使わない（元の記録は残す）。 */
     val supersededBy: String? = null,
+    /**
+     * 12/26 フェーズ 8 段階 3 子 3（DB 41）：確定度（Definitions.Certainty の名前）。既存は出どころで割り当てる
+     * （推測 INFERRED→GUESS、観測・初期登録→HEURISTIC）。判断の記録（DECISION・d-）は知識ではないので null（直結の対象にしない）。
+     */
+    val certainty: String? = null,
+    /** 根拠の固定先（根拠にしたファイルの道筋@コミット）。失効の判定に使う。 */
+    val anchor: String? = null,
+    /** 版（定義・方針を改めたときに上がる）。古い版は残し supersededBy で結ぶ。 */
+    @ColumnInfo(defaultValue = "1") val version: Int = 1,
 )
+
+/** フェーズ 8 段階 3 子 3：知識の最初の確定度。MIGRATION_40_41 の割り当てと同じ規則。 */
+fun initialKnowledgeCertainty(id: String, type: String, source: String): String? = when {
+    type == "DECISION" || id.startsWith("d-") -> null
+    source == "INFERRED" -> "GUESS"
+    else -> "HEURISTIC"
+}
 
 /**
  * 記憶の設計 M2：記憶同士の関連（経験・知識の両方を結ぶ）。
