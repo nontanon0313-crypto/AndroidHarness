@@ -205,6 +205,16 @@ object Evaluation {
                 put("fileOnly", kinds.count { k -> k.isNotEmpty() && k.all { it.contains("file", true) || it.contains("exists", true) } })
                 put("withCommand", kinds.count { k -> k.any { it.contains("command", true) } })
                 put("fileOnlyRate", if (kinds.isNotEmpty()) Math.round(1000.0 * kinds.count { k -> k.isNotEmpty() && k.all { it.contains("file", true) || it.contains("exists", true) } } / kinds.size) / 10.0 else 0.0)
+                // 12/27 フェーズ 12：ファイルの有無だけで完了した作業が、後で作り直された・依存した作業が失敗した割合をそれ以外と比べる。
+                val done = specs.associate { (id, sp) -> val k = sp.checks.map { it.type }.toSet(); id to (k.isNotEmpty() && k.all { it.contains("file", true) || it.contains("exists", true) }) }
+                val (fo, other) = CheckFollowUp.compare(done, tasks.map { CheckFollowUp.T(it.id, it.title, it.progressState, it.createdAt, it.completedAt, it.dependsOn) },
+                    com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_FAILED)
+                put("followUp", buildJsonObject {
+                    for ((name, g) in listOf("fileOnly" to fo, "other" to other)) put(name, buildJsonObject {
+                        put("n", g.n); put("remade", g.remade); put("remadeRate", g.rate(g.remade, g.n)); put("remadeFailed", g.remadeFailed)
+                        put("withDependents", g.withDependents); put("dependentFailed", g.dependentFailed); put("dependentFailRate", g.rate(g.dependentFailed, g.withDependents))
+                    })
+                })
             })
         }
         put("verifyFailKinds", buildJsonArray {
