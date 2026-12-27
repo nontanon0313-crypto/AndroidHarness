@@ -208,6 +208,16 @@ def metrics(latest, items, causes, now):
     m["roadmap_extra_columns"] = len(wide)
     detail["wide_rows"] = wide[:10]
 
+    # 定期評価（問題集）：最新の回が終わらないまま時間がたっていないか（12/28 05:45：多モデルの回で 1 つのモデルが休み続け、5 時間で 39 問中 19 問だけ）
+    m["bench_unfinished_hours"] = None
+    b = (latest.get("bench") or [None])[0] if isinstance(latest.get("bench"), list) else None
+    if b and b.get("finished") is not None and b.get("problems") and b["finished"] < b["problems"]:
+        mm = re.match(r"m?(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})", str(b.get("run", "")))
+        if mm:
+            t = dt.datetime(2000 + int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), int(mm[5]), tzinfo=JST)
+            m["bench_unfinished_hours"] = round((gen - t).total_seconds() / 3600, 1)
+            detail["bench"] = f"{b.get('run')}：{b.get('finished')}/{b.get('problems')} 問が終わった"
+
     # 範囲外の値
     insane = []
     for d in eff:
