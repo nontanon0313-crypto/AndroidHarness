@@ -128,6 +128,10 @@ class SelfDiagnosis(private val app: HarnessApp) {
         val e = p.edit().putLong("slot_n_$day", p.getLong("slot_n_$day", 0L) + 1)
             .putLong("slot_lim_$day", p.getLong("slot_lim_$day", 0L) + limit)
             .putLong("slot_dep_$day", p.getLong("slot_dep_$day", 0L) + depWaiting)
+        // 12/28：上限がどの分かれで決まったか（[Discovery.limitReason]）。上限まで動いていた回も分けて数える。
+        val why = Discovery.limitReason(context)
+        e.putLong("slot_why_${why}_$day", p.getLong("slot_why_${why}_$day", 0L) + 1)
+        if (free == 0L) e.putLong("slot_whyfull_${why}_$day", p.getLong("slot_whyfull_${why}_$day", 0L) + 1)
         if (key == "slot_full_") e.putLong("$key$day", p.getLong("$key$day", 0L) + 1)
         else if (key == "slot_ready_") {
             // 12/27：以前は空き全部を「始められる作業あり」に足していた（始められる作業 平均 1.8 件で空き 平均 8.8）。
@@ -186,6 +190,17 @@ class SelfDiagnosis(private val app: HarnessApp) {
         e.apply()
     }
 
+    /** 上限の決まり方の回数（[recordSlots]）。「・上限の理由 充電中 n（上限まで m）…」。記録が無い日は空文字。 */
+    private fun limitWhyLine(day: String): String {
+        val p = prefs()
+        val names = listOf("charging" to "充電中", "battery50" to "電池 50% 以上", "batterylow" to "電池 50% 未満", "hot" to "高温", "unknown" to "不明")
+        val parts = names.mapNotNull { (k, label) ->
+            val n = p.getLong("slot_why_${k}_$day", 0L)
+            if (n == 0L) null else "$label $n（上限まで ${p.getLong("slot_whyfull_${k}_$day", 0L)}）"
+        }
+        return if (parts.isEmpty()) "" else "・上限の理由 " + parts.joinToString(" ")
+    }
+
     /** 日ごとの空きの内訳（[recordSlots]）。記録が無い日は空文字。 */
     private fun slotLine(day: String): String {
         val p = prefs()
@@ -194,6 +209,7 @@ class SelfDiagnosis(private val app: HarnessApp) {
         fun avg(k: String) = "%.1f".format(p.getLong("$k$day", 0L).toDouble() / n)
         return "・上限 平均 ${avg("slot_lim_")}・空き 平均（作業なし ${avg("slot_none_")}・再開待ちだけ ${avg("slot_retry_")}・" +
             "同じファイルの作業待ち ${avg("slot_file_")}・始められる作業あり ${avg("slot_ready_")}）・上限まで ${p.getLong("slot_full_$day", 0L)}/$n 回" +
+            limitWhyLine(day) +
             p.getLong("slot_rtn_$day", 0L).let { rt ->
                 if (rt == 0L) "" else "・再開待ちだけの回 $rt 回（時刻待ち 平均 ${"%.1f".format(p.getLong("slot_rttimer_$day", 0L).toDouble() / rt)} 件・" +
                     "最短の時刻まで 平均 ${p.getLong("slot_rtsoon_$day", 0L) / rt} 分・依存の完了待ち 平均 ${"%.1f".format(p.getLong("slot_rtdep_$day", 0L).toDouble() / rt)} 件" +

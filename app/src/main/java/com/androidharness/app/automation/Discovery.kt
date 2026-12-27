@@ -102,6 +102,17 @@ class Discovery(private val app: HarnessApp) {
             if (bm.isCharging) MAX_OPEN_CHARGING
             else if (bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) MAX_OPEN_BUSY else MAX_OPEN
         }.getOrDefault(MAX_OPEN)
+        /**
+         * 12/28 00:32 定期点検：夜に始められる作業が 16 件あるのに 3 件しか動かず 22 分始まらなかった。上限が
+         * [limitFor] のどの分かれ（高温・充電中・電池 50% 以上・50% 未満）で決まったかを見回りごとに数える（記録だけ）。
+         */
+        fun limitReason(context: Context): String = runCatching {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            if (android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_SEVERE) return@runCatching "hot"
+            val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            if (bm.isCharging) "charging"
+            else if (bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) "battery50" else "batterylow"
+        }.getOrDefault("unknown")
         const val SPLIT_TOKENS = 800_000L
         const val MAX_OPEN = 3
         /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */

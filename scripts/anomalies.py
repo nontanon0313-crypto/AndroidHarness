@@ -78,6 +78,10 @@ def metrics(latest, items, causes, now):
     order = (latest.get("queue") or {}).get("order") or []
     ready = len(order)
     running = sum(1 for t in latest.get("tasks") or [] if t.get("state") == "進行中")
+    # 12/28：tasks は最近の自分の作業 10 件などに絞った一覧なので、全体の数（evaluation.snapshot）があればそれを使う。
+    snap = ((latest.get("evaluation") or {}).get("snapshot") or {}).get("進行中") or {}
+    if isinstance(snap.get("v"), (int, float)):
+        running = int(snap["v"])
     fu = latest.get("featureUsage") or {}
     last = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("resumeStarted", "")) or [None, ""])[1], now)
     ref = max([gen] + [t for t in (md((re.search(r"最後 (\d+/\d+ \d+:\d+)", v) or [None, ""])[1], now) for v in fu.values()) if t and t <= now])
