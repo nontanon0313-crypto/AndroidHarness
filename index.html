@@ -82,6 +82,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
 <nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
 <div class="panel" id="p-progress">
+<section id="g-anom-s"><h2 style="margin:0 0 6px;font-size:17px">違和感（自動検知）</h2><div id="g-anom"><p class="small">読み込み中…</p></div></section>
 <div class="gl" id="glance"><section><h2>作業効率（日ごと）</h2><div id="g-eff"><p class="small">読み込み中…</p></div></section>
 <section><h2>端末の作業の進み具合</h2><div id="g-dev"><p class="small">読み込み中…</p></div></section>
 <section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
@@ -294,6 +295,11 @@ async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='
     (vf.length?vf.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${cause(x.kind+' '+((x.examples||[])[0]||''))}${bar(x.count)}</div></div>`).join(''):'<p class="small">まだ記録がありません（新しい版が入ると出ます）</p>')+
     `<div class="lab" style="margin-top:12px"><b>途中で止まった</b> <span class="small">計 ${pt} 回</span></div>`+
     pl.map(([k,v])=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(k)} <b>${v.n}</b> 回 <span class="small">（${v.min} 分）</span>${cause(v.raw)}${bar(v.n)}</div></div>`).join('')}
+/* 12/27 利用者「私が確認しないと気が付かない作りは構造的に問題」：scripts/anomalies.py の検知結果（しきい値は scripts/anomaly_rules.json）。 */
+function loadAnom(){fetch('wiki/anomalies.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(a=>{const col={'急ぎ':'#d93025','効率':'#e0a200','表示':'#2f6fe4'};const t=s=>(s||'').replace('T',' ').slice(5,16);
+  const L=a.alerts||[];const head=`<p class="small">検知 ${t(a.checkedAt)}・端末の記録 ${t(a.dataAt)}・規則 ${a.rules} 件。毎時の点検が急ぎ→効率→表示の順に直します。</p>`;
+  $('g-anom').innerHTML=(L.length?`<ul class="iss">`+L.map(x=>`<li><span class="j" style="background:${col[x.level]||'#8a909a'}">${esc(x.level)}</span> ${esc(x.title)}：<b>${esc(x.value)}${esc(x.unit)}</b>（しきい値 ${esc(x.op)} ${esc(x.threshold)}${esc(x.unit)}）</li>`).join('')+`</ul>`:`<p style="color:#2e9e5b;font-weight:600">違和感なし</p>`)+head;
+  $('g-anom-s').style.borderLeft=L.some(x=>x.level==='急ぎ')?'4px solid #d93025':L.length?'4px solid #e0a200':'4px solid #2e9e5b'}).catch(()=>{$('g-anom').innerHTML='<p class="small" style="color:#d93025">検知の結果を読めませんでした（検知が動いていない可能性）</p>'})}
 function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad();drawIssues();drawWhy()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
 function drawRoad(){
   if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
@@ -413,6 +419,6 @@ async function load(){
     $('limits').textContent=(d.modelLimits||'').slice(0,300);
   }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
 }
-load();loadExt();loadRoad();drawGlance();drawWhy();setInterval(()=>{load();loadRoad();drawGlance();drawWhy()},60000);
+load();loadExt();loadRoad();loadAnom();drawGlance();drawWhy();setInterval(()=>{load();loadRoad();loadAnom();drawGlance();drawWhy()},60000);
 }
 </script></body></html>
