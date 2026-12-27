@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 822 個・計 181388 行・800 行超 30 個
+ファイル 822 個・計 181395 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -23,7 +23,7 @@
 | app/src/main/java/com/androidharness/app/agent/CircuitCause.kt | 33 | 12/26 18:32 定期点検：失敗の最多「再開が 3 回完了しなかった（実行中の予期しない失敗）」（24h で 33 作業・3542 分）は、 | object CircuitCause |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityCapture.kt | 50 | Bounded local snapshots for foreground shell calls; never scans remote hosts or device-wide roots. */ | object CodeActivityCapture |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityGroups.kt | 139 | Code feed layout for a turn. Read-only "explore" calls (reading, searching, listing, | object CodeActivityGroups |
-| app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 274 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
+| app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 281 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
 | app/src/main/java/com/androidharness/app/agent/ConfirmedFacts.kt | 43 | 題名・目的の振り分けの段（記録用）。 */ | object ConfirmedFacts |
 | app/src/main/java/com/androidharness/app/agent/ContextBreakdown.kt | 168 | What fills the next request, split far enough to act on. Sizes use the same | class ContextBreakdown |
 | app/src/main/java/com/androidharness/app/agent/ContextHygiene.kt | 155 | Keeps the model-facing history small without lying that the user said the | object ContextHygiene |

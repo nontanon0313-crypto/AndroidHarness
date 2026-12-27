@@ -99,7 +99,14 @@ object CompletionVerifier {
     suspend fun verifyWithCommands(
         spec: TaskVerificationSpec,
         readFile: (String) -> String?,
-        isDirectory: (String) -> Boolean = { false },
+        runCommand: (suspend (String) -> VerificationCommandRun)?,
+    ): TaskVerificationResult = verifyWithCommandsAndDirs(spec, readFile, { false }, runCommand)
+
+    /** [verifyWithCommands] に、フォルダかを返す [isDirectory] を足したもの（file_exists はフォルダがあれば合格）。 */
+    suspend fun verifyWithCommandsAndDirs(
+        spec: TaskVerificationSpec,
+        readFile: (String) -> String?,
+        isDirectory: (String) -> Boolean,
         runCommand: (suspend (String) -> VerificationCommandRun)?,
     ): TaskVerificationResult {
         val details = spec.checks.map { check ->

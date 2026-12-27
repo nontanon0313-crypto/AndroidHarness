@@ -980,7 +980,7 @@ class RunManager(
                                                 } else {
                                                     // 12/27：file_exists がフォルダを指すときはフォルダがあれば合格（以前は必ず不合格）。
                                                     val dirCheck = CompletionVerifier.workspaceDirChecker(runWorkspace)
-                                                    val rawResult = CompletionVerifier.verifyWithCommands(spec,
+                                                    val rawResult = CompletionVerifier.verifyWithCommandsAndDirs(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace),
                                                         isDirectory = dirCheck,
                                                         runCommand = commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
