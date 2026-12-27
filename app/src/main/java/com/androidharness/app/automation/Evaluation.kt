@@ -217,6 +217,12 @@ object Evaluation {
                 })
             })
         }
+        // 12/27 フェーズ 8 段階 4 子 4：確定した事実の区切りあり・対照群の比べと振り分けの段ごとの件数（FactsEffect.kt）。
+        runCatching {
+            val byId = tasks.associateBy { it.id }
+            FactsEffect.json(ex.mapNotNull { e -> byId[e.taskId]?.let { t ->
+                FactsEffect.E(e.taskId, t.title, t.purpose, t.createdAt, e.outcome == "SUCCESS", firstPass(e), e.tokens, e.minutes) } })
+        }.getOrNull()?.let { put("factsEffect", it) }
         put("verifyFailKinds", buildJsonArray {
             // 12/26 利用者「原因は分かるようにして」：「不合格: …」の部分を取り出し、落ちた理由を人が読める種類に分ける。
             val rx = Regex("不合格: (.*?)(?= / 合格:| / 不合格:|$)", RegexOption.DOT_MATCHES_ALL)
