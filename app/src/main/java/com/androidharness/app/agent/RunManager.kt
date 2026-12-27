@@ -1018,6 +1018,7 @@ class RunManager(
                                                         else if (infraDown) null
                                                         else VerifyRepeat.stop(context, task.id, result.summary())
                                                     if (result.passed) {
+                                                        runCatching { com.androidharness.app.automation.CodeVolume.verified(task.id) }
                                                         repo.setWorkTaskInterruptionReason(task.id, null)
                                                         Blackboard.post(context, task.parentId, "完了：${task.title.take(60)}（確認：${CompletionVerifier.describe(spec).replace("\n", " ").take(100)}）")
                                                         repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED,

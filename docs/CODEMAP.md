@@ -2,16 +2,16 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 831 個・計 182220 行・800 行超 30 個
+ファイル 832 個・計 182340 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
 | app/src/main/java/com/androidharness/app/AgentService.kt | 585 | Pushes the agent's live status for the notification to display. */ | object RuntimeNotifier, fun Context.liveUpdateShortText, fun liveUpdateShortLabel, fun liveUpdateFallbackText, class PendingPrompt, class RunResultNotification … |
 | app/src/main/java/com/androidharness/app/AppRuntimePolicy.kt | 107 | Tracks the whole app, including secondary activities, rather than an individual chat. */ | class AppRuntimeState, class AppRuntimePolicy, object AppNotifications, class BackgroundExecutionDisabled |
-| app/src/main/java/com/androidharness/app/HarnessApp.kt | 841 ⚠ |  | class HarnessApp, class AppContainer |
+| app/src/main/java/com/androidharness/app/HarnessApp.kt | 842 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 502 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4766 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4768 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/Blackboard.kt | 42 | 掲示板（12/22 利用者：複数のモデルが何度も呼ばれるので、メモの再利用で費用を減らす。掲示板で費用が下がった実例がある）。 | object Blackboard |
@@ -33,7 +33,7 @@
 | app/src/main/java/com/androidharness/app/agent/FactsMismatch.kt | 38 | 完了した回で返事を調べた回数（区切りあり・対照群）。 */ | object FactsMismatch |
 | app/src/main/java/com/androidharness/app/agent/FileLocks.kt | 43 | マルチタスクの競合防止（追加課題 E）：同じ作業場所の同じファイルを、別の会話（作業）が同時に書き換えないようにする。 | object FileLocks |
 | app/src/main/java/com/androidharness/app/agent/GrantPersistence.kt | 71 | Where "Always" approvals live between runs: workspace path to the keys approved there. */ | interface GrantPersistence, class PrefsGrantPersistence, object GrantPolicy |
-| app/src/main/java/com/androidharness/app/agent/GuardEvents.kt | 82 | 評価基盤（12/22）：禁止操作・無駄な試行の記録。 | object GuardEvents |
+| app/src/main/java/com/androidharness/app/agent/GuardEvents.kt | 85 | 評価基盤（12/22）：禁止操作・無駄な試行の記録。 | object GuardEvents |
 | app/src/main/java/com/androidharness/app/agent/Handoff.kt | 80 | 引き継ぎ（12/23 利用者の了承。Anthropic の「進捗ファイルで次の回へ状況を渡す」）。 | object Handoff |
 | app/src/main/java/com/androidharness/app/agent/HarnessEnvironmentPrompt.kt | 51 | Built from the same schemas supplied to the provider, never from a second tool catalog. */ | object HarnessEnvironmentPrompt |
 | app/src/main/java/com/androidharness/app/agent/HistoryCompactor.kt | 168 | A bounded transcript, rather than a replay of tool calls from other providers. */ | object HistoryCompactor |
@@ -64,7 +64,7 @@
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
-| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2218 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2219 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
 | app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
 | app/src/main/java/com/androidharness/app/agent/SideQuestions.kt | 185 | The exact request the main loop last sent for a chat. A side question | class SideContext, class SideContexts, class SideTurn, interface SideEvent, object SideQuestion |
@@ -116,6 +116,7 @@
 | app/src/main/java/com/androidharness/app/automation/Bench.kt | 322 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 71 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 117 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
+| app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 112 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 816 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1030 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
@@ -132,7 +133,7 @@
 | app/src/main/java/com/androidharness/app/automation/Predictor.kt | 253 | 次の課題 A（将来予測）・K（予測の評価）の基盤。決まった計算だけで行い、モデルは呼ばない。 | object Predictor |
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 312 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 313 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |

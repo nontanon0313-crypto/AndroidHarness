@@ -3188,6 +3188,8 @@ class AgentEngine(
         }
         // 評価基盤：ガードレールの拒否と、その後に正しい手段へ移れたかを記録する（集計はプログラムで行い、AI は呼ばない）。
         GuardEvents.observe(sessionId, call.name, config.model, result)
+        // 12/28 利用者「一日何ステップくらいコーディングした？」：書いた行数を数える（AI は呼ばない）。
+        runCatching { com.androidharness.app.automation.CodeVolume.onTool(GuardEvents.taskOf(sessionId), call.name, call.argumentsJson, result.ok) }
         if (hooked && before?.denied == null) {
             val after = runConfig!!.fire(if (result.ok) com.androidharness.app.config.HookEvents.TOOL_AFTER else com.androidharness.app.config.HookEvents.TOOL_FAILED,
                 hookEvent(call) { put("ok", result.ok); put("output", result.output) })

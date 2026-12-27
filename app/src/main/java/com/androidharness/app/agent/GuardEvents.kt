@@ -25,6 +25,9 @@ object GuardEvents {
     /** 会話ごとの「まだ移れていない拒否」の id と、その後の呼び出し回数。 */
     private val pending = ConcurrentHashMap<String, MutableList<Pair<String, Int>>>()
 
+    /** その会話が受け持っている作業（無ければ null）。 */
+    fun taskOf(sessionId: String): String? = taskOf[sessionId]
+
     fun bind(sessionId: String, taskId: String?) { if (taskId != null) taskOf[sessionId] = taskId }
 
     /** ガードレールの拒否の種類。拒否でなければ null。 */
