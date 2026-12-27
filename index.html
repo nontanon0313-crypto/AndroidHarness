@@ -111,6 +111,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <h3>目的の達成</h3><div class="kv" id="ev-purpose"></div><p class="small" id="ev-purpose-note"></p>
 <h3>リスク予測（確率 50% 以上を警告とみなす）</h3><div class="scroll"><table id="ev-risk"></table></div><p class="small" id="ev-risk-note"></p>
 <h3>失敗からの学習</h3><div class="kv" id="ev-learn"></div>
+<h3>確定した事実の区切りと振り分け（フェーズ 8 段階 4）</h3><div class="scroll"><table id="ev-facts"></table></div><p class="small" id="ev-facts-note"></p>
 <h3>自己改善の前後（3 日）</h3><div class="scroll"><table id="ev-imp"></table></div>
 <h3>自律性</h3><div class="kv" id="ev-auto"></div>
 <h3>マルチタスク</h3><div class="kv" id="ev-multi"></div><p class="small" id="ev-par-note"></p>
@@ -164,6 +165,10 @@ function drawEval(){
   $('ev-risk').innerHTML='<tr><th>リスク</th><th>起きた</th><th>警告</th><th>誤警告</th><th>見落とし</th><th>適合率</th><th>再現率</th><th>改善度</th></tr>'+Object.keys(RN).map(k=>{const r=rk[k];if(!r||r.k)return `<tr><td>${RN[k]}</td><td colspan="7"><span class="k">${esc(r?r.k:'未取得')}</span></td></tr>`;return `<tr><td>${RN[k]}</td><td>${fm(r.occurred)}</td><td>${fm(r.warned)}</td><td>${fm(r.falseAlarms)}</td><td>${fm(r.missed)}</td><td>${fm(r.precision)}</td><td>${fm(r.recall)}</td><td>${fm(r.skill)}${kb(r.skill)}</td></tr>`}).join('');
   $('ev-risk-note').textContent=rk.note||'';
   tiles('ev-learn',[['前に起きた失敗に出会った作業',le.tasksFacingKnownFailure],['同じ原因がまた起きた',le.knownFailureRecurred],['記憶を渡したとき',le.recurredWithMemory],['記憶を渡さなかったとき',le.recurredWithoutMemory],['記録した失敗',le.failuresRecorded]]);
+  /* 12/27 21:32 フェーズ 8 段階 4 子 4：区切りあり・対照群の比べと段ごとの件数（outcome.factsEffect）。 */
+  const fe=o.factsEffect,SJ={INFERENCE:'推論',TOOL:'既存の道具',DIRECT:'直接参照',DERIVE:'導出',CALC:'計算',LOOKUP:'検索'},nv=x=>x==null?'－':x;
+  $('ev-facts').innerHTML=fe&&fe.given?'<tr><th>群</th><th>作業</th><th>成功率</th><th>初回合格</th><th>成功 1 件のトークン</th><th>成功 1 件の分</th></tr>'+[['区切りあり',fe.given],['対照群',fe.control||{}]].map(([l,g])=>`<tr><td>${l}</td><td>${nv(g.n)}</td><td>${nv(g.successRate)}%</td><td>${nv(g.firstPassRate)}%</td><td>${g.tokensPerSuccess!=null?Math.round(g.tokensPerSuccess/1000)+'k':'－'}</td><td>${nv(g.minutesPerSuccess)}</td></tr>`).join('')+Object.entries(fe.byStage||{}).map(([k,v])=>`<tr><td>段：${esc(SJ[k]||k)}</td><td colspan="5" class="wrap">${esc(v)}</td></tr>`).join(''):'<tr><td class="small">この期間の記録はありません（新しい版が入ると出ます）</td></tr>';
+  $('ev-facts-note').textContent=fe&&fe.since?`対象：${new Date(fe.since).toLocaleString('ja-JP')} より後に作られた作業。対照群は作業の id で決まり、確定した事実を渡さない。`:'';
   const its=im.items||[];
   $('ev-imp').innerHTML='<tr><th>改善の作業</th><th>初回合格 前→後</th><th>成功1件のトークン 前→後</th><th>副作用</th></tr>'+(its.length?its.map(x=>`<tr><td class="wrap">${esc(x.title)}</td><td>${fm(x.firstPassBefore)} → ${fm(x.firstPassAfter)}</td><td>${fm(x.tokensPerSuccessBefore)} → ${fm(x.tokensPerSuccessAfter)}</td><td>${esc(x.sideEffect)}</td></tr>`).join(''):`<tr><td colspan="4" class="small">この期間に完了した改善の作業はありません（見つけた ${fm(im.found)}・完了 ${fm(im.done)}）</td></tr>`);
   const tr=g.topReasons||[]; $('ev-reasons').innerHTML=tr.length?tr.map(r=>`<li>${esc(r.kind)}：${esc(r.reason)}（${r.count} 回・${r.tasks} 作業）</li>`).join(''):'<li class="small">なし</li>';
