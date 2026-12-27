@@ -95,4 +95,18 @@ class ModelAssignmentTest {
         val pick = ModelAssignment.choose(listOf(crowded, spare), hard = false, defers = 0)
         assertEquals("b", (pick as ModelAssignment.Choice.Pick).c.model)
     }
+
+    @Test fun `上限を共有する提供元の中では動いている数より強さで選ぶ`() {
+        val strong = ModelAssignment.Candidate("or", "strong", 0.9, available = true, busy = true, running = 2, providerRunning = 2, sharedLimit = true)
+        val weak = ModelAssignment.Candidate("or", "weak", 0.4, available = true, busy = true, running = 0, providerRunning = 2, sharedLimit = true)
+        assertEquals("strong", (ModelAssignment.choose(listOf(weak, strong), hard = false, defers = 0) as ModelAssignment.Choice.Pick).c.model)
+        val strongM = strong.copy(sharedLimit = false); val weakM = weak.copy(sharedLimit = false)
+        assertEquals("weak", (ModelAssignment.choose(listOf(weakM, strongM), hard = false, defers = 0) as ModelAssignment.Choice.Pick).c.model)
+    }
+
+    @Test fun `公式で分かる提供元の上限のかかり方`() {
+        assertEquals(com.androidharness.app.llm.ProviderLimitScope.Scope.SHARED, com.androidharness.app.llm.ProviderLimitScope.of("https://openrouter.ai/api/v1"))
+        assertEquals(com.androidharness.app.llm.ProviderLimitScope.Scope.PER_MODEL, com.androidharness.app.llm.ProviderLimitScope.of("https://api.groq.com/openai/v1"))
+        assertEquals(com.androidharness.app.llm.ProviderLimitScope.Scope.UNKNOWN, com.androidharness.app.llm.ProviderLimitScope.of("https://integrate.api.nvidia.com/v1"))
+    }
 }

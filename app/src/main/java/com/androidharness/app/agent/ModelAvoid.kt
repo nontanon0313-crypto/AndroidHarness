@@ -62,7 +62,9 @@ object ModelAssignment {
                          val running: Int = 0,
                          /** 12/27 利用者「モデル振り分けをする際、提供元も考慮に入れて割振ればいい」：同じ提供元（同じキー）で今動いている作業の数。
                           *  モデルが多くても提供元が偏ると（24h で 627/約 1000 回が Nvidia のキー）、そのキーの上限・混雑にまとめて当たる。 */
-                         val providerRunning: Int = 0)
+                         val providerRunning: Int = 0,
+                         /** 12/27：上限が提供元（キー）全体で共有される提供元（ProviderLimitScope.SHARED）。中で散らしても上限は同じなので、強いモデルを選ぶ。 */
+                         val sharedLimit: Boolean = false)
 
     sealed class Choice {
         data class Pick(val c: Candidate) : Choice()
@@ -94,7 +96,8 @@ object ModelAssignment {
         // 12/26 05:35 予測したリスクへの対策（P3）：risk.VERIFICATION_FAILED.features で、主に使ったモデルによって検証の不合格が全体の 2〜6 倍
         // （granite-4.0-h-micro 75%・24 件、全体 12.2%）。不合格の作業は直しと再確認で時間とトークンを使い、1 日の合格数を減らすので、打ち切りの次に後回しにする。
         // 12/27 利用者「提供元も考慮に入れて割振ればいい」：動いている作業の少ない提供元を先に、その中で動いている作業の少ないモデルを選ぶ。
-        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.providerRunning }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
+        // 12/27 利用者「同じ提供元で同じリソースを使うなら一番適したモデルを選択する方がよい」：上限を共有する提供元の中では、動いている数を見ずに強いモデルを選ぶ。
+        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.providerRunning }.thenBy { if (it.sharedLimit) 0 else it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
     }
 
     /** 検証の不合格の多さを見ない並びで選ばれたはずの候補が、検証の不合格が多いモデルだったか（記録用）。 */

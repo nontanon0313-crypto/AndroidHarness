@@ -483,7 +483,8 @@ class WorkResumptionManager(
                         (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank()),
                     busy = cfg.id in busy, weak = cfg.model in weak, loopProne = cfg.model in loopy,
                     verifyProne = cfg.model in verifyBad, running = runningByModel[cfg.id + "|" + cfg.model] ?: 0,
-                    providerRunning = runningByProvider[cfg.id] ?: 0)
+                    providerRunning = runningByProvider[cfg.id] ?: 0,
+                    sharedLimit = com.androidharness.app.llm.ProviderLimitScope.of(cfg.baseUrl, cfg.type) == com.androidharness.app.llm.ProviderLimitScope.Scope.SHARED)
             }
             // 難しい作業：前の回で失敗・中断した（やり直し・再開の回数がある）。
             val hard = task.retryCount > 0 || runCatching { c.workTimeline.getResumptionAttemptCount(task.id) }.getOrDefault(0) > 0
