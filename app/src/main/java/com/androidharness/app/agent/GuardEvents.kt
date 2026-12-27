@@ -35,11 +35,19 @@ object GuardEvents {
         .replace(Regex("「[^」]*」"), "「…」").replace(Regex("(?<![A-Za-z])(/|\\./|\\.\\./)?[\\w.-]+(/[\\w.-]+)+"), "…")
         .replace(Regex("[0-9a-f]{8,}"), "#").replace(Regex("[0-9]+"), "#").trim().take(80)
 
+    private val WEB_TOOLS = setOf("web_search", "web_fetch", "research_collect", "http_request", "github_search", "github_file", "browser_read")
+
     fun observe(sessionId: String, tool: String, model: String?, result: ToolResult, now: Long = System.currentTimeMillis()) {
         val ctx = appContext
         val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
         ctx?.getSharedPreferences("guard_counts", Context.MODE_PRIVATE)?.let { p ->
             p.edit().putLong("calls_$day", p.getLong("calls_$day", 0L) + 1).apply { if (!p.contains("since")) putLong("since", now) }.apply()
+        }
+        // 12/28 利用者「情報収集能力も鍛えたい」：調べる道具の使われ方を数える（作業の中か・失敗か）。featureUsage の tool_<名前>・_task・_fail。
+        if (tool in WEB_TOOLS) {
+            com.androidharness.app.automation.FeatureUsage.hit("tool_$tool")
+            if (taskOf[sessionId] != null) com.androidharness.app.automation.FeatureUsage.hit("tool_${tool}_task")
+            if (!result.ok) com.androidharness.app.automation.FeatureUsage.hit("tool_${tool}_fail")
         }
         val kind = classify(result)
         val dao = com.androidharness.app.automation.KnowledgeBase.dao ?: return

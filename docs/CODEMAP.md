@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 831 個・計 182136 行・800 行超 30 個
+ファイル 831 個・計 182164 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -33,7 +33,7 @@
 | app/src/main/java/com/androidharness/app/agent/FactsMismatch.kt | 38 | 完了した回で返事を調べた回数（区切りあり・対照群）。 */ | object FactsMismatch |
 | app/src/main/java/com/androidharness/app/agent/FileLocks.kt | 43 | マルチタスクの競合防止（追加課題 E）：同じ作業場所の同じファイルを、別の会話（作業）が同時に書き換えないようにする。 | object FileLocks |
 | app/src/main/java/com/androidharness/app/agent/GrantPersistence.kt | 71 | Where "Always" approvals live between runs: workspace path to the keys approved there. */ | interface GrantPersistence, class PrefsGrantPersistence, object GrantPolicy |
-| app/src/main/java/com/androidharness/app/agent/GuardEvents.kt | 74 | 評価基盤（12/22）：禁止操作・無駄な試行の記録。 | object GuardEvents |
+| app/src/main/java/com/androidharness/app/agent/GuardEvents.kt | 82 | 評価基盤（12/22）：禁止操作・無駄な試行の記録。 | object GuardEvents |
 | app/src/main/java/com/androidharness/app/agent/Handoff.kt | 80 | 引き継ぎ（12/23 利用者の了承。Anthropic の「進捗ファイルで次の回へ状況を渡す」）。 | object Handoff |
 | app/src/main/java/com/androidharness/app/agent/HarnessEnvironmentPrompt.kt | 51 | Built from the same schemas supplied to the provider, never from a second tool catalog. */ | object HarnessEnvironmentPrompt |
 | app/src/main/java/com/androidharness/app/agent/HistoryCompactor.kt | 168 | A bounded transcript, rather than a replay of tool calls from other providers. */ | object HistoryCompactor |
@@ -113,7 +113,7 @@
 | app/src/main/java/com/androidharness/app/automation/AutomationRecovery.kt | 14 |  | class AutomationRecovery, fun automationRecovery |
 | app/src/main/java/com/androidharness/app/automation/AutomationRepository.kt | 135 | One occurrence survives worker retries without sending its prompt twice. */ | class AutomationSchedule, class AutomationStatus, class AutomationTask, class AutomationRun, class AutomationHistoryEntry, class AutomationRepository |
 | app/src/main/java/com/androidharness/app/automation/AutomationWorker.kt | 76 |  | class AutomationWorker |
-| app/src/main/java/com/androidharness/app/automation/Bench.kt | 302 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
+| app/src/main/java/com/androidharness/app/automation/Bench.kt | 322 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 43 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 117 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |

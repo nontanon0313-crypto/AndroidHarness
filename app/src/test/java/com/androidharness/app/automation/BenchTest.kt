@@ -214,6 +214,9 @@ def best(jobs):
         return False
     return g if bt() else None
 """,
+        "r_kotlin.txt" to "2026-06-03\nhttps://kotlinlang.org/docs/releases.html\n",
+        "r_sqlite.txt" to "32766\nhttps://www.sqlite.org/limits.html\n",
+        "r_http.txt" to "Misdirected Request\nhttps://www.rfc-editor.org/rfc/rfc9110.html\n",
         "stats_util.py" to """def moving_average(xs,n):
     if n<1: raise ValueError
     return [sum(xs[i:i+n])/n for i in range(len(xs)-n+1)] if len(xs)>=n else []

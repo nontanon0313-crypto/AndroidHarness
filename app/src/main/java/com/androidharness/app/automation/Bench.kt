@@ -38,6 +38,11 @@ object Bench {
     private fun py(dir: String, module: String, body: String): String =
         "python3 -c \"import sys; sys.path.insert(0, '$dir'); from $module import *; $body\""
 
+    /** 調べる問題の確認：1 行目が答え（大文字小文字・前後の空白は無視）、2 行目からに決めた公式の場所の URL がある。 */
+    private fun research(dir: String, file: String, answer: String, domains: List<String>, key: String): String =
+        "python3 -c \"L=open('$dir/$file',encoding='utf-8').read().strip().split(chr(10)); assert L[0].strip().lower()=='${answer.lowercase()}', L[0]; " +
+            "s=chr(10).join(L[1:]).lower(); assert any(x in s for x in ${domains.joinToString(",", "[", "]") { "'$it'" }}); print('BENCH-OK-'+'$key')\""
+
     val PROBLEMS = listOf(
         Problem("case", "定期評価：snake_case を camelCase に変える関数",
             "case_util.py に関数 to_camel(s: str) -> str を作る。'user_name_id' は 'userNameId'、先頭・末尾・連続の '_' は無視する（'__a__b_' は 'aB'）、空文字は空文字を返す。") { d ->
@@ -113,6 +118,21 @@ object Bench {
         Problem("sudoku", "定期評価（難しさ 3）：数独を解く",
             "sudoku.py に関数 solve(grid: list[list[int]]) -> list[list[int]] | None を作る。9×9 の数独（0 は空き）を解いた新しい盤を返す（元の盤は変えない）。解が無い・最初から矛盾している（同じ行・列・3×3 に同じ数字）なら None。解が複数あるときはどれか 1 つ。どんな盤でも 10 秒以内に答える。", 3) { d ->
             py(d, "sudoku", "h=[[8,0,0,0,0,0,0,0,0],[0,0,3,6,0,0,0,0,0],[0,7,0,0,9,0,2,0,0],[0,5,0,0,0,7,0,0,0],[0,0,0,0,4,5,7,0,0],[0,0,0,1,0,0,0,3,0],[0,0,1,0,0,0,0,6,8],[0,0,8,5,0,0,0,1,0],[0,9,0,0,0,0,4,0,0]]; import time; t0=time.time(); r=solve(h); el=time.time()-t0; N=list(range(1,10)); assert r and all(sorted(x)==N for x in r) and all(sorted(c)==N for c in zip(*r)) and all(sorted(r[a+i][b+j] for i in range(3) for j in range(3))==N for a in (0,3,6) for b in (0,3,6)); assert all(h[i][j] in (0,r[i][j]) for i in range(9) for j in range(9)) and h[0][1]==0 and el<10; b=[x[:] for x in h]; b[0][1]=8; assert solve(b) is None; print('BENCH-OK-'+'sudoku')")
+        },
+        // 12/28 利用者「自律的な進化には世の中の情報を収集する能力も必要。情報収集能力も鍛えたい」：難しさ 4（調べる）の 3 問。
+        // 答えは公式の文書で 12/28 に確かめた。web_search・web_fetch で調べ、1 行目に答え、2 行目から読んだページの URL を書く。
+        // 古い学習のモデルが知らない新しい事実（Kotlin 2.4.0 は 2026/06/03）を混ぜ、調べずに当てられないようにする。
+        Problem("rkotlin", "定期評価（難しさ 4・調べる）：Kotlin 2.4.0 の公開日",
+            "Kotlin の公式の文書（kotlinlang.org）か公式の GitHub（github.com/JetBrains/kotlin）で、Kotlin 2.4.0 が公開された日を調べる。r_kotlin.txt の 1 行目に YYYY-MM-DD の形で日付だけを書き、2 行目から読んだページの URL を 1 行に 1 つ書く。", 4) { d ->
+            research(d, "r_kotlin.txt", "2026-06-03", listOf("kotlinlang.org", "github.com/jetbrains/kotlin"), "rkotlin")
+        },
+        Problem("rsqlite", "定期評価（難しさ 4・調べる）：SQLite の変数の数の上限",
+            "SQLite の公式の文書（sqlite.org）で、バージョン 3.32.0 以降の SQLITE_MAX_VARIABLE_NUMBER の既定値を調べる。r_sqlite.txt の 1 行目に数字だけを書き、2 行目から読んだページの URL を 1 行に 1 つ書く。", 4) { d ->
+            research(d, "r_sqlite.txt", "32766", listOf("sqlite.org"), "rsqlite")
+        },
+        Problem("rhttp", "定期評価（難しさ 4・調べる）：HTTP 421 の名前",
+            "HTTP の仕様 RFC 9110 で、状態コード 421 の名前（英語）を調べる。r_http.txt の 1 行目に名前だけ（例：Not Found）を書き、2 行目から読んだページの URL（rfc-editor.org・ietf.org・httpwg.org のどれか）を 1 行に 1 つ書く。", 4) { d ->
+            research(d, "r_http.txt", "misdirected request", listOf("rfc-editor.org", "ietf.org", "httpwg.org"), "rhttp")
         },
     )
 
