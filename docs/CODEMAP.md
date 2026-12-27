@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 832 個・計 182466 行・800 行超 30 個
+ファイル 832 個・計 182518 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -64,7 +64,7 @@
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
-| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2221 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2266 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
 | app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
 | app/src/main/java/com/androidharness/app/agent/SideQuestions.kt | 185 | The exact request the main loop last sent for a chat. A side question | class SideContext, class SideContexts, class SideTurn, interface SideEvent, object SideQuestion |
@@ -122,7 +122,7 @@
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1043 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 41 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 155 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 162 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
 | app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 651 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |

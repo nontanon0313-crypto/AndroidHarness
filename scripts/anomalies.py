@@ -232,7 +232,14 @@ def metrics(latest, items, causes, now):
             pt = git("log", "-1", "--format=%ct", "--", f"docs/wiki/pages/{f}").strip()
             if not pt:
                 continue
-            newer = [x.strip() for x in mfiles[1].split(",") if x.strip() and (git("log", "-1", "--format=%ct", "--", x.strip()).strip() or "0") > pt]
+            # 12/28 08:32：件名に「記録だけ」とあるコミット（数える項目を足しただけで仕様は変わらない）は数えない（RunManager.kt に 2 行足しただけで 3 ページ出た誤検知）
+            def spec_ct(x):
+                for line in git("log", "-20", "--format=%ct %s", "--", x).splitlines():
+                    ct, _, subj = line.partition(" ")
+                    if "記録だけ" not in subj:
+                        return ct
+                return "0"
+            newer = [x.strip() for x in mfiles[1].split(",") if x.strip() and spec_ct(x.strip()) > pt]
             if newer:
                 stale.append(f"{f}（{len(newer)} ファイル）")
     m["wiki_stale_pages"] = len(stale); detail["wiki_stale"] = stale[:15]

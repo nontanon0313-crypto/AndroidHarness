@@ -134,6 +134,13 @@ object FeatureUsage {
     const val RESUME_ADVISOR_SKIP = "resumeAdvisorSkip"
     /** 12/28 03:32：実行の開始で、作業場所の鍵（RunManager.workspaceGuard）が空くのを待った時間（1 秒以上だけ。記録だけ）。 */
     const val RESUME_STEP_GUARD = "resumeStepGuard"
+    /** 12/28 08:32：作業の後処理で、確認の命令を作業場所の鍵の外で先に走らせた時間（回数・平均・最長）。 */
+    const val VERIFY_PRE_TIME = "verifyPreTime"
+    /** 12/28 08:32：先に走らせた確認の仕様が、鍵の中で読んだ仕様と違い、確かめ直した回。 */
+    const val VERIFY_PRE_MISMATCH = "verifyPreMismatch"
+    /** 12/28 08:32：作業の後処理が作業場所の鍵を待った時間・持っていた時間（1 秒以上だけ。記録だけ）。 */
+    const val FINISH_GUARD_WAIT = "finishGuardWait"
+    const val FINISH_GUARD_HOLD = "finishGuardHold"
     /**
      * 12/28 05:32 定期点検：12/28 は再開待ちだけの回の時刻待ちが平均 20 件で、理由の 144/160 が「強いモデルが空くまで先送り」（MT4）。
      * 先送りは「その間は他の作業を回す」前提だが、1 件も始めずに枠が空いたまま終わった回を数える（記録だけ。動作は変えない）。

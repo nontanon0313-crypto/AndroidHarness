@@ -907,7 +907,16 @@ class RunManager(
                 // A send accepted while busy must reach durable storage before deciding what follows.
                 synchronized(lock) { queueWrites[sid]?.toList() }.orEmpty().forEach { it.join() }
                 if (ended.recoverableInterruption) delay(RetryPolicy.delayMs(controls.flow(sid).value.autoContinueAttempts + 1))
+                // 12/28 08:32 [効率]：確認の命令（確認用アプリで試験を流す）を作業場所の鍵の中で走らせていたので、その間すべての実行の開始が
+                // 待たされた（resumeStepGuard 平均 179 秒・始められる作業ありの回の 31/41 が再開の判定のロック待ち）。鍵を取る前に先に走らせておく。
+                // 判定（合格・不合格の扱い）は鍵の中でこれまでどおり行う。仕様が鍵の中で読んだものと違えば、鍵の中で確かめ直す。
+                val preVerified = if (taskId == null) null else kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    runCatching { preVerify(taskId, sid, ended, runWorkspace) }.getOrNull()
+                }
+                val guardWaitAt = System.currentTimeMillis()
                 kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
+                    val guardHeldAt = System.currentTimeMillis()
+                    try {
                     dropDeliveredSteering(sid)
                     when (val action = followUps.next(ended)) {
                         null -> {
@@ -988,10 +997,13 @@ class RunManager(
                                                 } else {
                                                     // 12/27：file_exists がフォルダを指すときはフォルダがあれば合格（以前は必ず不合格）。
                                                     val dirCheck = CompletionVerifier.workspaceDirChecker(runWorkspace)
-                                                    val rawResult = CompletionVerifier.verifyWithCommandsAndDirs(spec,
+                                                    val specRaw = if (specAtStart != null) specAtStart.ifEmpty { null } else task.verificationMethod
+                                                    val rawResult = preVerified?.takeIf { it.first == specRaw }?.second
+                                                        ?: CompletionVerifier.verifyWithCommandsAndDirs(spec,
                                                         CompletionVerifier.workspaceReader(runWorkspace),
                                                         isDirectory = dirCheck,
                                                         runCommand = commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
+                                                    if (preVerified != null && preVerified.first != specRaw) com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_PRE_MISMATCH)
                                                     repeat(runCatching { CompletionVerifier.dirExistsPasses(spec, dirCheck) }.getOrDefault(0)) {
                                                         com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_DIR_EXISTS)
                                                     }
@@ -1164,6 +1176,14 @@ class RunManager(
                             if (notifyOnFinish) notifyFinished(sid, reason)
                         }
                     }
+                    } finally {
+                        // 12/28 08:32：作業の後処理が鍵を待った時間・持っていた時間（1 秒以上だけ。記録だけ）。
+                        if (taskId != null) {
+                            val now = System.currentTimeMillis()
+                            (guardHeldAt - guardWaitAt).let { if (it >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.FINISH_GUARD_WAIT, it) }
+                            (now - guardHeldAt).let { if (it >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.FINISH_GUARD_HOLD, it) }
+                        }
+                    }
                 } }
             }
             synchronized(lock) { followUpJobs[sid] = successor }
@@ -1177,6 +1197,31 @@ class RunManager(
             startSignal.complete(Unit)
         }
         return sid
+    }
+
+    /**
+     * 12/28 08:32 [効率]：作業の後処理で、確認の命令を作業場所の鍵を取る前に走らせる（鍵の中の判定と同じ条件のときだけ）。
+     * 返すのは（鍵の外で読んだ仕様の文字列, 確認の結果）。条件に当たらない・確認の命令が無いときは null（鍵の中でこれまでどおり確かめる）。
+     */
+    private suspend fun preVerify(taskId: String, sid: String, ended: RunFollowUps.End,
+        runWorkspace: com.androidharness.app.workspace.WorkspaceFs): Pair<String?, TaskVerificationResult>? {
+        val repo = workTimelineRepository ?: return null
+        val task = repo.getWorkTask(taskId) ?: return null
+        val saved = controls.flow(sid).value
+        if (saved.reason in TaskBudget.LIMIT_REASONS || UserDecisionGate.isWaiting(task)) return null
+        if (!(ended.finishedNotification || saved.completed)) return null
+        val specAtStart = specSnapshots[taskId]
+        val specRaw = if (specAtStart != null) specAtStart.ifEmpty { null } else task.verificationMethod
+        val spec = CompletionVerifier.parse(specRaw) ?: return null
+        if (spec.checks.none { it.type == CompletionVerifier.COMMAND }) return null
+        if (repo.getWorkTasks(task.id).any { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }) return null
+        val at = System.currentTimeMillis()
+        val result = CompletionVerifier.verifyWithCommandsAndDirs(spec,
+            CompletionVerifier.workspaceReader(runWorkspace),
+            isDirectory = CompletionVerifier.workspaceDirChecker(runWorkspace),
+            runCommand = commandRunner?.let { r -> { cmd: String -> r(runWorkspace, cmd) } })
+        com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.VERIFY_PRE_TIME, System.currentTimeMillis() - at)
+        return specRaw to result
     }
 
     /**
