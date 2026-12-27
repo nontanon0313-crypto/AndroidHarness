@@ -88,4 +88,11 @@ class ModelAssignmentTest {
         val pick = ModelAssignment.choose(listOf(strongLoaded, weakerFree), hard = false, defers = 0)
         assertEquals("other", (pick as ModelAssignment.Choice.Pick).c.model)
     }
+
+    @Test fun `動いている作業の少ない提供元のモデルを先に選ぶ`() {
+        val crowded = ModelAssignment.Candidate("nvidia", "a", 0.9, available = true, busy = true, running = 0, providerRunning = 12)
+        val spare = ModelAssignment.Candidate("gemini", "b", 0.6, available = true, busy = true, running = 1, providerRunning = 1)
+        val pick = ModelAssignment.choose(listOf(crowded, spare), hard = false, defers = 0)
+        assertEquals("b", (pick as ModelAssignment.Choice.Pick).c.model)
+    }
 }

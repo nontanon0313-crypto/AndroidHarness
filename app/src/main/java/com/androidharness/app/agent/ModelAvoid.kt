@@ -59,7 +59,10 @@ object ModelAssignment {
                          /** 12/26：直近 24 時間で検証の不合格が多いモデル（[verifyProne]）。打ち切りの次に後回しにする（外さない）。 */
                          val verifyProne: Boolean = false,
                          /** 12/26：このモデルで今動いている作業の数（同じモデルに集めると毎分・毎日の上限に早く当たる）。 */
-                         val running: Int = 0)
+                         val running: Int = 0,
+                         /** 12/27 利用者「モデル振り分けをする際、提供元も考慮に入れて割振ればいい」：同じ提供元（同じキー）で今動いている作業の数。
+                          *  モデルが多くても提供元が偏ると（24h で 627/約 1000 回が Nvidia のキー）、そのキーの上限・混雑にまとめて当たる。 */
+                         val providerRunning: Int = 0)
 
     sealed class Choice {
         data class Pick(val c: Candidate) : Choice()
@@ -73,7 +76,7 @@ object ModelAssignment {
      * 始めるモデルを選ぶ。
      * - 使えないもの（休み中・キー無し・この作業で繰り返しに陥ったもの）は除く。
      * - 難しい作業は、設定された候補全体の強さの中央値以上のものだけ。無ければ先送り（[MAX_DEFERS] 回まで）。
-     * - 同じ提供元で動いている作業が無いものを先に、強い順に選ぶ。
+     * - 動いている作業の少ない提供元を先に、その中で動いている作業の少ないモデルを、強い順に選ぶ。
      */
     fun choose(all: List<Candidate>, hard: Boolean, defers: Int): Choice {
         // 成功率の低いモデルは、他に使えるものが 1 つも無いときだけ使う（作業を止めないため完全には外さない）。
@@ -90,7 +93,8 @@ object ModelAssignment {
         // 動いている作業の少ないモデルから順に配り、全部のモデルの枠を 1 日の中で使い切る。強さは同じ数のときの順番にだけ使う。
         // 12/26 05:35 予測したリスクへの対策（P3）：risk.VERIFICATION_FAILED.features で、主に使ったモデルによって検証の不合格が全体の 2〜6 倍
         // （granite-4.0-h-micro 75%・24 件、全体 12.2%）。不合格の作業は直しと再確認で時間とトークンを使い、1 日の合格数を減らすので、打ち切りの次に後回しにする。
-        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
+        // 12/27 利用者「提供元も考慮に入れて割振ればいい」：動いている作業の少ない提供元を先に、その中で動いている作業の少ないモデルを選ぶ。
+        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.providerRunning }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
     }
 
     /** 検証の不合格の多さを見ない並びで選ばれたはずの候補が、検証の不合格が多いモデルだったか（記録用）。 */
@@ -99,7 +103,7 @@ object ModelAssignment {
         if (usable.isEmpty()) return false
         val median = all.map { it.strength }.sorted().let { s -> s[(s.size - 1) / 2] }
         val pool = if (hard && defers < MAX_DEFERS) usable.filter { it.strength >= median } else usable
-        return pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).firstOrNull()?.verifyProne == true
+        return pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.providerRunning }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).firstOrNull()?.verifyProne == true
     }
 
     /** 旧来の並び（打ち切りの多さを見ない）で選ばれたはずの候補が、打ち切りの多いモデルだったか（記録用）。 */
