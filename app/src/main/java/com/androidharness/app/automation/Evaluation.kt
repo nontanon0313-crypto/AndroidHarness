@@ -236,6 +236,9 @@ object Evaluation {
                     "modulenotfounderror" in l || "no module named" in l || "importerror" in l -> "コマンドが失敗：読み込むモジュール・ファイルが無い"
                     "syntaxerror" in l || "indentationerror" in l -> "コマンドが失敗：プログラムの書き間違い（文法）"
                     "assertionerror" in l || "failed" in l && "test" in l -> "コマンドが失敗：試験の中身が合わない"
+                    // 12/27 20:32：「その他」（24h で 28 回・2 番目に多い）に混ざっていた 2 つを分ける（記録だけ。判定は変えない）。
+                    "permission denied" in l -> "コマンドが失敗：実行の権限が無い（Permission denied）"
+                    "直書きされています" in p -> "コマンドが失敗：実行用アプリの場所の直書き"
                     "no such file" in l || "can't open file" in l || "not found" in l -> "コマンドが失敗：実行するファイル・コマンドが無い"
                     "timed out" in l || "timeout" in l || "時間" in p -> "コマンドが失敗：時間切れ"
                     "traceback" in l || "error" in l -> "コマンドが失敗：実行中のエラー"
