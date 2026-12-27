@@ -211,6 +211,16 @@
    "op": ">=",
    "threshold": 3,
    "unit": "時間"
+  },
+  {
+   "id": "wiki_stale",
+   "category": "表示",
+   "level": "表示",
+   "title": "仕様サイト（Wiki）のページより実装の方が新しい（仕様が決まったのにサイトを直していない）",
+   "metric": "wiki_stale_pages",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "ページ"
   }
  ]
 }

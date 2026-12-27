@@ -8,6 +8,7 @@ docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery
 related: [overview, tasks, memory, models]
 features:
   - 主要な部品の構成（下の図） | 実装済み | コードの対応は「実装ファイル」
+  - 違和感の検知（scripts/anomalies.py）・ソースの地図（docs/CODEMAP.md）・書いた行数（CodeVolume）・提供元の上限のかかり方（ProviderLimitScope） | 実装済み | 12/27〜12/28 に追加した部品
 ---
 ## 主要な部品
 

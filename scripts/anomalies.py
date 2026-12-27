@@ -218,6 +218,25 @@ def metrics(latest, items, causes, now):
             m["bench_unfinished_hours"] = round((gen - t).total_seconds() / 3600, 1)
             detail["bench"] = f"{b.get('run')}：{b.get('finished')}/{b.get('problems')} 問が終わった"
 
+    # 12/28 利用者「wiki は更新されてるのか？仕様が決まる度に更新が必須」：仕様のページより、そのページの実装ファイルの方が新しいページを数える
+    stale = []
+    pages_dir = os.path.join(ROOT, "docs/wiki/pages")
+    if os.path.isdir(pages_dir):
+        for f in sorted(os.listdir(pages_dir)):
+            if not f.endswith(".md"):
+                continue
+            text = open(os.path.join(pages_dir, f), encoding="utf-8").read()
+            mfiles = re.search(r"^files:\s*\[(.*?)\]", text, re.M)
+            if not mfiles:
+                continue
+            pt = git("log", "-1", "--format=%ct", "--", f"docs/wiki/pages/{f}").strip()
+            if not pt:
+                continue
+            newer = [x.strip() for x in mfiles[1].split(",") if x.strip() and (git("log", "-1", "--format=%ct", "--", x.strip()).strip() or "0") > pt]
+            if newer:
+                stale.append(f"{f}（{len(newer)} ファイル）")
+    m["wiki_stale_pages"] = len(stale); detail["wiki_stale"] = stale[:15]
+
     # 範囲外の値
     insane = []
     for d in eff:

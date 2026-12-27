@@ -518,18 +518,17 @@ object Evaluation {
             val n = byTask.mapValues { it.value.size }
             val resolved = n.keys.filter { state[it] == done || state[it] in gaveUp }
             put("attemptsToPass", buildJsonArray {
-                for (k in 1..6) {
+                // 12/28 利用者「6 回以上の項目は不要では」：打ち切りがあるので 6 回目には進まない。5 回目までにし、その回の後に失敗・却下で終わった数（stopped）とまだ作業中の数（open）を出す。
+                for (k in 1..5) {
                     val reached = n.filter { it.value >= k }.keys
                     val open = reached.count { n[it] == k && state[it] != done && state[it] !in gaveUp }
                     val passed = reached.count { n[it] == k && state[it] == done }
+                    val stopped = reached.count { n[it] == k && state[it] in gaveUp }
                     val passedTotal = resolved.count { state[it] == done && n[it]!! <= k }
+                    val den = reached.size - open
                     add(buildJsonObject {
-                        put("k", if (k == 6) "6 回以上" else "$k 回目")
-                        val rs = if (k == 6) n.filter { it.value >= 6 }.keys else reached
-                        val p6 = if (k == 6) rs.count { state[it] == done } else passed
-                        val den = if (k == 6) rs.count { state[it] == done || state[it] in gaveUp } else reached.size - open
-                        put("reached", reached.size); put("passed", p6)
-                        put("rate", if (den > 0) Math.round(1000.0 * p6 / den) / 10.0 else 0.0)
+                        put("k", "$k 回目"); put("reached", reached.size); put("passed", passed); put("stopped", stopped); put("open", open)
+                        put("rate", if (den > 0) Math.round(1000.0 * passed / den) / 10.0 else 0.0)
                         put("cumulative", if (resolved.isNotEmpty()) Math.round(1000.0 * passedTotal / resolved.size) / 10.0 else 0.0)
                     })
                 }

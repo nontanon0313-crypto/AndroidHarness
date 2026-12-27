@@ -17,6 +17,10 @@ features:
   - 課金が必要な提供元・モデルは除く | 実装済み | needsPayment
   - Cloudflare のモデル一覧（/models が無い） | 実装済み | モデル検索から取る
   - 無料モデルのある未登録の提供元を一覧に出す | 実装済み | ダッシュボードの候補
+  - 直らない誤り（キーが無効・課金が必要など）のモデルは 30 日休ませる | 検証済み | 12/26 ModelCooldown.permanent
+  - 上限が提供元で共有かモデルごとかを、公式で確かめたものだけ使う（OpenRouter 無料・Cloudflare＝共有、Gemini・Groq＝モデルごと） | 実装済み | 12/27 ProviderLimitScope・PROVIDER_LIMITS.md
+  - 上限が共有かモデルごとかを記録で数える（Nvidia など公式で分からない提供元） | 実装済み | 12/27 limitShared_・limitSeparate_
+  - 端末で動かすモデルの生成・調節（LoRA を作る・自己書き換え） | 構想 | 12/28 保留：端末で 0.5B も動かない
 ---
 ## モデルを選ぶまで
 
