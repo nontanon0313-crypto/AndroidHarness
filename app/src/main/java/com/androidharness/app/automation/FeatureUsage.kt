@@ -129,6 +129,14 @@ object FeatureUsage {
     const val RESUME_ADVISOR_SKIP = "resumeAdvisorSkip"
     /** 12/28 03:32：実行の開始で、作業場所の鍵（RunManager.workspaceGuard）が空くのを待った時間（1 秒以上だけ。記録だけ）。 */
     const val RESUME_STEP_GUARD = "resumeStepGuard"
+    /**
+     * 12/28 05:32 定期点検：12/28 は再開待ちだけの回の時刻待ちが平均 20 件で、理由の 144/160 が「強いモデルが空くまで先送り」（MT4）。
+     * 先送りは「その間は他の作業を回す」前提だが、1 件も始めずに枠が空いたまま終わった回を数える（記録だけ。動作は変えない）。
+     * resumeDeferIdle＝その回の数、resumeDeferIdleTasks＝その回に先送りした作業の数、resumeDeferIdleSlots＝その回に空いていた枠の数（どちらも「平均 n 秒」の n が 1 回あたりの件数・枠数）。
+     */
+    const val RESUME_DEFER_IDLE = "resumeDeferIdle"
+    const val RESUME_DEFER_IDLE_TASKS = "resumeDeferIdleTasks"
+    const val RESUME_DEFER_IDLE_SLOTS = "resumeDeferIdleSlots"
 
     /** [block] にかかった時間を、1 秒以上なら [key] に数える。 */
     inline fun <T> timed(key: String, block: () -> T): T {

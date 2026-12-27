@@ -214,6 +214,7 @@ class WorkResumptionManager(
         val limit = runCatching { runLimit() }.getOrDefault(Int.MAX_VALUE)
         PassStats.candidates = tasks.size; PassStats.running = running; PassStats.started = 0
         PassStats.resetSkips()
+        var deferredHere = 0
         for (task in tasks) {
             if (running + started.size >= limit) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_LIMIT_REACHED); PassStats.skipLimit = tasks.size - tasks.indexOf(task); break }
             val files = TaskFiles.of(task)
@@ -272,7 +273,7 @@ class WorkResumptionManager(
                         busyFiles += files
                         startedFiles += files
                     }
-                    ResumeOutcome.ALREADY_RUNNING, ResumeOutcome.DEFERRED -> PassStats.skipOther++
+                    ResumeOutcome.ALREADY_RUNNING, ResumeOutcome.DEFERRED -> { PassStats.skipOther++; if (outcome == ResumeOutcome.DEFERRED) deferredHere++ }
                     ResumeOutcome.FAILED -> {
                         PassStats.skipOther++
                         val nextAttempts = attempts + 1
@@ -303,6 +304,12 @@ class WorkResumptionManager(
             } finally {
                 resuming.remove(task.id)
             }
+        }
+        // 12/28 05:32：強いモデル待ちの先送りで 1 件も始めず、枠が空いたまま終わった回を数える（記録だけ）。
+        if (started.isEmpty() && deferredHere > 0 && limit != Int.MAX_VALUE && running < limit) runCatching {
+            com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_DEFER_IDLE)
+            com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_DEFER_IDLE_TASKS, deferredHere * 1000L)
+            com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_DEFER_IDLE_SLOTS, (limit - running) * 1000L)
         }
         // 待機中（再開可能時刻が未来）のタスクがあれば、その時刻に次の判定を予約する。
         runCatching { nextWakeDelay(deps.runnableTasks(), JstTimeUtils.nowEpochMillis()) }

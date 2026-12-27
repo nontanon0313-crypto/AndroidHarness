@@ -535,6 +535,20 @@ object Evaluation {
                 }
             })
         }
+        // 12/28 05:32 定期点検：前の回で失敗・中断した作業（2 回目以降の実行）は強いモデルが空くまで先送りする（MT4）が、
+        // 先送りで枠が空くほうが損か、強いモデルのほうが本当に合格するかが分からない。2 回目以降の実行をモデルごとに、
+        // その実行で合格した（作業が完了・その実行が最後で completed）数で出す（記録だけ）。
+        run {
+            val state = tasks.associateBy({ it.id }, { it.progressState })
+            val lastRun = byTask.mapValues { it.value.last().id }
+            put("retryByModel", buildJsonArray {
+                extra.groupBy { it.model ?: "不明" }.entries.sortedByDescending { it.value.size }.take(15).forEach { (m, v) ->
+                    val ok = v.count { it.status == "completed" && lastRun[it.taskId] == it.id && state[it.taskId] == WorkTimelineRepository.TASK_STATE_COMPLETED }
+                    add(buildJsonObject { put("model", m); put("runs", v.size); put("passed", ok)
+                        put("rate", Math.round(1000.0 * ok / v.size) / 10.0) })
+                }
+            })
+        }
         // 12/24：1 回の実行の上限（150 万トークン）を下げて早めに分けるかを決めるため、完了した作業 1 件の合計トークンの分布を出す。
         run {
             val per = byTask.filter { (_, v) -> v.last().status == "completed" }.map { (_, v) -> v.sumOf(::tok) }.sorted()
