@@ -137,6 +137,19 @@ class SelfDiagnosis(private val app: HarnessApp) {
             e.putLong("$key$day", p.getLong("$key$day", 0L) + readyPart)
             if (free > readyPart) e.putLong("$restKey$day", p.getLong("$restKey$day", 0L) + (free - readyPart))
         } else e.putLong("$key$day", p.getLong("$key$day", 0L) + free)
+        // 12/27 14:32 定期点検：「再開待ちだけ」の空き（12/27 平均 4.0 枠）は、再開の時刻待ち（retryAfter が先）と
+        // 依存先の完了待ち（runnable でない）が混ざっていた。回数・件数・最短の時刻までの分・時刻待ちの理由を分けて数える（記録だけ）。
+        if (key == "slot_retry_" || (key == "slot_ready_" && readyFree < free && ready <= readyFree && later > 0)) {
+            val timer = resumable.filter { it.retryAfter != null && it.retryAfter > now }
+            val depOnly = resumable.count { (it.retryAfter == null || it.retryAfter <= now) && it.id !in runnableIds }
+            val soonest = timer.minOfOrNull { it.retryAfter!! }?.let { ((it - now) / 60_000L).coerceIn(0L, 120L) } ?: 0L
+            e.putLong("slot_rtn_$day", p.getLong("slot_rtn_$day", 0L) + 1)
+                .putLong("slot_rttimer_$day", p.getLong("slot_rttimer_$day", 0L) + timer.size)
+                .putLong("slot_rtdep_$day", p.getLong("slot_rtdep_$day", 0L) + depOnly)
+                .putLong("slot_rtsoon_$day", p.getLong("slot_rtsoon_$day", 0L) + soonest)
+                .putString("slot_rtwhy_$day", SlotSkipNames.merge(p.getString("slot_rtwhy_$day", "").orEmpty(),
+                    timer.map { SlotRetryWhy.key(it.interruptionReason) }))
+        }
         if (key == "slot_ready_") {
             // 12/27：始められる作業があるのに空いている回が、プロセスの起動（インストール・再起動）から 10 分以内かを数える。
             val upMin = (android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()) / 60_000L
@@ -181,6 +194,11 @@ class SelfDiagnosis(private val app: HarnessApp) {
         fun avg(k: String) = "%.1f".format(p.getLong("$k$day", 0L).toDouble() / n)
         return "・上限 平均 ${avg("slot_lim_")}・空き 平均（作業なし ${avg("slot_none_")}・再開待ちだけ ${avg("slot_retry_")}・" +
             "同じファイルの作業待ち ${avg("slot_file_")}・始められる作業あり ${avg("slot_ready_")}）・上限まで ${p.getLong("slot_full_$day", 0L)}/$n 回" +
+            p.getLong("slot_rtn_$day", 0L).let { rt ->
+                if (rt == 0L) "" else "・再開待ちだけの回 $rt 回（時刻待ち 平均 ${"%.1f".format(p.getLong("slot_rttimer_$day", 0L).toDouble() / rt)} 件・" +
+                    "最短の時刻まで 平均 ${p.getLong("slot_rtsoon_$day", 0L) / rt} 分・依存の完了待ち 平均 ${"%.1f".format(p.getLong("slot_rtdep_$day", 0L).toDouble() / rt)} 件" +
+                    p.getString("slot_rtwhy_$day", "").orEmpty().let { if (it.isEmpty()) "" else "・時刻待ちの理由 $it" } + "）"
+            } +
             p.getLong("slot_readyn_$day", 0L).let { rn ->
                 if (rn == 0L) "" else "・始められる作業ありの回 $rn 回（作業 平均 ${"%.1f".format(p.getLong("slot_readytasks_$day", 0L).toDouble() / rn)} 件・" +
                     "再開の判定から 平均 ${"%.0f".format(p.getLong("slot_gap_$day", 0L).toDouble() / rn)} 分・" +

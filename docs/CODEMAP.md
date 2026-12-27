@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 826 個・計 181674 行・800 行超 30 個
+ファイル 827 個・計 181707 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -134,9 +134,10 @@
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
-| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 305 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
+| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 323 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
 | app/src/main/java/com/androidharness/app/automation/SelfModel.kt | 199 | 次世代 B：経験の記録と自己モデル。 | class ExperienceRecorder, object SelfModel |
 | app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 82 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
+| app/src/main/java/com/androidharness/app/automation/SlotRetryWhy.kt | 15 | 中断の理由を、空白・コロンの無い短い名前にする（数字は #、空なら「理由なし」）。 */ | object SlotRetryWhy |
 | app/src/main/java/com/androidharness/app/automation/Supervision.kt | 363 | 方針と承認だけを利用者が行うための通知（12/17 利用者が導入を決定）。 | class Supervision, class MergeReceiver, class ProposeGoalTool, object GoalApproval, class GoalApprovalReceiver |
 | app/src/main/java/com/androidharness/app/automation/TaskInbox.kt | 142 | 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、 | class TaskInbox |
 | app/src/main/java/com/androidharness/app/automation/TermuxWatchdog.kt | 160 | Termux の見張り役を 1 時間ごとに呼ぶ（12/22 利用者の依頼：株・CFD の売買通知とニュースの記録が Android に止められ、 | object TermuxWatchdog, class TermuxWatchdogWorker, class TermuxWatchdogReceiver |
