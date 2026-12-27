@@ -39,6 +39,28 @@ object Predictor {
     const val METHOD_RATE_V4 = "出どころと似た題名で縮める v4"
     const val SIM_MIN = 0.3
     const val SIM_K = 20
+    /**
+     * 方式 v5（12/27 フェーズ 9 の子 2）：v4 は 362 件で SUCCESS 8%・FIRST_PASS 5% 小さいだけで目標（1 割）に届かない。
+     * v4 の値を出発点に、確認の数の段（0・1・2・3 以上）と、同じ親の作業（兄弟）の結果へ順に縮める。v4 と並べて記録するだけで判断には使わない。
+     */
+    const val METHOD_RATE_V5 = "確認の数と同じ親の結果で縮める v5"
+
+    /** 確認の数の段（0・1・2・3 以上）。 */
+    fun checkBucket(n: Int): Int = n.coerceIn(0, 3)
+
+    /**
+     * v5 の確率。base は v4 の確率。過去の経験を確認の数の段が同じものの割合へ縮め、さらに同じ親（parentId が同じで null でない）の割合へ縮める。
+     * 手がかりの件数が 0 ならひとつ前の値のまま。
+     */
+    fun rateV5(recent: List<ExperienceEntity>, taskId: String, parentId: String?, checks: Int, base: Double,
+               parentOf: (String) -> String?, checksOf: (String) -> Int?, hit: (ExperienceEntity) -> Boolean): Double {
+        val b = checkBucket(checks)
+        val sameChecks = recent.filter { e -> checksOf(e.taskId)?.let { checkBucket(it) == b } == true }
+        val byChecks = (sameChecks.count(hit) + SHRINK_M * base) / (sameChecks.size + SHRINK_M)
+        if (parentId == null) return byChecks
+        val siblings = recent.filter { it.taskId != taskId && parentOf(it.taskId) == parentId }
+        return (siblings.count(hit) + SHRINK_M * byChecks) / (siblings.size + SHRINK_M)
+    }
 
     /**
      * v4 の確率。base は v3 の確率。同じ出どころで同じ始める前の種類の割合を base へ縮め、さらに題名の似た過去の作業の割合をそれへ縮める。
@@ -96,7 +118,19 @@ object Predictor {
         val sim = { a: String, b: String -> Learner.similarity(a, b) }
         val v4Basis = "$rateBasis・出どころ ${if (EfficiencyBreakdown.isOwn(task.id)) "自分で作った" else "渡された"}・似た題名（重なり ${SIM_MIN} 以上の上位 $SIM_K 件）で縮めた"
         dao.insertPrediction(row("SUCCESS", rateV4(recent, task.id, task.title, startCat, succV3, startOf, sim) { it.outcome == "SUCCESS" }, null, null, v4Basis, METHOD_RATE_V4).copy(id = "p-${task.id}-SUCCESS-v4"))
-        dao.insertPrediction(row("FIRST_PASS", rateV4(recent, task.id, task.title, startCat, firstV3, startOf, sim, firstHit), null, null, v4Basis, METHOD_RATE_V4).copy(id = "p-${task.id}-FIRST_PASS-v4"))
+        val succV4 = rateV4(recent, task.id, task.title, startCat, succV3, startOf, sim) { it.outcome == "SUCCESS" }
+        val firstV4 = rateV4(recent, task.id, task.title, startCat, firstV3, startOf, sim, firstHit)
+        dao.insertPrediction(row("FIRST_PASS", firstV4, null, null, v4Basis, METHOD_RATE_V4).copy(id = "p-${task.id}-FIRST_PASS-v4"))
+        // v5（記録だけ）：過去の作業の親と確認の数は作業の表から引く。表が読めなければ v5 は記録しない。
+        runCatching {
+            val tasks = dao.getAllWorkTasks().associateBy { it.id }
+            val checksOf = { id: String -> tasks[id]?.let { com.androidharness.app.agent.CompletionVerifier.parse(it.verificationMethod)?.checks?.size ?: 0 } }
+            val parentOf = { id: String -> tasks[id]?.parentId }
+            val checks = com.androidharness.app.agent.CompletionVerifier.parse(task.verificationMethod)?.checks?.size ?: 0
+            val v5Basis = "$v4Basis・確認 ${checkBucket(checks)}${if (checks >= 3) " 以上" else ""} 件の段・同じ親の結果で縮めた"
+            dao.insertPrediction(row("SUCCESS", rateV5(recent, task.id, task.parentId, checks, succV4, parentOf, checksOf) { it.outcome == "SUCCESS" }, null, null, v5Basis, METHOD_RATE_V5).copy(id = "p-${task.id}-SUCCESS-v5"))
+            dao.insertPrediction(row("FIRST_PASS", rateV5(recent, task.id, task.parentId, checks, firstV4, parentOf, checksOf, firstHit), null, null, v5Basis, METHOD_RATE_V5).copy(id = "p-${task.id}-FIRST_PASS-v5"))
+        }
         // 範囲は同じ種類の直近 RANGE_N 件だけで作る（past は新しい順）。今の作業の大きさに近い分布で範囲を狭める。
         val sameRecent = same.take(RANGE_N)
         val rangeBasis = "種類 $cat の直近 ${sameRecent.size} 件（全 $n 件・予測時点より前）"
@@ -155,7 +189,7 @@ object Predictor {
             if (method != METHOD) categoryBreakdown(rows, baseOf)?.let { out += it }
             // 12/26 フェーズ 9 の子 3 の準備：v4 の初回合格が低い段の作業が、実際にどれだけ時間・トークン・やり直しを使ったか（記録だけ）。
             // どの判断（始める前に分ける・始めるモデルを変える）に予測を使えば 1 日の合格数が増えるかを、推測でなく数字で選ぶ。
-            if (method == METHOD_RATE_V4) binCost(rows, ex)?.let { out += it }
+            if (method == METHOD_RATE_V4 || method == METHOD_RATE_V5) binCost(rows, ex)?.let { out += it }
         }
         for (t in listOf("TOKENS", "MINUTES")) {
             for ((method, rows) in all.filter { it.target == t && it.low != null && it.high != null }.groupBy { it.method }) {

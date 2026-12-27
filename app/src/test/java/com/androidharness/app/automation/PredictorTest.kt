@@ -49,6 +49,23 @@ class PredictorTest {
         assertEquals(0.7, Predictor.rateV4(emptyList(), "auto-z", "x", "OTHER", 0.7, startOf, sim) { true }, 1e-9)
     }
 
+    @Test fun rateV5UsesChecksAndSiblings() {
+        // 確認 1 件の作業は全部成功、確認 3 件以上は全部失敗。親 P の兄弟は全部失敗。
+        val recent = (0 until 20).map { ex(it, "OTHER", true) } + (0 until 20).map { ex(100 + it, "OTHER", false) }
+        val checksOf = { id: String -> if (id.removePrefix("t-").toInt() < 100) 1 else 5 }
+        val noParent = { _: String -> null as String? }
+        val one = Predictor.rateV5(recent, "x", null, 1, 0.5, noParent, checksOf) { it.outcome == "SUCCESS" }
+        assertEquals((20 + Predictor.SHRINK_M * 0.5) / (20 + Predictor.SHRINK_M), one, 1e-9)
+        val many = Predictor.rateV5(recent, "x", null, 4, 0.5, noParent, checksOf) { it.outcome == "SUCCESS" }
+        assertEquals((0 + Predictor.SHRINK_M * 0.5) / (20 + Predictor.SHRINK_M), many, 1e-9)
+        // 兄弟（t-0〜t-4 の親が P）が成功なら、さらに上がる。自分自身は数えない。
+        val parentOf = { id: String -> if (id in setOf("t-0", "t-1", "t-2", "t-3", "t-4")) "P" else null }
+        val sib = Predictor.rateV5(recent, "t-0", "P", 1, 0.5, parentOf, checksOf) { it.outcome == "SUCCESS" }
+        assertEquals((4 + Predictor.SHRINK_M * one) / (4 + Predictor.SHRINK_M), sib, 1e-9)
+        // 手がかりが無ければ base のまま
+        assertEquals(0.7, Predictor.rateV5(emptyList(), "z", "P", 0, 0.7, parentOf, { null }) { true }, 1e-9)
+    }
+
     @Test fun startCategoryIgnoresToolsUsed() {
         // 経験の種類は道具で CODE になっても、始める前の種類は題名だけで決まる（v3）
         val e = ex(1, "CODE", true).copy(title = "振り返りの要約を作る")
