@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 825 個・計 181629 行・800 行超 30 個
+ファイル 826 個・計 181674 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 841 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 502 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4752 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4758 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/Blackboard.kt | 42 | 掲示板（12/22 利用者：複数のモデルが何度も呼ばれるので、メモの再利用で費用を減らす。掲示板で費用が下がった実例がある）。 | object Blackboard |
@@ -96,6 +96,7 @@
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 56 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |
 | app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 680 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
+| app/src/main/java/com/androidharness/app/agent/WrittenFileSize.kt | 39 | 12/27 フェーズ 12「ソースの地図と構成の方針」の確かめ：作業の中でモデルが write_file で書いたファイルの行数を、 | object WrittenFileSize |
 | app/src/main/java/com/androidharness/app/agent/events/AgentEvent.kt | 84 | エージェント実行ループが発行するイベントの契約。 | interface AgentEvent |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactAttachment.kt | 30 | Small native composer attachment; internal references never occupy the user's input. */ | class ArtifactAttachment |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactSandbox.kt | 60 | Only the trusted outer document owns the frame. Generated code always has an opaque origin. */ | object ArtifactSandbox |

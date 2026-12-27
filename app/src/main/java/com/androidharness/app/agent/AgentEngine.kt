@@ -2611,6 +2611,12 @@ class AgentEngine(
         }
 
         testUsageCommand?.let { TestRunUsage.record(taskId!!, it, System.currentTimeMillis() - toolStartedAt, result.ok) }
+        // 12/27 フェーズ 12：作業で書いたファイルの行数（400 行・800 行の目安を超えた回数。記録だけ）。
+        if (call.name == "write_file" && taskId != null && result.ok) {
+            runCatching {
+                json.parseToJsonElement(call.argumentsJson).jsonObject["content"]?.jsonPrimitive?.contentOrNull
+            }.getOrNull()?.let { WrittenFileSize.record(it) }
+        }
         kotlin.coroutines.coroutineContext[TaskBudget]?.addTool(System.currentTimeMillis() - toolStartedAt)
         if (taskExecutionId != null && !recorded) {
             recorded = true
