@@ -125,6 +125,10 @@ object FeatureUsage {
     const val RESUME_STEP_MODEL = "resumeStepModel"           // 始めのモデルの振り分け
     const val RESUME_STEP_HANDOFF = "resumeStepHandoff"       // 前の回の引き継ぎの組み立て
     const val RESUME_STEP_START = "resumeStepStart"           // 実行の開始（相談役の待ち・引き継ぎを含む）
+    /** 12/28 03:32：判定の中で相談役の先読みが済んでおらず、待たずに方針なしで始めた回。 */
+    const val RESUME_ADVISOR_SKIP = "resumeAdvisorSkip"
+    /** 12/28 03:32：実行の開始で、作業場所の鍵（RunManager.workspaceGuard）が空くのを待った時間（1 秒以上だけ。記録だけ）。 */
+    const val RESUME_STEP_GUARD = "resumeStepGuard"
 
     /** [block] にかかった時間を、1 秒以上なら [key] に数える。 */
     inline fun <T> timed(key: String, block: () -> T): T {

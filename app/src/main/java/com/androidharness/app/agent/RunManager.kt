@@ -470,7 +470,10 @@ class RunManager(
                 specSnapshots[taskId] = it.verificationMethod.orEmpty()
             }
         }
+        val guardWaitStart = System.currentTimeMillis()
         workspaceGuard.withLock {
+        // 12/28 03:32 定期点検：再開の開始（resumeStepStart 平均 57 秒）のうち、作業場所の鍵を待った時間を数える（記録だけ）。
+        if (taskId != null) (System.currentTimeMillis() - guardWaitStart).let { if (it >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_GUARD, it) }
         startRunLocked(sessionId, text, imageRefs, config, apiKey, permissionMode, mode,
             maxOutputTokens, maxContextTokens, thinking, maxIterations, workspaceOverride,
             notifyOnFinish, resume, queuedPromptId, replacementMessageId,

@@ -201,6 +201,13 @@ def metrics(latest, items, causes, now):
         m["progress_flat_24h"] = 1 if (nd <= od and nt > ot) else 0
         detail["progress"] = {"before": [od, ot], "now": [nd, nt]}
 
+    # 12/28 03:32：補足の中の縦棒（例「TASK_FAILED|…」）で表の列が切れ、効果の判定が読めず判定し忘れと出た（01:32・03:32 の 2 回）。
+    rt = open(os.path.join(ROOT, "docs/autonomy/ROADMAP.md"), encoding="utf-8").read()
+    wide = [l.strip().strip("|").split("|")[1].strip()[:40] for l in rt.split("\n")
+            if l.startswith("|") and not l.startswith("|---") and len(l.strip().strip("|").split("|")) > 9]
+    m["roadmap_extra_columns"] = len(wide)
+    detail["wide_rows"] = wide[:10]
+
     # 範囲外の値
     insane = []
     for d in eff:

@@ -23,6 +23,22 @@ object Advisor {
     /** 対照群（相談しない）か。作業 id で決めるので、同じ作業はいつも同じ側になる。 */
     fun control(taskId: String): Boolean = Math.floorMod(taskId.hashCode(), 4) == 0
 
+    /**
+     * 12/28 03:32 定期点検：再開の判定のロックの中では相談役の返事を待たない。先読み（[adviceFor] の保存）が済んでいれば
+     * その方針を、相談が要らなければ null を、まだ済んでいなければ [NOT_READY] を返す（待たずに方針なしで始める）。
+     * 相談した／しなかったの比べ（24h：相談 170/271＝63%・対照群 80/127＝63%）で差が無く、待つ 1 回 平均 56 秒の間ほかの作業が始まらないため。
+     */
+    fun cachedAdvice(context: Context, task: WorkTaskEntity, previousResult: String?): String? {
+        if (task.progressState == com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_NOT_STARTED && task.retryCount == 0) return null
+        if (previousResult.isNullOrBlank() && task.lastError.isNullOrBlank()) return null
+        if (control(task.id)) return null
+        val attemptKey = "${task.id}#${task.resumptionAttemptCount}#${task.retryCount}"
+        return prefs(context).getString("a_$attemptKey", null)?.ifBlank { null } ?: if (prefs(context).contains("a_$attemptKey")) null else NOT_READY
+    }
+
+    /** [cachedAdvice] の「まだ相談の返事が無い」の印。 */
+    const val NOT_READY = "\u0000not-ready"
+
     /** やり直しなら相談役の方針を返す（相談しない・できないときは null）。 */
     suspend fun adviceFor(context: Context, c: AppContainer, task: WorkTaskEntity, previousResult: String?): String? {
         if (task.progressState == com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_NOT_STARTED && task.retryCount == 0) return null

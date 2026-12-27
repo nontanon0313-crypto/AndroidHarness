@@ -630,9 +630,9 @@ class WorkResumptionManager(
                 com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_START) { c.runManager.startRun(
                     sessionId = sid,
                     text = buildResumptionPrompt(task, reason, Blackboard.read(c.appContext, task.parentId),
-                        run { val t0 = System.currentTimeMillis()
-                            runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, task, task.interruptionReason) }.getOrNull()
-                                .also { val ms = System.currentTimeMillis() - t0; if (ms >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_ADVISOR_WAIT, ms) } },
+                        // 12/28 03:32：ロックの中では相談役を待たない（先読み済みだけ使う。済んでいなければ方針なしで始める）。
+                        runCatching { com.androidharness.app.automation.Advisor.cachedAdvice(c.appContext, task, task.interruptionReason) }.getOrNull()
+                            .let { a -> if (a == com.androidharness.app.automation.Advisor.NOT_READY) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_ADVISOR_SKIP); null } else a },
                         task.sessionId?.let { sid -> com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_HANDOFF) { runCatching { Handoff.build(c.dao.messages(sid).map { m ->
                             Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() } }
                             ?.also { if (it.isNotBlank()) com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.HANDOFF_RESUME) }),
