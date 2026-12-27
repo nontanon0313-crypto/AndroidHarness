@@ -214,6 +214,15 @@ def main(out):
         rm["roadmapUpdated"] = at(last) if last else None
         with open(os.path.join(out, "roadmap.json"), "w", encoding="utf-8") as fp:
             json.dump(rm, fp, ensure_ascii=False)
+    # 12/27 利用者「私が確認しないと気が付かない作りは構造的に問題」：違和感の自動検知の結果を進捗ページへ（scripts/anomalies.py）。
+    try:
+        import anomalies
+        latest = anomalies.load_latest()
+        if latest:
+            with open(os.path.join(out, "anomalies.json"), "w", encoding="utf-8") as fp:
+                json.dump(anomalies.evaluate(latest), fp, ensure_ascii=False)
+    except Exception as e:
+        print(f"  違和感の検知に失敗: {e}")
     stale = [(p["id"], p["stale"]) for p in pages if p.get("stale")]
     missing = [(p["id"], p["missing"]) for p in pages if p.get("missing")]
     print(f"ページ {len(pages)}・仕様のページ {sum(p['kind'] == 'spec' for p in pages)}・機能 {len(allf)}")

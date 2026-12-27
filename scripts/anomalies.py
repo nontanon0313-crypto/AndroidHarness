@@ -1,0 +1,268 @@
+# 役割：端末の記録（results/latest.json）と予定表から「違和感」をしきい値で自動検知する（毎時の点検の最初・進捗ページの表示に使う）。
+"""
+12/27 利用者「私が確認しないと気が付かない作りは構造的に問題がある。問題検知する仕組みを強化し、しきい値等を用いて違和感を検知出来るように」
+「今起きている問題だけでなく、根本的に見直して」。
+
+しきい値は scripts/anomaly_rules.json（1 か所）。設計と、過去に利用者が先に見つけた問題の一覧（検知漏れの記録）は
+docs/autonomy/ANOMALY_DETECTION.md。
+
+使い方：
+  python3 scripts/anomalies.py                 # origin/harness-results の latest.json を読み、結果を表示
+  python3 scripts/anomalies.py --latest X.json --out wiki/anomalies.json
+"""
+import json, os, re, subprocess, sys, datetime as dt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+JST = dt.timezone(dt.timedelta(hours=9))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+
+def git(*a):
+    try:
+        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return ""
+
+
+def load_latest(path=None):
+    if path:
+        return json.load(open(path, encoding="utf-8"))
+    for ref in ("origin/harness-results", "refs/remotes/origin/harness-results", "harness-results"):
+        s = git("show", f"{ref}:results/latest.json")
+        if s.strip():
+            return json.loads(s)
+    return None
+
+
+def md(s, now):
+    """「MM/DD HH:MM」（年なし）を、今から半年以内になる年で読む。"""
+    m = re.search(r"(\d+)/(\d+)(?:\s+(\d+):(\d+))?", s or "")
+    if not m:
+        return None
+    def at(y):
+        try:
+            return dt.datetime(y, int(m[1]), int(m[2]), int(m[3] or 0), int(m[4] or 0), tzinfo=JST)
+        except ValueError:
+            return None
+    t = at(now.year)
+    if t is None:
+        return None
+    half = dt.timedelta(days=183)
+    if t < now - half:
+        t = at(now.year + 1)
+    elif t > now + half:
+        t = at(now.year - 1)
+    return t
+
+
+def num(pat, s, f=float):
+    m = re.search(pat, s or "")
+    return f(m[1]) if m else None
+
+
+def day_stats(line):
+    return {
+        "day": (line or "")[:5],
+        "done": num(r"完了 (\d+)/", line, int), "runs": num(r"完了 \d+/(\d+)", line, int),
+        "first": num(r"初回合格 (\d+)%", line), "conc": num(r"同時 平均 ([\d.]+)", line),
+        "stop": num(r"止まり (\d+) 分", line, int),
+    }
+
+
+def metrics(latest, items, causes, now):
+    m, detail = {}, {}
+    gen = dt.datetime.fromisoformat(latest["generatedAt"]).astimezone(JST)
+    m["stale_min"] = round((now - gen).total_seconds() / 60)
+
+    # 処理量：始められる作業・動いている作業・最後に始めた時刻
+    order = (latest.get("queue") or {}).get("order") or []
+    ready = len(order)
+    running = sum(1 for t in latest.get("tasks") or [] if t.get("state") == "進行中")
+    fu = latest.get("featureUsage") or {}
+    last = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("resumeStarted", "")) or [None, ""])[1], now)
+    ref = max([gen] + [t for t in (md((re.search(r"最後 (\d+/\d+ \d+:\d+)", v) or [None, ""])[1], now) for v in fu.values()) if t and t <= now])
+    m["min_since_last_start_with_ready"] = round((ref - last).total_seconds() / 60) if (last and ready > 0) else None
+    m["running_when_ready10"] = running if ready >= 10 else None
+    detail["running"], detail["ready"] = running, ready
+
+    # 日ごと：今日と直近の終わった日（3 日）
+    eff = [day_stats(x) for x in latest.get("efficiency") or [] if isinstance(x, str)]
+    today_key = gen.strftime("%m/%d")
+    today = eff[0] if eff and eff[0]["day"] == today_key else None
+    prev = [d for d in eff[1:4] if d["done"] is not None] if today else [d for d in eff[:3] if d["done"] is not None]
+    hours = (gen - gen.replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds() / 3600
+    avg = lambda k: (sum(d[k] for d in prev if d[k] is not None) / max(1, sum(1 for d in prev if d[k] is not None))) if prev else None
+    if today and hours >= 3 and prev:
+        pd = avg("done")
+        m["today_pace_ratio"] = round((today["done"] / hours) / (pd / 24), 2) if pd else None
+        pc = avg("conc")
+        m["concurrency_ratio"] = round(today["conc"] / pc, 2) if (pc and today["conc"] is not None) else None
+        pf = avg("first")
+        m["first_pass_drop_pt"] = round(pf - today["first"], 1) if (pf is not None and today["first"] is not None) else None
+        detail["today"] = today; detail["prev"] = prev
+    m["stop_min_today"] = today["stop"] if today else None
+
+    # 原因究明：登録簿に当たらない理由
+    w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
+    kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
+    kinds += [x.get("reason", "") for x in (w.get("outcome") or {}).get("failReasons") or []]
+    kinds += [x.get("kind", "") for x in (w.get("outcome") or {}).get("verifyFailKinds") or []]
+    keys = [k.strip().lower() for c in causes for k in c.split("、") if k.strip()]
+    un = sorted({k for k in kinds if k and not any(x in k.lower() for x in keys)})
+    m["unregistered_kinds"] = len(un); detail["unregistered"] = un[:10]
+
+    # データの鮮度：端末の版より後の、動きの変わるコミット
+    sha = latest.get("appSha")
+    m["install_lag_hours"] = None
+    if sha and git("cat-file", "-t", sha).strip() == "commit":
+        ref_main = "origin/main" if git("rev-parse", "--verify", "-q", "origin/main").strip() else "HEAD"
+        oldest = None
+        for line in git("log", "--format=%H %at", f"{sha}..{ref_main}").split("\n"):
+            if not line.strip():
+                continue
+            h, t = line.split()
+            files = [f for f in git("show", "--name-only", "--format=", h).split("\n") if f.strip()]
+            if any(not (f.startswith(("app/src/test/", "app/src/androidTest/", "executor/src/test/", "docs/", "scripts/", "wiki/")) or f.endswith(".md")) for f in files):
+                oldest = int(t)
+        if oldest:
+            m["install_lag_hours"] = round((now.timestamp() - oldest) / 3600, 1)
+
+    # 予定表
+    late, absurd, kids_done, inv, forgot, starve = [], [], [], [], [], []
+    cur_item, cur_kids = None, []
+    def close_item():
+        if cur_item and cur_kids and all(k["state"] == "完了" for k in cur_kids) and cur_item["state"] != "完了":
+            kids_done.append(cur_item["name"][:50])
+    last_start_by_phase = {}
+    for x in items:
+        if x["kind"] == "フェーズ":
+            close_item(); cur_item, cur_kids = None, []; continue
+        if x["kind"] == "項目":
+            close_item(); cur_item, cur_kids = x, []
+        elif x["kind"] == "子":
+            cur_kids.append(x)
+        st = x.get("state")
+        ee = md(x.get("estEnd"), now)
+        if st in ("実行中", "未着手") and ee and ee < now and not (x.get("phase") or "").startswith("フェーズ 7"):
+            late.append(x["name"][:50])
+            if (now - ee).days > 30:
+                absurd.append(x["name"][:50])
+        for k in ("estStart", "estEnd", "actualStart", "actualEnd"):
+            t = md(x.get(k), now)
+            if t and abs((t - now).days) > 120:
+                absurd.append(f"{x['name'][:40]}（{k} {x.get(k)}）")
+        if st == "未着手" and x["kind"] in ("項目", "子"):
+            es = md(x.get("estStart"), now)
+            ph = x.get("phase") or ""
+            if es:
+                prev_es = last_start_by_phase.get(ph)
+                if prev_es and es < prev_es[0] - dt.timedelta(hours=1):
+                    inv.append(f"{x['name'][:40]}（{x.get('estStart')} が前の {prev_es[1]} より早い）")
+                last_start_by_phase[ph] = (max(es, prev_es[0]) if prev_es else es, x.get("estStart"))
+        if (x.get("phase") or "").startswith("反省") and x["kind"] in ("項目", "子"):
+            n = x.get("note") or ""
+            js = list(re.finditer(r"効果：(あり|なし|不明|判定できない|保留)([^。]*)|効果なし", n))
+            j = js[-1] if js else None
+            k = (j.group(1) or "なし") if j else None
+            a = md(x.get("actualStart"), now)
+            age = (now - a).total_seconds() / 3600 if a else 0
+            if k in ("あり", "なし", "判定できない", "保留"):
+                pass
+            elif k == "不明" and "記録を足しただけ" in (j.group(2) or ""):
+                if age >= 48 and "分かったこと：" not in n[j.start():]:
+                    forgot.append(x["name"][:50])
+            elif st in ("完了", "実行中") and age >= 30:
+                forgot.append(x["name"][:50])
+            be = md(x.get("baseEnd"), now)
+            if st == "未着手" and be and now - be > dt.timedelta(hours=24):
+                starve.append(x["name"][:50])
+    close_item()
+    m["late_items"], m["absurd_dates"], m["children_done_not_closed"] = len(late), len(absurd), len(kids_done)
+    m["order_inversions"], m["judge_forgotten"], m["starved_next_steps"] = len(inv), len(forgot), len(starve)
+    detail.update(late=late[:10], absurd=absurd[:10], children_done=kids_done[:10], order=inv[:10], forgot=forgot[:10], starve=starve[:10])
+
+    # 目標
+    mids = [g for g in latest.get("goals") or [] if isinstance(g, str) and g.split(" ")[0] == "GOAL_MID"]
+    m["open_mid_goals"] = sum(1 for g in mids if (g.split(" ") + ["", ""])[2] != "完了") if mids else None
+
+    # 予定表の完了が 24 時間増えていないのに項目だけ増えた
+    def counts(text):
+        rows = [r for r in text.split("\n") if r.startswith("| 項目 |") or r.startswith("| 子 |")]
+        return len(rows), sum(1 for r in rows if "| 完了 |" in r)
+    old_sha = git("rev-list", "-1", f"--before={int(now.timestamp()) - 86400}", "HEAD", "--", "docs/autonomy/ROADMAP.md").strip()
+    m["progress_flat_24h"] = None
+    if old_sha:
+        ot, od = counts(git("show", f"{old_sha}:docs/autonomy/ROADMAP.md"))
+        nt, nd = counts(open(os.path.join(ROOT, "docs/autonomy/ROADMAP.md"), encoding="utf-8").read())
+        m["progress_flat_24h"] = 1 if (nd <= od and nt > ot) else 0
+        detail["progress"] = {"before": [od, ot], "now": [nd, nt]}
+
+    # 範囲外の値
+    insane = []
+    for d in eff:
+        if d["first"] is not None and not 0 <= d["first"] <= 100:
+            insane.append(f"{d['day']} 初回合格 {d['first']}%")
+        if d["done"] is not None and d["runs"] is not None and d["done"] > d["runs"]:
+            insane.append(f"{d['day']} 完了 {d['done']}/{d['runs']}")
+    for d in latest.get("daily") or []:
+        for s, v in (d.get("byStatus") or {}).items():
+            if (v.get("minutes") or 0) < 0 or (v.get("tokens") or 0) < 0:
+                insane.append(f"{d.get('day')} {s} が負の値")
+    m["insane_values"] = len(insane); detail["insane"] = insane[:10]
+    return m, detail, gen
+
+
+def evaluate(latest, now=None):
+    now = now or dt.datetime.now(JST)
+    rules = json.load(open(os.path.join(ROOT, "scripts/anomaly_rules.json"), encoding="utf-8"))["rules"]
+    import build_wiki
+    items = build_wiki.roadmap().get("items") or []
+    causes = []
+    fc = os.path.join(ROOT, "docs/autonomy/FAILURE_CAUSES.md")
+    if os.path.exists(fc):
+        for line in open(fc, encoding="utf-8").read().split("\n"):
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if line.startswith("|") and not line.startswith("|---") and len(c) >= 5 and c[0] != "見分け方":
+                causes.append(c[0])
+    m, detail, gen = metrics(latest, items, causes, now)
+    ops = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, "<": lambda a, b: a < b, ">": lambda a, b: a > b}
+    alerts = []
+    for r in rules:
+        v = m.get(r["metric"])
+        if v is None or not ops[r["op"]](v, r["threshold"]):
+            continue
+        alerts.append({k: r[k] for k in ("id", "category", "level", "title", "op", "threshold", "unit")} | {"value": v})
+    order = {"急ぎ": 0, "効率": 1, "表示": 2}
+    alerts.sort(key=lambda a: order.get(a["level"], 9))
+    # 同じ指標の重い方だけ残す（no_start と no_start_long など）
+    seen, uniq = set(), []
+    for a in alerts:
+        key = next(r["metric"] for r in rules if r["id"] == a["id"])
+        if key in seen:
+            continue
+        seen.add(key); uniq.append(a)
+    return {"checkedAt": now.isoformat(timespec="seconds"), "dataAt": gen.isoformat(timespec="seconds"),
+            "alerts": uniq, "metrics": m, "detail": detail, "rules": len(rules)}
+
+
+def main(argv):
+    path = argv[argv.index("--latest") + 1] if "--latest" in argv else None
+    out = argv[argv.index("--out") + 1] if "--out" in argv else None
+    latest = load_latest(path)
+    if latest is None:
+        print("latest.json を読めませんでした"); return 1
+    res = evaluate(latest)
+    if out:
+        with open(out, "w", encoding="utf-8") as fp:
+            json.dump(res, fp, ensure_ascii=False)
+    print(f"違和感 {len(res['alerts'])} 件（規則 {res['rules']}・データ {res['dataAt']}）")
+    for a in res["alerts"]:
+        print(f"- [{a['level']}] {a['title']}：{a['value']}{a['unit']}（しきい値 {a['op']} {a['threshold']}）")
+    for k, v in res["detail"].items():
+        if isinstance(v, list) and v:
+            print(f"  {k}: " + " / ".join(map(str, v[:5])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

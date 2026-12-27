@@ -1,0 +1,24 @@
+{
+  "_説明": "違和感の自動検知のしきい値（docs/autonomy/ANOMALY_DETECTION.md）。scripts/anomalies.py が使う。誤検知でしきい値を変えたときは reason に理由と日付を書く。level：急ぎ＝すぐ直す／効率＝1 日の合格数を減らしている／表示＝数字・予定表・判定の食い違い。",
+  "rules": [
+    {"id": "stale", "category": "データの鮮度", "level": "急ぎ", "title": "端末の書き戻しが古い（端末の停止・省電力の疑い）", "metric": "stale_min", "op": ">=", "threshold": 90, "unit": "分"},
+    {"id": "no_start", "category": "処理量", "level": "効率", "title": "始められる作業があるのに、新しい作業が長く始まっていない", "metric": "min_since_last_start_with_ready", "op": ">=", "threshold": 15, "unit": "分"},
+    {"id": "no_start_long", "category": "処理量", "level": "急ぎ", "title": "始められる作業があるのに、1 時間以上作業が始まっていない", "metric": "min_since_last_start_with_ready", "op": ">=", "threshold": 60, "unit": "分"},
+    {"id": "low_running", "category": "処理量", "level": "効率", "title": "始められる作業が 10 件以上あるのに、動いている作業が少ない", "metric": "running_when_ready10", "op": "<=", "threshold": 5, "unit": "件"},
+    {"id": "pace", "category": "処理量", "level": "効率", "title": "今日の合格のペースが、直近の終わった日の平均より大きく遅い", "metric": "today_pace_ratio", "op": "<", "threshold": 0.7, "unit": "倍"},
+    {"id": "concurrency", "category": "処理量", "level": "効率", "title": "今日の同時に動いた数の平均が、直近の終わった日より大きく少ない", "metric": "concurrency_ratio", "op": "<", "threshold": 0.8, "unit": "倍"},
+    {"id": "stop", "category": "処理量", "level": "急ぎ", "title": "今日、作業が全部止まっていた時間が長い", "metric": "stop_min_today", "op": ">=", "threshold": 30, "unit": "分"},
+    {"id": "first_pass", "category": "品質", "level": "効率", "title": "今日の初回合格が、直近の終わった日の平均より大きく下がった", "metric": "first_pass_drop_pt", "op": ">=", "threshold": 8, "unit": "ポイント"},
+    {"id": "unregistered", "category": "原因究明", "level": "効率", "title": "失敗・中断・不合格の理由に、原因の登録簿に無い種類がある", "metric": "unregistered_kinds", "op": ">=", "threshold": 1, "unit": "種類"},
+    {"id": "install_lag", "category": "データの鮮度", "level": "効率", "title": "端末に動きの変わる修正が入らないまま長くたっている", "metric": "install_lag_hours", "op": ">=", "threshold": 4, "unit": "時間"},
+    {"id": "late", "category": "予定表", "level": "表示", "title": "見積もり完了を過ぎた項目がある（見積もり直しの漏れ）", "metric": "late_items", "op": ">=", "threshold": 1, "unit": "件"},
+    {"id": "absurd_delay", "category": "予定表", "level": "表示", "title": "遅れや日付があり得ない大きさ（計算・日付の読み取りの誤りの疑い）", "metric": "absurd_dates", "op": ">=", "threshold": 1, "unit": "件"},
+    {"id": "children_done", "category": "予定表", "level": "表示", "title": "子がすべて完了なのに、項目が完了になっていない", "metric": "children_done_not_closed", "op": ">=", "threshold": 1, "unit": "件"},
+    {"id": "order", "category": "予定表", "level": "表示", "title": "次に始める順番が、見積もり開始の順と食い違っている", "metric": "order_inversions", "op": ">=", "threshold": 1, "unit": "件"},
+    {"id": "judge_forgot", "category": "判定", "level": "表示", "title": "効果の判定し忘れがある", "metric": "judge_forgotten", "op": ">=", "threshold": 1, "unit": "件"},
+    {"id": "next_starve", "category": "判定", "level": "効率", "title": "次の手（反省と改善の未着手）が 24 時間以上手付かず", "metric": "starved_next_steps", "op": ">=", "threshold": 1, "unit": "件"},
+    {"id": "goal_empty", "category": "目標", "level": "表示", "title": "進めている中期目標が無い（作業の元が尽きている）", "metric": "open_mid_goals", "op": "<=", "threshold": 0, "unit": "件"},
+    {"id": "progress_flat", "category": "予定表", "level": "表示", "title": "予定表の完了が 24 時間増えていないのに、項目だけ増えている", "metric": "progress_flat_24h", "op": ">=", "threshold": 1, "unit": "件"},
+    {"id": "sanity", "category": "表示", "level": "表示", "title": "記録の値が範囲外（割合が 100% 超・負の値など）", "metric": "insane_values", "op": ">=", "threshold": 1, "unit": "件"}
+  ]
+}
