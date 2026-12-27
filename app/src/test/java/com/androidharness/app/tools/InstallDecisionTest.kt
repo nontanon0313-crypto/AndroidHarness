@@ -30,6 +30,13 @@ class InstallDecisionTest {
         assertTrue(d(listOf("app/src/main/java/X.kt"), running = 2).install)
     }
 
+    @Test fun `効率化の印があれば1時間で入れる`() {
+        val f = listOf("app/src/main/java/X.kt")
+        assertFalse(d(f, listOf("fix: [効率] 枠が空く"), waited = 59 * 60_000L).install)
+        assertTrue(d(f, listOf("fix: [効率] 枠が空く"), waited = 60 * 60_000L).install)
+        assertFalse(d(f, listOf("fix: ふつう"), waited = 60 * 60_000L).install)
+    }
+
     @Test fun `急がない変更も3時間たてば入れる`() {
         assertTrue(d(listOf("app/src/main/java/X.kt"), running = 15, waited = CiBuildResultTool.BATCH_MAX_WAIT_MS).install)
     }

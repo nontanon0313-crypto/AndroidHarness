@@ -377,6 +377,8 @@ class CiBuildResultTool(
         const val BATCH_MAX_WAIT_MS = 3 * 60 * 60_000L
         /** 動いている作業がこの件数以下なら、急がない版もいま入れる（中断が少ない）。 */
         const val IDLE_RUNNING = 2
+        /** 12/27 利用者「急ぎを優先、次に効率化、その他の順」：コミットの説明に「[効率]」がある版は、まとめて入れる待ちをこの長さに縮める。 */
+        const val EFFICIENCY_MAX_WAIT_MS = 60 * 60_000L
 
         /** 端末の動きに関わらないファイル（テスト・説明書など）。これだけの変更なら入れない。 */
         fun noRuntimeEffect(f: String): Boolean = f.startsWith("app/src/test/") || f.startsWith("app/src/androidTest/") ||
@@ -387,6 +389,7 @@ class CiBuildResultTool(
          * ・入れない：今の版からの違いがテスト・説明書だけ
          * ・すぐ入れる：コミットの説明に「[急ぎ]」（止まる・失敗し続ける不具合の修正など）／データベースの形の変更／差分を確かめられない（従来どおり）
          * ・まとめて入れる：上以外は、動いている作業が [IDLE_RUNNING] 件以下になったとき、または最初の新しい版から [BATCH_MAX_WAIT_MS] たったとき
+         * ・12/27 利用者「急ぎを優先、次に効率化、その他の順」：「[効率]」（1 日の合格数を増やす修正）を含む版は、待ちを [EFFICIENCY_MAX_WAIT_MS] に縮める
          */
         fun installDecision(files: List<String>?, messages: List<String>?, running: Int, waitedMs: Long): InstallDecision {
             if (files == null) return InstallDecision(true, "差分を確かめられないので従来どおり")
@@ -395,8 +398,10 @@ class CiBuildResultTool(
             if (messages.orEmpty().any { "[急ぎ]" in it }) return InstallDecision(true, "急ぎの修正を含む")
             if (runtime.any { "/data/db/" in it }) return InstallDecision(true, "データベースの形に関わる変更を含む")
             if (running <= IDLE_RUNNING) return InstallDecision(true, "動いている作業が $running 件で、中断が少ない")
-            if (waitedMs >= BATCH_MAX_WAIT_MS) return InstallDecision(true, "最初の新しい版から ${waitedMs / 60_000} 分たった（まとめて入れる）")
-            return InstallDecision(false, "急がない変更で、動いている作業が $running 件ある。作業が減るか、${(BATCH_MAX_WAIT_MS - waitedMs) / 60_000} 分後にまとめて入れる")
+            val efficiency = messages.orEmpty().any { "[効率]" in it }
+            val maxWait = if (efficiency) EFFICIENCY_MAX_WAIT_MS else BATCH_MAX_WAIT_MS
+            if (waitedMs >= maxWait) return InstallDecision(true, "最初の新しい版から ${waitedMs / 60_000} 分たった（${if (efficiency) "効率化の修正を含む" else "まとめて入れる"}）")
+            return InstallDecision(false, "${if (efficiency) "効率化の修正を含む" else "急がない"}変更で、動いている作業が $running 件ある。作業が減るか、${(maxWait - waitedMs) / 60_000} 分後に入れる")
         }
 
         const val NAME = "ci_build_result"
