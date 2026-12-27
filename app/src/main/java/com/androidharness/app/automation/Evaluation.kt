@@ -246,9 +246,20 @@ object Evaluation {
                     else -> "その他"
                 }
             }
+            // 12/28 01:32：例が先頭 110 文字だけで、写しの説明に隠れて何が Permission denied かが見えなかった
+            // （24h で 45 回・1 番目に多い）。コマンドの頭 50 文字と、手がかりの言葉の前後 140 文字を並べる（記録だけ）。
+            fun example(p: String): String {
+                val flat = p.replace(Regex("（32MB を超える[^）]*）"), "").replace("\n", " ")
+                val head = flat.substringBefore("[確認用アプリ").take(50)
+                val l = flat.lowercase()
+                val at = listOf("permission denied", "直書きされています", "no such file", "not found", "error", "exit code")
+                    .map { l.indexOf(it) }.firstOrNull { it >= 0 } ?: return flat.substringBefore("[確認用アプリ").take(110)
+                val from = (at - 60).coerceAtLeast(0)
+                return head + " … " + flat.substring(from, (from + 140).coerceAtMost(flat.length))
+            }
             parts.groupBy(::kind).entries.sortedByDescending { it.value.size }.take(10).forEach { (k, v) ->
                 add(buildJsonObject { put("kind", k); put("count", v.size)
-                    put("examples", buildJsonArray { v.map { it.substringBefore("[確認用アプリ").replace("\n", " ").take(110) }.distinct().take(3).forEach { add(JsonPrimitive(it)) } }) })
+                    put("examples", buildJsonArray { v.map { example(it) }.distinct().take(3).forEach { add(JsonPrimitive(it)) } }) })
             }
         })
     }
