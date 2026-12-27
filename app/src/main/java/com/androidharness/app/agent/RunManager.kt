@@ -810,6 +810,7 @@ class RunManager(
                 promptJob?.cancel()
                 val usage = budget.usage()
                 val cancelled = live.value.cancelled
+                if (taskId != null && !cancelled) runCatching { budget.noteRunEnd(completed, budget.runTokens()) }
                 if (record.initialPromptId.startsWith("telegram-")) runCatching {
                     remoteCompletions.save(RunCompletion(record.initialPromptId, sid, turnId, completed, cancelled,
                         if (completed || cancelled) null else controls.flow(sid).value.reason ?: live.value.error ?: "Task interrupted"))

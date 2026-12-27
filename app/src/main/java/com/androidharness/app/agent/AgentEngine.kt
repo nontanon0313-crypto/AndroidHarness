@@ -1322,7 +1322,10 @@ class AgentEngine(
                 s.config = event.config
                 s.emitEvent(AgentEvent.ProviderChanged(event.config, event.reason, event.persistSelection))
             }
-            is StreamEvent.Retrying -> s.emitEvent(AgentEvent.Retrying(event.attempt, event.delayMs, event.reason))
+            is StreamEvent.Retrying -> {
+                kotlin.coroutines.coroutineContext[TaskBudget]?.addRetryWait(event.delayMs)
+                s.emitEvent(AgentEvent.Retrying(event.attempt, event.delayMs, event.reason))
+            }
             is StreamEvent.TextDelta -> {
                 val seq = s.streamSeq.incrementAndGet()
                 android.util.Log.d(

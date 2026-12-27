@@ -143,6 +143,25 @@ class TaskBudget(
     private var toolCalls = 0
     private var longestToolMs = 0L
     private var timeLimitNoted = false
+    // 12/27 1 分あたりのトークンが 12/25 3.1 万→12/27 0.9 万に下がった原因を分ける（記録だけ）：提供元の再試行の待ち時間と、回の終わりの内訳。
+    private var retryWaitMs = 0L
+    private var retryCount = 0
+    private var runEndNoted = false
+    /** 提供元の再試行（混雑・上限で別のモデルへ）の待ち時間を足す。 */
+    @Synchronized fun addRetryWait(ms: Long) {
+        if (ms < 0) return
+        retryWaitMs += ms
+        retryCount++
+    }
+    /** 作業の回が終わったときに一度だけ呼ぶ。この回の経過を道具・再試行の待ち・それ以外（返事待ち）に分けて数える。 */
+    @Synchronized fun noteRunEnd(completed: Boolean, runTokens: Long) {
+        if (runEndNoted) return
+        runEndNoted = true
+        RunTimeUsage.record(completed, clock() - started, toolMs, toolCalls, retryWaitMs, retryCount, runTokens)
+    }
+    private val startTokens = tokens
+    /** この回（再開の前の分を除く）に使ったトークン。 */
+    @Synchronized fun runTokens(): Long = tokens - startTokens
     /** 道具の実行が 1 回終わるたびに呼ぶ（サブエージェントも同じ予算を使うので、合計はこの回の経過を超えることがある）。 */
     @Synchronized fun addTool(ms: Long) {
         if (ms < 0) return

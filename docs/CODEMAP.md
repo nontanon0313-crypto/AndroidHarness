@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 823 個・計 181448 行・800 行超 30 個
+ファイル 824 個・計 181518 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 841 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 502 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4749 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4752 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/Blackboard.kt | 42 | 掲示板（12/22 利用者：複数のモデルが何度も呼ばれるので、メモの再利用で費用を減らす。掲示板で費用が下がった実例がある）。 | object Blackboard |
@@ -62,7 +62,8 @@
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
-| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2202 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2203 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
 | app/src/main/java/com/androidharness/app/agent/SideQuestions.kt | 185 | The exact request the main loop last sent for a chat. A side question | class SideContext, class SideContexts, class SideTurn, interface SideEvent, object SideQuestion |
 | app/src/main/java/com/androidharness/app/agent/SignatureProbeCaller.kt | 115 | 診断APK (com.androidharness.signatureprobe) を呼び出し、 | object SignatureProbeCaller |
@@ -76,7 +77,7 @@
 | app/src/main/java/com/androidharness/app/agent/SubagentRuns.kt | 246 | Application-owned jobs. No ViewModel, producer flow or screen owns a background job. */ | class SubagentStatus, class SubagentRun, class SubagentRuns |
 | app/src/main/java/com/androidharness/app/agent/SubtaskPlanner.kt | 135 | モデルが提案する子タスク 1 件（plan_subtasks ツールの入力）。 | class SubtaskDraft, class ValidatedSubtask, object SubtaskPlanValidator |
 | app/src/main/java/com/androidharness/app/agent/TaskContextGuard.kt | 103 | 自動実行タスクの「忘れ」と「資料を読まずに作業を始める」をプログラムで防ぐ（T3-3 / B-6 / B-7）。 | object TaskContextGuard |
-| app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 231 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
+| app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 250 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
 | app/src/main/java/com/androidharness/app/agent/TaskExecutionGuard.kt | 259 | ツール実行直前のガードのインターフェース。 | interface TaskExecutionGuardApi, class TaskExecutionGuard |
 | app/src/main/java/com/androidharness/app/agent/TaskFiles.kt | 23 | 作業が作る・直すファイルの見積もり（12/22：同じファイルを直す作業を同時に始めないため）。 | object TaskFiles |
 | app/src/main/java/com/androidharness/app/agent/TestRunUsage.kt | 75 | 12/27 フェーズ 12「記録：試験の再実行の回数と 1 回の実行時間」：作業の中でモデルが shell で試験を動かした回数・時間、 | object TestRunUsage |
