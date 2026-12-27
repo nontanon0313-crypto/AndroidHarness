@@ -10,6 +10,8 @@ import com.androidharness.app.data.db.WorkTaskEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -105,6 +107,12 @@ class WorkResumptionManager(
      * 実質の同時実行の上限だった。目標を最初に全部の作業へ分けるようにしたので、同時に動かす数はここで絞る。
      */
     private val runLimit: () -> Int = { Int.MAX_VALUE },
+    /**
+     * 12/27 12:32 定期点検：始められる作業があるのに空いている見回りの 21/28 回で、再開の判定が途中かロック待ちだった
+     * （判定の所要 平均 30 秒・最長 815 秒、そのうち相談役の返事待ち 平均 66 秒・最長 90 秒を 1 件ずつロックの中で待つ）。
+     * ロックを取る前に、始める見込みの作業の相談をまとめて並行で済ませておく（相談役は結果を作業ごとに保存するので、判定の中では待たない）。
+     */
+    private val prefetch: suspend (List<WorkTaskEntity>) -> Unit = {},
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -138,6 +146,7 @@ class WorkResumptionManager(
     }
 
     suspend fun detectAndResume(): List<String> {
+        try { prefetchCandidates() } catch (ce: kotlinx.coroutines.CancellationException) { throw ce } catch (_: Exception) { }
         PassStats.requestedAt = System.currentTimeMillis()
         return lock.withLock {
             val judgeStart = System.currentTimeMillis()
@@ -147,6 +156,26 @@ class WorkResumptionManager(
                 com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_JUDGE_TIME, System.currentTimeMillis() - judgeStart)
             }
         }
+    }
+
+    /** 判定と同じ絞り込みで、始める見込みの作業（同じファイルの作業待ちを除き、空き枠の数まで）を選んで [prefetch] に渡す。状態は変えない。 */
+    private suspend fun prefetchCandidates() {
+        val now = JstTimeUtils.nowEpochMillis()
+        val waitingParents = deps.parentsWithActiveChildren()
+        val all = deps.runnableTasks()
+        val busy = all.filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }.flatMap { TaskFiles.of(it) }.toMutableSet()
+        val free = runCatching { runLimit() }.getOrDefault(Int.MAX_VALUE) - all.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+        if (free <= 0) return
+        val picked = mutableListOf<WorkTaskEntity>()
+        for (t in all) {
+            if (picked.size >= free) break
+            if (t.phase == null || t.progressState !in RESUMABLE_STATES || (t.retryAfter != null && t.retryAfter > now) || t.id in waitingParents) continue
+            val files = TaskFiles.of(t)
+            if (files.any { it in busy }) continue
+            busy += files
+            picked += t
+        }
+        if (picked.isNotEmpty()) prefetch(picked)
     }
 
     private suspend fun detectAndResumeLocked(): List<String> {
@@ -395,7 +424,27 @@ class WorkResumptionManager(
             errorRecorder = c.errorRecordRepository,
             scheduleWake = { delay -> com.androidharness.app.automation.ResumptionWorker.scheduleWake(c.appContext, delay) },
             runLimit = { com.androidharness.app.automation.Discovery.limitFor(c.appContext) },
+            prefetch = { tasks -> prefetchAdvice(c, tasks) },
         )
+
+        /** 同じ作業の相談を 2 つの判定が同時に頼まないための印。 */
+        private val advising = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+        /** 相談役の方針を、作業ごとに並行で頼んで保存しておく（判定の中の [Advisor.adviceFor] は保存済みを返すので待たない）。 */
+        private suspend fun prefetchAdvice(c: AppContainer, tasks: List<WorkTaskEntity>) {
+            val mine = tasks.filter { advising.add(it.id) }
+            if (mine.isEmpty()) return
+            val t0 = System.currentTimeMillis()
+            try {
+                kotlinx.coroutines.coroutineScope {
+                    mine.map { t -> async { runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, t, t.interruptionReason) } } }.awaitAll()
+                }
+            } finally {
+                mine.forEach { advising.remove(it.id) }
+                val ms = System.currentTimeMillis() - t0
+                if (ms >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_ADVISOR_PREFETCH, ms)
+            }
+        }
 
         /** 中断理由の判定に使うテキストを組み立てる。 */
         /**

@@ -484,4 +484,24 @@ class WorkResumptionManagerTest {
         assertTrue(detected)
     }
 
+
+    @Test
+    fun `ロックの前に始める見込みの作業だけをまとめて先読みに渡す`() = runBlocking {
+        val deps = FakeDeps(listOf(
+            task("run", WorkTimelineRepository.TASK_STATE_IN_PROGRESS).copy(title = "world.py を直す"),
+            task("busy").copy(title = "world.py のテスト"),
+            task("a"), task("b"), task("c"),
+            task("later", retryAfter = JstTimeUtils.nowEpochMillis() + 3_600_000L),
+        ))
+        val seen = mutableListOf<List<String>>()
+        val m = WorkResumptionManager(
+            deps = deps, classify = deps.classify, resumeTask = { t, r -> deps.resume(t, r) },
+            runLimit = { 3 }, prefetch = { ts -> seen += ts.map { it.id } },
+        )
+        m.detectAndResume()
+        // 上限 3・動いている 1 → 空き 2。同じファイルの作業と待ち時間中の作業は渡さない。
+        assertEquals(1, seen.size)
+        assertEquals(2, seen[0].size)
+        assertFalse("busy" in seen[0] || "later" in seen[0] || "run" in seen[0])
+    }
 }

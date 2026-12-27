@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 825 個・計 181560 行・800 行超 30 個
+ファイル 825 個・計 181611 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -95,7 +95,7 @@
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 56 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |
-| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 631 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
+| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 680 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
 | app/src/main/java/com/androidharness/app/agent/events/AgentEvent.kt | 84 | エージェント実行ループが発行するイベントの契約。 | interface AgentEvent |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactAttachment.kt | 30 | Small native composer attachment; internal references never occupy the user's input. */ | class ArtifactAttachment |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactSandbox.kt | 60 | Only the trusted outer document owns the frame. Generated code always has an opaque origin. */ | object ArtifactSandbox |
@@ -118,7 +118,7 @@
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 805 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 997 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 41 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 112 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 114 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
 | app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 651 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |

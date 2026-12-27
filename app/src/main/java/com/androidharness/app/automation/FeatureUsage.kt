@@ -108,4 +108,6 @@ object FeatureUsage {
     /** 12/27：再開の判定 1 回にかかった時間と、その中で相談役の返事を待った時間（判定はロックの中で 1 件ずつ始める）。 */
     const val RESUME_JUDGE_TIME = "resumeJudgeTime"
     const val RESUME_ADVISOR_WAIT = "resumeAdvisorWait"
+    /** 12/27 12:32：ロックを取る前に、始める見込みの作業の相談をまとめて並行で頼んだ時間（1 秒以上だけ）。 */
+    const val RESUME_ADVISOR_PREFETCH = "resumeAdvisorPrefetch"
 }
