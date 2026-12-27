@@ -110,4 +110,24 @@ object FeatureUsage {
     const val RESUME_ADVISOR_WAIT = "resumeAdvisorWait"
     /** 12/27 12:32：ロックを取る前に、始める見込みの作業の相談をまとめて並行で頼んだ時間（1 秒以上だけ）。 */
     const val RESUME_ADVISOR_PREFETCH = "resumeAdvisorPrefetch"
+    /**
+     * 12/27 16:32 定期点検：相談役の先読み（a431309）の後も、始められる作業があるのに空いている回の 12 回中 9 回がロック待ち・3 回が判定の途中
+     * （途中の経過 平均 約 180 秒）で、相談役の待ちは 3 回だけ。判定の中のどこに時間がかかっているかを段ごとに数える（1 秒以上だけ。記録だけ）。
+     */
+    const val RESUME_STEP_HOUSEKEEP = "resumeStepHousekeep"   // 判定の前処理（期限切れの回収・取り残しの拾い直し・作業の一覧）
+    const val RESUME_STEP_CLASSIFY = "resumeStepClassify"     // 中断の理由の判定
+    const val RESUME_STEP_PREDICT = "resumeStepPredict"       // 結果の予測の保存
+    const val RESUME_STEP_WORKSPACE = "resumeStepWorkspace"   // 隔離作業場所の用意・チャットの作成
+    const val RESUME_STEP_MODEL = "resumeStepModel"           // 始めのモデルの振り分け
+    const val RESUME_STEP_HANDOFF = "resumeStepHandoff"       // 前の回の引き継ぎの組み立て
+    const val RESUME_STEP_START = "resumeStepStart"           // 実行の開始（相談役の待ち・引き継ぎを含む）
+
+    /** [block] にかかった時間を、1 秒以上なら [key] に数える。 */
+    inline fun <T> timed(key: String, block: () -> T): T {
+        val t0 = System.currentTimeMillis()
+        try { return block() } finally {
+            val ms = System.currentTimeMillis() - t0
+            if (ms >= 1_000L) time(key, ms)
+        }
+    }
 }

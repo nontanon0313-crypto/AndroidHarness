@@ -180,6 +180,7 @@ class WorkResumptionManager(
 
     private suspend fun detectAndResumeLocked(): List<String> {
         // 実行中の Run は Lease を延長し続ける。期限切れは所有者が消えた Lease だけ。
+        val housekeepStart = System.currentTimeMillis()
         runCatching { deps.reclaimExpiredLeases() }
         val now = JstTimeUtils.nowEpochMillis()
         // 作業用チャットの削除で止まったタスクを再開の対象に戻す（新しいチャットで再開する）。
@@ -198,6 +199,7 @@ class WorkResumptionManager(
         }
         val waitingParents = deps.parentsWithActiveChildren()
         val all = deps.runnableTasks()
+        (System.currentTimeMillis() - housekeepStart).let { if (it >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_HOUSEKEEP, it) }
         // 12/22 利用者：同じファイルを直す作業を同時に渡していた（同時編集の拒否で記録）。作業が作る・直すファイル
         // （完了の確認の対象と題名のファイル名）が、動いている作業と重なるなら、今回は始めない（終われば次の回で始まる）。
         val busyFiles = all.filter { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }.flatMap { TaskFiles.of(it) }.toMutableSet()
@@ -223,7 +225,7 @@ class WorkResumptionManager(
             if (!resuming.add(task.id)) { PassStats.skipResuming++; continue }
             // 1 件のタスクで例外が起きても、残りの再開対象は処理を続ける。
             try {
-                val reason = classify(task)
+                val reason = com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_CLASSIFY) { classify(task) }
                 if (reason == InterruptionReason.USER_PAUSED) { com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.RESUME_SKIP_USER_PAUSED); PassStats.skipPaused++; continue }
 
                 // 試行回数は DB を唯一の正とし、プロセス再起動でリセットされない。
@@ -540,7 +542,8 @@ class WorkResumptionManager(
             // 利用者が作業用のチャットを削除していたら、消えたセッションでは再開できないので新しく作る（T9B）。
             val sessionGone = task.sessionId?.let { runCatching { c.sessions.session(it) == null }.getOrDefault(false) } ?: false
             // 次の課題 A：作業を始める前に結果を予測して保存する（最初の 1 回だけ。後から書き換えない）。
-            runCatching { com.androidharness.app.automation.Predictor.predict(c.dao, task) }
+            com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_PREDICT) { runCatching { com.androidharness.app.automation.Predictor.predict(c.dao, task) } }
+            val workspaceStart = System.currentTimeMillis()
             // 案A：実行用アプリが入っていれば、作業タスクは必ず隔離作業場所（実行用アプリの中）で行う。
             // 既存のチャットが別の作業場所なら、新しいチャットを隔離作業場所に作って続ける。
             // タスクごとの隔離作業場所：最上位のタスク（マスタープランの直下）ごとに 1 つ。子タスクは親と同じ場所。
@@ -578,6 +581,7 @@ class WorkResumptionManager(
                 return ResumeOutcome.FAILED
             }
 
+            (System.currentTimeMillis() - workspaceStart).let { if (it >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_WORKSPACE, it) }
             // ユーザーが同じセッションで作業中なら割り込まない。
             if (c.runManager.isRunning(sid)) return ResumeOutcome.ALREADY_RUNNING
 
@@ -591,7 +595,8 @@ class WorkResumptionManager(
             // 自動で選んだモデルではなく既定の無料モデルで動いていた（12/17 使用量の記録で判明）。
             val active = configs.firstOrNull { it.id == settings.activeProviderId && it.enabled }
                 ?.let { cfg -> settings.activeModel?.takeIf { it.isNotBlank() }?.let { cfg.copy(model = it) } ?: cfg }
-            val config = spreadAcrossProviders(c, task, active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED, configs, settings)
+            val primaryCfg = active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED
+            val config = com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_MODEL) { spreadAcrossProviders(c, task, primaryCfg, configs, settings) }
                 ?: run {
                     // MT4：難しい作業に向くモデルが今は空いていない。試行回数を使わずに少し待ち、その間は他の作業を回す。
                     c.workTimeline.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + ModelAssignment.DEFER_MS)
@@ -622,14 +627,14 @@ class WorkResumptionManager(
                 }
             }
             return try {
-                c.runManager.startRun(
+                com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_START) { c.runManager.startRun(
                     sessionId = sid,
                     text = buildResumptionPrompt(task, reason, Blackboard.read(c.appContext, task.parentId),
                         run { val t0 = System.currentTimeMillis()
                             runCatching { com.androidharness.app.automation.Advisor.adviceFor(c.appContext, c, task, task.interruptionReason) }.getOrNull()
                                 .also { val ms = System.currentTimeMillis() - t0; if (ms >= 1_000L) com.androidharness.app.automation.FeatureUsage.time(com.androidharness.app.automation.FeatureUsage.RESUME_ADVISOR_WAIT, ms) } },
-                        task.sessionId?.let { sid -> runCatching { Handoff.build(c.dao.messages(sid).map { m ->
-                            Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() }
+                        task.sessionId?.let { sid -> com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_HANDOFF) { runCatching { Handoff.build(c.dao.messages(sid).map { m ->
+                            Handoff.Msg(m.role, m.text, m.toolCallsJson, m.toolCallId, m.toolName, m.isError) }) }.getOrNull() } }
                             ?.also { if (it.isNotBlank()) com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.HANDOFF_RESUME) }),
                     imageRefs = emptyList(),
                     config = config,
@@ -643,7 +648,7 @@ class WorkResumptionManager(
                     resume = resume,
                     notifyOnFinish = false,
                     taskId = task.id,
-                )
+                ) }
                 ResumeOutcome.STARTED
             } catch (ce: kotlinx.coroutines.CancellationException) {
                 throw ce
