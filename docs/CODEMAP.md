@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 830 個・計 182003 行・800 行超 30 個
+ファイル 830 個・計 182073 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -448,7 +448,7 @@
 | app/src/main/java/com/androidharness/app/tools/ChatImageZoomTool.kt | 242 | Stable identities refer only to images actually discovered in the owning chat. */ | interface ChatImageSource, object ChatImageInventory, class ChatImageTurnInventory, class ChatImageZoomTool |
 | app/src/main/java/com/androidharness/app/tools/ChatRecallTools.kt | 217 | Search the user's other chats. Results stay compact: one hit per chat, | class SearchChatsTool, class RecentChatsTool, class ReadChatSnippetTool, fun day |
 | app/src/main/java/com/androidharness/app/tools/ChatTools.kt | 96 | Reads conversation input, never a workspace or a user-supplied filesystem path. */ | class ViewChatImageTool, class ReadChatTextTool, class OfferCodeHandoffTool |
-| app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt | 478 | CI（GitHub Actions の nightly）の結果を 1 回の呼び出しで返す（T2-5 / B-4）。 | class CiBuildResultTool |
+| app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt | 548 | CI（GitHub Actions の nightly）の結果を 1 回の呼び出しで返す（T2-5 / B-4）。 | class CiBuildResultTool |
 | app/src/main/java/com/androidharness/app/tools/CiLogSummary.kt | 49 | GitHub Actions のジョブログから、失敗の原因になった行だけを抜き出す（T2-5 / B-4）。 | object CiLogSummary |
 | app/src/main/java/com/androidharness/app/tools/CodeGraphTools.kt | 114 |  | fun CodeGraphCommandResult.asToolResult, class CodeGraphExploreTool, class CodeGraphNodeTool, class CodeGraphImpactTool, class CodeGraphAffectedTool, class CodeGraphSyncTool |
 | app/src/main/java/com/androidharness/app/tools/DeviceOwnerShellTool.kt | 46 | Explicit owner-app execution; never silently substitutes for ADB, root, or SSH. */ | class DeviceOwnerShellTool |

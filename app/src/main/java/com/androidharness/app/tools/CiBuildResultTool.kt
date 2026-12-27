@@ -209,11 +209,16 @@ class CiBuildResultTool(
             // 12/25：取得の失敗を記録に残す（理由と秒数。以前は何も残らず、入らない原因が分からなかった）。
             val secs = (System.currentTimeMillis() - dlStart) / 1000
             com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha の取得に失敗（${secs} 秒）：" +
-                (dl.exceptionOrNull()?.let { "${it.javaClass.simpleName} ${it.message.orEmpty().take(100)}" } ?: "APK が見つからないか壊れていた"))
+                (dl.exceptionOrNull()?.let { "${it.javaClass.simpleName} ${it.message.orEmpty().take(100)}" } ?: "APK が見つからないか壊れていた") +
+                lastProgress.takeIf { it.isNotEmpty() }?.let { "（$it）" }.orEmpty())
+            // 12/27：取り出しの途中で切れて ci-版.apk だけ残ると、次の確認が「取得済み」と見て黙って戻り、入らなかった疑い。
+            // 失敗したら本体の APK も消し、次の確認で（続きから）取り直す。
+            runCatching { File(dir, "ci-$sha.apk").delete() }
             // 取得に失敗したら「取得中」を残さない。次の確認でやり直す。
             runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(INSTALL_NOTIFICATION_ID) }
             return@withContext null
         }
+        if (lastProgress.isNotEmpty()) com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha を取った（$lastProgress）")
         // 12/19：確認なしの自動インストール。安全の仕組みに関わる変更が含まれるとき・差分を確かめられないときは従来どおり。
         val changed = cmp?.first
         val silent = com.androidharness.app.automation.SilentInstaller.supported() && changed != null &&
@@ -285,18 +290,25 @@ class CiBuildResultTool(
      * false なら実行用アプリだけを取り出し、必要なら（入っていないか古い）そのファイルを返す。
      */
     private fun downloadApk(auth: String, runId: Long, sha: String, appApk: Boolean = true): File? {
+        lastProgress = ""
         val artifacts = getJson(auth, "/repos/$REPO/actions/runs/$runId/artifacts")["artifacts"]?.jsonArray
             ?.map { it.jsonObject }?.filter { it["expired"]?.jsonPrimitive?.booleanOrNull != true }.orEmpty()
         val art = artifacts.firstOrNull { it.str("name").endsWith(".apk") || it.str("name").contains("apk", true) }
             ?: artifacts.firstOrNull { !it.str("name").contains("report") } ?: return null
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update").apply { mkdirs() }
+        // 12/27：夜は 85MB の取得が 9 分の上限に届かず（21:07・23:10 に 540 秒で時間切れ）、毎回 0 からやり直して
+        // 1 回も入らなかった。成果物の zip はまずファイルに書き、切れたら次の確認で続き（Range）から取る。
+        // 取った分は回をまたいで積み上がるので、遅い通信でも数回で取り終える。
+        val zipFile = File(dir, "art-${art.num("id")}.zip")
+        val dl = File(dir, zipFile.name + ".dl")
+        dir.listFiles()?.filter { it.name.startsWith("art-") && it.name != zipFile.name && it.name != dl.name }?.forEach { it.delete() }
+        if (!zipFile.exists()) fetchResumable(auth, art.str("archive_download_url"), dl, zipFile)
         if (appApk) dir.listFiles()?.filter { it.name.startsWith("ci-") }?.forEach { it.delete() }
         // 名前に版のコミットを入れ、アプリを開いたときに「入っている版と違うか」を見分ける。
         val out = File(dir, "ci-$sha.apk")
         var found = false
-        request(auth, art.str("archive_download_url"), downloadHttp).use { resp ->
-            if (!resp.isSuccessful) return null
-            ZipInputStream(resp.body!!.byteStream()).use { zip ->
+        try {
+            ZipInputStream(zipFile.inputStream().buffered()).use { zip ->
                 while (true) {
                     val e = zip.nextEntry ?: break
                     if (e.isDirectory || !e.name.endsWith(".apk")) continue
@@ -319,9 +331,65 @@ class CiBuildResultTool(
                     }
                 }
             }
+        } catch (e: java.util.zip.ZipException) {
+            // 取り終えた zip が壊れていたら、次の確認で最初から取り直す。
+            zipFile.delete()
+            throw e
         }
+        // 取り出し終えた zip は残さない（実行用アプリだけ取る回は、本体の回のために残す）。
+        if (appApk) zipFile.delete()
         if (!appApk) return HELPERS.map { File(dir, it.file) }.firstOrNull { it.exists() }
         return out.takeIf { found }
+    }
+
+    /** 直近の取得の進み具合（記録用）。「取得済み 40/81MB・この回 150KB/秒」の形。 */
+    @Volatile private var lastProgress: String = ""
+
+    /**
+     * [url] を [dl] に続きから書き、全部そろったら [done] に名前を変える。途中で切れたら書いた分は残して例外を投げる。
+     * サーバーが続き（206）に応じなければ最初から書き直す。
+     */
+    private fun fetchResumable(auth: String, url: String, dl: File, done: File) {
+        val have = if (dl.exists()) dl.length() else 0L
+        val start = System.currentTimeMillis()
+        var total = -1L
+        var size = have
+        try {
+            downloadHttp.newCall(
+                Request.Builder().url(url)
+                    .header("Accept", "application/vnd.github+json")
+                    .header("X-GitHub-Api-Version", "2022-11-28")
+                    .header("User-Agent", "AndroidHarness")
+                    .header("Authorization", "Bearer $auth")
+                    .apply { if (have > 0) header("Range", "bytes=$have-") }
+                    .get().build(),
+            ).execute().use { resp ->
+                if (resp.code == 416) { // 既に全部ある
+                    check(dl.renameTo(done)); return
+                }
+                check(resp.isSuccessful) { "HTTP ${resp.code}" }
+                val append = resp.code == 206 && have > 0
+                total = if (append) resp.header("Content-Range")?.substringAfterLast('/')?.toLongOrNull() ?: -1L
+                else resp.body!!.contentLength()
+                if (!append) size = 0L
+                java.io.FileOutputStream(dl, append).use { os ->
+                    val input = resp.body!!.byteStream()
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        os.write(buf, 0, n)
+                        size += n
+                    }
+                }
+            }
+        } finally {
+            val secs = ((System.currentTimeMillis() - start) / 1000).coerceAtLeast(1)
+            lastProgress = "取得済み ${size / 1_000_000}/${if (total > 0) (total / 1_000_000).toString() else "?"}MB" +
+                "（続きから ${have / 1_000_000}MB）・この回 ${(size - have).coerceAtLeast(0) / 1000 / secs}KB/秒"
+        }
+        check(total <= 0 || size == total) { "途中で切れた（$size/$total）" }
+        check(dl.renameTo(done))
     }
 
     /** 入っている版から新しい版までに変わったファイル（GitHub の比較）。取れなければ例外。 */
@@ -462,6 +530,8 @@ class CiBuildResultTool(
             return dir.listFiles()?.filter {
                 // 書きかけ（.part）は 1 時間たてば消す（取得が途中で止まった残り）。
                 (it.name.endsWith(".part") && now - it.lastModified() > 60 * 60_000L) ||
+                    // 成果物の zip の続き取り（art-*）は 1 日たてば消す。
+                    (it.name.startsWith("art-") && now - it.lastModified() > olderThanMs) ||
                     ((it.name.startsWith("ci-") || HELPERS.any { h -> it.name == h.file }) && it.name.endsWith(".apk") && now - it.lastModified() > olderThanMs)
             }
                 ?.count { it.delete() } ?: 0
