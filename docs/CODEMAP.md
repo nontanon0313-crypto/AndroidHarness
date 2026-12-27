@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 828 個・計 181774 行・800 行超 30 個
+ファイル 828 個・計 181800 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -342,7 +342,7 @@
 | app/src/main/java/com/androidharness/app/llm/Llm.kt | 331 | Local servers (Ollama, LM Studio, llama.cpp) need no key, and an empty | class ProviderType, fun ProviderConfig.effectiveApiKey, class ProviderConfig, class ToolSchema, class RequestOptions, interface StreamEvent … |
 | app/src/main/java/com/androidharness/app/llm/ModelCapabilities.kt | 40 | A badge is presentation metadata, never a runtime permission or a promise of working tools. */ | class ModelCapabilities |
 | app/src/main/java/com/androidharness/app/llm/ModelCatalog.kt | 241 | One entry of a provider's model catalog. [reasoning] is a tri-state: | class ModelEntry, fun reasoningCapable, fun visionCapable, object ModelCatalog |
-| app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt | 203 | 使用量の上限などに当たったモデルを、しばらく休ませる（12/16 利用者の決定：1 つが上限なら次へ、無料分を使い回して止まらない）。 | object ModelCooldown |
+| app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt | 229 | 使用量の上限などに当たったモデルを、しばらく休ませる（12/16 利用者の決定：1 つが上限なら次へ、無料分を使い回して止まらない）。 | object ModelCooldown |
 | app/src/main/java/com/androidharness/app/llm/ModelPrices.kt | 160 | Rough list prices ($ per 1M tokens) for common model families, backed by models.dev. */ | object ModelPrices |
 | app/src/main/java/com/androidharness/app/llm/ModelReasoning.kt | 20 | A family-name hint is not a capability reported by this provider. */ | class ModelReasoning |
 | app/src/main/java/com/androidharness/app/llm/ModelsDev.kt | 404 | The models.dev community catalog (https://models.dev, the same feed | object ModelsDev |

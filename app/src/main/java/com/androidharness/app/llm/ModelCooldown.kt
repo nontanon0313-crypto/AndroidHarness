@@ -30,6 +30,7 @@ object ModelCooldown {
         val prevEnd = until[k] ?: 0L
         val len = if (prevEnd > 0 && now0 - prevEnd in 0..15 * 60_000L) maxOf(ms, minOf((lastLen[k] ?: ms) * 2, 24 * 60 * 60_000L)) else ms
         lastLen[k] = len
+        if (ms < PERMANENT_MS) noteShared(providerId, model, now0)
         val t = now0 + len
         until[k] = t
         record("cool", "$providerId|$model")
@@ -39,6 +40,30 @@ object ModelCooldown {
             val kept = p.getString("until", "").orEmpty().lines().filter { l -> l.substringAfterLast('\t').toLongOrNull()?.let { it > now } == true && l.substringBeforeLast('\t') != k }
             p.edit().putString("until", (kept + "$k\t$t").takeLast(500).joinToString("\n")).apply()
         }
+    }
+
+    /**
+     * 12/27 利用者「同じ提供元で同じリソースを使うなら一番適したモデルを選択する方がコストパフォーマンスが良くなる」：
+     * 上限が提供元（キー）でまとめてかかるのか、モデルごとにかかるのかを提供元ごとに数える（振り分けの変え方を決めるための記録だけ）。
+     * ・まとめて：同じ提供元の別のモデルを休ませてから 5 分以内に、このモデルも上限になった（limitShared_<提供元>）
+     * ・モデルごと：同じ提供元の別のモデルが上限で休んでいる間に、このモデルは返事を返した（limitSeparate_<提供元>。休み 1 回につき 1 回だけ数える）
+     */
+    private val lastCoolAt = ConcurrentHashMap<String, Pair<String, Long>>()
+    private val separateCounted = ConcurrentHashMap.newKeySet<String>()
+
+    private fun noteShared(providerId: String, model: String, now: Long) {
+        lastCoolAt[providerId]?.let { (m, at) ->
+            if (m != model && now - at in 0..5 * 60_000L) com.androidharness.app.automation.FeatureUsage.hit("limitShared_$providerId")
+        }
+        lastCoolAt[providerId] = model to now
+    }
+
+    private fun noteSeparate(providerId: String, model: String) {
+        val (m, at) = lastCoolAt[providerId] ?: return
+        if (m == model) return
+        val end = until[key(providerId, m)] ?: return
+        if (end <= System.currentTimeMillis() || end - at >= PERMANENT_MS) return
+        if (separateCounted.add("$providerId|$m|$at")) com.androidharness.app.automation.FeatureUsage.hit("limitSeparate_$providerId")
     }
 
     /** 直らない失敗（キーが無効・有料でしか使えない・道具の呼び出しの形が合わない）のときの休み（30 日＝実質外す）。 */
@@ -111,6 +136,7 @@ object ModelCooldown {
     /** 使えた（返事が来た）。上限の期間の途中なら、周期を測って記録する。 */
     fun succeeded(providerId: String, model: String) {
         loadOnce()
+        noteSeparate(providerId, model)
         val k = key(providerId, model)
         val start = episodeStart.remove(k) ?: return
         val now = System.currentTimeMillis()
