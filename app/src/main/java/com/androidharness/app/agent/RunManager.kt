@@ -1019,6 +1019,8 @@ class RunManager(
                                                         else VerifyRepeat.stop(context, task.id, result.summary())
                                                     if (result.passed) {
                                                         runCatching { com.androidharness.app.automation.CodeVolume.verified(task.id) }
+                                                        // 12/28 フェーズ 13：ファイルの有無だけで合格した作業のファイルが中身の無いものかを数える（記録だけ・判定は変えない）。
+                                                        runCatching { com.androidharness.app.automation.CheckFollowUp.recordShallow(spec.checks.map { it.type to it.path }, CompletionVerifier.workspaceReader(runWorkspace)) }
                                                         repo.setWorkTaskInterruptionReason(task.id, null)
                                                         Blackboard.post(context, task.parentId, "完了：${task.title.take(60)}（確認：${CompletionVerifier.describe(spec).replace("\n", " ").take(100)}）")
                                                         repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_COMPLETED,

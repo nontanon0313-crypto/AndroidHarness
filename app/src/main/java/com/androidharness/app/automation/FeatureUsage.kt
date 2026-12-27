@@ -54,6 +54,11 @@ object FeatureUsage {
     const val VERIFY_MISSING_NOWHERE = "verifyMissingNowhere"
     /** 12/27：file_exists がフォルダを指し、フォルダがあって合格した数。 */
     const val VERIFY_DIR_EXISTS = "verifyDirExists"
+    /** 12/28 フェーズ 13：ファイルの有無だけで合格した作業の数と、そのファイルが空・形が壊れている・中身なしだった数（記録だけ）。 */
+    const val FILE_ONLY_PASS = "fileOnlyPass"
+    const val FILE_ONLY_EMPTY = "fileOnlyEmpty"
+    const val FILE_ONLY_BAD_JSON = "fileOnlyBadJson"
+    const val FILE_ONLY_STUB = "fileOnlyStub"
     const val HANDOFF_SPLIT = "handoffSplit"
     const val READ_OUTPUT_PATTERN = "readToolOutputPattern"
     const val READ_OUTPUT_LINES = "readToolOutputLines"

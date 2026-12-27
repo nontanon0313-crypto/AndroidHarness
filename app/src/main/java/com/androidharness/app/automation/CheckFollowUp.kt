@@ -67,4 +67,45 @@ object CheckFollowUp {
         }
         return n
     }
+
+    /**
+     * 12/28 フェーズ 13「確認の質」子 2 の前の測り：ファイルの有無だけで合格した作業のファイルが、中身の無いもの（ハリボテ）かを
+     * AI を使わず決まった見方で見る（記録だけ・判定は変えない）。返すのは理由（"空"・"形が壊れている"・"中身なし"）か null。
+     * 空＝空白だけ。形が壊れている＝.json が JSON として読めない。中身なし＝コードで、注釈・空行を除いた行が 2 行以下か、
+     * NotImplementedError・「TODO: 実装」のような作りかけの印がある。文書・その他は空だけを見る。
+     */
+    fun shallow(path: String, content: String?): String? {
+        if (content == null) return null
+        if (content.isBlank()) return "空"
+        val ext = path.substringAfterLast('/').substringAfterLast('.', "").lowercase()
+        if (ext == "json") {
+            val ok = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(content) }.isSuccess
+            return if (ok) null else "形が壊れている"
+        }
+        if (fileKind(path) != "コード") return null
+        val lines = content.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("//") }
+        if (lines.size <= 2) return "中身なし"
+        if (lines.any { it.contains("NotImplementedError") || Regex("""(?i)\bTODO\b.*(implement|実装)""").containsMatchIn(it) }) return "中身なし"
+        return null
+    }
+
+    /**
+     * 合格した作業の確認（type と path の組）がファイルの有無だけ（command が無い）なら、fileOnlyPass と、
+     * 確かめたファイルのどれかが [shallow] に当たれば理由ごとに 1 回数える。返すのは当たった理由（無ければ null）。
+     */
+    fun shallowReason(checks: List<Pair<String, String>>, read: (String) -> String?): String? {
+        if (checks.isEmpty() || checks.any { it.first == "command" }) return null
+        val reasons = checks.filter { it.second.isNotBlank() }.mapNotNull { shallow(it.second, read(it.second)) }
+        return listOf("空", "形が壊れている", "中身なし").firstOrNull { it in reasons } ?: ""
+    }
+
+    fun recordShallow(checks: List<Pair<String, String>>, read: (String) -> String?) {
+        val why = shallowReason(checks, read) ?: return
+        FeatureUsage.hit(FeatureUsage.FILE_ONLY_PASS)
+        when (why) {
+            "空" -> FeatureUsage.hit(FeatureUsage.FILE_ONLY_EMPTY)
+            "形が壊れている" -> FeatureUsage.hit(FeatureUsage.FILE_ONLY_BAD_JSON)
+            "中身なし" -> FeatureUsage.hit(FeatureUsage.FILE_ONLY_STUB)
+        }
+    }
 }

@@ -40,4 +40,22 @@ class CheckFollowUpTest {
         val n = CheckFollowUp.byKind(listOf(listOf("a.md", "b.py"), listOf("c.json"), listOf("d.txt"), listOf("tests")))
         assertEquals(mapOf("コード" to 1, "データ" to 1, "文書" to 1, "その他" to 1), n)
     }
+
+    @Test fun findsShallowFilesWithoutAi() {
+        assertEquals("空", CheckFollowUp.shallow("a.md", "  \n"))
+        assertEquals(null, CheckFollowUp.shallow("a.md", "見出し"))
+        assertEquals("形が壊れている", CheckFollowUp.shallow("a.json", "{\"a\": "))
+        assertEquals(null, CheckFollowUp.shallow("a.json", "{\"a\": 1}"))
+        assertEquals("中身なし", CheckFollowUp.shallow("a.py", "# 説明\ndef f():\n    pass\n"))
+        assertEquals("中身なし", CheckFollowUp.shallow("a.py", "import os\ndef f(x):\n    y = x\n    raise NotImplementedError\n"))
+        assertEquals(null, CheckFollowUp.shallow("a.py", "import os\ndef f(x):\n    y = x + 1\n    return y\n"))
+        assertEquals(null, CheckFollowUp.shallow("a.py", null))
+    }
+
+    @Test fun shallowReasonOnlyForFileOnlyChecks() {
+        val files = mapOf("a.py" to "def f():\n    pass\n", "b.md" to "ok")
+        assertEquals(null, CheckFollowUp.shallowReason(listOf("file_exists" to "a.py", "command" to ""), files::get))
+        assertEquals("中身なし", CheckFollowUp.shallowReason(listOf("file_exists" to "a.py", "file_contains" to "b.md"), files::get))
+        assertEquals("", CheckFollowUp.shallowReason(listOf("file_exists" to "b.md"), files::get))
+    }
 }
