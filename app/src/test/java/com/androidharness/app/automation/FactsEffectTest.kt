@@ -26,7 +26,7 @@ class FactsEffectTest {
         assertEquals(100L, gg.tokensPerSuccess())
         val cc = FactsEffect.group(control)
         assertEquals(50.0, cc.successRate(), 0.01)
-        assertEquals(2.0, cc.minutesPerSuccess()!!, 0.01)
+        assertEquals(4.0, cc.minutesPerSuccess()!!, 0.01)  // 失敗した回の分も含めて成功 1 件で割る
     }
 
     @Test fun emptyGroupHasNoPerSuccessValues() {
