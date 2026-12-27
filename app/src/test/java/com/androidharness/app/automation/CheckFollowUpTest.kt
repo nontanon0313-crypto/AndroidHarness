@@ -31,4 +31,13 @@ class CheckFollowUpTest {
         assertEquals(1, other.n)
         assertEquals(0, other.remade) // 完了より前に作られた同じ題名は作り直しに数えない
     }
+
+    @Test fun classifiesFileOnlyChecksByKind() {
+        assertEquals("コード", CheckFollowUp.fileKind("sim/world.py"))
+        assertEquals("データ", CheckFollowUp.fileKind("agents.json"))
+        assertEquals("文書", CheckFollowUp.fileKind("docs/README.md"))
+        assertEquals("その他", CheckFollowUp.fileKind("memory"))
+        val n = CheckFollowUp.byKind(listOf(listOf("a.md", "b.py"), listOf("c.json"), listOf("d.txt"), listOf("tests")))
+        assertEquals(mapOf("コード" to 1, "データ" to 1, "文書" to 1, "その他" to 1), n)
+    }
 }

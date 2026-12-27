@@ -209,6 +209,11 @@ object Evaluation {
                 val done = specs.associate { (id, sp) -> val k = sp.checks.map { it.type }.toSet(); id to (k.isNotEmpty() && k.all { it.contains("file", true) || it.contains("exists", true) }) }
                 val (fo, other) = CheckFollowUp.compare(done, tasks.map { CheckFollowUp.T(it.id, it.title, it.progressState, it.createdAt, it.completedAt, it.dependsOn) },
                     com.androidharness.app.data.WorkTimelineRepository.TASK_STATE_FAILED)
+                // 12/28 フェーズ 13「確認の質」子 1：ファイルの有無だけで完了した作業を、確かめたファイルの種類で数える（記録だけ）。
+                put("fileOnlyByKind", buildJsonObject {
+                    CheckFollowUp.byKind(specs.filter { (id, _) -> done[id] == true }.map { (_, sp) -> sp.checks.map { it.path } })
+                        .forEach { (k, v) -> put(k, v) }
+                })
                 put("followUp", buildJsonObject {
                     for ((name, g) in listOf("fileOnly" to fo, "other" to other)) put(name, buildJsonObject {
                         put("n", g.n); put("remade", g.remade); put("remadeRate", g.rate(g.remade, g.n)); put("remadeFailed", g.remadeFailed)

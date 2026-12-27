@@ -39,4 +39,32 @@ object CheckFollowUp {
         }
         return group(true) to group(false)
     }
+
+    /**
+     * 12/28 フェーズ 13「確認の質」子 1：ファイルの有無だけの確認で完了した作業を、確かめたファイルの種類で分ける（記録だけ）。
+     * コードのファイル（中身を動かして確かめられる）が多ければ、決まった軽い確認（構文の確認など）を足す価値がある。
+     * 1 件の作業に種類が混ざるときは コード＞データ＞文書＞その他 の順で 1 つに決める。拡張子の無いもの・フォルダは「その他」。
+     */
+    fun fileKind(path: String): String {
+        val ext = path.substringAfterLast('/').substringAfterLast('.', "").lowercase()
+        return when (ext) {
+            "py", "sh", "kt", "kts", "java", "js", "ts", "mjs", "rb", "go", "rs", "c", "cpp", "h", "php", "lua", "pl" -> "コード"
+            "json", "yaml", "yml", "csv", "toml", "xml", "ini", "cfg", "tsv", "jsonl" -> "データ"
+            "md", "txt", "log", "html", "rst" -> "文書"
+            else -> "その他"
+        }
+    }
+
+    private val kindOrder = listOf("コード", "データ", "文書", "その他")
+
+    /** paths：作業ごとの確かめたファイルの一覧。返すのは種類ごとの作業の数（4 種類すべて、0 も出す）。 */
+    fun byKind(paths: List<List<String>>): Map<String, Int> {
+        val n = kindOrder.associateWith { 0 }.toMutableMap()
+        for (ps in paths) {
+            val kinds = ps.map { fileKind(it) }.toSet()
+            val k = kindOrder.firstOrNull { it in kinds } ?: "その他"
+            n[k] = n.getValue(k) + 1
+        }
+        return n
+    }
 }
