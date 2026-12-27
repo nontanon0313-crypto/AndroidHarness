@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 825 個・計 181611 行・800 行超 30 個
+ファイル 825 個・計 181624 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -262,7 +262,7 @@
 | app/src/main/java/com/androidharness/app/data/env/DhizukuManager.kt | 160 | Device Owner is its own permission domain; it is never selected as an ADB/root fallback. */ | class DhizukuStatus, class DhizukuConnection, interface DeviceOwnerApi, class AndroidDeviceOwnerApi, class DhizukuManager internal constructor |
 | app/src/main/java/com/androidharness/app/data/env/GitHubProvision.kt | 116 | GitHub auth that survives toolchain reinstalls (stress-test C1/C2/M6). | object GitHubProvision |
 | app/src/main/java/com/androidharness/app/data/env/HarnessUserService.kt | 527 | The IHarnessService implementation. Shizuku's server loads this class into | class HarnessUserService |
-| app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt | 2105 ⚠ | Parses the Debian Packages index served by the Termux repository. */ | class PkgMeta, object PackageIndex, object TermuxLinkRewrite, object TermuxShebangs, object TermuxShellPath, interface EnvState … |
+| app/src/main/java/com/androidharness/app/data/env/LinuxEnvironment.kt | 2118 ⚠ | 道具一式の固め直しを今いくつが書いているか（重なりの記録用）。 */ | class PkgMeta, object PackageIndex, object TermuxLinkRewrite, object TermuxShebangs, object TermuxShellPath, interface EnvState … |
 | app/src/main/java/com/androidharness/app/data/env/LocaleCommand.kt | 56 | Minimal locale inspection for the Android toolchain; does not install locale data. */ | object LocaleCommand |
 | app/src/main/java/com/androidharness/app/data/env/PackageInstallStatus.kt | 15 | A snapshot of one install request, including its dependency closure. Never implies tool success. */ | class PackageInstallStatus, class PackageInstallPhase |
 | app/src/main/java/com/androidharness/app/data/env/PackageMirrors.kt | 88 | Where Termux packages come from. The package index (with every file's SHA-256) is always read | object PackageMirrors |

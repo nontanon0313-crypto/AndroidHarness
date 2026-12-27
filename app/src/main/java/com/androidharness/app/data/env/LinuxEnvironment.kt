@@ -24,6 +24,9 @@ import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
+/** 道具一式の固め直しを今いくつが書いているか（重なりの記録用）。 */
+private val stagingWriters = java.util.concurrent.atomic.AtomicInteger(0)
+
 data class PkgMeta(
     val name: String,
     val version: String,
@@ -1526,6 +1529,12 @@ class LinuxEnvironmentManager(
                 markerLines.getOrNull(0) == hash &&
                 markerLines.getOrNull(1) == fileSha256(stagingTar)
             ) return
+            // 12/27 12:32 定期点検：確認用アプリの準備が「sha256 mismatch」で落ちた（登録簿・調査中）。固め直しの回数・重なり・時間を数え、
+            // 渡している途中で別の呼び出しが固め直したのかを確かめる（動作は変えない）。
+            val overlapping = stagingWriters.getAndIncrement() > 0
+            val stageStart = System.currentTimeMillis()
+            com.androidharness.app.automation.FeatureUsage.hit(if (overlapping) "envRestageOverlap" else "envRestage")
+            try {
             stagingDir.mkdirs()
             // Bug 1 fix: ship the CA bundle next to the tarball. The staging
             // dir lives on shared storage where the shell uid can read it, so
@@ -1555,6 +1564,10 @@ class LinuxEnvironmentManager(
             val contentHash = digest.digest().joinToString("") { b -> "%02x".format(b) }
             check(tmp.renameTo(stagingTar)) { "Could not replace the staged shell-tier tarball." }
             stagingMarker.writeText("$hash\n$contentHash")
+            } finally {
+                stagingWriters.decrementAndGet()
+                com.androidharness.app.automation.FeatureUsage.time("envRestageTime", System.currentTimeMillis() - stageStart)
+            }
         } catch (e: Exception) {
             // A silent failure here deploys a STALE tarball on the next
             // ensureTmpPrefix (it only compares hashes, not content). Auth
