@@ -78,6 +78,19 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 .iss{list-style:none;margin:0;padding:0}.iss li{padding:10px 0;border-top:1px solid light-dark(#e3e5e9,#2c3036)}.iss li:first-child{border-top:0}
 .iss .t{font-weight:600}.iss .a{font-size:14px;margin-top:2px}.iss .j{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px;color:#fff}
 .iss .ev{font-size:13px;color:var(--sub)}
+/* 12/28 利用者「文字が被って表示される箇所が沢山ある」：狭い画面でも重ならないようにする */
+.cnts{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))!important}
+.cnts b,.cnts span{white-space:normal!important;overflow-wrap:anywhere}
+.gname{overflow-wrap:anywhere;word-break:break-word}
+.tabs2 a{flex:1 0 auto;padding:10px 8px}
+section,h2,h3{scroll-margin-top:72px}
+td,th{overflow-wrap:anywhere}
+body{overflow-wrap:anywhere}
+.big{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+.big div,.kv div{min-width:0;overflow:hidden}
+.big b{font-size:clamp(22px,7vw,34px);white-space:nowrap;overflow-wrap:normal}
+.kv{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+.kv b{overflow-wrap:anywhere}
 </style></head><body><main>
 <div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
 <nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
@@ -86,14 +99,15 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <div class="gl" id="glance"><section><h2>作業効率（日ごと）</h2><div id="g-eff"><p class="small">読み込み中…</p></div></section>
 <section><h2>端末の作業の進み具合</h2><div id="g-dev"><p class="small">読み込み中…</p></div></section>
 <section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
-<section id="g-why-s"><h2 style="margin:0 0 6px;font-size:17px">1 回目で落ちる理由（直近 24 時間）</h2><div id="g-why"><p class="small">読み込み中…</p></div></section>
-<section id="g-iss-s"><h2 style="margin:0 0 6px;font-size:17px">定期確認で見つかった課題（反省と改善案・効果の判定）</h2><ul class="iss" id="g-iss"><li class="small">読み込み中…</li></ul><p class="small" id="g-iss-more"></p></section>
 <section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
 <div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
-<section><h2>現在の作業（開発）</h2><div id="r-now"></div></section>
-<section><h2>最近の改修（自動で更新）</h2><p class="small" id="r-upd"></p><div id="r-recent"></div></section>
 <section><div class="ghead"><h2>タスクスケジュール</h2><div class="seg" id="r-scale"><button type="button" data-s="day" aria-pressed="false">1日</button><button type="button" data-s="week" aria-pressed="true">1週</button><button type="button" data-s="month" aria-pressed="false">1ヶ月</button></div><button type="button" class="tonow" id="r-tonow">現在に移動</button></div>
 <div class="legend" id="r-legend"></div><div class="gantt" id="r-gantt"></div><p class="small" id="r-note"></p></section>
+<section id="g-why-s"><h2 style="margin:0 0 6px;font-size:17px">1 回目で落ちる理由（直近 24 時間）</h2><div id="g-why"><p class="small">読み込み中…</p></div></section>
+<section id="g-iss-s"><h2 style="margin:0 0 6px;font-size:17px">定期確認で見つかった課題（反省と改善案・効果の判定）</h2><ul class="iss" id="g-iss"><li class="small">読み込み中…</li></ul><p class="small" id="g-iss-more"></p></section>
+<section><h2>現在の作業（開発）</h2><div id="r-now"></div></section>
+<section><h2>最近の改修（自動で更新）</h2><p class="small" id="r-upd"></p><div id="r-recent"></div></section>
+
 <div class="two"><section><h2>遅延・停滞のあるタスク <span id="r-stall-n" class="cnt"></span></h2><div id="r-stall"></div></section>
 <section><h2>次に実施するタスク</h2><div id="r-next"></div></section></div>
 <p class="small">このタブは開発（Claude が進めている改修）の予定と実績です。端末のハーネスが自分で進めている作業は「端末の作業」タブと、アプリの「進捗」画面にあります。</p>
@@ -102,6 +116,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{white-space:nowrap;v
 <div class="panel" id="p-eval"><section id="eval"><h2>評価（成果・効率・判断）</h2>
 <div class="tabs" id="win"></div>
 <p class="small" id="ev-meta"></p>
+<h3>見解（数字から自動で書く）</h3><ul class="iss" id="ev-view"></ul>
 <h3>評価項目の状態（直近 7 日の件数で判定）</h3><div class="scroll"><table id="ev-cov"></table></div>
 <h3>総合成果</h3><div class="kv" id="ev-out"></div>
 <h3>生産性</h3><div class="kv" id="ev-prod"></div>
@@ -146,6 +161,22 @@ let EV=null,WIN='24h';
 const fm=m=>{if(!m)return'－';const v=m.v;return (v===null||v===undefined)?'－':(typeof v==='number'?v.toLocaleString('ja-JP'):esc(v))+(m.u&&m.u!=='%'?' '+esc(m.u):m.u==='%'?'%':'')};
 const kb=m=>m?`<span class="k">${esc(m.k)}${m.n!=null?' n='+m.n:''}</span>`:'';
 const tiles=(id,arr)=>{$(id).innerHTML=arr.map(([l,m])=>`<div><b>${fm(m)}</b><span>${esc(l)}${kb(m)}</span></div>`).join('')};
+/* 12/28 利用者「評価タブは数字だけ書いてあっても意味がわからない。見解まで書くべき」：数字から決まった規則で見解を書く（AI は使わない）。 */
+function evView(w){const V=m=>m&&m.v!=null?m.v:null,N=m=>m&&m.n!=null?m.n:null,f1=x=>Math.round(x*10)/10,out=[];
+  const o=w.outcome||{},p=w.productivity||{},g=w.guards||{},le=w.learning||{},rt=w.retries||{};
+  const sr=V(o.successRate),fp=V(o.firstPassRate),ap=(rt.attemptsToPass||[]).filter(x=>!/6/.test(x.k));
+  if(sr!=null&&fp!=null){const a1=ap[0],last=ap[ap.length-1];
+    out.push(`<b>成果</b>：成功率 ${sr}%（${N(o.successRate)} 件）。最初の確認でそのまま合格したのは ${fp}%${a1?`。確認に落ちても同じ実行の中で直した分を含めると、1 回目の実行で ${a1.rate}% が合格し、${ap.length} 回目までに ${last.cumulative}% が合格`:''}。${last&&last.cumulative<95?`残りの約 ${f1(100-last.cumulative)}% は、同じ不合格の繰り返しなどで打ち切られて合格しないまま終わっている。`:''}`)}
+  if(o.level4PurposeConfirmed&&o.level4PurposeConfirmed.v==null)out.push('<b>目的の達成</b>：作業が利用者の目的まで満たしたかは、まだ確かめていない（未評価。予定表フェーズ 13 で中期目標の完了確認の結果を下の作業に返して数える）。');
+  const tpv=V(p.tokensPerVerified),tf=V(p.tokensOnFailures),tt=V(o.tokensTotal)||V(p.tokensTotal),ws=V(p.wasteRate);
+  if(tpv!=null)out.push(`<b>生産性</b>：検証に合格した作業 1 件に平均 ${Math.round(tpv/1000)}k トークン${ws!=null?`。合格に結びつかなかった分（無駄の割合）は ${ws}%`:''}${tf!=null?`、失敗で終わった作業に ${Math.round(tf/1e6*10)/10}M トークン`:''}。`);
+  const b100=V(g.per100Calls),rec=V(g.recoveredRate),top=(g.topReasons||[])[0];
+  if(b100!=null)out.push(`<b>禁止操作</b>：呼び出し 100 回に ${b100} 回。${top?`一番多いのは「${top.kind==='FILE_LOCK'?'同じファイルを別の作業が編集中':esc(top.kind)}」（${top.count} 回）で、作業の分け方でファイルが重なっていることが主な原因。`:''}${rec!=null?`断られた後に正しい手段へ移れたのは ${rec}%。`:''}`);
+  const wm=V(le.recurredWithMemory),wo=V(le.recurredWithoutMemory);
+  if(wm!=null&&wo!=null)out.push(`<b>失敗からの学習</b>：前と同じ原因の失敗が、記憶を渡したとき ${wm}%・渡さなかったとき ${wo}% で起きた。${wm<wo-1?'記憶が再発を減らしている。':wm>wo+1?'記憶を渡しても再発が減っておらず、渡す記憶の選び方を見直す必要がある。':'差は小さく、記憶の効き目はまだ確かめられていない。'}`);
+  const fe=o.factsEffect;if(fe&&fe.given&&fe.control&&fe.given.firstPassRate!=null&&fe.control.firstPassRate!=null){const d=f1(fe.given.firstPassRate-fe.control.firstPassRate);
+    out.push(`<b>確定した事実を渡す試し</b>：渡した作業の初回合格 ${fe.given.firstPassRate}%（${fe.given.n} 件）・渡さなかった作業 ${fe.control.firstPassRate}%（${fe.control.n} 件）。${Math.abs(d)<3?'差は小さく、効き目はまだ言えない。':d>0?`渡した方が ${d} ポイント高い。`:`渡した方が ${-d} ポイント低く、渡し方を見直す。`}`)}
+  return out.length?out:['<span class="small">見解を書けるだけの数字がまだありません（未評価）</span>']}
 function drawEval(){
   if(!EV)return; const w=EV.windows[WIN]; if(!w)return;
   $('win').innerHTML=[['24h','24時間'],['3d','3日'],['7d','7日'],['30d','30日'],['all','全期間']].map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${k===WIN}">${l}</button>`).join('');
@@ -171,6 +202,7 @@ function drawEval(){
   $('ev-facts-note').textContent=fe&&fe.since?`対象：${new Date(fe.since).toLocaleString('ja-JP')} より後に作られた作業。対照群は作業の id で決まり、確定した事実を渡さない。`:'';
   const its=im.items||[];
   $('ev-imp').innerHTML='<tr><th>改善の作業</th><th>初回合格 前→後</th><th>成功1件のトークン 前→後</th><th>副作用</th></tr>'+(its.length?its.map(x=>`<tr><td class="wrap">${esc(x.title)}</td><td>${fm(x.firstPassBefore)} → ${fm(x.firstPassAfter)}</td><td>${fm(x.tokensPerSuccessBefore)} → ${fm(x.tokensPerSuccessAfter)}</td><td>${esc(x.sideEffect)}</td></tr>`).join(''):`<tr><td colspan="4" class="small">この期間に完了した改善の作業はありません（見つけた ${fm(im.found)}・完了 ${fm(im.done)}）</td></tr>`);
+  try{$('ev-view').innerHTML=evView(w).map(x=>`<li>${x}</li>`).join('')}catch(e){$('ev-view').innerHTML='<li class="small">見解を作れませんでした</li>'}
   const tr=g.topReasons||[]; $('ev-reasons').innerHTML=tr.length?tr.map(r=>`<li>${esc(r.kind)}：${esc(r.reason)}（${r.count} 回・${r.tasks} 作業）</li>`).join(''):'<li class="small">なし</li>';
   tiles('ev-auto',[['利用者なしで完遂',a.completedWithoutHuman],['自律完遂率',a.autonomousRate],['自分で見つけた作業',a.selfDiscovered],['そのうち解決',a.selfDiscoveredSolved],['解決済みになった誤り',a.recoveredFailures]]);
   tiles('ev-multi',[['実行時間の合計',pa.runMinutesTotal],['実際の経過時間',pa.wallMinutes],['並列の倍率',pa.parallelFactor],['依存の破り',pa.dependencyViolations],['並列化の追加コスト',pa.extraCost],['平均の同時実行',mt.avgConcurrency],['最大の同時実行',mt.maxConcurrency],['同じファイルの衝突',mt.fileConflicts],['重複として断った候補',mt.duplicatesRejected],['並列化による時間短縮（推定）',pa.speedupEstimate||mt.speedup]]);
@@ -243,8 +275,8 @@ async function drawGlance(){let d;try{d=await (await fetch('results/latest.json?
   const b=(d.bench||[])[0],bp=(d.bench||[])[1];
   const ap=((((d.evaluation||{}).windows||{})['24h']||{}).retries||{}).attemptsToPass||[];
   $('g-eff').innerHTML=(t?rows.map(([l,k,up,u])=>`<div class="row"><div class="lab">${l}<br>${trendD(k,up,u)}</div>${spark(col(k),up)}</div>`).join(''):'<p class="small">まだ記録がありません</p>')+
-    (ap.length?`<div class="lab" style="margin-top:10px">何回目の実行で合格したか（直近 24 時間）</div><table class="small" style="width:100%;border-collapse:collapse"><tr><th style="text-align:left">回</th><th>進んだ作業</th><th>その回で合格</th><th>その回の合格率</th><th>累計の合格率</th></tr>`+
-      ap.map(x=>`<tr><td>${esc(x.k)}</td><td style="text-align:center">${x.reached}</td><td style="text-align:center">${x.passed}</td><td style="text-align:center">${x.rate}%</td><td style="text-align:center">${x.cumulative}%</td></tr>`).join('')+'</table>':'')+
+    (ap.length?`<div class="lab" style="margin-top:10px">何回目の実行で合格したか（直近 24 時間）</div><table class="small" style="width:100%;border-collapse:collapse"><tr><th style="text-align:left">回</th><th>進んだ作業</th><th>その回で合格</th><th>打ち切り</th><th>その回の合格率</th><th>累計の合格率</th></tr>`+
+      ap.filter(x=>!/6/.test(x.k)).map(x=>`<tr><td>${esc(x.k)}</td><td style="text-align:center">${x.reached}</td><td style="text-align:center">${x.passed}</td><td style="text-align:center">${x.stopped??'－'}</td><td style="text-align:center">${x.rate}%</td><td style="text-align:center">${x.cumulative}%</td></tr>`).join('')+'</table><p class="small">1 回の実行には、確認に落ちて同じ実行の中で直した分を含みます。上の「1 回目で合格する割合」は、最初の確認でそのまま合格した割合なので低く出ます。打ち切り＝その回の後に失敗・却下で終わった作業（同じ不合格の繰り返し・再開が続けて完了しないなどで止めた）。累計の合格率の分母は決着した作業（完了・失敗・却下）。</p>':'')+
     (b?`<div class="row"><div class="lab">定期評価（同じ問題）<br><b>${b.passed}/${b.problems} 合格</b>・1 回目で ${b.firstPass}・${Math.round(b.tokens/1000)}k トークン・平均 ${b.minutesToPassAvg} 分${bp?` <span class="small">（前回 ${bp.passed}/${bp.problems}・${Math.round(bp.tokens/1000)}k・${bp.minutesToPassAvg} 分）</span>`:''}</div></div>`:'')+
     `<p class="small">数字は終わった日の値。矢印は直近 ${days.length} 日の傾き（前日との比較ではない）。線は日ごとの値。</p>`;
   const mids=(d.goals||[]).filter(x=>x.startsWith('GOAL_MID ')),md=mids.filter(x=>x.split(' ')[2]==='完了').length;
