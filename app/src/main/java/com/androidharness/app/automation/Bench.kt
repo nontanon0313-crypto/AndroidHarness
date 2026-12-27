@@ -189,7 +189,10 @@ object Bench {
     suspend fun maybeScheduleMulti(context: Context, now: Long = System.currentTimeMillis()) {
         val app = context.applicationContext as HarnessApp
         val dao = app.container.dao
-        if (dao.getAllWorkTasks().any { it.id.startsWith(PREFIX) && it.progressState !in FINISHED }) return
+        if (dao.getAllWorkTasks().any { it.id.startsWith(PREFIX) && it.progressState !in FINISHED }) {
+            runCatching { reassignStuck(context, now) }
+            return
+        }
         val p = prefs(context)
         if (now - p.getLong("last_multi", 0L) < MULTI_EVERY_MS || dao.getWorkTask(PARENT_ID) == null) return
         val s = app.container.settings.settings.first()
@@ -223,6 +226,53 @@ object Bench {
         force.putLong("last_multi", now).putString("runs", runs.joinToString(",")).putString("multi_models_$run", picks.joinToString(",") { "${it.first}|${it.second}" }).apply()
         ResumptionWorker.scheduleNow(context)
     }
+
+    /**
+     * 12/28：多モデルの回で、決めたモデルが休み中のまま回の作成から [STUCK_MS] たち、その番の問題が 1 つも終わっていなければ、
+     * その番（bench/<回>-<i>/）の残りを、この回で使っていない提供元の休んでいないモデルに替える。
+     * 12/28 00:30 の回は 1 番目のモデルが 9 時間休みになり、回が 6 時間終わらず比べる数字が止まった。
+     * 番の途中で混ざらないよう、1 つでも終わった番は替えない。替えたら multi_models_<回> も書き換え、featureUsage の benchReassign に数える。
+     */
+    suspend fun reassignStuck(context: Context, now: Long = System.currentTimeMillis()) {
+        val app = context.applicationContext as HarnessApp
+        val dao = app.container.dao
+        val p = prefs(context)
+        val run = p.getString("runs", "").orEmpty().split(',').lastOrNull { it.startsWith("m") }?.substringBefore(':') ?: return
+        val picks = p.getString("multi_models_$run", "").orEmpty().split(',').filter { it.isNotBlank() }.toMutableList()
+        if (picks.isEmpty()) return
+        val tasks = dao.getAllWorkTasks().filter { it.id.startsWith("$PREFIX$run-") }
+        val started = tasks.minOfOrNull { it.createdAt } ?: return
+        if (now - started < STUCK_MS) return
+        val s = app.container.settings.settings.first()
+        val configs = app.container.providers.providers.first()
+        val edit = p.edit()
+        var changed = false
+        for ((i, pm) in picks.withIndex()) {
+            val pid = pm.substringBefore('|'); val model = pm.substringAfter('|')
+            if (!com.androidharness.app.llm.ModelCooldown.isCooling(pid, model)) continue
+            val mine = tasks.filter { it.id.endsWith("-$i") }
+            if (mine.isEmpty() || mine.any { it.progressState in FINISHED }) continue
+            val used = picks.map { it.substringBefore('|') }.toSet()
+            val next = usableOrder(app, s, configs).firstOrNull { it.first !in used } ?: continue
+            val v = "${next.first}|${next.second}"
+            for (t in mine) edit.putString("force_${t.id}", v)
+            picks[i] = v; changed = true
+            FeatureUsage.hit("benchReassign", now)
+        }
+        if (changed) edit.putString("multi_models_$run", picks.joinToString(",")).apply()
+    }
+
+    private const val STUCK_MS = 3 * 60 * 60_000L
+
+    /** 選ばれているモデル→切り替え先の順で、有効・キーあり・休んでいないもの（提供元|モデル）。 */
+    private fun usableOrder(app: HarnessApp, s: com.androidharness.app.data.AppSettings,
+                            configs: List<com.androidharness.app.llm.ProviderConfig>): List<Pair<String, String>> =
+        (listOfNotNull(s.activeProviderId?.let { a -> s.activeModel?.let { a to it } }) + s.fallbackPolicy.targets.map { it.providerId to it.model }).distinct()
+            .filter { (pid, model) ->
+                configs.any { it.id == pid && it.enabled } &&
+                    (pid == com.androidharness.app.llm.HarnessProvider.ID || !app.container.providers.apiKey(pid).isNullOrBlank()) &&
+                    !com.androidharness.app.llm.ModelCooldown.isCooling(pid, model)
+            }
 
     /** 多モデルの回の問題なら、決めたモデル（提供元|モデル）を返す。作られて 12 時間たったら決めない（休み続けるモデルで止まらないよう）。 */
     fun forcedModel(context: Context, task: WorkTaskEntity, now: Long = System.currentTimeMillis()): Pair<String, String>? {
