@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 824 個・計 181518 行・800 行超 30 個
+ファイル 825 個・計 181560 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -30,6 +30,7 @@
 | app/src/main/java/com/androidharness/app/agent/ContextOverflow.kt | 121 | Reads a provider's "the request is too long for this model" error. Gateways | object ContextOverflow, class ContextBudget |
 | app/src/main/java/com/androidharness/app/agent/CustomReasoning.kt | 81 | Custom vocabulary belongs to one connection and model, never to an unrelated fallback. */ | class CustomReasoningConfig, object CustomReasoning |
 | app/src/main/java/com/androidharness/app/agent/Definitions.kt | 154 | 12/26 フェーズ 8 段階 3 の子 1（DETERMINISTIC_PLAN.md「定義の登録簿と名称からの直結」）。 | object Definitions |
+| app/src/main/java/com/androidharness/app/agent/FactsMismatch.kt | 38 | 完了した回で返事を調べた回数（区切りあり・対照群）。 */ | object FactsMismatch |
 | app/src/main/java/com/androidharness/app/agent/FileLocks.kt | 43 | マルチタスクの競合防止（追加課題 E）：同じ作業場所の同じファイルを、別の会話（作業）が同時に書き換えないようにする。 | object FileLocks |
 | app/src/main/java/com/androidharness/app/agent/GrantPersistence.kt | 71 | Where "Always" approvals live between runs: workspace path to the keys approved there. */ | interface GrantPersistence, class PrefsGrantPersistence, object GrantPolicy |
 | app/src/main/java/com/androidharness/app/agent/GuardEvents.kt | 74 | 評価基盤（12/22）：禁止操作・無駄な試行の記録。 | object GuardEvents |
@@ -62,7 +63,7 @@
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
-| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2203 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2207 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
 | app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
 | app/src/main/java/com/androidharness/app/agent/SideQuestions.kt | 185 | The exact request the main loop last sent for a chat. A side question | class SideContext, class SideContexts, class SideTurn, interface SideEvent, object SideQuestion |

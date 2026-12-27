@@ -811,6 +811,10 @@ class RunManager(
                 val usage = budget.usage()
                 val cancelled = live.value.cancelled
                 if (taskId != null && !cancelled) runCatching { budget.noteRunEnd(completed, budget.runTokens()) }
+                // 12/27 段階 4 子 3（記録だけ）：最後の返事の日付が今の年と食い違うかを、区切りあり・対照群に分けて数える。
+                if (taskId != null && completed) runCatching {
+                    FactsMismatch.record(taskId, sessions.messages(sid).lastOrNull { it.role == Role.ASSISTANT }?.text, System.currentTimeMillis())
+                }
                 if (record.initialPromptId.startsWith("telegram-")) runCatching {
                     remoteCompletions.save(RunCompletion(record.initialPromptId, sid, turnId, completed, cancelled,
                         if (completed || cancelled) null else controls.flow(sid).value.reason ?: live.value.error ?: "Task interrupted"))
