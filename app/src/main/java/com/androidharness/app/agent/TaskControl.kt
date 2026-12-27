@@ -129,6 +129,8 @@ class TaskBudget(
     private var cost: Double,
     private val priorMs: Long,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    /** 12/27 フェーズ 12：作業の指示の文（範囲の外への書き込みを数えるためだけに使う。記録だけ）。 */
+    val scopeText: String = "",
 ) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<TaskBudget> {
         const val TOKEN_LIMIT = "Token limit reached"

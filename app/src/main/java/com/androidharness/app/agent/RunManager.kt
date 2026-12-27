@@ -617,7 +617,7 @@ class RunManager(
             elapsedMs = if (resume || subagentContinuation) it.elapsedMs else 0,
             autoContinueAttempts = if (resume) it.autoContinueAttempts else 0,
         ) }
-        val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs)
+        val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs, scopeText = record.initialPrompt)
         synchronized(lock) {
             turnIds[sid] = turnId
             // Confirm everything means every action asks, so saved approvals stay out of those runs.

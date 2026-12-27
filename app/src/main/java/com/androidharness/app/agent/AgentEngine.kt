@@ -2617,6 +2617,14 @@ class AgentEngine(
                 json.parseToJsonElement(call.argumentsJson).jsonObject["content"]?.jsonPrimitive?.contentOrNull
             }.getOrNull()?.let { WrittenFileSize.record(it) }
         }
+        // 12/27 フェーズ 12：指示に名前の無いファイルへの書き込み（寄り道・大胆な共通コードの書き換えの目印。記録だけ）。
+        if ((call.name == "write_file" || call.name == "edit_file") && taskId != null && result.ok) {
+            runCatching {
+                json.parseToJsonElement(call.argumentsJson).jsonObject["path"]?.jsonPrimitive?.contentOrNull
+            }.getOrNull()?.let { path ->
+                OutOfScopeWrite.record(taskId, call.name, path, kotlin.coroutines.coroutineContext[TaskBudget]?.scopeText.orEmpty())
+            }
+        }
         kotlin.coroutines.coroutineContext[TaskBudget]?.addTool(System.currentTimeMillis() - toolStartedAt)
         if (taskExecutionId != null && !recorded) {
             recorded = true
