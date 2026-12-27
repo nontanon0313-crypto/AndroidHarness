@@ -1358,6 +1358,9 @@ class LinuxEnvironmentManager(
         // the whole tier looks broken instead of degraded.
         if (File(prefix, "lib/libtermux-exec-ld-preload.so").exists()) {
             put("LD_PRELOAD", "$tmpPrefix/lib/libtermux-exec-ld-preload.so")
+            // 実行用・確認用アプリへ渡すとき（tmpBase がそのアプリの filesDir）は、判定側と同じく
+            // termux-exec に自分のアプリの場所を教える。無いと入れ子の exec が W^X で Permission denied。
+            putAll(AppTierExecEnv.vars(tmpBase))
         }
         put("TERMUX__PREFIX", tmpPrefix)
         put("TERM", "xterm-256color")
