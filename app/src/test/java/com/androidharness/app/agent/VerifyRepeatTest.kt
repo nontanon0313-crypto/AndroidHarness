@@ -27,4 +27,12 @@ class VerifyRepeatTest {
         val big = "不合格: コマンド「bash scripts/ci_analyze.sh」（コマンドが失敗しました: 作業場所の写しに失敗しました: 作業場所が大きすぎます（2000 ファイル・64MB まで）。多いもの: push-repo=240件/34MB）"
         assertEquals(true, VerifyRepeat.infraUnavailable(big))
     }
+
+    @Test fun progressComparesFailCounts() {
+        assertEquals(2, VerifyRepeat.failCount("合格: a / 不合格: b / 不合格: c"))
+        assertEquals("first", VerifyRepeat.progressKind(null, 2))
+        assertEquals("fewer", VerifyRepeat.progressKind(3, 1))
+        assertEquals("same", VerifyRepeat.progressKind(2, 2))
+        assertEquals("more", VerifyRepeat.progressKind(1, 2))
+    }
 }

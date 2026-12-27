@@ -81,6 +81,10 @@ object FeatureUsage {
     const val ORPHAN_REFUND = "orphanRefund"
     // 返答の繰り返しの打ち切りで再開の回数を返した回（12/26 22:32・同じ作業で 2 回まで）
     const val LOOP_REFUND = "loopRefund"
+    // 確認の不合格が続くとき、前の不合格と比べて不合格の数が減った・同じ・増えた回（12/27 22:32・記録だけ）
+    const val VERIFY_FAIL_FEWER = "verifyFailFewer"
+    const val VERIFY_FAIL_SAME_COUNT = "verifyFailSameCount"
+    const val VERIFY_FAIL_MORE = "verifyFailMore"
     // 打ち切りで終わった回のモデルの決まり方（12/25 14:40：始めでは後回しにしているのに打ち切りが 1 つのモデルに偏る）
     const val LOOP_STOP_SWITCHED_MODEL = "loopStopSwitchedModel"
     const val LOOP_STOP_START_MODEL_FOLLOW_UP = "loopStopStartModelFollowUp"

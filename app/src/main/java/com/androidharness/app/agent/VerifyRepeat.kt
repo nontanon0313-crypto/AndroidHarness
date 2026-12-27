@@ -51,5 +51,30 @@ object VerifyRepeat {
         else -> null
     }
 
-    fun clear(c: Context, taskId: String) { prefs(c).edit().remove("fp_$taskId").remove("n_$taskId").apply() }
+    /**
+     * 12/27 22:32 定期点検：打ち切り「再開が 3 回完了しなかった」の 24h の 5 作業・625 分は、すべて最後の止まり方が確認に不合格。
+     * 同じ不合格が続けば [stop] で打ち切るので、これは不合格の中身が毎回変わる作業。前の不合格より不合格の数が減った
+     * （進んでいる）のか、変わらない・増えたのかが記録に無く、進んでいる回に再開の回数を返すべきかを決められない。
+     * 不合格の数（「不合格:」の数）を前回と比べて数えるだけ（判定・打ち切り・再開の回数は変えない）。
+     */
+    fun failCount(summary: String): Int = Regex("不合格:").findAll(summary).count()
+
+    /** 前回の不合格の数 [prev]（無ければ null）と今回 [now] から、減った・同じ・増えた・初回を返す（試験用の純粋な判定）。 */
+    fun progressKind(prev: Int?, now: Int): String = when {
+        prev == null -> "first"
+        now < prev -> "fewer"
+        now == prev -> "same"
+        else -> "more"
+    }
+
+    /** 不合格のたびに 1 回呼ぶ。前回と比べた種類を返し、今回の数を残す。 */
+    fun progress(c: Context, taskId: String, summary: String): String {
+        val p = prefs(c)
+        val prev = if (p.contains("f_$taskId")) p.getInt("f_$taskId", 0) else null
+        val now = failCount(summary)
+        p.edit().putInt("f_$taskId", now).apply()
+        return progressKind(prev, now)
+    }
+
+    fun clear(c: Context, taskId: String) { prefs(c).edit().remove("fp_$taskId").remove("n_$taskId").remove("f_$taskId").apply() }
 }

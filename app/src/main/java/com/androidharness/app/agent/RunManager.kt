@@ -1003,6 +1003,14 @@ class RunManager(
                                                     // 12/24：確認の準備（写し）が実行用・確認用アプリの応答待ちで失敗したのは作業の誤りではない。
                                                     // 同じ不合格の数に入れず、失敗の記録も残さずに待って確かめ直す（合格にはしない）。
                                                     val infraDown = !result.passed && VerifyRepeat.infraUnavailable(result.summary())
+                                                    // 12/27 22:32：不合格の数が前回より減ったか（進んでいるか）を数える（記録だけ・判定は変えない）。
+                                                    if (!result.passed && !infraDown) runCatching {
+                                                        when (VerifyRepeat.progress(context, task.id, result.summary())) {
+                                                            "fewer" -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_FAIL_FEWER)
+                                                            "same" -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_FAIL_SAME_COUNT)
+                                                            "more" -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_FAIL_MORE)
+                                                        }
+                                                    }
                                                     val stopWhy = if (result.passed) { VerifyRepeat.clear(context, task.id); null }
                                                         else if (infraDown) null
                                                         else VerifyRepeat.stop(context, task.id, result.summary())
