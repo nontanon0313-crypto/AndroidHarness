@@ -73,6 +73,18 @@ def metrics(latest, items, causes, now):
     m, detail = {}, {}
     gen = dt.datetime.fromisoformat(latest["generatedAt"]).astimezone(JST)
     m["stale_min"] = round((now - gen).total_seconds() / 60)
+    # 12/29 01:32：書き戻しを作り始めてから harness-results に記録されるまでが 3 分→27 分に伸びた後、書き戻しが 2 時間止まった。
+    # 直近 3 回の遅れの最大を見る（作るのが遅いと 15 分ごとの作業者の時間の上限で書き戻しが落ちる）。
+    lags = []
+    for line in git("log", "-3", "--format=%cI|%s", "origin/harness-results", "--", "results/latest.json").splitlines():
+        c, _, subj = line.partition("|")
+        if "results: " in subj:
+            try:
+                lags.append((dt.datetime.fromisoformat(c) - dt.datetime.fromisoformat(subj.split("results: ")[1].strip())).total_seconds() / 60)
+            except ValueError:
+                pass
+    if lags:
+        m["report_lag_min"] = round(max(lags))
 
     # 処理量：始められる作業・動いている作業・最後に始めた時刻
     order = (latest.get("queue") or {}).get("order") or []

@@ -7,7 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -46,12 +48,37 @@ class ResultsReporter(
         if (!context.packageName.endsWith(".debug")) return@withContext false
         val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull()
             ?: return@withContext false.also { lastError = "GitHub が連携されていない（トークンなし）" }
+        // 12/29 定期点検：書き戻しの作成から GitHub の記録までが 3 分→27 分に伸びた後、2 時間書き戻しが止まった。
+        // 作るのにかかった時間と終わり方（書いた・同じ・失敗・取り消し）を控えに残し、次の書き戻しの reportAttempts に出す（記録だけ）。
+        val started = System.currentTimeMillis()
+        var outcome = "取り消し・誤り"
+        var builtMs = -1L
+        try {
+            val r = reportInner(auth, force) { builtMs = System.currentTimeMillis() - started }
+            outcome = when (r) { null -> "同じ内容"; true -> "書いた"; false -> "失敗：${lastError?.take(80)}" }
+            return@withContext r == true
+        } finally {
+            noteAttempt(started, builtMs, System.currentTimeMillis() - started, outcome)
+        }
+    }
+
+    private fun noteAttempt(started: Long, builtMs: Long, totalMs: Long, outcome: String) = runCatching {
+        val p = context.getSharedPreferences("results_reporter", Context.MODE_PRIVATE)
+        val list = p.getString("attempts", "").orEmpty().split('\n').filter { it.isNotBlank() }
+        val t = java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.JAPAN).format(java.util.Date(started))
+        val line = "$t 作成 ${if (builtMs < 0) "-" else (builtMs / 1000).toString()}秒・全体 ${totalMs / 1000}秒・$outcome"
+        p.edit().putString("attempts", (list + line).takeLast(12).joinToString("\n")).apply()
+    }
+
+    /** 書いたら true、失敗なら false、前回と同じ内容なら null。 */
+    private suspend fun reportInner(auth: String, force: Boolean, onBuilt: () -> Unit): Boolean? {
         val body = buildReport()
+        onBuilt()
         val text = Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), body)
         val hash = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
         val prefs = context.getSharedPreferences("results_reporter", Context.MODE_PRIVATE)
-        if (!force && prefs.getString("hash", null) == hash) return@withContext false
-        if (!ensureBranch(auth)) return@withContext false
+        if (!force && prefs.getString("hash", null) == hash) return null
+        if (!ensureBranch(auth)) return false
         val existing = call(auth, "GET", "/repos/$REPO/contents/$PATH?ref=$BRANCH", null)
         val sha = existing?.let { runCatching { Json.parseToJsonElement(it).jsonObject["sha"]?.jsonPrimitive?.contentOrNull }.getOrNull() }
         val put = buildJsonObject {
@@ -62,7 +89,7 @@ class ResultsReporter(
         }
         val ok = call(auth, "PUT", "/repos/$REPO/contents/$PATH", put.toString()) != null
         if (ok) prefs.edit().putString("hash", hash).apply()
-        ok
+        return ok
     }
 
     private suspend fun buildReport(): JsonObject {
@@ -72,6 +99,8 @@ class ResultsReporter(
         return buildJsonObject {
             put("generatedAt", java.time.OffsetDateTime.now(java.time.ZoneId.of("Asia/Tokyo")).toString())
             put("appSha", com.androidharness.app.BuildConfig.GIT_SHA)
+            put("reportAttempts", JsonArray(context.getSharedPreferences("results_reporter", Context.MODE_PRIVATE)
+                .getString("attempts", "").orEmpty().split('\n').filter { it.isNotBlank() }.map { JsonPrimitive(it) }))
             put("executorVersion", version("com.androidharness.executor"))
             put("verifierVersion", version("com.androidharness.verifier"))
             val rw = context.getSharedPreferences("resumption_worker", Context.MODE_PRIVATE)
