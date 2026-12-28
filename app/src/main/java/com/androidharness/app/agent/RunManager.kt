@@ -1110,6 +1110,16 @@ class RunManager(
                                                 recordTaskFailure(com.androidharness.app.data.ErrorClass.TASK_FAILED, task, sid,
                                                     "返答の繰り返しで打ち切り: ${saved.reason.orEmpty().take(120)}")
                                             }
+                                            BatteryGate.PAUSE_REASON in saved.reason.orEmpty() -> {
+                                                // 12/28 20:32 定期点検：電池の一時停止（BatteryGate）の文がどの種類にも当たらず、下の else で
+                                                // 「回復できない停止」→失敗になっていた（24h で 4 作業・164 分、自己診断の作業まで作られた）。
+                                                // 利用者の決定は「止めて、充電されたら再開」なので中断にし、再開の回数も返す（始めるのは BatteryGate が止める）。
+                                                repo.setWorkTaskInterruptionReason(task.id, BatteryGate.PAUSE_REASON)
+                                                repo.saveResumptionAttemptCount(task.id, (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
+                                                repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 60_000L)
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                                runCatching { com.androidharness.app.automation.FeatureUsage.hit("batteryPausedTask") }
+                                            }
                                             classifyInterruptionText(saved.reason.orEmpty()).let {
                                                 it == InterruptionReason.API_QUOTA || it == InterruptionReason.MODEL_PROVIDER_ERROR ||
                                                     it == InterruptionReason.NETWORK_ERROR
