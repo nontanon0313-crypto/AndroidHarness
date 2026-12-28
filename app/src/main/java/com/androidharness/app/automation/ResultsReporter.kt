@@ -166,6 +166,16 @@ class ResultsReporter(
                         "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))
                 })
                 put("activeModel", runCatching { app.container.settings.settings.first().let { "${it.activeProviderId}:${it.activeModel}" } }.getOrNull())
+                // 12/29：featureUsage の limitShared_<提供元>・limitSeparate_<提供元> や modelLimits は提供元を ID でしか出さないので、
+                // どの提供元が上限をまとめてかけるか判定できなかった。ID と名前・接続先のホスト・公式で分かる上限のかかり方を出す（キーは出さない）。
+                runCatching { put("providers", buildJsonArray {
+                    for (p in app.container.providers.providers.first()) add(buildJsonObject {
+                        put("id", p.id); put("name", p.name); put("type", p.type.name)
+                        put("host", runCatching { java.net.URI(p.baseUrl).host }.getOrNull().orEmpty())
+                        put("scope", com.androidharness.app.llm.ProviderLimitScope.of(p.baseUrl, p.type).name)
+                        put("enabled", p.enabled)
+                    })
+                }) }
             }
             put("tasks", buildJsonArray {
                 // 自分で作った作業（発見）のうち、止まっている・失敗したものも出す（流れの終わりで原因を調べるため。最大 10 件）。

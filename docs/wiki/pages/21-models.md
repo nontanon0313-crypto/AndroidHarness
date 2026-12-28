@@ -20,6 +20,7 @@ features:
   - 直らない誤り（キーが無効・課金が必要など）のモデルは 30 日休ませる | 検証済み | 12/26 ModelCooldown.permanent
   - 上限が提供元で共有かモデルごとかを、公式で確かめたものだけ使う（OpenRouter 無料・Cloudflare＝共有、Gemini・Groq＝モデルごと） | 実装済み | 12/27 ProviderLimitScope・PROVIDER_LIMITS.md
   - 上限が共有かモデルごとかを記録で数える（Nvidia など公式で分からない提供元） | 実装済み | 12/27 limitShared_・limitSeparate_
+  - 書き戻しに提供元の ID・名前・接続先のホスト・公式で分かる上限のかかり方を出す（limitShared_<ID> をどの提供元か読めるように。キーは出さない） | 実装済み | 12/29 latest.json の providers・端末確認待ち
   - 端末で動かすモデルの生成・調節（LoRA を作る・自己書き換え） | 構想 | 12/28 保留：端末で 0.5B も動かない
 ---
 ## モデルを選ぶまで
