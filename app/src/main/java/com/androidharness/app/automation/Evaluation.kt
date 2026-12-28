@@ -13,6 +13,7 @@ import com.androidharness.app.data.db.RunEventEntity
 import com.androidharness.app.data.db.WorkTaskEntity
 import com.androidharness.app.data.db.UsageEventEntity
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -131,6 +132,33 @@ object Evaluation {
             }
     }
 
+    /** 確認した作業のうち、中期目標の完了確認に合格した目標の下の作業の数（level4PurposeConfirmed）と、その内訳（purposeDetail）。 */
+    internal fun purposeLevel(ids: Set<String>, tasks: List<WorkTaskEntity>): Map<String, JsonElement> {
+        val byId = tasks.associateBy { it.id }
+        val checks = tasks.filter { it.id.startsWith(Discovery.GOAL_CHECK_PREFIX) && it.parentId != null }.groupBy { it.parentId!! }
+        val goals = checks.keys + tasks.filter { it.id.startsWith("goal-mid-") }.map { it.id }
+        val work = ids.filterNot { it.startsWith(Discovery.GOAL_CHECK_PREFIX) }
+        val under = work.filter { byId[it]?.parentId in goals }
+        fun state(id: String): String {
+            val cs = checks[byId[id]?.parentId].orEmpty()
+            return when {
+                cs.any { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED } -> "goalPassed"
+                cs.isEmpty() -> "goalNotChecked"
+                cs.maxByOrNull { it.createdAt }!!.progressState == WorkTimelineRepository.TASK_STATE_FAILED -> "goalFailed"
+                else -> "goalChecking"
+            }
+        }
+        val st = under.groupingBy(::state).eachCount()
+        val confirmed = st["goalPassed"] ?: 0
+        return mapOf(
+            "level4PurposeConfirmed" to (if (under.isEmpty()) metric(null, ids.size, "未検証", "件") else metric(confirmed, ids.size, "実測", "件")),
+            "purposeDetail" to buildJsonObject {
+                put("note", JsonPrimitive("目的まで確認済み＝中期目標の完了確認に合格した目標の下の作業。それ以外は未確認（成功と推定しない）"))
+                put("work", JsonPrimitive(work.size)); put("underGoal", JsonPrimitive(under.size)); put("noGoal", JsonPrimitive(work.size - under.size))
+                listOf("goalPassed", "goalChecking", "goalFailed", "goalNotChecked").forEach { put(it, JsonPrimitive(st[it] ?: 0)) }
+            })
+    }
+
     private fun since(i: Input, span: Long) = if (span == Long.MAX_VALUE) Long.MIN_VALUE else i.now - span
 
     fun window(i: Input, span: Long): JsonObject {
@@ -189,7 +217,9 @@ object Evaluation {
         put("level2ImplConfirmed", if (implKnown.isEmpty()) metric(null, 0, "未取得", "件")
             else metric(implKnown.count { evs -> evs.any { it.implConfirmed == true } }, implKnown.size, "実測", "件"))
         put("level3Verified", metric(byTask.values.count { evs -> evs.any { it.verified } }, byTask.size, "実測", "件"))
-        put("level4PurposeConfirmed", metric(null, byTask.size, "未検証", "件"))
+        // 12/28 フェーズ 13「目的まで確かめた作業を数える」：中期目標の下の作業は、その目標の完了確認（goalcheck）に合格したら
+        // 「目的まで確認済み」。目標の下に無い作業・目標の確認がまだ・不合格の作業は未確認のまま（成功と推定しない）。
+        purposeLevel(byTask.keys, tasks).forEach { (k, v) -> put(k, v) }
         put("verifyPass", metric(oc.count { it.verified }, oc.size, "実測", "回"))
         put("verifyFail", metric(oc.count { !it.verified }, oc.size, "実測", "回"))
         put("reworked", metric(byTask.values.count { evs -> val s = evs.sortedBy { it.at }; s.any { !it.verified } && s.last().verified }, byTask.size, "集計", "件"))

@@ -47,6 +47,23 @@ class EvaluationTest {
         assertEquals("500.0", w.at("productivity", "tokensPerVerified").v())
     }
 
+    @Test fun purposeLevelCountsOnlyPassedGoals() {
+        fun t(id: String, parent: String?, state: String = "完了", at: Long = 0) = com.androidharness.app.data.db.WorkTaskEntity(
+            id = id, parentId = parent, title = id, progressState = state, createdAt = at, updatedAt = at)
+        val tasks = listOf(t("goal-mid-1", null), t("goal-mid-2", null), t("goal-mid-3", null),
+            t("a", "goal-mid-1"), t("b", "goal-mid-2"), t("c", "goal-mid-3"), t("d", "root"),
+            t("goalcheck-1-1", "goal-mid-1", "失敗", 1), t("goalcheck-1-2", "goal-mid-1", "完了", 2), t("goalcheck-2-1", "goal-mid-2", "失敗", 1))
+        val m = Evaluation.purposeLevel(setOf("a", "b", "c", "d", "goalcheck-1-2"), tasks)
+        val l4 = m["level4PurposeConfirmed"]!!.jsonObject
+        assertEquals("1", l4.v()); assertEquals("実測", l4.k())
+        val d = m["purposeDetail"]!!.jsonObject
+        assertEquals("3", d["underGoal"]!!.jsonPrimitive.content)
+        assertEquals("1", d["noGoal"]!!.jsonPrimitive.content)
+        assertEquals("1", d["goalFailed"]!!.jsonPrimitive.content)
+        assertEquals("1", d["goalNotChecked"]!!.jsonPrimitive.content)
+        assertEquals("未検証", Evaluation.purposeLevel(setOf("d"), tasks)["level4PurposeConfirmed"]!!.jsonObject.k())
+    }
+
     @Test fun zeroDenominatorIsNotZero() {
         val w = Evaluation.build(input()).at("windows", "24h")
         assertEquals("評価不能", w.at("guards", "per100Calls").k())
