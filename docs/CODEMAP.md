@@ -2,18 +2,19 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 834 個・計 182741 行・800 行超 30 個
+ファイル 835 個・計 182817 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
 | app/src/main/java/com/androidharness/app/AgentService.kt | 585 | Pushes the agent's live status for the notification to display. */ | object RuntimeNotifier, fun Context.liveUpdateShortText, fun liveUpdateShortLabel, fun liveUpdateFallbackText, class PendingPrompt, class RunResultNotification … |
 | app/src/main/java/com/androidharness/app/AppRuntimePolicy.kt | 107 | Tracks the whole app, including secondary activities, rather than an individual chat. */ | class AppRuntimeState, class AppRuntimePolicy, object AppNotifications, class BackgroundExecutionDisabled |
-| app/src/main/java/com/androidharness/app/HarnessApp.kt | 842 ⚠ |  | class HarnessApp, class AppContainer |
+| app/src/main/java/com/androidharness/app/HarnessApp.kt | 843 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 502 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
 | app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4792 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
+| app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
 | app/src/main/java/com/androidharness/app/agent/Blackboard.kt | 42 | 掲示板（12/22 利用者：複数のモデルが何度も呼ばれるので、メモの再利用で費用を減らす。掲示板で費用が下がった実例がある）。 | object Blackboard |
 | app/src/main/java/com/androidharness/app/agent/BuildProcedureGate.kt | 123 | ビルド手順（build_guard / BUILD_PROCEDURE）が「実行中」かどうかを見て、 | object BuildProcedureGate |
 | app/src/main/java/com/androidharness/app/agent/Calc.kt | 323 | 12/26 フェーズ 8 段階 2 の子 2（DETERMINISTIC_PLAN.md「確定演算層」）：決定論的な計算の道具 calc。 | object Calc |
@@ -80,7 +81,7 @@
 | app/src/main/java/com/androidharness/app/agent/SubagentRuns.kt | 246 | Application-owned jobs. No ViewModel, producer flow or screen owns a background job. */ | class SubagentStatus, class SubagentRun, class SubagentRuns |
 | app/src/main/java/com/androidharness/app/agent/SubtaskPlanner.kt | 135 | モデルが提案する子タスク 1 件（plan_subtasks ツールの入力）。 | class SubtaskDraft, class ValidatedSubtask, object SubtaskPlanValidator |
 | app/src/main/java/com/androidharness/app/agent/TaskContextGuard.kt | 103 | 自動実行タスクの「忘れ」と「資料を読まずに作業を始める」をプログラムで防ぐ（T3-3 / B-6 / B-7）。 | object TaskContextGuard |
-| app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 252 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
+| app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 254 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
 | app/src/main/java/com/androidharness/app/agent/TaskExecutionGuard.kt | 259 | ツール実行直前のガードのインターフェース。 | interface TaskExecutionGuardApi, class TaskExecutionGuard |
 | app/src/main/java/com/androidharness/app/agent/TaskFiles.kt | 23 | 作業が作る・直すファイルの見積もり（12/22：同じファイルを直す作業を同時に始めないため）。 | object TaskFiles |
 | app/src/main/java/com/androidharness/app/agent/TestRunUsage.kt | 75 | 12/27 フェーズ 12「記録：試験の再実行の回数と 1 回の実行時間」：作業の中でモデルが shell で試験を動かした回数・時間、 | object TestRunUsage |
@@ -93,11 +94,11 @@
 | app/src/main/java/com/androidharness/app/agent/TodoStore.kt | 42 | Session-scoped task list the agent maintains via the todo_write tool. | class TodoItem, class TodoStore |
 | app/src/main/java/com/androidharness/app/agent/ToolFailurePolicy.kt | 33 | Files, dependencies and backends may change between identical calls. */ | fun immutableToolFailureHint, fun emptyArgumentsHint |
 | app/src/main/java/com/androidharness/app/agent/ToolPresentation.kt | 267 |  | class ToolActivityKind, class ToolPresentation, fun toolPresentation, fun describeToolCall, fun isVerificationCommand |
-| app/src/main/java/com/androidharness/app/agent/TransientRefund.kt | 83 | 12/25 08:40 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」（24h で 38 作業・2830 万トークン）の | object TransientRefund |
+| app/src/main/java/com/androidharness/app/agent/TransientRefund.kt | 84 | 12/25 08:40 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」（24h で 38 作業・2830 万トークン）の | object TransientRefund |
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 81 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |
-| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 695 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
+| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 696 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
 | app/src/main/java/com/androidharness/app/agent/WrittenFileSize.kt | 39 | 12/27 フェーズ 12「ソースの地図と構成の方針」の確かめ：作業の中でモデルが write_file で書いたファイルの行数を、 | object WrittenFileSize |
 | app/src/main/java/com/androidharness/app/agent/events/AgentEvent.kt | 84 | エージェント実行ループが発行するイベントの契約。 | interface AgentEvent |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactAttachment.kt | 30 | Small native composer attachment; internal references never occupy the user's input. */ | class ArtifactAttachment |
@@ -113,13 +114,13 @@
 | app/src/main/java/com/androidharness/app/automation/AutomationNetwork.kt | 43 | Application-owned observer. Recheck the default network, including VPN changes. */ | class AutomationConnection, class AutomationNetwork, class AutomationConnectionLost, class AutomationOutcome |
 | app/src/main/java/com/androidharness/app/automation/AutomationRecovery.kt | 14 |  | class AutomationRecovery, fun automationRecovery |
 | app/src/main/java/com/androidharness/app/automation/AutomationRepository.kt | 135 | One occurrence survives worker retries without sending its prompt twice. */ | class AutomationSchedule, class AutomationStatus, class AutomationTask, class AutomationRun, class AutomationHistoryEntry, class AutomationRepository |
-| app/src/main/java/com/androidharness/app/automation/AutomationWorker.kt | 76 |  | class AutomationWorker |
+| app/src/main/java/com/androidharness/app/automation/AutomationWorker.kt | 77 |  | class AutomationWorker |
 | app/src/main/java/com/androidharness/app/automation/Bench.kt | 390 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 112 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 117 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 112 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
-| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 824 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
+| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 825 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1083 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 41 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |

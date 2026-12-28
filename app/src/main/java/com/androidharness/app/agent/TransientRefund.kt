@@ -21,6 +21,7 @@ object TransientRefund {
         val s = rawText.lowercase()
         if (LoopStopSummary.containsLoopStop(rawText)) return false
         if (rawText == TaskBudget.TOKEN_LIMIT) return false
+        if ("電池が少ないので一時停止" in rawText) return true
         return "experiencing high demand" in s || "model is overloaded" in s || "overloaded" in s ||
             "returned no output at all" in s || "stopped after reasoning without producing an answer" in s || "token limit before producing output" in s ||
             "upstream server error" in s || "実行用アプリが応答しません" in s ||

@@ -282,6 +282,7 @@ class Discovery(private val app: HarnessApp) {
      * 05:17〜05:19 に 3 回分けて（17・15・18 件）重なった作業を登録した。作業探しは端末の中で 1 つずつだけ動かす（動いていれば今回は見送る）。
      */
     suspend fun maybeRun(force: Boolean = false) {
+        if (com.androidharness.app.agent.BatteryGate.paused()) return // 12/28：電池 20% 以下で充電していない間は作業を探さない
         if (!RUN_LOCK.tryLock()) return
         try { runOnce(force) } finally { RUN_LOCK.unlock() }
     }

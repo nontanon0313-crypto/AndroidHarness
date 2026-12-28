@@ -146,6 +146,7 @@ class WorkResumptionManager(
     }
 
     suspend fun detectAndResume(): List<String> {
+        if (BatteryGate.paused()) return emptyList() // 12/28：電池 20% 以下で充電していない間は始めない
         try { prefetchCandidates() } catch (ce: kotlinx.coroutines.CancellationException) { throw ce } catch (_: Exception) { }
         PassStats.requestedAt = System.currentTimeMillis()
         return lock.withLock {

@@ -19,6 +19,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val taskId = inputData.getString(KEY_TASK_ID) ?: return Result.failure()
         val app = applicationContext as? HarnessApp ?: return Result.failure()
         if (!app.container.runtimePolicy.canRun()) return Result.retry()
+        if (com.androidharness.app.agent.BatteryGate.paused()) return Result.retry() // 12/28：電池 20% 以下で充電していない間は動かさない
         val manager = app.container.automation
         val task = manager.repository.task(taskId) ?: return Result.success()
         val scheduled = inputData.getBoolean("scheduled", false)

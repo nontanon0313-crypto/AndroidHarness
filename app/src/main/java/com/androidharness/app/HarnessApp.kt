@@ -172,6 +172,7 @@ class HarnessApp : Application() {
             com.androidharness.app.automation.KnowledgeBase.appContext = this@HarnessApp
             com.androidharness.app.agent.GuardEvents.appContext = this@HarnessApp
             com.androidharness.app.automation.CodeVolume.appContext = this@HarnessApp
+            runCatching { com.androidharness.app.agent.BatteryGate.register(this@HarnessApp) }
             // 12/23 利用者「点検は 1 回終わったらしなくていい。新しい提供元を登録したときに、その提供元だけ」：
             // 定期の点検はやめ、提供元が追加・変更されたときだけ動かす（試していないモデルだけを試す）。
             if (container.modelScout.providersChanged()) {

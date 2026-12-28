@@ -189,6 +189,8 @@ class TaskBudget(
             TimeLimitUsage.record(clock() - started, toolMs, toolCalls, longestToolMs)
         }
         if (reason != null) throw TaskPaused(reason)
+        // 12/28 利用者「電池が 20% 以下の時は活動を一時停止」：次の区切りで中断にする（充電が始まったら再開）。
+        if (BatteryGate.paused()) throw TaskPaused(BatteryGate.PAUSE_REASON)
     }
 }
 
