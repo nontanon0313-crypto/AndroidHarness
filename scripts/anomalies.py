@@ -87,6 +87,12 @@ def metrics(latest, items, causes, now):
     ref = max([gen] + [t for t in (md((re.search(r"最後 (\d+/\d+ \d+:\d+)", v) or [None, ""])[1], now) for v in fu.values()) if t and t <= now])
     m["min_since_last_start_with_ready"] = round((ref - last).total_seconds() / 60) if (last and ready > 0) else None
     m["running_when_ready10"] = running if ready >= 10 else None
+    # 12/28 17:32：電池 50% 未満・高温では同時の上限が 3・2 になる（Discovery.limitFor の決まり）。上限の 1 つ手前まで
+    # 動いていれば、空きは設計どおりなので数えない（runLimitNow が無い古い記録はそのまま）。
+    lim = (latest.get("runLimitNow") or {}).get("v")
+    if isinstance(lim, int) and running >= lim - 1:
+        m["running_when_ready10"] = None
+    detail["limit_now"] = latest.get("runLimitNow")
     detail["running"], detail["ready"] = running, ready
 
     # 日ごと：今日と直近の終わった日（3 日）
