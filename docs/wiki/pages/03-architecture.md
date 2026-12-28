@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/jav
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - 作業探し（Discovery）は、進めている中期目標が無くなると次の中期目標を求める | 実装済み | 12/28 15:32。詳しくは「開発の最終目標と目標の階層」
   - 主要な部品の構成（下の図） | 実装済み | コードの対応は「実装ファイル」
   - 違和感の検知（scripts/anomalies.py）・ソースの地図（docs/CODEMAP.md）・書いた行数（CodeVolume）・提供元の上限のかかり方（ProviderLimitScope） | 実装済み | 12/27〜12/28 に追加した部品
   - 実行の管理 RunManager は、確認の命令（確認用アプリ）を作業場所の鍵の前に走らせ、鍵の中では判定だけを行う | 実装済み | 12/28 b4617ae・端末確認待ち
