@@ -146,7 +146,9 @@ object Evaluation {
         return buildJsonObject {
             val recorded = i.recordingSince?.let { t -> ex.filter { it.createdAt >= t } }
             put("recordingSince", i.recordingSince?.let { JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
-            put("outcome", outcome(ex, oc, er, gd, recorded, i.tasks, i.now))
+            // 12/28：失敗の理由は窓より前の誤りの記録も見る（長く続いた作業の不合格が窓の外で「記録なし」になっていた）
+            val exIds = ex.map { it.taskId }.toSet()
+            put("outcome", outcome(ex, oc, er, gd, recorded, i.tasks, i.now, i.errors.filter { it.taskId in exIds }))
             put("productivity", productivity(i, ex, oc, us, er, days, usageKind))
             put("guards", guards(i, recorded, gd, us, days))
             put("memory", memory(ex, er))
@@ -165,7 +167,8 @@ object Evaluation {
     }
 
     private fun outcome(ex: List<ExperienceEntity>, oc: List<OutcomeEventEntity>, er: List<ErrorRecordEntity>, gd: List<GuardEventEntity>,
-                        recorded: List<ExperienceEntity>?, tasks: List<WorkTaskEntity> = emptyList(), now: Long = System.currentTimeMillis()) = buildJsonObject {
+                        recorded: List<ExperienceEntity>?, tasks: List<WorkTaskEntity> = emptyList(), now: Long = System.currentTimeMillis(),
+                        taskErr: List<ErrorRecordEntity> = er) = buildJsonObject {
         val ok = ex.count { it.outcome == "SUCCESS" }
         put("successRate", rate(ok, ex.size))
         put("firstPassRate", rate(ex.count(::firstPass), ex.size))
@@ -173,7 +176,7 @@ object Evaluation {
         put("succeeded", metric(ok, null, "集計", "件"))
         put("failed", metric(ex.count { it.outcome != "SUCCESS" }, null, "集計", "件"))
         put("resumed", metric(ex.count { it.attempts > 0 }, null, "集計", "件"))
-        put("failReasons", failReasons(ex, er))
+        put("failReasons", failReasons(ex, taskErr))
         put("humanInterventions", metric(er.count { it.errorClass == "NEEDS_USER_DECISION" } + gd.count { it.kind == "USER" }, null, "集計", "回"))
         val byTask = oc.groupBy { it.taskId }
         if (recorded == null) {

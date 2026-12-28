@@ -47,3 +47,5 @@ flowchart TB
 | Predictor | 作業の前に結果とリスクを予測し、後で答え合わせする |
 | Evaluation | 成果・効率・判断を集計する（AI は呼ばない） |
 | ResultsReporter | 状態と評価を GitHub に書き戻す |
+
+12/28：Evaluation の失敗の理由の内訳は、期間（24 時間など）より前の誤りの記録も同じ作業なら使います。
