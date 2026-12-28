@@ -281,11 +281,21 @@ async function drawGlance(){let d;try{d=await (await fetch('results/latest.json?
       ap.filter(x=>!/6/.test(x.k)).map(x=>`<tr><td>${esc(x.k)}</td><td style="text-align:center">${x.reached}</td><td style="text-align:center">${x.passed}</td><td style="text-align:center">${x.stopped??'－'}</td><td style="text-align:center">${x.rate}%</td><td style="text-align:center">${x.cumulative}%</td></tr>`).join('')+'</table></div><p class="small">1 回の実行には、確認に落ちて同じ実行の中で直した分を含みます。上の「1 回目で合格する割合」は、最初の確認でそのまま合格した割合なので低く出ます。打ち切り＝その回の後に失敗・却下で終わった作業（同じ不合格の繰り返し・再開が続けて完了しないなどで止めた）。累計の合格率の分母は決着した作業（完了・失敗・却下）。</p>':'')+
     (b?`<div class="row"><div class="lab">定期評価（同じ問題）<br><b>${b.passed}/${b.problems} 合格</b>・1 回目で ${b.firstPass}・${Math.round(b.tokens/1000)}k トークン・平均 ${b.minutesToPassAvg} 分${bp?` <span class="small">（前回 ${bp.passed}/${bp.problems}・${Math.round(bp.tokens/1000)}k・${bp.minutesToPassAvg} 分）</span>`:''}</div></div>`:'')+
     `<p class="small">数字は終わった日の値。矢印は直近 ${days.length} 日の傾き（前日との比較ではない）。線は日ごとの値。</p>`;
-  const mids=(d.goals||[]).filter(x=>x.startsWith('GOAL_MID ')),md=mids.filter(x=>x.split(' ')[2]==='完了').length;
-  const pctM=mids.length?Math.round(100*md/mids.length):0;
-  $('g-dev').innerHTML=`<div class="lab">中期目標の完了</div><div class="bigv">${md} / ${mids.length}</div><div class="meter"><i style="width:${pctM}%"></i></div><div class="small">${pctM}%</div>`+
+  /* 12/28 利用者「管理について ChatGPT の意見を参考に修正して」：進み具合は今の中期目標（親タスク）ごとに出し、完了した目標は実績として分ける。
+     目標の数の累計（55/57）は新しい目標ができるたびに下がるので出さない。今の目標が無いときは 0/0 や 100% でなく「待機中」と出す。 */
+  const gl=Array.isArray(d.goalLedger)?d.goalLedger:(()=>{const G=d.goals||[],ch={};for(const x of G){const p=x.split(' '),m=x.match(/親=(\S+)/);if(!m||p[0].startsWith('GOAL'))continue;(ch[m[1]]=ch[m[1]]||[]).push(p[2])}
+    return G.filter(x=>x.startsWith('GOAL_MID ')).map(x=>{const p=x.split(' '),k=ch[p[1]]||[];return{id:p[1],state:p[2],title:x.replace(/^(\S+ ){5}/,''),done:k.filter(s=>s==='完了').length,total:k.filter(s=>s!=='却下').length,running:k.filter(s=>s==='進行中').length}})})();
+  const fin=s=>['完了','却下','失敗'].includes(s),act=gl.filter(x=>!fin(x.state)),hist=gl.filter(x=>x.state==='完了');
+  const dtG=ms=>{if(!ms)return'';const z=new Date(ms);return`${z.getMonth()+1}/${z.getDate()} ${String(z.getHours()).padStart(2,'0')}:${String(z.getMinutes()).padStart(2,'0')}`};
+  const curG=act.length?act.map(x=>{const pc=x.total?Math.round(100*x.done/x.total):0;
+      return`<div class="row" style="display:block"><div class="lab">${esc(x.title)}</div>${x.total?`<div class="bigv">${x.done} / ${x.total}</div><div class="meter"><i style="width:${pc}%"></i></div><div class="small">${pc}%・残り ${x.total-x.done} 件・動いている ${x.running} 件${x.check?`・完了確認 ${esc(x.check)}`:''}</div>`:'<div class="small">計画中（作業へ分けている途中）</div>'}</div>`}).join('')
+    :'<div class="row" style="display:block"><div class="lab">待機中</div><div class="small">進めている中期目標はありません（次の中期目標を作るのを待っている）。長期目標の直下の小さい作業だけが動いています。</div></div>';
+  const hd=hist.reduce((a,x)=>a+x.done,0),recent=hist.slice().sort((a,b)=>(b.completedAt||0)-(a.completedAt||0)).slice(0,5);
+  $('g-dev').innerHTML=`<div class="lab">今の中期目標（${act.length} 件）</div>`+curG+
+    `<div class="lab" style="margin-top:10px">完了実績</div><div class="small">完了した中期目標 ${hist.length} 件・その下で完了した作業 計 ${hd} 件（今の進み具合には混ぜない）</div>`+
+    (recent.length?'<ul class="small" style="margin:4px 0 0;padding-left:18px">'+recent.map(x=>`<li>${esc(x.title)}：作業 ${x.done} 件${x.completedAt?`・${dtG(x.completedAt)} 完了`:''}${x.check?`・完了確認 ${esc(x.check)}`:''}</li>`).join('')+'</ul>':'')+
     (t?`<div class="row"><div class="lab">1 日に完了した作業<br><b>${t.done} 件</b> <span class="small">（${esc(t.day)}・日ごと ${days.map(x=>x.done).join(' → ')}${cur?`／今日（途中）${cur.done} 件`:''}）</span></div>${spark(col('done'),true)}</div>`:'')+
-    `<p class="small">ハーネスが自分で立てた目標の作業。ハーネス本体のコードは変えないので、「ハーネス開発の進み具合」には数えない。</p>`;
+    `<p class="small">ハーネスが自分で立てた目標の作業。ハーネス本体のコードは変えないので、「ハーネス開発の進み具合」には数えない。完了した目標・作業は履歴として残り、重複の判定と経験に使うが、実行の対象と今の進み具合からは外れる。</p>`;
   drawGlanceRoad()}
 function drawGlanceRoad(){if(!RD){return}const its=(RD.items||[]).filter(x=>x.kind!=='フェーズ'),isR=x=>(x.phase||'').startsWith('反省');
   const grp=(l)=>({done:l.filter(x=>x.state==='完了').length,tot:l.length,wait:l.filter(x=>x.state==='実行中'&&/端末確認待ち/.test(x.note||'')).length});
