@@ -3,7 +3,7 @@ id: evaluation
 title: 評価基盤
 category: 評価と進捗
 order: 40
-files: [app/src/main/java/com/androidharness/app/automation/Evaluation.kt, app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt]
+files: [app/src/main/java/com/androidharness/app/automation/Evaluation.kt, app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt, app/src/main/java/com/androidharness/app/automation/Bench.kt]
 docs: [docs/autonomy/EVALUATION_DESIGN.md]
 related: [progress, prediction, memory, guardrails]
 taskMatch: [評価]
@@ -19,6 +19,7 @@ features:
   - 調べる道具の使われ方と、問題集の調べる問題（難しさ 4） | 実装済み | 12/28 tool_*・Bench
   - 評価の見解を数字から自動で書く | 実装済み | 12/28 進捗ページの評価タブ
   - 目的まで確かめた作業の数 | 未実装 | 12/28 予定表フェーズ 13
+  - 定期評価の多モデルの回：決めたモデルが休み続けたら、3 時間後に 1 問も終わっていない番はモデルごと替え（benchReassign）、途中まで終わった番は残りの問題だけを、使っていない提供元で同じ問題の別の番と重ならないモデルに替える（benchReassignTask） | 実装済み | 12/28・端末確認待ち
 ---
 評価の定義と計算式は [docs/autonomy/EVALUATION_DESIGN.md] にあります。数字は**ダッシュボード**の「評価」の節で見られます。
 

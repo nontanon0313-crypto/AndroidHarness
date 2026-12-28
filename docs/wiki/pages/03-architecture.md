@@ -9,6 +9,7 @@ related: [overview, tasks, memory, models]
 features:
   - 主要な部品の構成（下の図） | 実装済み | コードの対応は「実装ファイル」
   - 違和感の検知（scripts/anomalies.py）・ソースの地図（docs/CODEMAP.md）・書いた行数（CodeVolume）・提供元の上限のかかり方（ProviderLimitScope） | 実装済み | 12/27〜12/28 に追加した部品
+  - 実行の管理 RunManager は、確認の命令（確認用アプリ）を作業場所の鍵の前に走らせ、鍵の中では判定だけを行う | 実装済み | 12/28 b4617ae・端末確認待ち
 ---
 ## 主要な部品
 

@@ -231,7 +231,8 @@ object Bench {
      * 12/28：多モデルの回で、決めたモデルが休み中のまま回の作成から [STUCK_MS] たち、その番の問題が 1 つも終わっていなければ、
      * その番（bench/<回>-<i>/）の残りを、この回で使っていない提供元の休んでいないモデルに替える。
      * 12/28 00:30 の回は 1 番目のモデルが 9 時間休みになり、回が 6 時間終わらず比べる数字が止まった。
-     * 番の途中で混ざらないよう、1 つでも終わった番は替えない。替えたら multi_models_<回> も書き換え、featureUsage の benchReassign に数える。
+     * 番の途中で混ざらないよう、1 つでも終わった番は番のモデルを替えない。替えたら multi_models_<回> も書き換え、featureUsage の benchReassign に数える。
+     * 1 つでも終わった番は、残りの問題で決めたモデルが休み中のものだけを使っていない提供元のモデルに替え、benchReassignTask に数える。
      */
     suspend fun reassignStuck(context: Context, now: Long = System.currentTimeMillis()) {
         val app = context.applicationContext as HarnessApp
@@ -246,13 +247,30 @@ object Bench {
         val s = app.container.settings.settings.first()
         val configs = app.container.providers.providers.first()
         val edit = p.edit()
+        val pending = HashMap<String, String>()
         var changed = false
         for ((i, pm) in picks.withIndex()) {
             val pid = pm.substringBefore('|'); val model = pm.substringAfter('|')
-            if (!com.androidharness.app.llm.ModelCooldown.isCooling(pid, model)) continue
             val mine = tasks.filter { it.id.endsWith("-$i") }
-            if (mine.isEmpty() || mine.any { it.progressState in FINISHED }) continue
             val used = picks.map { it.substringBefore('|') }.toSet()
+            if (mine.isNotEmpty() && mine.any { it.progressState in FINISHED }) {
+                // 12/28 09:32：途中まで終わった番の残り（12/28 00:30 の回は 3 問）が、決めたモデルの休みで 12 時間の期限まで待ち続けた。
+                // 番のモデル（models の数字）は替えず、残りの問題だけを使っていない提供元のモデルに替える（問題ごとの pass@k は別々のモデルのまま）。
+                for (t in mine.filter { it.progressState !in FINISHED }) {
+                    val cur = p.getString("force_${t.id}", pm) ?: pm
+                    if (!com.androidharness.app.llm.ModelCooldown.isCooling(cur.substringBefore('|'), cur.substringAfter('|'))) continue
+                    // 同じ問題の別の番に替えた提供元も避ける（同じ問題を同じモデルで 2 回解かせない）。
+                    val key = t.id.substringBeforeLast('-')
+                    val sibling = tasks.filter { it.id != t.id && it.id.substringBeforeLast('-') == key }
+                        .mapNotNull { (pending["force_${it.id}"] ?: p.getString("force_${it.id}", null))?.substringBefore('|') }.toSet()
+                    val alt = usableOrder(app, s, configs).firstOrNull { it.first !in used && it.first !in sibling } ?: continue
+                    pending["force_${t.id}"] = "${alt.first}|${alt.second}"
+                    edit.putString("force_${t.id}", "${alt.first}|${alt.second}"); changed = true
+                    FeatureUsage.hit("benchReassignTask", now)
+                }
+                continue
+            }
+            if (mine.isEmpty() || !com.androidharness.app.llm.ModelCooldown.isCooling(pid, model)) continue
             val next = usableOrder(app, s, configs).firstOrNull { it.first !in used } ?: continue
             val v = "${next.first}|${next.second}"
             for (t in mine) edit.putString("force_${t.id}", v)
