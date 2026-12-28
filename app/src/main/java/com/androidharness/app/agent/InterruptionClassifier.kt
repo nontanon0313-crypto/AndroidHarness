@@ -34,6 +34,10 @@ internal fun classifyInterruptionText(rawText: String): InterruptionReason {
             // （端末の DNS が一時的に引けない。Java の UnknownHostException）がどの種類にも当たらず「回復できない停止」で
             // 1 回目から失敗になった（24 時間で 5 作業・146 分）。通信が一時的に切れただけなので待って続ける。
             lower.contains("unable to resolve host") || lower.contains("no address associated with hostname") ||
+            // 12/28 16:32 定期点検：「Read error: ssl=0x…: Failure in SSL library, usually a protocol error」（TLS の読み込み中に
+            // 通信が切れた。javax.net.ssl.SSLException）がどの種類にも当たらず「回復できない停止」で 1 回目から失敗になった
+            // （24 時間で 1 作業・4 分）。通信が一時的に切れただけなので待って続ける。
+            lower.contains("failure in ssl library") || lower.contains("read error: ssl") || lower.contains("ssl handshake") ||
             // 12/22 定期点検 auto-64ab61ba ほか 4 件：「Stream stalled - no data received for 90s (timed out)」が
             // どの種類にも当たらず「回復できない停止」で即失敗になった。応答が途切れただけなので待って続ける。
             StreamRetrier.isStallFailure(rawText) -> InterruptionReason.NETWORK_ERROR

@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 834 個・計 182721 行・800 行超 30 個
+ファイル 834 個・計 182726 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -37,7 +37,7 @@
 | app/src/main/java/com/androidharness/app/agent/Handoff.kt | 80 | 引き継ぎ（12/23 利用者の了承。Anthropic の「進捗ファイルで次の回へ状況を渡す」）。 | object Handoff |
 | app/src/main/java/com/androidharness/app/agent/HarnessEnvironmentPrompt.kt | 51 | Built from the same schemas supplied to the provider, never from a second tool catalog. */ | object HarnessEnvironmentPrompt |
 | app/src/main/java/com/androidharness/app/agent/HistoryCompactor.kt | 168 | A bounded transcript, rather than a replay of tool calls from other providers. */ | object HistoryCompactor |
-| app/src/main/java/com/androidharness/app/agent/InterruptionClassifier.kt | 86 | 中断理由の判定。 | fun classifyInterruptionText, class InterruptionReason |
+| app/src/main/java/com/androidharness/app/agent/InterruptionClassifier.kt | 90 | 中断理由の判定。 | fun classifyInterruptionText, class InterruptionReason |
 | app/src/main/java/com/androidharness/app/agent/KeepaliveTracker.kt | 31 | Background services share the wake lease without advertising an active task. */ | class KeepaliveTracker |
 | app/src/main/java/com/androidharness/app/agent/LeanMode.kt | 55 | 軽量モード（12/15 利用者の決定：無料枠のモデルも使えるようにする）。 | object LeanMode |
 | app/src/main/java/com/androidharness/app/agent/LiveCode.kt | 242 | Exact provider total for the response, including reasoning and other output; never per-file. */ | class CodeDraftStage, class LiveCodeFile, class LiveCodeLine, class LiveCodeDraft, object LiveCodePreview, class LiveCodeTracker |
@@ -93,7 +93,7 @@
 | app/src/main/java/com/androidharness/app/agent/TodoStore.kt | 42 | Session-scoped task list the agent maintains via the todo_write tool. | class TodoItem, class TodoStore |
 | app/src/main/java/com/androidharness/app/agent/ToolFailurePolicy.kt | 33 | Files, dependencies and backends may change between identical calls. */ | fun immutableToolFailureHint, fun emptyArgumentsHint |
 | app/src/main/java/com/androidharness/app/agent/ToolPresentation.kt | 267 |  | class ToolActivityKind, class ToolPresentation, fun toolPresentation, fun describeToolCall, fun isVerificationCommand |
-| app/src/main/java/com/androidharness/app/agent/TransientRefund.kt | 82 | 12/25 08:40 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」（24h で 38 作業・2830 万トークン）の | object TransientRefund |
+| app/src/main/java/com/androidharness/app/agent/TransientRefund.kt | 83 | 12/25 08:40 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」（24h で 38 作業・2830 万トークン）の | object TransientRefund |
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 81 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |

@@ -25,6 +25,7 @@ object TransientRefund {
             "returned no output at all" in s || "stopped after reasoning without producing an answer" in s || "token limit before producing output" in s ||
             "upstream server error" in s || "実行用アプリが応答しません" in s ||
             "software caused connection abort" in s || "stream was reset" in s || "unable to resolve host" in s || "no address associated with hostname" in s || "connection reset" in s || "connection refused" in s ||
+            "failure in ssl library" in s || "read error: ssl" in s || "ssl handshake" in s ||
             "timed out" in s || "timeout" in s || StreamRetrier.isStallFailure(rawText) ||
             Regex("http 5\\d\\d").containsMatchIn(s)
     }
