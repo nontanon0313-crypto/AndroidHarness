@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 844 個・計 183574 行・800 行超 30 個
+ファイル 844 個・計 183587 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -148,7 +148,7 @@
 | app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 82 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
 | app/src/main/java/com/androidharness/app/automation/SlotRetryWhy.kt | 15 | 中断の理由を、空白・コロンの無い短い名前にする（数字は #、空なら「理由なし」）。 */ | object SlotRetryWhy |
 | app/src/main/java/com/androidharness/app/automation/Supervision.kt | 363 | 方針と承認だけを利用者が行うための通知（12/17 利用者が導入を決定）。 | class Supervision, class MergeReceiver, class ProposeGoalTool, object GoalApproval, class GoalApprovalReceiver |
-| app/src/main/java/com/androidharness/app/automation/TaskInbox.kt | 142 | 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、 | class TaskInbox |
+| app/src/main/java/com/androidharness/app/automation/TaskInbox.kt | 155 | 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、 | class TaskInbox |
 | app/src/main/java/com/androidharness/app/automation/TermuxWatchdog.kt | 160 | Termux の見張り役を 1 時間ごとに呼ぶ（12/22 利用者の依頼：株・CFD の売買通知とニュースの記録が Android に止められ、 | object TermuxWatchdog, class TermuxWatchdogWorker, class TermuxWatchdogReceiver |
 | app/src/main/java/com/androidharness/app/automation/WeaknessTrend.kt | 50 | 12/26 予定表「弱点ごとの効果（その弱点の回数の前後）を記録に出す」：作業探しに渡した弱点ごとに、 | object WeaknessTrend |
 | app/src/main/java/com/androidharness/app/automation/WorldProbe.kt | 56 | 12/29 利用者「まず既存の仮想世界の実装を調査」「ファイルが存在するだけで実装済みと判断しない。呼び出し元から利用先まで追跡」 | object WorldProbe |

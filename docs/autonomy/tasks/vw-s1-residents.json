@@ -1,0 +1,25 @@
+{
+  "id": "vw-s1-residents",
+  "phase": 9,
+  "kind": "TASK",
+  "parentId": "goal-world-s1",
+  "requiresTools": [
+    "inbox-kind"
+  ],
+  "title": "仮想世界 段階 1：住人ごとの人格・記憶の保存 vworld/residents/store.py と試験",
+  "purpose": "vworld/residents/__init__.py・vworld/residents/store.py を作る。住人ごとに vworld/residents/data/<名前>.json に {\"name\",\"persona\",\"short_memory\":[{\"id\",\"time\",\"text\",\"source\"}],\"long_memory\":[],\"knowledge\":[]} を保存する（ほかの住人のファイルは読まない）。load(name)・save(resident)・add_memory(name, text, source) は id を振って short_memory に足す（20 件を超えたら古いものを long_memory へ移す）・recent(name, n) は新しい順に n 件。最初の住人 aoi（好奇心が強く、知らないことを人に聞く）と haru（物知りで、聞かれたことに丁寧に答える）を作る seed() も用意する。既存の sim/ の記憶の部品で使えるものがあれば読んで参考にしてよいが、変えない。試験 vworld/tests/test_store.py（保存と読み直し・記憶の追加と id・20 件を超えたときの移動・recent の順・住人の分離、の 5 件以上）。",
+  "completionCondition": "store.py の試験が 5 件以上すべて通ること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "vworld/residents/store.py"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import unittest,sys;sys.path.insert(0,'.');r=unittest.main(module='vworld.tests.test_store',exit=False,argv=['x']).result;print('PASS' if r.wasSuccessful() and r.testsRun>=5 else 'NG')\"",
+        "text": "PASS"
+      }
+    ]
+  }
+}

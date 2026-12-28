@@ -1,0 +1,25 @@
+{
+  "id": "vw-s1-bridge",
+  "phase": 9,
+  "kind": "TASK",
+  "parentId": "goal-world-s1",
+  "requiresTools": [
+    "inbox-kind"
+  ],
+  "title": "仮想世界 段階 1：モデルとのやり取りの形 vworld/bridge/protocol.py と試験",
+  "purpose": "vworld/__init__.py・vworld/bridge/__init__.py・vworld/bridge/protocol.py を作る。世界の中からネットには出ない。write_request(turn_id, resident, persona, memory_recent, visible, partner_message, allowed_actions) は vworld/bridge/outbox/<turn_id>.json に {\"turn_id\",\"resident\",\"persona\",\"memory_recent\":[{\"id\",\"text\"}],\"visible\":[…],\"partner_message\":文字列か null,\"allowed_actions\":[\"say\",\"wait\"],\"created\":ISO 時刻} を書く（ハーネス本体がこれを読んでモデルに聞く）。read_response(turn_id) は vworld/bridge/inbox/<turn_id>.json を読み、{\"turn_id\",\"action\",\"to\",\"say\",\"reason\",\"model\",\"memory_used\":[id…]} の形・action が allowed_actions に入っているか・say が action=say のとき 1〜400 文字か・memory_used が要求の memory_recent の id だけかを確かめ、合わなければ ValueError。無ければ None。試験 vworld/tests/__init__.py と vworld/tests/test_protocol.py（正しい答え・形の誤り・許されない行動・知らない記憶の id・答えが無い、の 5 件以上）。",
+  "completionCondition": "protocol.py の試験が 5 件以上すべて通ること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "vworld/bridge/protocol.py"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import unittest,sys;sys.path.insert(0,'.');r=unittest.main(module='vworld.tests.test_protocol',exit=False,argv=['x']).result;print('PASS' if r.wasSuccessful() and r.testsRun>=5 else 'NG')\"",
+        "text": "PASS"
+      }
+    ]
+  }
+}

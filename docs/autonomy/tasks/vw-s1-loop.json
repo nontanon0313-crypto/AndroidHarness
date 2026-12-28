@@ -1,0 +1,26 @@
+{
+  "id": "vw-s1-loop",
+  "phase": 9,
+  "kind": "TASK",
+  "parentId": "goal-world-s1",
+  "dependsOn": "vw-s1-bridge,vw-s1-residents",
+  "requiresTools": [
+    "inbox-kind"
+  ],
+  "title": "仮想世界 段階 1：住人の番を回す vworld/run_stage1.py と観測者の記録",
+  "purpose": "vworld/run_stage1.py と vworld/observer/__init__.py・vworld/observer/log.py を作る。run_stage1.py の 1 回の実行（step）は、(1) 答えを待っている番があれば bridge.protocol.read_response で読み、確かめて反映する：action=say なら相手の受け取り箱（vworld/conversation/inbox_<相手>.json）に渡し、話した側と相手の両方の記憶に store.add_memory で保存し、observer の記録 vworld/observer/log.jsonl に 1 行 {\"time\",\"kind\":\"say\",\"from\",\"to\",\"text\",\"reason\",\"model\",\"memory_used\"} を足す。形が合わない答えは kind=rejected で記録して捨てる。(2) 次の住人（aoi と haru が交互）の番の要求を protocol.write_request で書く：memory_recent はその住人の recent(5)、partner_message は受け取り箱の最新。番の状態は vworld/state.json に保存する。観測者は全員の記録を読むだけで、住人のファイルを変えない（observer/log.py に append と、住人ごとの発言を数える summary を置く）。試験用に --fake を付けると、答え（model は \"fake\"・memory_used に要求の記憶の最初の id）を自分で inbox に書く（本番では使わない）。試験 vworld/tests/test_loop.py：--fake で 4 回回すと、log.jsonl に say が 2 人から計 3 件以上・2 回目以降の要求の memory_recent に前の発言が入る・両方の short_memory が増える・形の誤りの答えは rejected、の 4 件以上。",
+  "completionCondition": "run_stage1.py の試験が 4 件以上すべて通ること",
+  "verification": {
+    "checks": [
+      {
+        "type": "file_exists",
+        "path": "vworld/run_stage1.py"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import unittest,sys;sys.path.insert(0,'.');r=unittest.main(module='vworld.tests.test_loop',exit=False,argv=['x']).result;print('PASS' if r.wasSuccessful() and r.testsRun>=4 else 'NG')\"",
+        "text": "PASS"
+      }
+    ]
+  }
+}

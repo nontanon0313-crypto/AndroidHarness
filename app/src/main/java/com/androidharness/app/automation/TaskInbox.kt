@@ -24,7 +24,9 @@ import java.util.concurrent.TimeUnit
  * デバッグ版で GitHub が連携されているときだけ動く。CiUpdateWorker（15 分ごと）と起動時に呼ぶ。
  *
  * 形式: {"id":"…","title":"…","purpose":"…","completionCondition":"…","verification":{"checks":[…]},
- *        "parentId":"…"（省略可）,"phase":9（省略可）,"dependsOn":"…"（省略可）}
+ *        "parentId":"…"（省略可）,"phase":9（省略可）,"dependsOn":"…"（省略可）,
+ *        "kind":"GOAL_MID"（省略可。GOAL_MID／TASK／LEARNING／IMPROVEMENT。書けば出どころ CLAUDE の種類として残す）}
+ * 中期目標（GOAL_MID）は phase を持たない子の入れ物として登録する（作業探しの中期目標と同じ扱い。12/29 仮想世界の段階 1）。
  */
 class TaskInbox(
     client: OkHttpClient,
@@ -59,6 +61,11 @@ class TaskInbox(
             if (dao.insertWorkTaskIfAbsent(task) >= 0) {
                 added += task.id
                 seedKnowledge(obj)
+                kindOf(obj)?.let { k ->
+                    fun num(n: String, d: Double) = obj[n]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: d
+                    runCatching { dao.upsertTaskMeta(com.androidharness.app.data.db.TaskMetaEntity(task.id, k, "CLAUDE",
+                        num("value", 0.8), num("urgency", 0.5), num("cost", 0.5), num("risk", 0.2), null, task.createdAt)) }
+                }
             }
         }
         // 結果の書き戻し（ResultsReporter）で、受け取り口から来たタスクだけを報告するために覚えておく。
@@ -98,7 +105,7 @@ class TaskInbox(
         return WorkTaskEntity(
             id = id,
             parentId = s("parentId") ?: DEFAULT_PARENT,
-            phase = o["phase"]?.jsonPrimitive?.intOrNull,
+            phase = if (kindOf(o) == "GOAL_MID") null else o["phase"]?.jsonPrimitive?.intOrNull,
             title = title,
             purpose = s("purpose"),
             completionCondition = s("completionCondition"),
@@ -113,6 +120,10 @@ class TaskInbox(
             updatedAt = now,
         )
     }
+
+    /** タスクの "kind"（決まった種類だけ。それ以外は無視）。 */
+    private fun kindOf(o: JsonObject): String? =
+        o["kind"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it in KINDS }
 
     private fun get(auth: String, path: String, raw: Boolean): String? = runCatching {
         http.newCall(Request.Builder().url(API + path)
@@ -131,8 +142,10 @@ class TaskInbox(
          * verify-copies-git：確認用アプリへの写しに .git も含める（12/14）。
          */
         val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace", "plan-approval",
-            "auto-review", "research", "dashboard", "supervision", "report-models", "experience", "learning", "learning-v2", "learning-v3", "learning-v4", "learning-v5", "memory-m2", "memory-m2b", "memory-m5")
+            "auto-review", "research", "dashboard", "supervision", "report-models", "experience", "learning", "learning-v2", "learning-v3", "learning-v4", "learning-v5", "memory-m2", "memory-m2b", "memory-m5", "inbox-kind")
         const val KEY_IDS = "ids"
+        /** 受け取り口で書ける種類（長期目標は利用者が決めるので書けない）。 */
+        val KINDS = setOf("GOAL_MID", "TASK", "LEARNING", "IMPROVEMENT")
         const val DIR = "docs/autonomy/tasks"
         private const val API = "https://api.github.com"
         /** 親を書かなければマスタープランの下に置く。 */
