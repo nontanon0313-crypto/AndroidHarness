@@ -52,6 +52,8 @@ object FeatureUsage {
     /** 12/26 20:32：「ファイルがありません」で落ちた確認のうち、同じ名前のファイルが別の場所にあった／どこにも無かった数。 */
     const val VERIFY_MISSING_ELSEWHERE = "verifyMissingElsewhere"
     const val VERIFY_MISSING_NOWHERE = "verifyMissingNowhere"
+    /** 12/28：作業のモデルが確認の見るファイルを作らずに終えようとして、作るよう 1 回促した数（MissingFileNudge）。 */
+    const val VERIFY_MISSING_NUDGED = "verifyMissingNudged"
     /** 12/27：file_exists がフォルダを指し、フォルダがあって合格した数。 */
     const val VERIFY_DIR_EXISTS = "verifyDirExists"
     /** 12/28 フェーズ 13：ファイルの有無だけで合格した作業の数と、そのファイルが空・形が壊れている・中身なしだった数（記録だけ）。 */

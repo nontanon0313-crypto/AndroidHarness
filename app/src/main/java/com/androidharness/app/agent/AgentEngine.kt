@@ -523,6 +523,8 @@ class AgentEngine(
         var answerNudges = 0
         var researchNudges = 0
         var imageNudges = 0
+        // 12/28：作業のモデルが確認の見るファイルを作らずに終えたとき、1 回だけ作るよう促した回数。
+        var missingFileNudges = 0
         var imageReminders = 0
         var turnFoundImage = false
         val alwaysImages = conversation.isChat && com.androidharness.app.core.ChatExperience
@@ -1089,6 +1091,28 @@ class AgentEngine(
             suspend fun doTools(): Boolean {
             val nudge = nudgeFor(failure != null, text, thinking, calls.isEmpty(), conversation.isChat, scopedSearch?.budget(),
                 alwaysImages, firstChatAnswer, answerNudges, researchNudges, imageNudges)
+            // 12/28：作業が終わると答えたのに確認の見るファイルが作業場所に無ければ、確認の前に 1 回だけ作るよう促す（判定は変えない）。
+            if (nudge == Nudge.NONE && failure == null && calls.isEmpty() && text.isNotBlank() && taskId != null &&
+                missingFileNudges < MissingFileNudge.MAX) {
+                val missingNow = runCatching {
+                    val task = workTimelineRepository.getWorkTask(taskId)
+                    val spec = CompletionVerifier.parse(task?.verificationMethod)
+                    val waitingChildren = task != null && workTimelineRepository.getWorkTasks(task.id)
+                        .any { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }
+                    if (spec == null || waitingChildren) emptyList()
+                    else MissingFileNudge.missing(spec.checks.map { it.type to it.path }) { p ->
+                        val node = workspace.resolve(p); node.exists
+                    }
+                }.getOrDefault(emptyList())
+                if (missingNow.isNotEmpty()) {
+                    missingFileNudges++
+                    com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_MISSING_NUDGED)
+                    working += ChatMessage(role = Role.ASSISTANT, text = text.toString())
+                    emit(AgentEvent.DraftDiscarded)
+                    working += ChatMessage(role = Role.USER, text = MissingFileNudge.message(missingNow))
+                    return true
+                }
+            }
             when (nudge) {
                 Nudge.ANSWER -> {
                     answerNudges++

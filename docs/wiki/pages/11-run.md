@@ -3,12 +3,13 @@ id: run
 title: 実行・完了の確認・中断と再開
 category: 自律エージェント
 order: 11
-files: [app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt, app/src/main/java/com/androidharness/app/agent/OutputLoopDetector.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]
+files: [app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt, app/src/main/java/com/androidharness/app/agent/OutputLoopDetector.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]
 docs: [repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [tasks, guardrails, evaluation]
 features:
   - 完了の確認はプログラムで行い、命令は確認用アプリで実行する | 検証済み | outcome_events に記録
   - 確認の内容が実行中に書き換えられたら合格にしない | 実装済み | 書き換えの検出（tampered）
+  - 作業のモデルが確認の見るファイルを作らずに終えようとしたら、確認の前に 1 回だけ作らせる（判定は変えない・子の作業を待つときは促さない） | 実装済み | 12/28 12:32・featureUsage の verifyMissingNudged・端末確認待ち
   - 1 作業の使用量の上限（150 万トークン）で中断し、30 分後に別のモデルで続ける（最大 2 回） | 実装済み | 12/22 に 6 時間待ちから変更
   - 返答の繰り返しを検出して止め、3 分後に別のモデルで再開 | 実装済み | OutputLoopDetector・ModelAvoid
   - 直らない不合格（確認の命令が環境で動かない・同じ不合格が 2 回）は打ち切る | 実装済み | VerifyRepeat
