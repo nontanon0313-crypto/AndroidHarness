@@ -100,6 +100,8 @@ object FeatureUsage {
     const val GOAL_CHECK_SH_REWRITTEN = "goalCheckShRewritten"
     /** 中期目標を分け直すとき、前回の完了確認の不合格の文（足りない所）を渡した数（12/27 04:32）。 */
     const val GOAL_CHECK_GAP_GIVEN = "goalCheckGapGiven"
+    /** 12/28：進めている中期目標が無いので、作業探しで次の中期目標を求めた回数。 */
+    const val NO_MID_ASK_MID = "noMidAskMid"
     /** 作業探しに今の弱点（直近 24h の失敗・中断の理由の上位）を渡した数と、渡すものが無かった数（12/26 02:40。渡した時刻が端末の設定にだけ残り確かめられなかった）。 */
     const val WEAKNESS_BRIEF_GIVEN = "weaknessBriefGiven"
     const val WEAKNESS_BRIEF_EMPTY = "weaknessBriefEmpty"

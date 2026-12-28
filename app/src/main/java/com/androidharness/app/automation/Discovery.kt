@@ -691,6 +691,14 @@ class Discovery(private val app: HarnessApp) {
                 (lastGoalCheckGap(focus.id, tasks)?.let { gap -> FeatureUsage.hit(FeatureUsage.GOAL_CHECK_GAP_GIVEN)
                     "前回の完了確認は次の理由で不合格だった。まずこの不足を埋める作業を出す（確認のコマンドが通るようにする）：$gap\n" } ?: "") + "\n")
             if (focus == null) runCatching { weaknessBrief() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { append(it) }
+            // 12/28 15:32：最後の中期目標が 15:15 に完了し、進めている中期目標が 0 件になった（違和感 goal_empty）。次の中期目標は
+            // widen（直近 2 回 0 件登録）のときしか求めないが、長期目標の直下の作業は毎回登録できるので widen にならず、中期目標が出ないままになる。
+            // 進めている中期目標が無いときは、widen でなくても次の中期目標を 1〜2 件必ず含めさせる（12/25 利用者の決定で承認は自動）。
+            if (focus == null && !widen && goals.none { dao.taskMeta(it.id)?.kind == "GOAL_MID" }) {
+                FeatureUsage.hit(FeatureUsage.NO_MID_ASK_MID)
+                append("# 進めている中期目標がありません\n今回は必ず、次の中期目標（level=MID, parent=長期目標の id）を 1〜2 件含めてください。" +
+                    "完了済みの作業の上に立つ、数日で達成を確かめられる次の段階の目標にする。\n\n")
+            }
             if (widen) append("# 今回の向き\n中期目標の下の作業は出尽くしています（直近 2 回の提案がすべて重複）。今回は次の 2 種類だけを出してください。\n" +
                 "1) 長期目標の直下の学習・自己改善（level=SHORT, kind=LEARNING か IMPROVEMENT）：自分の失敗の記録・作業の流れ・知識を調べて、" +
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
