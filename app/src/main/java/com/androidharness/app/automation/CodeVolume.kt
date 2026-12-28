@@ -76,6 +76,7 @@ object CodeVolume {
                         next[path] = kotlinx.serialization.json.JsonPrimitive(if (v.second) v.first else old + v.first)
                     }
                     e.putString("t_$taskId", JsonObject(next).toString())
+                    ProductInventory.noteOwner(taskId, per.keys)
                 }
                 e.apply()
             }
