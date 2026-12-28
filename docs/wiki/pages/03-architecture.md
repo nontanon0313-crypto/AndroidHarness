@@ -9,7 +9,7 @@ related: [overview, tasks, memory, models]
 features:
   - 作業探し（Discovery）は、進めている中期目標が無くなると次の中期目標を求める | 実装済み | 12/28 15:32。詳しくは「開発の最終目標と目標の階層」
   - 主要な部品の構成（下の図） | 実装済み | コードの対応は「実装ファイル」
-  - 違和感の検知（scripts/anomalies.py）・ソースの地図（docs/CODEMAP.md）・書いた行数（CodeVolume）・提供元の上限のかかり方（ProviderLimitScope） | 実装済み | 12/27〜12/28 に追加した部品
+  - 違和感の検知（scripts/anomalies.py）・ソースの地図（docs/CODEMAP.md）・書いた行数（CodeVolume）・提供元の上限のかかり方（ProviderLimitScope） | 実装済み | 12/27〜12/28 に追加した部品（12/28 18:32 中期目標 0 件を作業探しの止め中は数えない）
   - 実行の管理 RunManager は、確認の命令（確認用アプリ）を作業場所の鍵の前に走らせ、鍵の中では判定だけを行う | 実装済み | 12/28 b4617ae・端末確認待ち
   - AI と道具の繰り返し AgentEngine は、作業のモデルが確認の見るファイルを作らずに終えようとしたら、確認の前に 1 回だけそのファイルを作らせる（MissingFileNudge。確認の判定は変えない） | 実装済み | 12/28 12:32・端末確認待ち
   - 評価の集計 Evaluation は、目的まで確かめた作業（完了確認に合格した中期目標の下の作業）を level4PurposeConfirmed・purposeDetail に数える（AI を使わない集計） | 実装済み | 12/28 13:32・端末確認待ち

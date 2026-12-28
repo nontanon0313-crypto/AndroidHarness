@@ -9,6 +9,7 @@ import java.util.Locale
 /**
  * 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。
  * 回数と最後の時刻だけを残し、書き戻しの featureUsage に出す。動作には影響しない。
+ * 時間を測るものは通算の平均・最長に加え、その日（端末の時刻）の回数と平均を「・今日 n 回 平均 m 秒」で出す（12/28 18:32）。
  */
 object FeatureUsage {
     @Volatile private var prefs: SharedPreferences? = null
@@ -31,8 +32,14 @@ object FeatureUsage {
         val p = prefs ?: return
         runCatching {
             synchronized(this) {
+                // 12/28 18:32：通算の平均だけでは修正の後に縮んだか分からない（resumeStepStart 通算 平均 37 秒）ので、その日の分も残す。
+                val day = dayOf(now)
+                val same = p.getString("dd_$key", null) == day
                 p.edit().putLong("n_$key", p.getLong("n_$key", 0) + 1).putLong("t_$key", now)
-                    .putLong("ms_$key", p.getLong("ms_$key", 0) + ms).putLong("mx_$key", maxOf(p.getLong("mx_$key", 0), ms)).apply()
+                    .putLong("ms_$key", p.getLong("ms_$key", 0) + ms).putLong("mx_$key", maxOf(p.getLong("mx_$key", 0), ms))
+                    .putString("dd_$key", day)
+                    .putLong("dn_$key", (if (same) p.getLong("dn_$key", 0) else 0) + 1)
+                    .putLong("dms_$key", (if (same) p.getLong("dms_$key", 0) else 0) + ms).apply()
             }
         }
     }
@@ -44,9 +51,14 @@ object FeatureUsage {
         return p.all.keys.filter { it.startsWith("n_") }.map { it.removePrefix("n_") }.sorted().associateWith { k ->
             val n = p.getLong("n_$k", 0)
             val time = if (p.contains("ms_$k") && n > 0) "・平均 ${p.getLong("ms_$k", 0) / n / 1000} 秒・最長 ${p.getLong("mx_$k", 0) / 1000} 秒" else ""
-            "$n 回・最後 ${fmt.format(Date(p.getLong("t_$k", 0)))}$time"
+            val dn = p.getLong("dn_$k", 0)
+            val today = if (time.isNotEmpty() && dn > 0 && p.getString("dd_$k", null) == dayOf(System.currentTimeMillis()))
+                "・今日 $dn 回 平均 ${p.getLong("dms_$k", 0) / dn / 1000} 秒" else ""
+            "$n 回・最後 ${fmt.format(Date(p.getLong("t_$k", 0)))}$time$today"
         }
     }
+
+    private fun dayOf(ms: Long): String = SimpleDateFormat("yyyyMMdd", Locale.JAPAN).format(Date(ms))
 
     const val HANDOFF_RESUME = "handoffResume"
     /** 12/26 20:32：「ファイルがありません」で落ちた確認のうち、同じ名前のファイルが別の場所にあった／どこにも無かった数。 */

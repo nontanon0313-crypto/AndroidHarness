@@ -194,6 +194,12 @@ def metrics(latest, items, causes, now):
     # 目標
     mids = [g for g in latest.get("goals") or [] if isinstance(g, str) and g.split(" ")[0] == "GOAL_MID"]
     m["open_mid_goals"] = sum(1 for g in mids if (g.split(" ") + ["", ""])[2] != "完了") if mids else None
+    # 12/28 18:32：電池が少ない・自分で作った作業が上限のとき作業探しを止めるのは設計どおり（Discovery の負荷の止め）。
+    # 最後の作業探しの記録が「負荷：」なら、中期目標 0 件は作業の元が尽きたのではないので数えない。
+    disc = [x for x in latest.get("discovery") or [] if isinstance(x, str)]
+    if m["open_mid_goals"] == 0 and disc and " 負荷：" in disc[-1][:20]:
+        m["open_mid_goals"] = None
+        detail["mid_goals_paused"] = disc[-1][:80]
 
     # 予定表の完了が 24 時間増えていないのに項目だけ増えた
     def counts(text):
