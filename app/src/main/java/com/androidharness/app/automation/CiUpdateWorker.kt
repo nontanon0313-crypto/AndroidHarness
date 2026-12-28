@@ -26,7 +26,7 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
     override suspend fun doWork(): Result {
         val app = applicationContext as? HarnessApp ?: return Result.success()
         // 12/29 04:32 定期点検：23:05〜03:06 に端末は作業を続けていたのに書き戻しが止まり、見回り（Housekeeping）の間隔も 124 分空いた。
-        // 書き戻しはこの回の最後にあり、作るのに 4〜5 分かかる。どの段で時間がかかり、どの段で止められたかを測る（記録だけ。順番は変えない）。
+        // 書き戻しはこの回の最後にあり、作るのに 4〜5 分かかる。どの段で時間がかかり、どの段で止められたかを測る。
         // ciStep_<段>＝段ごとの秒、ciStopped_<段>＝その段の途中で Android に止められた回数。
         // 各段は runCatching で止められたこと（CancellationException）も飲み込むので、段の終わりに isStopped を見て数える。
         var stopNoted = false
@@ -57,6 +57,11 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             st("inbox") { runCatching { app.container.taskInbox.sync() } }
             st("review") { runCatching { app.container.reviewWatcher.scan() } }
             st("supervision") { runCatching { app.container.supervision.tick() } }
+            // 12/29 05:32 定期点検：段ごとの時間の記録で、経験の記録（平均 352 秒）と振り返り（平均 162 秒）の後の
+            // 書き戻しが 605 秒目に Android に止められていた（ciStopped_report）。見回りと書き戻しを重い段より前に動かす。
+            // 見回り：止まりの検知と立て直し、利用者が直すべき問題だけの通知、1 日 1 回の掃除（12/18）。
+            st("housekeeping") { runCatching { com.androidharness.app.automation.Housekeeping(app).tick() } }
+            st("report") { runCatching { app.container.resultsReporter.report() } }
             // 次世代 B：完了・失敗した作業タスクを経験として記録する（モデルは使わない）。
             st("experience") { runCatching { app.container.experienceRecorder.sweep() } }
             // 次世代 C：経験を 1 件振り返って知識にする（モデル 1 回。電池が少ないときは休む）。
@@ -65,9 +70,6 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             st("selfCheck") { runCatching { com.androidharness.app.automation.SelfCheck(app).maybeRun() } }
             // 次世代 E：長期目標の登録と、やることの発見（1 日 1 回と、手が空いたとき。端末の負荷で抑える）。
             st("discovery") { runCatching { com.androidharness.app.automation.Discovery(app).apply { ensureLongGoal(); maybeRun() } } }
-            // 見回り：止まりの検知と立て直し、利用者が直すべき問題だけの通知、1 日 1 回の掃除（12/18）。
-            st("housekeeping") { runCatching { com.androidharness.app.automation.Housekeeping(app).tick() } }
-            st("report") { runCatching { app.container.resultsReporter.report() } }
             val round = inputData.getInt(KEY_ROUND, 0)
             if (round < MAX_FOLLOW_UPS && ci.buildRunning()) scheduleFollowUp(applicationContext, round + 1)
             if (!isStopped) FeatureUsage.time("ciStepAll", System.currentTimeMillis() - t0)

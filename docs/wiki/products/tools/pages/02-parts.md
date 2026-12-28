@@ -25,6 +25,9 @@ features:
 | sitecustomize.py | （説明なし） |
 | test_exceptions.log | （説明なし） |
 | test_history.log | （説明なし） |
+| test_reflection.json | （説明なし） |
+| verify_mem.py | 役割: メモリ軽量化手法（ジェネレータ／ del と gc ／ __slots__ と个小データ構造）の実効性を検証するスクリプト |
+| verify_slots.py | 役割: __slots__ によるメモリ削減を実例10万件で検証するスクリプト |
 
 #### .harness-scratch/tmp_ytl0fr5
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -47,6 +50,7 @@ features:
 | check_completion.py | check_completion: 作業完了時の必要ファイル存在・中身を確認するスクリプト |
 | cleaner.py | ai/cleaner.py - 世代管理されたバックアップファイルのうち古いものを削除する掃除モジュール |
 | data_format_memo.txt | （説明なし） |
+| exception_hierarchy_memo.txt | Python 例外の継承関係と try-except の書き方（メモ） |
 | exception_logger.py | ai/exception_logger.py - シミュレーション中の例外発生時にスタックトレースと時刻をファイルへ記録するロガー |
 | exceptions.py | 状態管理用例外クラス |
 | functional_basics.py | 関数を値として扱い、高階関数とラムダ式で処理を抽象化する学習スクリプト |
@@ -54,6 +58,7 @@ features:
 | introspection_sim.py | role: 住人の内省プロセス・シミュレーション |
 | load_state.py | 指定した JSON ファイルから状態データを読み出して返すスクリプト。 |
 | re_group_practice.py | 住人の行動ログから名前と行動を正規表現のグループ化で抽出するスクリプト |
+| read_reflection_logs.py | 役割: 内省ログ(introspection_log.jsonl)の読み込みと解析 |
 | reflection_log_spec.txt | 役割: 住人の内省プロセス（思考→行動選択）を後から分析するためのログ出力フォーマット仕様 |
 | rel_test.json | （説明なし） |
 | restart_failure_memo.txt | 自動再開の失敗傾向メモ |
@@ -140,14 +145,16 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | exception_handling_memo.txt | （説明なし） |
+| exception_hierarchy_memo.txt | （説明なし） |
 | exception_sample.py | try-except構文を用いたエラー復帰の試作コード（独自例外の定義と捕捉を含む） |
+| recovery_procedure_memo.txt | （説明なし） |
+| safe_data_load_memo.txt | 住人データの安全な読み込み調査メモ |
 | state_output.txt | （説明なし） |
 
-#### reports
+#### reflection_logs
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| eval_naturalness.py | 自然さ評価の記録（1行1レコード）と集計を行うモジュール。 |
-| exception_sample_output.txt | （説明なし） |
+| reflection.log | （説明なし） |
 
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -187,6 +194,7 @@ features:
 | agents_validate.py | agents.json の簡易構造検証スクリプト: "agents" キーが存在しリストなら "valid"、それ以外は "invalid" を出力する |
 | analysis_logic_design.md | 役割: 過去の失敗記録（memory_record_format 準拠）と現在の状況を照合し、改善指示（アクション）を生成するプロンプト構造と論理パイプラインの設計 |
 | analysis_memo.txt | analysis_memo.txt — テストimport失敗の原因解析メモ |
+| analyze_fails.py | 役割: 検証失敗ログ(result_log.txt)を解析し、エラーの種類ごとの回数と合計を集計する。 |
 | analyze_failures.py | 失敗ログ分類・集計スクリプト: 自己診断ログ(JSON / JSON Lines)を読み、原因カテゴリ別に件数を集計して上位3件を表示する。 |
 | analyze_performance.py | 役割: 作業成績分析 — 初回合格率と最終成功率を比較し、弱点を特定する（入力: logs/finished.json, logs/failed.json; 出力: 標準出力 + reports/pe |
 | analyze_stream_repetition.py | 失敗ログから「Stream repetition」パターンを抽出・分析し、回数をカウントする。 |
@@ -236,6 +244,8 @@ features:
 | backup_verify.py | SHA-256 checksum aggregation for backup/ files |
 | backups_summary.json | （説明なし） |
 | battery_check.py | バッテリー残量を確認し、再開失敗を防ぐための簡易診断スクリプトです。 |
+| battery_check.sh | 役割: Android スマートフォンの電池残量パーセントを画面に表示する |
+| battery_check_trial.py | 電池残量を取得してパーセント表示する試作スクリプト |
 | behavior.log | （説明なし） |
 | behavior.py | 住人の行動を時刻で切り替える関数。予定表 schedule と現在刻み tick を受け取り、その時間帯の行動名を返す。 |
 | behavior_log_output.json | （説明なし） |
@@ -254,24 +264,28 @@ features:
 | check_backup_integrity.py | backup/ 配下のバックアップファイルと state.json の中身がバイト単位で同一かを確認し、一致すれば "OK"、不一致なら "MISMATCH" を出力する確認スクリプト |
 | check_backup_order.py | backup/ のファイルを新しい順に並べて表示する確認スクリプト（読み取り専用） |
 | check_battery.py | システム電池残量診断ヘルパー：現在の電池残量を出力し、再開判断の基準にする。 |
+| check_battery_warn.py | バッテリー残量が規定値以下の時に警告を出すスクリプト |
 | check_cli_help.sh | CLIヘルプ表示確認スクリプト：backup_state.py と restore_state.py の --help で usage を含む出力があるか判定する |
 | check_compressed_imports.py | スクリプトの役割: 圧縮後の Python コードから import されるモジュール名を抽出し、ワークスペース内に存在するかを確認し、import 破損を検出する。 |
 | check_compressed_syntax.py | スクリプトの役割: 圧縮後の Python コードが ast.parse で構文エラーなく読み込めるかを確認する |
 | check_compression_behavior.py | Check that the original sample code and its compressed version produce identical stdout and exit cod |
+| check_disk_space.py | ディスク空き容量を取得・表示するスクリプト |
 | check_done.py | 作業完了確認スクリプト |
 | check_env.py | Python実行環境の健全性確認（sys インポートとバージョン出力） |
 | check_git_workspace.py | Git送信前のワークスペース健全性チェックツール。 |
 | check_json_output.sh | check_json_output.sh — JSON出力ファイルの存在確認スクリプト |
+| check_log_integrity.py | ログファイルの整合性（空、破損、不適切な形式）をチェックするツール |
 | check_paths.py | 検証チェックのパス引数（/com.android/... 等の絶対パス）をカレントディレクトリ基準の相対パスに正規化し、存在を確認するユーティリティ |
 | check_pr.py | PR送信前チェックリストスクリプト |
 | check_regex.py | （説明なし） |
 | check_schedule.py | スケジュール管理機能の動作確認を行う簡易スクリプト |
 | check_step.py | check_step.py: world.py を import し World を初期化して刻みを 1 回進め、住人数と時刻を出力する確認スクリプト |
+| check_syntax.py | Pythonソースコードの構文をpy_compileを用いてチェックするスクリプト |
 | check_task_size.py | 作業の大きさを事前判定する道具 |
 | check_templates.py | 役割: utterance_templates.json を読み込み、種類ごとの件数と合計を表示するチェッカー |
 | check_tool_repetition.py | ツール呼び出しの反復検知スクリプト。 |
 | check_workspace.py | workspace 健全性チェック（試作） |
-| checklist.md | 役割: World クラスと agents.json の動作を機械的に確認するためのチェックリスト（workspace ルートから各コマンドを実行し、期待結果が一致すれば合格） |
+| checklist.md | 役割: 作業前に必ず確認する自己点検チェックリスト（初回合格率向上用）。workspace ルートで実行し、各項目がすべてクリアできてから検証を出す。 |
 | checklist_tool_sig.md | ツール呼び出し署名重複の予防チェックリスト |
 | checkpoint.txt | （説明なし） |
 | ci_run_tests.sh | CI 用テストラッパー: unittest スイートを実行し、結果 JSON を生成して OK を確認する |
@@ -279,6 +293,7 @@ features:
 | classify_failures.py | 失敗記録からカテゴリを判定する関数を提供する |
 | cleanup_backups.py | 保持数N（デフォルト5）を超える古いバックアップを削除し、削除名を "Deleted: <filename>" で出力する. |
 | cleanup_logs.py | 役割: 指定日数より古い自己診断ログ（logs/ 直下の .log）を自動削除するスクリプト |
+| cleanup_temp.py | 指定されたパターンにマッチする一時ファイルを削除するヘルパー |
 | clear_stale.py | 停滞タスク状態の自動解消スクリプト |
 | cli.py | CLI引数パーサ: argparseで引数受け取り、JSON読み込みと評価結果出力スクリプト |
 | clock_wrap.py | 役割: 既存の世界時計モジュール world_clock.WorldClock を読み込んで使う小さなラッパー（Clock: 現在時の取得と advance(hours)） |
@@ -372,10 +387,12 @@ features:
 | example_backup_flow.sh | example_backup_flow.sh: backup_state.py を使った「バックアップ作成 -> 復元 -> 復元検証」の使用例を順に実行する |
 | exception_best_practices.md | 例外処理のベストプラクティスまとめ |
 | exception_hierarchy.txt | Python標準例外クラスの継承関係調査メモ（構造図と説明） |
+| exception_memo.md | Python 例外クラスの継承関係と捕捉推奨メモ |
 | export_improvements.py | export_improvements.py: JSON improvement records to CSV (title,start,end,result) with header |
 | export_improvements_csv.py | export_improvements_csv.py: data/improvements.json を読み込み、タイトル同名の拡張子 csv ファイル（改善記録.csv）に title,start, |
 | expression_eval.py | 役割: 数学式の文字列を安全に計算し、エッジケース（ゼロ除算・不正な式など）を ExpressionError にまとめて処理する。 |
 | extract_emails_practice.py | メールアドレス抽出の練習用モジュール: extract_emails(text) が正規表現でメールをリスト返す。 |
+| extract_todos.py | 役割: ソースコードをスキャンし「# TODO:」を含む行を一覧表示し、抽出したTODOの数を表示する。 |
 | fail_classify.py | 失敗記録をエラー種類ごとに分類し、件数を出力するスクリプト。 |
 | fail_pattern_template.md | 失敗パターン記録テンプレート |
 | fail_record.json | （説明なし） |
@@ -445,6 +462,7 @@ features:
 | list_files.py | list_files.py: ワークスペース直下のファイル名一覧を出力する。world.py と agent.py の存在を確認する。 |
 | list_files.sh | list_files.sh: python3 で list_files.py を実行する。失敗してもシェル組み込みでファイル一覧を出力する。 |
 | list_improvements.py | Lists improvement records from data/improvements.json, one numbered line each. |
+| list_python_functions.py | 指定ディレクトリ内のPythonファイルから関数名を抽出して表示する |
 | list_recent_failures.py | list_recent_failures.py — 失敗記録フォルダから直近の失敗ファイル名を最大5件出力する。 |
 | load_events.py | 住民出来事JSON読み込みスクリプト |
 | load_json_state.py | 状態読み込み用のJSON読み取り試作。 |
@@ -542,6 +560,8 @@ features:
 | recovery_logger.py | 復旧ログ記録モジュール：エラー発生と復旧の履歴をログファイルに記録する |
 | recovery_procedure_memo.txt | （説明なし） |
 | redundancy_checker.py | redundancy_checker: セルフチェック用失敗パターン検知器（テキスト重複度の簡易計算）。 |
+| reflection_log_format_memo.txt | 役割: 住人の内省ログの形式（記録方法）をまとめた検討メモ |
+| reflection_viewer.py | 役割: 保存された内省ログ（reflection_logs/reflection.log）を読み込み、最新のエントリーを画面に表示する簡易スクリプト |
 | regex-practice.txt | （説明なし） |
 | regex_advanced_data.py | （説明なし） |
 | regex_basic.py | （説明なし） |
@@ -572,12 +592,5 @@ features:
 | regex_tester.py | Regex pattern tester. |
 | regex_ui.py | 正規表現実習用CLI選択メニューの骨組み。 |
 | regex_warmup.py | （説明なし） |
-| remove_duplicate_log_lines.py | 役割: ログファイルから重複行を自動で除去し、結果を検証して「complete」を出力するスクリプト |
-| repeat_prevention_memo.txt | 同じ出力の繰り返しを防ぐ仕組み - 原因と対策 |
-| repetition_analysis.log | （説明なし） |
-| repetition_analysis.py | 直近の失敗ログから Stream repetition / output_loop_aborted の原因となる |
-| repetitions.log | （説明なし） |
-| report_improvements.py | 改善記録レポート生成スクリプト: data/improvements.json を集計し Markdown 形式で data/report.md に書き出す |
-| research_selfedit.md | （説明なし） |
 
 先頭に説明の無いファイルが 144 件あります（役割が分からないもの）。
