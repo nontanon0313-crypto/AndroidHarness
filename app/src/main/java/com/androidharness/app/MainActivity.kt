@@ -91,6 +91,14 @@ class MainActivity : AppCompatActivity() {
                 container.updates.checkOnForeground()
             }
         }
+        // 12/29 利用者の決定：説明書の画面は操作者（与えられた機能だけの利用者の役割）が、画面が開いていて触られていない間に撮る。
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                com.androidharness.app.manual.OperatorSession.loop(this@MainActivity, { isUnlocked }) { path, bytes, msg ->
+                    container.resultsReporter.uploadFile(path, bytes, msg)
+                }
+            }
+        }
 
         lifecycleScope.launch {
             if (container.settings.settings.first().notificationsEnabled && Build.VERSION.SDK_INT >= 33 &&
@@ -244,6 +252,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var lastPausedTimestamp: Long = 0L
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent?): Boolean {
+        com.androidharness.app.manual.OperatorSession.onTouch()
+        return super.dispatchTouchEvent(ev)
+    }
 
     override fun onStart() {
         super.onStart()

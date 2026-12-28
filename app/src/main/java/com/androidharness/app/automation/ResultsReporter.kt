@@ -188,6 +188,8 @@ class ResultsReporter(
                 runCatching { put("effortStats", EffortStats.snapshot(context, dao)) }
                 // 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる」：自分の作業場所のファイルの一覧（仕様サイトの元）。
                 runCatching { put("products", ProductInventory.snapshot(context, dao)) }
+                // 12/29：説明書の画面を撮る操作者の状態（撮った手順の版・最後に撮った時刻・結果）。
+                runCatching { put("manualShots", com.androidharness.app.manual.OperatorSession.status(context)) }
                 // 12/28 17:32 定期点検：始められる作業 30 件で動いている 2 件の違和感は、電池 50% 未満で上限 3 だった（上限の理由の日の回数でしか分からなかった）。
                 // 書き出した時点の同時の上限とその分かれ（Discovery.limitFor・limitReason）を出す（記録だけ）。
                 runCatching { put("runLimitNow", buildJsonObject { put("v", Discovery.limitFor(context)); put("why", Discovery.limitReason(context)) }) }
@@ -297,6 +299,29 @@ class ResultsReporter(
     private suspend fun runInBackground(): Boolean? = runCatching {
         (context.applicationContext as com.androidharness.app.HarnessApp).container.settings.settings.first().runInBackground
     }.getOrNull()
+
+    /**
+     * 12/29：説明書の画像など、latest.json 以外のファイルを harness-results に置く（中身が同じなら書かない）。
+     * 置けたら true。公開のリポジトリなので、渡す側で個人の情報を除いておく。
+     */
+    suspend fun uploadFile(path: String, bytes: ByteArray, message: String): Boolean = withContext(Dispatchers.IO) {
+        if (!context.packageName.endsWith(".debug")) return@withContext false
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext false
+        if (!ensureBranch(auth)) return@withContext false
+        val existing = call(auth, "GET", "/repos/$REPO/contents/$path?ref=$BRANCH", null)
+        val obj = existing?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.getOrNull() }
+        val sha = obj?.get("sha")?.jsonPrimitive?.contentOrNull
+        // GitHub の blob の sha（"blob 長さ\0" + 中身 の SHA-1）が同じなら書かない。
+        val md = MessageDigest.getInstance("SHA-1")
+        md.update("blob ${bytes.size}\u0000".toByteArray()); md.update(bytes)
+        if (sha != null && sha == md.digest().joinToString("") { "%02x".format(it) }) return@withContext true
+        val put = buildJsonObject {
+            put("message", message); put("branch", BRANCH)
+            put("content", Base64.encodeToString(bytes, Base64.NO_WRAP))
+            if (sha != null) put("sha", sha)
+        }
+        call(auth, "PUT", "/repos/$REPO/contents/$path", put.toString()) != null
+    }
 
     /** 結果用のブランチがなければ、main から作る。 */
     private fun ensureBranch(auth: String): Boolean {

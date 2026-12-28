@@ -108,6 +108,18 @@ fun AppNav(container: AppContainer) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     com.androidharness.app.ui.settings.LocalModelWarningDialog(container.localModels)
     val nav = rememberNavController()
+    // 12/29：説明書の操作者に「決まった画面を開く」「撮る前の画面に戻る」だけを渡す（開ける画面は OperatorRole）。
+    androidx.compose.runtime.DisposableEffect(nav) {
+        var marked: Int? = null
+        com.androidharness.app.manual.OperatorBridge.open = { r -> runCatching { nav.navigate(r) { launchSingleTop = true } } }
+        com.androidharness.app.manual.OperatorBridge.mark = { marked = nav.currentBackStackEntry?.destination?.id }
+        com.androidharness.app.manual.OperatorBridge.restore = { marked?.let { id -> runCatching { nav.popBackStack(id, false) } } }
+        onDispose {
+            com.androidharness.app.manual.OperatorBridge.open = null
+            com.androidharness.app.manual.OperatorBridge.mark = null
+            com.androidharness.app.manual.OperatorBridge.restore = null
+        }
+    }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current

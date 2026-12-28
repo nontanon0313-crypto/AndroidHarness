@@ -2,14 +2,14 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 838 個・計 183148 行・800 行超 30 個
+ファイル 843 個・計 183484 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
 | app/src/main/java/com/androidharness/app/AgentService.kt | 585 | Pushes the agent's live status for the notification to display. */ | object RuntimeNotifier, fun Context.liveUpdateShortText, fun liveUpdateShortLabel, fun liveUpdateFallbackText, class PendingPrompt, class RunResultNotification … |
 | app/src/main/java/com/androidharness/app/AppRuntimePolicy.kt | 107 | Tracks the whole app, including secondary activities, rather than an individual chat. */ | class AppRuntimeState, class AppRuntimePolicy, object AppNotifications, class BackgroundExecutionDisabled |
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 844 ⚠ |  | class HarnessApp, class AppContainer |
-| app/src/main/java/com/androidharness/app/MainActivity.kt | 502 |  | class MainActivity |
+| app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
 | app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4800 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
@@ -139,7 +139,7 @@
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
 | app/src/main/java/com/androidharness/app/automation/ProductInventory.kt | 98 | 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる。でなければ何をしているか分からない」。 | object ProductInventory |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 365 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 390 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
@@ -400,6 +400,11 @@
 | app/src/main/java/com/androidharness/app/local/LocalModelSuggestions.kt | 121 | A chip family guess. Wrong guesses only change which models are suggested, never what can be installed. */ | class ChipTier, class ChipInfo, class LocalDeviceCapability, class SuggestionKind, class ModelSuggestion, object ChipClassifier … |
 | app/src/main/java/com/androidharness/app/local/LocalNative.kt | 53 |  | object LocalNative |
 | app/src/main/java/com/androidharness/app/local/LocalReasoningStream.kt | 60 | Fallback for models whose templates leave leading think markers in content. */ | class LocalReasoningStream |
+| app/src/main/java/com/androidharness/app/manual/ManualShots.kt | 20 | 1 枚の撮影：説明書での画像の名前・開く画面（[OperatorRole] の呼び名）・開いてから待つ時間。 */ | class Shot, object ManualShots |
+| app/src/main/java/com/androidharness/app/manual/OperatorBridge.kt | 19 | 行き先を開く（AppNav が登録する）。 */ | object OperatorBridge |
+| app/src/main/java/com/androidharness/app/manual/OperatorRole.kt | 24 | 12/29 利用者「操作可能なユーザーアカウントとして 1 エージェントを作ればいい。ユーザーの代わりに操作させる。開発者と操作者は分離し、 | object OperatorRole |
+| app/src/main/java/com/androidharness/app/manual/OperatorSession.kt | 120 | 12/29 利用者の決定：説明書の画像は操作者（与えられた機能だけを使う利用者の役割）が撮る。 | object OperatorSession |
+| app/src/main/java/com/androidharness/app/manual/ScreenCapture.kt | 103 | 画面の部品（位置は画像の幅・高さに対する割合）。 */ | object ScreenCapture |
 | app/src/main/java/com/androidharness/app/plugins/PluginArchives.kt | 178 | Archive members are data only. Escaping, ambiguous, oversized and special entries are skipped instead of | object PluginArchives |
 | app/src/main/java/com/androidharness/app/plugins/PluginCatalog.kt | 154 | Where a listing came from, independent of the section title a user may have renamed. */ | class CatalogSort, class CatalogStatus, class CatalogSource, class CatalogSetup, class CatalogFilter, class CatalogEntry … |
 | app/src/main/java/com/androidharness/app/plugins/PluginCommands.kt | 238 | What a pasted command, package, link or JSON snippet asks the plugin manager to do. Nothing here runs anything. */ | interface InstallRequest, object InstallCommands |
@@ -518,7 +523,7 @@
 | app/src/main/java/com/androidharness/app/tools/mcp/McpReconnectPolicy.kt | 44 | Persisted marker that a server connected successfully at least once | class McpStoredStatus, object McpReconnectPolicy |
 | app/src/main/java/com/androidharness/app/tools/mcp/McpToolAdapter.kt | 69 | Bridges one MCP server tool into the harness Tool surface. The exposed name | class McpToolAdapter, fun normalizeMcpSchema |
 | app/src/main/java/com/androidharness/app/tools/mcp/McpTransport.kt | 339 | The MCP server demands OAuth (HTTP 401 + challenge) and no valid token was available. */ | class McpAuthRequiredException, object McpProtocol, interface McpTransport, class StdioTransport, class StreamableHttpTransport, class SseLegacyTransport … |
-| app/src/main/java/com/androidharness/app/ui/AppNav.kt | 1360 ⚠ |  | fun AppNav, fun MessageHitRow, fun SessionAction, fun encode, fun androidx.navigation.NavHostController.navigateToConversation |
+| app/src/main/java/com/androidharness/app/ui/AppNav.kt | 1372 ⚠ |  | fun AppNav, fun MessageHitRow, fun SessionAction, fun encode, fun androidx.navigation.NavHostController.navigateToConversation |
 | app/src/main/java/com/androidharness/app/ui/ChatSelectionUi.kt | 87 |  | fun ChatSelectionToolbar, fun ChatBatchDetailsDialog, fun ChatBatchDeleteDialog |
 | app/src/main/java/com/androidharness/app/ui/ChatWorkspaceScreen.kt | 306 |  | fun ChatWorkspaceScreen, fun WorkspaceAccessMode, fun WorkspaceToolButton |
 | app/src/main/java/com/androidharness/app/ui/DesktopPointer.kt | 28 | Handle a real secondary mouse button without intercepting touch or primary clicks. */ | fun Modifier.secondaryClick |
