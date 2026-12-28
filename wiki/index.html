@@ -57,7 +57,7 @@ mermaid.initialize({startOnLoad:false,theme:dark?'dark':'default',securityLevel:
 let D=null,LJ=null,mid=0;
 const fmt=s=>s?new Date(s).toLocaleString('ja-JP'):'－';
 const st=s=>`<span class="st s-${esc(s)}">${esc(s)}</span>`;
-const CAT_ORDER=['全体','自律エージェント','安全','基盤','画面','評価と進捗','設計書・手順書（原文）','元のアプリの解説（英語・自律化の前）'];
+const CAT_ORDER=['全体','自律エージェント','安全','基盤','画面','評価と進捗','ハーネスが作ったもの','設計書・手順書（原文）','元のアプリの解説（英語・自律化の前）'];
 function navHtml(cur){
   const g={};D.pages.forEach(p=>(g[p.category]=g[p.category]||[]).push(p));
   const cats=Object.keys(g).sort((a,b)=>(CAT_ORDER.indexOf(a)+99)%999-(CAT_ORDER.indexOf(b)+99)%999);
