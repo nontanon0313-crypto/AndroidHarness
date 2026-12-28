@@ -17,6 +17,9 @@ import kotlin.coroutines.coroutineContext
 
 internal enum class FallbackFailureKind { QUOTA, TRANSIENT, TERMINAL }
 
+/** 途切れたモデルを休ませる長さ（12/29）。上限の既定 10 分より短くし、他のモデルが休み中の夜に枠を空け過ぎない。 */
+internal const val STALL_COOL_MS = 5 * 60_000L
+
 internal fun fallbackFailureKind(failure: StreamEvent.Failure, cause: Throwable? = null): FallbackFailureKind {
     if (failure.code == 401 || failure.code == 403) return FallbackFailureKind.TERMINAL
     val quotaCodes = setOf(HarnessFreeLimit.QUOTA_CODE, "insufficient_quota", "quota_exceeded", "credit_balance_too_low",
@@ -138,8 +141,16 @@ class FallbackProvider(
                     .collect { emit(it) }
             }.flattenEvents().stallGuard(timeout, StreamRetrier.firstOutputWindow(timeout, attemptThinking, current)).catch { e ->
                 when (e) {
-                    is com.androidharness.app.agent.StreamStalledException ->
+                    is com.androidharness.app.agent.StreamStalledException -> {
+                        // 12/29：途切れは 24h 39 回のうち 36 回が同じモデル（poolside/laguna-xs-2.1・その日の実行の半分）に偏り、
+                        // 作業が中断してまた同じモデルで始まっていた。途切れたモデルを短く休ませ、次の作業・再開は別のモデルで始める
+                        // （休みが明けて 15 分以内にまた途切れれば cool が倍にする）。端末のモデルは休ませない。
+                        if (ModelCooldown.enabled && !com.androidharness.app.local.LocalModelCatalog.isLocal(current.id)) {
+                            ModelCooldown.cool(current.id, current.model, STALL_COOL_MS)
+                            com.androidharness.app.automation.FeatureUsage.hit("stallCooled")
+                        }
                         emit(StreamEvent.Failure(com.androidharness.app.agent.stalledMessage(e.silentMs)))
+                    }
                     is CancellationException -> throw e
                     is com.androidharness.app.agent.TaskPaused -> throw e
                     else -> {

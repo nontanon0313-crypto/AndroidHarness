@@ -3,7 +3,7 @@ id: models
 title: モデル・提供元の管理
 category: 基盤
 order: 21
-files: [app/src/main/java/com/androidharness/app/automation/ModelScout.kt, app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt, app/src/main/java/com/androidharness/app/llm/FallbackPolicy.kt, app/src/main/java/com/androidharness/app/llm/ModelCatalog.kt, app/src/main/java/com/androidharness/app/llm/ModelsDev.kt, app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]
+files: [app/src/main/java/com/androidharness/app/automation/ModelScout.kt, app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt, app/src/main/java/com/androidharness/app/llm/FallbackProvider.kt, app/src/main/java/com/androidharness/app/llm/FallbackPolicy.kt, app/src/main/java/com/androidharness/app/llm/ModelCatalog.kt, app/src/main/java/com/androidharness/app/llm/ModelsDev.kt, app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]
 docs: [repowiki/28-model-catalog-and-capabilities.md, repowiki/30-provider-controls-and-fallback-chains.md]
 related: [tasks, run, evaluation]
 taskMatch: [モデル, 提供元]
@@ -18,6 +18,7 @@ features:
   - Cloudflare のモデル一覧（/models が無い） | 実装済み | モデル検索から取る
   - 無料モデルのある未登録の提供元を一覧に出す | 実装済み | ダッシュボードの候補
   - 直らない誤り（キーが無効・課金が必要など）のモデルは 30 日休ませる | 検証済み | 12/26 ModelCooldown.permanent
+  - 返事が途切れた（Stream stalled）モデルを 5 分休ませ、次の作業・再開は別のモデルで始める（休み明け 15 分以内にまた途切れれば倍） | 実装済み | 12/29 FallbackProvider・stallCooled・端末確認待ち
   - 上限が提供元で共有かモデルごとかを、公式で確かめたものだけ使う（OpenRouter 無料・Cloudflare＝共有、Gemini・Groq＝モデルごと） | 実装済み | 12/27 ProviderLimitScope・PROVIDER_LIMITS.md
   - 上限が共有かモデルごとかを記録で数える（Nvidia など公式で分からない提供元） | 実装済み | 12/27 limitShared_・limitSeparate_
   - 書き戻しに提供元の ID・名前・接続先のホスト・公式で分かる上限のかかり方を出す（limitShared_<ID> をどの提供元か読めるように。キーは出さない） | 実装済み | 12/29 latest.json の providers・端末確認待ち
