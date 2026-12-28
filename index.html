@@ -91,6 +91,8 @@ body{overflow-wrap:anywhere}
 .big b{font-size:clamp(22px,7vw,34px);white-space:nowrap;overflow-wrap:normal}
 .kv{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
 .kv b{overflow-wrap:anywhere}
+.attempts th,.attempts td{padding:4px 3px;white-space:nowrap}
+.attempts th{font-size:12px;line-height:1.3}
 </style></head><body><main>
 <div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
 <nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
@@ -275,8 +277,8 @@ async function drawGlance(){let d;try{d=await (await fetch('results/latest.json?
   const b=(d.bench||[])[0],bp=(d.bench||[])[1];
   const ap=((((d.evaluation||{}).windows||{})['24h']||{}).retries||{}).attemptsToPass||[];
   $('g-eff').innerHTML=(t?rows.map(([l,k,up,u])=>`<div class="row"><div class="lab">${l}<br>${trendD(k,up,u)}</div>${spark(col(k),up)}</div>`).join(''):'<p class="small">まだ記録がありません</p>')+
-    (ap.length?`<div class="lab" style="margin-top:10px">何回目の実行で合格したか（直近 24 時間）</div><table class="small" style="width:100%;border-collapse:collapse"><tr><th style="text-align:left">回</th><th>進んだ作業</th><th>その回で合格</th><th>打ち切り</th><th>その回の合格率</th><th>累計の合格率</th></tr>`+
-      ap.filter(x=>!/6/.test(x.k)).map(x=>`<tr><td>${esc(x.k)}</td><td style="text-align:center">${x.reached}</td><td style="text-align:center">${x.passed}</td><td style="text-align:center">${x.stopped??'－'}</td><td style="text-align:center">${x.rate}%</td><td style="text-align:center">${x.cumulative}%</td></tr>`).join('')+'</table><p class="small">1 回の実行には、確認に落ちて同じ実行の中で直した分を含みます。上の「1 回目で合格する割合」は、最初の確認でそのまま合格した割合なので低く出ます。打ち切り＝その回の後に失敗・却下で終わった作業（同じ不合格の繰り返し・再開が続けて完了しないなどで止めた）。累計の合格率の分母は決着した作業（完了・失敗・却下）。</p>':'')+
+    (ap.length?`<div class="lab" style="margin-top:10px">何回目の実行で合格したか（直近 24 時間）</div><div class="scroll"><table class="small attempts" style="width:100%;border-collapse:collapse"><tr><th style="text-align:left">回</th><th>進んだ</th><th>合格</th><th>打ち切り</th><th>その回の<br>合格率</th><th>累計の<br>合格率</th></tr>`+
+      ap.filter(x=>!/6/.test(x.k)).map(x=>`<tr><td>${esc(x.k)}</td><td style="text-align:center">${x.reached}</td><td style="text-align:center">${x.passed}</td><td style="text-align:center">${x.stopped??'－'}</td><td style="text-align:center">${x.rate}%</td><td style="text-align:center">${x.cumulative}%</td></tr>`).join('')+'</table></div><p class="small">1 回の実行には、確認に落ちて同じ実行の中で直した分を含みます。上の「1 回目で合格する割合」は、最初の確認でそのまま合格した割合なので低く出ます。打ち切り＝その回の後に失敗・却下で終わった作業（同じ不合格の繰り返し・再開が続けて完了しないなどで止めた）。累計の合格率の分母は決着した作業（完了・失敗・却下）。</p>':'')+
     (b?`<div class="row"><div class="lab">定期評価（同じ問題）<br><b>${b.passed}/${b.problems} 合格</b>・1 回目で ${b.firstPass}・${Math.round(b.tokens/1000)}k トークン・平均 ${b.minutesToPassAvg} 分${bp?` <span class="small">（前回 ${bp.passed}/${bp.problems}・${Math.round(bp.tokens/1000)}k・${bp.minutesToPassAvg} 分）</span>`:''}</div></div>`:'')+
     `<p class="small">数字は終わった日の値。矢印は直近 ${days.length} 日の傾き（前日との比較ではない）。線は日ごとの値。</p>`;
   const mids=(d.goals||[]).filter(x=>x.startsWith('GOAL_MID ')),md=mids.filter(x=>x.split(' ')[2]==='完了').length;
