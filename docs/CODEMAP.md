@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 835 個・計 182896 行・800 行超 30 個
+ファイル 837 個・計 183017 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -47,7 +47,7 @@
 | app/src/main/java/com/androidharness/app/agent/MemoryNotes.kt | 39 | Workspace memory (.harness/memory.md) with a hard cap so it cannot grow | object MemoryNotes |
 | app/src/main/java/com/androidharness/app/agent/MemoryTopics.kt | 40 | Topic memory: optional long-form notes in .harness/memory/<topic>.md next | object MemoryTopics |
 | app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt | 61 | 作業のモデルが「終わった」と答えたとき、確認が見るファイルがまだ作業場所に無ければ、1 回だけ作るよう促す（12/28）。 | object MissingFileNudge |
-| app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 157 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
+| app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 159 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
 | app/src/main/java/com/androidharness/app/agent/NotificationActionReceiver.kt | 59 | Resolves agent prompts straight from notification action buttons by calling | class NotificationActionReceiver |
 | app/src/main/java/com/androidharness/app/agent/OperationPolicy.kt | 50 | この改造版の運用で禁止している操作を、ツールの実行前にプログラムで止める（T3-2）。 | object OperationPolicy |
 | app/src/main/java/com/androidharness/app/agent/OutOfScopeWrite.kt | 56 | 12/27 フェーズ 12「記録：決められた範囲の外で書き換えたファイル」：作業の中で write_file・edit_file で書いたファイルが、 | object OutOfScopeWrite |
@@ -82,6 +82,7 @@
 | app/src/main/java/com/androidharness/app/agent/SubtaskPlanner.kt | 135 | モデルが提案する子タスク 1 件（plan_subtasks ツールの入力）。 | class SubtaskDraft, class ValidatedSubtask, object SubtaskPlanValidator |
 | app/src/main/java/com/androidharness/app/agent/TaskContextGuard.kt | 103 | 自動実行タスクの「忘れ」と「資料を読まずに作業を始める」をプログラムで防ぐ（T3-3 / B-6 / B-7）。 | object TaskContextGuard |
 | app/src/main/java/com/androidharness/app/agent/TaskControl.kt | 254 | [steering] is the pick from holding send; null follows the Settings steering mode. */ | class QueuedPrompt, class TaskLimits, class TaskRecord, class InterruptedState, class TaskControlStore, class TaskPaused … |
+| app/src/main/java/com/androidharness/app/agent/TaskDifficulty.kt | 38 | 12/29 利用者「難易度を推定するべき」「強さの評価も難易度と合格率両方見るべき」。 | object TaskDifficulty |
 | app/src/main/java/com/androidharness/app/agent/TaskExecutionGuard.kt | 259 | ツール実行直前のガードのインターフェース。 | interface TaskExecutionGuardApi, class TaskExecutionGuard |
 | app/src/main/java/com/androidharness/app/agent/TaskFiles.kt | 23 | 作業が作る・直すファイルの見積もり（12/22：同じファイルを直す作業を同時に始めないため）。 | object TaskFiles |
 | app/src/main/java/com/androidharness/app/agent/TestRunUsage.kt | 75 | 12/27 フェーズ 12「記録：試験の再実行の回数と 1 回の実行時間」：作業の中でモデルが shell で試験を動かした回数・時間、 | object TestRunUsage |
@@ -98,7 +99,7 @@
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 81 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |
-| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 696 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
+| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 699 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
 | app/src/main/java/com/androidharness/app/agent/WrittenFileSize.kt | 39 | 12/27 フェーズ 12「ソースの地図と構成の方針」の確かめ：作業の中でモデルが write_file で書いたファイルの行数を、 | object WrittenFileSize |
 | app/src/main/java/com/androidharness/app/agent/events/AgentEvent.kt | 84 | エージェント実行ループが発行するイベントの契約。 | interface AgentEvent |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactAttachment.kt | 30 | Small native composer attachment; internal references never occupy the user's input. */ | class ArtifactAttachment |
@@ -121,6 +122,7 @@
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 112 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 830 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
+| app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1095 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 41 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
@@ -131,12 +133,12 @@
 | app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 651 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |
 | app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt | 88 | フェーズ 8 段階 1（DETERMINISTIC_PLAN.md「現状の照合と方式の決定」）の子 1：知識の内訳を読むだけで集計する。 | object KnowledgeProfile |
 | app/src/main/java/com/androidharness/app/automation/LoopStatusTool.kt | 36 | 自動ループ（タスクの受け取りと結果の書き戻し）を今すぐ 1 回動かし、どうなったかを 1 行で返す。引数なし。 | class LoopStatusTool |
-| app/src/main/java/com/androidharness/app/automation/ModelScout.kt | 398 | 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。 | class ModelScout, class ModelScoutTool |
+| app/src/main/java/com/androidharness/app/automation/ModelScout.kt | 416 | 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。 | class ModelScout, class ModelScoutTool |
 | app/src/main/java/com/androidharness/app/automation/NotificationTaps.kt | 23 | 通知を押したときに開く先（12/22：押しても何も起きない通知を出していた。12/19 にも同じ失敗）。 | object NotificationTaps |
 | app/src/main/java/com/androidharness/app/automation/Predictor.kt | 253 | 次の課題 A（将来予測）・K（予測の評価）の基盤。決まった計算だけで行い、モデルは呼ばない。 | object Predictor |
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 332 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 334 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |

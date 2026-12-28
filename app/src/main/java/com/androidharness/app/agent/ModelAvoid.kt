@@ -48,9 +48,6 @@ object ModelAvoid {
  * 純粋な関数にして試験できるようにする。
  */
 object ModelAssignment {
-    /** 先送りの上限。これを超えたら弱いモデルでも始める（作業が止まり続けないように）。 */
-    const val MAX_DEFERS = 3
-    const val DEFER_MS = 10 * 60_000L
 
     /** [weak]：自分の作業で 10 回以上使い、最終的な成功が 5 割未満のモデル（12/22 予定：失敗に消えるトークンを減らす）。 */
     data class Candidate(val providerId: String, val model: String, val strength: Double, val available: Boolean, val busy: Boolean, val weak: Boolean = false,
@@ -68,8 +65,6 @@ object ModelAssignment {
 
     sealed class Choice {
         data class Pick(val c: Candidate) : Choice()
-        /** 難しい作業に向く強いモデルが今は空いていない。少し待つ。 */
-        object Defer : Choice()
         /** 使える候補が無い（従来どおり選ばれているモデルで始める）。 */
         object None : Choice()
     }
@@ -77,17 +72,18 @@ object ModelAssignment {
     /**
      * 始めるモデルを選ぶ。
      * - 使えないもの（休み中・キー無し・この作業で繰り返しに陥ったもの）は除く。
-     * - 難しい作業は、設定された候補全体の強さの中央値以上のものだけ。無ければ先送り（[MAX_DEFERS] 回まで）。
+     * - 難しい作業は、設定された候補全体の強さの中央値以上のものを、強い順に選ぶ。強いモデルが使えない間は弱いモデルで始める（先送りしない）。
      * - 動いている作業の少ない提供元を先に、その中で動いている作業の少ないモデルを、強い順に選ぶ。
      */
-    fun choose(all: List<Candidate>, hard: Boolean, defers: Int): Choice {
+    fun choose(all: List<Candidate>, hard: Boolean): Choice {
         // 成功率の低いモデルは、他に使えるものが 1 つも無いときだけ使う（作業を止めないため完全には外さない）。
         val usable = all.filter { it.available && !it.weak }.ifEmpty { all.filter { it.available } }
         if (usable.isEmpty()) return Choice.None
         val median = all.map { it.strength }.sorted().let { s -> s[(s.size - 1) / 2] }
         val strong = usable.filter { it.strength >= median }
-        val pool = if (hard && defers < MAX_DEFERS) strong else usable
-        if (pool.isEmpty()) return Choice.Defer
+        // 12/29 利用者「強いモデルしかやらない。をやめて、強いモデルが使えない間弱いモデルでも回す」：先送りをやめる
+        // （12/28 は先送り 146 件で枠が空き、再開待ちだけの回が 18→55 回）。
+        val pool = if (hard) strong.ifEmpty { usable } else usable
         // 12/25 定期点検：打ち切り 94 回のうち 67 回が 1 つのモデル（nemotron-3.5-lightning）。打ち切りの 1 回は中央値 6 分・25 万トークンで、
         // 提供元の毎分の上限に当たる（混雑の中断は 24h で 30 回・34 分）より高くつくため、打ち切りの多いモデルを先に後回しにする。
         // 12/26 利用者「全体で一日の最大効率を目指して。単体の効率は重要ではない」：1 つの強いモデルに作業を集めると、そのモデルだけが
@@ -97,24 +93,30 @@ object ModelAssignment {
         // （granite-4.0-h-micro 75%・24 件、全体 12.2%）。不合格の作業は直しと再確認で時間とトークンを使い、1 日の合格数を減らすので、打ち切りの次に後回しにする。
         // 12/27 利用者「提供元も考慮に入れて割振ればいい」：動いている作業の少ない提供元を先に、その中で動いている作業の少ないモデルを選ぶ。
         // 12/27 利用者「同じ提供元で同じリソースを使うなら一番適したモデルを選択する方がよい」：上限を共有する提供元の中では、動いている数を見ずに強いモデルを選ぶ。
+        // 12/29 利用者「強さの評価も難易度と合格率両方見るべき」：難しい作業は、その難しさでの合格率（[strength]）を提供元の散らしより先に見る
+        // （12/28 までは強さが最後の決め手で、やり直しの 207 回が合格 40% のモデルに流れ、合格 73〜80% のモデルは 20〜80 回だった）。
+        // 0.05 刻みで丸め、ほぼ同じ強さの中では従来どおり空いている提供元へ散らす。
+        if (hard) return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }
+            .thenByDescending { Math.round(it.strength * 20) }.thenBy { it.providerRunning }.thenBy { if (it.sharedLimit) 0 else it.running }
+            .thenBy { it.busy }.thenByDescending { it.strength }).first())
         return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.providerRunning }.thenBy { if (it.sharedLimit) 0 else it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
     }
 
     /** 検証の不合格の多さを見ない並びで選ばれたはずの候補が、検証の不合格が多いモデルだったか（記録用）。 */
-    fun wouldPickVerifyProne(all: List<Candidate>, hard: Boolean, defers: Int): Boolean {
+    fun wouldPickVerifyProne(all: List<Candidate>, hard: Boolean): Boolean {
         val usable = all.filter { it.available && !it.weak }.ifEmpty { all.filter { it.available } }
         if (usable.isEmpty()) return false
         val median = all.map { it.strength }.sorted().let { s -> s[(s.size - 1) / 2] }
-        val pool = if (hard && defers < MAX_DEFERS) usable.filter { it.strength >= median } else usable
+        val pool = if (hard) usable.filter { it.strength >= median }.ifEmpty { usable } else usable
         return pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.providerRunning }.thenBy { it.running }.thenBy { it.busy }.thenByDescending { it.strength }).firstOrNull()?.verifyProne == true
     }
 
     /** 旧来の並び（打ち切りの多さを見ない）で選ばれたはずの候補が、打ち切りの多いモデルだったか（記録用）。 */
-    fun wouldPickLoopProne(all: List<Candidate>, hard: Boolean, defers: Int): Boolean {
+    fun wouldPickLoopProne(all: List<Candidate>, hard: Boolean): Boolean {
         val usable = all.filter { it.available && !it.weak }.ifEmpty { all.filter { it.available } }
         if (usable.isEmpty()) return false
         val median = all.map { it.strength }.sorted().let { s -> s[(s.size - 1) / 2] }
-        val pool = if (hard && defers < MAX_DEFERS) usable.filter { it.strength >= median } else usable
+        val pool = if (hard) usable.filter { it.strength >= median }.ifEmpty { usable } else usable
         return pool.sortedWith(compareBy<Candidate> { it.busy }.thenByDescending { it.strength }).firstOrNull()?.loopProne == true
     }
 

@@ -289,6 +289,24 @@ class ModelScout(
         return { m -> val (n, g) = stats[m] ?: (0 to 0); blend(g, n, global(m)) }
     }
 
+    /**
+     * 12/29 利用者「強さの評価も難易度と合格率両方見るべき」：作業の種類の強さ（[strengthFor]）を事前の見積もりにして、
+     * 同じ難しさ（[com.androidharness.app.agent.TaskDifficulty]）の作業での結果の点（1 回目で合格 1・やり直して合格 0.6・失敗 0）を混ぜる。
+     */
+    suspend fun strengthFor(category: String, level: Int): (String) -> Double {
+        val base = strengthFor(category)
+        val dao = KnowledgeBase.dao ?: return base
+        val ex = runCatching { dao.recentExperiences(3000) }.getOrDefault(emptyList()).filter { it.outcome != "INFRA" &&
+            com.androidharness.app.agent.TaskDifficulty.ofPast(EfficiencyBreakdown.isOwn(it.taskId), it.category, it.attempts) == level }
+        val stats = mutableMapOf<String, Pair<Int, Double>>()
+        for (e in ex) {
+            val main = EfficiencyBreakdown.mainModel(e.models) ?: continue
+            val (n, g) = stats[main] ?: (0 to 0.0)
+            stats[main] = (n + 1) to (g + com.androidharness.app.agent.TaskDifficulty.score(e.outcome == "SUCCESS", e.verifyPassedFirst))
+        }
+        return { m -> val (n, g) = stats[m] ?: (0 to 0.0); (g + base(m) * PRIOR_WEIGHT) / (n + PRIOR_WEIGHT) }
+    }
+
     /** 純粋な混ぜ方（試験用）。 */
     internal fun blend(good: Int, n: Int, prior: Double): Double = (good + prior * PRIOR_WEIGHT) / (n + PRIOR_WEIGHT)
 

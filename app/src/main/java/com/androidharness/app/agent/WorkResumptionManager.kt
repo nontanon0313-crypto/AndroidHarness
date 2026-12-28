@@ -479,8 +479,13 @@ class WorkResumptionManager(
                 if (cfg != null) return@runCatching if (com.androidharness.app.llm.ModelCooldown.isCooling(fp, fm)) null else cfg
             }
             val avoided = ModelAvoid.avoided(c.appContext, task.id)
-            // 作業の種類ごとの成績で強さを測る（種類の記録が少なければ全体の強さに寄る）。
-            val strength = runCatching { c.modelScout.strengthFor(com.androidharness.app.automation.ExperienceRecorder.categorize(task, emptySet())) }.getOrNull()
+            // 12/29 利用者「難易度を推定するべき」：始める前に難しさを見積もり、その難しさでの合格率で強さを測る（種類の記録が少なければ種類・全体の強さに寄る）。
+            val category = com.androidharness.app.automation.ExperienceRecorder.categorize(task, emptySet())
+            val priorAttempts = task.retryCount + runCatching { c.workTimeline.getResumptionAttemptCount(task.id) }.getOrDefault(0)
+            val level = TaskDifficulty.estimate(com.androidharness.app.automation.EfficiencyBreakdown.isOwn(task.id), category,
+                TaskDifficulty.checks(task.verificationMethod), priorAttempts)
+            com.androidharness.app.automation.EffortStats.noteLevel(c.appContext, task.id, level)
+            val strength = runCatching { c.modelScout.strengthFor(category, level) }.getOrNull()
             val weak = runCatching { c.modelScout.weakModels() }.getOrDefault(emptySet())
             val loopy = runCatching { c.modelScout.loopProneModels() }.getOrDefault(emptySet())
             val verifyBad = runCatching { c.modelScout.verifyProneModels() }.getOrDefault(emptySet())
@@ -496,15 +501,13 @@ class WorkResumptionManager(
                     providerRunning = runningByProvider[cfg.id] ?: 0,
                     sharedLimit = com.androidharness.app.llm.ProviderLimitScope.of(cfg.baseUrl, cfg.type) == com.androidharness.app.llm.ProviderLimitScope.Scope.SHARED)
             }
-            // 難しい作業：前の回で失敗・中断した（やり直し・再開の回数がある）。
-            val hard = task.retryCount > 0 || runCatching { c.workTimeline.getResumptionAttemptCount(task.id) }.getOrDefault(0) > 0
-            val dp = c.appContext.getSharedPreferences("model_assign", android.content.Context.MODE_PRIVATE)
-            val defers = dp.getInt(task.id, 0)
-            val wouldLoopy = ModelAssignment.wouldPickLoopProne(cands, hard, defers)
-            val wouldVerifyBad = ModelAssignment.wouldPickVerifyProne(cands, hard, defers)
-            val picked = when (val ch = ModelAssignment.choose(cands, hard, defers)) {
-                is ModelAssignment.Choice.Pick -> { dp.edit().remove(task.id).apply(); configured.first { it.id == ch.c.providerId && it.model == ch.c.model } }
-                ModelAssignment.Choice.Defer -> { dp.edit().putInt(task.id, dp.getInt(task.id, 0) + 1).apply(); null }
+            // 難しい作業：始める前の見積もりで「難しい」（渡された作業・やり直し・コードで確認の項目が多い など）。
+            val hard = level == TaskDifficulty.HARD
+            com.androidharness.app.automation.FeatureUsage.hit("difficulty_$level")
+            val wouldLoopy = ModelAssignment.wouldPickLoopProne(cands, hard)
+            val wouldVerifyBad = ModelAssignment.wouldPickVerifyProne(cands, hard)
+            val picked = when (val ch = ModelAssignment.choose(cands, hard)) {
+                is ModelAssignment.Choice.Pick -> configured.first { it.id == ch.c.providerId && it.model == ch.c.model }
                 ModelAssignment.Choice.None -> primary
             }
             // 12/25：打ち切りの多いモデルを後回しにして別のモデルで始めた回・それでも使った回（候補が他に無い）を数える。
@@ -606,9 +609,9 @@ class WorkResumptionManager(
             val primaryCfg = active ?: configs.firstOrNull() ?: return ResumeOutcome.FAILED
             val config = com.androidharness.app.automation.FeatureUsage.timed(com.androidharness.app.automation.FeatureUsage.RESUME_STEP_MODEL) { spreadAcrossProviders(c, task, primaryCfg, configs, settings) }
                 ?: run {
-                    // MT4：難しい作業に向くモデルが今は空いていない。試行回数を使わずに少し待ち、その間は他の作業を回す。
-                    c.workTimeline.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + ModelAssignment.DEFER_MS)
-                    c.workTimeline.setWorkTaskInterruptionReason(task.id, "難しい作業のため、強いモデルが空くまで先送り（他の作業を先に回す）")
+                    // 定期評価の多モデルの回で、決めたモデルが休み中（12/29 から難しい作業の先送りはしない）。試行回数を使わずに少し待つ。
+                    c.workTimeline.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 10 * 60_000L)
+                    c.workTimeline.setWorkTaskInterruptionReason(task.id, "定期評価で決めたモデルが休み中のため先送り（他の作業を先に回す）")
                     return ResumeOutcome.DEFERRED
                 }
             val apiKey = if (config.id == com.androidharness.app.llm.HarnessProvider.ID) c.providers.harnessApiKey(listOf(config))

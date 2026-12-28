@@ -155,6 +155,8 @@ class ResultsReporter(
                 runCatching { val now = System.currentTimeMillis(); put("cooling", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.cooling().entries
                     .sortedBy { it.value }.map { kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} あと ${(it.value - now) / 60_000} 分") })) }
                 runCatching { put("codeVolume", CodeVolume.snapshot()) }
+                // 12/29 利用者「難易度を推定するべき」「弱いモデルでも時間をかければできるのか」：見積もった難しさの当たりと、時間・回数ごとの合格（記録だけ）。
+                runCatching { put("effortStats", EffortStats.snapshot(context, dao)) }
                 // 12/28 17:32 定期点検：始められる作業 30 件で動いている 2 件の違和感は、電池 50% 未満で上限 3 だった（上限の理由の日の回数でしか分からなかった）。
                 // 書き出した時点の同時の上限とその分かれ（Discovery.limitFor・limitReason）を出す（記録だけ）。
                 runCatching { put("runLimitNow", buildJsonObject { put("v", Discovery.limitFor(context)); put("why", Discovery.limitReason(context)) }) }
