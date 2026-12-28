@@ -169,7 +169,7 @@ function evView(w){const V=m=>m&&m.v!=null?m.v:null,N=m=>m&&m.n!=null?m.n:null,f
   const sr=V(o.successRate),fp=V(o.firstPassRate),ap=(rt.attemptsToPass||[]).filter(x=>!/6/.test(x.k));
   if(sr!=null&&fp!=null){const a1=ap[0],last=ap[ap.length-1];
     out.push(`<b>成果</b>：成功率 ${sr}%（${N(o.successRate)} 件）。最初の確認でそのまま合格したのは ${fp}%${a1?`。確認に落ちても同じ実行の中で直した分を含めると、1 回目の実行で ${a1.rate}% が合格し、${ap.length} 回目までに ${last.cumulative}% が合格`:''}。${last&&last.cumulative<95?`残りの約 ${f1(100-last.cumulative)}% は、同じ不合格の繰り返しなどで打ち切られて合格しないまま終わっている。`:''}`)}
-  if(o.level4PurposeConfirmed&&o.level4PurposeConfirmed.v==null)out.push('<b>目的の達成</b>：作業が利用者の目的まで満たしたかは、まだ確かめていない（未評価。予定表フェーズ 13 で中期目標の完了確認の結果を下の作業に返して数える）。');
+  if(o.level4PurposeConfirmed&&o.level4PurposeConfirmed.v==null)out.push('<b>目的の達成</b>：作業が利用者の目的まで満たしたかは、まだ確かめていない（未評価。予定表フェーズ 13 で中期目標の完了確認の結果を下の作業に返して数える）。');else if(o.level4PurposeConfirmed){const l4=o.level4PurposeConfirmed,pd=o.purposeDetail||{},r=l4.n?f1(l4.v*100/l4.n):null;out.push(`<b>目的の達成</b>：確認した作業 ${l4.n} 件のうち、中期目標の完了確認に合格した目標の下の作業は ${l4.v} 件（${r}%）。目標の下 ${pd.underGoal??'?'} 件（確認中 ${pd.goalChecking??0}・不合格 ${pd.goalFailed??0}・確認前 ${pd.goalNotChecked??0}）、目標の下に無い作業 ${pd.noGoal??'?'} 件は未確認のまま（成功と推定しない）。`+(r!=null&&r<20?'目的まで確かめた作業はまだ少ない。':''))}
   const tpv=V(p.tokensPerVerified),tf=V(p.tokensOnFailures),tt=V(o.tokensTotal)||V(p.tokensTotal),ws=V(p.wasteRate);
   if(tpv!=null)out.push(`<b>生産性</b>：検証に合格した作業 1 件に平均 ${Math.round(tpv/1000)}k トークン${ws!=null?`。合格に結びつかなかった分（無駄の割合）は ${ws}%`:''}${tf!=null?`、失敗で終わった作業に ${Math.round(tf/1e6*10)/10}M トークン`:''}。`);
   const b100=V(g.per100Calls),rec=V(g.recoveredRate),top=(g.topReasons||[])[0];
