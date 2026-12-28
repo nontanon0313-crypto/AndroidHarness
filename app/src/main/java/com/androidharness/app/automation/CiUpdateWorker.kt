@@ -25,6 +25,23 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     override suspend fun doWork(): Result {
         val app = applicationContext as? HarnessApp ?: return Result.success()
+        // 12/29 04:32 定期点検：23:05〜03:06 に端末は作業を続けていたのに書き戻しが止まり、見回り（Housekeeping）の間隔も 124 分空いた。
+        // 書き戻しはこの回の最後にあり、作るのに 4〜5 分かかる。どの段で時間がかかり、どの段で止められたかを測る（記録だけ。順番は変えない）。
+        // ciStep_<段>＝段ごとの秒、ciStopped_<段>＝その段の途中で Android に止められた回数。
+        // 各段は runCatching で止められたこと（CancellationException）も飲み込むので、段の終わりに isStopped を見て数える。
+        var stopNoted = false
+        val t0 = System.currentTimeMillis()
+        suspend fun <T> st(name: String, block: suspend () -> T): T {
+            val s0 = System.currentTimeMillis()
+            try { return block() } finally {
+                (System.currentTimeMillis() - s0).let { if (it >= 1_000L) FeatureUsage.time("ciStep_$name", it) }
+                if (isStopped && !stopNoted) {
+                    stopNoted = true
+                    FeatureUsage.hit("ciStopped_$name")
+                    FeatureUsage.time("ciStoppedAfter", System.currentTimeMillis() - t0)
+                }
+            }
+        }
         return try {
             // 12/23：更新の確認を最初に行う（後ろの処理が長引くと確認まで進まず、修正版が入らなかった）。
             val ci = app.container.ciBuildResult
@@ -32,27 +49,28 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // 取得の始めに互いの書きかけ（ci-*）を消し合って両方とも入らなかった（05:07・05:08 に「入れる」が 2 回で、その後の記録なし）。
             // 更新の確認は 1 つずつにし、重なった回は飛ばす（次の回でまた見る）。
             if (INSTALL_LOCK.tryLock()) {
-                try { runCatching { ci.backgroundCheck() } } finally { INSTALL_LOCK.unlock() }
+                try { st("update") { runCatching { ci.backgroundCheck() } } } finally { INSTALL_LOCK.unlock() }
             } else {
                 SilentInstaller.note(applicationContext, "更新の確認が別の回と重なったので、この回は飛ばした")
             }
             // main に置かれた新しい作業タスクを拾う（自動ループ）。失敗しても CI の確認は続ける。
-            runCatching { app.container.taskInbox.sync() }
-            runCatching { app.container.reviewWatcher.scan() }
-            runCatching { app.container.supervision.tick() }
+            st("inbox") { runCatching { app.container.taskInbox.sync() } }
+            st("review") { runCatching { app.container.reviewWatcher.scan() } }
+            st("supervision") { runCatching { app.container.supervision.tick() } }
             // 次世代 B：完了・失敗した作業タスクを経験として記録する（モデルは使わない）。
-            runCatching { app.container.experienceRecorder.sweep() }
+            st("experience") { runCatching { app.container.experienceRecorder.sweep() } }
             // 次世代 C：経験を 1 件振り返って知識にする（モデル 1 回。電池が少ないときは休む）。
-            runCatching { app.container.learner.step() }
+            st("learner") { runCatching { app.container.learner.step() } }
             // 記憶 M5・次世代 D：1 日 1 回の自己点検（探し方の評価と調整、苦手の発見と振り返りの作業）。
-            runCatching { com.androidharness.app.automation.SelfCheck(app).maybeRun() }
+            st("selfCheck") { runCatching { com.androidharness.app.automation.SelfCheck(app).maybeRun() } }
             // 次世代 E：長期目標の登録と、やることの発見（1 日 1 回と、手が空いたとき。端末の負荷で抑える）。
-            runCatching { com.androidharness.app.automation.Discovery(app).apply { ensureLongGoal(); maybeRun() } }
+            st("discovery") { runCatching { com.androidharness.app.automation.Discovery(app).apply { ensureLongGoal(); maybeRun() } } }
             // 見回り：止まりの検知と立て直し、利用者が直すべき問題だけの通知、1 日 1 回の掃除（12/18）。
-            runCatching { com.androidharness.app.automation.Housekeeping(app).tick() }
-            runCatching { app.container.resultsReporter.report() }
+            st("housekeeping") { runCatching { com.androidharness.app.automation.Housekeeping(app).tick() } }
+            st("report") { runCatching { app.container.resultsReporter.report() } }
             val round = inputData.getInt(KEY_ROUND, 0)
             if (round < MAX_FOLLOW_UPS && ci.buildRunning()) scheduleFollowUp(applicationContext, round + 1)
+            if (!isStopped) FeatureUsage.time("ciStepAll", System.currentTimeMillis() - t0)
             Result.success()
         } catch (ce: CancellationException) {
             throw ce
