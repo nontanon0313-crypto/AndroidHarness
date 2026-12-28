@@ -8,9 +8,15 @@ package com.androidharness.app.llm
  * ・モデルごと：Gemini はプロジェクトごと・モデルごと。Groq は組織ごと・モデルごと。
  * ・それ以外（Nvidia・ハーネス経由・カスタムエンドポイント）は公式で分からないので「不明」（今までどおりモデルごとに散らす。
  *   ModelCooldown の limitShared・limitSeparate の記録で判断する）。
+ * ・12/29 08:32 定期点検：記録で判断した共有（別のモデルの上限から 5 分以内に続けて上限になった回が、別のモデルが休む間に
+ *   返事を返した回の 5 倍以上・20 回以上）：requesty（176 対 21）・tokenharbor（107 対 0）・orcarouter（35 対 5）・unorouter（22 対 0）。
+ *   Nvidia（297 対 415）・ハーネス経由（16 対 9）・agnes（17 対 9）は共有と言えないので不明のまま。
  */
 object ProviderLimitScope {
     enum class Scope { SHARED, PER_MODEL, UNKNOWN }
+
+    /** 公式では分からないが、記録（limitShared・limitSeparate）で共有と判断したホスト。 */
+    private val RECORDED_SHARED = listOf("router.requesty.ai", "tokenharbor.ai", "api.orcarouter.ai", "api.unorouter.com")
 
     fun of(baseUrl: String, type: ProviderType? = null): Scope {
         val u = baseUrl.lowercase()
@@ -19,6 +25,7 @@ object ProviderLimitScope {
             "api.cloudflare.com" in u || "workers.ai" in u || "/ai/run" in u -> Scope.SHARED
             "generativelanguage.googleapis.com" in u || type == ProviderType.GEMINI -> Scope.PER_MODEL
             "api.groq.com" in u -> Scope.PER_MODEL
+            RECORDED_SHARED.any { it in u } -> Scope.SHARED
             else -> Scope.UNKNOWN
         }
     }

@@ -107,6 +107,7 @@ class ModelAssignmentTest {
         assertEquals(com.androidharness.app.llm.ProviderLimitScope.Scope.SHARED, com.androidharness.app.llm.ProviderLimitScope.of("https://openrouter.ai/api/v1"))
         assertEquals(com.androidharness.app.llm.ProviderLimitScope.Scope.PER_MODEL, com.androidharness.app.llm.ProviderLimitScope.of("https://api.groq.com/openai/v1"))
         assertEquals(com.androidharness.app.llm.ProviderLimitScope.Scope.UNKNOWN, com.androidharness.app.llm.ProviderLimitScope.of("https://integrate.api.nvidia.com/v1"))
+        assertEquals(com.androidharness.app.llm.ProviderLimitScope.Scope.SHARED, com.androidharness.app.llm.ProviderLimitScope.of("https://router.requesty.ai/v1"))
     }
 
     @Test fun `難しい作業は提供元の散らしより合格率を先に見る`() {

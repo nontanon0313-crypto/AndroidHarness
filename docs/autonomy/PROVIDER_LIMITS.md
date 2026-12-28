@@ -10,3 +10,4 @@
 | Groq | モデルごと | 組織ごと・モデルごとに上限（同じ組織のキーは共有）。https://console.groq.com/docs/rate-limits |
 | Nvidia（build.nvidia.com） | 不明 | 公式の文書で共有かモデルごとか書かれていない（フォーラムでは毎分 40 回、モデル・使い方・混み具合による、という回答のみ）。featureUsage の limitShared_／limitSeparate_ で判断する |
 | ハーネス経由・カスタムエンドポイント | 不明 | 同上 |
+| requesty・tokenharbor・orcarouter・unorouter（カスタムエンドポイント） | 共有（記録で判断） | 12/29 08:32 記録 limitShared 対 limitSeparate＝176 対 21・107 対 0・35 対 5・22 対 0（共有が 5 倍以上・20 回以上）。Nvidia（297 対 415）・ハーネス経由（16 対 9）・agnes（17 対 9）は不明のまま |

@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 844 個・計 183587 行・800 行超 30 個
+ファイル 844 個・計 183655 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -118,7 +118,7 @@
 | app/src/main/java/com/androidharness/app/automation/AutomationWorker.kt | 77 |  | class AutomationWorker |
 | app/src/main/java/com/androidharness/app/automation/Bench.kt | 390 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 112 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
-| app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 137 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
+| app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 113 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 830 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
@@ -139,7 +139,7 @@
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
 | app/src/main/java/com/androidharness/app/automation/ProductInventory.kt | 98 | 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる。でなければ何をしているか分からない」。 | object ProductInventory |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 393 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 452 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
@@ -362,7 +362,7 @@
 | app/src/main/java/com/androidharness/app/llm/ProviderControls.kt | 76 | Older single-key editors change the default enabled key without deleting additional keys. */ | class ProviderApiKey, class ProviderKeyPool, class ProviderProxy |
 | app/src/main/java/com/androidharness/app/llm/ProviderHeaders.kt | 73 | One policy for the editor, encrypted storage, backups, and every provider transport. */ | class ProviderHeader, object ProviderHeaders |
 | app/src/main/java/com/androidharness/app/llm/ProviderKeyCheck.kt | 147 | Checks one API key with the smallest real request the provider accepts: | object ProviderKeyCheck |
-| app/src/main/java/com/androidharness/app/llm/ProviderLimitScope.kt | 26 | 12/27 利用者「公式調べて分かるものだけ記録すれば」：12/27 に各社の公式の説明で確かめた上限のかかり方。 | object ProviderLimitScope |
+| app/src/main/java/com/androidharness/app/llm/ProviderLimitScope.kt | 33 | 12/27 利用者「公式調べて分かるものだけ記録すれば」：12/27 に各社の公式の説明で確かめた上限のかかり方。 | object ProviderLimitScope |
 | app/src/main/java/com/androidharness/app/llm/ProviderModelSearch.kt | 46 |  | class ProviderModelResult, object ProviderModelSearch |
 | app/src/main/java/com/androidharness/app/llm/ProviderNetwork.kt | 35 | Provider traffic only. A failed proxy never silently falls back to a direct connection. */ | object ProviderNetwork |
 | app/src/main/java/com/androidharness/app/llm/ProviderRetryAfter.kt | 33 | Accept explicit delays, never infer a reset time from a generic HTTP 429. */ | fun providerRetryAfterSeconds, fun retrySeconds, fun retryAfterHeaderSeconds |

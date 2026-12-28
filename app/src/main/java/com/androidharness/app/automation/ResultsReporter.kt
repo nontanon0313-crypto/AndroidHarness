@@ -5,6 +5,7 @@ import android.util.Base64
 import com.androidharness.app.data.db.HarnessDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -44,13 +45,44 @@ class ResultsReporter(
     @Volatile var lastError: String? = null
         private set
 
+    // 12/29 08:32 定期点検：書き戻しの作成が 330〜1243 秒かかり、定期の回（CiUpdateWorker）の中で動かしていたため
+    // Android の約 10 分の制限で 15 回止められていた（ciStopped_report 15・reportAttempts の 12 回中 9 回が取り消し）。
+    // 定期の回からは切り離してアプリの中で動かし（reportDetached）、同時に 2 つ作らない（reportLock）。
+    private val detachedScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+    private val reportLock = kotlinx.coroutines.sync.Mutex()
+
+    /** 定期の回から呼ぶ。待たずに戻る。既に作っている最中なら何もしない（reportSkipBusy に数える）。 */
+    fun reportDetached() {
+        if (reportLock.isLocked) { FeatureUsage.hit("reportSkipBusy"); return }
+        detachedScope.launch {
+            val t = System.currentTimeMillis()
+            runCatching { report() }
+            FeatureUsage.time("reportDetached", System.currentTimeMillis() - t)
+        }
+    }
+
+    // どの部分に時間がかかるかを測る（reportPart_<部分>＝その部分の秒。2 秒以上だけ）。取り消されたときは途中の部分を控えに残す。
+    @Volatile private var partName = "start"
+    @Volatile private var partAt = 0L
+    private fun mark(next: String) {
+        val now = System.currentTimeMillis()
+        if (partAt > 0L && now - partAt >= 2_000L) FeatureUsage.time("reportPart_$partName", now - partAt)
+        partName = next; partAt = now
+    }
+
     suspend fun report(force: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         if (!context.packageName.endsWith(".debug")) return@withContext false
+        if (!reportLock.tryLock()) return@withContext false.also { FeatureUsage.hit("reportSkipBusy") }
+        try { reportLocked(force) } finally { reportLock.unlock() }
+    }
+
+    private suspend fun reportLocked(force: Boolean): Boolean {
         val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull()
-            ?: return@withContext false.also { lastError = "GitHub が連携されていない（トークンなし）" }
+            ?: return false.also { lastError = "GitHub が連携されていない（トークンなし）" }
         // 12/29 定期点検：書き戻しの作成から GitHub の記録までが 3 分→27 分に伸びた後、2 時間書き戻しが止まった。
         // 作るのにかかった時間と終わり方（書いた・同じ・失敗・取り消し）を控えに残し、次の書き戻しの reportAttempts に出す（記録だけ）。
         val started = System.currentTimeMillis()
+        partName = "start"; partAt = started
         var outcome = "取り消し・誤り"
         var builtMs = -1L
         try {
@@ -58,8 +90,10 @@ class ResultsReporter(
             outcome = when (r) { null -> "同じ内容"; true -> "書いた"; false -> "失敗：${lastError?.take(80)}" }
             // 12/29 利用者の決定：仮想世界の実装を端末の中で調べ、報告書だけを置く（6 時間に 1 回）。
             if (r != false) runCatching { WorldProbe.maybeRun(context, ::uploadFile) }
-            return@withContext r == true
+            return r == true
         } finally {
+            if (builtMs < 0) outcome += "（途中=$partName）"
+            mark("done")
             noteAttempt(started, builtMs, System.currentTimeMillis() - started, outcome)
         }
     }
@@ -75,6 +109,7 @@ class ResultsReporter(
     /** 書いたら true、失敗なら false、前回と同じ内容なら null。 */
     private suspend fun reportInner(auth: String, force: Boolean, onBuilt: () -> Unit): Boolean? {
         val body = buildReport()
+        mark("upload")
         onBuilt()
         val text = Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), body)
         val hash = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
@@ -116,6 +151,7 @@ class ResultsReporter(
                 put("modelLimits", com.androidharness.app.llm.ModelCooldown.summary())
                 put("usage", app.container.supervision.usageText())
                 // 次世代 B：自己モデル（経験の集計）と経験の件数。
+                mark("selfModel")
                 put("selfModel", buildJsonArray {
                     for (c in runCatching { SelfModel.compute(dao) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(SelfModel.format(c)))
                 })
@@ -125,8 +161,11 @@ class ResultsReporter(
                 put("health", com.androidharness.app.automation.Housekeeping(app).health())
                 put("autoInstall", buildJsonArray { com.androidharness.app.automation.SilentInstaller.log(app).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 com.androidharness.app.automation.SelfCheck(app).lastReport()?.let { put("selfCheck", it) }
+                mark("predictions")
                 put("predictions", buildJsonArray { runCatching { com.androidharness.app.automation.Predictor.summary(dao) }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                mark("efficiency")
                 put("efficiency", buildJsonArray { runCatching { com.androidharness.app.automation.SelfDiagnosis(app).efficiencyByDay() }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                mark("freeProviders")
                 put("freeProviders", buildJsonArray {
                     val have = runCatching { app.container.providers.providers.first().map { it.baseUrl.substringAfter("://").substringBefore('/').lowercase() }.toSet() }.getOrDefault(emptySet())
                     runCatching { com.androidharness.app.llm.ModelsDev.freeProviders() }.getOrDefault(emptyList())
@@ -135,13 +174,18 @@ class ResultsReporter(
                 })
                 put("fxSimWatch", buildJsonArray { FxSimWatch.log(app).takeLast(30).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("termuxWatchdog", buildJsonArray { TermuxWatchdog.log(app).takeLast(30).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                mark("efficiencyByModel")
                 put("efficiencyByModel", buildJsonArray { runCatching { com.androidharness.app.automation.SelfDiagnosis(app).efficiencyByModel() }.getOrDefault(emptyList()).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                mark("idleMinutes")
                 put("idleMinutes", buildJsonArray { com.androidharness.app.automation.SelfDiagnosis(app).idleByDay().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 // 評価基盤（12/22）：成果・生産性・禁止操作・記憶・予測・自律性・マルチタスク・モデル別を期間別に集計（AI は呼ばない）。
+                mark("evaluation")
                 runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }.onSuccess { put("evaluation", it) }
                     .onFailure { put("evaluationError", kotlinx.serialization.json.JsonPrimitive(it.message.orEmpty().take(200))) }
+                mark("discovery")
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 runCatching { put("weaknessEffect", buildJsonArray { com.androidharness.app.automation.Discovery(app).weaknessEffect().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) }
+                mark("goals")
                 put("goals", buildJsonArray {
                     val all = runCatching { dao.getAllWorkTasks() }.getOrDefault(emptyList())
                     for (g in all) {
@@ -153,6 +197,7 @@ class ResultsReporter(
                 })
                 put("textSimilarity", com.androidharness.app.automation.KnowledgeBase.textSimilarity())
                 app.container.learner.lastError()?.let { put("learnerError", it) }
+                mark("knowledge")
                 val allK = runCatching { dao.allKnowledge(5000) }.getOrDefault(emptyList())
                 put("knowledgeCount", allK.size)
                 put("knowledgeByStatus", allK.groupingBy { it.status }.eachCount().entries.joinToString(" ") { "${it.key}=${it.value}" })
@@ -170,35 +215,47 @@ class ResultsReporter(
                         "${k.id} ${k.status} ${k.type} c=${"%.2f".format(k.confidence)} ${k.successesWhenUsed}/${k.uses} [${k.conditions}] ${k.text}".take(260)))
                 })
                 // 記憶の設計 M2：最近の検索（候補と経路、除外の内訳、入れたもの、結果）。
+                mark("retrievals")
                 put("retrievals", buildJsonArray {
                     for (r in runCatching { dao.recentRetrievals(10) }.getOrDefault(emptyList())) add(kotlinx.serialization.json.JsonPrimitive(
                         "${r.taskId} 結果=${r.outcome ?: "作業中"} 入れた=${r.injected.ifEmpty { "なし" }} 除外=${r.excluded.ifEmpty { "なし" }} 候補=${r.candidates.take(300)}"))
                 })
+                mark("experienceKnowledge")
                 put("experienceKnowledge", buildJsonArray {
                     for (e in runCatching { dao.recentExperiences(500) }.getOrDefault(emptyList()).filter { it.knowledgeUsed != null })
                         add(kotlinx.serialization.json.JsonPrimitive("${e.taskId} ${e.outcome} first=${e.verifyPassedFirst} ${e.tokens}tok ${e.minutes}分 k=${e.knowledgeUsed}"))
                 })
+                mark("bench")
                 runCatching { put("bench", Bench.report(context)) }
+                mark("daily")
                 runCatching { put("daily", dailyBreakdown(dao)) }
+                mark("queue")
                 runCatching { put("queue", PriorityLog.snapshot(context, dao)) }
                 runCatching { put("cooldownCycles", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.learnedCycles().entries.map {
                     kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} ${it.value.loMs / 60_000}〜${it.value.hiMs / 60_000} 分（${it.value.n} 回）") })) }
                 runCatching { val now = System.currentTimeMillis(); put("cooling", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.cooling().entries
                     .sortedBy { it.value }.map { kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} あと ${(it.value - now) / 60_000} 分") })) }
+                mark("codeVolume")
                 runCatching { put("codeVolume", CodeVolume.snapshot()) }
                 // 12/29 利用者「難易度を推定するべき」「弱いモデルでも時間をかければできるのか」：見積もった難しさの当たりと、時間・回数ごとの合格（記録だけ）。
+                mark("effortStats")
                 runCatching { put("effortStats", EffortStats.snapshot(context, dao)) }
                 // 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる」：自分の作業場所のファイルの一覧（仕様サイトの元）。
+                mark("products")
                 runCatching { put("products", ProductInventory.snapshot(context, dao)) }
                 // 12/29：説明書の画面を撮る操作者の状態（撮った手順の版・最後に撮った時刻・結果）。
+                mark("manualShots")
                 runCatching { put("manualShots", com.androidharness.app.manual.OperatorSession.status(context)) }
                 runCatching { put("worldProbe", WorldProbe.status(context)) }
                 // 12/28 17:32 定期点検：始められる作業 30 件で動いている 2 件の違和感は、電池 50% 未満で上限 3 だった（上限の理由の日の回数でしか分からなかった）。
                 // 書き出した時点の同時の上限とその分かれ（Discovery.limitFor・limitReason）を出す（記録だけ）。
                 runCatching { put("runLimitNow", buildJsonObject { put("v", Discovery.limitFor(context)); put("why", Discovery.limitReason(context)) }) }
+                mark("goalLedger")
                 runCatching { put("goalLedger", GoalLedger.snapshot(dao)) }
                 runCatching { put("featureUsage", kotlinx.serialization.json.JsonObject(FeatureUsage.snapshot().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) })) }
+                mark("advisor")
                 runCatching { put("advisor", Advisor.report(context, (context.applicationContext as com.androidharness.app.HarnessApp).container)) }
+                mark("models")
                 put("models", buildJsonArray {
                     for (p in scout.lastResults()) add(kotlinx.serialization.json.JsonPrimitive(
                         "${if (p.ok) "OK" else "NG"} ${p.provider}:${p.model} ${p.latencyMs}ms ${p.error.orEmpty()}".take(240)))
@@ -215,6 +272,7 @@ class ResultsReporter(
                     })
                 }) }
             }
+            mark("tasks")
             put("tasks", buildJsonArray {
                 // 自分で作った作業（発見）のうち、止まっている・失敗したものも出す（流れの終わりで原因を調べるため。最大 10 件）。
                 val autoIds = runCatching {
@@ -286,6 +344,7 @@ class ResultsReporter(
                     })
                 }
             })
+            mark("exits")
             put("exits", buildJsonArray {
                 File(context.filesDir, "diagnostics").listFiles { f -> f.name.startsWith("exit-") }?.sortedByDescending { it.name }?.take(3)?.forEach { f ->
                     add(kotlinx.serialization.json.JsonPrimitive(runCatching { f.readLines().take(40).joinToString("\n") }.getOrDefault("")))

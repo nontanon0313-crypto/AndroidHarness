@@ -22,10 +22,13 @@ features:
 #### .harness-scratch
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| pipeline_normalized.jsonl | （説明なし） |
 | sitecustomize.py | （説明なし） |
 | test_exceptions.log | （説明なし） |
 | test_history.log | （説明なし） |
+| test_log.txt | （説明なし） |
 | test_reflection.json | （説明なし） |
+| token_counter.json | （説明なし） |
 | verify_mem.py | 役割: メモリ軽量化手法（ジェネレータ／ del と gc ／ __slots__ と个小データ構造）の実効性を検証するスクリプト |
 | verify_slots.py | 役割: __slots__ によるメモリ削減を実例10万件で検証するスクリプト |
 
@@ -50,6 +53,9 @@ features:
 | check_completion.py | check_completion: 作業完了時の必要ファイル存在・中身を確認するスクリプト |
 | cleaner.py | ai/cleaner.py - 世代管理されたバックアップファイルのうち古いものを削除する掃除モジュール |
 | data_format_memo.txt | （説明なし） |
+| decision_summary.txt | 判断要約 |
+| error_detector.py | 役割: 自己改善コードの動作を監視するエラー検知器 |
+| error_summary.txt | エラー要約 |
 | exception_hierarchy_memo.txt | Python 例外の継承関係と try-except の書き方（メモ） |
 | exception_logger.py | ai/exception_logger.py - シミュレーション中の例外発生時にスタックトレースと時刻をファイルへ記録するロガー |
 | exceptions.py | 状態管理用例外クラス |
@@ -57,9 +63,13 @@ features:
 | introspection_log.jsonl | （説明なし） |
 | introspection_sim.py | role: 住人の内省プロセス・シミュレーション |
 | load_state.py | 指定した JSON ファイルから状態データを読み出して返すスクリプト。 |
+| log_summary_pipeline.py | 役割: 安全読み取りと要約抽出統合パイプライン |
+| prompt_splitting_guide.txt | 軽量モデル向けプロンプト分割パターンガイド |
 | re_group_practice.py | 住人の行動ログから名前と行動を正規表現のグループ化で抽出するスクリプト |
 | read_reflection_logs.py | 役割: 内省ログ(introspection_log.jsonl)の読み込みと解析 |
+| reflection_log.txt | （説明なし） |
 | reflection_log_spec.txt | 役割: 住人の内省プロセス（思考→行動選択）を後から分析するためのログ出力フォーマット仕様 |
+| reflection_summary.txt | 内省ログ要約 |
 | rel_test.json | （説明なし） |
 | restart_failure_memo.txt | 自動再開の失敗傾向メモ |
 | safe_io.py | ai/safe_io.py - 一時ファイル経由でアトミックにJSON保存する安全入出力モジュール |
@@ -72,10 +82,14 @@ features:
 | state_saver.py | 役割: 状態の保存と読み出しを行う（AI作業中断・再開用自動保存システム） |
 | state_serializer.py | 役割: シミュレーション上の住人や環境の状態データを安全にJSON形式へシリアライズし、ディスクへ書き出す |
 | state_validator.py | 役割: 保存された状態データの破損チェック（必須キーの欠損・型違いを検出） |
+| sudoku_backtrack_v2.py | 数独難易度3向けの改善バックトラッキングソルバー（MRV＋Forward Checking＋制約伝播＋ビットマスク）。 |
+| sudoku_step_measure_research.md | 数独探索ステップ計測の仕組みと改善方針 |
 | sudoku_study.txt | 数独の解法メモ |
+| summarize_reflection_log.py | 役割: 内省ログの要約抽出スクリプト - 重要エラー情報と判断の要約部分を抽出してトークン消費を抑える |
 | test_introspection_context.py | Role: 住人の内省コンテキスト構築関数の入力検証と単体テスト |
 | test_state_integration.py | 役割: 保存関数と書き出したファイルを読み出し関数で読み戻し、中身が一致するか確認する統合テスト |
 | thought_engine.py | 役割: 住人の内省プロセスを経て行動を決定するエンジン |
+| token_limit_guard.py | 役割: トークン使用量が制限に近づいた・超えたときに安全停止フラグを返す中断判定モジュール |
 | trial_record.py | 作業の試行結果を記録するスクリプト |
 | validator.py | 状態データの基本検証用関数を定義するモジュール。 |
 | verification_failure_analysis.txt | 検証失敗（VERIFICATION_FAILED）パターンの分類と対策 |
@@ -139,7 +153,16 @@ features:
 #### docs
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| battery_token_safety.md | 電池・トークン安全停止基盤 利用手順書 |
 | learn_re.md | re 標準ライブラリ学習メモ |
+| sudoku_learning.md | 数独解法の学習と改善メモ |
+
+#### executor:/tasks/goal-rsi
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| safety_watcher.py | safety_watcher.py - 自己改善コードの動作を監視するエラー検知器。 |
+| sudoku_solver.py | 数独解法バックトラック処理モジュール |
+| verification_helper.py | verification_helper.py: コマンド出力と判定基準の安全なテキスト照合ユーティリティ |
 
 #### learning
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -149,12 +172,10 @@ features:
 | exception_sample.py | try-except構文を用いたエラー復帰の試作コード（独自例外の定義と捕捉を含む） |
 | recovery_procedure_memo.txt | （説明なし） |
 | safe_data_load_memo.txt | 住人データの安全な読み込み調査メモ |
+| safe_exception_pattern.py | 安全な例外処理パターン学習スクリプト |
 | state_output.txt | （説明なし） |
-
-#### reflection_logs
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| reflection.log | （説明なし） |
+| sudoku_pruning.py | 役割: バックトラッキングに MRV 枝刈り（候補集合＋最小候補マス優先）を組み込んだ数独ソルバーの検証スクリプト。 |
+| test_safe_json.json | （説明なし） |
 
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -194,6 +215,7 @@ features:
 | agents_validate.py | agents.json の簡易構造検証スクリプト: "agents" キーが存在しリストなら "valid"、それ以外は "invalid" を出力する |
 | analysis_logic_design.md | 役割: 過去の失敗記録（memory_record_format 準拠）と現在の状況を照合し、改善指示（アクション）を生成するプロンプト構造と論理パイプラインの設計 |
 | analysis_memo.txt | analysis_memo.txt — テストimport失敗の原因解析メモ |
+| analysis_report.md | 分析結果レポート |
 | analyze_fails.py | 役割: 検証失敗ログ(result_log.txt)を解析し、エラーの種類ごとの回数と合計を集計する。 |
 | analyze_failures.py | 失敗ログ分類・集計スクリプト: 自己診断ログ(JSON / JSON Lines)を読み、原因カテゴリ別に件数を集計して上位3件を表示する。 |
 | analyze_performance.py | 役割: 作業成績分析 — 初回合格率と最終成功率を比較し、弱点を特定する（入力: logs/finished.json, logs/failed.json; 出力: 標準出力 + reports/pe |
@@ -228,6 +250,7 @@ features:
 | backup_log.txt | （説明なし） |
 | backup_logger.py | backup_logger.py: バックアップ実施時に backup/backup.log へ時刻付きで1行追記する |
 | backup_logging.py | backup_logging.py: Python 標準 logging をラップした set_logger(name) でバックアップ系スクリプトから統一的に INFO/ERROR を logs/b |
+| backup_manager.py | 状態バックアップ保存先のディレクトリ管理クラス（安全な専用ディレクトリの自動作成と古いバックアップの整理） |
 | backup_meta.json | （説明なし） |
 | backup_meta.py | バックアップメタ情報データベース：バックアップごとにファイル名・タイムスタンプ・チェックサムを JSON で記録する |
 | backup_names.py | backup_names.py: バックアップフォルダ名と履歴番号付けの共通関数（backup_state/restore_state から呼び出す一元的な定義場所） |
@@ -246,6 +269,12 @@ features:
 | battery_check.py | バッテリー残量を確認し、再開失敗を防ぐための簡易診断スクリプトです。 |
 | battery_check.sh | 役割: Android スマートフォンの電池残量パーセントを画面に表示する |
 | battery_check_trial.py | 電池残量を取得してパーセント表示する試作スクリプト |
+| battery_data.db | （説明なし） |
+| battery_level.py | 電池残量低下の警告レベル判定関数 |
+| battery_safe_stop.log | （説明なし） |
+| battery_safe_stop.py | 役割: 電池残量を確認し、閾値以下ならログを出して安全停止するスクリプト |
+| battery_token_sim.py | 電池・トークン停止状態のシミュレーション検証スクリプト |
+| battery_token_stop.py | 役割: 電池残量とトークン使用量を統合し、不足時に安全停止を判断するモジュール |
 | behavior.log | （説明なし） |
 | behavior.py | 住人の行動を時刻で切り替える関数。予定表 schedule と現在刻み tick を受け取り、その時間帯の行動名を返す。 |
 | behavior_log_output.json | （説明なし） |
@@ -263,12 +292,13 @@ features:
 | check_backup_exists.py | バックアップファイルが存在し、0 バイトでないことを確認する最小スクリプト。 |
 | check_backup_integrity.py | backup/ 配下のバックアップファイルと state.json の中身がバイト単位で同一かを確認し、一致すれば "OK"、不一致なら "MISMATCH" を出力する確認スクリプト |
 | check_backup_order.py | backup/ のファイルを新しい順に並べて表示する確認スクリプト（読み取り専用） |
-| check_battery.py | システム電池残量診断ヘルパー：現在の電池残量を出力し、再開判断の基準にする。 |
+| check_battery.py | バッテリー残量確認スクリプト - Android端末のバッテリー残量を確認 |
 | check_battery_warn.py | バッテリー残量が規定値以下の時に警告を出すスクリプト |
 | check_cli_help.sh | CLIヘルプ表示確認スクリプト：backup_state.py と restore_state.py の --help で usage を含む出力があるか判定する |
 | check_compressed_imports.py | スクリプトの役割: 圧縮後の Python コードから import されるモジュール名を抽出し、ワークスペース内に存在するかを確認し、import 破損を検出する。 |
 | check_compressed_syntax.py | スクリプトの役割: 圧縮後の Python コードが ast.parse で構文エラーなく読み込めるかを確認する |
 | check_compression_behavior.py | Check that the original sample code and its compressed version produce identical stdout and exit cod |
+| check_dashboard.sh | 役割: ローカルでダッシュボードサーバーを起動し、/health とルートページを curl で確認して OK と 200 を出力し終了する |
 | check_disk_space.py | ディスク空き容量を取得・表示するスクリプト |
 | check_done.py | 作業完了確認スクリプト |
 | check_env.py | Python実行環境の健全性確認（sys インポートとバージョン出力） |
@@ -333,6 +363,9 @@ features:
 | csv_to_intlist.py | CSV形式の文字列を整数のリストに変換するモジュール |
 | daily_cycle.py | 住人の一日を過ごす日次サイクル。状態を見て行動を選び、結果を次の日に反映する。 |
 | daily_token_log.py | 実行ごとのトークン使用量と日時を token_log.csv に追記する。 |
+| dashboard.py | ダッシュボードアプリ本体: /health と / が応答する最小 HTTP サーバー |
+| dashboard_aggregation.json | （説明なし） |
+| dashboard_aggregator.py | 役割: エラーログ(JSONL)と集計JSONを読み込み、種類ごとの発生回数と傾向を集計してダッシュボード用のデータを作る |
 | data.json | （説明なし） |
 | data_validation_patterns.md | Python による堅牢なデータ検証パターン（DATA 作業向け） |
 | date_regex_practice.py | 役割: 日付形式(YYYY-MM-DD / MM/DD / YYYYMMDD)を正規表現 3 パターンでマッチし、年月日をグループ抽出する練習スクリプト。 |
@@ -344,6 +377,7 @@ features:
 | demo.py | demo.py: デモ起動ファイル |
 | demo_backup.sh | demo_backup.sh: 保存→バックアップ→一覧→復元→一致確認の一連の流れを一時作業フォルダ内で例示する |
 | demo_replace.py | 正規表現置換の実践課題：日付フォーマット変換 / URLパラメータ抽出 / CSVクオート除去 |
+| design_doc_draft1.md | 再帰的自己改善（RSI）デザインドキュメント草案 #1 |
 | detect_compressed.py | 圧縮済みファイル検出スクリプト：作業場所内の *_compressed.py を走査してパス一覧を出力する。 |
 | detect_repeat.py | 同じ出力の繰り返しを検出するスクリプト |
 | diag.log | （説明なし） |
@@ -352,6 +386,7 @@ features:
 | diag_test.sh | 自己診断ログ出力プロトタイプの検証スクリプト |
 | diagnosis_log.txt | （説明なし） |
 | diagnosis_metrics.json | （説明なし） |
+| diagnosis_report.json | （説明なし） |
 | diff_utils.py | self-diagnosis ログの差分を可視化し、変更行を抽出するユーティリティ. |
 | difflib_learning.md | difflib 学習メモ |
 | disk_space_check.py | ディスク容量チェックモジュール：空き容量を取得し、必要容量未満なら例外を送出 |
@@ -367,9 +402,12 @@ features:
 | env_check.txt | （説明なし） |
 | env_report.txt | （説明なし） |
 | env_triggers.py | 環境（時刻・天候）からきっかけを抽出するモジュール |
+| error_aggregator.py | error_aggregator: errors_summary.json を読み込み、エラー種別ごとの発生回数を集計するモジュール |
+| error_category_report.txt | （説明なし） |
 | error_classifier.py | エラーメッセージを受け取り、ネットワーク切断かモデル応答エラーかを判定するモジュール。 |
 | error_collect.log | （説明なし） |
 | error_collect.py | 作業中のエラーを自動で記録するスクリプト |
+| error_detector_log_format.md | （説明なし） |
 | error_recovery_config.json | （説明なし） |
 | error_simulation_results.json | （説明なし） |
 | error_simulator.py | エラーテストシミュレータ: 故意に例外を投げて回復フローを確認し、エラーログとリトライ動作を可視化する |
@@ -447,6 +485,7 @@ features:
 | interrupt_count.json | （説明なし） |
 | interrupt_count.py | 役割: 作業の中断回数をファイルに記録・読み込みする仕組み（中断原因のデータも収集する） |
 | interrupt_history.jsonl | （説明なし） |
+| introspection_log_parser.py | 役割: 内省ログを parsing し、結果リストを返す。空ファイル・空文字列には空リストを返す。 |
 | invalid_state.json | （説明なし） |
 | json_fixer.py | JSON 構文ミス自動修正モジュール。 |
 | json_learning.py | json モジュールを使って辞書データをファイルに保存して読み戻す学習スクリプト |
@@ -454,6 +493,8 @@ features:
 | json_sample_data.json | （説明なし） |
 | json_serialize_test.py | dataclassインスタンスをJSON文字列に変換し、逆に復元できるかを確認する実験スクリプト. |
 | kind_rules.py | 記録行のパスや内容から作業種別（CODE/DATA/GIT等）を判定するルール定義 |
+| knowledge_graph_builder.py | 役割: エージェントの過去の試行結果や失敗原因の関係性をノードとエッジで表現する知識グラフ構築機能 |
+| knowledge_graph_output.json | （説明なし） |
 | learning_json_nested.txt | JSONネストした辞書の操作学習メモ |
 | libs.txt | （説明なし） |
 | life_cycle_record_design.md | 住人生活サイクル記録モジュール 設計メモ |
@@ -472,19 +513,22 @@ features:
 | load_state.py | 役割: 保存した住人状態 JSON を読み込み、住人オブジェクトとして復元して検証する |
 | log.json | （説明なし） |
 | log_backup.py | log_backup.py: バックアップ操作の履歴（操作の種類・対象ファイル・日時）を backup_log.csv に1行として追記する記録モジュール |
+| log_category_aggregator.py | 役割: 内省ログから抽出したエラー内容を、トークン上限・タイムアウト・検証失敗などのカテゴリ別に分類・集計する |
 | log_cleanup_test_report.md | 役割: ログクリーンアップ動作検証のテスト結果レポート（2026-12-28） |
+| log_diagnosis_report.py | 役割: 分類・集計された内省ログの失敗要因データをJSON形式の診断レポートとして出力する |
+| log_error_parser.py | 役割: 内省ログからエラーキーワード(VERIFICATION_FAILED, ERROR, Exception等)を抽出・集計する |
 | log_extractor_proto.py | 役割: 冗長ログを抽出・削減し、トークン消費を抑えるログ抽出ユーティリティのプロトタイプ |
 | log_failure.py | 失敗ログ記録用スクリプト |
+| log_format_check.py | 役割: 安全停止時のログ出力フォーマット確認スクリプト |
 | log_save_location_memo.md | 自己診断ログ保存先メモ（Android / ハーネス） |
 | log_tokens.py | ログ出力：トークン使用量・所要秒数をCSVに追記する |
 | log_trial.log | （説明なし） |
 | log_trial.py | 試作スクリプト: ログファイル作成と書き込みの仕組みだけを試す。 |
 | log_trimmer.py | ログ抽出ユーティリティ: エラーキーワード周辺のみを抽出しコンテキストを最小化する |
-| log_validator.py | 役割: 住人の1日行動ログ(JSON)を読み込み、時刻の逆転・同時複数位置・形式不正を検出する論理整合性バリデータ |
 | logs_merged.json | （説明なし） |
 | loop_breaker_sketch.py | （説明なし） |
 | loop_check.py | 出力ループ停止検知機能の試作。 |
-| loop_history.json | （説明なし） |
+| loop_watcher.py | 無限ループ検出用の監視タイマー（標準ライブラリのみ） |
 | main.py | 役割: 仮想世界1ターンのシミュレーション実行（初期化→時刻進行→結果出力） |
 | make_agents.py | 役割: 件数を指定してサンプル住人の JSON を生成・保存し、読み戻して件数を表示するスクリプト |
 | make_backup_dir.sh | 役割: バックアップ保存先となる backup ディレクトリを作成する |
@@ -499,6 +543,7 @@ features:
 | match_check.py | （説明なし） |
 | math_eval_edgecases2.md | 数式評価のエッジケース追加学習 |
 | memo.txt | （説明なし） |
+| memo_circular_ref_detection.txt | （説明なし） |
 | memo_compression.md | 中期目標「メモリ節約のコード圧縮案」調査メモ |
 | memo_difflib.md | Python 標準ライブラリ difflib 学習メモ |
 | meta_prompt_generator.py | メタプロンプトを自動生成してファイルに保存するスクリプト |
@@ -507,6 +552,7 @@ features:
 | metrics.json | （説明なし） |
 | metrics.py | メトリクス収集スクリプトの骨格。 |
 | metrics_collector.py | メトリクス収集スクリプト + 簡易グラフ表示機能。 |
+| metrics_eval.py | 役割: 自己改善の成果を定量的に測定する評価指標（成功率・コストなど）を算出するプロトタイプ。 |
 | metrics_graph.txt | （説明なし） |
 | metrics_history.json | （説明なし） |
 | mid_check_1d73e7f2.md | 中期目標の残り整理と完了条件メモ |
@@ -523,74 +569,6 @@ features:
 | operation_log.csv | （説明なし） |
 | operation_log.py | 役割: バックアップ作成と復元の操作履歴を CSV ファイルに追記する。 |
 | output_loop_stop_check.py | 出力ループ停止の軽量チェック実装。 |
-| parser_basics.md | 再帰下降パーサーの基礎 |
-| patterns_memo.txt | （説明なし） |
-| people_state.json | （説明なし） |
-| perf.log | （説明なし） |
-| perf_check.py | perf_check.py: 住人100人のシード作成・パフォーマンス測定・結果のperf_result.txt出力を行うスクリプト。 |
-| perf_log.csv | （説明なし） |
-| perf_monitor.py | perf_monitor.py |
-| perf_result.txt | （説明なし） |
-| perf_seed_100.json | （説明なし） |
-| performance_visualization.html | （説明なし） |
-| positions.py | 住人の座標（x, y）と東西南北1マス移動の最小モデル。 |
-| practice_error.py | Python 例外処理の練習スクリプト：意図的なエラーを try/except でキャッチし、落ちずに続行する |
-| practice_regex.py | 正規表現の一致判定の復習スクリプト。 |
-| precheck.py | 確認コマンドの事前実行チェッカー: checks の command を実行し text/path で合格/不合格を表示する |
-| preview_restore.py | preview_restore.py: バックアップ履歴のプレビュー表示スクリプト |
-| priority.py | 候補行動の優先度スコア：住人状態（数値辞書）と記憶（文字列リスト）から重み合計で候補行動にスコア付けし、pick_top が得点順で返す |
-| profit-combo-notes.txt | （説明なし） |
-| progress_logger.py | 長時間実行スクリプト用の進捗（チェックポイント）記録ユーティリティ。 |
-| proposal-template.md | 提案書テンプレート |
-| proposal_schema.md | 提案スキーマ |
-| prune_backups.py | 古いバックアップの自動削除: backup/ 配下のディレクトリを日付順に並べ、最新 N 件（デフォルト 5）より古いものを削除して PRUNE_OK を表示 |
-| pull_request_guide.md | ハーネス改善から Pull Request 作成までの手順メモ |
-| push_log.txt | （説明なし） |
-| puzzle4x4.py | 4x4 数独の最小ソルバー。初期盤面と候補セットをその場で計算し、合法な解を OK とともに表示する。 |
-| rate_by_parent.py | logs/finished.json を読み、親目標ごとの成功率を集計して |
-| recent_fail_log.json | （説明なし） |
-| reconnect_steps.md | 接続中断時の再開手順メモ |
-| record_improvement.py | Records task improvement (title, start/end times, result) to data/improvements.json; supports --coun |
-| record_loader.py | 役割: 集計が読む記録（JSONL）を壊れ行（空行・無効JSON・必須項目欠如・無効status）を読み飛ばしながら読み込み、(rows, n_skipped) を返す |
-| record_resume_start.py | 再開開始をJSONLで記録するスクリプト。 |
-| recovery.log | （説明なし） |
-| recovery_config_loader.py | 役割: recovery_config.json を読み込み、欠損キーを既定値で補って辞書を返す |
-| recovery_format.json | （説明なし） |
-| recovery_log_summary.py | 役割: 復旧ログ各行からエラー種別を数え、種別ごとの件数を辞書で返す summarize_recovery_log を提供する。 |
-| recovery_logger.py | 復旧ログ記録モジュール：エラー発生と復旧の履歴をログファイルに記録する |
-| recovery_procedure_memo.txt | （説明なし） |
-| redundancy_checker.py | redundancy_checker: セルフチェック用失敗パターン検知器（テキスト重複度の簡易計算）。 |
-| reflection_log_format_memo.txt | 役割: 住人の内省ログの形式（記録方法）をまとめた検討メモ |
-| reflection_viewer.py | 役割: 保存された内省ログ（reflection_logs/reflection.log）を読み込み、最新のエントリーを画面に表示する簡易スクリプト |
-| regex-practice.txt | （説明なし） |
-| regex_advanced_data.py | （説明なし） |
-| regex_basic.py | （説明なし） |
-| regex_basic_practice.py | 正規表現の基本メタ文字（., *, +, ?, ^, $）と文字クラスの再学習スクリプト。 |
-| regex_check.py | （説明なし） |
-| regex_date_mask.py | 仮想世界の日付処理向け、マスクされた日付文字列（例：2026-XX-XX）にマッチする正規表現の試作スクリプト |
-| regex_email_check.py | テスト文字列中のメールアドレスを正規表現で抽出して件数と一致文字列を print する確認スクリプト |
-| regex_grader.py | 正規表現解答の自動採点用モジュール。 |
-| regex_group_memo.txt | 役割: Pythonのreモジュールにおける正規表現グループ化機能の学習と具体例をまとめたメモ |
-| regex_groups_practice.py | 正規表現のグループ抽出と置換の練習(6問、reのみ使用) |
-| regex_hints.py | 正規表現問題のヒント表示機能。 |
-| regex_learn.py | 役割: 正規表現による簡単な文字列一致の学習スクリプト |
-| regex_match_data.py | 電話番号、メールアドレス、IPv4 アドレスなどの形式判定練習データ。 |
-| regex_match_memo.md | 正規表現一致 復習メモ |
-| regex_matcher.py | 正規表現マッチング関数のユーティリティ |
-| regex_memo.md | 正規表現メモ |
-| regex_named_groups.py | 名前付きグループ（?P<name>...）を使った抽出練習データ。 |
-| regex_notes.md | 正規表現（Python re モジュール）基本メモ |
-| regex_practice.py | Role: 正規表現実習スクリプト（練習問題データ・採点関数・CLI/デモ実行。学習用） |
-| regex_practice_difficulty3.md | 正規表現練習問題（難易度 3）復習セット |
-| regex_practice_masked_date.py | マスクされた日付形式(YYYY-MM-DD の一部を XX にマスク)の正規表現練習 |
-| regex_regex_match_proto.py | 文字列の正規表現マッチ試作（re.match の使用例） |
-| regex_repeat_practice.py | re 繰り返し練習：re.findall で繰り返しを含む正規表現を 3 つ以上試し、一致リストを出力する |
-| regex_samples.py | 実習用サンプルデータ集。 |
-| regex_sheet.py | 正規表現 実習シート（自動生成スクリプト）。 |
-| regex_sub_data.py | regex_sub_data.py |
-| regex_test.py | Simple regex test for email addresses. |
-| regex_tester.py | Regex pattern tester. |
-| regex_ui.py | 正規表現実習用CLI選択メニューの骨組み。 |
-| regex_warmup.py | （説明なし） |
+| parse_introspection_safe.py | 安全内省ログパーサー: 空行・破損行をスキップして正常行のみ抽出 |
 
-先頭に説明の無いファイルが 144 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 137 件あります（役割が分からないもの）。
