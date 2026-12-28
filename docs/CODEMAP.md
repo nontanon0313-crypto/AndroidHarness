@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 833 個・計 182633 行・800 行超 30 個
+ファイル 833 個・計 182665 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -134,7 +134,7 @@
 | app/src/main/java/com/androidharness/app/automation/Predictor.kt | 253 | 次の課題 A（将来予測）・K（予測の評価）の基盤。決まった計算だけで行い、モデルは呼ばない。 | object Predictor |
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 313 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 318 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
@@ -322,7 +322,7 @@
 | app/src/main/java/com/androidharness/app/data/update/UpdateInstallPolicy.kt | 28 | Values are displayed in settings; AUTO still obeys the configured device-access policy. */ | class UpdateInstallMethod, object UpdateInstallPolicy |
 | app/src/main/java/com/androidharness/app/data/update/UpdateIntents.kt | 45 | Activity-independent install plumbing for [UpdateManager]: content-URI | object UpdateIntents |
 | app/src/main/java/com/androidharness/app/data/update/UpdateManager.kt | 338 | In-app updater backed by GitHub Releases. | class UpdateManager |
-| app/src/main/java/com/androidharness/app/diagnostics/ExitDiagnostics.kt | 37 | 前回までにアプリが「応答していません」（ANR）や異常で終わった記録を、OS から受け取って残す。 | object ExitDiagnostics |
+| app/src/main/java/com/androidharness/app/diagnostics/ExitDiagnostics.kt | 64 | 前回までにアプリが「応答していません」（ANR）や異常で終わった記録を、OS から受け取って残す。 | object ExitDiagnostics |
 | app/src/main/java/com/androidharness/app/domain/contracts/DeltaVisibleContract.kt | 30 | ストリーミングイベントにおける delta（差分）と visible（累積全文）の取り扱い規約。 | object DeltaVisibleContract |
 | app/src/main/java/com/androidharness/app/executor/ExecutorCheckTool.kt | 31 | 実行用アプリの A0 確認を 1 回で行うツール。引数はなく、調べる内容は固定。 */ | class ExecutorCheckTool |
 | app/src/main/java/com/androidharness/app/executor/ExecutorClient.kt | 154 | 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A）。 | class ExecutorClient |

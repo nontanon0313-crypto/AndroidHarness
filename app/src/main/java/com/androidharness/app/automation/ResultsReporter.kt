@@ -239,6 +239,11 @@ class ResultsReporter(
                     add(kotlinx.serialization.json.JsonPrimitive(runCatching { f.readLines().take(40).joinToString("\n") }.getOrDefault("")))
                 }
             })
+            // 落ちた以外の終わり方（低メモリ・OS の停止など）。書き戻しが止まった原因の見分けに使う（12/28）。
+            put("exitsOther", buildJsonArray {
+                runCatching { File(context.filesDir, "diagnostics/exit-other.txt").takeIf { it.exists() }?.readLines() }.getOrNull()
+                    ?.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) }
+            })
         }
     }
 
