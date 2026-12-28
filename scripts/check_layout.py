@@ -16,6 +16,7 @@ async def main():
     for vw in [360,390]:
       for sc in [1,1.2]:
         pg=await b.new_page(viewport={'width':vw,'height':800})
+        pg.on('pageerror',lambda e:(print('  ページの誤り',e),BAD.append(str(e))) if 'BAD' in globals() else print('  ページの誤り',e))
         for tab in sys.argv[1:]:
           await pg.goto(f'http://localhost:8765/index.html#{tab}'); await pg.wait_for_timeout(3500)
           if sc>1: await pg.evaluate(SCALE); await pg.wait_for_timeout(300)

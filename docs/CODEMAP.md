@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 833 個・計 182675 行・800 行超 30 個
+ファイル 834 個・計 182721 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -125,6 +125,7 @@
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
 | app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 166 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
+| app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 45 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
 | app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 651 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |
 | app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt | 88 | フェーズ 8 段階 1（DETERMINISTIC_PLAN.md「現状の照合と方式の決定」）の子 1：知識の内訳を読むだけで集計する。 | object KnowledgeProfile |
@@ -134,7 +135,7 @@
 | app/src/main/java/com/androidharness/app/automation/Predictor.kt | 253 | 次の課題 A（将来予測）・K（予測の評価）の基盤。決まった計算だけで行い、モデルは呼ばない。 | object Predictor |
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 318 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 319 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |

@@ -155,6 +155,7 @@ class ResultsReporter(
                 runCatching { val now = System.currentTimeMillis(); put("cooling", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.cooling().entries
                     .sortedBy { it.value }.map { kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} あと ${(it.value - now) / 60_000} 分") })) }
                 runCatching { put("codeVolume", CodeVolume.snapshot()) }
+                runCatching { put("goalLedger", GoalLedger.snapshot(dao)) }
                 runCatching { put("featureUsage", kotlinx.serialization.json.JsonObject(FeatureUsage.snapshot().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) })) }
                 runCatching { put("advisor", Advisor.report(context, (context.applicationContext as com.androidharness.app.HarnessApp).container)) }
                 put("models", buildJsonArray {
