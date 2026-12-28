@@ -22,7 +22,7 @@ import subprocess
 import sys
 import time
 
-VERSION = 1
+VERSION = 2
 OUT_DIR = ".harness-probe"
 SKIP = {".git", "__pycache__", OUT_DIR, "node_modules", ".harness-scratch", "data"}
 WORLD = re.compile(r"world|sim|resident|agent|town|villag|emotion|relation|personal|memor|need|reward|event|schedul|"
@@ -32,6 +32,18 @@ LLM_HINT = re.compile(r"chat/completions|generateContent|/v1/messages|api_key|AP
 UI = re.compile(r"\b(tkinter|pygame|pyglet|curses|arcade|kivy|flask|http\.server|matplotlib|PIL|turtle|panda3d|ursina)\b")
 TICK = re.compile(r"\b(tick|advance|step|update|run_day|run_turn|simulate|next_hour|time_step)\b", re.I)
 MAX_RUN = 8
+# 12/29 利用者の設計指示（VIRTUAL_WORLD_DESIGN.md の 14）：役割ごとに、それらしい部品の候補を挙げる（名前と中身の言葉で。判定は呼び出しのつながりと合わせて行う）。
+ROLES = {
+    "observer": r"observer|recorder|monitor|観測|監視",
+    "administrator": r"admin|administrator|world_control|permission|管理者|権限",
+    "log": r"\blog(ger|ging)?\b|jsonl|events?\.json|履歴|ログ",
+    "knowledge": r"knowledge|share|propagat|知識|共有|伝播",
+    "conversation": r"conversation|dialog|talk|speak|reply|respond|utter|会話|発言|返答",
+    "decision": r"decide|decision|choose|select_action|plan|行動決定|意思決定",
+    "memory": r"memory|episodic|recall|retriev|記憶",
+    "relation": r"relation|affinity|friendship|関係",
+    "saveLoad": r"save|load|snapshot|restore|保存|復元",
+}
 RUN_SEC = 20
 
 
@@ -96,6 +108,7 @@ def analyze(root):
                         info["constFuncs"].append(n.name)
         except SyntaxError:
             info["parse"] = False
+        info["roles"] = [k for k, pat in ROLES.items() if re.search(pat, p + " " + text[:4000], re.I)]
         if WORLD.search(info["doc"]):
             info["world"] = True
         mods[p] = info
@@ -190,6 +203,12 @@ def main():
         "modules": [{"p": p, "lines": m["lines"], "doc": m["doc"], "usedBy": len(used_by[p]), "main": m["main"],
                      "reached": p in reachable, "classes": m["classes"][:6]} for p, m in sorted(world.items())],
         "docs": docs[:80], "data": data[:80],
+        # 役割ごとの候補（入口からつながっているもの・いないもの）
+        "roles": {k: {"reached": sorted(p for p, m in world.items() if k in m.get("roles", []) and p in reachable)[:30],
+                      "notReached": sorted(p for p, m in world.items() if k in m.get("roles", []) and p not in reachable)[:30]}
+                  for k in ROLES},
+        # 一番上のフォルダごとの Python の数（フォルダの構造の確認）
+        "dirs": sorted(((d, n) for d, n in __import__("collections").Counter((p.split("/")[0] if "/" in p else "（最上位）") for p in mods).items()), key=lambda x: -x[1])[:30],
     }
     os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
     with open(dst, "w", encoding="utf-8") as f:

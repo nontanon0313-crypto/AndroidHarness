@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
  * ・6 時間に 1 回、または調べ方（[VERSION]）が変わったとき。キー・メールに見える文字は伏せる。
  */
 object WorldProbe {
-    const val VERSION = 1
+    const val VERSION = 2
     private const val GAP_MS = 6 * 60 * 60_000L
     private const val PREFS = "world_probe"
     private const val DIR = ".harness-probe"
