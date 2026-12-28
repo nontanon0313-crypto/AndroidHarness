@@ -120,7 +120,8 @@ def metrics(latest, items, causes, now):
         pc = avg("conc")
         m["concurrency_ratio"] = round(today["conc"] / pc, 2) if (pc and today["conc"] is not None) else None
         pf = avg("first")
-        m["first_pass_drop_pt"] = round(pf - today["first"], 1) if (pf is not None and today["first"] is not None) else None
+        # 12/29 03:32：朝の 63 回（標準誤差 約 6 ポイント）で 9.7 ポイント下がったと出た。数の少ない朝は誤差で 8 ポイントを超えるので、今日の実行が 150 回（誤差 約 4 ポイント）に届くまで数えない。
+        m["first_pass_drop_pt"] = round(pf - today["first"], 1) if (pf is not None and today["first"] is not None and (today.get("runs") or 0) >= 150) else None
         detail["today"] = today; detail["prev"] = prev
     m["stop_min_today"] = today["stop"] if today else None
 

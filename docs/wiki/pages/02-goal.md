@@ -8,6 +8,7 @@ docs: [docs/autonomy/NEXTGEN_DESIGN.md, docs/autonomy/PROJECT_STATE.md]
 related: [tasks, improvement, evaluation]
 taskMatch: [GOAL_LONG, GOAL_MID]
 features:
+  - 説明書の画面は、開発者とは別の「操作者」（決まった画面を開く・撮るだけの利用者の役割）が撮る | 実装済み | 12/29 利用者の決定。開発の目標の作業とは別。詳しくは「画面」
   - 長期目標「人間のように自発的な思考を行い、最終的に RSI を実現する」 | 実装済み | goal-rsi として登録
   - 短期の作業は承認なしで作って進める | 検証済み | 端末で毎日数十件
   - RSI（自己の能力を自分で高め続けること）そのもの | 構想 | 達成の判定方法も未定

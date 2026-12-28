@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/ui/AppNav.kt, app/src/main/java
 docs: [repowiki/02-ui-shell-navigation-and-layouts.md]
 related: [tasks, evaluation]
 features:
+  - 説明書の操作者：アプリの画面が開いていて 2 分触られていないとき（手順の版が変わったとき・前回から 1 日たったとき）に、決まった画面（会話の新規・初期設定・提供元・進捗・設定・予定した実行）を開いて撮り、入力欄・キー・メールを塗って harness-results の manual/shots に置き、撮る前の画面に戻す。触られたら止める。会話の履歴の画面は渡さない | 実装済み | 12/29 利用者の決定。端末確認待ち
   - 左の一覧（会話・プロジェクト・道具・進捗・提供元・設定） | 検証済み | 元のアプリ＋進捗
   - タスクの進捗（全体の進捗・現在の作業・遅延と停滞・今後の予定・親子の一覧・詳細） | 実装済み | 12/22 追加。端末での表示は確認待ち
   - 中期目標の承認の画面 | 検証済み | 
