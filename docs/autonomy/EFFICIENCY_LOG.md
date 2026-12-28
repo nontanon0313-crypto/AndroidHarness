@@ -212,5 +212,4 @@
 | 12/28 12:32 | （このコミット） | 作業のモデルが確認の見るファイル（file_exists・file_contains・file_line_equals の path）を作らずに終えようとしたら、確認の前に 1 回だけ「このファイルがまだ無い」と作らせる（MissingFileNudge・判定は変えない・[効率]） | outcome.verifyFailKinds の「作るはずのファイルが無い」の count・last3h、featureUsage の verifyMissingNowhere・verifyMissingNudged、初回合格 | 作るはずのファイルが無い 24h 45 回・直近 3 時間 21 回、verifyMissingNowhere 58 回・verifyMissingElsewhere 18 回、初回合格 42% | 12/28 13:32：7ee29e1 は 12:58 の記録で端末に入った（verifyMissingNudged はまだ 0 回）。作るはずのファイルが無い 24h 44 回・直近 3 時間 22 回（最後 12:15＝入る前）、初回合格 43.1%。24h たつまで途中。 | 途中 |
 | 12/28 14:32 | （この回） | 書き戻しが 96 分止まったが、落ちた記録は ANR・異常終了だけで、省電力か OS の停止か分からなかった。落ちた以外の終わり方も exitsOther に出す（記録だけ） | exitsOther・書き戻しの間隔 | exitsOther なし・書き戻しの止まり 96 分（12:58〜）の原因不明 | （まだ端末に入っていない） | 未 |
 | 12/28 15:32 | （この回） | 最後の中期目標が完了した後、長期目標の直下の作業だけが登録され続け、次の中期目標を求めない（widen は 2 回続けて 0 件のときだけ）。進めている中期目標が 0 件なら毎回 1〜2 件求める | 進めている中期目標の数（open_mid_goals）・featureUsage の noMidAskMid | 0 件（15:15 から） | （まだ端末に入っていない） | 未 |
-
-| 12/28 16:32 | （このコミット） | SSL の読み込み中の切断（Read error: ssl=…: Failure in SSL library）を通信の誤りとして待って続ける（前は回復できない停止で 1 回目から失敗）（[効率]） | failReasons・pauseReasons の SSL の行 | 24h で失敗 1 作業・4 分 | （まだ端末に入っていない） | 未 |
+| 12/28 16:32 | 9bfcd9c | SSL の読み込み中の切断（Read error: ssl=…: Failure in SSL library）を通信の誤りとして待って続ける（前は回復できない停止で 1 回目から失敗）（[効率]） | failReasons・pauseReasons の SSL の行 | 24h で失敗 1 作業・4 分 | （まだ端末に入っていない） | 未 |
