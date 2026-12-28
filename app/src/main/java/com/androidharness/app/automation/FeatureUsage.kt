@@ -114,6 +114,8 @@ object FeatureUsage {
     const val GOAL_CHECK_GAP_GIVEN = "goalCheckGapGiven"
     /** 12/28：進めている中期目標が無いので、作業探しで次の中期目標を求めた回数。 */
     const val NO_MID_ASK_MID = "noMidAskMid"
+    /** 12/28 19:32：進めている中期目標が無いとき、やり方の改善の言葉を含む中期目標の提案を、自己改善に落とさず中期目標のまま登録した数。 */
+    const val NO_MID_KEPT_MID = "noMidKeptMid"
     /** 作業探しに今の弱点（直近 24h の失敗・中断の理由の上位）を渡した数と、渡すものが無かった数（12/26 02:40。渡した時刻が端末の設定にだけ残り確かめられなかった）。 */
     const val WEAKNESS_BRIEF_GIVEN = "weaknessBriefGiven"
     const val WEAKNESS_BRIEF_EMPTY = "weaknessBriefEmpty"

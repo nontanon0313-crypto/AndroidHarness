@@ -727,6 +727,7 @@ class Discovery(private val app: HarnessApp) {
         // 12/23：承認済みの中期目標が 12 件も作業なしのまま、発見が中期目標ばかり出して作業が止まった。
         val emptyMidCount = goals.count { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
+        val noOpenMid = goals.none { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" }
         for (el in arr.take(20)) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
@@ -737,7 +738,11 @@ class Discovery(private val app: HarnessApp) {
             val title = str("title").take(60); val purpose = KnowledgeBase.redact(str("purpose")).take(1200)
             // 12/22：やり方の改善は承認を求めず、長期目標の直下の自己改善の作業にする。
             var kindNow = kind
-            if (level == "MID" && !ApprovalPolicy.needsApproval(title, purpose)) {
+            // 12/28 19:32：進めている中期目標が 0 件で次の中期目標を求めたのに、「住人の個別設定保存機能」が「設定」の言葉だけで
+            // やり方の改善にされ、中期目標が 0 件のままだった（違和感 goal_empty）。中期目標が無いときは、求めた中期目標を言葉で落とさない。
+            if (level == "MID" && noOpenMid && !ApprovalPolicy.needsApproval(title, purpose)) {
+                FeatureUsage.hit(FeatureUsage.NO_MID_KEPT_MID); note("「${title.take(30)}」は進めている中期目標が無いので、中期目標のまま登録する")
+            } else if (level == "MID" && !ApprovalPolicy.needsApproval(title, purpose)) {
                 note("「${title.take(30)}」はやり方の改善なので、承認を求めず自己改善の作業にする"); level = "SHORT"; kindNow = "IMPROVEMENT"
             }
             val checks = (o["checks"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { c ->
