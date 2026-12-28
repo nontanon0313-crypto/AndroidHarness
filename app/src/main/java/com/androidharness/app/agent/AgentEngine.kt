@@ -1100,8 +1100,16 @@ class AgentEngine(
                     val waitingChildren = task != null && workTimelineRepository.getWorkTasks(task.id)
                         .any { it.progressState in WorkResumptionManager.ACTIVE_CHILD_STATES }
                     if (spec == null || waitingChildren) emptyList()
-                    else MissingFileNudge.missing(spec.checks.map { it.type to it.path }) { p ->
-                        val node = workspace.resolve(p); node.exists
+                    else {
+                        // 12/28 22:32：確認の命令が直接動かすファイル（unittest tests/test_x.py など）も見る。
+                        val fromCommands = spec.checks.filter { it.type == CompletionVerifier.COMMAND }
+                            .flatMap { MissingFileNudge.commandFiles(it.command) }
+                            .map { CompletionVerifier.FILE_EXISTS to it }
+                        val exists = { p: String -> workspace.resolve(p).exists }
+                        val all = MissingFileNudge.missing(spec.checks.map { it.type to it.path } + fromCommands, exists)
+                        if (all.isNotEmpty() && MissingFileNudge.missing(fromCommands, exists).isNotEmpty())
+                            com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_MISSING_NUDGED_CMD)
+                        all
                     }
                 }.getOrDefault(emptyList())
                 if (missingNow.isNotEmpty()) {

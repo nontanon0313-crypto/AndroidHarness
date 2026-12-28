@@ -18,6 +18,19 @@ class MissingFileNudgeTest {
         assertTrue(MissingFileNudge.missing(listOf("file_exists" to "x")) { error("boom") }.isEmpty())
     }
 
+    @Test fun commandFilesFromRunners() {
+        assertEquals(listOf("tests/test_x.py"), MissingFileNudge.commandFiles("python3 -m unittest tests/test_x.py"))
+        assertEquals(listOf("tests/test_y.py"), MissingFileNudge.commandFiles("python3 -m unittest -v tests.test_y"))
+        assertEquals(listOf("run.py", "tools/a.sh"), MissingFileNudge.commandFiles("python3 ./run.py && bash tools/a.sh"))
+        assertEquals(listOf("t/test_z.py"), MissingFileNudge.commandFiles("python3 -m pytest -q t/test_z.py::test_a"))
+        assertTrue(MissingFileNudge.commandFiles("cd sim && python3 -m unittest test_a.py").isEmpty())
+        assertTrue(MissingFileNudge.commandFiles("python3 -m unittest discover -s tests").isEmpty())
+        assertTrue(MissingFileNudge.commandFiles("python3 -c \"import x\"").isEmpty())
+        assertTrue(MissingFileNudge.commandFiles("python3 /abs/x.py ../y.py").isEmpty())
+        assertTrue(MissingFileNudge.commandFiles("python3 -m unittest tests.test_a.TestA").isEmpty())
+        assertTrue(MissingFileNudge.commandFiles(null).isEmpty())
+    }
+
     @Test fun messageNamesPaths() {
         assertTrue("- tools/x.py" in MissingFileNudge.message(listOf("tools/x.py")))
     }
