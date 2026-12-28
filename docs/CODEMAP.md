@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 843 個・計 183484 行・800 行超 30 個
+ファイル 844 個・計 183543 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -139,7 +139,7 @@
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
 | app/src/main/java/com/androidharness/app/automation/ProductInventory.kt | 98 | 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる。でなければ何をしているか分からない」。 | object ProductInventory |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 390 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 393 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
@@ -151,6 +151,7 @@
 | app/src/main/java/com/androidharness/app/automation/TaskInbox.kt | 142 | 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、 | class TaskInbox |
 | app/src/main/java/com/androidharness/app/automation/TermuxWatchdog.kt | 160 | Termux の見張り役を 1 時間ごとに呼ぶ（12/22 利用者の依頼：株・CFD の売買通知とニュースの記録が Android に止められ、 | object TermuxWatchdog, class TermuxWatchdogWorker, class TermuxWatchdogReceiver |
 | app/src/main/java/com/androidharness/app/automation/WeaknessTrend.kt | 50 | 12/26 予定表「弱点ごとの効果（その弱点の回数の前後）を記録に出す」：作業探しに渡した弱点ごとに、 | object WeaknessTrend |
+| app/src/main/java/com/androidharness/app/automation/WorldProbe.kt | 56 | 12/29 利用者「まず既存の仮想世界の実装を調査」「ファイルが存在するだけで実装済みと判断しない。呼び出し元から利用先まで追跡」 | object WorldProbe |
 | app/src/main/java/com/androidharness/app/browser/BrowserController.kt | 1990 ⚠ |  | class BrowserConsoleLog, class BrowserElement, class BrowserState, class BrowserActionTrack, class BrowserEvalOutcome, class AgentWebChromeClient … |
 | app/src/main/java/com/androidharness/app/browser/BrowserToolActivity.kt | 88 | Transcript-derived browser activity; no timer or global browser state is needed. */ | class BrowserToolActivity |
 | app/src/main/java/com/androidharness/app/browser/HistoryStep.kt | 108 | Where the WebView is in its own back/forward list. | class HistoryPosition, interface HistoryStepOutcome, fun decideHistoryStep, fun sameDocument, fun targetHistoryIndex |
