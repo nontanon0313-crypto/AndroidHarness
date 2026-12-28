@@ -64,6 +64,17 @@ class EvaluationTest {
         assertEquals("未検証", Evaluation.purposeLevel(setOf("d"), tasks)["level4PurposeConfirmed"]!!.jsonObject.k())
     }
 
+    @Test fun purposeDetailSplitsNoGoalWork() {
+        fun t(id: String, parent: String?) = com.androidharness.app.data.db.WorkTaskEntity(
+            id = id, parentId = parent, title = id, progressState = "完了", createdAt = 0, updatedAt = 0)
+        val tasks = listOf(t("goal-mid-1", null), t("a", "goal-mid-1"), t("a-sub", "a"), t("learn-1", "root"), t("learn-2", null), t("x", null))
+        val d = Evaluation.purposeLevel(setOf("a", "a-sub", "learn-1", "learn-2", "x"), tasks)["purposeDetail"]!!.jsonObject
+        assertEquals("4", d["noGoal"]!!.jsonPrimitive.content)
+        assertEquals("1", d["noGoalNested"]!!.jsonPrimitive.content)
+        assertEquals("2", d["noGoalByKind"]!!.jsonObject["learn"]!!.jsonPrimitive.content)
+        assertEquals("1", d["noGoalByKind"]!!.jsonObject["x"]!!.jsonPrimitive.content)
+    }
+
     @Test fun zeroDenominatorIsNotZero() {
         val w = Evaluation.build(input()).at("windows", "24h")
         assertEquals("評価不能", w.at("guards", "per100Calls").k())

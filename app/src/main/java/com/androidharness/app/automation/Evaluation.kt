@@ -156,6 +156,18 @@ object Evaluation {
                 put("note", JsonPrimitive("目的まで確認済み＝中期目標の完了確認に合格した目標の下の作業。それ以外は未確認（成功と推定しない）"))
                 put("work", JsonPrimitive(work.size)); put("underGoal", JsonPrimitive(under.size)); put("noGoal", JsonPrimitive(work.size - under.size))
                 listOf("goalPassed", "goalChecking", "goalFailed", "goalNotChecked").forEach { put(it, JsonPrimitive(st[it] ?: 0)) }
+                // 目標の下に無い作業の内訳（記録だけ）：祖先をたどると中期目標に着く入れ子の作業と、id の頭ごとの数。
+                fun nested(id: String): Boolean {
+                    var p = byId[id]?.parentId; var n = 0
+                    while (p != null && n++ < 20) { if (p in goals) return true; p = byId[p]?.parentId }
+                    return false
+                }
+                val rest = work.filter { byId[it]?.parentId !in goals }
+                put("noGoalNested", JsonPrimitive(rest.count(::nested)))
+                put("noGoalByKind", buildJsonObject {
+                    rest.filterNot(::nested).groupingBy { it.takeWhile { c -> c != '-' && c != '_' }.ifEmpty { "?" } }.eachCount()
+                        .entries.sortedByDescending { it.value }.take(8).forEach { put(it.key, JsonPrimitive(it.value)) }
+                })
             })
     }
 
