@@ -42,7 +42,7 @@ pre{overflow-x:auto;background:var(--card);padding:10px;border-radius:8px;border
 @media(max-width:760px){.wrap{display:block}#menu{display:block}nav{display:none;position:fixed;top:58px;left:0;right:0;bottom:0;background:var(--bg);z-index:6;height:auto}nav.open{display:block}main{padding:14px}h1{font-size:24px}header a.dash{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><button id="menu" aria-label="目次を開く">☰</button><b>AndroidHarness 仕様</b><input id="q" type="search" placeholder="キーワードで検索（例：再開、記憶、ガード）" aria-label="検索"><a class="dash" href="../">ダッシュボード</a></header>
+<header><button id="menu" aria-label="目次を開く">☰</button><b id="sitetitle">AndroidHarness 仕様</b><input id="q" type="search" placeholder="キーワードで検索（例：再開、記憶、ガード）" aria-label="検索"><a class="dash" id="dash" href="../">ダッシュボード</a></header>
 <div class="wrap"><nav id="nav"></nav><main id="main">読み込み中…</main><aside id="toc"></aside></div>
 <div id="zoom" role="dialog" aria-label="図の拡大"><div id="zoomin"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
@@ -57,11 +57,13 @@ mermaid.initialize({startOnLoad:false,theme:dark?'dark':'default',securityLevel:
 let D=null,LJ=null,mid=0;
 const fmt=s=>s?new Date(s).toLocaleString('ja-JP'):'－';
 const st=s=>`<span class="st s-${esc(s)}">${esc(s)}</span>`;
-const CAT_ORDER=['全体','自律エージェント','安全','基盤','画面','評価と進捗','ハーネスが作ったもの','設計書・手順書（原文）','元のアプリの解説（英語・自律化の前）'];
+const CAT_ORDER=['仕様','全体','自律エージェント','安全','基盤','画面','評価と進捗','設計書・手順書（原文）','元のアプリの解説（英語・自律化の前）'];
 function navHtml(cur){
   const g={};D.pages.forEach(p=>(g[p.category]=g[p.category]||[]).push(p));
   const cats=Object.keys(g).sort((a,b)=>(CAT_ORDER.indexOf(a)+99)%999-(CAT_ORDER.indexOf(b)+99)%999);
-  return `<a href="#home" class="${cur==='home'?'on':''}">はじめに</a>`+cats.map(c=>`<h4>${esc(c)}</h4>`+g[c].sort((a,b)=>a.order-b.order).map(p=>`<a href="#${esc(p.id)}" class="${p.id===cur?'on':''}">${esc(p.title)}</a>`).join('')).join('');
+  // 12/29 利用者「サイトそのものを分割するイメージ」：ハーネス本体とハーネスが作ったものは別のサイト。互いのリンクを目次の上に置く。
+  const sites=(D.sites||[]).length>1?'<h4>サイト</h4>'+D.sites.map(x=>x.current?`<a class="on" href="#home">${esc(x.title)}</a>`:`<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(''):'';
+  return sites+`<h4>このサイト</h4><a href="#home" class="${cur==='home'?'on':''}">はじめに</a>`+cats.map(c=>`<h4>${esc(c)}</h4>`+g[c].sort((a,b)=>a.order-b.order).map(p=>`<a href="#${esc(p.id)}" class="${p.id===cur?'on':''}">${esc(p.title)}</a>`).join('')).join('');
 }
 function md(text){return DOMPurify.sanitize(marked.parse(text||''),{ADD_TAGS:['pre'],ADD_ATTR:['class']})}
 function prepMermaid(root){
@@ -79,7 +81,7 @@ function relatedTasks(p){
   if(!LJ)return `<div class="card"><b>関連する作業</b><p class="meta">端末の書き戻しを読み込み中…</p></div>`;
   const rows=(LJ.goals||[]).map(g=>{const m=g.match(/^(\S+) (\S+) (\S+) 親=(\S+) 点=(\S+) (.*)$/);return m?{kind:m[1],state:m[3],title:m[6]}:null}).filter(Boolean)
     .filter(r=>p.taskMatch.some(k=>r.kind===k||r.title.includes(k)));
-  return `<div class="card"><b>関連する作業（端末の最新の書き戻し ${fmt(LJ.generatedAt)}）</b>`+(rows.length?'<ul>'+rows.slice(0,15).map(r=>`<li>${esc(r.state)}：${esc(r.title)}</li>`).join('')+'</ul>':'<p class="meta">書き戻しに載っている作業の中には見当たりません（書き戻しは直近の作業だけを載せます）</p>')+`<p class="meta">全体の状況は <a href="../">ダッシュボード</a> と端末の「タスクの進捗」で見られます。</p></div>`;
+  return `<div class="card"><b>関連する作業（端末の最新の書き戻し ${fmt(LJ.generatedAt)}）</b>`+(rows.length?'<ul>'+rows.slice(0,15).map(r=>`<li>${esc(r.state)}：${esc(r.title)}</li>`).join('')+'</ul>':'<p class="meta">書き戻しに載っている作業の中には見当たりません（書き戻しは直近の作業だけを載せます）</p>')+`<p class="meta">全体の状況は <a href="${esc(D.root||'../')}">ダッシュボード</a> と端末の「タスクの進捗」で見られます。</p></div>`;
 }
 function specExtras(p){
   let h='';
@@ -100,14 +102,22 @@ function progressHtml(){
     goals.map(g=>{const k=gs.filter(t=>t.parent===g.id&&!t.kind.startsWith('GOAL'));return `<tr><td>${esc(g.title)}</td><td>${esc(g.state)}</td><td>${k.filter(t=>t.state==='完了').length}</td><td>${k.filter(t=>!['完了','失敗','却下'].includes(t.state)).length}</td><td>${k.filter(t=>t.state==='失敗').length}</td></tr>`}).join('')+'</table></div>'+
     (cov.length?`<h2>評価項目の状態</h2><div class="scroll"><table><tr><th>項目</th><th>状態</th><th>理由</th></tr>`+cov.map(c=>`<tr><td>${esc(c.item)}</td><td>${esc(c.status)}</td><td>${esc(c.reason)}</td></tr>`).join('')+'</table></div>':'');
 }
+function siteCards(){
+  const o=(D.sites||[]).filter(x=>!x.current);
+  return o.length?`<div class="card"><b>ほかのサイト</b><ul>`+o.map(x=>`<li><a href="${esc(x.url)}">${esc(x.title)}</a>${x.summary?`<br><span class="meta">${esc(x.summary)}</span>`:''}</li>`).join('')+'</ul></div>':'';
+}
 function home(){
+  if(D.site&&D.site.id!=='harness'){
+    return `<p class="crumb">ホーム</p><h1>${esc(D.site.title)}</h1><p class="meta">生成 ${fmt(D.generatedAt)}</p><p>${esc(D.site.intro||'')}</p>
+    <div class="card"><b>ページ</b><ol>`+D.pages.slice().sort((a,b)=>a.order-b.order).map(p=>`<li><a href="#${esc(p.id)}">${esc(p.title)}</a></li>`).join('')+'</ol></div>'+siteCards();
+  }
   const fs=D.pages.flatMap(p=>p.kind==='spec'?p.features:[]);const cnt={};fs.forEach(f=>cnt[f.status]=(cnt[f.status]||0)+1);
   const stale=D.pages.filter(p=>p.stale&&p.stale.length);
   return `<p class="crumb">ホーム</p><h1>AndroidHarness 仕様</h1><p class="meta">生成 ${fmt(D.generatedAt)}・コード ${esc(D.commit)}</p>
   <p>Android 端末で動く AI エージェントの実行基盤を、自分で作業を見つけて進める自律エージェントに作り替えています。全体から詳細へ、左の目次の順に読めるようにしています。</p>
   <div class="card"><b>まず読む</b><ol><li><a href="#overview">システム全体の概要</a></li><li><a href="#goal">開発の最終目標</a></li><li><a href="#architecture">アーキテクチャ</a></li><li><a href="#features">機能一覧と実装の状態</a></li><li><a href="#tasks">タスク管理</a>・<a href="#run">実行と確認</a></li></ol></div>
   <div class="card"><b>機能の状態（${fs.length} 件）</b><p>${D.statuses.map(s=>cnt[s]?st(s)+' '+cnt[s]+' 件':'').filter(Boolean).join('　')}</p>${stale.length?`<p class="warn">実装がページより新しい仕様：${stale.map(p=>`<a href="#${esc(p.id)}">${esc(p.title)}</a>`).join('・')}</p>`:''}</div>
-  <div class="card"><b>このサイトの作り方</b><p class="meta">人が書くのは docs/wiki/pages の設計の意図・図・機能の状態だけです。設計書・手順書・元のアプリの解説は原文をそのまま表示し、実装ファイルの有無と更新日、DB の表、変更履歴はコードから自動で作ります。main が更新されるたびに作り直します。</p></div>`;
+  <div class="card"><b>このサイトの作り方</b><p class="meta">人が書くのは docs/wiki/pages の設計の意図・図・機能の状態だけです。設計書・手順書・元のアプリの解説は原文をそのまま表示し、実装ファイルの有無と更新日、DB の表、変更履歴はコードから自動で作ります。main が更新されるたびに作り直します。</p></div>`+siteCards();
 }
 function featuresHtml(p){
   const by={};p.features.forEach(f=>(by[f.status]=by[f.status]||[]).push(f));
@@ -149,8 +159,9 @@ let timer;$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTime
 addEventListener('hashchange',()=>{show()});
 (async()=>{
   try{D=await (await fetch('data.json',{cache:'no-store'})).json()}catch(e){$('main').textContent='仕様のデータを読めませんでした';return}
+  const R=D.root||'../';$('dash').href=R;if(D.site){$('sitetitle').textContent=D.site.title;document.title=D.site.title}
   await show();
-  try{LJ=await (await fetch('../results/latest.json?t='+Date.now(),{cache:'no-store'})).json();const id=location.hash.slice(1);const p=D.pages.find(x=>x.id===id);if(p&&(p.taskMatch&&p.taskMatch.length||p.auto==='progress'))show()}catch(e){}
+  try{LJ=await (await fetch(R+'results/latest.json?t='+Date.now(),{cache:'no-store'})).json();const id=location.hash.slice(1);const p=D.pages.find(x=>x.id===id);if(p&&(p.taskMatch&&p.taskMatch.length||p.auto==='progress'))show()}catch(e){}
 })();
 }
 </script></body></html>
