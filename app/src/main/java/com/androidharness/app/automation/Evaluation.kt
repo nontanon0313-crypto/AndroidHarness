@@ -146,7 +146,7 @@ object Evaluation {
         return buildJsonObject {
             val recorded = i.recordingSince?.let { t -> ex.filter { it.createdAt >= t } }
             put("recordingSince", i.recordingSince?.let { JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
-            put("outcome", outcome(ex, oc, er, gd, recorded, i.tasks))
+            put("outcome", outcome(ex, oc, er, gd, recorded, i.tasks, i.now))
             put("productivity", productivity(i, ex, oc, us, er, days, usageKind))
             put("guards", guards(i, recorded, gd, us, days))
             put("memory", memory(ex, er))
@@ -165,7 +165,7 @@ object Evaluation {
     }
 
     private fun outcome(ex: List<ExperienceEntity>, oc: List<OutcomeEventEntity>, er: List<ErrorRecordEntity>, gd: List<GuardEventEntity>,
-                        recorded: List<ExperienceEntity>?, tasks: List<WorkTaskEntity> = emptyList()) = buildJsonObject {
+                        recorded: List<ExperienceEntity>?, tasks: List<WorkTaskEntity> = emptyList(), now: Long = System.currentTimeMillis()) = buildJsonObject {
         val ok = ex.count { it.outcome == "SUCCESS" }
         put("successRate", rate(ok, ex.size))
         put("firstPassRate", rate(ex.count(::firstPass), ex.size))
@@ -231,7 +231,10 @@ object Evaluation {
         put("verifyFailKinds", buildJsonArray {
             // 12/26 利用者「原因は分かるようにして」：「不合格: …」の部分を取り出し、落ちた理由を人が読める種類に分ける。
             val rx = Regex("不合格: (.*?)(?= / 合格:| / 不合格:|$)", RegexOption.DOT_MATCHES_ALL)
-            val parts = er.filter { it.errorClass == "VERIFICATION_FAILED" }.flatMap { e -> rx.findAll(e.message).map { it.groupValues[1].trim() }.toList() }
+            // 12/28 10:32：対策の後に減ったかが 24h の数だけでは分からないので、不合格ごとに起きた時刻を持つ（記録だけ）。
+            val timed = er.filter { it.errorClass == "VERIFICATION_FAILED" }.flatMap { e -> rx.findAll(e.message).map { it.groupValues[1].trim() to e.occurredAt }.toList() }
+            val parts = timed.map { it.first }
+            val whenOf = timed.groupBy({ it.first }, { it.second })
             fun kind(p: String): String {
                 val l = p.lowercase()
                 return when {
@@ -263,7 +266,11 @@ object Evaluation {
                 return head + " … " + flat.substring(from, (from + 140).coerceAtMost(flat.length))
             }
             parts.groupBy(::kind).entries.sortedByDescending { it.value.size }.take(10).forEach { (k, v) ->
+                val at = v.distinct().flatMap { whenOf[it].orEmpty() }
                 add(buildJsonObject { put("kind", k); put("count", v.size)
+                    // 12/28 10:32：最後に起きた時刻と、直近 3 時間の回数（対策が入った後に減ったかを見る。記録だけ）。
+                    at.maxOrNull()?.let { put("last", lastTime(it)) }
+                    put("last3h", at.count { it >= now - 3 * 3_600_000L })
                     put("examples", buildJsonArray { v.map { example(it) }.distinct().take(3).forEach { add(JsonPrimitive(it)) } }) })
             }
         })
