@@ -139,6 +139,45 @@ def roadmap():
             "basis": section("見積もりの根拠"), "changes": section("見積もりの変更")}
 
 
+def product_sites():
+    base = os.path.join(ROOT, "docs/wiki/products")
+    if not os.path.isdir(base):
+        return []
+    out = []
+    for sid in sorted(os.listdir(base)):
+        f = os.path.join(base, sid, "site.json")
+        if os.path.exists(f):
+            out.append((sid, json.load(open(f, encoding="utf-8"))))
+    return sorted(out, key=lambda x: x[1].get("order", 50))
+
+
+def site_links(sites, cur, prefix):
+    """サイトの一覧（prefix は今のサイトから仕様サイトの一番上への相対の道）。"""
+    links = [{"id": "harness", "title": "AndroidHarness 仕様（ハーネス本体）", "url": prefix or "./", "summary": "ハーネス本体の機能と動き", "current": cur == "harness"}]
+    for sid, meta in sites:
+        links.append({"id": sid, "title": meta["title"], "url": f"{prefix}products/{sid}/", "summary": meta.get("summary", ""), "current": cur == sid})
+    return links
+
+
+def build_product_site(out, sid, meta, sites, generated, commit):
+    os.makedirs(out, exist_ok=True)
+    pdir = os.path.join(ROOT, "docs/wiki/products", sid, "pages")
+    pages = []
+    for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
+        if not f.endswith(".md"):
+            continue
+        path = f"docs/wiki/products/{sid}/pages/{f}"
+        m, body = parse_front(open(os.path.join(ROOT, path), encoding="utf-8").read())
+        pages.append({"id": m.get("id", f[:-3]), "title": m.get("title", f), "category": m.get("category", "仕様"), "order": int(m.get("order", 50)),
+                      "source": path, "sourceUrl": REPO_URL + path, "updated": last_commit(path), "files": [], "docs": [], "related": [],
+                      "taskMatch": [], "features": [], "auto": None, "body": body, "kind": "spec", "stale": [], "missing": []})
+    data = {"generatedAt": generated, "commit": commit, "statuses": STATUSES, "pages": pages, "root": "../../../",
+            "site": {"id": sid, "title": meta["title"], "intro": meta.get("intro", "")}, "sites": site_links(sites, sid, "../../")}
+    with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fp:
+        json.dump(data, fp, ensure_ascii=False)
+    shutil.copy(os.path.join(ROOT, "docs/wiki/template.html"), os.path.join(out, "index.html"))
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     pages = []
@@ -181,8 +220,14 @@ def main(out):
     log = git("log", "-80", "--date=format:%m/%d %H:%M", "--format=%ad\t%h\t%s").split("\n")
     pages.append({"id": "changelog", "title": "変更履歴（直近 80 件）", "category": "評価と進捗", "order": 42, "kind": "changelog",
                   "commits": [dict(zip(["at", "sha", "subject"], l.split("\t", 2))) for l in log if l], "body": "", "updated": None})
+    sites = product_sites()
     data = {"generatedAt": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds"),
-            "commit": git("rev-parse", "--short", "HEAD"), "statuses": STATUSES, "pages": pages}
+            "commit": git("rev-parse", "--short", "HEAD"), "statuses": STATUSES, "pages": pages,
+            "root": "../", "site": {"id": "harness", "title": "AndroidHarness 仕様"}, "sites": site_links(sites, "harness", "")}
+    # 12/29 利用者「ハーネス自体の機能と、ハーネスが作ったものは wiki のページそのものを別に」「サイトそのものを分割するイメージ」：
+    # ハーネスが作ったもの（docs/wiki/products/<名前>/）は products/<名前>/ に別のサイトとして作り、互いにリンクを置く。
+    for sid, meta in sites:
+        build_product_site(os.path.join(out, "products", sid), sid, meta, sites, data["generatedAt"], data["commit"])
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fp:
         json.dump(data, fp, ensure_ascii=False)
     shutil.copy(os.path.join(ROOT, "docs/wiki/template.html"), os.path.join(out, "index.html"))

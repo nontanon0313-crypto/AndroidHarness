@@ -2,8 +2,9 @@
 """ハーネスが作ったもの（仮想世界・それ以外）の仕様サイトのページを、端末の書き戻し（results/latest.json）から作る。
 
 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる。でなければ何をしているか分からない」。
-・docs/wiki/pages/50-world.md：仮想世界（長期目標の将来像）の機能と部品の役割
-・docs/wiki/pages/51-products.md：それ以外に自分で作ったもの（自己診断・CI・状態の保存など）の機能と部品の役割
+・docs/wiki/products/world/：仮想世界（長期目標の将来像）の機能と部品の役割（仕様サイトとは別のサイト）
+・docs/wiki/products/tools/：それ以外に自分で作ったもの（自己診断・CI・状態の保存など）の機能と部品の役割
+12/29 利用者「ハーネス自体の機能と、ハーネスが作ったものは wiki のページそのものを別に」「サイトそのものを分割するイメージ」。
 12/29 利用者「wiki は機能や動きが分かれば良い。やったこと・作業内容は管理ページに」：完了の状態・件数・作業の一覧は載せない。
 毎時の定期点検で実行し、変わっていれば仕様サイトと同じ commit で入れる。
 使い方：python3 scripts/build_products.py [latest.json のパス]（省略時は origin/harness-results から読む）
@@ -16,7 +17,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = os.path.join(ROOT, "docs/wiki/pages")
+SITES = os.path.join(ROOT, "docs/wiki/products")
 WORLD = re.compile(r"仮想|シミュ|住人|住民|感情|関係値|性格|記憶|ニーズ|報酬|イベントバス|内省|行動|生活|自発的思考|ワールド|世界|Emotion|EventBus|world|resident|agent", re.I)
 WORLD_PATH = re.compile(r"(^|/)(sim|world|residents?|agents?)(/|$)|emotion|relation|personality|resident|memory|needs|reward|event_?bus|world", re.I)
 
@@ -81,31 +82,22 @@ def main():
     files = [dict(f, root=w["root"]) for w in prod.get("workspaces", []) for f in w.get("files", [])]
     wfiles = [f for f in files if f.get("parent") in world_ids or WORLD_PATH.search(f["p"])]
     ofiles = [f for f in files if f not in wfiles]
-    note = ("このページは端末の書き戻しから scripts/build_products.py で自動で作っています（毎時の定期点検で作り直し。手で直さない）。\n\n")
 
-    w_body = (
-        "# 仮想世界（住人・記憶・感情・関係値など）\n\n" + note +
-        "## 何か\n\n"
-        "長期目標「人間のように自発的に考え、最終的に再帰的自己改善を実現する」（12/17 利用者の決定）の将来像として、"
-        "ハーネスが自分の作業場所に作っている仮想世界のシミュレーションです。住人が時間の流れの中で生活し、"
-        "記憶・性格・感情・ニーズにもとづいて自分で行動を決め、ほかの住人と関わります。"
-        "中身の設計は利用者が決めたものではなく、ハーネスが作業の中で決めたものです。進み具合は進捗ページの中期目標の欄にあります。\n\n"
-        "## 機能（できあがったもの）\n\n" + features_section(world_mids) + "\n\n"
-        "## 部品と役割\n\n" + files_section(wfiles) + "\n")
-    o_body = (
-        "# ハーネスが自分で作ったもの（仮想世界以外）\n\n" + note +
-        "ハーネス本体（このリポジトリのアプリ）の仕様は他のページにあります。ここは、ハーネスが自分の作業場所に作った道具の仕様です"
-        "（自己診断の集計・CI の手順・状態の保存など）。利用者から渡された作業で作ったものは、公開のリポジトリなので載せません。"
-        "進み具合は進捗ページにあります。\n\n"
-        "## 機能（できあがったもの）\n\n" + features_section(other_mids) + "\n\n"
-        "## 部品と役割\n\n" + files_section(ofiles) + "\n")
-    common = {"category": "ハーネスが作ったもの", "files": "[]", "docs": "[]"}
+    common = {"files": "[]", "docs": "[]"}
     outs = {
-        "50-world.md": page({"id": "world", "title": "仮想世界（住人・記憶・感情・関係値など）", **common, "order": 50, "related": "[goal, tasks]"}, w_body),
-        "51-products.md": page({"id": "products", "title": "ハーネスが自分で作ったもの（仮想世界以外）", **common, "order": 51, "related": "[goal, improvement]"}, o_body),
+        "world/pages/01-overview.md": page({"id": "overview", "title": "何をするものか・機能", "category": "仕様", "order": 1, **common},
+            "# 何をするものか・機能\n\n## 何をするものか\n\n住人が時間の流れの中で生活し、記憶・性格・感情・ニーズにもとづいて自分で行動を決め、"
+            "ほかの住人と関わる仮想世界のシミュレーションです。\n\n## 機能（できあがったもの）\n\n" + features_section(world_mids) + "\n"),
+        "world/pages/02-parts.md": page({"id": "parts", "title": "部品と役割", "category": "仕様", "order": 2, **common},
+            "# 部品と役割\n\n" + files_section(wfiles) + "\n"),
+        "tools/pages/01-overview.md": page({"id": "overview", "title": "機能", "category": "仕様", "order": 1, **common},
+            "# 機能\n\n## 機能（できあがったもの）\n\n" + features_section(other_mids) + "\n"),
+        "tools/pages/02-parts.md": page({"id": "parts", "title": "部品と役割", "category": "仕様", "order": 2, **common},
+            "# 部品と役割\n\n" + files_section(ofiles) + "\n"),
     }
     for name, text in outs.items():
-        p = os.path.join(PAGES, name)
+        p = os.path.join(SITES, name)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
         old = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
         if old != text:
             open(p, "w", encoding="utf-8").write(text)
