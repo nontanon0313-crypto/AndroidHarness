@@ -93,7 +93,9 @@ def metrics(latest, items, causes, now):
     # 12/28：tasks は最近の自分の作業 10 件などに絞った一覧なので、全体の数（evaluation.snapshot）があればそれを使う。
     snap = ((latest.get("evaluation") or {}).get("snapshot") or {}).get("進行中") or {}
     if isinstance(snap.get("v"), (int, float)):
-        running = int(snap["v"])
+        # 12/29 12:32：snapshot は評価の集計の初め（書き戻しの作成の初め）の数で、queue・tasks は作成の終わり（10〜20 分後）の数。
+        # 12:04 の snapshot 3 件に対し 12:21 の tasks は進行中 7 件で、時刻のずれで少なく出た。tasks は最大 10 件に絞った一覧なので下限として使う。
+        running = max(int(snap["v"]), running)
     fu = latest.get("featureUsage") or {}
     last = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("resumeStarted", "")) or [None, ""])[1], now)
     ref = max([gen] + [t for t in (md((re.search(r"最後 (\d+/\d+ \d+:\d+)", v) or [None, ""])[1], now) for v in fu.values()) if t and t <= now])

@@ -3,7 +3,7 @@ id: architecture
 title: システムアーキテクチャ
 category: 全体
 order: 3
-files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/java/com/androidharness/app/agent/AgentEngine.kt, app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt, app/src/main/java/com/androidharness/app/automation/Discovery.kt, app/src/main/java/com/androidharness/app/automation/ModelScout.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt, app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/Predictor.kt, app/src/main/java/com/androidharness/app/automation/Evaluation.kt]
+files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/java/com/androidharness/app/agent/AgentEngine.kt, app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt, app/src/main/java/com/androidharness/app/automation/Discovery.kt, app/src/main/java/com/androidharness/app/automation/ModelScout.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt, app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/Predictor.kt, app/src/main/java/com/androidharness/app/automation/Evaluation.kt]
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
@@ -13,7 +13,7 @@ features:
   - 違和感の検知（scripts/anomalies.py）・ソースの地図（docs/CODEMAP.md）・書いた行数（CodeVolume）・提供元の上限のかかり方（ProviderLimitScope） | 実装済み | 12/27〜12/28 に追加した部品（12/28 18:32 中期目標 0 件を作業探しの止め中は数えない）
   - 実行の管理 RunManager は、確認の命令（確認用アプリ）を作業場所の鍵の前に走らせ、鍵の中では判定だけを行う | 実装済み | 12/28 b4617ae・端末確認待ち
   - AI と道具の繰り返し AgentEngine は、作業のモデルが確認の見るファイルを作らずに終えようとしたら、確認の前に 1 回だけそのファイルを作らせる（MissingFileNudge。確認の判定は変えない。確認の命令が直接動かすファイル＝unittest tests/test_x.py なども対象。ファイルはあっても、命令の試験が読み込めない場所の自前のモジュールを一番上の名前で読み込んでいれば 1 回だけ直させる） | 実装済み | 12/28 12:32・22:32 命令のファイルを追加・12/29 10:32 読み込みの促しを追加・端末確認待ち
-  - 評価の集計 Evaluation は、目的まで確かめた作業（完了確認に合格した中期目標の下の作業）を level4PurposeConfirmed・purposeDetail に数える（AI を使わない集計） | 検証済み | 12/28 13:32・21:15 の記録で 271/582 件。目標の下に無い作業の内訳（noGoalNested・noGoalByKind）は 12/28 21:32 に追加・端末確認待ち
+  - 評価の集計 Evaluation は、目的まで確かめた作業（完了確認に合格した中期目標の下の作業）を level4PurposeConfirmed・purposeDetail に数える（AI を使わない集計） | 検証済み | 12/28 13:32・21:15 の記録で 271/582 件。目標の下に無い作業の内訳（noGoalNested・noGoalByKind）は 12/28 21:32 に追加・端末確認待ち。12/29 11:32 失敗からの学習の集計（learning）は原因の文を誤りごとに 1 回だけ作り分けてから数える（中身は同じ・速さだけ）
   - 中期目標の台帳（GoalLedger）：既存の作業の表から、目標ごとの進み具合と完了実績を書き戻しに載せる | 実装済み | 12/28
   - 電池が 20% 以下で充電していないときは活動を一時停止（実行中の作業は次の区切りで中断・再開の回数は返す・新しい作業と作業探しは始めない）し、充電が始まったら再開する | 実装済み | 12/28 利用者の決定。BatteryGate。12/28 20:32：中断の文が後処理で「回復できない停止」→失敗になっていたのを中断に直した（RunManager）
   - 始める前に作業の難しさを見積もる（渡された作業・やり直しは難しい、コード・確認の項目が多いと上がる。モデルは呼ばない） | 実装済み | 12/29 利用者の決定。TaskDifficulty
@@ -21,6 +21,7 @@ features:
   - 強いモデル待ちの先送りをやめ、強いモデルが使えない間は弱いモデルで回す（先送りは定期評価の決めたモデルが休み中のときだけ） | 実装済み | 12/29 利用者の決定（以前の MT4 の先送りは廃止）
   - ハーネスが作ったファイルと作ったタスクの対応を残し（書く道具の成功ごと）、作業場所のファイルの一覧を書き戻す。仕様サイトの「ハーネスが作ったもの」のページの元 | 実装済み | 12/29 ProductInventory・CodeVolume
   - 仮想世界の実装を端末の中で調べる（実行用アプリで調べる道具を動かし、入口・つながり・AI の呼び出し・画面・重複・仮の部品を判定し、入口を写しで動かす）。報告書だけを harness-results に送り、ソースは送らない。6 時間に 1 回 | 実装済み | 12/29 利用者の決定。WorldProbe
+  - 仮想世界のつなぎ役：世界が書いた要求（vworld/bridge/outbox）をハーネス本体が読んでモデルに聞き、形を確かめた答え（行動・相手・言葉・理由・モデル・使った記憶）を inbox に書き、vworld/run_stage1.py を動かして番を進める。8 分に 1 回・1 番だけ・段階 1 は 12 番まで。答えた数と記録にある発言（fake 以外）の数を worldBridge に並べる（記録の方が多ければ、つなぎ役を通らない答えがある） | 実装済み | 12/29 12:32。WorldBridge・端末確認待ち
   - 説明書の画面を撮る操作者（与えられた機能だけを使う利用者の役割：決まった画面を開く・撮る）。画面が開いていて 2 分触られていないときだけ動き、触ると止まる。入力欄・キー・メールは塗ってから送る | 実装済み | 12/29 利用者の決定。OperatorSession・OperatorRole
   - 書き戻し（ResultsReporter）は定期の回から切り離してアプリの中で作り（同時に 2 つ作らない）、作る部分ごとの秒（reportPart_*）と評価の集計の部分ごとの秒（evalPart_*。2 秒以上だけ）を記録する | 実装済み | 12/29 08:36・09:32。端末確認待ち
 ---

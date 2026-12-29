@@ -489,8 +489,9 @@ class Learner(
      * [accept]：返事の形を確かめる（作業探しなら JSON の配列があるか）。合わなければそのモデルを 24 時間この用途で使わず、次のモデルに聞く。
      * 12/24 実測：作業探しの返事が「<|message_model|>shell…」（道具の呼び出しの形）や「Let me first explore…」で、1 件も読めない回が続いた。
      * 道具を渡していないのに、作業用の指示（道具の使い方が書いてある）を渡していたのが一因なので、指示も道具なし用にした。
+     * [onModel]：答えたモデルの名前を受け取る（仮想世界のつなぎ役が答えに書く）。
      */
-    suspend fun ask(prompt: String, avoidModels: Set<String> = emptySet(), maxOutputTokens: Int = 4096, accept: ((String) -> Boolean)? = null): String? {
+    suspend fun ask(prompt: String, avoidModels: Set<String> = emptySet(), maxOutputTokens: Int = 4096, accept: ((String) -> Boolean)? = null, onModel: ((String) -> Unit)? = null): String? {
         val now0 = System.currentTimeMillis()
         val badForm = if (accept != null) prefs().getString("bad_form", "").orEmpty().lines().mapNotNull { l ->
             l.substringAfterLast('\t').toLongOrNull()?.takeIf { it > now0 }?.let { l.substringBeforeLast('\t') } }.toSet() else emptySet()
@@ -527,7 +528,7 @@ class Learner(
             val err = failed
             if (ok != null && err == null && text.isNotBlank()) {
                 ModelCooldown.succeeded(pid, model)
-                if (accept == null || accept(text.toString())) return text.toString()
+                if (accept == null || accept(text.toString())) return text.toString().also { onModel?.invoke(model) }
                 val until = System.currentTimeMillis() + 24 * 60 * 60_000L
                 val kept = prefs().getString("bad_form", "").orEmpty().lines().filter { it.isNotBlank() && (it.substringAfterLast('\t').toLongOrNull() ?: 0) > System.currentTimeMillis() }
                 prefs().edit().putString("bad_form", (kept + "$pid|$model\t$until").takeLast(200).joinToString("\n"))

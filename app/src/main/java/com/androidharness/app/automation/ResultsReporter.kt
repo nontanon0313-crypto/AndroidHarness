@@ -90,6 +90,8 @@ class ResultsReporter(
             outcome = when (r) { null -> "同じ内容"; true -> "書いた"; false -> "失敗：${lastError?.take(80)}" }
             // 12/29 利用者の決定：仮想世界の実装を端末の中で調べ、報告書だけを置く（6 時間に 1 回）。
             if (r != false) runCatching { WorldProbe.maybeRun(context, ::uploadFile) }
+            // 12/29 12:32：仮想世界のつなぎ役（世界の要求にモデルで答える）。書き戻しを待たせないよう別に動かす（8 分に 1 回・1 番だけ）。
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch { runCatching { WorldBridge.maybeRun(context) } }
             return r == true
         } finally {
             if (builtMs < 0) outcome += "（途中=$partName）"
@@ -247,6 +249,7 @@ class ResultsReporter(
                 mark("manualShots")
                 runCatching { put("manualShots", com.androidharness.app.manual.OperatorSession.status(context)) }
                 runCatching { put("worldProbe", WorldProbe.status(context)) }
+                runCatching { put("worldBridge", WorldBridge.status(context)) }
                 // 12/28 17:32 定期点検：始められる作業 30 件で動いている 2 件の違和感は、電池 50% 未満で上限 3 だった（上限の理由の日の回数でしか分からなかった）。
                 // 書き出した時点の同時の上限とその分かれ（Discovery.limitFor・limitReason）を出す（記録だけ）。
                 runCatching { put("runLimitNow", buildJsonObject { put("v", Discovery.limitFor(context)); put("why", Discovery.limitReason(context)) }) }
