@@ -16,6 +16,7 @@ object EvaluationCollector {
         val conc = n.keys.associateWith { Triple(sum[it] ?: 0L, n[it] ?: 0L, mx[it] ?: 0L) }
         val allTasks = dao.getAllWorkTasks()
         val tasks = allTasks.filter { it.phase != null }
+        val t0 = System.currentTimeMillis()
         val input = Evaluation.Input(
             now = now,
             experiences = dao.recentExperiences(4000),
@@ -35,6 +36,8 @@ object EvaluationCollector {
             retrievals = dao.recentRetrievals(3000),
             knowledge = dao.allKnowledge(5000),
         )
+        val collected = System.currentTimeMillis() - t0
+        if (collected >= 2_000L) FeatureUsage.time("evalPart_collect", collected)
         return Evaluation.build(input)
     }
 }

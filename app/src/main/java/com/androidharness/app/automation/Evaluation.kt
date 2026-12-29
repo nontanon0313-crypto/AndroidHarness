@@ -97,12 +97,21 @@ object Evaluation {
         put("definitions", "docs/autonomy/EVALUATION_DESIGN.md")
         put("snapshot", buildJsonObject { i.snapshot.forEach { (k, v) -> put(k, metric(v, null, "実測", "件")) } })
         put("windows", buildJsonObject { for ((name, span) in WINDOWS) put(name, window(i, span)) })
-        put("daily", daily(i))
-        put("models", buildJsonObject {
+        put("daily", timed("daily") { daily(i) })
+        put("models", timed("models") { buildJsonObject {
             put("7d", models(i, 7 * DAY)); put("all", models(i, Long.MAX_VALUE))
-        })
-        put("coverage", coverage(i))
-        put("goalChecks", goalChecks(i))
+        } })
+        put("coverage", timed("coverage") { coverage(i) })
+        put("goalChecks", timed("goalChecks") { goalChecks(i) })
+    }
+
+    /** 12/29：書き戻しの evaluation が平均 738 秒・最長 989 秒（reportPart_evaluation）。どの部分が重いかを evalPart_<部分> に残す（2 秒以上だけ・記録だけ）。 */
+    internal inline fun <T> timed(name: String, block: () -> T): T {
+        val t = System.currentTimeMillis()
+        val r = block()
+        val ms = System.currentTimeMillis() - t
+        if (ms >= 2_000L) FeatureUsage.time("evalPart_$name", ms)
+        return r
     }
 
     /**
@@ -188,21 +197,21 @@ object Evaluation {
             put("recordingSince", i.recordingSince?.let { JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
             // 12/28：失敗の理由は窓より前の誤りの記録も見る（長く続いた作業の不合格が窓の外で「記録なし」になっていた）
             val exIds = ex.map { it.taskId }.toSet()
-            put("outcome", outcome(ex, oc, er, gd, recorded, i.tasks, i.now, i.errors.filter { it.taskId in exIds }))
-            put("productivity", productivity(i, ex, oc, us, er, days, usageKind))
-            put("guards", guards(i, recorded, gd, us, days))
-            put("memory", memory(ex, er))
-            put("prediction", prediction(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }))
-            put("multitask", multitask(i, gd, days))
-            put("autonomy", autonomy(ex, er, gd))
+            put("outcome", timed("outcome") { outcome(ex, oc, er, gd, recorded, i.tasks, i.now, i.errors.filter { it.taskId in exIds }) })
+            put("productivity", timed("productivity") { productivity(i, ex, oc, us, er, days, usageKind) })
+            put("guards", timed("guards") { guards(i, recorded, gd, us, days) })
+            put("memory", timed("memory") { memory(ex, er) })
+            put("prediction", timed("prediction") { prediction(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }) })
+            put("multitask", timed("multitask") { multitask(i, gd, days) })
+            put("autonomy", timed("autonomy") { autonomy(ex, er, gd) })
             val rn = i.runs.filter { it.startedAt >= from }
-            put("retries", retries(rn, us, er, i.tasks, i.now))
-            put("purpose", purpose(oc, i.tasks))
-            put("risk", risk(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }, ex))
-            put("learning", learning(ex, i.errors, i.retrievals, i.knowledge, i.experiences))
-            put("improvement", improvement(i, from))
-            put("parallel", parallel(rn, i.tasks))
-            put("taskSize", taskSize(rn, us, i.tasks))
+            put("retries", timed("retries") { retries(rn, us, er, i.tasks, i.now) })
+            put("purpose", timed("purpose") { purpose(oc, i.tasks) })
+            put("risk", timed("risk") { risk(i.predictions.filter { (it.evaluatedAt ?: Long.MIN_VALUE) >= from }, ex) })
+            put("learning", timed("learning") { learning(ex, i.errors, i.retrievals, i.knowledge, i.experiences) })
+            put("improvement", timed("improvement") { improvement(i, from) })
+            put("parallel", timed("parallel") { parallel(rn, i.tasks) })
+            put("taskSize", timed("taskSize") { taskSize(rn, us, i.tasks) })
         }
     }
 
