@@ -1,0 +1,26 @@
+{
+  "id": "vw-s1-loop-memory",
+  "phase": 9,
+  "kind": "TASK",
+  "parentId": "goal-world-s1",
+  "requiresTools": [
+    "inbox-kind"
+  ],
+  "title": "仮想世界 段階 1：本体の答えの memory_used に今の記憶に無い id があると番の実行が落ちるのを直す",
+  "purpose": "12/30 03:32 定期点検：つなぎ役が実際のモデル（nemotron）で答えた後、python3 vworld/run_stage1.py が ValueError: memory_used contains ids not in requested memory_recent: {'a6b25737'} で失敗した（03:22）。つなぎ役は outbox の要求の memory_recent にある id だけを答えに入れているので、答えを読む側が要求を出した後に変わった今の記憶と比べている疑いがある。作り直さず、作業場所にある vworld/run_stage1.py と vworld/bridge/protocol.py を読み、(1) memory_used は同じ名前（同じ turn_id）の outbox の要求の memory_recent と比べる、(2) それでも知らない id があれば例外で落とさず、その id だけを捨てて観測者の記録に「捨てた id」を残し、番を続ける、の 2 点だけを直す。試験は vworld/tests/test_real_mode.py に 1〜2 件足すだけ（新しいファイルは作らない・同じ命令を結果を見ずに繰り返さない）。下の確認の命令が MEM_OK を出したら、それ以上ファイルを変えずに終える。",
+  "completionCondition": "確認の命令が PASS と MEM_OK を出すこと",
+  "verification": {
+    "checks": [
+      {
+        "type": "command",
+        "command": "python3 -c \"import unittest,sys;sys.path.insert(0,'.');r=unittest.main(module='vworld.tests.test_real_mode',exit=False,argv=['x']).result;print('PASS' if r.wasSuccessful() and r.testsRun>=5 else 'NG')\"",
+        "text": "PASS"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import tempfile,shutil,subprocess,json,glob,os;d=tempfile.mkdtemp();shutil.copytree('vworld',d+'/vworld');[shutil.rmtree(d+'/vworld/bridge/'+x,ignore_errors=True) for x in ('inbox','outbox')];os.makedirs(d+'/vworld/bridge/inbox');subprocess.run(['python3','vworld/run_stage1.py'],cwd=d,timeout=60,capture_output=True);o=sorted(glob.glob(d+'/vworld/bridge/outbox/*.json'));r=json.load(open(o[-1]));a=r['allowed_actions'];act='say' if 'say' in a else a[0];ns=[os.path.basename(p)[:-5] for p in glob.glob(d+'/vworld/residents/data/*.json')];to=([n for n in ns if n!=r['resident']] or [''])[0];json.dump({'turn_id':r.get('turn_id',''),'action':act,'to':to,'say':'こんにちは','reason':'test','model':'test','memory_used':[m.get('id','') for m in r.get('memory_recent',[]) if isinstance(m,dict)][:1]+['zz_unknown_id']},open(d+'/vworld/bridge/inbox/'+os.path.basename(o[-1]),'w'),ensure_ascii=False);p=subprocess.run(['python3','vworld/run_stage1.py'],cwd=d,timeout=60,capture_output=True,text=True);print('MEM_OK' if p.returncode==0 else 'NG '+p.stderr[-200:])\"",
+        "text": "MEM_OK"
+      }
+    ]
+  }
+}
