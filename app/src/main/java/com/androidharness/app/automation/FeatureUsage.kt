@@ -79,6 +79,9 @@ object FeatureUsage {
     const val REPEAT_STOP_OTHER = "repeatStopOther"
     const val REPEAT_STOP_AFTER_NUDGE = "repeatStopAfterNudge"
     const val REPEAT_KEPT_AFTER_NUDGE = "repeatKeptAfterNudge"
+    /** 12/30 08:32：回答指紋の再出現で止めた数（促しの後に道具を使った回／それ以外）。原因の切り分けの記録だけ。 */
+    const val FP_STOP_AFTER_NUDGE_WORKED = "fpStopAfterNudgeWorked"
+    const val FP_STOP_OTHER = "fpStopOther"
     /** 12/27：file_exists がフォルダを指し、フォルダがあって合格した数。 */
     const val VERIFY_DIR_EXISTS = "verifyDirExists"
     /** 12/28 フェーズ 13：ファイルの有無だけで合格した作業の数と、そのファイルが空・形が壊れている・中身なしだった数（記録だけ）。 */

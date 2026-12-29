@@ -1550,6 +1550,10 @@ class AgentEngine(
         val fp = OutputLoopDetector.answerFingerprint(answerText)
         if (fp.isNotBlank()) {
             if (seenAnswerFingerprints.any { it == fp }) {
+                com.androidharness.app.automation.FeatureUsage.hit(
+                    if (RepeatedAnswerScope.workedAfterNudge(working)) com.androidharness.app.automation.FeatureUsage.FP_STOP_AFTER_NUDGE_WORKED
+                    else com.androidharness.app.automation.FeatureUsage.FP_STOP_OTHER,
+                )
                 emitEvent(AgentEvent.Notice("回答指紋の再出現を検知したため実行を停止します。"))
                 emitEvent(AgentEvent.Finished("output_loop_fingerprint_repeat"))
                 return NudgeNoneOutcome(stop = true, forceAskUser = true, sessionOutputLoopKill = true)

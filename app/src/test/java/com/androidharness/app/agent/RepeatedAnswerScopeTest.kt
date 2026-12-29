@@ -79,4 +79,11 @@ class RepeatedAnswerScopeTest {
         val working = listOf(user("t2"), assistant(report, null), nudge(), tool(), assistant(report, "t2"))
         assertEquals(RepeatedAnswerScope.Kind.REPEAT, RepeatedAnswerScope.classify(report, working, "t2"))
     }
+
+    @Test
+    fun workedAfterNudgeNeedsToolAfterLastNudge() {
+        assertTrue(RepeatedAnswerScope.workedAfterNudge(listOf(user("t2"), assistant(report, null), nudge(), tool())))
+        assertFalse(RepeatedAnswerScope.workedAfterNudge(listOf(user("t2"), tool(), nudge())))
+        assertFalse(RepeatedAnswerScope.workedAfterNudge(listOf(user("t2"), assistant(report, null), tool())))
+    }
 }

@@ -48,6 +48,15 @@ internal object RepeatedAnswerScope {
         return if (idle) Kind.AFTER_NUDGE_IDLE else Kind.AFTER_NUDGE_WORKED
     }
 
+    /**
+     * 12/30 08:32：回答指紋の再出現（output_loop_fingerprint_repeat）で止めたとき、確認の前の促しの後に道具を使った回だったかを数えるため。
+     * 会話に促しがあり、その後に道具の結果が 1 つでもあれば true。
+     */
+    fun workedAfterNudge(working: List<ChatMessage>): Boolean {
+        val i = working.indexOfLast { it.role == Role.USER && it.text.startsWith(NUDGE_HEAD) }
+        return i >= 0 && working.drop(i + 1).any { it.role == Role.TOOL }
+    }
+
     fun isRepeated(answerText: String, working: List<ChatMessage>, currentTurnId: String): Boolean =
         classify(answerText, working, currentTurnId).let { it == Kind.REPEAT || it == Kind.AFTER_NUDGE_IDLE }
 }
