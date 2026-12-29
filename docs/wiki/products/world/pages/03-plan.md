@@ -15,10 +15,10 @@ features:
 
 - 部品 270 個・入口 176 個（17:14 から部品 +26・入口 +17）。動いた入口は 8 個中 5 個（run_agent.py が誤りに変わった）。文法の誤り 2 個。
 - **モデルを呼ぶ目印のある部品は vworld/run_stage1.py の 1 個**（ネットは試験の test_real_mode.py だけ。世界の中からモデルを直接呼んでいるのかは未確認）。段階 1 の vworld/run_stage1.py はやり取りの形（bridge/protocol.py）と住人の保存（residents/store.py）にはつながるが、**観測者（observer.py・observer/recorder.py）・記憶から次の判断への受け渡し（memory/next_prompt.py）・bridge/ask.py にはつながっていない**。observer.py と observer/ が同じ名前で重なる。
-- **段階 1 の中期目標は「完了」と出たが未確認**：番の実行は本体の答えを待つ形に直った（vw-s1-loop-real-b 完了・答えのモデルに simulated なし）。答えを読む側の「行動の一覧が空」も直った（vw-s1-loop-actions）。12/30 03:22 は答えの memory_used を今の記憶と比べて落ちたので、要求の記憶と比べ、知らない id は捨てて記録する直しを置いた（vw-s1-loop-memory）。本体が答えたのは 2/12 番。12/30 01:15 につなぎ役が実際のモデル（nemotron）で 2 番目を答えたが、その答えを読む run_stage1.py が「行動の一覧が空」で落ちる。読む側が同じ要求の一覧で確かめるよう直す作業（vw-s1-loop-actions）を登録した。答えた 2/12 番。
+- **段階 1 の中期目標は「完了」と出たが未確認**：番の実行は本体の答えを待つ形に直り（simulated なし）、「行動の一覧が空」「memory_used の比べ方」で落ちるのも直った（vw-s1-loop-actions・vw-s1-loop-memory）。本体が答えたのは 3/12 番。12/30 05:10 時点で番の実行は答えを読んだ後に次の住人の要求を出さず、outbox は 12/29 21:44 の 2 件のまま会話が 1 往復で止まっている。次の要求を 1 件ずつ出す直しを置いた（vw-s1-loop-next）。
 - 重複：Relation 5 か所・RelationStore 4 か所・Resident 4 か所・Agent 3 か所ほか計 9 種類、中身が同じファイル 3 組、どこにも使われない部品 63 個、決まった値だけ返す部品 41 個（仮の部品の疑い）。
 - 使い回せる部品：世界の時計と 1 刻み（world.py・sim_clock.py）、関係値の保存（sim/relationship_store.py）、住人の保存（vworld/residents/store.py・試験 5 種）、形式の文書（memory_spec.md など）。
-- 未確認：run_stage1.py の 1 回の実行が何をするか（つなぎ役の記録で確かめる）、記憶の形式の正、画面を動かせるエンジンが端末で動くか。
+- 未確認：記憶の形式の正、画面を動かせるエンジンが端末で動くか。run_stage1.py の 1 回の実行は「答え済みの最後の番を読み直して終わる」とつなぎ役の記録（番の実行の出力の末尾）で分かった。
 
 ## 作り（作業順序 7〜12）
 
