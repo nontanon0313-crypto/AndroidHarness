@@ -893,7 +893,11 @@ object Evaluation {
                  knowledge: List<KnowledgeEntity> = emptyList(), allEx: List<ExperienceEntity> = ex) = buildJsonObject {
         val catOf = ex.associate { it.taskId to it.category }
         val fails = allErrors.filter { it.taskId != null && it.errorClass in setOf("TASK_FAILED", "VERIFICATION_FAILED", "OUTPUT_LOOP", "EXCEPTION") }
-        val causeOf = { e: ErrorRecordEntity -> e.errorClass + "|" + SelfDiagnosisCause.of(e.message) }
+        // 12/29：作業×誤りの二重の繰り返しで原因の文（正規表現）を毎回作り、evalPart_learning が平均 89 秒×窓 5 つ。原因は誤りごとに 1 回だけ作り、種類・作業ごとに分けておく（結果は同じ）。
+        val causeCache = java.util.IdentityHashMap<ErrorRecordEntity, String>()
+        val causeOf = { e: ErrorRecordEntity -> causeCache.getOrPut(e) { e.errorClass + "|" + SelfDiagnosisCause.of(e.message) } }
+        val failsByCat = fails.groupBy { catOf[it.taskId] }
+        val failsByTask = fails.groupBy { it.taskId }
         val injected = rets.filter { it.injected.length > 2 }.map { it.taskId }.toSet()
         // 12/24 23:40 定期点検：記憶ありでも再発するとき、渡した知識にその原因の元の作業（失敗した作業の経験）が含まれていたか。
         // 含まれていれば「注意書きはあったが効かなかった」（書き方・強制の仕方の問題）、無ければ「取り出せていない」（取り出し方の問題）。
@@ -915,11 +919,11 @@ object Evaluation {
         val byCause = mutableMapOf<String, IntArray>() // [再発 計, 再発 記憶あり, 再発 記憶なし, 記憶あり・注意書きあり, 記憶あり・注意書きなし, うち元の作業の知識はある, うち元の作業の知識が無い, 知識はあり候補に入った, 知識はあり候補に無い]
         for (e in ex) {
             val start = e.createdAt - e.minutes * 60_000L
-            val knownErrs = fails.filter { it.taskId != e.taskId && it.occurredAt < start && catOf[it.taskId] == e.category }
+            val knownErrs = failsByCat[e.category].orEmpty().filter { it.taskId != e.taskId && it.occurredAt < start }
             val known = knownErrs.map(causeOf).toSet()
             if (known.isEmpty()) continue
             exposed++
-            val mine = fails.filter { it.taskId == e.taskId }.map(causeOf).toSet()
+            val mine = failsByTask[e.taskId].orEmpty().map(causeOf).toSet()
             val again = mine.any { it in known }
             if (again) recurred++
             for (c in mine.filter { it in known }) {
