@@ -252,7 +252,8 @@ class SelfDiagnosis(private val app: HarnessApp) {
             val (own, given) = es.partition { EfficiencyBreakdown.isOwn(it.taskId) }
             "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}・" +
                 "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分" + slotLine(day) +
-                "・自分で作った作業 ${EfficiencyBreakdown.line(own)}・渡された作業 ${EfficiencyBreakdown.line(given)}"
+                "・自分で作った作業 ${EfficiencyBreakdown.line(own)}・渡された作業 ${EfficiencyBreakdown.line(given)}" +
+                EfficiencyBreakdown.tokenSplit(es)
         }
     }
 
@@ -318,6 +319,29 @@ object EfficiencyBreakdown {
         val ok = es.count { it.outcome == "SUCCESS" }
         val first = es.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }
         return "完了 $ok/${es.size}・初回合格 ${first * 100 / es.size}%・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"}"
+    }
+
+    /**
+     * 12/30 00:32 定期点検：成功 1 件のトークンが終わった 3 日で 1.3 倍（12/27 206k→12/29 267k）。モデルごとでもほぼ全部増えていて、
+     * 作業が大きくなったのか、やり直し・失敗が増えたのかが記録で分けられなかったので、その日の内訳を出す（記録だけ）。
+     * 合格 1 件の分母は同じ（成功の数）で、初回合格・やり直して合格・失敗のトークンが、それぞれ 1 件あたり何 k 分かを足し算で分ける。
+     * 種類（category）ごとの成功 1 件のトークンも件数の多い順に 4 つ。
+     */
+    fun tokenSplit(es: List<com.androidharness.app.data.db.ExperienceEntity>): String {
+        val ok = es.count { it.outcome == "SUCCESS" }
+        if (ok == 0) return ""
+        fun k(v: Long) = (v / ok / 1000).toString() + "k"
+        val firstOk = es.filter { it.outcome == "SUCCESS" && it.verifyPassedFirst }
+        val laterOk = es.filter { it.outcome == "SUCCESS" && !it.verifyPassedFirst }
+        val fail = es.filter { it.outcome != "SUCCESS" }
+        val per = { xs: List<com.androidharness.app.data.db.ExperienceEntity> -> if (xs.isEmpty()) "－" else (xs.sumOf { it.tokens } / xs.size / 1000).toString() + "k" }
+        val cats = es.groupBy { it.category }.entries.sortedByDescending { it.value.size }.take(4).joinToString(" ") { (c, xs) ->
+            val o = xs.count { it.outcome == "SUCCESS" }
+            "$c ${if (o == 0) "－" else (xs.sumOf { it.tokens } / o / 1000).toString() + "k"}/${xs.size}件"
+        }
+        return "・トークンの内訳（合格 1 件あたり：初回合格の分 ${k(firstOk.sumOf { it.tokens })}・やり直した合格の分 ${k(laterOk.sumOf { it.tokens })}・失敗の分 ${k(fail.sumOf { it.tokens })}" +
+            "／1 件の平均：初回合格 ${per(firstOk)} ${firstOk.size}件・やり直した合格 ${per(laterOk)} ${laterOk.size}件・失敗 ${per(fail)} ${fail.size}件" +
+            "／種類ごと $cats）"
     }
 }
 

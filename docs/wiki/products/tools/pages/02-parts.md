@@ -22,9 +22,15 @@ features:
 #### .harness-scratch
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| cli_test.txt | （説明なし） |
+| empty.log | （説明なし） |
 | flow_trial_01_input.json | （説明なし） |
 | ng.json | （説明なし） |
 | ok.json | （説明なし） |
+| stage1_failures.json | （説明なし） |
+| stage2_proposals.json | （説明なし） |
+| stage3_ranked.json | （説明なし） |
+| test_events.json | （説明なし） |
 
 #### .harness-scratch/testdbg
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -195,11 +201,13 @@ features:
 | arg_validator.py | シェル実行引数の安全性を検証するモジュール。 |
 | arith_memo.txt | （説明なし） |
 | auto_recover_design.txt | （説明なし） |
+| autonomous_task_gen.py | エージェント自身の不足する能力を検知し、次にやるべき学習タスクを提案する自律タスク生成プロトタイプ。 |
 | backup_rotator.py | ai/backup_rotator.py - 直近N世代のバックアップだけを残して古いものを削除するローテーションモジュール |
 | battery.py | 役割: システムから電池残量を読み取り、読めない場合は不明と表示する |
 | battery_check.py | 役割: スマートフォンのバッテリー残量を確認する簡易スクリプト |
 | battery_check.sh | 役割: バッテリー残量が閾値以下のときに終了コード 1 を返し、作業を一時停止する |
 | battery_guard.py | 役割: 電池状態を確認し、充電が必要なら待機して作業の中断を防ぐ |
+| battery_mock.py | バッテリー状態を模倣するためのクラス |
 | battery_monitor.py | 役割: 電池残量を監視し、閾値を下回った場合に安全に停止する |
 | battery_report.py | 役割: バッテリー状態ファイルを読んで現在の残量をパーセントで出力する |
 | battery_report.txt | （説明なし） |
@@ -208,6 +216,7 @@ features:
 | behavior_selection_memo.txt | 記憶に基づく行動選択アルゴリズムの調査メモ |
 | behavior_selection_research.txt | （説明なし） |
 | behavior_weight.py | role: 住人の性格パラメータに基づき行動の重みを計算する試作モジュール |
+| calc_error_analyzer.py | 計算式評価時の例外を try-except で捕捉し、エラーの種類をログに記録する。 |
 | calc_failures.md | 計算関数の失敗パターンメモ |
 | check_completion.py | check_completion: 作業完了時の必要ファイル存在・中身を確認するスクリプト |
 | check_failure_classifier.py | 確認コマンドの出力から失敗原因を分類するモジュール |
@@ -221,6 +230,7 @@ features:
 | decision_summary.txt | 判断要約 |
 | decision_summary_safe.txt | 判断要約（安全版） |
 | diag_memos.py | 役割: ai/フォルダ内テキストファイルのメモ記述を読み込み、完了済みキーワードを含む行の件数を診断するスクリプト |
+| edge_case_calculator.md | 式評価の端辺ケース6件メモ |
 | error_aggregator.py | 役割: エラーログを集計し、失敗パターンを種別ごとに表示する。 |
 | error_categories.json | システムが識別すべきエラーの種類を定義する設定ファイル |
 | error_classifier.py | エラーメッセージや失敗ログの種別を、ai/error_categories.json のカテゴリIDに分類するモジュール。 |
@@ -230,9 +240,11 @@ features:
 | error_summary_safe.txt | エラー要約（安全版） |
 | error_trend_summary.py | エラー傾向ログ集計スクリプト |
 | eval_practice.py | 算術式の字句解析と優先順位による簡単な評価関数の練習 |
+| exception_handling_notes.txt | Python 例外ハンドリングとデバッグ手法（学習メモ） |
 | exception_hierarchy_memo.txt | Python 例外の継承関係と try-except の書き方（メモ） |
 | exception_logger.py | ai/exception_logger.py - シミュレーション中の例外発生時にスタックトレースと時刻をファイルへ記録するロガー |
 | exceptions.py | 状態管理用例外クラス |
+| expression_error_patterns.md | 役割: 式評価で発生しやすい例外パターンと対処法の整理ノート（ai/exception_handling_notes.txt を参照） |
 | fail_patterns.txt | 失敗パターンのまとめ（2026-12-29 15:54 時点） |
 | fail_patterns_record.json | （説明なし） |
 | failure_diagnosis_extended.py | 役割: 電池不足・トークン不足・接続断の3つの新失敗パターンを自動判定する診断モジュール |
@@ -290,6 +302,7 @@ features:
 | run_log.txt | （説明なし） |
 | safe_calc.py | 安全な数式計算を行うためのホワイトリストベースのモジュール |
 | safe_calc_whitelist.md | 役割: 安全式計算ホワイトリストの設計メモ |
+| safe_improvement_guide.md | 安全な自己改善の手順 |
 | safe_io.py | ai/safe_io.py - 一時ファイル経由でアトミックにJSON保存する安全入出力モジュール |
 | safe_log_reader.py | Safe log reader module |
 | safe_shutdown_integrator.py | 役割: 電池残量とトークン使用量を統合し、安全停止が必要かを判定する統合モジュール |
@@ -375,8 +388,10 @@ features:
 #### ai/memos
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| failure_pattern_analysis.md | エラーログ自動集計の失敗パターン分析 |
 | output_loop_early_signals.md | 出力ループ早期兆候チェックリスト |
 | post_stall_recovery_check.md | 中断再開後の復元確認チェックリスト |
+| recovery_checklist.md | 中断後の作業再開チェックリスト |
 | verify_fail_taxonomy.md | 検証不合格の失敗原因分類メモ |
 
 #### ai/rsi
@@ -456,12 +471,12 @@ features:
 | review.md | （説明なし） |
 | .gitignore | （説明なし） |
 | .pythonrc | （説明なし） |
+| AI_SAFE_IMPROVEMENT.md | AI 安全な自己改善ドキュメント（初版） |
 | BACKUP_USAGE.md | バックアップ道具の使い方説明書 |
 | CHECKLIST.md | 役割: 作業前に必ず確認するチェックリスト原稿（作業環境・python 存在確認項目を含む）。 |
 | DASHBOARD_SETUP.md | DASHBOARD_SETUP.md |
 | Dockerfile | （説明なし） |
 | HARNASS_COMPLETE.md | タスク完了: スケジューラ基本動作の単体テスト作成 |
-| README.md | バックアップ・リストアスクリプトの使い方 |
 | README_backup.md | このファイルの役割: バックアップシステム（backup_state / restore_state / backup_cli）の導入ガイド |
 | README_improvement_template.md | README Improvement Template |
 | acceptance.md | 中期目標 受け入れ条件リスト（仮想世界の時間軸と住人データ） |
@@ -506,9 +521,11 @@ features:
 | approval-flow.md | 承認フロー図 |
 | approve_changes.py | 命令書き換え案の承認CLI |
 | assemble_regex_sheet.py | 正規表現 実習シート統合スクリプト（ビルドスクリプト）。 |
+| auto_check_flow.md | 自動チェックの流れ |
 | auto_push.sh | auto_push.sh - PR マージ後に現在のブランチを origin へ自動 push し、 |
 | auto_push_branch.py | auto_push_branch.py - PRコメントから呼び出せるブランチ push スクリプト |
 | auto_recovery_requirements_memo.txt | （説明なし） |
+| autonomous_loop_cli.py | Reads and prints the content of a failure log file specified as an argument |
 | backup.log | （説明なし） |
 | backup_capacity_check.py | backup_capacity_check.py: バックアップディレクトリの総サイズを du -sb で測り、500MB 超過で CAPACITY EXCEEDED を出力する |
 | backup_checklist.md | このファイルの役割: バックアップ作成と復元が正しく行われたかを人が手順通りに確かめるチェックリスト |
@@ -523,6 +540,7 @@ features:
 | backup_error_handler_test.py | backup_error_handler_test.py: backup_error_handler.py のリトライロジックを検証するユニットテスト |
 | backup_hash.py | バックアップファイルの SHA256 ハッシュを .sha256 ファイルに記録・照合する |
 | backup_history.py | バックアップ作成・復元の操作履歴を記録するモジュール。 |
+| backup_improvement.py | 指定ファイルを .bak にコピーするバックアップ/復元モジュール。 |
 | backup_improvements.py | （説明なし） |
 | backup_integration_test.py | バックアップ保存と復元の統合テスト（backup_state.py / restore_state.py を組み合わせて動作確認） |
 | backup_lock.py | バックアップ実行中の排他ロックをファイルの作成/削除で管理するユーティリティ |
@@ -547,24 +565,5 @@ features:
 | backup_todo.md | バックアップスクリプト整理メモ |
 | backup_verify.py | SHA-256 checksum aggregation for backup/ files |
 | backups_summary.json | （説明なし） |
-| battery_auto_resume_spec.md | 電池低下による停止後の自動再開 仕様メモ（Android） |
-| battery_check.py | Android端末のバッテリ残量を読み取り、設定した閾値を下回ったときに真偽値を返す関数を提供するモジュール |
-| battery_check.sh | 役割: Android スマートフォンの電池残量パーセントを画面に表示する |
-| battery_check_trial.py | 電池残量を取得してパーセント表示する試作スクリプト |
-| battery_data.db | （説明なし） |
-| battery_level.py | 電池残量低下の警告レベル判定関数 |
-| battery_log.py | 役割: バッテリー容量を毎分取得し、timestamp とともに battery_log.txt に追記する |
-| battery_log.txt | （説明なし） |
-| battery_safe_stop.log | （説明なし） |
-| battery_safe_stop.py | 役割: 電池残量を確認し、閾値以下ならログを出して安全停止するスクリプト |
-| battery_safety.py | 役割: 電池残量を確認し、閾値以下ならログを出して安全停止する関数を提供 |
-| battery_stop_check.py | 電池残量を読み取り、閾値を下回ったら停止シグナルを返す 1 ファイル用スクリプト。 |
-| battery_token_sim.py | 電池・トークン停止状態のシミュレーション検証スクリプト |
-| battery_token_stop.py | 役割: 電池残量とトークン使用量を統合し、不足時に安全停止を判断するモジュール |
-| behavior.log | （説明なし） |
-| behavior.py | 住人の行動を時刻で切り替える関数。予定表 schedule と現在刻み tick を受け取り、その時間帯の行動名を返す。 |
-| behavior_log_output.json | （説明なし） |
-| behavior_log_trial.py | 行動ログ出力試作スクリプト: 住人の行動ログをファイルに書き出す最小スクリプト |
-| behavior_ref.md | 行動選択事例 調査メモ (behavior_ref.md) |
 
-先頭に説明の無いファイルが 203 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 204 件あります（役割が分からないもの）。

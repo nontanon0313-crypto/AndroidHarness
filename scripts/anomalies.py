@@ -101,6 +101,14 @@ def metrics(latest, items, causes, now):
     last = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("resumeStarted", "")) or [None, ""])[1], now)
     ref = max([gen] + [t for t in (md((re.search(r"最後 (\d+/\d+ \d+:\d+)", v) or [None, ""])[1], now) for v in fu.values()) if t and t <= now])
     m["min_since_last_start_with_ready"] = round((ref - last).total_seconds() / 60) if (last and ready > 0) else None
+    # 12/30 00:32：定期評価の多モデルの回（48 問）が snapshot（00:29）の後の 00:31 に作られ、queue だけに入って誤検知。
+    # 作成が書き戻しの時刻から 10 分以内（後を含む）の定期評価の回の問題は、始められる作業から外す。
+    for b in latest.get("bench") or []:
+        mm = re.match(r"m(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$", str(b.get("run", "")))
+        if mm and gen:
+            bt = gen.replace(month=int(mm[2]), day=int(mm[3]), hour=int(mm[4]), minute=int(mm[5]), second=0, microsecond=0)
+            if (bt - gen).total_seconds() >= -600 and not b.get("finished"):
+                ready = max(0, ready - sum(1 for o in order if "定期評価" in o))
     m["running_when_ready10"] = running if ready >= 10 else None
     # 12/28 17:32：電池 50% 未満・高温では同時の上限が 3・2 になる（Discovery.limitFor の決まり）。上限の 1 つ手前まで
     # 動いていれば、空きは設計どおりなので数えない（runLimitNow が無い古い記録はそのまま）。
