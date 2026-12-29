@@ -9,7 +9,8 @@
 自動で作るもの: 実装ファイルの有無と最終更新・仕様より実装が新しいかの検出、DB の表の一覧と版、機能一覧、変更履歴。
 外部の通信や AI の呼び出しはしない。
 """
-import json, os, re, subprocess, sys, shutil, datetime
+import json
+import re, os, re, subprocess, sys, shutil, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_URL = "https://github.com/nontanon0313-crypto/AndroidHarness/blob/main/"
@@ -220,6 +221,16 @@ def main(out):
     log = git("log", "-80", "--date=format:%m/%d %H:%M", "--format=%ad\t%h\t%s").split("\n")
     pages.append({"id": "changelog", "title": "変更履歴（直近 80 件）", "category": "評価と進捗", "order": 42, "kind": "changelog",
                   "commits": [dict(zip(["at", "sha", "subject"], l.split("\t", 2))) for l in log if l], "body": "", "updated": None})
+    # 12/29 利用者「新しくできるようになったこと、をどこかにまとめてほしい」：進捗ページが読む一覧（新しい順）。
+    caps = []
+    cp = os.path.join(ROOT, "docs/autonomy/CAPABILITIES.md")
+    if os.path.exists(cp):
+        for line in open(cp, encoding="utf-8"):
+            m = re.match(r"^- (\d\d/\d\d) \| ([^|]+) \| (.+)$", line.strip())
+            if m:
+                caps.append({"day": m.group(1), "kind": m.group(2).strip(), "text": m.group(3).strip()})
+    with open(os.path.join(out, "capabilities.json"), "w", encoding="utf-8") as fp:
+        json.dump(list(reversed(caps)), fp, ensure_ascii=False)
     sites = product_sites()
     data = {"generatedAt": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds"),
             "commit": git("rev-parse", "--short", "HEAD"), "statuses": STATUSES, "pages": pages,
