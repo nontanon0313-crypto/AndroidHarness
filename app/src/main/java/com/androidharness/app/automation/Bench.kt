@@ -292,11 +292,21 @@ object Bench {
                     !com.androidharness.app.llm.ModelCooldown.isCooling(pid, model)
             }
 
-    /** 多モデルの回の問題なら、決めたモデル（提供元|モデル）を返す。作られて 12 時間たったら決めない（休み続けるモデルで止まらないよう）。 */
+    /**
+     * 多モデルの回の問題なら、決めたモデル（提供元|モデル）を返す。作られて 12 時間たったら決めない（休み続けるモデルで止まらないよう）。
+     * 12/30 04:32：作られて [STUCK_MS] たっても決めたモデルが休み中なら決めない（いつもの選び方で動かす）。12/30 00:31 の回の最後の 1 問
+     * （expr-1）が、替え先（benchReassignTask 33 回）も次々休みになって 3.9 時間終わらず、比べる数字が止まっていた。使ったモデルは
+     * featureUsage の benchForceReleased に数える。
+     */
     fun forcedModel(context: Context, task: WorkTaskEntity, now: Long = System.currentTimeMillis()): Pair<String, String>? {
         if (!task.id.startsWith(PREFIX + "m") || now - task.createdAt > 12 * 60 * 60_000L) return null
         val v = prefs(context).getString("force_${task.id}", null) ?: return null
-        return v.substringBefore('|') to v.substringAfter('|')
+        val pm = v.substringBefore('|') to v.substringAfter('|')
+        if (now - task.createdAt >= STUCK_MS && runCatching { com.androidharness.app.llm.ModelCooldown.isCooling(pm.first, pm.second) }.getOrDefault(false)) {
+            FeatureUsage.hit("benchForceReleased", now)
+            return null
+        }
+        return pm
     }
 
     /** k 個で試して 1 つ以上合格する割合の不偏推定（n 個中 c 個合格）。 */
@@ -364,6 +374,13 @@ object Bench {
                     put("minutesToPassAvg", if (minutes.isEmpty()) JsonPrimitive(null as String?) else JsonPrimitive(Math.round(minutes.average() * 10) / 10.0))
                     put("note", "作成から確認に合格するまでの分（待ち時間を含む）。合格＝確認用アプリの試験に通った数")
                     put("detail", buildJsonArray { ts.sortedBy { it.id }.forEach { t -> add(JsonPrimitive("${t.id.removePrefix(PREFIX + run + "-")}=${t.progressState}")) } })
+                    // 12/30 04:32：終わっていない問題の決めたモデル・休み中か・中断の理由（回が終わらない原因を記録で分けるため）。
+                    put("pending", buildJsonArray { ts.filter { it.progressState !in FINISHED }.sortedBy { it.id }.take(10).forEach { t ->
+                        val f = prefs(context).getString("force_${t.id}", null)
+                        val cool = f?.let { runCatching { com.androidharness.app.llm.ModelCooldown.isCooling(it.substringBefore('|'), it.substringAfter('|')) }.getOrNull() }
+                        add(JsonPrimitive("${t.id.removePrefix(PREFIX + run + "-")}=${t.progressState}・決めたモデル ${f?.substringAfter('|') ?: "なし"}" +
+                            (if (cool == true) "（休み中）" else "") + "・作成から ${(System.currentTimeMillis() - t.createdAt) / 60_000} 分" +
+                            (t.interruptionReason?.let { "・中断の理由 ${it.take(60)}" } ?: ""))) } })
                     if (run.startsWith("m")) {
                         // 多モデルの回：モデルごとの合格数と、問題ごとの pass@k（k=1..使ったモデルの数）。
                         val models = prefs(context).getString("multi_models_$run", "").orEmpty().split(',').filter { it.isNotBlank() }

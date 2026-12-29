@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 846 個・計 184166 行・800 行超 30 個
+ファイル 846 個・計 184183 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -116,7 +116,7 @@
 | app/src/main/java/com/androidharness/app/automation/AutomationRecovery.kt | 14 |  | class AutomationRecovery, fun automationRecovery |
 | app/src/main/java/com/androidharness/app/automation/AutomationRepository.kt | 135 | One occurrence survives worker retries without sending its prompt twice. */ | class AutomationSchedule, class AutomationStatus, class AutomationTask, class AutomationRun, class AutomationHistoryEntry, class AutomationRepository |
 | app/src/main/java/com/androidharness/app/automation/AutomationWorker.kt | 77 |  | class AutomationWorker |
-| app/src/main/java/com/androidharness/app/automation/Bench.kt | 390 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
+| app/src/main/java/com/androidharness/app/automation/Bench.kt | 407 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 112 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 113 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
