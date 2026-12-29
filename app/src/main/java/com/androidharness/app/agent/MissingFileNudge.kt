@@ -51,6 +51,51 @@ object MissingFileNudge {
         return out.take(5).toList()
     }
 
+    /** よく使う標準の名前（作業場所に同じ名前のファイルがあっても促さない）。 */
+    private val STDLIB = setOf("__future__", "os", "sys", "re", "json", "time", "math", "random", "unittest", "pathlib", "typing",
+        "dataclasses", "collections", "itertools", "functools", "datetime", "logging", "subprocess", "tempfile", "shutil", "io",
+        "csv", "argparse", "hashlib", "string", "enum", "abc", "copy", "glob", "statistics", "sqlite3", "threading", "uuid",
+        "textwrap", "traceback", "contextlib", "inspect", "types", "heapq", "bisect", "pprint", "decimal", "fractions", "queue",
+        "signal", "struct", "zlib", "base64", "secrets", "platform", "warnings", "operator", "socket", "pickle", "configparser")
+
+    private val IMPORT = Regex("""^(?:from\s+([A-Za-z_][A-Za-z0-9_]*)[A-Za-z0-9_.]*\s+import\b|import\s+([A-Za-z_][A-Za-z0-9_]*))""", RegexOption.MULTILINE)
+
+    /**
+     * 12/29：確認の不合格「読み込むモジュール・ファイルが無い」（24h 58 回・直近 3 時間 27 回）の多くは、試験が別のフォルダの
+     * 自前のモジュールを一番上の名前で読み込むもの（ai/safe_log_reader.py を from safe_log_reader import）。
+     * 確認の命令が動かす Python のファイルが一番上の行で読み込む名前のうち、読み込める場所（unittest・pytest は作業場所の一番上、
+     * どれもファイルのあるフォルダ）に無く、同じ名前の .py が作業場所の別の場所にあるもの（「ファイル → 名前（ある場所）」・最大 5 件）。
+     * 標準や外のパッケージは作業場所に同じ名前のファイルが無いので出ない。判定は変えない（促すだけ）。
+     */
+    fun unresolvedImports(command: String?, read: (String) -> String?, exists: (String) -> Boolean,
+                          findByName: (String) -> List<String>): List<String> {
+        val c = command.orEmpty()
+        val fromTop = Regex("""\b(unittest|pytest)\b""").containsMatchIn(c)
+        val out = LinkedHashSet<String>()
+        for (f in commandFiles(c).filter { it.endsWith(".py") }) {
+            val text = runCatching { read(f) }.getOrNull() ?: continue
+            val dir = f.substringBeforeLast('/', "")
+            val bases = listOfNotNull(dir, "".takeIf { fromTop }).distinct()
+            for (m in IMPORT.findAll(text)) {
+                val name = m.groupValues[1].ifEmpty { m.groupValues[2] }
+                if (name.isEmpty() || name in STDLIB) continue
+                val here = bases.any { b -> val pre = if (b.isEmpty()) "" else "$b/"
+                    runCatching { exists("$pre$name.py") || exists("$pre$name") }.getOrDefault(true) }
+                if (here) continue
+                val elsewhere = runCatching { findByName("$name.py") }.getOrDefault(emptyList()).filter { it.removePrefix("./") != f }
+                if (elsewhere.isNotEmpty()) out += "$f → $name（${elsewhere.first().removePrefix("./")} にある）"
+            }
+        }
+        return out.take(5).toList()
+    }
+
+    /** 読み込めないモジュールを直すよう促す文。 */
+    fun importMessage(command: String, items: List<String>): String =
+        "まだ終えないでください。完了の確認は命令「${command.take(120)}」を作業場所の一番上で動かします。" +
+            "そのとき次の読み込みが見つからず失敗します：\n" + items.joinToString("\n") { "- $it" } +
+            "\n読み込み方を作業場所の一番上から読める形に直す（例：from ai.safe_log_reader import …、必要ならそのフォルダに __init__.py）か、" +
+            "ファイルの場所を直してください。直したら、作業場所の一番上でその命令を動かして通ることを確かめてから終えてください。"
+
     /** モデルに渡す促しの文。 */
     fun message(paths: List<String>): String =
         "まだ終えないでください。この作業の完了の確認が見る次のファイルが、作業場所にまだありません：\n" +

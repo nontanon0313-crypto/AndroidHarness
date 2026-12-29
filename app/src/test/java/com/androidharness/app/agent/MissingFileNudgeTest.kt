@@ -34,4 +34,18 @@ class MissingFileNudgeTest {
     @Test fun messageNamesPaths() {
         assertTrue("- tools/x.py" in MissingFileNudge.message(listOf("tools/x.py")))
     }
+
+    @Test fun unresolvedImportsFindsLocalModulesInOtherFolders() {
+        val files = mapOf(
+            "tests/test_a.py" to "import os\nimport unittest\nfrom safe_log_reader import read\nfrom ai.log import x\nimport helper\n    import inner_only\n",
+            "ai/safe_log_reader.py" to "", "ai/log.py" to "", "tests/helper.py" to "", "sim/inner_only.py" to "", "lib/os.py" to "",
+        )
+        val exists = { p: String -> p in files || files.keys.any { it.startsWith("$p/") } }
+        val find = { n: String -> files.keys.filter { it.substringAfterLast('/') == n } }
+        assertEquals(listOf("tests/test_a.py → safe_log_reader（ai/safe_log_reader.py にある）"),
+            MissingFileNudge.unresolvedImports("python3 -m unittest tests/test_a.py", files::get, exists, find))
+        // python3 x.py はファイルのフォルダから読むので、同じフォルダの helper は出ない。
+        assertTrue(MissingFileNudge.unresolvedImports("python3 tests/test_a.py", { "import helper\nimport os" }, exists, find).isEmpty())
+        assertTrue(MissingFileNudge.unresolvedImports("cd sim && python3 -m unittest t.py", files::get, exists, find).isEmpty())
+    }
 }

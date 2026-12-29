@@ -68,6 +68,8 @@ object FeatureUsage {
     const val VERIFY_MISSING_NUDGED = "verifyMissingNudged"
     /** 12/28 22:32：そのうち、確認の命令が直接動かすファイル（unittest tests/test_x.py など）が無くて促した数。 */
     const val VERIFY_MISSING_NUDGED_CMD = "verifyMissingNudgedCmd"
+    /** 12/29：確認の命令の試験が、読み込めない場所の自前のモジュールを読み込んでいて、直すよう 1 回促した数（MissingFileNudge.unresolvedImports）。 */
+    const val VERIFY_IMPORT_NUDGED = "verifyImportNudged"
     /** 12/27：file_exists がフォルダを指し、フォルダがあって合格した数。 */
     const val VERIFY_DIR_EXISTS = "verifyDirExists"
     /** 12/28 フェーズ 13：ファイルの有無だけで合格した作業の数と、そのファイルが空・形が壊れている・中身なしだった数（記録だけ）。 */
