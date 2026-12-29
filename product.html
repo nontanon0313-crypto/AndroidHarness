@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AndroidHarness — 完成像</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--line:#24324d;--tx:#e6ecf7;--sub:#9aa8c2;--ok:#2fbf71;--mid:#e0a200;--weak:#f08c2e;--no:#56627a;--idea:#7a6cf0;--acc:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:12px 14px 60px}
+a{color:var(--acc)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.nav a{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--sub)}
+.hero{background:radial-gradient(ellipse at top left,#1d3b6e 0,#0b1220 70%);border:1px solid var(--line);border-radius:16px;padding:22px 18px}
+.hero h1{margin:0;font-size:30px;letter-spacing:.5px}.hero .tag{color:var(--sub);font-size:13px;margin:2px 0 10px}
+.hero .lead{font-size:20px;font-weight:700;line-height:1.4;margin:6px 0}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;background:#1e2b45;color:var(--tx);margin:2px 4px 2px 0}
+h2{font-size:19px;margin:28px 0 8px;display:flex;align-items:center;gap:8px}h2 small{font-size:12px;color:var(--sub);font-weight:400}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h3{margin:0 0 4px;font-size:15px}.sub{color:var(--sub);font-size:13px}
+.vs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.vs .card.me{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+/* 完成の絵 */
+.loop{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}
+.node{background:#10203a;border:1px solid #2c4d80;border-radius:12px;padding:10px;text-align:center;font-size:13px}.node b{display:block;font-size:22px}
+.arrow{color:var(--acc);text-align:center;font-size:20px}
+.final{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+/* 段階 */
+.stages{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.st .no{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:#1e2b45}
+.st.done .no{background:var(--ok)}.st.now{border-color:var(--acc)}.st.now .no{background:var(--acc)}
+.meter{height:7px;background:#22304a;border-radius:4px;overflow:hidden;margin:3px 0}.meter i{display:block;height:100%;background:var(--acc)}
+.chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;color:#fff;margin-right:4px;white-space:nowrap}
+.s-実装済み{background:var(--ok)}.s-検証不足{background:var(--mid);color:#111}.s-一部{background:var(--weak)}.s-未実装{background:var(--no)}.s-構想{background:var(--idea)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%}
+details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--acc)}
+.it{border-top:1px solid var(--line);padding:6px 0;font-size:13px}.it b{font-size:14px}
+/* 仮デザイン */
+.mock{background:#0d1526;border:1px dashed #3d5687;border-radius:12px;padding:10px;position:relative;overflow:hidden}
+.mock:before{content:"仮デザイン（まだ無い画面）";position:absolute;right:8px;top:6px;font-size:10px;color:#ffcf66;background:#2a2410;padding:1px 6px;border-radius:6px}
+.mock h4{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.mrow{display:flex;gap:6px;margin:4px 0}.mbox{flex:1;background:#14223d;border:1px solid #27406b;border-radius:8px;padding:6px;font-size:11px;min-width:0}
+.pipe{display:flex;gap:6px;align-items:stretch}.pipe .mbox{border-color:#2f7a5a}.pipe .run{border-color:var(--acc);box-shadow:0 0 8px #4da3ff55}
+svg text{font-family:inherit}
+/* 構成図 */
+.arch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.comp{border-radius:10px;padding:8px;font-size:12px;text-align:center;border:1px solid}
+.c-実装済み{border-color:var(--ok);background:#12301f}.c-一部{border-color:var(--weak);background:#30220f}.c-未実装{border-color:var(--no);border-style:dashed;background:#141b29;color:var(--sub)}.c-検証不足{border-color:var(--mid);background:#2d280e}
+.center{grid-column:2;grid-row:2;border-width:2px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:6px 0}.steps li{counter-increment:s;display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+.steps li:before{content:counter(s);width:22px;height:22px;flex:none;border-radius:50%;background:#1e2b45;display:flex;align-items:center;justify-content:center;font-size:11px}
+.steps li span:first-child{flex:1}
+.legend{font-size:12px;color:var(--sub)}
+@media(max-width:420px){.hero .lead{font-size:18px}.loop{grid-template-columns:1fr}.arrow{display:none}.n1{order:1}.n2{order:2}.n3{order:3}.n4{order:4}.n5{order:5}.node:not(.n5):after{content:"⬇";display:block;color:var(--acc);margin-top:4px}.n5:after{content:"↺ 目的へ戻る";display:block;color:var(--acc);font-size:11px}.arch{grid-template-columns:1fr 1fr}.center{grid-column:1/3;grid-row:auto}}
+</style></head><body><main>
+<nav class="nav"><a href="./">進捗ダッシュボード</a><a href="#final">完成したら</a><a href="#stg">段階</a><a href="#features">機能の地図</a><a href="#screens">画面</a><a href="#arch">仕組み</a><a href="#scen">使い方の例</a><a href="#next">次に作るもの</a><a href="wiki/">仕様 Wiki</a></nav>
+
+<section class="hero">
+<h1>AndroidHarness</h1><div class="tag">スマートフォンの中で動く、自律 AI エージェント</div>
+<div class="lead">目的を渡すだけで、計画・実行・確認・学習を自分で回し、<br>やがて自分で自分を良くしていく AI。</div>
+<div id="heroNow" class="sub">読み込み中…</div>
+</section>
+
+<h2>ふつうの AI との違い</h2>
+<div class="vs">
+<div class="card"><h3>💬 AI チャット</h3><div class="sub">聞かれたら答える。毎回、人が次を指示する。覚えていない。</div></div>
+<div class="card"><h3>🤖 AI エージェント</h3><div class="sub">1 つの頼みごとを最後までこなす。終わったら止まる。</div></div>
+<div class="card me"><h3>♾️ AndroidHarness</h3><div class="sub">自分で次の仕事を探し、複数の AI を同時に使い分け、失敗から学び、止まらずに回り続ける。目標は、自分で自分を直すこと。</div></div>
+</div>
+
+<h2 id="final">🏁 全部の段階が終わったら <small>完成像（目標）</small></h2>
+<div class="card">
+<div class="loop">
+<div class="node n1">🎯<b>目的</b>人が渡す・自分で立てる</div><div class="arrow">➜</div><div class="node n2">🗺️<b>計画</b>完成像と作業に分ける</div>
+<div class="arrow">⬆</div><div class="node n4" style="border-color:var(--acc)">🧠<b>経験と知識</b>次の判断に使う</div><div class="arrow">⬇</div>
+<div class="node n5">🔁<b>自分を直す</b>効いた改善だけ入れる</div><div class="arrow">⬅</div><div class="node n3">⚙️<b>実行と確認</b>複数の AI で同時に</div>
+</div>
+<p class="sub" style="margin:10px 0 6px">そのとき、できていること：</p>
+<div class="final">
+<div class="card">📱 人が見ていなくても 24 時間、正しく速く仕事をこなす</div>
+<div class="card">🔎 世の中の新しい手法を自分で調べ、効くものだけ取り入れる</div>
+<div class="card">🏘️ 仮想世界で AI の住人どうしが話し、学び合う様子を観測できる</div>
+<div class="card">🛠️ 自分の判断やコードの改善案を出し、試して、良くなったものだけ残す</div>
+</div></div>
+
+<h2 id="stg">🪜 長期目標までの段階 <small id="stGoal"></small></h2>
+<div class="stages" id="stages"></div>
+
+<h2 id="features">🗺️ 機能の地図 <small>完成時の機能と、今の状態</small></h2>
+<div class="legend">状態：<span class="chip s-実装済み">実装済み</span><span class="chip s-検証不足">検証不足</span><span class="chip s-一部">一部</span><span class="chip s-未実装">未実装</span><span class="chip s-構想">構想</span> ・ <span id="fNote"></span></div>
+<div class="grid" id="areas" style="margin-top:8px"></div>
+<div class="card" id="dev" style="margin-top:8px"></div>
+
+<h2 id="screens">🖥️ 完成時の画面 <small>仮デザイン：まだ無い画面です</small></h2>
+<div class="grid">
+<div class="mock"><h4>メイン：今の段階と動いている AI</h4>
+<div class="mrow"><div class="mbox">段階 2/5<div class="meter"><i style="width:40%"></i></div></div><div class="mbox">同時 12 件</div><div class="mbox">今日 802 件</div></div>
+<div class="mrow"><div class="mbox">🟢 nemotron：作業 A</div><div class="mbox">🟢 agnes：作業 B</div></div><div class="mrow"><div class="mbox">🟡 kilo：確認中</div><div class="mbox">⚪ 待ち 3</div></div></div>
+<div class="mock"><h4>実行の流れ（リアルタイム）</h4>
+<div class="pipe"><div class="mbox">✅ 計画</div><div class="mbox">✅ 実装</div><div class="mbox run">⏳ 確認<div class="meter"><i style="width:65%"></i></div></div><div class="mbox">… 学習</div></div>
+<div class="mrow"><div class="mbox" style="font-family:monospace">python3 -m pytest … 3 passed</div></div></div>
+<div class="mock"><h4>知識のつながり（知識グラフ）</h4>
+<svg viewBox="0 0 260 110" width="100%"><g stroke="#3d6aa8"><line x1="130" y1="55" x2="50" y2="25"/><line x1="130" y1="55" x2="60" y2="90"/><line x1="130" y1="55" x2="210" y2="25"/><line x1="130" y1="55" x2="205" y2="92"/><line x1="50" y1="25" x2="60" y2="90"/></g>
+<g fill="#14223d" stroke="#4da3ff"><circle cx="130" cy="55" r="18"/><circle cx="50" cy="25" r="12"/><circle cx="60" cy="90" r="12"/><circle cx="210" cy="25" r="12"/><circle cx="205" cy="92" r="12"/></g>
+<g fill="#cfe3ff" font-size="8" text-anchor="middle"><text x="130" y="58">失敗の原因</text><text x="50" y="28">直し方</text><text x="60" y="93">確認</text><text x="210" y="28">モデル</text><text x="205" y="95">知識</text></g></svg></div>
+<div class="mock"><h4>仮想世界を眺める</h4>
+<svg viewBox="0 0 260 110" width="100%"><rect width="260" height="110" fill="#1d3b22"/><rect x="0" y="48" width="260" height="14" fill="#6b5a3a"/><rect x="120" y="0" width="14" height="110" fill="#6b5a3a"/>
+<rect x="20" y="10" width="60" height="30" fill="#8a6b4a"/><rect x="170" y="70" width="60" height="30" fill="#4a6b8a"/><rect x="190" y="8" width="50" height="28" fill="#3a7ab8" opacity=".7"/>
+<circle cx="100" cy="55" r="5" fill="#ffd166"/><circle cx="148" cy="55" r="5" fill="#ef476f"/><rect x="72" y="30" width="52" height="16" rx="4" fill="#fff"/><text x="98" y="41" font-size="8" text-anchor="middle">北の川で…</text>
+<text x="100" y="70" font-size="7" fill="#fff" text-anchor="middle">A</text><text x="148" y="70" font-size="7" fill="#fff" text-anchor="middle">B</text></svg>
+<div class="mrow"><div class="mbox">A ❤️❤️❤️ B</div><div class="mbox">観測：知識 A→B</div></div></div>
+</div>
+
+<h2 id="arch">🧱 仕組み <small>枠の色＝今の状態（点線は未実装）</small></h2>
+<div class="arch" id="archGrid"></div>
+
+<h2 id="scen">📖 使い方の例 <small>各手順が今できるか</small></h2>
+<div class="grid" id="scens"></div>
+
+<h2 id="next">➡️ 次に作るもの</h2>
+<div class="card" id="nextBox"></div>
+<p class="sub" style="margin-top:20px">このページの状態は、端末の記録とコードで判定しています。作業が完了しただけでは「実装済み」にしません。画面の絵は仮デザインで、まだ存在しない画面です。元のデータ：wiki/product/*.json（main の docs/product と app/src/main/assets/product/stages.json）。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J=u=>fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+const ORDER=['実装済み','検証不足','一部','未実装','構想'],COL={'実装済み':'#2fbf71','検証不足':'#e0a200','一部':'#f08c2e','未実装':'#56627a','構想':'#7a6cf0'};
+const chip=s=>`<span class="chip s-${esc(s)}">${esc(s)}</span>`;
+function dayVals(L){ // 終わった日（今日を除く）の数字
+  const eff=(L&&L.efficiency)||[],now=new Date(Date.now()+9*3600e3),today=`${String(now.getUTCMonth()+1).padStart(2,'0')}/${String(now.getUTCDate()).padStart(2,'0')}`;
+  return eff.filter(x=>typeof x==='string'&&!x.startsWith(today)).slice(0,3).map(x=>({day:x.slice(0,5),first:+((x.match(/初回合格 (\d+)%/)||[])[1]),
+    givenFirst:+((x.match(/渡された作業 完了 \d+\/\d+・初回合格 (\d+)%/)||[])[1]),tokPerOk:+((x.match(/成功 1 件 (\d+)k/)||[])[1])}))}
+Promise.all([J('wiki/product/stages.json'),J('wiki/product/features.json'),J('wiki/product/scenarios.json'),J('results/latest.json').catch(()=>null)]).then(([S,F,SC,L])=>{
+  const d=dayVals(L),cur=S.stages.find(x=>x.status==='進行中');
+  $('stGoal').textContent='長期目標：'+S.goal;
+  $('heroNow').innerHTML=`<span class="badge">今：段階 ${cur?cur.no:'-'} / ${S.stages.length}「${esc(cur?cur.name:'')}」</span><span class="badge">完了した段階 ${S.stages.filter(x=>x.status==='完了').length}</span>`+
+    (L?`<span class="badge">端末の記録 ${esc((L.generatedAt||'').slice(5,16).replace('T',' '))}</span>`:'');
+  $('stages').innerHTML=S.stages.map(s=>{const cls=s.status==='完了'?'done':s.status==='進行中'?'now':'';
+    let m='';if(s.metrics&&d.length){m=s.metrics.map(k=>{const v=d.map(x=>x[k.key]).filter(x=>!isNaN(x));if(!v.length)return'';const last=v[0],ok=k.dir==='up'?last>=k.goal:last<=k.goal;
+      const pct=Math.max(0,Math.min(100,k.dir==='up'?100*last/k.goal:100*k.goal/last));
+      return`<div class="sub">${esc(k.label)}：<b style="color:${ok?'#2fbf71':'#e6ecf7'}">${last}${k.unit}</b> → 目標 ${k.dir==='up'?'':'≦'}${k.goal}${k.unit}（${v.slice().reverse().join(' → ')}）</div><div class="meter"><i style="width:${pct}%"></i></div>`}).join('')}
+    return`<div class="st ${cls}"><div class="no">${s.status==='完了'?'✓':s.no}</div><div><b>${esc(s.name)}</b> <span class="sub">${esc(s.status)}・目安 ${esc(s.target)}${s.doneAt?'・'+esc(s.doneAt)+' 完了':''}</span>
+      <div>終わると：${esc(s.state)}</div><div class="sub">確かめ方：${esc(s.check)}</div>${m}</div></div>`}).join('');
+  $('fNote').textContent=F.note;
+  $('areas').innerHTML=F.areas.map(a=>{const c={};a.items.forEach(i=>c[i.status]=(c[i.status]||0)+1);
+    return`<div class="card"><h3>${a.icon} ${esc(a.name)}</h3><div class="bar">${ORDER.filter(s=>c[s]).map(s=>`<i style="width:${100*c[s]/a.items.length}%;background:${COL[s]}"></i>`).join('')}</div>
+    <div class="sub">${ORDER.filter(s=>c[s]).map(s=>`${s} ${c[s]}`).join('・')}</div>
+    <details><summary>機能を見る（${a.items.length}）</summary>${a.items.map(i=>`<div class="it">${chip(i.status)}<b>${esc(i.name)}</b><div class="sub">完成時：${esc(i.done)}</div>${i.evidence?`<div class="sub">今：${esc(i.evidence)}</div>`:''}</div>`).join('')}</details></div>`}).join('');
+  $('dev').innerHTML='<b>目標からずれていたこと</b><ul class="sub" style="margin:4px 0;padding-left:18px">'+(F.deviation||[]).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+  const st=id=>{for(const a of F.areas)if(a.id===id){const c={};a.items.forEach(i=>c[i.status]=(c[i.status]||0)+1);return (c['実装済み']||0)>=a.items.length/2?'実装済み':(c['実装済み']||c['一部']||c['検証不足'])?'一部':'未実装'}return'未実装'};
+  const comps=[['🧭 計画・判断','think'],['🧠 知識・経験','know'],['⚠️ リスク予測','risk'],['🔀 モデル選択','multi'],null,['⚡ 自己効率化','eff'],['🧩 スキル','skill'],['🛠️ 実行・確認','dev'],['🏘️ 仮想世界・観測者','world']];
+  $('archGrid').innerHTML=comps.map(c=>c?`<div class="comp c-${st(c[1])}">${c[0]}<div class="sub">${st(c[1])}</div></div>`:`<div class="comp center c-実装済み">🎛️ <b>司令塔</b><div class="sub">作業を配り・結果をまとめる</div><div class="sub">👤 人：承認・介入</div></div>`).join('');
+  $('scens').innerHTML=SC.map(s=>{const ok=s.steps.filter(x=>x.status==='実装済み').length;
+    return`<div class="card"><h3>${esc(s.title)}</h3><div class="sub">${esc(s.ask)}・今できる ${ok}/${s.steps.length}</div><ol class="steps">${s.steps.map(x=>`<li><span>${esc(x.name)}</span>${chip(x.status)}</li>`).join('')}</ol></div>`}).join('');
+  const nx=[];if(cur&&cur.metrics&&d.length)cur.metrics.forEach(k=>{const v=d[0][k.key];if(!isNaN(v)&&(k.dir==='up'?v<k.goal:v>k.goal))nx.push(`段階 ${cur.no}：${k.label}を ${v}${k.unit} → ${k.goal}${k.unit} に`)});
+  const nxtSt=S.stages.find(x=>x.no===(cur?cur.no+1:0));if(nxtSt)nx.push(`次の段階 ${nxtSt.no}「${nxtSt.name}」の準備（目安 ${nxtSt.target}）`);
+  $('nextBox').innerHTML='<ul style="margin:0;padding-left:18px">'+nx.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul><div class="sub">段階の確かめ方の数字から自動で出しています。</div>';
+}).catch(e=>{$('heroNow').textContent='読み込めませんでした：'+e})
+</script></body></html>
