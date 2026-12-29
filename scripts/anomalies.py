@@ -108,7 +108,11 @@ def metrics(latest, items, causes, now):
         if mm and gen:
             bt = gen.replace(month=int(mm[2]), day=int(mm[3]), hour=int(mm[4]), minute=int(mm[5]), second=0, microsecond=0)
             if (bt - gen).total_seconds() >= -600 and not b.get("finished"):
-                ready = max(0, ready - sum(1 for o in order if "定期評価" in o))
+                ready = max(0, ready - sum(1 for o in order if "定期評価" in o and "多モデル" not in o))
+    # 12/30 01:32：多モデルの定期評価の問題はモデルが決まっていて、そのモデルが休み中だと始められない
+    # （12/30 の時刻待ちの理由「定期評価で決めたモデルが休み中」平均 20 件・queue 25 件中 20 件）。始められる作業から外す。
+    ready = max(0, ready - sum(1 for o in order if "定期評価" in o and "多モデル" in o))
+    detail["ready_bench_pinned"] = sum(1 for o in order if "定期評価" in o and "多モデル" in o)
     m["running_when_ready10"] = running if ready >= 10 else None
     # 12/28 17:32：電池 50% 未満・高温では同時の上限が 3・2 になる（Discovery.limitFor の決まり）。上限の 1 つ手前まで
     # 動いていれば、空きは設計どおりなので数えない（runLimitNow が無い古い記録はそのまま）。
