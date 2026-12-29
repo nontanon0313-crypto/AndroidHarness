@@ -75,6 +75,19 @@ class EvaluationTest {
         assertEquals("1", d["noGoalByKind"]!!.jsonObject["x"]!!.jsonPrimitive.content)
     }
 
+    @Test fun purposeByWayCountsAnswerChecksOnly() {
+        fun t(id: String, parent: String?) = com.androidharness.app.data.db.WorkTaskEntity(
+            id = id, parentId = parent, title = id, progressState = "完了", createdAt = 0, updatedAt = 0)
+        val tasks = listOf(t("goal-rsi", null), t("bench-1", null), t("bench-2", null), t("selfdiag-1", null), t("auto-1", "goal-rsi"), t("y", null))
+        val d = Evaluation.purposeLevel(setOf("bench-1", "bench-2", "selfdiag-1", "auto-1", "y"), tasks, setOf("bench-1"))["purposeDetail"]!!.jsonObject
+        val w = d["purposeByWay"]!!.jsonObject
+        assertEquals("2", w["answerCheck"]!!.jsonObject["work"]!!.jsonPrimitive.content)
+        assertEquals("1", w["answerCheck"]!!.jsonObject["confirmed"]!!.jsonPrimitive.content)
+        assertEquals("未確認", w["improvement"]!!.jsonObject["confirmed"]!!.jsonPrimitive.content)
+        assertEquals("1", w["longTermDirect"]!!.jsonObject["work"]!!.jsonPrimitive.content)
+        assertEquals("1", w["other"]!!.jsonObject["work"]!!.jsonPrimitive.content)
+    }
+
     @Test fun zeroDenominatorIsNotZero() {
         val w = Evaluation.build(input()).at("windows", "24h")
         assertEquals("評価不能", w.at("guards", "per100Calls").k())

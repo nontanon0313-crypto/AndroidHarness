@@ -142,7 +142,7 @@ object Evaluation {
     }
 
     /** 確認した作業のうち、中期目標の完了確認に合格した目標の下の作業の数（level4PurposeConfirmed）と、その内訳（purposeDetail）。 */
-    internal fun purposeLevel(ids: Set<String>, tasks: List<WorkTaskEntity>): Map<String, JsonElement> {
+    internal fun purposeLevel(ids: Set<String>, tasks: List<WorkTaskEntity>, verified: Set<String> = emptySet()): Map<String, JsonElement> {
         val byId = tasks.associateBy { it.id }
         val checks = tasks.filter { it.id.startsWith(Discovery.GOAL_CHECK_PREFIX) && it.parentId != null }.groupBy { it.parentId!! }
         val goals = checks.keys + tasks.filter { it.id.startsWith("goal-mid-") }.map { it.id }
@@ -176,6 +176,24 @@ object Evaluation {
                 put("noGoalByKind", buildJsonObject {
                     rest.filterNot(::nested).groupingBy { it.takeWhile { c -> c != '-' && c != '_' }.ifEmpty { "?" } }.eachCount()
                         .entries.sortedByDescending { it.value }.take(8).forEach { put(it.key, JsonPrimitive(it.value)) }
+                })
+                // 12/29 目標の下に無い作業の目的の確かめ方を種類ごとに数える（記録だけ・判定は変えない）。
+                // 問題集は答え合わせ（確認に合格）で目的まで確かめたとみなす。改善・学ぶ・長期目標の直下は、前後の数字や後で使われたかの記録がまだ無いので未確認のまま。
+                fun way(id: String): String = when {
+                    id.startsWith(Bench.PREFIX) -> "answerCheck"
+                    id.startsWith("selfdiag-") || id.startsWith("selfcheck-") -> "improvement"
+                    id.startsWith("learn") -> "learning"
+                    byId[id]?.parentId?.let { it.startsWith("goal-") && !it.startsWith("goal-mid-") } == true -> "longTermDirect"
+                    else -> "other"
+                }
+                put("purposeByWay", buildJsonObject {
+                    rest.filterNot(::nested).groupBy(::way).forEach { (w, xs) ->
+                        put(w, buildJsonObject {
+                            put("work", JsonPrimitive(xs.size))
+                            if (w == "answerCheck") put("confirmed", JsonPrimitive(xs.count { it in verified }))
+                            else put("confirmed", JsonPrimitive("未確認"))
+                        })
+                    }
                 })
             })
     }
@@ -240,7 +258,7 @@ object Evaluation {
         put("level3Verified", metric(byTask.values.count { evs -> evs.any { it.verified } }, byTask.size, "実測", "件"))
         // 12/28 フェーズ 13「目的まで確かめた作業を数える」：中期目標の下の作業は、その目標の完了確認（goalcheck）に合格したら
         // 「目的まで確認済み」。目標の下に無い作業・目標の確認がまだ・不合格の作業は未確認のまま（成功と推定しない）。
-        purposeLevel(byTask.keys, tasks).forEach { (k, v) -> put(k, v) }
+        purposeLevel(byTask.keys, tasks, byTask.filterValues { evs -> evs.any { it.verified } }.keys).forEach { (k, v) -> put(k, v) }
         put("verifyPass", metric(oc.count { it.verified }, oc.size, "実測", "回"))
         put("verifyFail", metric(oc.count { !it.verified }, oc.size, "実測", "回"))
         put("reworked", metric(byTask.values.count { evs -> val s = evs.sortedBy { it.at }; s.any { !it.verified } && s.last().verified }, byTask.size, "集計", "件"))
