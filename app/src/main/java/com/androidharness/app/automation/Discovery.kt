@@ -255,6 +255,19 @@ class Discovery(private val app: HarnessApp) {
             else -> false
         }
 
+        /**
+         * すぐ動けない待ちの作業か（12/29 22:32）：中断で再開の時刻が 5 分より先、または依存先に完了していない作業がある。
+         * 作業探しの件数の上限から外す（空いた枠を埋める作業を探せるように）。
+         */
+        fun waitingNotReady(t: WorkTaskEntity, all: List<WorkTaskEntity>, now: Long): Boolean {
+            if (t.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS) return false
+            if (!readySoon(t, now)) return true
+            val deps = t.dependsOn?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+            if (deps.isEmpty()) return false
+            val state = all.associate { it.id to it.progressState }
+            return deps.any { d -> state[d] != null && state[d] != WorkTimelineRepository.TASK_STATE_COMPLETED }
+        }
+
         fun containment(a: String, b: String): Double {
             fun grams(s: String) = s.lowercase().filterNot { it.isWhitespace() }.windowed(2).toSet()
             val x = grams(a); val y = grams(b)
@@ -372,7 +385,15 @@ class Discovery(private val app: HarnessApp) {
             g.progressState != WorkTimelineRepository.TASK_STATE_AWAITING_CHECK_APPROVAL && g.id !in prefs().getStringSet("decomposed", emptySet()).orEmpty() }
         if (!force && !daily && !pendingSplit && !(idle && now - prefs().getLong("last_run", 0L) > wait)) return
         val maxOpen = maxOpen()
-        if (mine.size >= maxOpen && !pendingSplit) return note("負荷：自分で作った未完了の作業が ${mine.size} 件（いまの上限 $maxOpen）あるので発見しない")
+        // 12/29 22:32 定期点検：利用者の判断待ち（毎回 2 件）・時刻待ち・依存先の完了待ちの作業も件数に入れていたので、
+        // 動ける作業が無いのに「上限 20 件」で作業探しが止まり、見回りの空き「再開待ちだけ」が平均 3.6 枠残っていた
+        // （12/29 の作業探しの記録 30 件中 19 件が「発見しない」）。すぐ動けない待ちの作業は上限の件数から外す。
+        // 待ちが溜まりすぎないよう、待ちも含めた件数は上限の 2 倍までにする。
+        val waiting = mine.count { waitingNotReady(it, tasks, now) }
+        val counted = mine.size - waiting
+        if ((counted >= maxOpen || mine.size >= maxOpen * 2) && !pendingSplit)
+            return note("負荷：自分で作った未完了の作業が ${mine.size} 件（すぐ動けない待ち $waiting 件を除いて $counted 件・いまの上限 $maxOpen）あるので発見しない")
+        if (waiting > 0 && mine.size >= maxOpen) FeatureUsage.hit(FeatureUsage.DISCOVERY_WAIT_EXCLUDED)
         if (lowBattery()) return note("負荷：電池が少なく充電していないので発見しない")
         prefs().edit().putLong("last_run", now).apply()
         // 12/21：前回までに 2 回続けて 1 件も登録できなかったら、目標の下の作業は出尽くしている。探す向きを変えて、

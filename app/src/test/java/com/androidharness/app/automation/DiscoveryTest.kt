@@ -109,6 +109,20 @@ class DiscoveryTest {
         assertTrue(!Discovery.readySoon(t("未着手", phase = null), now))
     }
 
+    @Test fun waitingNotReadyExcludesTimeAndDependencyWaits() {
+        fun t(id: String, state: String, retryAfter: Long? = null, dependsOn: String? = null) = com.androidharness.app.data.db.WorkTaskEntity(
+            id = id, title = "題", progressState = state, createdAt = 0, updatedAt = 0, retryAfter = retryAfter, phase = 1, dependsOn = dependsOn)
+        val now = 1_000_000_000L
+        val done = t("d", "完了"); val open = t("o", "未着手")
+        val all = listOf(done, open)
+        assertTrue(!Discovery.waitingNotReady(t("a", "進行中"), all, now))
+        assertTrue(!Discovery.waitingNotReady(t("b", "未着手"), all, now))
+        assertTrue(!Discovery.waitingNotReady(t("c", "未着手", dependsOn = "d"), all, now))
+        assertTrue(Discovery.waitingNotReady(t("e", "未着手", dependsOn = "d,o"), all, now))
+        assertTrue(Discovery.waitingNotReady(t("f", "中断", now + 6 * 60 * 60_000L), all, now))
+        assertTrue(!Discovery.waitingNotReady(t("g", "中断", now + 60_000L), all, now))
+    }
+
     @Test fun priorityPrefersValuableCheapUnderGoal() {
         val good = TaskMetaEntity("a", "TASK", "DISCOVERY", 0.9, 0.6, 0.2, 0.1, null, 0)
         val poor = TaskMetaEntity("b", "TASK", "DISCOVERY", 0.3, 0.2, 0.8, 0.6, null, 0)

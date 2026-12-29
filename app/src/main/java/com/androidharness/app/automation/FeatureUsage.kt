@@ -118,6 +118,8 @@ object FeatureUsage {
     const val GOAL_CHECK_SH_REWRITTEN = "goalCheckShRewritten"
     /** 中期目標の完了確認の不合格の後に「目標の確認を通す」作業を作った回数（12/29 14:32）。 */
     const val GOAL_FIX_MADE = "goalFixMade"
+    /** 作業探しの件数の上限から、すぐ動けない待ちの作業を外したので探せた回（12/29 22:32）。 */
+    const val DISCOVERY_WAIT_EXCLUDED = "discoveryWaitExcluded"
     /** 中期目標を分け直すとき、前回の完了確認の不合格の文（足りない所）を渡した数（12/27 04:32）。 */
     const val GOAL_CHECK_GAP_GIVEN = "goalCheckGapGiven"
     /** 12/28：進めている中期目標が無いので、作業探しで次の中期目標を求めた回数。 */
