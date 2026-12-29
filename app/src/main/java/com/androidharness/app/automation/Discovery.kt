@@ -746,6 +746,8 @@ class Discovery(private val app: HarnessApp) {
                 "上に書いた完了済み・進行中・未着手の作業と重ならないもの。1 件は数十分で終わる大きさ。cost にはかかる見積もり（0〜1）を入れる。中期目標（level=MID）は出さない。\n" +
                 (lastGoalCheckGap(focus.id, tasks)?.let { gap -> FeatureUsage.hit(FeatureUsage.GOAL_CHECK_GAP_GIVEN)
                     "前回の完了確認は次の理由で不合格だった。まずこの不足を埋める作業を出す（確認のコマンドが通るようにする）：$gap\n" } ?: "") + "\n")
+            // 12/29 利用者の決定：中期目標は長期目標までの今の段階に近づけるものだけ（LongGoalStages）。
+            if (focus == null) LongGoalStages.brief(app)?.let { FeatureUsage.hit("stageBrief"); append(it) }
             if (focus == null) runCatching { weaknessBrief() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { append(it) }
             // 12/28 15:32：最後の中期目標が 15:15 に完了し、進めている中期目標が 0 件になった（違和感 goal_empty）。次の中期目標は
             // widen（直近 2 回 0 件登録）のときしか求めないが、長期目標の直下の作業は毎回登録できるので widen にならず、中期目標が出ないままになる。

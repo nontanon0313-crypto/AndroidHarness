@@ -231,6 +231,12 @@ def main(out):
                 caps.append({"day": m.group(1), "kind": m.group(2).strip(), "text": m.group(3).strip()})
     with open(os.path.join(out, "capabilities.json"), "w", encoding="utf-8") as fp:
         json.dump(list(reversed(caps)), fp, ensure_ascii=False)
+    # 12/29 利用者「完成像の可視化とプロダクト設計基盤」：製品紹介ページ（harness-results の product.html）が読む元。
+    pdir = os.path.join(out, "product")
+    os.makedirs(pdir, exist_ok=True)
+    for src in ["docs/product/features.json", "docs/product/scenarios.json", "app/src/main/assets/product/stages.json"]:
+        if os.path.exists(os.path.join(ROOT, src)):
+            shutil.copy(os.path.join(ROOT, src), os.path.join(pdir, os.path.basename(src)))
     sites = product_sites()
     data = {"generatedAt": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds"),
             "commit": git("rev-parse", "--short", "HEAD"), "statuses": STATUSES, "pages": pages,
