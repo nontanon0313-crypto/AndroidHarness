@@ -32,6 +32,16 @@ class WorldBridgeTest {
         assertNull(WorldBridge.answer("話します", req, listOf("aoi", "haru"), "m"))
     }
 
+    @Test fun pickOnlyResidentRequestsAndExplainBad() {
+        val obs = Json.parseToJsonElement("""{"turn_id":"t3","kind":"observer","events":[]}""").jsonObject
+        assertTrue(WorldBridge.isResidentRequest(req))
+        assertTrue(!WorldBridge.isResidentRequest(obs))
+        assertEquals("", WorldBridge.whyBad("{\"action\":\"wait\"}", req))
+        assertEquals("許されない行動「fly」", WorldBridge.whyBad("{\"action\":\"fly\"}", req))
+        assertEquals("JSON が無い", WorldBridge.whyBad("話します", req))
+        assertEquals("返事が空", WorldBridge.whyBad(null, req))
+    }
+
     @Test fun countsOnlyRealModelSays() {
         val log = "{\"kind\":\"say\",\"model\":\"fake\"}\n{\"kind\":\"say\",\"model\":\"glm\"}\n{\"kind\":\"rejected\",\"model\":\"glm\"}\nbad"
         assertEquals(1, WorldBridge.realSays(log))

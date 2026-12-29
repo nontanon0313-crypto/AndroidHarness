@@ -26,6 +26,9 @@ import kotlinx.serialization.json.jsonPrimitive
  * ・答えた番の id とモデルを作業場所の外（端末の控え）に残し、書き戻しの worldBridge に「答えた数」と「記録にある発言（fake 以外）の数」を並べる。
  *   記録の発言の方が多ければ、つなぎ役を通らずに書かれた答えがある（未確認の成果）。
  * ・答えは形を確かめてから書く（行動は許された中だけ・発言は 1〜400 文字・使った記憶は要求にある id だけ）。読めなければ書かない。
+ * 12/29 13:32 定期点検：答えた 0/12・読めない答え 3。待ちの要求を名前順に選んでいたので、住人の要求ではない observer_turn_*.json
+ *   （行動の一覧が無い）が先に選ばれていたと見られる。住人の形の要求（resident と allowed_actions がある）だけを選び、
+ *   ほかの形の要求の数と鍵、読めなかった理由（[whyBad]）と返事の先頭を控えに残す。
  */
 object WorldBridge {
     const val MAX_TURNS = 12
@@ -72,6 +75,22 @@ object WorldBridge {
         }
     }
 
+    /** 住人の形の要求か（住人の名前と行動の一覧がある）。純粋（試験用）。 */
+    fun isResidentRequest(req: JsonObject): Boolean = req.str("resident").isNotBlank() && req.arr("allowed_actions").isNotEmpty()
+
+    /** [answer] が null になる理由。読めるときは ""。純粋（試験用）。 */
+    fun whyBad(reply: String?, req: JsonObject): String {
+        if (reply.isNullOrBlank()) return "返事が空"
+        val start = reply.indexOf('{'); val end = reply.lastIndexOf('}')
+        if (start < 0 || end <= start) return "JSON が無い"
+        val o = runCatching { json.parseToJsonElement(reply.substring(start, end + 1)).jsonObject }.getOrNull() ?: return "JSON が壊れている"
+        val allowed = req.arr("allowed_actions").mapNotNull { it.jsonPrimitive.contentOrNull }
+        val action = o.str("action")
+        if (action !in allowed) return "許されない行動「${action.take(20)}」"
+        if (action == "say" && o.str("say").isBlank()) return "発言が空"
+        return ""
+    }
+
     /** 観測者の記録で、モデル（fake 以外）の発言の数。純粋（試験用）。 */
     fun realSays(log: String): Int = log.lines().count { l ->
         val o = runCatching { json.parseToJsonElement(l).jsonObject }.getOrNull() ?: return@count false
@@ -93,7 +112,12 @@ object WorldBridge {
             suspend fun step(): String { val r = fs.run("python3 vworld/run_stage1.py", cwd, 60); return if (r.exitCode == 0) "" else "番の実行が失敗（${r.exitCode}・${if (r.timedOut) "時間切れ" else r.rawStderr.takeLast(120).replace('\n', ' ')}）" }
             val e1 = step()
             val outbox = fs.resolve("vworld/bridge/outbox")
-            val waiting = if (outbox.isDirectory) outbox.list().filter { it.name.endsWith(".json") && !fs.resolve("vworld/bridge/inbox/${it.name}").exists }.sortedBy { it.name } else emptyList()
+            val pending = if (outbox.isDirectory) outbox.list().filter { it.name.endsWith(".json") && !fs.resolve("vworld/bridge/inbox/${it.name}").exists }.sortedBy { it.name } else emptyList()
+            val parsed = pending.map { it to runCatching { json.parseToJsonElement(it.readText()).jsonObject }.getOrNull() }
+            val waiting = parsed.filter { (_, r) -> r != null && isResidentRequest(r) }.map { it.first }
+            val other = parsed.filter { (_, r) -> r == null || !isResidentRequest(r) }
+            p.edit().putInt("otherShape", other.size)
+                .putString("otherKeys", other.firstOrNull()?.let { (f, r) -> "${f.name.take(40)}：${r?.keys?.take(8)?.joinToString(",") ?: "読めない"}" }.orEmpty()).apply()
             val residents = fs.resolve("vworld/residents/data").let { d -> if (d.isDirectory) d.list().map { it.name }.filter { it.endsWith(".json") }.map { it.removeSuffix(".json") } else emptyList() }
             var outcome = e1.ifBlank { "答える番なし" }
             val node = waiting.firstOrNull()
@@ -103,7 +127,10 @@ object WorldBridge {
                     var model = ""
                     val reply = runCatching { app.container.learner.ask(prompt(req), maxOutputTokens = 800, onModel = { model = it }) }.getOrNull()
                     val ans = reply?.let { answer(it, req, residents, model.ifBlank { "unknown" }) }
-                    outcome = if (ans == null) "答えが読めない（${model.ifBlank { "応答なし" }}）".also { p.edit().putInt("bad", p.getInt("bad", 0) + 1).apply() } else {
+                    outcome = if (ans == null) "答えが読めない（${model.ifBlank { "応答なし" }}・${whyBad(reply, req)}）".also {
+                        p.edit().putInt("bad", p.getInt("bad", 0) + 1)
+                            .putString("badHead", reply.orEmpty().replace('\n', ' ').take(120)).apply()
+                    } else {
                         fs.resolve("vworld/bridge/inbox/${node.name}").writeText(ans.toString())
                         val ledger = (p.getString("ledger", "").orEmpty().lines().filter { it.isNotBlank() } + "${req.str("turn_id")}\t$model").takeLast(30)
                         p.edit().putInt("answered", p.getInt("answered", 0) + 1).putString("ledger", ledger.joinToString("\n")).putString("lastModel", model).apply()
@@ -125,7 +152,8 @@ object WorldBridge {
     fun status(c: Context): String {
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val at = p.getLong("outcomeAt", 0L).takeIf { it > 0 }?.let { java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.JAPAN).format(java.util.Date(it)) } ?: "まだ"
-        return "答えた ${p.getInt("answered", 0)}/${MAX_TURNS} 番・読めない答え ${p.getInt("bad", 0)}・待ちの要求 ${p.getInt("waiting", 0)}・記録の発言（fake 以外）${p.getInt("realSays", 0)}・最後 $at ${p.getString("outcome", "").orEmpty()}・モデル ${p.getString("lastModel", "").orEmpty()}"
+        return "答えた ${p.getInt("answered", 0)}/${MAX_TURNS} 番・読めない答え ${p.getInt("bad", 0)}・待ちの要求 ${p.getInt("waiting", 0)}・記録の発言（fake 以外）${p.getInt("realSays", 0)}・最後 $at ${p.getString("outcome", "").orEmpty()}・モデル ${p.getString("lastModel", "").orEmpty()}" +
+            "・住人以外の形の要求 ${p.getInt("otherShape", 0)}（${p.getString("otherKeys", "").orEmpty()}）・読めなかった返事の先頭「${p.getString("badHead", "").orEmpty()}」"
     }
 
     private fun JsonObject.str(k: String): String = (this[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
