@@ -66,6 +66,7 @@ def day_stats(line):
         "done": num(r"完了 (\d+)/", line, int), "runs": num(r"完了 \d+/(\d+)", line, int),
         "first": num(r"初回合格 (\d+)%", line), "conc": num(r"同時 平均 ([\d.]+)", line),
         "stop": num(r"止まり (\d+) 分", line, int),
+        "tokPerOk": num(r"成功 1 件 (\d+)k", line, int),
     }
 
 
@@ -126,6 +127,13 @@ def metrics(latest, items, causes, now):
         m["first_pass_drop_pt"] = round(pf - today["first"], 1) if (pf is not None and today["first"] is not None and (today.get("runs") or 0) >= 150) else None
         detail["today"] = today; detail["prev"] = prev
     m["stop_min_today"] = today["stop"] if today else None
+    # 12/29 利用者「効率は 2 日間上がってない」：1 件ごとの効率（初回合格・成功 1 件のトークン）が、終わった日の推移で良くなっていないのを検知する。
+    fin = [d for d in (eff[1:] if today else eff) if d["done"] is not None][:3]
+    if len(fin) == 3 and all(d["first"] is not None for d in fin):
+        # 新しい日 − 3 日前（ポイント）。改善が 1 ポイント以下なら横ばい。
+        m["first_pass_gain_3d"] = round(fin[0]["first"] - fin[2]["first"], 1)
+    if len(fin) == 3 and all(d.get("tokPerOk") for d in fin):
+        m["tok_per_ok_rise_3d"] = round(fin[0]["tokPerOk"] / fin[2]["tokPerOk"], 2)
 
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}

@@ -23,6 +23,7 @@ object GoalLedger {
         val all = dao.getAllWorkTasks()
         val mids = all.filter { runCatching { dao.taskMeta(it.id)?.kind }.getOrNull() == "GOAL_MID" }
         val byParent = all.groupBy { it.parentId }
+        val todayStart = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Tokyo")).atStartOfDay(java.time.ZoneId.of("Asia/Tokyo")).toInstant().toEpochMilli()
         return buildJsonArray {
             for (g in mids.sortedByDescending { it.completedAt ?: it.updatedAt }) {
                 val kids = byParent[g.id].orEmpty()
@@ -30,7 +31,10 @@ object GoalLedger {
                 val checks = kids.filter { it.id.startsWith(Discovery.GOAL_CHECK_PREFIX) }.sortedBy { it.createdAt }
                 add(buildJsonObject {
                     put("id", g.id); put("title", g.title.take(80)); put("state", g.progressState)
-                    put("createdAt", g.createdAt); g.completedAt?.let { put("completedAt", it) }
+                    // 12/29 利用者「今日一日で中期目標がどのくらい進んだのか分からない」：完了の時刻が空の中期目標は、完了にした更新の時刻を使う。
+                    put("createdAt", g.createdAt)
+                    (g.completedAt ?: g.updatedAt.takeIf { g.progressState == DONE })?.let { put("completedAt", it) }
+                    put("doneToday", work.count { it.progressState == DONE && (it.completedAt ?: it.updatedAt) >= todayStart })
                     put("done", work.count { it.progressState == DONE })
                     put("total", work.count { it.progressState != REJ })
                     put("running", work.count { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS })
