@@ -46,4 +46,10 @@ class WorldBridgeTest {
         val log = "{\"kind\":\"say\",\"model\":\"fake\"}\n{\"kind\":\"say\",\"model\":\"glm\"}\n{\"kind\":\"rejected\",\"model\":\"glm\"}\nbad"
         assertEquals(1, WorldBridge.realSays(log))
     }
+
+    @Test fun groupsOtherRequestsByKeys() {
+        val a = Json.parseToJsonElement("""{"turn_id":"x","speaker":"aoi"}""").jsonObject
+        val g = WorldBridge.keyGroups(listOf("turn_20261229_1.json" to a, "turn_20261229_2.json" to a, "observer_turn_20261229_3.json" to null))
+        assertEquals("2 件 turn：speaker,turn_id / 1 件 observer_turn：読めない", g)
+    }
 }

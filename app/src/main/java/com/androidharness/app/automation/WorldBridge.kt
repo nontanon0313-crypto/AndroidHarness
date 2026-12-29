@@ -29,6 +29,9 @@ import kotlinx.serialization.json.jsonPrimitive
  * 12/29 13:32 定期点検：答えた 0/12・読めない答え 3。待ちの要求を名前順に選んでいたので、住人の要求ではない observer_turn_*.json
  *   （行動の一覧が無い）が先に選ばれていたと見られる。住人の形の要求（resident と allowed_actions がある）だけを選び、
  *   ほかの形の要求の数と鍵、読めなかった理由（[whyBad]）と返事の先頭を控えに残す。
+ * 12/29 15:32 定期点検：c9b0122 の後に答えた 1/12・待ち 0・住人以外の形 17・読めない答え 10（返事の先頭は空）。
+ *   turn_* の要求も住人の形と見なされていないと見られるが、鍵は最初の 1 件（observer_turn_*）しか残していなかった。
+ *   ほかの形の要求を鍵の組ごとに数えて上位 3 組を残し（[keyGroups]）、読めなかった理由ごとの回数とモデルを呼んだときの誤りも残す（記録だけ）。
  */
 object WorldBridge {
     const val MAX_TURNS = 12
@@ -91,6 +94,11 @@ object WorldBridge {
         return ""
     }
 
+    /** ほかの形の要求を、名前の頭（数字の前まで）と鍵の組でまとめた上位 3 組。純粋（試験用）。 */
+    fun keyGroups(items: List<Pair<String, JsonObject?>>): String =
+        items.groupBy { (n, r) -> n.substringBefore("_2").take(30) + "：" + (r?.keys?.sorted()?.take(10)?.joinToString(",") ?: "読めない") }
+            .entries.sortedByDescending { it.value.size }.take(3).joinToString(" / ") { "${it.value.size} 件 ${it.key}" }
+
     /** 観測者の記録で、モデル（fake 以外）の発言の数。純粋（試験用）。 */
     fun realSays(log: String): Int = log.lines().count { l ->
         val o = runCatching { json.parseToJsonElement(l).jsonObject }.getOrNull() ?: return@count false
@@ -117,7 +125,7 @@ object WorldBridge {
             val waiting = parsed.filter { (_, r) -> r != null && isResidentRequest(r) }.map { it.first }
             val other = parsed.filter { (_, r) -> r == null || !isResidentRequest(r) }
             p.edit().putInt("otherShape", other.size)
-                .putString("otherKeys", other.firstOrNull()?.let { (f, r) -> "${f.name.take(40)}：${r?.keys?.take(8)?.joinToString(",") ?: "読めない"}" }.orEmpty()).apply()
+                .putString("otherKeys", keyGroups(other.map { (f, r) -> f.name to r })).apply()
             val residents = fs.resolve("vworld/residents/data").let { d -> if (d.isDirectory) d.list().map { it.name }.filter { it.endsWith(".json") }.map { it.removeSuffix(".json") } else emptyList() }
             var outcome = e1.ifBlank { "答える番なし" }
             val node = waiting.firstOrNull()
@@ -125,10 +133,17 @@ object WorldBridge {
                 val req = runCatching { json.parseToJsonElement(node.readText()).jsonObject }.getOrNull()
                 if (req == null) outcome = "要求が読めない（${node.name}）" else {
                     var model = ""
-                    val reply = runCatching { app.container.learner.ask(prompt(req), maxOutputTokens = 800, onModel = { model = it }) }.getOrNull()
+                    var askError = ""
+                    val reply = runCatching { app.container.learner.ask(prompt(req), maxOutputTokens = 800, onModel = { model = it }) }
+                        .onFailure { askError = "${it.javaClass.simpleName} ${it.message.orEmpty()}".take(100) }.getOrNull()
                     val ans = reply?.let { answer(it, req, residents, model.ifBlank { "unknown" }) }
                     outcome = if (ans == null) "答えが読めない（${model.ifBlank { "応答なし" }}・${whyBad(reply, req)}）".also {
+                        val why = whyBad(reply, req).ifBlank { "不明" } + if (askError.isNotBlank()) "（呼び出しの誤り）" else ""
+                        val counts = (p.getString("badWhy", "").orEmpty().lines().filter { '\t' in it }.associate { it.substringBefore('\t') to (it.substringAfter('\t').toIntOrNull() ?: 0) }).toMutableMap()
+                        counts[why] = (counts[why] ?: 0) + 1
                         p.edit().putInt("bad", p.getInt("bad", 0) + 1)
+                            .putString("badWhy", counts.entries.joinToString("\n") { "${it.key}\t${it.value}" })
+                            .putString("askError", askError)
                             .putString("badHead", reply.orEmpty().replace('\n', ' ').take(120)).apply()
                     } else {
                         fs.resolve("vworld/bridge/inbox/${node.name}").writeText(ans.toString())
@@ -153,7 +168,9 @@ object WorldBridge {
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val at = p.getLong("outcomeAt", 0L).takeIf { it > 0 }?.let { java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.JAPAN).format(java.util.Date(it)) } ?: "まだ"
         return "答えた ${p.getInt("answered", 0)}/${MAX_TURNS} 番・読めない答え ${p.getInt("bad", 0)}・待ちの要求 ${p.getInt("waiting", 0)}・記録の発言（fake 以外）${p.getInt("realSays", 0)}・最後 $at ${p.getString("outcome", "").orEmpty()}・モデル ${p.getString("lastModel", "").orEmpty()}" +
-            "・住人以外の形の要求 ${p.getInt("otherShape", 0)}（${p.getString("otherKeys", "").orEmpty()}）・読めなかった返事の先頭「${p.getString("badHead", "").orEmpty()}」"
+            "・住人以外の形の要求 ${p.getInt("otherShape", 0)}（${p.getString("otherKeys", "").orEmpty()}）・読めなかった返事の先頭「${p.getString("badHead", "").orEmpty()}」" +
+            "・読めなかった理由 ${p.getString("badWhy", "").orEmpty().lines().filter { '\t' in it }.joinToString("・") { it.replace('\t', ' ') }.ifBlank { "未記録" }}" +
+            "・最後の呼び出しの誤り「${p.getString("askError", "").orEmpty()}」"
     }
 
     private fun JsonObject.str(k: String): String = (this[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
