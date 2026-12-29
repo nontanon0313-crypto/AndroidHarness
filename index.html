@@ -291,7 +291,13 @@ async function drawGlance(){let d;try{d=await (await fetch('results/latest.json?
       return`<div class="row" style="display:block"><div class="lab">${esc(x.title)}</div>${x.total?`<div class="bigv">${x.done} / ${x.total}</div><div class="meter"><i style="width:${pc}%"></i></div><div class="small">${pc}%・残り ${x.total-x.done} 件・動いている ${x.running} 件${x.check?`・完了確認 ${esc(x.check)}`:''}</div>`:'<div class="small">計画中（作業へ分けている途中）</div>'}</div>`}).join('')
     :'<div class="row" style="display:block"><div class="lab">待機中</div><div class="small">進めている中期目標はありません（次の中期目標を作るのを待っている）。長期目標の直下の小さい作業だけが動いています。</div></div>';
   const hd=hist.reduce((a,x)=>a+x.done,0),recent=hist.slice().sort((a,b)=>(b.completedAt||0)-(a.completedAt||0)).slice(0,5);
-  $('g-dev').innerHTML=`<div class="lab">今の中期目標（${act.length} 件）</div>`+curG+
+  /* 12/29 利用者「今日一日で中期目標がどのくらい進んだのか分からない」：今日（日本時間 0 時から）立てた・完了した中期目標と、その下で今日終わった作業を先頭に出す。 */
+  const t0=(()=>{const n=new Date(Date.now()+9*3600e3);return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())-9*3600e3})();
+  const hasDT=gl.some(x=>x.doneToday!=null),doneT=hist.filter(x=>(x.completedAt||x.createdAt||0)>=t0),newT=gl.filter(x=>(x.createdAt||0)>=t0);
+  const kidsT=hasDT?gl.reduce((a,x)=>a+(x.doneToday||0),0):doneT.reduce((a,x)=>a+x.done,0);
+  const todayG=`<div class="row" style="display:block"><div class="lab">今日の進み（0 時から）</div><div class="bigv">完了 ${doneT.length} 件</div><div class="small">今日立てた中期目標 ${newT.length} 件・今日完了 ${doneT.length} 件・進行中 ${act.length} 件・今日終わった作業 ${kidsT} 件${hasDT?'':'（完了した目標の作業の合計。目標ごとの今日の数は次の版から）'}</div>`+
+    (doneT.length?'<ul class="small" style="margin:4px 0 0;padding-left:18px">'+doneT.slice(0,8).map(x=>`<li>${esc(x.title)}（作業 ${x.done}/${x.total}）</li>`).join('')+(doneT.length>8?`<li>ほか ${doneT.length-8} 件</li>`:'')+'</ul>':'')+'</div>';
+  $('g-dev').innerHTML=todayG+`<div class="lab" style="margin-top:10px">今の中期目標（${act.length} 件）</div>`+curG+
     `<div class="lab" style="margin-top:10px">完了実績</div><div class="small">完了した中期目標 ${hist.length} 件・その下で完了した作業 計 ${hd} 件（今の進み具合には混ぜない）</div>`+
     (recent.length?'<ul class="small" style="margin:4px 0 0;padding-left:18px">'+recent.map(x=>`<li>${esc(x.title)}：作業 ${x.done} 件${x.completedAt?`・${dtG(x.completedAt)} 完了`:''}${x.check?`・完了確認 ${esc(x.check)}`:''}</li>`).join('')+'</ul>':'')+
     (t?`<div class="row"><div class="lab">1 日に完了した作業<br><b>${t.done} 件</b> <span class="small">（${esc(t.day)}・日ごと ${days.map(x=>x.done).join(' → ')}${cur?`／今日（途中）${cur.done} 件`:''}）</span></div>${spark(col('done'),true)}</div>`:'')+
