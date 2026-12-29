@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 845 個・計 184088 行・800 行超 30 個
+ファイル 845 個・計 184090 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -121,7 +121,7 @@
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 113 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
-| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 883 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
+| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 885 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1126 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |

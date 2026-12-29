@@ -26,6 +26,164 @@ features:
 | ng.json | （説明なし） |
 | ok.json | （説明なし） |
 
+#### .harness-scratch/testdbg
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| STRUCTURE.md | vworld Directory Structure |
+| __init__.py | Virtual world package |
+| observer.py | Observer: records conversation interactions to a JSONL log file |
+| run_stage1.py | run_stage1: 2 residents, model-driven conversation via bridge protocol, memory storage, observer rec |
+| scenario.py | vworld/scenario.py: 世界の状況を文字列で返すモジュール |
+
+#### .harness-scratch/testdbg/bridge
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| __init__.py | Bridge protocol for model interaction |
+| ask.py | Model inquiry function |
+| model_response_check.md | モデル回答の検知・再試行方法 |
+| protocol.py | Virtual world bridge protocol |
+| validate.py | Answer validation function for vworld bridge |
+
+#### .harness-scratch/testdbg/bridge/outbox
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| observer_turn_20261229_092238_17155.json | （説明なし） |
+| observer_turn_20261229_092254_19247.json | （説明なし） |
+| observer_turn_20261229_092504_30680.json | （説明なし） |
+| observer_turn_20261229_092718_9890.json | （説明なし） |
+| observer_turn_20261229_130458_29975.json | （説明なし） |
+| observer_turn_20261229_131346_1063.json | （説明なし） |
+| observer_turn_20261229_132426_18464.json | （説明なし） |
+| observer_turn_20261229_133435_4205.json | （説明なし） |
+| observer_turn_20261229_134856_16861.json | （説明なし） |
+| observer_turn_20261229_140018_15846.json | （説明なし） |
+| observer_turn_20261229_141429_20999.json | （説明なし） |
+| observer_turn_20261229_142603_17086.json | （説明なし） |
+| observer_turn_20261229_143424_13533.json | （説明なし） |
+| observer_turn_20261229_144905_4715.json | （説明なし） |
+| observer_turn_20261229_151747_12603.json | （説明なし） |
+| observer_turn_20261229_151750_12689.json | （説明なし） |
+| observer_turn_20261229_152635_20515.json | （説明なし） |
+| observer_turn_20261229_153613_14218.json | （説明なし） |
+| observer_turn_20261229_154753_11875.json | （説明なし） |
+| observer_turn_20261229_155643_26753.json | （説明なし） |
+| observer_turn_20261229_160805_9832.json | （説明なし） |
+| observer_turn_20261229_161733_14791.json | （説明なし） |
+| observer_turn_20261229_162921_8293.json | （説明なし） |
+| observer_turn_20261229_164311_28494.json | （説明なし） |
+| observer_turn_20261229_165141_9001.json | （説明なし） |
+| observer_turn_20261229_170443_32634.json | （説明なし） |
+| observer_turn_20261229_171405_25944.json | （説明なし） |
+| observer_turn_20261229_172409_7230.json | （説明なし） |
+| observer_turn_20261229_173900_27940.json | （説明なし） |
+| observer_turn_20261229_174734_16341.json | （説明なし） |
+| observer_turn_20261229_180111_15916.json | （説明なし） |
+| observer_turn_20261229_181142_10555.json | （説明なし） |
+| observer_turn_20261229_182624_31245.json | （説明なし） |
+| observer_turn_20261229_183546_27921.json | （説明なし） |
+| observer_turn_20261229_184900_4034.json | （説明なし） |
+| observer_turn_20261229_190704_26673.json | （説明なし） |
+| observer_turn_20261229_191926_32566.json | （説明なし） |
+| observer_turn_20261229_192727_28980.json | （説明なし） |
+| turn_20261229_091310_3949.json | （説明なし） |
+| turn_20261229_091429_9676.json | （説明なし） |
+| turn_20261229_091555_13806.json | （説明なし） |
+| turn_20261229_091647_17092.json | （説明なし） |
+| turn_20261229_091647_17092_reverse.json | （説明なし） |
+| turn_20261229_092217_14364.json | （説明なし） |
+| turn_20261229_092217_14364_reverse.json | （説明なし） |
+| turn_20261229_092238_17155.json | （説明なし） |
+| turn_20261229_092238_17155_reverse.json | （説明なし） |
+| turn_20261229_092254_19247.json | （説明なし） |
+| turn_20261229_092254_19247_reverse.json | （説明なし） |
+| turn_20261229_092504_30680.json | （説明なし） |
+| turn_20261229_092504_30680_reverse.json | （説明なし） |
+| turn_20261229_092718_9890.json | （説明なし） |
+| turn_20261229_092718_9890_reverse.json | （説明なし） |
+| turn_20261229_130458_29975.json | （説明なし） |
+| turn_20261229_130458_29975_reverse.json | （説明なし） |
+| turn_20261229_131346_1063.json | （説明なし） |
+| turn_20261229_131346_1063_reverse.json | （説明なし） |
+| turn_20261229_132426_18464.json | （説明なし） |
+| turn_20261229_132426_18464_reverse.json | （説明なし） |
+| turn_20261229_133435_4205.json | （説明なし） |
+| turn_20261229_133435_4205_reverse.json | （説明なし） |
+| turn_20261229_134856_16861.json | （説明なし） |
+| turn_20261229_134856_16861_reverse.json | （説明なし） |
+| turn_20261229_140018_15846.json | （説明なし） |
+| turn_20261229_140018_15846_reverse.json | （説明なし） |
+| turn_20261229_141429_20999.json | （説明なし） |
+| turn_20261229_141429_20999_reverse.json | （説明なし） |
+| turn_20261229_142603_17086.json | （説明なし） |
+| turn_20261229_142603_17086_reverse.json | （説明なし） |
+| turn_20261229_143424_13533.json | （説明なし） |
+| turn_20261229_143424_13533_reverse.json | （説明なし） |
+| turn_20261229_144905_4715.json | （説明なし） |
+| turn_20261229_144905_4715_reverse.json | （説明なし） |
+| turn_20261229_151747_12603.json | （説明なし） |
+| turn_20261229_151747_12603_reverse.json | （説明なし） |
+| turn_20261229_151750_12689.json | （説明なし） |
+| turn_20261229_151750_12689_reverse.json | （説明なし） |
+| turn_20261229_152635_20515.json | （説明なし） |
+| turn_20261229_152635_20515_reverse.json | （説明なし） |
+| turn_20261229_153613_14218.json | （説明なし） |
+| turn_20261229_153613_14218_reverse.json | （説明なし） |
+| turn_20261229_154753_11875.json | （説明なし） |
+| turn_20261229_154753_11875_reverse.json | （説明なし） |
+| turn_20261229_155643_26753.json | （説明なし） |
+| turn_20261229_155643_26753_reverse.json | （説明なし） |
+| turn_20261229_160805_9832.json | （説明なし） |
+| turn_20261229_160805_9832_reverse.json | （説明なし） |
+| turn_20261229_161733_14791.json | （説明なし） |
+| turn_20261229_161733_14791_reverse.json | （説明なし） |
+| turn_20261229_162921_8293.json | （説明なし） |
+| turn_20261229_162921_8293_reverse.json | （説明なし） |
+| turn_20261229_164311_28494.json | （説明なし） |
+| turn_20261229_164311_28494_reverse.json | （説明なし） |
+| turn_20261229_165141_9001.json | （説明なし） |
+| turn_20261229_165141_9001_reverse.json | （説明なし） |
+| turn_20261229_170443_32634.json | （説明なし） |
+| turn_20261229_170443_32634_reverse.json | （説明なし） |
+| turn_20261229_171405_25944.json | （説明なし） |
+| turn_20261229_171405_25944_reverse.json | （説明なし） |
+| turn_20261229_172409_7230.json | （説明なし） |
+| turn_20261229_172409_7230_reverse.json | （説明なし） |
+| turn_20261229_173900_27940.json | （説明なし） |
+| turn_20261229_173900_27940_reverse.json | （説明なし） |
+| turn_20261229_174734_16341.json | （説明なし） |
+| turn_20261229_174734_16341_reverse.json | （説明なし） |
+| turn_20261229_180111_15916.json | （説明なし） |
+| turn_20261229_180111_15916_reverse.json | （説明なし） |
+| turn_20261229_181142_10555.json | （説明なし） |
+| turn_20261229_181142_10555_reverse.json | （説明なし） |
+| turn_20261229_182624_31245.json | （説明なし） |
+| turn_20261229_182624_31245_reverse.json | （説明なし） |
+| turn_20261229_183546_27921.json | （説明なし） |
+| turn_20261229_183546_27921_reverse.json | （説明なし） |
+| turn_20261229_184900_4034.json | （説明なし） |
+| turn_20261229_184900_4034_reverse.json | （説明なし） |
+| turn_20261229_190704_26673.json | （説明なし） |
+| turn_20261229_190704_26673_reverse.json | （説明なし） |
+| turn_20261229_191926_32566.json | （説明なし） |
+| turn_20261229_191926_32566_reverse.json | （説明なし） |
+| turn_20261229_192727_28980.json | （説明なし） |
+| turn_20261229_192727_28980_reverse.json | （説明なし） |
+
+#### .harness-scratch/testdbg/observer
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| log.jsonl | （説明なし） |
+| recorder.py | 観測者（Observer）: 住人の会話内容を spec.md の JSONL 形式でファイルに記録する関数を提供する |
+| spec.md | Observer Log Specification |
+
+#### .harness-scratch/testdbg/tests
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| __init__.py | Tests for virtual world bridge protocol |
+| test_protocol.py | （説明なし） |
+| test_real_mode.py | vworld/tests/test_real_mode.py: --fake なしの run_stage1 が inbox に答えを作らず、 |
+| test_store.py | vworld/tests/test_store.py: 住人 store の機能テスト |
+
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -85,6 +243,7 @@ features:
 | gen_task_list.py | 作業ディレクトリのファイルを走査し、ファイル名の一覧を出力するスクリプト |
 | generate_battery_report.py | 役割: バッテリー健康レポートを生成するスクリプト |
 | generate_token_summary.py | 役割: トークン使用量をチェックし、集計してサマリーファイルを作成する |
+| git_pr_checklist.md | （説明なし） |
 | improvement_history.json | （説明なし） |
 | improvement_memo.md | 役割: 直近24時間の失敗パターン分析と、初回合格率を上げるための改善策・再発防止ルール |
 | integrity_check.py | 役割: 環境整合性チェックユーティリティ。テスト実行前にディレクトリ構造、Python環境、重要ファイルのパーミッションを検証し、不足分を自動修復する |
@@ -126,6 +285,7 @@ features:
 | resume_check.py | 役割: 安全停止後の復帰が可能かどうかを判定する関数 |
 | resume_trigger.py | 役割: state/recovery.json を読み込み、次に実作業するタスク名を出力する |
 | rsi_safety_memo.md | 再帰的自己改善（RSI）の安全な作り方メモ |
+| rsi_safety_memo.md.tmp | （説明なし） |
 | run_log.py | run_log.py: コマンドの実行結果（成功・失敗と出力）をファイルに追記し、記録に失敗しても例外で止まらない安全な記録機能を提供する。 |
 | run_log.txt | （説明なし） |
 | safe_calc.py | 安全な数式計算を行うためのホワイトリストベースのモジュール |
@@ -157,6 +317,7 @@ features:
 | summarize_errors.py | 役割: エラー傾向ログの集計スクリプト - エラー種別ごとの件数を表示する |
 | summarize_reflection_log.py | 役割: 内省ログの要約抽出スクリプト - 重要エラー情報と判断の要約部分を抽出してトークン消費を抑える |
 | task_runner.py | 役割: スクリプト実行時の「Permission denied」や実行権限エラーを防ぎ、コマンドを安全に実行するラッパーを提供する |
+| task_size_guard.py | タスク記述の規模をチェックし、大きすぎる場合に分割を促すガードスクリプト。 |
 | test_battery.py | 役割: バッテリー残量チェックのテストスクリプト |
 | test_battery_low.py | 役割: ai/battery_check.py の check_battery 関数（バッテリ低下・安全停止判定）の単体テスト |
 | test_exception_handling.py | 例外処理の回帰テスト |
@@ -182,6 +343,7 @@ features:
 | verification_failure_analysis.txt | 検証失敗（VERIFICATION_FAILED）パターンの分類と対策 |
 | verification_failure_diagnosis.md | 検証失敗連鎖の根本分析メモ（ai/safe_log_reader.py・ai/battery_check.py・dashboard/app.py） |
 | verify_patch.py | 役割: 差分説明文に機械で確かめられる確認が付いているかを判定する小さな点検器 |
+| verify_patterns.md | 検証コマンド書式クイックリファレンス |
 | worklist_schema_check.py | Worklist schema validation script |
 
 #### ai/ai/state
@@ -209,6 +371,13 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | test_safe_read_boundary.py | ログ安全読み取りの境界値テスト（空行・破損行のスキップと正常読み取り件数の確認） |
+
+#### ai/memos
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| output_loop_early_signals.md | 出力ループ早期兆候チェックリスト |
+| post_stall_recovery_check.md | 中断再開後の復元確認チェックリスト |
+| verify_fail_taxonomy.md | 検証不合格の失敗原因分類メモ |
 
 #### ai/rsi
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -240,6 +409,11 @@ features:
 | load_state.py | 状態をJSONファイルから読み出す |
 | test_integration.py | 役割: 保存・読み出しの統合テスト（保存→書き出し→読み出しの一連の流れを確認） |
 | test_state.json | （説明なし） |
+
+#### ai/templates
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| data_pre_submit_check.md | データ系提出前4点チェック |
 
 #### ai/under_introspection_decision
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -275,105 +449,6 @@ features:
 | improvement_cycle.md | （説明なし） |
 | interfaces.json | （説明なし） |
 | pr_workflow.sh | PR + 自動レビューのワークフロー雛形（arch/pr_workflow.sh） |
-
-#### checker_report_work
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| checker_report.py | 役割: 点検結果（合格/不合格と理由のリスト）を受け取り、決まった形式の文章を作って表示する試作モジュール |
-
-#### checkpoints
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| README.md | （説明なし） |
-| config_schema.json | （説明なし） |
-| signal_handler.py | 役割: SIGTERM/SIGINT を捕捉してチェックポイント保存用コールバックを呼び出すシグナルハンドラモジュール |
-
-#### checks
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| README.md | checks 提出前の固定手順 |
-| cmd_safety_check.py | checks/cmd_safety_check.py — checks に書く command の事前安全チェック：5 個の既知失敗パターンを 50 行以内の関数で判定し、NG なら修正案を prin |
-
-#### config
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| default_config.json | （説明なし） |
-| exclude_files.txt | 役割: 圧縮対象外のファイルパスを列挙する除外リスト。1行1パス。先頭が#の行と空行は無視される。 |
-| load_weights.py | 優先度重みの読み込み関数。JSONファイルから要素ごとの重みを読み込み、欠けているキーは既定値を返す。 |
-| priority_weights.json | （説明なし） |
-| recovery_config.json | （説明なし） |
-
-#### constants
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| checkpoint_events.py | チェックポイント処理に関するイベント定数定義ファイル |
-
-#### dashboard
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| README.md | ダッシュボード起動手順（README） |
-| __init__.py | Dashboard package for error trend visualization. |
-| aggregate.py | 役割: ダッシュボードの公式集計モジュール。エラー記録を error_type 別の頻度辞書に集計する。 |
-| app.py | 簡易ダッシュボードアプリ（標準ライブラリ版）。 |
-| config.json | （説明なし） |
-| csv_export.py | csv_export: エラー集計JSONをCSVエクスポート |
-| error_aggregator.py | 役割: 互換用ラッパー。集計関数は公式モジュール dashboard/aggregate.py に一本化。 |
-| error_handler.py | 役割: ダッシュボードのエラー集計データ例外処理を補強し、不正なデータでもアプリが停止しないよう安全な既定値を返す独立モジュール。 |
-| error_loader.py | エラー傾向データのJSON読み込みモジュール |
-| make_sample_errors.py | 役割: ダッシュボード用サンプル集計JSON（エラー種別・件数）を生成し dashboard/sample_errors.json に保存する |
-| path_config.py | 役割: ダッシュボード関連モジュールのパス名を一元管理する単一設定ファイル。 |
-| path_spec.md | 仕様メモ: ダッシュボード用 集計モジュールのパス名決定 |
-| preflight.py | 役割: ダッシュボード app.py 起動前にサンプル集計JSON・必要モジュール・設定ファイルの有無を順に確認する |
-| routes.py | 役割: ダッシュボード用ルーティング定義モジュール（Flask ブループリントまたは基本ルート関数）。 |
-| sample_errors.json | （説明なし） |
-| summarizer.py | dashboard/summarizer.py - ダッシュボード用グラフ描画データを日付別・エラー種別別に集計するモジュール。 |
-| test_config.py | 役割: dashboard/config.json の設定キーと値が想定通り取得できるか確認する単体テスト。 |
-| test_integration.py | 役割: ダッシュボード統合動作確認用結合テスト。Flask風のアプリ(dashboard/app.py)・集計モジュール・HTMLテンプレートを組み合わせて起動し、主要URLがエラーなく200番台で応 |
-| test_layout.py | ダッシュボードの表示レイアウト確認用テストスクリプト。urllibでHTMLを取得し、主要タグとエラー集計項目の描画を確認する。 |
-| validate_schema.py | 役割: エラー集計JSON（種別・件数・時刻の必須キーと型）を検証し OK/NG を出力して終了コードを返す |
-
-#### dashboard/csv_out
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| errors.csv | （説明なし） |
-
-#### dashboards
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| json_exp_dashboard.html | （説明なし） |
-| observer-spec.html | （説明なし） |
-| pipeline_result.html | （説明なし） |
-| temp_check.html | （説明なし） |
-
-#### data
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| error_store.json | （説明なし） |
-| sample_errors.json | （説明なし） |
-
-#### data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| log_parser.py | log_parser.py - Python module for parsing error logs from various system sources |
-| regex_repeat_practice.py | re 繰り返し練習：re.findall で繰り返しを含む正規表現を 3 つ以上試し、一致リストを出力する |
-
-#### data/user/0/com.androidharness.app.debug/files/executor:/tasks/goal-rsi
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| test_dataclass.py | dataclass JSON serialization test |
-
-#### docs
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| battery_token_safety.md | 電池・トークン安全停止基盤 利用手順書 |
-| check_command_guide.md | 実行確認用コマンド形式の統一メモ |
-| code_improvement_checklist.md | （説明なし） |
-| dashboard_runbook.md | ダッシュボード起動手順メモ |
-| improve_first_pass.md | （説明なし） |
-| learn_re.md | re 標準ライブラリ学習メモ |
-| mid_goal_checklist.txt | 中期目標「ログ安全読み取りと要約抽出の基盤完成」最終チェックリスト |
-| restart_trigger.md | 役割: 再開トリガーが使用するファイルと、次の作業をどう決めるかを説明する読み物 |
-| resume_trigger_memo.md | Android電池低下自動再開トリガー仕様調査メモ |
 
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -491,155 +566,5 @@ features:
 | behavior_log_output.json | （説明なし） |
 | behavior_log_trial.py | 行動ログ出力試作スクリプト: 住人の行動ログをファイルに書き出す最小スクリプト |
 | behavior_ref.md | 行動選択事例 調査メモ (behavior_ref.md) |
-| benchmark_speed.py | 役割: サンプル関数を 10,000 回ループ実行し、time.perf_counter で圧縮前後の実行時間を測定・差分を表示するスクリプト |
-| branch_push.sh | branch_push.sh - ブランチ作成から push までを自動化するスクリプト |
-| calc_eval.py | 文字列で表された四則演算の式を安全に計算する（eval不使用）。 |
-| calc_expr.py | calc_expr: 文字列の数式（例: "2+3*4"）を標準ライブラリだけで安全に計算する関数を提供する |
-| calc_str.py | 足し算の式文字列（例 "1+2+3"）を分割して合計する関数 |
-| calc_try.py | 簡単な数式文字列をパースして計算結果を出力する試作スクリプト |
-| candidates.yaml | （説明なし） |
-| categorize_failures.py | 失敗ログの自動分類スクリプト（試作・別手法） |
-| check.sh | （説明なし） |
-| check_aggregate_sample.py | 確認用スクリプト: 実サンプル記録を読み込み、集計スクリプトの正しさを検証する |
-| check_backup_exists.py | バックアップファイルが存在し、0 バイトでないことを確認する最小スクリプト。 |
-| check_backup_integrity.py | backup/ 配下のバックアップファイルと state.json の中身がバイト単位で同一かを確認し、一致すれば "OK"、不一致なら "MISMATCH" を出力する確認スクリプト |
-| check_backup_order.py | backup/ のファイルを新しい順に並べて表示する確認スクリプト（読み取り専用） |
-| check_battery.py | バッテリー残量確認スクリプト - Android端末のバッテリー残量を確認 |
-| check_battery_warn.py | バッテリー残量が規定値以下の時に警告を出すスクリプト |
-| check_cli_help.sh | CLIヘルプ表示確認スクリプト：backup_state.py と restore_state.py の --help で usage を含む出力があるか判定する |
-| check_components.sh | 役割: 既存コンポーネントの状態確認スクリプト |
-| check_compressed_imports.py | スクリプトの役割: 圧縮後の Python コードから import されるモジュール名を抽出し、ワークスペース内に存在するかを確認し、import 破損を検出する。 |
-| check_compressed_syntax.py | スクリプトの役割: 圧縮後の Python コードが ast.parse で構文エラーなく読み込めるかを確認する |
-| check_compression_behavior.py | Check that the original sample code and its compressed version produce identical stdout and exit cod |
-| check_dashboard.py | ダッシュボード健全性確認スクリプト：dashboard/app.py を import して /health ルートの存在を検証する。 |
-| check_dashboard.sh | 役割: ローカルでダッシュボードサーバーを起動し、/health とルートページを curl で確認して OK と 200 を出力し終了する |
-| check_disk_space.py | ディスク空き容量を取得・表示するスクリプト |
-| check_done.py | 作業完了確認スクリプト |
-| check_env.py | Python実行環境の健全性確認（sys インポートとバージョン出力） |
-| check_env_setup.py | 環境整合性チェックユーティリティ: スクリプト実行権限と python3 パスを一括確認し READY を出力する |
-| check_git_workspace.py | Git送信前のワークスペース健全性チェックツール。 |
-| check_health.py | Check /health endpoint in dashboard_app.py. |
-| check_json_output.sh | check_json_output.sh — JSON出力ファイルの存在確認スクリプト |
-| check_linter.py | check_linter.py - checks記述の失敗パターンを自動検出し、行番号と修正提案を印字する |
-| check_log_integrity.py | ログファイルの整合性（空、破損、不適切な形式）をチェックするツール |
-| check_paths.py | 検証チェックのパス引数（/com.android/... 等の絶対パス）をカレントディレクトリ基準の相対パスに正規化し、存在を確認するユーティリティ |
-| check_permissions.py | 役割: ./agents ディレクトリ内のスクリプトの shebang と実行権限をチェックし、permissions_report.txt に出力する |
-| check_pr.py | PR送信前チェックリストスクリプト |
-| check_recovery.py | 役割: ログ読み取りエラー時の復旧メッセージを個別エラーケースで呼び出し、各メッセージが安定して出力されることを確認し、最後に RECOVERY_OK を出力する。 |
-| check_regex.py | （説明なし） |
-| check_safety_stop_log.py | 安全停止時ログ出力形式確認スクリプト |
-| check_schedule.py | スケジュール管理機能の動作確認を行う簡易スクリプト |
-| check_step.py | check_step.py: world.py を import し World を初期化して刻みを 1 回進め、住人数と時刻を出力する確認スクリプト |
-| check_syntax.py | Pythonソースコードの構文をpy_compileを用いてチェックするスクリプト |
-| check_task_size.py | 作業の大きさを事前判定する道具 |
-| check_templates.py | 役割: utterance_templates.json を読み込み、種類ごとの件数と合計を表示するチェッカー |
-| check_tool_repetition.py | ツール呼び出しの反復検知スクリプト。 |
-| check_workspace.py | workspace 健全性チェック（試作） |
-| checker_bad_examples.py | 役割: 点検器が不合格にする差分の悪い例集（データ本体）。点検器本体とは別ファイルで管理する |
-| checker_messages.py | 点検器の不合格理由を人に読める日本語文面に変換する部品（点検器本体から参照して使う） |
-| checker_report.py | 役割: 点検結果（合格/不合格と理由のリスト）を受け取り、決まった形式の文章を作って表示する試作モジュール |
-| checklist.md | 役割: 作業前に必ず確認する自己点検チェックリスト（初回合格率向上用）。workspace ルートで実行し、各項目がすべてクリアできてから検証を出す。 |
-| checklist_draft.md | 作業前チェックリスト（30秒・1ページ） |
-| checklist_tool_sig.md | ツール呼び出し署名重複の予防チェックリスト |
-| checklist_usage_rule.md | チェックリスト運用ルール（checklist_usage_rule.md） |
-| checklist_verification.md | チェックリスト原稿 検証 |
-| checkpoint.json | （説明なし） |
-| checkpoint.py | 役割: 辞書を checkpoint.json に安全に保存・読み戻すチェックポイント試作モジュール |
-| checkpoint.txt | （説明なし） |
-| checkpoint_checksum.py | 役割: チェックポイント破損検出用のSHA256チェックサム計算・検証ユーティリティ |
-| checkpoint_lock.py | 役割: 再開の二重起動防止用の簡易ロック機構（acquire / release） |
-| checkpoint_schema.py | チェックポイントデータ構造体の定義ファイル |
-| checkpoint_usage.md | チェックポイント機能の使い方 |
-| checks_guide.md | 確認コマンドの書き方 決まりメモ |
-| ci_run_tests.sh | CI 用テストラッパー: unittest スイートを実行し、結果 JSON を生成して OK を確認する |
-| ci_syntax_check.py | ci_syntax_check.py - CI syntax check for rewrite scripts. |
-| classify_failures.py | 失敗記録からカテゴリを判定する関数を提供する |
-| cleanup_backups.py | 保持数N（デフォルト5）を超える古いバックアップを削除し、削除名を "Deleted: <filename>" で出力する. |
-| cleanup_logs.py | 役割: 指定日数より古い自己診断ログ（logs/ 直下の .log）を自動削除するスクリプト |
-| cleanup_temp.py | 指定されたパターンにマッチする一時ファイルを削除するヘルパー |
-| clear_stale.py | 停滞タスク状態の自動解消スクリプト |
-| cli.py | CLI引数パーサ: argparseで引数受け取り、JSON読み込みと評価結果出力スクリプト |
-| clock_wrap.py | 役割: 既存の世界時計モジュール world_clock.WorldClock を読み込んで使う小さなラッパー（Clock: 現在時の取得と advance(hours)） |
-| code_task_log.json | （説明なし） |
-| collect_errors.py | エラーログを収集し、エラーの種類と発生回数をまとめて出力するスクリプト |
-| compare_output.py | 出力比較スクリプト: 元ファイル(sample.py)と圧縮ファイル(sample_compressed.py)を実行し、実行結果を既存の記録形式(EXIT_CODE=)で results/ に書き出 |
-| compare_size.py | ファイルサイズ比較スクリプト：元ファイルと圧縮ファイルのサイズと圧縮率を表示する。 |
-| completion_check.py | 完了判定スクリプト。 |
-| completion_checklist.md | 作業完了確認チェックリスト |
-| completion_sample.txt | （説明なし） |
-| component_responsibilities.md | コンポーネント責務一覧 |
-| compress_context.py | 役割: 大規模コンテキストを圧縮し、トークン数を削減する関数 |
-| compress_utils.py | gzipモジュールを用いたバイト列の圧縮・解凍ユーティリティ |
-| config.json | （説明なし） |
-| config.py | 役割: ダッシュボード用設定モジュール - エラー集計JSONの保存先パスを1箇所で定義する。 |
-| config.yaml | 役割: プロジェクトの既定設定 (パスや初期時刻をここに集約し、コード側はハードコーディングしない) |
-| config_loader.py | バックアップ設定（保存先ディレクトリ名と保持世代数）を JSON から読み込み、既定値でフォールバックする |
-| conflict_detector.py | conflict_detector.py - Detect overlapping edit conflicts among pending rewrite patches. |
-| context_compress.py | 役割: 文字列の圧縮・展開（zlib ベースの可逆圧縮）を行うシンプルなユーティリティ |
-| conversation_log.json | （説明なし） |
-| conversation_sim.py | 1往復の会話シミュレーション: 住人2人が1回ずつ発言し、会話履歴に保存してコンソールに出力する |
-| conversation_stub.py | 会話の結合用スタブ: make_conversation(speaker, listener, topic) が固定の会話辞書を返す |
-| conversation_trigger.py | 会話トリガー判定: 直前の発言者の次に話す住人を1名返す |
-| count_error_codes.py | 失敗コードをファイル別に集計するスクリプト |
-| cp_atomic.py | 役割: チェックポイントを一時ファイルへ書いてからリネームするアトミック保存関数（中断・電池切れでも壊れない） |
-| cp_dummy_task.py | 役割: 指定ステップでわざと例外を起こすダミータスク（再開機能テスト用） |
-| cp_policy.py | 役割: 保存タイミング判定のポリシーモジュール（ステップ数・経過時間・処理の区切りで今保存すべきかを返す） |
-| cp_summary.py | チェックポイントの進捗状況を要約する関数 |
-| cp_time.py | 役割: 保存・読み込み時刻をISO形式＋単調時計で記録し、経過秒を計算する小さなユーティリティ。 |
-| create_data_dir.py | （説明なし） |
-| create_log.sh | 失敗ログ用ディレクトリの作成（存在しない場合のみ） |
-| created.txt | （説明なし） |
-| criteria_outline.md | 評価基準書アウトライン |
-| csv_analysis_memo.txt | （説明なし） |
-| csv_fail_memo.txt | （説明なし） |
-| csv_learn.py | CSVデータ型判定と数値変換の学習用コード |
-| csv_numeric_convert.py | CSV 1 行の辞書から指定項目を数値に変換し、変換できない値は None にする。 |
-| csv_sum.py | 役割: [列名, 値] 形式の行リストから、数値列を項目（列名）ごとに合計する小さなユーティリティ |
-| csv_sum_edgecases.md | CSV項目合計のエッジケース学習メモ |
-| csv_sum_func.py | csv_sum_func.py |
-| csv_sum_memo.md | CSV 項目合計 復習メモ |
-| csv_sum_notes.md | CSV項目合計の練習メモ |
-| csv_sum_practice.py | CSV format string split by column and sum each column |
-| csv_sum_util.py | CSV column sum utility. |
-| csv_to_intlist.py | CSV形式の文字列を整数のリストに変換するモジュール |
-| daily_cycle.py | 住人の一日を過ごす日次サイクル。状態を見て行動を選び、結果を次の日に反映する。 |
-| daily_token_log.py | 実行ごとのトークン使用量と日時を token_log.csv に追記する。 |
-| dash_summary.py | 役割: エラー集計JSONから総エラー数や直近の発生傾向をワンライナーで取得する集計関数 get_error_summary() を提供するモジュール |
-| dashboard.py | ダッシュボードアプリ本体: /health と / が応答する最小 HTTP サーバー |
-| dashboard_aggregate.py | ダッシュボード エラー集計モジュール |
-| dashboard_aggregation.json | （説明なし） |
-| dashboard_aggregator.py | 役割: エラーログ(JSONL)と集計JSONを読み込み、種類ごとの発生回数と傾向を集計してダッシュボード用のデータを作る |
-| dashboard_app.py | 役割: ダッシュボードメインアプリ。集計モジュール(dashboard/aggregate.py)とルーティング(dashboard_routing.py)を統合し、Flaskアプリとして起動する。 |
-| dashboard_error_aggregator.py | 役割: ダッシュボード用エラー集計モジュール。type/count 形式のエントリリストを集計し、エラー種別の出現頻度（件数）を算出する。 |
-| dashboard_routing.py | ダッシュボード Flask アプリのルーティング設定モジュール（/health を定義） |
-| data.json | （説明なし） |
-| data_io_points.md | データの入出力点 |
-| data_validation_patterns.md | Python による堅牢なデータ検証パターン（DATA 作業向け） |
-| date_regex_practice.py | 役割: 日付形式(YYYY-MM-DD / MM/DD / YYYYMMDD)を正規表現 3 パターンでマッチし、年月日をグループ抽出する練習スクリプト。 |
-| day_log.json | （説明なし） |
-| debug.sh | （説明なし） |
-| decide_action.py | 住人の行動ルール表から次の行動を返す decide_action(resident, tick) を提供する |
-| dedup_log_util.py | 役割: 自己診断ログから重複行を除去し、ログサイズを削減するユーティリティ（既存版を堅牢化） |
-| dedupe_log.py | Utility to remove duplicate lines from logs while preserving order. |
-| demo.py | demo.py: デモ起動ファイル |
-| demo_backup.sh | demo_backup.sh: 保存→バックアップ→一覧→復元→一致確認の一連の流れを一時作業フォルダ内で例示する |
-| demo_replace.py | 正規表現置換の実践課題：日付フォーマット変換 / URLパラメータ抽出 / CSVクオート除去 |
-| description_check.py | 役割: 説明文の欄抜け確認器（ひな形の必須見出しが全て含まれるかを検査し、抜けている見出しの一覧を返す） |
-| design_doc_draft1.md | 再帰的自己改善（RSI）デザインドキュメント草案 #1 |
-| detect_compressed.py | 圧縮済みファイル検出スクリプト：作業場所内の *_compressed.py を走査してパス一覧を出力する。 |
-| detect_repeat.py | 同じ出力の繰り返しを検出するスクリプト |
-| diag.log | （説明なし） |
-| diag_log.py | 自己診断ログを stdout と diag.log に追記する最小モジュール |
-| diag_report.txt | （説明なし） |
-| diag_test.sh | 自己診断ログ出力プロトタイプの検証スクリプト |
-| diagnose.py | 役割: 内省・失敗ログから共通パターンを自動抽出し、改善ヒントとなる行をマークアップする診断スクリプト（試作） |
-| diagnosis_log.txt | （説明なし） |
-| diagnosis_metrics.json | （説明なし） |
-| diagnosis_report.json | （説明なし） |
-| diff_utils.py | self-diagnosis ログの差分を可視化し、変更行を抽出するユーティリティ. |
-| difflib_learning.md | difflib 学習メモ |
-| disk_space_check.py | ディスク容量チェックモジュール：空き容量を取得し、必要容量未満なら例外を送出 |
-| display_state.py | （説明なし） |
-| dns_fallback.py | DNS解決のフォールバックラッパー。 |
 
-先頭に説明の無いファイルが 117 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 203 件あります（役割が分からないもの）。

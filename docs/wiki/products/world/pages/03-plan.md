@@ -9,12 +9,12 @@ features:
 ---
 # 目標との差と進め方
 
-12/29 17:14 の端末の調査（「今の実態」）をもとにした計画です。調べきれていない所は「未確認」です。
+12/29 23:17 の端末の調査（「今の実態」）をもとにした計画です。調べきれていない所は「未確認」です。
 
 ## 今の実態（作業順序 1〜6）
 
-- 部品 244 個・入口 159 個・データ 193 個（11:12 から部品 +10・データ +112）。動いた入口は run_world.py（住人 3 人）など 8 個中 6 個。会話の試験は relations/__init__.py の文法の誤りで止まったまま。
-- **ネットやモデルを呼ぶ部品は 0 個**。段階 1 の vworld/run_stage1.py はやり取りの形（bridge/protocol.py）と住人の保存（residents/store.py）にはつながるが、**観測者（observer.py・observer/recorder.py）・記憶から次の判断への受け渡し（memory/next_prompt.py）・bridge/ask.py にはつながっていない**。observer.py と observer/ が同じ名前で重なる。
+- 部品 270 個・入口 176 個（17:14 から部品 +26・入口 +17）。動いた入口は 8 個中 5 個（run_agent.py が誤りに変わった）。文法の誤り 2 個。
+- **モデルを呼ぶ目印のある部品は vworld/run_stage1.py の 1 個**（ネットは試験の test_real_mode.py だけ。世界の中からモデルを直接呼んでいるのかは未確認）。段階 1 の vworld/run_stage1.py はやり取りの形（bridge/protocol.py）と住人の保存（residents/store.py）にはつながるが、**観測者（observer.py・observer/recorder.py）・記憶から次の判断への受け渡し（memory/next_prompt.py）・bridge/ask.py にはつながっていない**。observer.py と observer/ が同じ名前で重なる。
 - **段階 1 の中期目標は「完了」と出たが未確認**：つなぎ役（12/29 12:32〜）が答えたのは 12 番中 1 番だけ。19:27 の記録で、inbox の答え 83 件のうち 82 件が model「simulated」＝run_stage1.py が住人の答えを自分で作っていて、本体が答える要求が残らない。--fake なしでは答えを作らず本体の答えを待つよう直す作業（vw-s1-loop-real）を登録した。
 - 重複：Relation 5 か所・RelationStore 4 か所・Resident 4 か所・Agent 3 か所ほか計 9 種類、中身が同じファイル 3 組、どこにも使われない部品 63 個、決まった値だけ返す部品 41 個（仮の部品の疑い）。
 - 使い回せる部品：世界の時計と 1 刻み（world.py・sim_clock.py）、関係値の保存（sim/relationship_store.py）、住人の保存（vworld/residents/store.py・試験 5 種）、形式の文書（memory_spec.md など）。

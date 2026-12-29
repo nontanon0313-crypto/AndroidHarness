@@ -192,6 +192,8 @@ class Discovery(private val app: HarnessApp) {
             if (Regex("(^|[;&|]\\s*)(ba)?sh\\s+\\S+\\.py\\b").containsMatchIn(c)) return true
             if (Regex("unittest\\s+discover\\s+(-s\\s+)?\\S+\\.py\\b").containsMatchIn(c)) return true
             if (Regex("(^|[\\s'\"=(])/tmp(/|\\s|$|['\"])").containsMatchIn(c)) return true
+            // 12/29 23:32 定期点検：「echo … > /tmp_cli_test.txt」のように一番上（/）の直下へ書く確認も、確認用アプリでは書けず必ず不合格。
+            if (Regex(">>?\\s*/(?!dev/)[^\\s/'\"]+(\\s|$|['\"])").containsMatchIn(c)) return true
             if (Regex("\\bgrep\\s+(-\\w*\\s+)*-\\w*c\\w*\\b").containsMatchIn(c)) return true
             // 12/24 auto-a6d8f036・auto-00de1d93：コードの無い「python3 -c」は「Argument expected for the -c option」で必ず不合格。
             if (Regex("^python3?\\s+-c\\s*$").matches(c)) return true

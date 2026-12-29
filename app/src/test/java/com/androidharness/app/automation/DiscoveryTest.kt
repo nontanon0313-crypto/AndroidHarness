@@ -25,6 +25,9 @@ class DiscoveryTest {
         assertTrue(Discovery.unusableCommand("ls a.md && grep -c 'ループ' a.md"))
         assertTrue(!Discovery.unusableCommand("grep 'ループ' a.md"))
         assertTrue(!Discovery.unusableCommand("grep -n 'x' notes/tmp/a.md"))
+        assertTrue(Discovery.unusableCommand("bash -c 'echo \"test log content\" > /tmp_cli_test.txt && python3 a.py /tmp_cli_test.txt'"))
+        assertTrue(!Discovery.unusableCommand("python3 a.py > /dev/null"))
+        assertTrue(!Discovery.unusableCommand("python3 a.py > out/x.txt"))
     }
 
     @Test fun runnableGoalChecksRewritesDirectShellScripts() {
