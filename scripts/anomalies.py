@@ -235,6 +235,18 @@ def metrics(latest, items, causes, now):
     if m["open_mid_goals"] == 0 and disc and " 負荷：" in disc[-1][:20]:
         m["open_mid_goals"] = None
         detail["mid_goals_paused"] = disc[-1][:80]
+    # 12/30 02:32：最後の中期目標が完了して 60 分以内は、次の作業探しの前（モデルが休み中で探せなかった回を含む）なので数えない。
+    if m["open_mid_goals"] == 0:
+        done = [g.get("completedAt") for g in latest.get("goalLedger") or [] if isinstance(g, dict) and g.get("completedAt")]
+        gat = latest.get("generatedAt")
+        if done and gat:
+            try:
+                ago = dt.datetime.fromisoformat(gat).timestamp() - max(done) / 1000
+                if 0 <= ago < 3600:
+                    m["open_mid_goals"] = None
+                    detail["mid_goals_just_done"] = f"{int(ago // 60)} 分前に完了"
+            except ValueError:
+                pass
 
     # 予定表の完了が 24 時間増えていないのに項目だけ増えた
     def counts(text):

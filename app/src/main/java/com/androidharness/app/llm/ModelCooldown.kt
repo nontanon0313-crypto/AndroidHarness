@@ -28,12 +28,30 @@ object ModelCooldown {
         // 12/23：上限の窓が誤りの中身から分からない提供元（5 時間・1 週間など）でも余らせず・無駄に呼び過ぎないよう、
         // 休みが明けて 15 分以内にまた上限なら、前回の 2 倍休ませる（24 時間まで）。
         val prevEnd = until[k] ?: 0L
+        // 12/30 02:32：休み中に、休む前に始まっていた別の作業の呼び出しがまた途切れると、休みを 5 分に戻し、
+        // 倍にする長さ（lastLen）も 5 分に戻していた（laguna は同時に多くの作業を受け、途切れ 24h 95 回のまま）。
+        // 休み中の失敗は休みを縮めず、倍にする長さも保つ。
+        if (prevEnd > now0) {
+            com.androidharness.app.automation.FeatureUsage.hit("coolWhileCooling")
+            if (ms < PERMANENT_MS) noteShared(providerId, model, now0)
+            val t = maxOf(prevEnd, now0 + ms)
+            if (t == prevEnd) { record("cool", "$providerId|$model"); return }
+            lastLen[k] = maxOf(lastLen[k] ?: ms, t - now0)
+            until[k] = t
+            record("cool", "$providerId|$model")
+            persistUntil(k, t)
+            return
+        }
         val len = if (prevEnd > 0 && now0 - prevEnd in 0..15 * 60_000L) maxOf(ms, minOf((lastLen[k] ?: ms) * 2, 24 * 60 * 60_000L)) else ms
         lastLen[k] = len
         if (ms < PERMANENT_MS) noteShared(providerId, model, now0)
         val t = now0 + len
         until[k] = t
         record("cool", "$providerId|$model")
+        persistUntil(k, t)
+    }
+
+    private fun persistUntil(k: String, t: Long) {
         // 12/23：アプリの再起動（更新）で休ませた記録が消え、上限のモデルをまた呼んでいた。端末に残す。
         appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE)?.let { p ->
             val now = System.currentTimeMillis()

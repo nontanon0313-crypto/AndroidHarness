@@ -31,6 +31,23 @@ features:
 | stage2_proposals.json | （説明なし） |
 | stage3_ranked.json | （説明なし） |
 | test_events.json | （説明なし） |
+| test_old_log.txt | Organized Log File |
+| ts_test.log | （説明なし） |
+
+#### .harness-scratch/classified_py/connection
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| connection_errors.log | （説明なし） |
+
+#### .harness-scratch/classified_py/file
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| file_errors.log | （説明なし） |
+
+#### .harness-scratch/classified_py/other
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| other_errors.log | （説明なし） |
 
 #### .harness-scratch/testdbg
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -465,6 +482,11 @@ features:
 | interfaces.json | （説明なし） |
 | pr_workflow.sh | PR + 自動レビューのワークフロー雛形（arch/pr_workflow.sh） |
 
+#### backup
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| error_notes_20261230_015153.txt | （説明なし） |
+
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -518,6 +540,7 @@ features:
 | api_retry.py | API呼び出しの一時的な失敗に備えた簡単なリトライラッパー。 |
 | app.py | 役割: Flask による最小ダッシュボード健全性エンドポイント（/health が {"status":"ok"} を JSON で返す） |
 | app_routes.py | ダッシュボードのルート定義を Flask アプリから切り出したモジュール。 |
+| append_summary.sh | append_summary.sh - Append weekly summary CSV to error note with date and filename |
 | approval-flow.md | 承認フロー図 |
 | approve_changes.py | 命令書き換え案の承認CLI |
 | assemble_regex_sheet.py | 正規表現 実習シート統合スクリプト（ビルドスクリプト）。 |
@@ -538,6 +561,7 @@ features:
 | backup_error.log | （説明なし） |
 | backup_error_handler.py | backup_error_handler.py: バックアップ作成・復元時のエラーを分類・記録・リトライ処理するユーティリティ |
 | backup_error_handler_test.py | backup_error_handler_test.py: backup_error_handler.py のリトライロジックを検証するユニットテスト |
+| backup_error_notes.sh | backup_error_notes.sh: copy current error notes to timestamped backup folder and truncate original |
 | backup_hash.py | バックアップファイルの SHA256 ハッシュを .sha256 ファイルに記録・照合する |
 | backup_history.py | バックアップ作成・復元の操作履歴を記録するモジュール。 |
 | backup_improvement.py | 指定ファイルを .bak にコピーするバックアップ/復元モジュール。 |
@@ -553,17 +577,5 @@ features:
 | backup_meta.json | （説明なし） |
 | backup_meta.py | バックアップメタ情報データベース：バックアップごとにファイル名・タイムスタンプ・チェックサムを JSON で記録する |
 | backup_names.py | backup_names.py: バックアップフォルダ名と履歴番号付けの共通関数（backup_state/restore_state から呼び出す一元的な定義場所） |
-| backup_naming.py | 役割: バックアップ名「backup-<YYYYMMDD>-<HHMMSS>」のパース検証ロジックと自己テスト |
-| backup_readme.md | backup_readme.md：バックアップ・復元スクリプトの使い方 |
-| backup_report.py | 役割: backup/ ディレクトリ内のバックアップファイル数と総サイズを JSON で出力する。 |
-| backup_run.py | backup_run.py: 状態バックアップを実行し、成功時は「Backup created: <保存先>」を表示して exit 0（失敗時は exit 1） |
-| backup_state.py | Create a backup snapshot of the current state into the backup directory (optional gzip compression) |
-| backup_state_lock.py | Backup file lock mechanism |
-| backup_summary.py | 役割: backup/ 配下を走査し、バックアップ件数・総サイズ・各バックアップの日時を backups_summary.json に出力する集計スクリプト。 |
-| backup_system.py | バックアップシステムのログ出力を logging.INFO に統一し冗長出力を抑制するモジュール |
-| backup_test_helper.py | （説明なし） |
-| backup_todo.md | バックアップスクリプト整理メモ |
-| backup_verify.py | SHA-256 checksum aggregation for backup/ files |
-| backups_summary.json | （説明なし） |
 
-先頭に説明の無いファイルが 204 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 207 件あります（役割が分からないもの）。
