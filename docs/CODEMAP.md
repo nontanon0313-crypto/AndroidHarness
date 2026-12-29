@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 845 個・計 184032 行・800 行超 30 個
+ファイル 845 個・計 184043 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -346,7 +346,7 @@
 | app/src/main/java/com/androidharness/app/llm/AnthropicProvider.kt | 467 | Anthropic /v1/messages streaming with tool_use / tool_result blocks. */ | class AnthropicProvider |
 | app/src/main/java/com/androidharness/app/llm/CompatHistory.kt | 42 | Repair only the request view of interrupted/legacy tool exchanges, leaving saved history intact. */ | object CompatHistory |
 | app/src/main/java/com/androidharness/app/llm/FallbackPolicy.kt | 70 | Null preserves opt-in ChatGPT account rotation when no chain was configured. */ | class FallbackTarget, class FallbackPolicy, class FallbackMode, fun effectiveFallback, class FallbackRun, object FallbackDefer |
-| app/src/main/java/com/androidharness/app/llm/FallbackProvider.kt | 250 | 途切れたモデルを休ませる長さ（12/29）。上限の既定 10 分より短くし、他のモデルが休み中の夜に枠を空け過ぎない。 */ | class FallbackFailureKind, fun fallbackFailureKind, class FallbackProvider, fun Flow, fun StreamEvent.hasResponseOutput |
+| app/src/main/java/com/androidharness/app/llm/FallbackProvider.kt | 261 | 途切れたモデルを休ませる長さ（12/29）。上限の既定 10 分より短くし、他のモデルが休み中の夜に枠を空け過ぎない。 */ | class FallbackFailureKind, fun midStreamCut, fun fallbackFailureKind, class FallbackProvider, fun Flow, fun StreamEvent.hasResponseOutput |
 | app/src/main/java/com/androidharness/app/llm/GeminiProvider.kt | 276 | Gemini streamGenerateContent with function calling. */ | class GeminiProvider |
 | app/src/main/java/com/androidharness/app/llm/HarnessFreeLimit.kt | 58 | Only Harness's anonymous Kilo transport creates these user-facing notices. */ | object HarnessFreeLimit |
 | app/src/main/java/com/androidharness/app/llm/HarnessProvider.kt | 260 | Routing for the last successful free catalog, restored from disk on startup. */ | object HarnessProvider |

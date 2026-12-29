@@ -20,6 +20,10 @@ internal enum class FallbackFailureKind { QUOTA, TRANSIENT, TERMINAL }
 /** 途切れたモデルを休ませる長さ（12/29）。上限の既定 10 分より短くし、他のモデルが休み中の夜に枠を空け過ぎない。 */
 internal const val STALL_COOL_MS = 5 * 60_000L
 
+/** 返事の途中で通信が切れた失敗か（12/29）。途切れと同じく、そのモデルを [STALL_COOL_MS] 休ませる対象。 */
+internal fun midStreamCut(message: String): Boolean =
+    Regex("connection abort|connection reset|unexpected end of stream", RegexOption.IGNORE_CASE).containsMatchIn(message)
+
 internal fun fallbackFailureKind(failure: StreamEvent.Failure, cause: Throwable? = null): FallbackFailureKind {
     if (failure.code == 401 || failure.code == 403) return FallbackFailureKind.TERMINAL
     val quotaCodes = setOf(HarnessFreeLimit.QUOTA_CODE, "insufficient_quota", "quota_exceeded", "credit_balance_too_low",
@@ -177,6 +181,13 @@ class FallbackProvider(
             if (rotate && ModelCooldown.permanent(failed.message)) ModelCooldown.cool(current.id, current.model, ModelCooldown.PERMANENT_MS)
             // 返事が始まる前の失敗なら、モデル固有の失敗（提供終了・道具の非対応など）でも次のモデルへ進む。
             if (output || (!rotate && kind == FallbackFailureKind.TERMINAL)) {
+                // 12/29 18:32：返事の途中で通信が切れた（Software caused connection abort）24h 18 回のうち 16 回が途切れと同じ
+                // poolside/laguna-xs-2.1 で、途切れ（StreamStalledException）と違い休ませていなかった。途切れと同じく短く休ませる。
+                if (output && rotate && midStreamCut(failed.message) &&
+                    !com.androidharness.app.local.LocalModelCatalog.isLocal(current.id)) {
+                    ModelCooldown.cool(current.id, current.model, STALL_COOL_MS)
+                    com.androidharness.app.automation.FeatureUsage.hit("abortCooled")
+                }
                 emit(failed.copy(retryable = false))
                 return@flow
             }

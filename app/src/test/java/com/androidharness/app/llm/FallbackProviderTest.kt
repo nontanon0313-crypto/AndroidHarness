@@ -247,4 +247,12 @@ class FallbackProviderTest {
         events(router({ cfg, _, _ -> requested += cfg.id; if (cfg.id == a.id) listOf(quota) else listOf(StreamEvent.Done()) }))
         assertEquals(listOf("a", "b"), requested)
     }
+
+    @Test fun midStreamCutMatchesConnectionCutsOnly() {
+        assertTrue(midStreamCut("Software caused connection abort"))
+        assertTrue(midStreamCut("Connection reset by peer"))
+        assertTrue(midStreamCut("unexpected end of stream on https://x"))
+        assertFalse(midStreamCut("Token limit reached"))
+        assertFalse(midStreamCut("overloaded"))
+    }
 }

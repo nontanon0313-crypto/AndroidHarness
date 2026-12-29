@@ -22,57 +22,60 @@ features:
 #### .harness-scratch
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| bad1.json | （説明なし） |
-| bad2.json | （説明なし） |
-| gen_task_list_out.txt | work files in /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi (1652) |
-| mini.md | ## 作業名: 1件目 |
-| out.log | （説明なし） |
-| out.txt | gen_task_list.py: work file list |
-| pipeline_normalized.jsonl | （説明なし） |
-| sample_tasks.txt | （説明なし） |
-| sample_worklist.md | 作業リスト（テスト用） |
-| test_curl.log | （説明なし） |
-| test_state.json | （説明なし） |
+| hd | （説明なし） |
+| t.sh | （説明なし） |
 
-#### .harness-scratch/scheduler-selftest
+#### .harness-scratch/dummy_cli
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| selftest.txt | （説明なし） |
-
-#### .harness-scratch/scheduler-test
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| 進行中の作業.txt | （説明なし） |
+| checkpoint.json | （説明なし） |
 
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| RSI_architecture_design.md | 再帰的自己改善アーキテクチャ設計 |
 | __init__.py | 役割: ai/ を Python パッケージとして扱うための初期化ファイル |
 | action_candidates.json | （説明なし） |
 | aggregation_schema.md | エラー集計 JSON スキーマメモ |
+| analysis_config.json | （説明なし） |
+| arg_validator.py | シェル実行引数の安全性を検証するモジュール。 |
 | arith_memo.txt | （説明なし） |
 | auto_recover_design.txt | （説明なし） |
 | backup_rotator.py | ai/backup_rotator.py - 直近N世代のバックアップだけを残して古いものを削除するローテーションモジュール |
+| battery.py | 役割: システムから電池残量を読み取り、読めない場合は不明と表示する |
 | battery_check.py | 役割: スマートフォンのバッテリー残量を確認する簡易スクリプト |
+| battery_check.sh | 役割: バッテリー残量が閾値以下のときに終了コード 1 を返し、作業を一時停止する |
+| battery_monitor.py | 役割: 電池残量を監視し、閾値を下回った場合に安全に停止する |
+| battery_report.py | 役割: バッテリー状態ファイルを読んで現在の残量をパーセントで出力する |
+| battery_report.txt | （説明なし） |
+| battery_stop.py | 役割: バッテリー残量を監視し、20%以下で停止する関数を提供する |
 | behavior_memo.txt | 記憶に基づく行動選択の仕組み |
 | behavior_selection_memo.txt | 記憶に基づく行動選択アルゴリズムの調査メモ |
 | behavior_selection_research.txt | （説明なし） |
 | behavior_weight.py | role: 住人の性格パラメータに基づき行動の重みを計算する試作モジュール |
+| calc_failures.md | 計算関数の失敗パターンメモ |
 | check_completion.py | check_completion: 作業完了時の必要ファイル存在・中身を確認するスクリプト |
 | check_failure_classifier.py | 確認コマンドの出力から失敗原因を分類するモジュール |
+| check_report.txt | （説明なし） |
 | check_safe_log_reader.py | 役割: ai/safe_log_reader.py の空行・破損行スキップ機能を検証するスクリプト |
+| checkpoint_manager.py | Checkpoint manager for task state persistence |
 | cleaner.py | ai/cleaner.py - 世代管理されたバックアップファイルのうち古いものを削除する掃除モジュール |
+| dashboard.html | （説明なし） |
 | dashboard_check.py | Role: Check if Flask dashboard /health endpoint returns OK by verifying dashboard app |
 | data_format_memo.txt | （説明なし） |
 | decision_summary.txt | 判断要約 |
 | decision_summary_safe.txt | 判断要約（安全版） |
 | diag_memos.py | 役割: ai/フォルダ内テキストファイルのメモ記述を読み込み、完了済みキーワードを含む行の件数を診断するスクリプト |
+| error_categories.json | システムが識別すべきエラーの種類を定義する設定ファイル |
+| error_dashboard.py | 役割: エラー傾向ログの可視化ダッシュボードを生成する |
 | error_detector.py | 役割: 自己改善コードの動作を監視するエラー検知器 |
 | error_summary.txt | エラー要約 |
 | error_summary_safe.txt | エラー要約（安全版） |
+| error_trend_summary.py | エラー傾向ログ集計スクリプト |
 | exception_hierarchy_memo.txt | Python 例外の継承関係と try-except の書き方（メモ） |
 | exception_logger.py | ai/exception_logger.py - シミュレーション中の例外発生時にスタックトレースと時刻をファイルへ記録するロガー |
 | exceptions.py | 状態管理用例外クラス |
+| fail_patterns.txt | 失敗パターンのまとめ（2026-12-29 15:54 時点） |
 | fail_patterns_record.json | （説明なし） |
 | failure_diagnosis_extended.py | 役割: 電池不足・トークン不足・接続断の3つの新失敗パターンを自動判定する診断モジュール |
 | failure_pattern_check.py | 役割: 直近の失敗記録から、同じ原因が繰り返している作業を自動で見つけ、再発防止のヒントを出力する |
@@ -80,11 +83,15 @@ features:
 | functional_basics.py | 関数を値として扱い、高階関数とラムダ式で処理を抽象化する学習スクリプト |
 | gen_sample_log.py | ai/gen_sample_log.py |
 | gen_task_list.py | 作業ディレクトリのファイルを走査し、ファイル名の一覧を出力するスクリプト |
+| generate_battery_report.py | 役割: バッテリー健康レポートを生成するスクリプト |
+| generate_token_summary.py | 役割: トークン使用量をチェックし、集計してサマリーファイルを作成する |
 | improvement_history.json | （説明なし） |
 | improvement_memo.md | 役割: 直近24時間の失敗パターン分析と、初回合格率を上げるための改善策・再発防止ルール |
+| integrity_check.py | 役割: 環境整合性チェックユーティリティ。テスト実行前にディレクトリ構造、Python環境、重要ファイルのパーミッションを検証し、不足分を自動修復する |
 | introspection_log.jsonl | （説明なし） |
 | introspection_sim.py | role: 住人の内省プロセス・シミュレーション |
 | learning_sudoku_memo.md | 数独をバックトラッキングで解く学習メモ |
+| list_files.py | ファイル一覧自動生成スクリプト：指定フォルダ内のファイルリストを出力する |
 | list_work_files.py | 作業場所内のPythonファイルとシェルスクリプトの一覧を出力する（重複確認用） |
 | load_state.py | 指定した JSON ファイルから状態データを読み出して返すスクリプト。 |
 | log_analyzer.py | 役割: 内省ログから失敗パターンを自動検出し、改善ヒントを抽出するモジュール |
@@ -93,11 +100,13 @@ features:
 | log_repair_hint.py | 役割: 破損ログ行の修復候補を決定するヒント関数を提供する |
 | log_safe_reader.py | 安全ログ読み取り（JSONL）：空行・コメント・破損行を正規表現 1 つで判定してスキップする |
 | log_safe_reader_completion_check.md | ログ安全読み取り基盤 完了確認（中間確認用） |
+| log_sanitizer.py | 役割: 生ログから機密情報と不要な制御文字を除去し、正規化された文字列を返すサニタイザー。 |
 | log_summarizer.py | 役割: ログ要約抽出モジュール - ノイズ除外とキーフィルタリング |
 | log_summary_extractor.py | Log summary extractor module |
 | log_summary_pipeline.py | 役割: 安全読み取りと要約抽出統合パイプライン |
 | midterm_safe_shutdown_checklist.md | 中期目標完了確認チェックリスト |
 | modules_list.txt | （説明なし） |
+| permission_checker.py | 役割: ファイル存在チェックと実行権限チェッカー。チェック対象ファイルが存在しない場合のエラーメッセージを出力する |
 | pr_draft.py | 改善案のPR本文（Markdown）を組み立てる下書き整形スクリプト。送信は行わない。 |
 | prompt_splitting_guide.txt | 軽量モデル向けプロンプト分割パターンガイド |
 | re_group_practice.py | 住人の行動ログから名前と行動を正規表現のグループ化で抽出するスクリプト |
@@ -114,6 +123,8 @@ features:
 | resume_trigger.py | 役割: state/recovery.json を読み込み、次に実作業するタスク名を出力する |
 | run_log.py | run_log.py: コマンドの実行結果（成功・失敗と出力）をファイルに追記し、記録に失敗しても例外で止まらない安全な記録機能を提供する。 |
 | run_log.txt | （説明なし） |
+| safe_calc.py | 安全な数式計算を行うためのホワイトリストベースのモジュール |
+| safe_calc_whitelist.md | 役割: 安全式計算ホワイトリストの設計メモ |
 | safe_io.py | ai/safe_io.py - 一時ファイル経由でアトミックにJSON保存する安全入出力モジュール |
 | safe_log_reader.py | Safe log reader module |
 | safe_shutdown_integrator.py | 役割: 電池残量とトークン使用量を統合し、安全停止が必要かを判定する統合モジュール |
@@ -123,26 +134,38 @@ features:
 | save_json_practice.py | JSONファイルに辞書データを保存する練習スクリプト |
 | save_state.py | State saving script: writes a dict to ai/state/initial.json as JSON. |
 | scheduler.py | 再帰的自己改善用スケジュール管理：作業リストを読み、次に選ぶ1件を決め、結果を記録する |
+| shebang_checker.py | 役割: PythonファイルのShebang行と実行権限をチェックし、問題をレポートする |
 | stat_log.py | Role: lightweight logger for recovery process success/failure and exceptions |
-| state.py | 役割: 状態の保存と読み出しを行う |
 | state_recovery_guide.txt | （説明なし） |
 | state_saver.py | 役割: 状態の保存と読み出しを行う（AI作業中断・再開用自動保存システム） |
 | state_serializer.py | 役割: シミュレーション上の住人や環境の状態データを安全にJSON形式へシリアライズし、ディスクへ書き出す |
+| state_test.json | （説明なし） |
 | state_validator.py | 役割: 保存された状態データの破損チェック（必須キーの欠損・型違いを検出） |
 | stop_reason.py | 停止理由コード（battery_low / token_low / manual / unknown）と日本語メッセージの対応を定義するモジュール |
 | sudoku_backtrack_v2.py | 数独難易度3向けの改善バックトラッキングソルバー（MRV＋Forward Checking＋制約伝播＋ビットマスク）。 |
 | sudoku_edge_case_notes.md | 数独候補抽出の境界観点メモ |
+| sudoku_learning.md | （説明なし） |
 | sudoku_step_measure_research.md | 数独探索ステップ計測の仕組みと改善方針 |
 | sudoku_study.txt | 数独の解法メモ |
+| sudoku_test_cases.txt | Sudoku solver test cases |
+| summarize_errors.py | 役割: エラー傾向ログの集計スクリプト - エラー種別ごとの件数を表示する |
 | summarize_reflection_log.py | 役割: 内省ログの要約抽出スクリプト - 重要エラー情報と判断の要約部分を抽出してトークン消費を抑える |
+| task_runner.py | 役割: スクリプト実行時の「Permission denied」や実行権限エラーを防ぎ、コマンドを安全に実行するラッパーを提供する |
+| test_battery.py | 役割: バッテリー残量チェックのテストスクリプト |
 | test_battery_low.py | 役割: ai/battery_check.py の check_battery 関数（バッテリ低下・安全停止判定）の単体テスト |
 | test_exception_handling.py | 例外処理の回帰テスト |
 | test_introspection_context.py | Role: 住人の内省コンテキスト構築関数の入力検証と単体テスト |
+| test_log.py | Test script for ai/safe_log_reader.py |
+| test_safe_calc.py | 役割: 安全計算関数calculate()のテストスクリプト（正常系と異常系の両方を検証） |
 | test_skip_lines.py | 役割: 内省ログの空行・破損行が最大15行連続しても正しく読み取れることを検証する |
+| test_sudoku.py | Sudokuソルバー雛形のテストスクリプト：数独盤を解き、解法の出力を得る |
+| test_token.py | 役割: ai/token_log.py のトークン記録・合計機能をテストする |
 | thought_engine.py | 役割: 住人の内省プロセスを経て行動を決定するエンジン |
 | token_check.py | 役割: トークン使用量を判定し、安全停止フラグを設定する簡易モジュール |
 | token_limit_guard.py | 役割: トークン使用量が制限に近づいた・超えたときに安全停止フラグを返す中断判定モジュール |
 | token_log.py | 役割: 与えられたトークン数をファイルに追記し、直近の合計を表示する |
+| token_summary.py | 役割: ログファイルからトークン使用量の合計を計算して出力する |
+| token_summary.txt | （説明なし） |
 | token_usage.log | （説明なし） |
 | trial_record.py | 作業の試行結果を記録するスクリプト |
 | try_csv_export.py | 役割: エラー集計JSONをCSV（error_type,count,date）に書き出すエクスポート関数を試作する |
@@ -157,6 +180,11 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | initial.json | （説明なし） |
+
+#### ai/checkpoints
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| test.cpkt | （説明なし） |
 
 #### ai/csv_out
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -187,7 +215,14 @@ features:
 #### ai/state
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| demo.json | （説明なし） |
 | memo.txt | （説明なし） |
+| verify.json | （説明なし） |
+
+#### ai/state_data
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| verify.json | （説明なし） |
 
 #### ai/state_save
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -211,11 +246,33 @@ features:
 |---|---|
 | exceptions.log | （説明なし） |
 
+#### analysis
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| data_store.py | エラーやログ情報を保存・読み出すためのデータストア基本クラス（読み書きインターフェースを定義） |
+| io_helper.py | 分析データファイルへの読み書きにおいて、排他制御やエラーハンドリングを共通化するためのユーティリティ |
+
 #### app
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | __init__.py | 役割: ダッシュボードアプリのパッケージ初期化 |
 | logging.py | 役割: ダッシュボードアプリ用ログ設定モジュール（logging.basicConfig + 日次ローテーション） |
+
+#### arch
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| README.md | （説明なし） |
+| component_interactions.md | （説明なし） |
+| evaluation_criteria.md | 改善効果の測定基準書 |
+| improvement_cycle.md | （説明なし） |
+| interfaces.json | （説明なし） |
+| pr_workflow.sh | PR + 自動レビューのワークフロー雛形（arch/pr_workflow.sh） |
+
+#### checkpoints
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| README.md | （説明なし） |
+| config_schema.json | （説明なし） |
 
 #### checks
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -231,6 +288,11 @@ features:
 | load_weights.py | 優先度重みの読み込み関数。JSONファイルから要素ごとの重みを読み込み、欠けているキーは既定値を返す。 |
 | priority_weights.json | （説明なし） |
 | recovery_config.json | （説明なし） |
+
+#### constants
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| checkpoint_events.py | チェックポイント処理に関するイベント定数定義ファイル |
 
 #### dashboard
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -272,11 +334,13 @@ features:
 #### data
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| error_store.json | （説明なし） |
 | sample_errors.json | （説明なし） |
 
 #### data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| log_parser.py | log_parser.py - Python module for parsing error logs from various system sources |
 | regex_repeat_practice.py | re 繰り返し練習：re.findall で繰り返しを含む正規表現を 3 つ以上試し、一致リストを出力する |
 
 #### data/user/0/com.androidharness.app.debug/files/executor:/tasks/goal-rsi
@@ -301,13 +365,6 @@ features:
 | self_improvement_research.md | 自己改善アルゴリズムの基礎研究（再帰的自己改善: RSI） |
 | sudoku_learning.md | 数独解法の学習と改善メモ |
 | sudoku_patterns.md | 数独の解法パターン学習メモ |
-
-#### executor:/tasks/goal-rsi
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| safety_watcher.py | safety_watcher.py - 自己改善コードの動作を監視するエラー検知器。 |
-| sudoku_solver.py | 数独解法バックトラック処理モジュール |
-| verification_helper.py | verification_helper.py: コマンド出力と判定基準の安全なテキスト照合ユーティリティ |
 
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -348,9 +405,10 @@ features:
 | agents_test.json | （説明なし） |
 | agents_v2.json | （説明なし） |
 | agents_validate.py | agents.json の簡易構造検証スクリプト: "agents" キーが存在しリストなら "valid"、それ以外は "invalid" を出力する |
+| analysis_config_loader.py | 分析に必要な閾値やディレクトリパスなどの設定を、外部のJSONファイルから読み込み、不正な値が含まれていないか検証するモジュール |
 | analysis_logic_design.md | 役割: 過去の失敗記録（memory_record_format 準拠）と現在の状況を照合し、改善指示（アクション）を生成するプロンプト構造と論理パイプラインの設計 |
 | analysis_memo.txt | analysis_memo.txt — テストimport失敗の原因解析メモ |
-| analysis_report.md | 分析結果レポート |
+| analysis_report.md | （説明なし） |
 | analyze_fails.py | 役割: 検証失敗ログ(result_log.txt)を解析し、エラーの種類ごとの回数と合計を集計する。 |
 | analyze_failures.py | 失敗ログ分類・集計スクリプト: 自己診断ログ(JSON / JSON Lines)を読み、原因カテゴリ別に件数を集計して上位3件を表示する。 |
 | analyze_performance.py | 役割: 作業成績分析 — 初回合格率と最終成功率を比較し、弱点を特定する（入力: logs/finished.json, logs/failed.json; 出力: 標準出力 + reports/pe |
@@ -409,6 +467,8 @@ features:
 | battery_check_trial.py | 電池残量を取得してパーセント表示する試作スクリプト |
 | battery_data.db | （説明なし） |
 | battery_level.py | 電池残量低下の警告レベル判定関数 |
+| battery_log.py | 役割: バッテリー容量を毎分取得し、timestamp とともに battery_log.txt に追記する |
+| battery_log.txt | （説明なし） |
 | battery_safe_stop.log | （説明なし） |
 | battery_safe_stop.py | 役割: 電池残量を確認し、閾値以下ならログを出して安全停止するスクリプト |
 | battery_safety.py | 役割: 電池残量を確認し、閾値以下ならログを出して安全停止する関数を提供 |
@@ -426,6 +486,7 @@ features:
 | calc_expr.py | calc_expr: 文字列の数式（例: "2+3*4"）を標準ライブラリだけで安全に計算する関数を提供する |
 | calc_str.py | 足し算の式文字列（例 "1+2+3"）を分割して合計する関数 |
 | calc_try.py | 簡単な数式文字列をパースして計算結果を出力する試作スクリプト |
+| candidates.yaml | （説明なし） |
 | categorize_failures.py | 失敗ログの自動分類スクリプト（試作・別手法） |
 | check.sh | （説明なし） |
 | check_aggregate_sample.py | 確認用スクリプト: 実サンプル記録を読み込み、集計スクリプトの正しさを検証する |
@@ -435,6 +496,7 @@ features:
 | check_battery.py | バッテリー残量確認スクリプト - Android端末のバッテリー残量を確認 |
 | check_battery_warn.py | バッテリー残量が規定値以下の時に警告を出すスクリプト |
 | check_cli_help.sh | CLIヘルプ表示確認スクリプト：backup_state.py と restore_state.py の --help で usage を含む出力があるか判定する |
+| check_components.sh | 役割: 既存コンポーネントの状態確認スクリプト |
 | check_compressed_imports.py | スクリプトの役割: 圧縮後の Python コードから import されるモジュール名を抽出し、ワークスペース内に存在するかを確認し、import 破損を検出する。 |
 | check_compressed_syntax.py | スクリプトの役割: 圧縮後の Python コードが ast.parse で構文エラーなく読み込めるかを確認する |
 | check_compression_behavior.py | Check that the original sample code and its compressed version produce identical stdout and exit cod |
@@ -449,6 +511,7 @@ features:
 | check_linter.py | check_linter.py - checks記述の失敗パターンを自動検出し、行番号と修正提案を印字する |
 | check_log_integrity.py | ログファイルの整合性（空、破損、不適切な形式）をチェックするツール |
 | check_paths.py | 検証チェックのパス引数（/com.android/... 等の絶対パス）をカレントディレクトリ基準の相対パスに正規化し、存在を確認するユーティリティ |
+| check_permissions.py | 役割: ./agents ディレクトリ内のスクリプトの shebang と実行権限をチェックし、permissions_report.txt に出力する |
 | check_pr.py | PR送信前チェックリストスクリプト |
 | check_recovery.py | 役割: ログ読み取りエラー時の復旧メッセージを個別エラーケースで呼び出し、各メッセージが安定して出力されることを確認し、最後に RECOVERY_OK を出力する。 |
 | check_regex.py | （説明なし） |
@@ -466,6 +529,9 @@ features:
 | checklist_usage_rule.md | チェックリスト運用ルール（checklist_usage_rule.md） |
 | checklist_verification.md | チェックリスト原稿 検証 |
 | checkpoint.txt | （説明なし） |
+| checkpoint_checksum.py | 役割: チェックポイント破損検出用のSHA256チェックサム計算・検証ユーティリティ |
+| checkpoint_schema.py | チェックポイントデータ構造体の定義ファイル |
+| checkpoint_usage.md | チェックポイント機能の使い方 |
 | ci_run_tests.sh | CI 用テストラッパー: unittest スイートを実行し、結果 JSON を生成して OK を確認する |
 | ci_syntax_check.py | ci_syntax_check.py - CI syntax check for rewrite scripts. |
 | classify_failures.py | 失敗記録からカテゴリを判定する関数を提供する |
@@ -482,6 +548,7 @@ features:
 | completion_check.py | 完了判定スクリプト。 |
 | completion_checklist.md | 作業完了確認チェックリスト |
 | completion_sample.txt | （説明なし） |
+| component_responsibilities.md | コンポーネント責務一覧 |
 | compress_context.py | 役割: 大規模コンテキストを圧縮し、トークン数を削減する関数 |
 | compress_utils.py | gzipモジュールを用いたバイト列の圧縮・解凍ユーティリティ |
 | config.json | （説明なし） |
@@ -495,6 +562,9 @@ features:
 | conversation_stub.py | 会話の結合用スタブ: make_conversation(speaker, listener, topic) が固定の会話辞書を返す |
 | conversation_trigger.py | 会話トリガー判定: 直前の発言者の次に話す住人を1名返す |
 | count_error_codes.py | 失敗コードをファイル別に集計するスクリプト |
+| cp_atomic.py | 役割: チェックポイントを一時ファイルへ書いてからリネームするアトミック保存関数（中断・電池切れでも壊れない） |
+| cp_dummy_task.py | 役割: 指定ステップでわざと例外を起こすダミータスク（再開機能テスト用） |
+| cp_time.py | 役割: 保存・読み込み時刻をISO形式＋単調時計で記録し、経過秒を計算する小さなユーティリティ。 |
 | create_data_dir.py | （説明なし） |
 | create_log.sh | 失敗ログ用ディレクトリの作成（存在しない場合のみ） |
 | created.txt | （説明なし） |
@@ -522,6 +592,7 @@ features:
 | dashboard_error_aggregator.py | 役割: ダッシュボード用エラー集計モジュール。type/count 形式のエントリリストを集計し、エラー種別の出現頻度（件数）を算出する。 |
 | dashboard_routing.py | ダッシュボード Flask アプリのルーティング設定モジュール（/health を定義） |
 | data.json | （説明なし） |
+| data_io_points.md | データの入出力点 |
 | data_validation_patterns.md | Python による堅牢なデータ検証パターン（DATA 作業向け） |
 | date_regex_practice.py | 役割: 日付形式(YYYY-MM-DD / MM/DD / YYYYMMDD)を正規表現 3 パターンでマッチし、年月日をグループ抽出する練習スクリプト。 |
 | day_log.json | （説明なし） |
@@ -554,6 +625,7 @@ features:
 | dummy_test2 | （説明なし） |
 | dummy_verify | （説明なし） |
 | dummy_verify.sha256 | （説明なし） |
+| dupes.txt | （説明なし） |
 | env_check.py | Python 環境チェッカー: バージョンが 3.9 以上かを表示し、主要な依存ライブラリの有無も確認する |
 | env_check.txt | （説明なし） |
 | env_report.txt | （説明なし） |
@@ -564,75 +636,13 @@ features:
 | error_collect.log | （説明なし） |
 | error_collect.py | 作業中のエラーを自動で記録するスクリプト |
 | error_detector_log_format.md | （説明なし） |
+| error_pattern_extractor.py | error_pattern_extractor.py |
 | error_recovery_config.json | （説明なし） |
 | error_simulation_results.json | （説明なし） |
 | error_simulator.py | エラーテストシミュレータ: 故意に例外を投げて回復フローを確認し、エラーログとリトライ動作を可視化する |
+| error_store.py | 解析されたエラーパターンをJSONファイルへ安全に保存・読み込みするストアモジュール |
 | error_trend.json | （説明なし） |
 | error_type_mapping.json | （説明なし） |
 | error_wait_config.json | （説明なし） |
-| eval_edge_cases.md | 数式評価エッジケース学習メモ |
-| eval_expr.py | （説明なし） |
-| eval_report.json | （説明なし） |
-| evaluate_summary.py | 役割: 個別の評価結果JSONファイルを読み込み、平均スコアと採用率を標準出力へ集計表示する |
-| evaluation_criteria.md | 評価基準書（Proposal Evaluation Criteria） |
-| evaluation_failure_analysis.md | 評価 CLI 失敗原因整理メモ |
-| evaluator.py | CODEタスクのログからstdoutを読み込み、末尾改行を1つ残してトリムしmetrics.jsonへ出力する。 |
-| evaluator_skeleton.py | 役割: 提案評価ロジックのスケルトン（スコア算出関数と判定関数の2つ） |
-| event_log.py | イベントログ（logs/events.jsonl に JSON 1 行を追記する軽量モジュール） |
-| example_backup_flow.sh | example_backup_flow.sh: backup_state.py を使った「バックアップ作成 -> 復元 -> 復元検証」の使用例を順に実行する |
-| exception_best_practices.md | 例外処理のベストプラクティスまとめ |
-| exception_hierarchy.txt | Python標準例外クラスの継承関係調査メモ（構造図と説明） |
-| exception_memo.md | Python 例外クラスの継承関係と捕捉推奨メモ |
-| export_improvements.py | export_improvements.py: JSON improvement records to CSV (title,start,end,result) with header |
-| export_improvements_csv.py | export_improvements_csv.py: data/improvements.json を読み込み、タイトル同名の拡張子 csv ファイル（改善記録.csv）に title,start, |
-| expression_eval.py | 役割: 数学式の文字列を安全に計算し、エッジケース（ゼロ除算・不正な式など）を ExpressionError にまとめて処理する。 |
-| extract_emails_practice.py | メールアドレス抽出の練習用モジュール: extract_emails(text) が正規表現でメールをリスト返す。 |
-| extract_todos.py | 役割: ソースコードをスキャンし「# TODO:」を含む行を一覧表示し、抽出したTODOの数を表示する。 |
-| fail_classify.py | 失敗記録をエラー種類ごとに分類し、件数を出力するスクリプト。 |
-| fail_pattern_template.md | 失敗パターン記録テンプレート |
-| fail_patterns.md | 失敗パターン4つ（原因と対策） |
-| fail_record.json | （説明なし） |
-| failure-template.txt | （説明なし） |
-| failure_analysis_report.md | 初回合格率低下因子の分析レポート |
-| failure_categories.json | （説明なし） |
-| failure_cause_log.txt | （説明なし） |
-| failure_causes_memo.md | 失敗作業の原因分析メモ |
-| failure_format_sample.json | （説明なし） |
-| failure_log.txt | （説明なし） |
-| failure_log_classifier.py | 役割: 失敗ログファイルを読み込み、エラーの種類ごとに分類して集計結果を出力する |
-| failure_memo.txt | （説明なし） |
-| failure_patterns.md | 失敗パターンと軽減策のメモ |
-| failure_patterns_minimal.json | （説明なし） |
-| failure_summary.txt | 失敗作業の自動要約（作成日: 2026-12-28 JST） |
-| failure_type_table.py | 失敗記録から失敗種類ごとの件数表を Markdown で出力する |
-| final_attempt.txt | （説明なし） |
-| final_check.md | 最終チェックリストの実再実行結果（中期目標：ログ安全読み取りと要約抽出の基盤完成） |
-| find_unused_imports.py | find_unused_imports.py - Python ファイル内の未使用 import を ast で検出し、未使用リストを出力するスクリプト |
-| first_attempt.py | 初回だけを数える道具: 記録リストから作業ごとの初回行のみを抽出する |
-| free_space.py | バックアップ保存先の空き容量を shutil.disk_usage で確認する道具。 |
-| gen_test_data.py | ランダムな関係値データを JSON 形式で生成するテスト用スクリプト |
-| generate_agents.py | 役割: 3件のサンプルエージェント（id, name, x, y）を含むJSON配列を agents.json に書き出す生成スクリプト |
-| generate_backup_name.py | 役割: ベースファイル名を受け取り、タイムスタンプ付きの一意なバックアップファイル名を返す |
-| generate_dummy_agents.py | 3人分の簡易residentダミーデータをagents_dummy.jsonに生成するスクリプト |
-| generate_git_failure_report.py | Git作業失敗レポート生成スクリプト。 |
-| generate_test_agents.py | 役割: テスト用の住人データ3名分を agents_test.json に書き出す生成スクリプト |
-| generated_meta_prompt.txt | （説明なし） |
-| get_data_path.py | ダッシュボード用にデータファイルの保存先絶対パスを一元管理する |
-| git_alt.py | Git 代替コマンドの代替スクリプト。 |
-| git_failures.md | git 関連の失敗コマンド記録（原因と次の代替方法） |
-| git_large_repo_strategy.md | 大容量リポジトリ向けGit分岐・複製戦略レポート（Android環境） |
-| git_send.sh | git_send.sh - 変更したファイルを専用ブランチに送信し、PR を出せる状態にする |
-| git_send_test_change.txt | （説明なし） |
-| git_training_drill.py | GIT トレーニングドリル (Python版) |
-| git_training_drill.sh | GIT トレーニングドリル |
-| git_workflow_checklist.md | Git 操作の手順チェックリスト（スマートフォン向け） |
-| guard_stream.py | Stream repetition guard script. |
-| gzip_backup.py | gzip_backup.py: 指定ファイルを gzip で backup/ 配下に .gz として圧縮保存し、読み戻して元の内容と一致することを検証する。 |
-| health_check.py | Environment health check script. |
-| help_check.py | CLI ヘルプ表示確認スクリプト：backup_state.py と restore_state.py の -h 出力に "usage:" が含まれるか検証する |
-| history_log.py | （説明なし） |
-| id_dup_check.py | 住人ID重複検査道具 — residents.json を読み、重複IDを理由つきで一覧出し、正常ならOKを出す |
-| idempotency_patterns.md | 冪等（idempotent）スクリプト設計ガイドライン |
-| improvement_eval_design.md | 役割: メモリによる自己改善が「実際に機能したか」を判定する定量的評価指標の設計（データモデル・指標定義・判定基準・評価プロトコル・参照実装） |
 
-先頭に説明の無いファイルが 129 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 131 件あります（役割が分からないもの）。
