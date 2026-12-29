@@ -98,6 +98,7 @@ body{overflow-wrap:anywhere}
 <nav class="tabs2" aria-label="画面"><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
 <div class="panel" id="p-progress">
 <section id="g-anom-s"><h2 style="margin:0 0 6px;font-size:17px">違和感（自動検知）</h2><div id="g-anom"><p class="small">読み込み中…</p></div></section>
+<section id="g-cap-s"><h2 style="margin:0 0 6px;font-size:17px">新しくできるようになったこと</h2><div id="g-cap"><p class="small">読み込み中…</p></div></section>
 <div class="gl" id="glance"><section><h2>作業効率（日ごと）</h2><div id="g-eff"><p class="small">読み込み中…</p></div></section>
 <section><h2>端末の作業の進み具合</h2><div id="g-dev"><p class="small">読み込み中…</p></div></section>
 <section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
@@ -355,6 +356,12 @@ function loadAnom(){fetch('wiki/anomalies.json?t='+Date.now(),{cache:'no-store'}
   const L=a.alerts||[];const head=`<p class="small">検知 ${t(a.checkedAt)}・端末の記録 ${t(a.dataAt)}・規則 ${a.rules} 件。毎時の点検が急ぎ→効率→表示の順に直します。</p>`;
   $('g-anom').innerHTML=(L.length?`<ul class="iss">`+L.map(x=>`<li><span class="j" style="background:${col[x.level]||'#8a909a'}">${esc(x.level)}</span> ${esc(x.title)}：<b>${esc(x.value)}${esc(x.unit)}</b>（しきい値 ${esc(x.op)} ${esc(x.threshold)}${esc(x.unit)}）</li>`).join('')+`</ul>`:`<p style="color:#2e9e5b;font-weight:600">違和感なし</p>`)+head;
   $('g-anom-s').style.borderLeft=L.some(x=>x.level==='急ぎ')?'4px solid #d93025':L.length?'4px solid #e0a200':'4px solid #2e9e5b'}).catch(()=>{$('g-anom').innerHTML='<p class="small" style="color:#d93025">検知の結果を読めませんでした（検知が動いていない可能性）</p>'})}
+/* 12/29 利用者「新しくできるようになったこと、をどこかにまとめてほしい。障害対応や改善や、小規模の改修はいらない」：main の docs/autonomy/CAPABILITIES.md から。新しい順に 5 件、残りは開いて見る。 */
+function loadCap(){fetch('wiki/capabilities.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(c=>{
+  const ic={'自律と作業':'🤖','学習と記憶':'🧠','モデル':'🔀','安全':'🛡️','見える化':'📊','仮想世界':'🏘️'};
+  const li=x=>`<li><span class="small">${esc(x.day)}</span> ${ic[x.kind]||'・'} ${esc(x.text)}</li>`;
+  $('g-cap').innerHTML=c.length?`<ul class="iss" style="list-style:none;padding-left:0">${c.slice(0,5).map(li).join('')}</ul>`+(c.length>5?`<details><summary class="small">これまでの ${c.length} 件をすべて見る</summary><ul class="iss" style="list-style:none;padding-left:0">${c.slice(5).map(li).join('')}</ul></details>`:''):'<p class="small">まだありません</p>'
+}).catch(()=>{$('g-cap').innerHTML='<p class="small">一覧を読めませんでした</p>'})}
 function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad();drawIssues();drawWhy()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
 function drawRoad(){
   if(!RD)return;const now=Date.now(),rows=prep(RD),items=rows.flatMap(p=>p.children||[p]);
@@ -474,6 +481,6 @@ async function load(){
     $('limits').textContent=(d.modelLimits||'').slice(0,300);
   }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
 }
-load();loadExt();loadRoad();loadAnom();drawGlance();drawWhy();setInterval(()=>{load();loadRoad();loadAnom();drawGlance();drawWhy()},60000);
+load();loadExt();loadRoad();loadAnom();loadCap();drawGlance();drawWhy();setInterval(()=>{load();loadRoad();loadAnom();drawGlance();drawWhy()},60000);
 }
 </script></body></html>
