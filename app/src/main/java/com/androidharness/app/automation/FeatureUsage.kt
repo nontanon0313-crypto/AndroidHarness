@@ -72,6 +72,13 @@ object FeatureUsage {
     const val VERIFY_IMPORT_NUDGED = "verifyImportNudged"
     /** 12/29 16:32：確認の命令の出力に求める文字列が作業の道具の結果に一度も出ないまま終えようとして、確かめるよう 1 回促した数（MissingFileNudge.unseenOutputs）。 */
     const val VERIFY_OUTPUT_NUDGED = "verifyOutputNudged"
+    /**
+     * 12/30 06:32：同じ回答の繰り返しの見分け（RepeatedAnswerScope.classify）。いつもの繰り返しで止めた数、
+     * 確認の前の促しの下書きと同じで促しの後に道具を使わず止めた数、促しの後に道具で直したので止めなかった数。
+     */
+    const val REPEAT_STOP_OTHER = "repeatStopOther"
+    const val REPEAT_STOP_AFTER_NUDGE = "repeatStopAfterNudge"
+    const val REPEAT_KEPT_AFTER_NUDGE = "repeatKeptAfterNudge"
     /** 12/27：file_exists がフォルダを指し、フォルダがあって合格した数。 */
     const val VERIFY_DIR_EXISTS = "verifyDirExists"
     /** 12/28 フェーズ 13：ファイルの有無だけで合格した作業の数と、そのファイルが空・形が壊れている・中身なしだった数（記録だけ）。 */

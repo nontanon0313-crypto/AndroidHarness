@@ -56,4 +56,27 @@ class RepeatedAnswerScopeTest {
         assertTrue(priors.all { it.turnId == "t2" })
         assertEquals("a9", priors.first().text)
     }
+
+    private fun nudge() = ChatMessage(role = Role.USER, text = RepeatedAnswerScope.NUDGE_HEAD + "この作業の完了の確認が見る次のファイルが…")
+    private fun tool() = ChatMessage(role = Role.TOOL, text = "ok", toolCallId = "c1", toolName = "write_file")
+
+    @Test
+    fun sameSummaryAfterNudgeAndToolsIsNotRepeated() {
+        val working = listOf(user("t2"), assistant(report, null), nudge(), tool())
+        assertEquals(RepeatedAnswerScope.Kind.AFTER_NUDGE_WORKED, RepeatedAnswerScope.classify(report, working, "t2"))
+        assertFalse(RepeatedAnswerScope.isRepeated(report, working, "t2"))
+    }
+
+    @Test
+    fun sameSummaryAfterNudgeWithoutToolsIsRepeated() {
+        val working = listOf(user("t2"), assistant(report, null), nudge())
+        assertEquals(RepeatedAnswerScope.Kind.AFTER_NUDGE_IDLE, RepeatedAnswerScope.classify(report, working, "t2"))
+        assertTrue(RepeatedAnswerScope.isRepeated(report, working, "t2"))
+    }
+
+    @Test
+    fun plainRepeatIsStillRepeated() {
+        val working = listOf(user("t2"), assistant(report, null), nudge(), tool(), assistant(report, "t2"))
+        assertEquals(RepeatedAnswerScope.Kind.REPEAT, RepeatedAnswerScope.classify(report, working, "t2"))
+    }
 }

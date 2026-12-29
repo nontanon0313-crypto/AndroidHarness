@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 846 個・計 184183 行・800 行超 30 個
+ファイル 846 個・計 184220 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 844 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4837 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4839 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -60,7 +60,7 @@
 | app/src/main/java/com/androidharness/app/agent/RecoveryPolicy.kt | 186 | 自動復旧基盤。 | class VerifyResult, class RecoveryDecision, class RecoveryPolicy, object RecoveryPolicies, class RecoveryCircuitBreaker, fun classifyError … |
 | app/src/main/java/com/androidharness/app/agent/RememberedGrants.kt | 87 | Approvals the user chose to repeat. A grant lasts for the current run, and | class RememberedGrants |
 | app/src/main/java/com/androidharness/app/agent/RemotePromptIdentity.kt | 13 | Bind a remote decision to the actual displayed operation, even if an upstream reuses call IDs. */ | object RemotePromptIdentity |
-| app/src/main/java/com/androidharness/app/agent/RepeatedAnswerScope.kt | 26 | 「同じ回答の繰り返し」判定で比較対象にする過去のアシスタント回答を選ぶ。 | object RepeatedAnswerScope |
+| app/src/main/java/com/androidharness/app/agent/RepeatedAnswerScope.kt | 54 | 「同じ回答の繰り返し」判定で比較対象にする過去のアシスタント回答を選ぶ。 | object RepeatedAnswerScope |
 | app/src/main/java/com/androidharness/app/agent/RequestMetrics.kt | 409 | One model API call's measured metrics. All token counts come from the | class RequestMetrics, class RequestMetricsAccumulator, class SessionMetrics |
 | app/src/main/java/com/androidharness/app/agent/ResumptionContainerDeps.kt | 89 | AppContainer を [WorkResumptionDeps] に適配する本番実装。 */ | class ContainerDeps |
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
@@ -126,7 +126,7 @@
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1126 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 190 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 197 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 49 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |

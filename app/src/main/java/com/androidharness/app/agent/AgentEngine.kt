@@ -1525,7 +1525,15 @@ class AgentEngine(
         publishSideFn: suspend () -> Unit,
     ): NudgeNoneOutcome {
         val answerText = text.toString()
-        if (answerText.isNotBlank() && isRepeatedStatusAnswer(answerText, calls, working, turnId)) {
+        val repeatKind = if (answerText.isBlank()) RepeatedAnswerScope.Kind.NONE
+            else RepeatedAnswerScope.classify(answerText, working, turnId)
+        when (repeatKind) {
+            RepeatedAnswerScope.Kind.REPEAT -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_STOP_OTHER)
+            RepeatedAnswerScope.Kind.AFTER_NUDGE_IDLE -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_STOP_AFTER_NUDGE)
+            RepeatedAnswerScope.Kind.AFTER_NUDGE_WORKED -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_KEPT_AFTER_NUDGE)
+            RepeatedAnswerScope.Kind.NONE -> Unit
+        }
+        if (repeatKind == RepeatedAnswerScope.Kind.REPEAT || repeatKind == RepeatedAnswerScope.Kind.AFTER_NUDGE_IDLE) {
             emitEvent(
                 AgentEvent.Notice(
                     "同一内容の回答の繰り返しを検知しました。この実行を停止します。次の指示をください。",
@@ -4826,11 +4834,5 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
      * 本文が現在のターンの過去のアシスタント回答と近似なら重複とみなす（ツール有無に関わらない）。
      * 別ターン（新しいユーザー指示）の回答は比較しない（[RepeatedAnswerScope]、D-17）。
      */
-    private fun isRepeatedStatusAnswer(
-        answerText: String,
-        calls: List<ToolCallData>,
-        working: List<ChatMessage>,
-        turnId: String,
-    ): Boolean = RepeatedAnswerScope.isRepeated(answerText, working, turnId)
 
 }
