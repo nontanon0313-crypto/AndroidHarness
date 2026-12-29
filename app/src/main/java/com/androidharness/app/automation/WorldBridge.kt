@@ -32,6 +32,9 @@ import kotlinx.serialization.json.jsonPrimitive
  * 12/29 15:32 定期点検：c9b0122 の後に答えた 1/12・待ち 0・住人以外の形 17・読めない答え 10（返事の先頭は空）。
  *   turn_* の要求も住人の形と見なされていないと見られるが、鍵は最初の 1 件（observer_turn_*）しか残していなかった。
  *   ほかの形の要求を鍵の組ごとに数えて上位 3 組を残し（[keyGroups]）、読めなかった理由ごとの回数とモデルを呼んだときの誤りも残す（記録だけ）。
+ * 12/29 17:32 定期点検：c5c6ccb の後も「答える番なし」・待ち 0・ほかの形は observer_turn_* の 28 件だけ。turn_* の要求は既に答え（inbox）があり、
+ *   世界の番の実行（run_stage1.py）が新しい住人の要求を出していない疑い。番の実行の出力の末尾、outbox の数と答えのある数、
+ *   答え（inbox）のモデルごとの数（[inboxModels]：fake など作業の中で書かれた答えか）を控えに残す（記録だけ）。
  */
 object WorldBridge {
     const val MAX_TURNS = 12
@@ -99,6 +102,11 @@ object WorldBridge {
         items.groupBy { (n, r) -> n.substringBefore("_2").take(30) + "：" + (r?.keys?.sorted()?.take(10)?.joinToString(",") ?: "読めない") }
             .entries.sortedByDescending { it.value.size }.take(3).joinToString(" / ") { "${it.value.size} 件 ${it.key}" }
 
+    /** 答え（inbox）の model ごとの数。多い順に「名前 n」。読めない答えは「読めない」。純粋（試験用）。 */
+    fun inboxModels(texts: List<String>): String = texts.groupingBy { t ->
+        runCatching { json.parseToJsonElement(t).jsonObject.str("model").ifBlank { "なし" } }.getOrDefault("読めない")
+    }.eachCount().entries.sortedByDescending { it.value }.take(4).joinToString("・") { "${it.key} ${it.value}" }
+
     /** 観測者の記録で、モデル（fake 以外）の発言の数。純粋（試験用）。 */
     fun realSays(log: String): Int = log.lines().count { l ->
         val o = runCatching { json.parseToJsonElement(l).jsonObject }.getOrNull() ?: return@count false
@@ -117,10 +125,16 @@ object WorldBridge {
             val fs = project?.let { ws.fsFor(it) } as? ExecutorFs ?: return@withContext note(p, "自分の作業場所が見つからない")
             if (!fs.resolve("vworld/run_stage1.py").exists) return@withContext note(p, "vworld/run_stage1.py が無い")
             val cwd = fs.commandPath(".")
-            suspend fun step(): String { val r = fs.run("python3 vworld/run_stage1.py", cwd, 60); return if (r.exitCode == 0) "" else "番の実行が失敗（${r.exitCode}・${if (r.timedOut) "時間切れ" else r.rawStderr.takeLast(120).replace('\n', ' ')}）" }
+            suspend fun step(): String { val r = fs.run("python3 vworld/run_stage1.py", cwd, 60)
+                p.edit().putString("stepOut", (r.rawOutput + " " + r.rawStderr).replace('\n', ' ').trim().takeLast(160)).apply()
+                return if (r.exitCode == 0) "" else "番の実行が失敗（${r.exitCode}・${if (r.timedOut) "時間切れ" else r.rawStderr.takeLast(120).replace('\n', ' ')}）" }
             val e1 = step()
             val outbox = fs.resolve("vworld/bridge/outbox")
             val pending = if (outbox.isDirectory) outbox.list().filter { it.name.endsWith(".json") && !fs.resolve("vworld/bridge/inbox/${it.name}").exists }.sortedBy { it.name } else emptyList()
+            val outAll = if (outbox.isDirectory) outbox.list().filter { it.name.endsWith(".json") } else emptyList()
+            val inbox = fs.resolve("vworld/bridge/inbox")
+            val inTexts = if (inbox.isDirectory) inbox.list().filter { it.name.endsWith(".json") }.mapNotNull { runCatching { it.readText() }.getOrNull() } else emptyList()
+            p.edit().putString("boxes", "outbox ${outAll.size}（答えあり ${outAll.size - pending.size}）・最新 ${outAll.maxOfOrNull { it.name }.orEmpty().take(40)}・答えのモデル ${inboxModels(inTexts).ifBlank { "なし" }}").apply()
             val parsed = pending.map { it to runCatching { json.parseToJsonElement(it.readText()).jsonObject }.getOrNull() }
             val waiting = parsed.filter { (_, r) -> r != null && isResidentRequest(r) }.map { it.first }
             val other = parsed.filter { (_, r) -> r == null || !isResidentRequest(r) }
@@ -170,7 +184,8 @@ object WorldBridge {
         return "答えた ${p.getInt("answered", 0)}/${MAX_TURNS} 番・読めない答え ${p.getInt("bad", 0)}・待ちの要求 ${p.getInt("waiting", 0)}・記録の発言（fake 以外）${p.getInt("realSays", 0)}・最後 $at ${p.getString("outcome", "").orEmpty()}・モデル ${p.getString("lastModel", "").orEmpty()}" +
             "・住人以外の形の要求 ${p.getInt("otherShape", 0)}（${p.getString("otherKeys", "").orEmpty()}）・読めなかった返事の先頭「${p.getString("badHead", "").orEmpty()}」" +
             "・読めなかった理由 ${p.getString("badWhy", "").orEmpty().lines().filter { '\t' in it }.joinToString("・") { it.replace('\t', ' ') }.ifBlank { "未記録" }}" +
-            "・最後の呼び出しの誤り「${p.getString("askError", "").orEmpty()}」"
+            "・最後の呼び出しの誤り「${p.getString("askError", "").orEmpty()}」" +
+            "・${p.getString("boxes", "").orEmpty()}・番の実行の出力の末尾「${p.getString("stepOut", "").orEmpty()}」"
     }
 
     private fun JsonObject.str(k: String): String = (this[k] as? JsonPrimitive)?.contentOrNull.orEmpty()

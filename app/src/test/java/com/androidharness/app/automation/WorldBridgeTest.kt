@@ -52,4 +52,9 @@ class WorldBridgeTest {
         val g = WorldBridge.keyGroups(listOf("turn_20261229_1.json" to a, "turn_20261229_2.json" to a, "observer_turn_20261229_3.json" to null))
         assertEquals("2 件 turn：speaker,turn_id / 1 件 observer_turn：読めない", g)
     }
+
+    @Test fun countsInboxModels() {
+        val g = WorldBridge.inboxModels(listOf("""{"model":"fake"}""", """{"model":"fake"}""", """{"model":"m1"}""", "x"))
+        assertEquals("fake 2・m1 1・読めない 1", g)
+    }
 }
