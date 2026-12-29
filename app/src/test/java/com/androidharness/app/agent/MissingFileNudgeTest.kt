@@ -48,4 +48,15 @@ class MissingFileNudgeTest {
         assertTrue(MissingFileNudge.unresolvedImports("python3 tests/test_a.py", { "import helper\nimport os" }, exists, find).isEmpty())
         assertTrue(MissingFileNudge.unresolvedImports("cd sim && python3 -m unittest t.py", files::get, exists, find).isEmpty())
     }
+
+    @Test fun unresolvedImportsLooksInsideInlineCode() {
+        val files = mapOf("battery_check.py" to "", "ai/token_limit_guard.py" to "", "ai/battery_check.py" to "")
+        val exists = { p: String -> p in files }
+        val find = { n: String -> files.keys.filter { it.substringAfterLast('/') == n } }
+        assertEquals(listOf("-c → token_limit_guard（ai/token_limit_guard.py にある）"),
+            MissingFileNudge.unresolvedImports("python3 -c \"import battery_check, token_limit_guard; print('guard ok')\"", files::get, exists, find))
+        assertEquals(listOf("token_limit_guard"),
+            MissingFileNudge.inlineImports("python3 -c 'import json; from token_limit_guard import x'"))
+        assertTrue(MissingFileNudge.inlineImports("python3 -c \"import sys; sys.path.insert(0,'ai'); import token_limit_guard\"").isEmpty())
+    }
 }

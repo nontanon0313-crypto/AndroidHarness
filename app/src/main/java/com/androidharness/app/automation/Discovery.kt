@@ -88,6 +88,19 @@ class Discovery(private val app: HarnessApp) {
         /** 中期目標の完了確認の作業の id の先頭。 */
         const val GOAL_CHECK_PREFIX = "goalcheck-"
 
+        /** 中期目標の完了確認が不合格のときに作る「確認を通す」作業の id の先頭（12/29 14:32）。 */
+        const val GOAL_FIX_PREFIX = "goalfix-"
+
+        /** 「確認を通す」作業が続けてこの件数通らなければ、従来どおり作業探しに分け直させる。 */
+        const val GOAL_FIX_MAX = 2
+
+        /** 「確認を通す」作業の目的の文。目標の確認（命令・期待する出力）は変えずに、足りない所を直させる。 */
+        fun goalFixPurpose(g: WorkTaskEntity, gap: String): String =
+            "中期目標「${g.title}」の完了確認が次の理由で通らなかった：$gap\n" +
+                "この作業の確認は目標の確認と同じ。確認の命令と期待する出力は変えず、足りないファイル・読み込み・試験を直して、" +
+                "作業場所の一番上で確認の命令を順に動かし、すべて通ることを確かめてから終える。" +
+                "読み込めないモジュールは、作業場所の一番上から読める場所に置く（一番上に同じ名前の .py を置き、中で元の場所から読み込むなど）。"
+
         /** 完了した作業がこの件数を超えたら、残りがあっても完了確認をする（6 時間に 1 回）。 */
         const val GOAL_CHECK_AFTER = 10
 
@@ -441,6 +454,25 @@ class Discovery(private val app: HarnessApp) {
             val openWork = work.count { it.progressState in open }
             val doneWork = work.count { it.progressState == WorkTimelineRepository.TASK_STATE_COMPLETED }
             if (last?.progressState == WorkTimelineRepository.TASK_STATE_FAILED && openWork == 0 && g.id in decomposed) {
+                // 12/29 14:32：不合格の後の分け直しが確認の命令を通す作業を出さず、goalcheck-197bd772 は 8 時間で 11 回・
+                // ba83fcee は 8 回・b65818ca は 7 回不合格だった（24h 625 分）。分け直す前に、目標の確認そのものを確認にした
+                // 「確認を通す」作業を決まった形で 1 件作る（モデルを使わない）。それが 2 件続けて通らなければ従来どおり分け直す。
+                val fixes = work.filter { it.id.startsWith(GOAL_FIX_PREFIX) }
+                val fixFailedRun = fixes.sortedBy { it.createdAt }.takeLastWhile { it.progressState != WorkTimelineRepository.TASK_STATE_COMPLETED }.size
+                val gap = lastGoalCheckGap(g.id, tasks)
+                val fixChecks = runnableGoalChecks(g.verificationMethod).first
+                if (fixFailedRun < GOAL_FIX_MAX && gap != null && !fixChecks.isNullOrBlank()) {
+                    val fid = "$GOAL_FIX_PREFIX${g.id.removePrefix("goal-mid-")}-${checks.size}-${fixes.size + 1}"
+                    val ftitle = "目標の確認を通す：${g.title}".take(60)
+                    dao.insertWorkTaskIfAbsent(WorkTaskEntity(id = fid, parentId = g.id, phase = 9, title = ftitle,
+                        purpose = goalFixPurpose(g, gap),
+                        completionCondition = "中期目標の確認がすべて通ること", verificationMethod = fixChecks,
+                        progressState = WorkTimelineRepository.TASK_STATE_NOT_STARTED, dependsOn = null, createdAt = now, updatedAt = now))
+                    dao.upsertTaskMeta(TaskMetaEntity(fid, "TASK", "DISCOVERY", 1.0, 1.0, 0.2, 0.0, fingerprint(ftitle), now))
+                    FeatureUsage.hit(FeatureUsage.GOAL_FIX_MADE)
+                    note("中期目標「${g.title.take(30)}」の完了確認が不合格なので、目標の確認を通す作業を作った（${checks.size} 回目の不合格）")
+                    continue
+                }
                 prefs().edit().putStringSet("decomposed", decomposed - g.id).apply()
                 note("中期目標「${g.title.take(30)}」の完了確認が不合格で残りの作業が無いので、足りない作業を出し直す")
             }

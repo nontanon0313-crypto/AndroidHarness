@@ -9,7 +9,7 @@ related: [tasks, guardrails, evaluation]
 features:
   - 完了の確認はプログラムで行い、命令は確認用アプリで実行する | 検証済み | outcome_events に記録
   - 確認の内容が実行中に書き換えられたら合格にしない | 実装済み | 書き換えの検出（tampered）
-  - 作業のモデルが確認の見るファイルを作らずに終えようとしたら、確認の前に 1 回だけ作らせる（判定は変えない・子の作業を待つときは促さない）。12/28 22:32 から、確認の命令が作業場所の一番上で直接動かすファイル（python3 x.py・unittest tests/test_x.py・unittest tests.test_x・pytest tests/x.py。cd を含む命令は見ない）も対象。12/29 10:32 から、ファイルはあっても、命令の試験が一番上の行で読み込む名前が読み込める場所（unittest・pytest は作業場所の一番上、どれもファイルのフォルダ）に無く、同じ名前の .py が別の場所にあれば、読み込み方か場所を直すよう 1 回だけ促す（よく使う標準の名前は除く） | 実装済み | 12/28 12:32・22:32・12/29 10:32・featureUsage の verifyMissingNudged・verifyMissingNudgedCmd・verifyImportNudged・端末確認待ち
+  - 作業のモデルが確認の見るファイルを作らずに終えようとしたら、確認の前に 1 回だけ作らせる（判定は変えない・子の作業を待つときは促さない）。12/28 22:32 から、確認の命令が作業場所の一番上で直接動かすファイル（python3 x.py・unittest tests/test_x.py・unittest tests.test_x・pytest tests/x.py。cd を含む命令は見ない）も対象。12/29 10:32 から、ファイルはあっても、命令の試験が一番上の行で読み込む名前が読み込める場所（unittest・pytest は作業場所の一番上、どれもファイルのフォルダ）に無く、同じ名前の .py が別の場所にあれば、読み込み方か場所を直すよう 1 回だけ促す（よく使う標準の名前は除く） | 実装済み | 12/28 12:32・22:32・12/29 10:32・featureUsage の verifyMissingNudged・verifyMissingNudgedCmd・verifyImportNudged・端末確認待ち 12/29 14:32 から、確認の命令の「python3 -c "import x …"」の中の読み込みも見る（一番上に無く別の場所にあるモジュール。命令は変えず、一番上から読める場所に置くよう促す）。
   - 1 作業の使用量の上限（150 万トークン）で中断し、30 分後に別のモデルで続ける（最大 2 回） | 実装済み | 12/22 に 6 時間待ちから変更
   - 返答の繰り返しを検出して止め、3 分後に別のモデルで再開 | 実装済み | OutputLoopDetector・ModelAvoid
   - 直らない不合格（確認の命令が環境で動かない・同じ不合格が 2 回）は打ち切る | 実装済み | VerifyRepeat

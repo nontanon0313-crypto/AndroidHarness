@@ -86,7 +86,29 @@ object MissingFileNudge {
                 if (elsewhere.isNotEmpty()) out += "$f → $name（${elsewhere.first().removePrefix("./")} にある）"
             }
         }
+        // 12/29 14:32：「python3 -c "import battery_check, token_limit_guard; …"」の中の読み込みも見る（作業場所の一番上で動く）。
+        // 中期目標の完了確認 goalcheck-197bd772 が token_limit_guard（ai/ にだけある）で 11 回不合格だった。sys.path を触る命令は見ない。
+        for (name in inlineImports(c)) {
+            if (runCatching { exists("$name.py") || exists(name) }.getOrDefault(true)) continue
+            val elsewhere = runCatching { findByName("$name.py") }.getOrDefault(emptyList())
+            if (elsewhere.isNotEmpty()) out += "-c → $name（${elsewhere.first().removePrefix("./")} にある）"
+        }
         return out.take(5).toList()
+    }
+
+    /** 「python3 -c "…"」の中で一番上の名前で読み込むモジュールの名前（標準を除く）。cd・sys.path・PYTHONPATH を含む命令は空。 */
+    fun inlineImports(command: String): List<String> {
+        if (Regex("""(^|[;&|(]\s*)(cd|pushd)\s""").containsMatchIn(command) || "sys.path" in command || "PYTHONPATH" in command) return emptyList()
+        val code = Regex("""\bpython3?\s+-c\s+(?:"((?:[^"\\]|\\.)*)"|'([^']*)')""").find(command)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
+            ?: return emptyList()
+        val out = LinkedHashSet<String>()
+        for (stmt in code.split(';', '\n').map { it.trim() }) {
+            Regex("""^import\s+(.+)$""").find(stmt)?.let { m ->
+                m.groupValues[1].split(',').map { it.trim().substringBefore(' ').substringBefore('.') }.forEach { if (it.isNotEmpty()) out += it }
+            }
+            Regex("""^from\s+([A-Za-z_][A-Za-z0-9_]*)""").find(stmt)?.let { out += it.groupValues[1] }
+        }
+        return out.filter { Regex("[A-Za-z_][A-Za-z0-9_]*").matches(it) && it !in STDLIB }
     }
 
     /** 読み込めないモジュールを直すよう促す文。 */
@@ -94,7 +116,9 @@ object MissingFileNudge {
         "まだ終えないでください。完了の確認は命令「${command.take(120)}」を作業場所の一番上で動かします。" +
             "そのとき次の読み込みが見つからず失敗します：\n" + items.joinToString("\n") { "- $it" } +
             "\n読み込み方を作業場所の一番上から読める形に直す（例：from ai.safe_log_reader import …、必要ならそのフォルダに __init__.py）か、" +
-            "ファイルの場所を直してください。直したら、作業場所の一番上でその命令を動かして通ることを確かめてから終えてください。"
+            "ファイルの場所を直してください。" +
+            (if (items.any { it.startsWith("-c → ") }) "「-c →」の行は確認の命令そのものの読み込みなので命令は変えず、そのモジュールを作業場所の一番上から読める場所に置いてください（一番上に同じ名前の .py を置き、中で元の場所から読み込むなど）。" else "") +
+            "直したら、作業場所の一番上でその命令を動かして通ることを確かめてから終えてください。"
 
     /** モデルに渡す促しの文。 */
     fun message(paths: List<String>): String =

@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 845 個・計 183905 行・800 行超 30 個
+ファイル 845 個・計 183963 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -46,7 +46,7 @@
 | app/src/main/java/com/androidharness/app/agent/LoopStopSummary.kt | 71 | 出力ループで停止したときの状況を、会話の中身を含めずに要約する（B-1 の計測用）。 | object LoopStopSummary |
 | app/src/main/java/com/androidharness/app/agent/MemoryNotes.kt | 39 | Workspace memory (.harness/memory.md) with a hard cap so it cannot grow | object MemoryNotes |
 | app/src/main/java/com/androidharness/app/agent/MemoryTopics.kt | 40 | Topic memory: optional long-form notes in .harness/memory/<topic>.md next | object MemoryTopics |
-| app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt | 106 | 作業のモデルが「終わった」と答えたとき、確認が見るファイルがまだ作業場所に無ければ、1 回だけ作るよう促す（12/28）。 | object MissingFileNudge |
+| app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt | 130 | 作業のモデルが「終わった」と答えたとき、確認が見るファイルがまだ作業場所に無ければ、1 回だけ作るよう促す（12/28）。 | object MissingFileNudge |
 | app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 159 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
 | app/src/main/java/com/androidharness/app/agent/NotificationActionReceiver.kt | 59 | Resolves agent prompts straight from notification action buttons by calling | class NotificationActionReceiver |
 | app/src/main/java/com/androidharness/app/agent/OperationPolicy.kt | 50 | この改造版の運用で禁止している操作を、ツールの実行前にプログラムで止める（T3-2）。 | object OperationPolicy |
@@ -121,12 +121,12 @@
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 113 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
-| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 830 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
+| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 862 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1108 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 184 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 186 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 45 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
