@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 845 個・計 183980 行・800 行超 30 個
+ファイル 845 個・計 184017 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 844 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4821 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4837 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -46,7 +46,7 @@
 | app/src/main/java/com/androidharness/app/agent/LoopStopSummary.kt | 71 | 出力ループで停止したときの状況を、会話の中身を含めずに要約する（B-1 の計測用）。 | object LoopStopSummary |
 | app/src/main/java/com/androidharness/app/agent/MemoryNotes.kt | 39 | Workspace memory (.harness/memory.md) with a hard cap so it cannot grow | object MemoryNotes |
 | app/src/main/java/com/androidharness/app/agent/MemoryTopics.kt | 40 | Topic memory: optional long-form notes in .harness/memory/<topic>.md next | object MemoryTopics |
-| app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt | 130 | 作業のモデルが「終わった」と答えたとき、確認が見るファイルがまだ作業場所に無ければ、1 回だけ作るよう促す（12/28）。 | object MissingFileNudge |
+| app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt | 149 | 作業のモデルが「終わった」と答えたとき、確認が見るファイルがまだ作業場所に無ければ、1 回だけ作るよう促す（12/28）。 | object MissingFileNudge |
 | app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 159 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
 | app/src/main/java/com/androidharness/app/agent/NotificationActionReceiver.kt | 59 | Resolves agent prompts straight from notification action buttons by calling | class NotificationActionReceiver |
 | app/src/main/java/com/androidharness/app/agent/OperationPolicy.kt | 50 | この改造版の運用で禁止している操作を、ツールの実行前にプログラムで止める（T3-2）。 | object OperationPolicy |
@@ -126,7 +126,7 @@
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1108 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 186 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 188 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 45 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |

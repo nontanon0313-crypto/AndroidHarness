@@ -526,6 +526,7 @@ class AgentEngine(
         // 12/28：作業のモデルが確認の見るファイルを作らずに終えたとき、1 回だけ作るよう促した回数。
         var missingFileNudges = 0
         var importNudges = 0
+        var outputNudges = 0
         var imageReminders = 0
         var turnFoundImage = false
         val alwaysImages = conversation.isChat && com.androidharness.app.core.ChatExperience
@@ -1094,7 +1095,7 @@ class AgentEngine(
                 alwaysImages, firstChatAnswer, answerNudges, researchNudges, imageNudges)
             // 12/28：作業が終わると答えたのに確認の見るファイルが作業場所に無ければ、確認の前に 1 回だけ作るよう促す（判定は変えない）。
             if (nudge == Nudge.NONE && failure == null && calls.isEmpty() && text.isNotBlank() && taskId != null &&
-                (missingFileNudges < MissingFileNudge.MAX || importNudges < MissingFileNudge.MAX)) {
+                (missingFileNudges < MissingFileNudge.MAX || importNudges < MissingFileNudge.MAX || outputNudges < MissingFileNudge.MAX)) {
                 val missingNow = if (missingFileNudges >= MissingFileNudge.MAX) emptyList() else runCatching {
                     val task = workTimelineRepository.getWorkTask(taskId)
                     val spec = CompletionVerifier.parse(task?.verificationMethod)
@@ -1130,6 +1131,21 @@ class AgentEngine(
                         working += ChatMessage(role = Role.ASSISTANT, text = text.toString())
                         emit(AgentEvent.DraftDiscarded)
                         working += ChatMessage(role = Role.USER, text = MissingFileNudge.importMessage(bad.first, bad.second))
+                        return true
+                    }
+                }
+                // 12/29 16:32：確認の命令の出力に求める文字列が、この作業の道具の結果に一度も出ていなければ 1 回だけ確かめさせる（判定は変えない）。
+                if (missingNow.isEmpty() && outputNudges < MissingFileNudge.MAX) {
+                    val unseen = runCatching {
+                        val spec = CompletionVerifier.parse(workTimelineRepository.getWorkTask(taskId)?.verificationMethod)
+                        MissingFileNudge.unseenOutputs(spec?.checks.orEmpty(), working.filter { it.role == Role.TOOL }.map { it.text })
+                    }.getOrDefault(emptyList())
+                    if (unseen.isNotEmpty()) {
+                        outputNudges++
+                        com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_OUTPUT_NUDGED)
+                        working += ChatMessage(role = Role.ASSISTANT, text = text.toString())
+                        emit(AgentEvent.DraftDiscarded)
+                        working += ChatMessage(role = Role.USER, text = MissingFileNudge.outputMessage(unseen))
                         return true
                     }
                 }

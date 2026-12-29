@@ -59,4 +59,17 @@ class MissingFileNudgeTest {
             MissingFileNudge.inlineImports("python3 -c 'import json; from token_limit_guard import x'"))
         assertTrue(MissingFileNudge.inlineImports("python3 -c \"import sys; sys.path.insert(0,'ai'); import token_limit_guard\"").isEmpty())
     }
+
+    @Test fun unseenOutputsOnlyWhenTextNeverShown() {
+        val checks = listOf(
+            TaskVerificationCheck(type = "command", command = "python3 -c \"import t; print(t.f())\"", text = "morning"),
+            TaskVerificationCheck(type = "command", command = "python3 a.py", text = "OK"),
+            TaskVerificationCheck(type = "command", command = "python3 b.py"),
+            TaskVerificationCheck(type = "file_contains", path = "x.md", text = "morning"),
+        )
+        val got = MissingFileNudge.unseenOutputs(checks, listOf("exit code: 0 stdout: OK", "朝の始まり"))
+        assertEquals(listOf("python3 -c \"import t; print(t.f())\"" to "morning"), got)
+        assertTrue(MissingFileNudge.unseenOutputs(checks, listOf("good morning OK")).isEmpty())
+        assertTrue(MissingFileNudge.outputMessage(got).contains("「morning」"))
+    }
 }

@@ -126,4 +126,23 @@ object MissingFileNudge {
             paths.joinToString("\n") { "- $it" } +
             "\nこの名前・この場所（作業場所の一番上からの相対パス）で作ってから終えてください。" +
             "別の場所や別の名前で作った場合は、この場所に置き直してください。"
+
+    /**
+     * 12/29 16:32：確認の不合格「コマンドは動いたが、期待した出力が出ない」（24h 57 回）の例は、命令は通った（exit 0）が
+     * 求める文字列が出ない（「morning」を求めて日本語・「["」を求めて「['」）もの。確認の命令の出力に求める文字列のうち、
+     * この作業の道具の結果に一度も出ていないもの（命令と文字列の組・最大 3 件）。判定は変えない（促すだけ）。
+     */
+    fun unseenOutputs(checks: List<TaskVerificationCheck>, toolOutputs: List<String>): List<Pair<String, String>> =
+        checks.asSequence()
+            .filter { it.type == CompletionVerifier.COMMAND && !it.text.isNullOrEmpty() && !it.command.isNullOrBlank() }
+            .filter { c -> toolOutputs.none { it.contains(c.text!!) } }
+            .map { it.command!!.trim() to it.text!! }
+            .distinct().take(3).toList()
+
+    /** 出力の文字列を確かめるよう促す文。 */
+    fun outputMessage(items: List<Pair<String, String>>): String =
+        "まだ終えないでください。完了の確認は次の命令を作業場所の一番上で動かし、出力にその文字列がそのまま" +
+            "（大文字・小文字・引用符・記号も同じ）含まれるかを見ます。この作業の中ではまだその文字列が出ていません：\n" +
+            items.joinToString("\n") { "- 命令「${it.first.take(160)}」→ 出力に「${it.second.take(120)}」" } +
+            "\nその命令を自分で動かして出力を見て、文字列が出るように直してから終えてください（確認の命令は変えないでください）。"
 }
