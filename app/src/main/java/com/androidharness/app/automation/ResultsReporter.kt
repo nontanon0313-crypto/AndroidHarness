@@ -441,6 +441,18 @@ class ResultsReporter(
                     put("runs", v.size); put("minutes", v.sumOf { it.endedAt - it.startedAt } / 60_000); put("tokens", v.sumOf(::tokOf)) }) } })
                 put("tokensAll", us.sumOf { it.inputTokens + it.outputTokens })
                 put("tokensOutsideTasks", us.filter { it.sessionId !in taskSessions }.sumOf { it.inputTokens + it.outputTokens })
+                // 12/30 09:32 定期点検：成功 1 件のトークンが増えたのが「呼ぶ回数が増えた」か「1 回に送る量（文脈）が増えた」かを分ける（記録だけ）。
+                // 合格した実行の回の、モデルを呼んだ回数・1 回の平均の入力と出力のトークン・キャッシュに当たった入力の割合。
+                val okCalls = rn.filter { it.status == "completed" }.flatMap { r -> us.filter { it.sessionId == r.sessionId && it.createdAt in r.startedAt..r.endedAt } }
+                val okRuns = rn.count { it.status == "completed" }
+                put("callsCompleted", kotlinx.serialization.json.buildJsonObject {
+                    put("calls", okCalls.size)
+                    put("callsPerRun", if (okRuns > 0) okCalls.size * 10 / okRuns / 10.0 else 0.0)
+                    put("inputPerCall", if (okCalls.isNotEmpty()) okCalls.sumOf { it.inputTokens } / okCalls.size else 0L)
+                    put("outputPerCall", if (okCalls.isNotEmpty()) okCalls.sumOf { it.outputTokens } / okCalls.size else 0L)
+                    val inp = okCalls.sumOf { it.inputTokens }
+                    put("cachedPct", if (inp > 0) okCalls.sumOf { it.cachedTokens } * 100 / inp else 0L)
+                })
                 put("byModel", kotlinx.serialization.json.buildJsonArray {
                     rn.groupBy { it.model ?: "不明" }.entries.sortedByDescending { e -> e.value.sumOf { it.endedAt - it.startedAt } }.take(8).forEach { (m, v) ->
                         val min = v.sumOf { it.endedAt - it.startedAt } / 60_000.0; val t = v.sumOf(::tokOf)
