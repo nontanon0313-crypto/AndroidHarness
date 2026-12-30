@@ -86,6 +86,33 @@ def mix_adjusted_rise(latest, base_md, cur_md):
     return round(actual / expect, 2) if expect else None
 
 
+def done_drop_why(latest, a, b):
+    """合格の増減を 動いていた分 × 1 分あたりの実行 × 合格率 に分け、待ちの理由の上位と並べた 1 行（a＝前の日・b＝後の日）。"""
+    days = {str(x.get("day", ""))[5:].replace("-", "/"): x for x in latest.get("daily") or [] if isinstance(x, dict)}
+    def mins(d):
+        x = days.get(d["day"])
+        return sum((v.get("minutes") or 0) for v in ((x or {}).get("byStatus") or {}).values()) if x else None
+    def pct(p, q):
+        return f"{(q / p - 1) * 100:+.0f}%" if p else "－"
+    parts = [f"合格 {a['done']}→{b['done']}（{pct(a['done'], b['done'])}）"]
+    ma, mb = mins(a), mins(b)
+    if ma and mb:
+        parts.append(f"動いていた分 {ma}→{mb}（{pct(ma, mb)}）")
+        if a.get("runs") and b.get("runs"):
+            parts.append(f"1 分あたりの実行 {a['runs'] / ma:.3f}→{b['runs'] / mb:.3f}（{pct(a['runs'] / ma, b['runs'] / mb)}）")
+    if a.get("runs") and b.get("runs"):
+        parts.append(f"合格率 {a['done'] * 100 // a['runs']}→{b['done'] * 100 // b['runs']}%")
+    if a.get("conc") is not None and b.get("conc") is not None:
+        parts.append(f"同時 {a['conc']}→{b['conc']}")
+    line = next((x for x in latest.get("efficiency") or [] if isinstance(x, str) and x.startswith(b["day"])), "")
+    w = re.search(r"時刻待ちの理由 ([^）]*)", line)
+    if w:
+        top = sorted(((int(n), r.strip()) for r, n in re.findall(r"([^:]+?):(\d+)", w[1])), reverse=True)[:2]
+        if top:
+            parts.append("待ちの理由の上位 " + "・".join(f"{r} {n} 回" for n, r in top))
+    return "・".join(parts)
+
+
 def metrics(latest, items, causes, now):
     m, detail = {}, {}
     gen = dt.datetime.fromisoformat(latest["generatedAt"]).astimezone(JST)
@@ -178,6 +205,13 @@ def metrics(latest, items, causes, now):
         if mix is not None:
             m["tok_per_ok_rise_3d"] = mix
             detail["tok_per_ok_raw_rise"] = raw
+
+    # 12/31 利用者「意識的に確かめないと分からない作りにしないで」：12/29→12/30 の合格 855→625（-27%）を検知していなかった。
+    # 終わった日の合格が前の終わった日より減ったら検知し、どの要因が減ったか（動いていた分・1 分あたりの合格・合格率・待ちの理由の上位）を
+    # 違和感の欄にそのまま出す（利用者や点検が記録を開いて確かめなくても原因の当たりが見える）。
+    if len(fin) >= 2 and fin[0]["done"] and fin[1]["done"]:
+        m["done_drop_pct"] = round((1 - fin[0]["done"] / fin[1]["done"]) * 100, 1)
+        detail["done_drop_why"] = done_drop_why(latest, fin[1], fin[0])
 
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
@@ -373,7 +407,10 @@ def evaluate(latest, now=None):
         v = m.get(r["metric"])
         if v is None or not ops[r["op"]](v, r["threshold"]):
             continue
-        alerts.append({k: r[k] for k in ("id", "category", "level", "title", "op", "threshold", "unit")} | {"value": v})
+        a = {k: r[k] for k in ("id", "category", "level", "title", "op", "threshold", "unit")} | {"value": v}
+        if r.get("why") and detail.get(r["why"]):
+            a["why"] = detail[r["why"]]
+        alerts.append(a)
     order = {"急ぎ": 0, "効率": 1, "表示": 2}
     alerts.sort(key=lambda a: order.get(a["level"], 9))
     # 同じ指標の重い方だけ残す（no_start と no_start_long など）
@@ -400,6 +437,8 @@ def main(argv):
     print(f"違和感 {len(res['alerts'])} 件（規則 {res['rules']}・データ {res['dataAt']}）")
     for a in res["alerts"]:
         print(f"- [{a['level']}] {a['title']}：{a['value']}{a['unit']}（しきい値 {a['op']} {a['threshold']}）")
+        if a.get("why"):
+            print(f"  内訳：{a['why']}")
     for k, v in res["detail"].items():
         if isinstance(v, list) and v:
             print(f"  {k}: " + " / ".join(map(str, v[:5])))
