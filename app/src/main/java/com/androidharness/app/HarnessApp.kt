@@ -505,6 +505,8 @@ class AppContainer(val appContext: Context) {
                 { com.androidharness.app.executor.ExecutorClient(appContext).isInstalled() }
         }
     /** 確認用アプリ（案A / A3）。完了の確認コマンドを、作業場所の写しに対して実行する。 */
+    /** 12/31 E-1d：確認用アプリへ頼んで結果を待っている確認の命令の数（記録だけ）。 */
+    private val verifyInFlight = java.util.concurrent.atomic.AtomicInteger(0)
     val executorVerifier = com.androidharness.app.executor.ExecutorVerifier(
         com.androidharness.app.executor.ExecutorClient(appContext, com.androidharness.app.executor.ExecutorClient.VERIFIER_PACKAGE),
         com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv,
@@ -688,7 +690,19 @@ class AppContainer(val appContext: Context) {
                 com.androidharness.app.agent.VerificationCommandRun(false, it)
             } ?: if (ws is com.androidharness.app.executor.ExecutorFs) {
                 // 案A：隔離作業場所の確認は、AI の届かない確認用アプリで、作業場所の写しに対して行う。
-                executorVerifier.run(ws, cmd)
+                // 12/31 E-1d：確認用アプリの順番待ちと 1 回の確かめの時間を分けて測る（記録だけ）。
+                val fu = com.androidharness.app.automation.FeatureUsage
+                val ahead = verifyInFlight.getAndIncrement()
+                val at = System.currentTimeMillis()
+                try { executorVerifier.run(ws, cmd) } finally {
+                    verifyInFlight.decrementAndGet()
+                    val ms = System.currentTimeMillis() - at
+                    runCatching {
+                        fu.time(fu.VERIFY_CMD_QUEUE, ahead * 1000L)
+                        fu.time(fu.VERIFY_CMD_TIME, ms)
+                        if (ahead == 0) fu.time(fu.VERIFY_CMD_SOLO, ms)
+                    }
+                }
             } else if (com.androidharness.app.executor.ExecutorClient(appContext).isInstalled()) {
                 // A5：AI が書いたファイルを本体の権限で動かさない。確認コマンドは隔離作業場所のタスクでだけ使える。
                 com.androidharness.app.agent.VerificationCommandRun(false,

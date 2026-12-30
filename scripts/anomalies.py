@@ -326,6 +326,19 @@ def metrics(latest, items, causes, now):
                                         + ("（" + "・".join(unused[:5]) + "）" if unused else "")
                                         + "・長く休ませている " + "・".join(f"{n.split('/')[-1]} {round(v / 60)} 時間" for v, n in resting[:5]))
 
+    # 12/31 05:32 E-1d：作業の後の確かめ（確認用アプリ）が列に並んで、進行中が「確認・後続の実行中」のまま動かない。
+    # verifyPreTime の今日の平均（分）を見る。内訳に順番待ちの数・1 回の確かめの時間（入った版から）を出す。
+    def fu_today(key):
+        mm = re.search(r"今日 (\d+) 回 平均 (\d+) 秒", fu.get(key, ""))
+        return (int(mm[1]), int(mm[2])) if mm else None
+    vp = fu_today("verifyPreTime")
+    m["verify_wait_min"] = round(vp[1] / 60) if vp and vp[0] >= 5 else None
+    if vp:
+        q, solo = fu_today("verifyCmdQueue"), fu_today("verifyCmdSolo")
+        detail["verify_wait_why"] = (f"今日の確かめ {vp[0]} 回・平均 {round(vp[1] / 60)} 分"
+            + (f"・頼んだときの順番待ち 平均 {q[1]} 件" if q else "・順番待ちの記録なし（E-1d の版の前）")
+            + (f"・待ちの無いときの 1 回 平均 {solo[1]} 秒" if solo else ""))
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]

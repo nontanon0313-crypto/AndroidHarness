@@ -9,33 +9,22 @@ features:
 ---
 # 部品と役割
 
-#### .github
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| pull_request_template.md | Pull Request Template |
-
-#### .github/workflows
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| ci.yml | （説明なし） |
-
-#### .harness-scratch/jc_test
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| diff1.txt | （説明なし） |
-| diff2.txt | （説明なし） |
-| rules1.json | （説明なし） |
-
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | __init__.py | （説明なし） |
 | approve_pr.py | ai/approve_pr.py: PR差分を解析し、safety_checker.is_safeで承認判定を行うモジュール |
+| diff_delete_rename.py | Parser for file deletions and renames in unified diffs. |
 | diff_parser.py | Unified diff parser for the safety engine. |
 | edge_case_diffs.json | （説明なし） |
+| edge_case_diffs_status.md | 境界ケース差分データ作成タスク 状態メモ |
 | gate_readme.md | 門番（ゲート）の使い方説明書 |
+| judge_log.py | 機械的な判定結果を1行JSONで追記するログ記録機能。 |
 | judge_metrics.py | 誤判定集計ツール。 |
+| judge_reason.py | 判定理由の説明文生成。当てはまったルール一覧を受け取り、人が読める日本語理由文に組み立てる。 |
+| mock_pr_diff.py | モックPR差分生成機能 |
 | regex_negative_generator.py | 正規表現の正例から自動的に負例（マッチしない文字列）を生成する部品 |
+| safety_check.py | ai/safety_check.py: コマンドライン引数から差分ファイルと設定ファイルを受け取り安全性を判定する入り口スクリプトの骨格 |
 | safety_checker.py | ai/safety_checker.py: diffのファイルリストを受け取り、安全かどうかを判定するモジュール |
 | safety_config.py | 設定ファイル読み込みモジュール: YAML 設定ファイルを開いて protected_paths と allowed_paths を辞書で返す |
 | safety_config.yaml | （説明なし） |
@@ -123,13 +112,6 @@ features:
 |---|---|
 | python_compat.md | （説明なし） |
 
-#### checkpoints
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| README.md | （説明なし） |
-| config_schema.json | （説明なし） |
-| signal_handler.py | 役割: SIGTERM/SIGINT を捕捉してチェックポイント保存用コールバックを呼び出すシグナルハンドラモジュール |
-
 #### checks
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -209,32 +191,6 @@ features:
 | single_column_edge.csv | （説明なし） |
 | whitespace_mixed.csv | （説明なし） |
 
-#### dashboard
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| README.md | ダッシュボード起動手順（README） |
-| __init__.py | Dashboard package for error trend visualization. |
-| aggregate.py | 役割: ダッシュボードの公式集計モジュール。エラー記録を error_type 別の頻度辞書に集計する。 |
-| app.py | 簡易ダッシュボードアプリ（標準ライブラリ版）。 |
-| config.json | （説明なし） |
-| csv_export.py | csv_export: エラー集計JSONをCSVエクスポート |
-| error_aggregator.py | 役割: 互換用ラッパー。集計関数は公式モジュール dashboard/aggregate.py に一本化。 |
-| error_handler.py | 役割: ダッシュボードのエラー集計データ例外処理を補強し、不正なデータでもアプリが停止しないよう安全な既定値を返す独立モジュール。 |
-| error_loader.py | エラー傾向データのJSON読み込みモジュール |
-| make_sample_errors.py | 役割: ダッシュボード用サンプル集計JSON（エラー種別・件数）を生成し dashboard/sample_errors.json に保存する |
-| path_config.py | 役割: ダッシュボード関連モジュールのパス名を一元管理する単一設定ファイル。 |
-| path_spec.md | 仕様メモ: ダッシュボード用 集計モジュールのパス名決定 |
-| preflight.py | 役割: ダッシュボード app.py 起動前にサンプル集計JSON・必要モジュール・設定ファイルの有無を順に確認する |
-| routes.py | 役割: ダッシュボード用ルーティング定義モジュール（Flask ブループリントまたは基本ルート関数）。 |
-| sample_errors.json | （説明なし） |
-| summarizer.py | dashboard/summarizer.py - ダッシュボード用グラフ描画データを日付別・エラー種別別に集計するモジュール。 |
-| validate_schema.py | 役割: エラー集計JSON（種別・件数・時刻の必須キーと型）を検証し OK/NG を出力して終了コードを返す |
-
-#### dashboard/csv_out
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| errors.csv | （説明なし） |
-
 #### dashboards
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -258,6 +214,10 @@ features:
 #### data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| COMPLETION | （説明なし） |
+| COMPLETION_SUMMARY | （説明なし） |
+| END | （説明なし） |
+| FINAL_SUMMARY | （説明なし） |
 | gate_log_selftest.jsonl | （説明なし） |
 | log_parser.py | log_parser.py - Python module for parsing error logs from various system sources |
 | regex_repeat_practice.py | re 繰り返し練習：re.findall で繰り返しを含む正規表現を 3 つ以上試し、一致リストを出力する |
@@ -271,85 +231,6 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | string_patterns.py | Regex pattern utilities for testing pattern presence without capturing groups |
-
-#### docs
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| add_trigger_guide.md | トリガー追加手順 |
-| battery_token_safety.md | 電池・トークン安全停止基盤 利用手順書 |
-| check-command-review-points.md | （説明なし） |
-| check-text-format.md | （説明なし） |
-| check_command_guide.md | 実行確認用コマンド形式の統一メモ |
-| classification_spotcheck.md | （説明なし） |
-| code_improvement_checklist.md | （説明なし） |
-| comparison_matrix.md | 初回フレームワーク比較マトリクス（草案 v1） |
-| daily-tracker-schema.md | 日次合格率トラッカー 入力データ形式仕様（CSV） |
-| dashboard_runbook.md | ダッシュボード起動手順メモ |
-| data_first_pass_analysis.md | （説明なし） |
-| effect_measurement_note.md | （説明なし） |
-| evaluation_criteria_filled.md | （説明なし） |
-| failure-action-table.md | （説明なし） |
-| failure-pattern-top3.md | 役割: 失敗ログ（VERIFICATION_FAILED・TASK_FAILED・実行環境エラー）から上位3パターンを抽出し、各パターンの「なぜ起きたか」と「次にどう防ぐか」をまとめた調査メモ |
-| failure_patterns.md | （説明なし） |
-| final_comparison_matrix.md | （説明なし） |
-| first-fail-patterns.md | 役割: 問題集で 1 回目不合格だった 4 項目の弱点メモ（傾向と次の一歩。コードは含まない） |
-| first_pass_gap_note.md | （説明なし） |
-| fix-loop-metrics.md | 効果計測メモ（修正ループの集計表） |
-| gap_classification_learn.md | 能力ギャップ分類定義 学習メモ |
-| improve_first_pass.md | （説明なし） |
-| interface_spec.md | 役割: テスト項目（test item）の新規型追加と生成テンプレートのオーバーライド方法を示す拡張インターフェース仕様書。 |
-| json_aggregate_spec.md | JSON 集計コマンド出力仕様（examples/json_aggregate.py） |
-| knowledge_injection_analysis.md | （説明なし） |
-| learn_re.md | re 標準ライブラリ学習メモ |
-| log_rotation_research.md | ログローテーション実装の調査 |
-| mid_goal_checklist.txt | 中期目標「ログ安全読み取りと要約抽出の基盤完成」最終チェックリスト |
-| not-met-resubmit-plan.md | 役割: 週次の60%判定で未達だった場合の対応手順を1ページで残したメモ（週次レポートのテンプレートとは別） |
-| papers_summary.md | 関連論文アブストラクト要約（再帰的自己改善 / LLM 自己改善） |
-| pass-rate-60-criteria.md | （説明なし） |
-| pre_submit_checklist.md | 事前提出チェックリスト |
-| python_compat_results.md | （説明なし） |
-| re_python_regex_documentation.txt | （説明なし） |
-| recovery-stop-criteria.md | 役割: 停止原因（電池切れ・SSL エラー・予期しない停止）の分類と、回復できる/できないの判定、小さく分けて再提出する境目、再開コマンドの目安を 1 画面にまとめた手順メモ（集計スクリプト・計測系と |
-| recovery_checklist.md | 中断タスクの復旧チェックリスト |
-| regex_learning_cards.md | 学習カード: 簡単な正規表現の一致（難しさ3）が5回中1回失敗した問題の失敗傾向を分類する |
-| restart-procedure.md | 役割: 電池・通信・ストリーム断などで中断した作業を短時間で再開するための手順書 |
-| restart_trigger.md | 役割: 再開トリガーが使用するファイルと、次の作業をどう決めるかを説明する読み物 |
-| resume_trigger_memo.md | Android電池低下自動再開トリガー仕様調査メモ |
-| retry_task_template.md | 役割: 1回で落ちた作業を安全に再提出するための小さいタスク雛形（サイズオーバーを避けるチェック付き） |
-| rsi_overview.md | RSI（再帰的自己改善）文献レビューとハーネス設計指針 |
-| safe-stop.md | 安全停止フロー状態遷移メモ |
-| safe_improvement_policy.md | 安全な自己改善フレームワークのガイドライン |
-| safe_log_verification.md | ログ安全読み取り 完了確認ドキュメント |
-| safety_feature_map.md | 安全性機能マッピング（Safety Feature Map） |
-| safety_features_scan_results.md | Safety Features Scan Results — トップフレームワーク3件の安全性機能一覧 |
-| self_improve_framework_selection.md | （説明なし） |
-| self_improve_trigger.md | 安全な自己改善トリガー条件 |
-| self_improvement_research.md | 自己改善アルゴリズムの基礎研究（再帰的自己改善: RSI） |
-| selfcheck-run-log.md | （説明なし） |
-| short_fix_loop.md | （説明なし） |
-| small_task_checklist.md | 作業を始める前の「大きさ確認表」 |
-| split-criteria-trial.md | 役割: 分割基準（1回で終わらせられる問題は大きくない）を実績失敗3件に手で当てはめた試作判定メモ（2026-12-30） |
-| sudoku_learning.md | 数独解法の学習と改善メモ |
-| sudoku_patterns.md | 数独の解法パターン学習メモ |
-| task-split-criteria.md | 役割: 大きすぎて検証不合格・タスク失敗を繰り返した作業から導いた「作業を分割すべき大きさの基準」を1枚にまとめる |
-| task_evaluation_criteria.md | タスク生成 評価観点リスト |
-| task_size_guide.md | 役割: 作業をどこまで小さく切るべきかを実測から決めた自分向け基準（1枚） |
-| test_schema_guide.md | # 6. 完全な JSON 例 |
-| three-day-goal-evidence.md | （説明なし） |
-| token_limit_workaround.md | TOKEN limit 超過時の回避策メモ |
-| trigger_template.md | （説明なし） |
-| verify_fail_checklist.md | （説明なし） |
-| weak_category_recheck.md | （説明なし） |
-| weekly-pass-rate-template.md | （説明なし） |
-
-#### docs/self_improvement
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| comparison.md | （説明なし） |
-| evaluation_criteria.md | （説明なし） |
-| framework_catalog.md | （説明なし） |
-| python_compat.md | Python 対応チェック（framework_catalog.md の各フレームワーク） |
-| safety_scan.md | （説明なし） |
 
 #### error_analysis
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -383,12 +264,42 @@ features:
 | curr_gate.jsonl | （説明なし） |
 | prev_gate.jsonl | （説明なし） |
 
+#### framework
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| json_validator.py | JSON バリデーションユーティリティ |
+| main.py | framework/main.py: CLI entry point that generates a verification script from a test item JSON file. |
+| test_definition_parser.py | framework/test_definition_parser.py: 検証項目定義 JSON を読み込み TestItem のリストに変換するパーサー。 |
+
+#### framework/samples
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| extended_tests.json | （説明なし） |
+
+#### framework/templates
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| base_script.py | 検証スクリプトの共通ベーステンプレート（インポート・ログ出力・終了コード処理を定義） |
+
+#### framework/utils
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| __init__.py | framework ユーティリティ群のパッケージ |
+| syntax_checker.py | 役割: 生成された Python スクリプトが構文的に正しいかを compile() で検証するユーティリティ |
+
+#### gate_samples
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| test_ng_sample.py | 役割: 門番動作確認用の必ず不合格になるサンプルunittest（AssertionErrorを起こす固定データ） |
+| test_ok_sample.py | 役割: 門番動作確認用の必ず合格するサンプルunittest（OK側の固定データ） |
+
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | review.md | （説明なし） |
 | .gitignore | （説明なし） |
 | .pythonrc | （説明なし） |
+| .test_file | （説明なし） |
 | AI_SAFE_IMPROVEMENT.md | AI 安全な自己改善ドキュメント（初版） |
 | BACKUP_USAGE.md | バックアップ道具の使い方説明書 |
 | CHECKLIST.md | 役割: 作業前に必ず確認するチェックリスト原稿（作業環境・python 存在確認項目を含む）。 |
@@ -403,6 +314,7 @@ features:
 | acceptance.md | 中期目標 受け入れ条件リスト（仮想世界の時間軸と住人データ） |
 | acceptance_gate.md | 門番最終受け入れ確認チェックリスト |
 | acceptance_run.sh | 役割: サンプル作業一式の検証を連続実行（ci_check → gate_stats → gate_report） |
+| accuracy_report.py | 役割: 正解ラベルと判定結果JSONを読み込み、正答数・誤判定数（危険見逃し）を集計する |
 | action.py | 役割: sim.action の選択関数(choose_action_by_state 等)をトップレベル import で使えるようにする薄い re-export |
 | action_base.py | 抽象基底クラス: Action |
 | action_log.py | 行動ログ記録の試作: 刻み数と住人の行動を辞書のリストに溜め、JSON ファイルに保存・再読み込みする最小クラス。 |
@@ -442,7 +354,6 @@ features:
 | assemble_regex_sheet.py | 正規表現 実習シート統合スクリプト（ビルドスクリプト）。 |
 | auto_check_flow.md | 自動チェックの流れ |
 | auto_fix.py | テスト実行→失敗検出→修正案生成→再テストのサイクルを自動化する自己改善フレームワーク |
-| auto_fix_log.jsonl | （説明なし） |
 | auto_push.sh | auto_push.sh - PR マージ後に現在のブランチを origin へ自動 push し、 |
 | auto_push_branch.py | auto_push_branch.py - PRコメントから呼び出せるブランチ push スクリプト |
 | auto_recovery_requirements_memo.txt | （説明なし） |
@@ -453,7 +364,6 @@ features:
 | battery_check.py | Android端末のバッテリ残量を読み取り、設定した閾値を下回ったときに真偽値を返す関数を提供するモジュール |
 | battery_check.sh | 役割: Android スマートフォンの電池残量パーセントを画面に表示する |
 | battery_check_trial.py | 電池残量を取得してパーセント表示する試作スクリプト |
-| battery_data.db | （説明なし） |
 | battery_diagnose.py | バッテリー診断スクリプトの事前点検ロジック（残量20%未満で一時停止・充電指示） |
 | battery_level.py | 電池残量低下の警告レベル判定関数 |
 | battery_log.py | 役割: バッテリー容量を毎分取得し、timestamp とともに battery_log.txt に追記する |
@@ -656,6 +566,7 @@ features:
 | diagnosis_log.txt | （説明なし） |
 | diagnosis_metrics.json | （説明なし） |
 | diagnosis_report.json | （説明なし） |
+| diff_normalize.py | 差分テキスト正規化ヘルパー: diff ヘッダ除去・行末空白除去・空行圧縮を行い、判定対象行リストを返す。 |
 | diff_size_guard.py | 差分サイズ上限ガード。 |
 | diff_utils.py | self-diagnosis ログの差分を可視化し、変更行を抽出するユーティリティ. |
 | difflib_learning.md | difflib 学習メモ |
@@ -737,5 +648,87 @@ features:
 | failed_log.csv | （説明なし） |
 | failed_log.py | 定期評価の1回目不合格をCSVに記録する（難度・失敗理由付き） |
 | failure-template.txt | （説明なし） |
+| failure_analysis_report.md | 初回合格率低下因子の分析レポート |
+| failure_categories.json | （説明なし） |
+| failure_categorizer.py | 役割: unittest discovery(ファイル別実行)で失敗を取得し、import/error/assert/runtime に分類して categorization_log.txt に集計す |
+| failure_cause_log.txt | （説明なし） |
+| failure_causes_memo.md | 失敗作業の原因分析メモ |
+| failure_event_format.md | 役割: failures.jsonl 風記録に書く項目と意味の定義（後続の分類・集計スクリプトが共通フォーマットで読めるようにする）。 |
+| failure_format_sample.json | （説明なし） |
+| failure_log.txt | （説明なし） |
+| failure_log_classifier.py | 役割: 失敗ログファイルを読み込み、エラーの種類ごとに分類して集計結果を出力する |
+| failure_memo.txt | （説明なし） |
+| failure_pattern_summary.py | 役割: 失敗記録を失敗理由ごとに集計し、多い不合格を見える化する |
+| failure_patterns.md | 失敗パターンと軽減策のメモ |
+| failure_patterns_minimal.json | （説明なし） |
+| failure_summary.txt | 失敗作業の自動要約（作成日: 2026-12-28 JST） |
+| failure_type_table.py | 失敗記録から失敗種類ごとの件数表を Markdown で出力する |
+| feedback_report.py | 役割: パターン抽出結果・傾向判定結果・提案ルール表を読み込み、頻出パターンと増加傾向・対策提案をまとめたMarkdownレポートを書き出すモジュール |
+| final_attempt.txt | （説明なし） |
+| final_check.md | 最終チェックリストの実再実行結果（中期目標：ログ安全読み取りと要約抽出の基盤完成） |
+| final_selection.md | Final selection |
+| find_unused_imports.py | find_unused_imports.py - Python ファイル内の未使用 import を ast で検出し、未使用リストを出力するスクリプト |
+| first_attempt.py | 初回だけを数える道具: 記録リストから作業ごとの初回行のみを抽出する |
+| first_pass_baseline.md | 1回目合格率ベースライン |
+| fixtures_gen.py | Self-fixture generator: auto-generates basic unittest.TestCase fixture methods from function signatu |
+| flow_manual.md | 役割: 作業の流れを定めた手順書の骨組み |
+| flow_overview.md | 役割: 改善差分が出てから利用者が取り込むまでの流れ全体の概要メモ（初めて読む人向けの全体像） |
+| flow_trial_01_log.md | 役割: ひな形作成から点検器の判定までを1回通した試験（flow_trial_01）の記録と課題整理 |
+| flow_trial_01_result.md | 役割: 試験用差分（docs_note_01.md 新規追加）への点検器適用結果の記録 |
+| framework_tags.txt | GitHub topic tag counts for self-improvement / recursive-AI / framework categorization |
+| frameworks_catalog.md | Self-Improvement Framework Catalog (Python) |
+| frameworks_discovery.csv | （説明なし） |
+| frameworksafety.md | （説明なし） |
+| free_space.py | バックアップ保存先の空き容量を shutil.disk_usage で確認する道具。 |
+| gate_acceptance.py | 門番受け入れ確認スクリプト: 中期目標の受け入れ条件を 1 コマンドで順に確認し OK/NG 一覧と最終判定を出す |
+| gate_alert.py | 役割: 門番の実行結果ログから直近 N 回の連続不合格・異常エラーを検知して警告フラグを返すモジュール |
+| gate_battery_guard.py | 役割: 電池残量が閾値未満のときテスト実行を止め、中断理由を返すガード |
+| gate_cache.py | 役割: 前回合格したテストを、ファイルが変わっていなければ省略するためのキャッシュ部品 |
+| gate_catalog.md | 門番チェックカタログ一覧 |
+| gate_classify.py | 門番のテスト結果（終了コード・エラー出力・所要秒）から失敗理由を自動分類するモジュール |
+| gate_cleanup.py | 門番テスト実行時に作成された一時検証ファイル・一時ログを安全に全削除して初期状態に復旧するモジュール |
+| gate_codes.py | 門番（CI）判定の失敗理由をエラーコード列挙と日本語メッセージ変換関数で一元管理するモジュール |
+| gate_config.py | 門番の動作設定（タイムアウト秒数・合格率目標値・ログ保存先など）を読み書きする設定モジュール |
+| gate_config_default.json | （説明なし） |
+| gate_config_example.json | （説明なし） |
+| gate_diff.py | 記録: 門番実行結果の新旧差分比較ツール（2つのJSONLログを比較して回帰・改善を抽出） |
+| gate_dummy_suite.py | 役割: 門番システム検証用のダミーテストスイート。run_dummy で成功・判定失敗・例外発生・タイムアウトを模擬する。 |
+| gate_edge_cases.md | 門番の境界ケース一覧表 |
+| gate_env_check.py | 役割: 門番スクリプト実行前の環境事前診断（Python・モジュール・Git等の点検と実行可否判定） |
+| gate_failure_log.py | 不合格時の長いエラー出力から末尾30行を切り出し、テスト名付きで gate_failures/ に保存する部品 |
+| gate_hook.py | 役割: 設定ファイルに記載された門番コマンドを先頭から順に実行し、全体の合否を1行で表示して終了コードに反映する。 |
+| gate_hook.sh | 役割: パッチ提案前に門番 ci_check.py を呼び出し、合否と統計の1行を出力して終了コードを返すラッパー |
+| gate_judge.py | 役割: 門番の合否判定ロジック。実行結果から合否と理由を返す。 |
+| gate_log.jsonl | （説明なし） |
+| gate_log.py | 門番ログ書込・読出部品 |
+| gate_log_io.py | 門番ログ(JSONL)読み込みユーティリティ: 空行・壊れた行をスキップして安全に読み込み、合格/不合格検索を支援 |
+| gate_log_query.py | gate_log.jsonl を読み、合格/不合格/直近N件で絞り込んで表示するツール |
+| gate_log_schema.json | （説明なし） |
+| gate_log_store.py | 門番ログをJSONL形式で追記・読み出し・日付絞り込みを行う保存読込モジュール |
+| gate_log_writer.py | 門番の実行結果（テスト名・合否・時刻・所要秒）を JSON Lines で追記保存・読み出しする部品 |
+| gate_mid_done_check.py | 役割: 中期目標の完成条件を機械的に検証し、全部そろえば COMPLETE を出す。 |
+| gate_notifier.py | 門番判定結果を1行の要約メッセージに整形するモジュール。 |
+| gate_pr_note.py | プルリク用の門番結果要約生成: 門番ログ(JSONL)を読み、PR本文に貼れる3行以内の定型要約（合計・合格・不合格・合格率・最後の実行日時）を出力する |
+| gate_readme.md | 門番（ゲート）の使い方説明書 |
+| gate_report.py | 合否レポートの整形（結果リストから人が読める固定形式テキストを返す） |
+| gate_report.py.bak | （説明なし） |
+| gate_repro_cmd.py | 門番で不合格となったテスト項目を単体で手動再現する実行コマンド文字列を生成する |
+| gate_resource_limiter.py | 役割: 門番テスト実行前のリソース制限判定（メモリ超過・連続高負荷の事前ブロック） |
+| gate_result_logger.py | 門番結果（テスト名・合否・時刻・所要秒）を gate_results.jsonl に追記・読込する記録モジュール |
+| gate_retry.py | 門番結果の JSONL を読み、前回不合格だったコマンドだけを再実行して追記する |
+| gate_rules.json | （説明なし） |
+| gate_sample_check.py | 役割: サンプルフォルダ内の .py を順に python3 で実行し、すべて成功したら 0、失敗があれば 1 を返す門番チェッカー。 |
+| gate_schema_validator.py | 役割: 門番の設定JSONに必須キーや型が揃っているか事前チェックするモジュール |
+| gate_stats.json | （説明なし） |
+| gate_stats.py | 門番JSONLログから合格率統計を集計し標準出力と stats_summary.txt に書き出す。 |
+| gate_summary.py | 門番直近判定結果の簡易サマリー表示ツール: 最新ログから合格数・不合格数・失敗理由の概要をまとめて表示する CLI |
+| gate_threshold.py | しきい値合否判定モジュール: passed/total の合格率をしきい値と比較して PASS/FAIL を返す |
+| gate_timeout.py | 門番が検証コマンドを制限時間内で安全に実行・強制終了するタイムアウトラッパーモジュール（スレッド版 run_with_timeout も提供） |
+| gatekeeper_logic.py | 役割: 一括テスト実行スクリプトの出力JSONを受け取り、全必須テストの合否を判定する自動門番ロジック |
+| gen_test_data.py | ランダムな関係値データを JSON 形式で生成するテスト用スクリプト |
+| generate_agents.py | 役割: 3件のサンプルエージェント（id, name, x, y）を含むJSON配列を agents.json に書き出す生成スクリプト |
+| generate_backup_name.py | 役割: ベースファイル名を受け取り、タイムスタンプ付きの一意なバックアップファイル名を返す |
+| generate_dummy_agents.py | 3人分の簡易residentダミーデータをagents_dummy.jsonに生成するスクリプト |
+| generate_git_failure_report.py | Git作業失敗レポート生成スクリプト。 |
 
-先頭に説明の無いファイルが 181 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 164 件あります（役割が分からないもの）。

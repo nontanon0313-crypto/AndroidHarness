@@ -184,6 +184,15 @@ object FeatureUsage {
     const val FINISH_GUARD_WAIT = "finishGuardWait"
     const val FINISH_GUARD_HOLD = "finishGuardHold"
     /**
+     * 12/31 05:32 先に効率 E-1d：verifyPreTime が今日 平均 2,709 秒（45 分）で、04:44 の見回りの進行中 12 件全部が「確認・後続の実行中」だった。
+     * 確認用アプリは 1 つずつしか確かめない（ExecutorVerifier の鍵）ので、待ちと実際の確かめを分けて測る（記録だけ・動作は変えない）。
+     * verifyCmdQueue＝確認の命令を頼んだときに先に待っていた数（「平均 n 秒」の n が件数）、verifyCmdTime＝頼んでから結果までの時間、
+     * verifyCmdSolo＝先に待っていたものが無かったときの時間（≒ 1 回の確かめにかかる時間）。
+     */
+    const val VERIFY_CMD_QUEUE = "verifyCmdQueue"
+    const val VERIFY_CMD_TIME = "verifyCmdTime"
+    const val VERIFY_CMD_SOLO = "verifyCmdSolo"
+    /**
      * 12/28 05:32 定期点検：12/28 は再開待ちだけの回の時刻待ちが平均 20 件で、理由の 144/160 が「強いモデルが空くまで先送り」（MT4）。
      * 先送りは「その間は他の作業を回す」前提だが、1 件も始めずに枠が空いたまま終わった回を数える（記録だけ。動作は変えない）。
      * resumeDeferIdle＝その回の数、resumeDeferIdleTasks＝その回に先送りした作業の数、resumeDeferIdleSlots＝その回に空いていた枠の数（どちらも「平均 n 秒」の n が 1 回あたりの件数・枠数）。

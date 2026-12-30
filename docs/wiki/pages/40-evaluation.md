@@ -9,6 +9,7 @@ related: [progress, prediction, memory, guardrails]
 taskMatch: [評価]
 features:
   - 書き戻しの cooling に休ませた理由を出し、違和感 bench_contradiction（接続の確かめは OK なのに 1 日の上限の戻りより長く休ませている）の内訳に使う | 実装済み | 12/31 ResultsReporter・scripts/anomalies.py
+  - 違和感 verify_wait：作業の後の確かめ（確認用アプリ）の今日の平均が 15 分以上なら出し、順番待ちの数と 1 回の確かめの時間を内訳に出す | 実装済み | 12/31 scripts/anomalies.py
   - 書き戻しに説明書の操作者の状態（manualShots：撮った手順の版・最後に撮った時刻・結果）を足した | 実装済み | 12/29。端末確認待ち
   - 書き戻し（ResultsReporter）の GitHub のトークンは判定側だけが持ち、自分の直しの提案（SelfPatchProposer・段階 2-1b-2）もこの判定側の REST 呼び出し（githubCall）で出す。実行用アプリには渡さない | 一部 | 12/30。作業から呼ぶ道具は 2-1b-3
   - 成果を 4 段階（自己申告・実装の確認・検証の合格・目的の達成）に分ける | 検証済み | 目的の達成は 12/28 から中期目標の完了確認で数える
