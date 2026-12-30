@@ -265,6 +265,33 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 12/31 02:12 利用者「元からできることはどんどん進めろと言ってる。それをあなたが守ってない」：段階の確かめの待ち（数字が続くのを見る期間）の
+    # 後ろに次の段階の作業を一列に並べ、待ちの間に何も作業が無い期間を作っていた。段階（stages.json）の作業の期間（開始〜待ちの始まり）を重ね、
+    # 今から最後の作業までの間に、作業が 1 つも並んでいない日数を数える。
+    try:
+        sj = json.load(open(os.path.join(ROOT, "app/src/main/assets/product/stages.json"), encoding="utf-8"))
+        def pd(x):
+            mm = re.match(r"(\d+)/(\d+)", x or "")
+            return dt.datetime(2026 if int(mm[1]) >= 10 else 2027, int(mm[1]), int(mm[2]), tzinfo=JST) if mm else None
+        work = []
+        for st in (sj.get("pre") or []) + (sj.get("stages") or []):
+            if st.get("status") == "完了":
+                continue
+            a, b = pd(st.get("start")), pd(st.get("waitFrom") or st.get("target"))
+            if a and b and b > now:
+                work.append((max(a, now), b, st.get("name", "")))
+        work.sort()
+        gaps, ce = [], None
+        for a, b, nm in work:
+            if ce and a > ce:
+                gaps.append(f"{ce:%m/%d}〜{a:%m/%d}（次は「{nm}」）")
+                m["work_gap_days"] = m.get("work_gap_days", 0) + (a - ce).days
+            ce = max(ce, b) if ce else b
+        m.setdefault("work_gap_days", 0)
+        detail["work_gap_why"] = "作業の並んでいない期間：" + "・".join(gaps) if gaps else ""
+    except Exception:
+        pass
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
