@@ -349,7 +349,10 @@ def metrics(latest, items, causes, now):
             c = [x.strip() for x in line.strip().strip("|").split("|")]
             if len(c) < 9 or c[0] not in ("項目", "子") or c[2] == "完了":
                 continue
-            for mm in re.finditer(r"(\d+)/(\d+) (\d+):(\d+)：(利用者の判断待ち|手動インストール待ち)", c[8]):
+            ws = list(re.finditer(r"(\d+)/(\d+) (\d+):(\d+)：(利用者の判断待ち|手動インストール待ち)", c[8]))
+            # いちばん後ろの記録が待ちのときだけ数える（その後に別の時刻の記録＝解いた・進めたがあれば、待ちは終わっている）
+            if ws and not re.search(r"\d+/\d+ \d+:\d+", c[8][ws[-1].end():]):
+                mm = ws[-1]
                 t = dt.datetime(2026 if int(mm[1]) >= 10 else 2027, int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), tzinfo=JST)
                 waits.append(((now - t).total_seconds() / 3600, c[1], mm[5]))
         waits = [w for w in waits if w[0] >= 24]
