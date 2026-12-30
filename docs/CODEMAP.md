@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 846 個・計 184333 行・800 行超 30 個
+ファイル 846 個・計 184344 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -121,18 +121,18 @@
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 113 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
-| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 915 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
+| app/src/main/java/com/androidharness/app/automation/Discovery.kt | 918 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1126 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
 | app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 204 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
-| app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 49 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
+| app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 51 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 212 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
 | app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 652 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |
 | app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt | 88 | フェーズ 8 段階 1（DETERMINISTIC_PLAN.md「現状の照合と方式の決定」）の子 1：知識の内訳を読むだけで集計する。 | object KnowledgeProfile |
-| app/src/main/java/com/androidharness/app/automation/LongGoalStages.kt | 32 | 12/29 利用者「中期目標より上の階層に長期目標があるはず。長期目標から見ると、中期目標を全て完了するとどんな状態になっているのかが提示されていない」 | object LongGoalStages |
+| app/src/main/java/com/androidharness/app/automation/LongGoalStages.kt | 38 | 12/29 利用者「中期目標より上の階層に長期目標があるはず。長期目標から見ると、中期目標を全て完了するとどんな状態になっているのかが提示されていない」 | object LongGoalStages |
 | app/src/main/java/com/androidharness/app/automation/LoopStatusTool.kt | 36 | 自動ループ（タスクの受け取りと結果の書き戻し）を今すぐ 1 回動かし、どうなったかを 1 行で返す。引数なし。 | class LoopStatusTool |
 | app/src/main/java/com/androidharness/app/automation/ModelScout.kt | 416 | 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。 | class ModelScout, class ModelScoutTool |
 | app/src/main/java/com/androidharness/app/automation/NotificationTaps.kt | 23 | 通知を押したときに開く先（12/22：押しても何も起きない通知を出していた。12/19 にも同じ失敗）。 | object NotificationTaps |

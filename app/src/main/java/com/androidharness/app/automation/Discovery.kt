@@ -860,6 +860,9 @@ class Discovery(private val app: HarnessApp) {
                     rejected.any { Learner.similarity(it.title, title) >= 0.6 } -> "重複"
                 (live.map { it.title } + made).any { Learner.similarity(it, title) >= 0.6 } -> "似た作業がある"
                 level == "MID" && (midGoalTitles + made).any { containment(it, title) >= 0.8 } -> "似た中期目標がある"
+                // 12/30 利用者「同じようなタスクを何回も実施していて進んでるのかわからない。これで何がどうなるか分からない」：
+                // 中期目標は「変わること（ハーネス本体・仮想世界・段階の数字のどれがどう変わるか）」と「確かめ方」を書いたものだけ。
+                level == "MID" && !LongGoalStages.statesChange(purpose) -> "何が変わるか（変わること：・確かめ方：）が書かれていない"
                 level == "SHORT" && crowdedFile(candFiles, openFiles) != null ->
                     "同じファイル（${crowdedFile(candFiles, openFiles)}）の未完了の作業が $FILE_OPEN_CAP 件以上ある"
                 else -> null

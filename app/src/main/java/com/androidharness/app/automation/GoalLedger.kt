@@ -31,6 +31,8 @@ object GoalLedger {
                 val checks = kids.filter { it.id.startsWith(Discovery.GOAL_CHECK_PREFIX) }.sortedBy { it.createdAt }
                 add(buildJsonObject {
                     put("id", g.id); put("title", g.title.take(80)); put("state", g.progressState)
+                    // 12/30 利用者「これで何がどうなるか分からない」：目的（変わること・確かめ方）を出す。
+                    put("purpose", g.purpose.orEmpty().take(240))
                     // 12/29 利用者「今日一日で中期目標がどのくらい進んだのか分からない」：完了の時刻が空の中期目標は、完了にした更新の時刻を使う。
                     put("createdAt", g.createdAt)
                     (g.completedAt ?: g.updatedAt.takeIf { g.progressState == DONE })?.let { put("completedAt", it) }

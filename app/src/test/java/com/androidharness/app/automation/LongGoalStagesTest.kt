@@ -16,4 +16,10 @@ class LongGoalStagesTest {
     @Test fun `進行中の段階が無ければ渡さない`() {
         assertNull(LongGoalStages.brief("""{"stages":[{"no":1,"name":"a","state":"b","check":"c","status":"完了"}]}"""))
     }
+
+    @Test fun `中期目標は変わることと確かめ方を書いたものだけ`() {
+        assertTrue(LongGoalStages.statesChange("段階2：確認の失敗を減らす。変わること：Permission denied の失敗が1日45件から10件に減る。確かめ方：verifyFailKinds の件数"))
+        org.junit.Assert.assertFalse(LongGoalStages.statesChange("CSV列合計関数の実装と評価"))
+        org.junit.Assert.assertFalse(LongGoalStages.statesChange("変わること：良くなる。"))
+    }
 }
