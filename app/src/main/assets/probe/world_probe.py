@@ -22,9 +22,9 @@ import subprocess
 import sys
 import time
 
-VERSION = 2
+VERSION = 3
 OUT_DIR = ".harness-probe"
-SKIP = {".git", "__pycache__", OUT_DIR, "node_modules", ".harness-scratch", "data"}
+SKIP = {".git", "__pycache__", OUT_DIR, "self", "self.new", "node_modules", ".harness-scratch", "data"}
 WORLD = re.compile(r"world|sim|resident|agent|town|villag|emotion|relation|personal|memor|need|reward|event|schedul|"
                    r"conversation|dialog|talk|life|weather|season|clock|introspect|reflect|social|npc|住人|住民|世界|感情|関係|会話", re.I)
 NET = re.compile(r"\b(openai|anthropic|requests|urllib|http\.client|httpx|aiohttp|socket|ollama|llama_cpp|transformers|google\.generativeai)\b")

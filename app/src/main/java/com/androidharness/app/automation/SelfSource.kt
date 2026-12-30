@@ -1,0 +1,53 @@
+// 役割：段階 2-1a。ハーネス自身のソース（main の今の版）の写しを、自分の作業場所の self/ に置く。main が変わったときだけ取り直す。
+package com.androidharness.app.automation
+
+import android.content.Context
+import com.androidharness.app.executor.ExecutorFs
+import com.androidharness.app.workspace.WorkspaceManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+
+/**
+ * 12/30 利用者「ハーネスは修正して良い。実行用のアカウントが別にある」・段階 2「自分を直せる」（docs/autonomy/SELF_MODIFY_DESIGN.md）。
+ * 変わること：ハーネスが自分のコードを読める（作業場所の self/）。
+ * ・取るのは判定側のアプリ（アプリに入っている GitHub のアカウント）。実行用アプリはネットにつながらないので、zip を渡して中で展開する。
+ * ・main の版（sha）が前と同じなら取り直さない。6 時間に 1 回まで（force のときは除く）。
+ */
+object SelfSource {
+    const val DIR = "self"
+    private const val GAP_MS = 6 * 60 * 60_000L
+    private const val PREFS = "self_source"
+
+    /** 取り直す時期か。純粋（試験用）。 */
+    fun due(storedSha: String?, remoteSha: String?, lastAt: Long, now: Long, force: Boolean): Boolean =
+        remoteSha != null && remoteSha != storedSha && (force || now - lastAt >= GAP_MS || storedSha == null)
+
+    suspend fun refresh(c: Context, reporter: ResultsReporter, force: Boolean = false, now: Long = System.currentTimeMillis()): String = withContext(Dispatchers.IO) {
+        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!force && now - p.getLong("checkedAt", 0L) < GAP_MS) return@withContext status(c)
+        p.edit().putLong("checkedAt", now).apply()
+        val remote = reporter.mainSha()
+        if (!due(p.getString("sha", null), remote, p.getLong("at", 0L), now, force)) return@withContext status(c)
+        val outcome = runCatching {
+            val ws = (c.applicationContext as com.androidharness.app.HarnessApp).container.workspace
+            val project = ws.projects.first().firstOrNull { it.kind == WorkspaceManager.KIND_EXECUTOR && it.uri == WorkspaceManager.TASK_URI_PREFIX + Discovery.LONG_GOAL_ID }
+            val fs = project?.let { ws.fsFor(it) } as? ExecutorFs ?: return@runCatching "自分の作業場所が見つからない"
+            val zip = reporter.downloadZip(remote!!) ?: return@runCatching "zip を取れなかった（${reporter.lastError?.take(120)}）"
+            fs.resolve(".harness-probe").mkdirs()
+            fs.resolve(".harness-probe/self.zip").writeBytes(zip)
+            fs.resolve(".harness-probe/self_unpack.py").writeText(c.assets.open("probe/self_unpack.py").use { String(it.readBytes(), Charsets.UTF_8) })
+            val r = fs.run("python3 .harness-probe/self_unpack.py .harness-probe/self.zip $remote", fs.commandPath("."), 300)
+            if (r.exitCode != 0) return@runCatching "展開に失敗（${r.exitCode}・${r.rawStderr.takeLast(160)}）"
+            p.edit().putString("sha", remote).putLong("at", now).apply()
+            FeatureUsage.hit("selfSource")
+            "最新（${remote.take(8)}・${zip.size / 1024}KB）"
+        }.getOrElse { "誤り：${it.javaClass.simpleName} ${it.message?.take(100)}" }
+        p.edit().putString("outcome", outcome).apply()
+        outcome
+    }
+
+    fun status(c: Context): String = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { p ->
+        "${p.getString("outcome", "まだ")}${p.getString("sha", null)?.let { "・版 ${it.take(8)}" } ?: ""}"
+    }
+}

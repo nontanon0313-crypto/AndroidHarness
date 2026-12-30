@@ -90,6 +90,8 @@ class ResultsReporter(
             outcome = when (r) { null -> "同じ内容"; true -> "書いた"; false -> "失敗：${lastError?.take(80)}" }
             // 12/29 利用者の決定：仮想世界の実装を端末の中で調べ、報告書だけを置く（6 時間に 1 回）。
             if (r != false) runCatching { WorldProbe.maybeRun(context, ::uploadFile) }
+            // 12/30 段階 2-1a：自分のソースの写しを作業場所の self/ に置く（main が変わったときだけ・6 時間に 1 回まで）。
+            if (r != false) runCatching { SelfSource.refresh(context, this@ResultsReporter) }
             // 12/29 12:32：仮想世界のつなぎ役（世界の要求にモデルで答える）。書き戻しを待たせないよう別に動かす（8 分に 1 回・1 番だけ）。
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch { runCatching { WorldBridge.maybeRun(context) } }
             return r == true
@@ -249,6 +251,7 @@ class ResultsReporter(
                 mark("manualShots")
                 runCatching { put("manualShots", com.androidharness.app.manual.OperatorSession.status(context)) }
                 runCatching { put("worldProbe", WorldProbe.status(context)) }
+                runCatching { put("selfSource", SelfSource.status(context)) }
                 runCatching { put("worldBridge", WorldBridge.status(context)) }
                 // 12/28 17:32 定期点検：始められる作業 30 件で動いている 2 件の違和感は、電池 50% 未満で上限 3 だった（上限の理由の日の回数でしか分からなかった）。
                 // 書き出した時点の同時の上限とその分かれ（Discovery.limitFor・limitReason）を出す（記録だけ）。
@@ -386,6 +389,26 @@ class ResultsReporter(
             if (sha != null) put("sha", sha)
         }
         call(auth, "PUT", "/repos/$REPO/contents/$path", put.toString()) != null
+    }
+
+    /** 12/30 段階 2-1a：main の今の版の印（コミットの sha）。取れなければ null。 */
+    suspend fun mainSha(): String? = withContext(Dispatchers.IO) {
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext null
+        call(auth, "GET", "/repos/$REPO/commits/main", null)?.let { runCatching { Json.parseToJsonElement(it).jsonObject["sha"]?.jsonPrimitive?.contentOrNull }.getOrNull() }
+    }
+
+    /** 12/30 段階 2-1a：指定の版のソースの zip（32MB まで）。取れなければ null。 */
+    suspend fun downloadZip(sha: String): ByteArray? = withContext(Dispatchers.IO) {
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext null
+        runCatching {
+            http.newCall(Request.Builder().url("https://api.github.com/repos/$REPO/zipball/$sha")
+                .header("Authorization", "Bearer $auth").header("X-GitHub-Api-Version", "2022-11-28").get().build()).execute().use { r ->
+                if (!r.isSuccessful) { lastError = "zipball → ${r.code}"; return@use null }
+                val len = r.body?.contentLength() ?: -1
+                if (len > 32L * 1024 * 1024) { lastError = "zipball が大きすぎる（$len）"; return@use null }
+                r.body?.bytes()?.takeIf { it.size <= 32 * 1024 * 1024 }
+            }
+        }.onFailure { lastError = "zipball → ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
     }
 
     /** 結果用のブランチがなければ、main から作る。 */
