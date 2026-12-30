@@ -560,6 +560,8 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.automation.LoopStatusTool(appContext, taskInbox, resultsReporter),
             // 段階 2-1b-3：作業から自分の直しを提案として出す（決まりは判定側が当てる）。
             com.androidharness.app.automation.SelfPatchTool(appContext, resultsReporter),
+            // フェーズ 8 子 3：計算の道具（安全の仕組みのファイルに触れず追加の道具として渡す。12/31）。
+            com.androidharness.app.automation.CalcTool(),
             com.androidharness.app.automation.ModelScoutTool(modelScout),
             // 深い調査・グラフとダッシュボード（12/17）。
             com.androidharness.app.tools.ResearchCollectTool { registry },

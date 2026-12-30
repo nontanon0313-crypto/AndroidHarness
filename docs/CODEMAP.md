@@ -2,13 +2,13 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 850 個・計 184995 行・800 行超 30 個
+ファイル 851 個・計 185059 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
 | app/src/main/java/com/androidharness/app/AgentService.kt | 585 | Pushes the agent's live status for the notification to display. */ | object RuntimeNotifier, fun Context.liveUpdateShortText, fun liveUpdateShortLabel, fun liveUpdateFallbackText, class PendingPrompt, class RunResultNotification … |
 | app/src/main/java/com/androidharness/app/AppRuntimePolicy.kt | 107 | Tracks the whole app, including secondary activities, rather than an individual chat. */ | class AppRuntimeState, class AppRuntimePolicy, object AppNotifications, class BackgroundExecutionDisabled |
-| app/src/main/java/com/androidharness/app/HarnessApp.kt | 860 ⚠ |  | class HarnessApp, class AppContainer |
+| app/src/main/java/com/androidharness/app/HarnessApp.kt | 862 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
 | app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4861 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
@@ -117,6 +117,7 @@
 | app/src/main/java/com/androidharness/app/automation/AutomationRepository.kt | 135 | One occurrence survives worker retries without sending its prompt twice. */ | class AutomationSchedule, class AutomationStatus, class AutomationTask, class AutomationRun, class AutomationHistoryEntry, class AutomationRepository |
 | app/src/main/java/com/androidharness/app/automation/AutomationWorker.kt | 77 |  | class AutomationWorker |
 | app/src/main/java/com/androidharness/app/automation/Bench.kt | 407 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
+| app/src/main/java/com/androidharness/app/automation/CalcTool.kt | 62 | 変わること：作業が shell（python -c・bc など）で計算する代わりに、丸めと単位を明示した計算を使える。 | class CalcTool |
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 112 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 113 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
