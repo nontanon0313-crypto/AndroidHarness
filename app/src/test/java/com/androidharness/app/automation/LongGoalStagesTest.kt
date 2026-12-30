@@ -9,7 +9,8 @@ class LongGoalStagesTest {
     @Test fun `今の段階と次の段階を作業探しに渡す`() {
         val json = File("src/main/assets/product/stages.json").readText()
         val b = LongGoalStages.brief(json)!!
-        assertTrue(b, b.contains("段階 2「正しく速くこなす」"))
+        assertTrue(b, b.contains("段階 2「自分を直せる」"))
+        assertTrue(b, b.contains("2-1 自分のリポジトリを読み"))
         assertTrue(b, b.contains("次の段階 3"))
         assertTrue(b, b.contains("段階2："))
     }

@@ -21,6 +21,10 @@ object LongGoalStages {
         val next = st.firstOrNull { (it["no"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0) == (s(cur, "no").toIntOrNull() ?: 0) + 1 }
         buildString {
             append("# 長期目標までの今の段階\n段階 ${s(cur, "no")}「${s(cur, "name")}」：終わったときの状態＝${s(cur, "state")}。確かめ方＝${s(cur, "check")}。\n")
+            cur["items"]?.jsonArray?.map { it.jsonObject }?.takeIf { it.isNotEmpty() }?.let { items ->
+                append("この段階の作業（中期目標はこのどれかの「変わること」を進めるものだけ。purpose に作業の番号を書く）：\n")
+                items.forEach { append("- ${s(it, "id")} ${s(it, "name")}：変わること＝${s(it, "change")}（目安 ${s(it, "target")}）\n") }
+            }
             next?.let { append("次の段階 ${s(it, "no")}「${s(it, "name")}」：${s(it, "state")}。\n") }
             append("新しい中期目標（level=MID）は、今の段階の「終わったときの状態」に近づけるものだけにする。purpose は次の形で書く（無いものは受け付けない）：\n" +
                 "  段階${s(cur, "no")}：（1 文）。変わること：（ハーネス本体・仮想世界・段階の数字のどれが、どう変わるか）。確かめ方：（どの数字・記録で確かめるか）。\n" +
