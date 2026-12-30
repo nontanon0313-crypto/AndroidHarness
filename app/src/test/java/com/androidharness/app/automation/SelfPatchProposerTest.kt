@@ -51,4 +51,18 @@ class SelfPatchProposerTest {
         assertEquals("https://example/pr/1", ok.url)
         assertEquals(5, calls.size)
     }
+
+    @Test fun `自分を直す作業と提案の数をまとめる`() {
+        val log = listOf(
+            "12/30 22:58 trial-2 提案を出した（1 ファイル・4 行） https://x/pull/2",
+            "12/30 22:57 trial-2 self/ の写しが壊れていた（ファイル 2 個）ので取り直した",
+            "12/30 20:00 t 断った：安全の仕組みのファイル／大きすぎる",
+        )
+        val o = SelfPatchProposer.summary(listOf("完了", "未着手", "完了"), log)
+        assertEquals("3 件（完了 2・未着手 1）", o["tasks"].toString().trim('"'))
+        assertEquals("1", o["proposed"].toString())
+        assertEquals("2", o["refused"].toString())
+        assertTrue(o["reasons"].toString(), o["reasons"].toString().contains("安全の仕組みのファイル:1"))
+        assertTrue(o["reasons"].toString(), o["reasons"].toString().contains("self/ の写しが壊れていた:1"))
+    }
 }

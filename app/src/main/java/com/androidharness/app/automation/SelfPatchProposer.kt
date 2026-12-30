@@ -97,5 +97,27 @@ object SelfPatchProposer {
         p.edit().putString("log", log.joinToString("\n")).apply()
     }
 
+    /**
+     * 段階 2-1c-3a：作業探しから提案までのどこで止まったかを latest.json の selfPatch に出す（記録だけ）。
+     * states は自分を直す作業（目的が [自分の直し] で始まる）の進み具合、log は record が残した最近 20 件。純粋（試験用）。
+     */
+    fun summary(states: List<String>, log: List<String>): kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.buildJsonObject {
+        val by = states.groupingBy { it }.eachCount()
+        put("tasks", "${states.size} 件" + if (by.isEmpty()) "" else "（" + by.entries.sortedByDescending { it.value }.joinToString("・") { "${it.key} ${it.value}" } + "）")
+        val proposed = log.count { "提案を出した" in it }
+        put("proposed", proposed)
+        put("refused", log.size - proposed)
+        val reasons = log.filter { "提案を出した" !in it }.map { reasonOf(it) }.groupingBy { it }.eachCount()
+        put("reasons", reasons.entries.sortedByDescending { it.value }.take(5).joinToString(" ") { "${it.key}:${it.value}" })
+        put("log", kotlinx.serialization.json.JsonArray(log.take(10).map { kotlinx.serialization.json.JsonPrimitive(it.take(200)) }))
+    }
+
+    /** 記録の行（「MM/dd HH:mm id 文」）から断りの理由の種類を取り出す（「断った：」の後か、文の先頭 24 文字）。純粋（試験用）。 */
+    fun reasonOf(line: String): String {
+        val msg = line.split(' ', limit = 4).getOrElse(3) { line }
+        val r = msg.substringAfter("断った：", msg).substringBefore("／").substringBefore("（")
+        return r.take(24).trim()
+    }
+
     fun log(c: Context): List<String> = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("log", "").orEmpty().lines().filter { it.isNotBlank() }
 }

@@ -262,6 +262,12 @@ class ResultsReporter(
                 runCatching { put("manualShots", com.androidharness.app.manual.OperatorSession.status(context)) }
                 runCatching { put("worldProbe", WorldProbe.status(context)) }
                 runCatching { put("selfSource", SelfSource.status(context)) }
+                // 段階 2-1c-3a：自分を直す作業の数と、提案の出た・断られた数・理由（どこで止まったかを見る・記録だけ）。
+                runCatching {
+                    val self = (dao.getAllWorkTasks() + dao.recentFinishedTasks(500)).distinctBy { it.id }
+                        .filter { it.purpose?.startsWith(SelfPatchTool.MARKER) == true }
+                    put("selfPatch", SelfPatchProposer.summary(self.map { it.progressState }, SelfPatchProposer.log(context)))
+                }
                 runCatching { put("worldBridge", WorldBridge.status(context)) }
                 // 12/28 17:32 定期点検：始められる作業 30 件で動いている 2 件の違和感は、電池 50% 未満で上限 3 だった（上限の理由の日の回数でしか分からなかった）。
                 // 書き出した時点の同時の上限とその分かれ（Discovery.limitFor・limitReason）を出す（記録だけ）。
