@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - モデルの休み（ModelCooldown）は理由をモデルごとに持ち、書き戻し（ResultsReporter）の cooling に「（理由：〜）」で出す。見回り（Housekeeping）が長い休みを試し直し（ModelScout）、作業の実行（AgentEngine）は直らない失敗の理由を休みに渡す | 実装済み | 12/31
   - 実行の中心 AgentEngine は、目的が [自分の直し] で始まる作業にだけ軽量モードでも propose_self_patch を渡す（他の作業の道具の説明は増やさない） | 実装済み | 12/30 21:32 段階 2-1c-1。端末確認待ち
   - 説明書の画面を撮る操作者（manual/：OperatorRole・OperatorSession・ScreenCapture）と、latest.json 以外のファイルを harness-results に置く uploadFile | 実装済み | 12/29。端末確認待ち
   - 作業探し（Discovery）は、進めている中期目標が無くなると次の中期目標を求め、求めた中期目標は言葉で自己改善に落とさない | 実装済み | 12/28 15:32・19:32。詳しくは「開発の最終目標と目標の階層」

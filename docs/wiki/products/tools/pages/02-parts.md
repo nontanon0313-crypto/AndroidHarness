@@ -29,11 +29,29 @@ features:
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| __init__.py | （説明なし） |
 | approve_pr.py | ai/approve_pr.py: PR差分を解析し、safety_checker.is_safeで承認判定を行うモジュール |
+| diff_parser.py | Unified diff parser for the safety engine. |
+| edge_case_diffs.json | （説明なし） |
 | gate_readme.md | 門番（ゲート）の使い方説明書 |
+| judge_metrics.py | 誤判定集計ツール。 |
 | regex_negative_generator.py | 正規表現の正例から自動的に負例（マッチしない文字列）を生成する部品 |
 | safety_checker.py | ai/safety_checker.py: diffのファイルリストを受け取り、安全かどうかを判定するモジュール |
+| safety_config.py | 設定ファイル読み込みモジュール: YAML 設定ファイルを開いて protected_paths と allowed_paths を辞書で返す |
+| safety_config.yaml | （説明なし） |
+| safety_engine.py | ai/safety_engine.py: 安全評価エンジン。差分と安全ルールから is_safe で判定し、判定ログを記録する。 |
+| safety_integration_memo.md | ai/safety_integration_memo.md: プルリクエスト作成前に差分の安全判定を挟む手順書 |
 | safety_patterns_memo.txt | 安全・危険変更パターン設計メモ |
+| safety_rules.json | （説明なし） |
+| safety_rules_memo.md | 安全ルール一覧の設計メモ |
+| test_labels.json | （説明なし） |
+| test_results.json | （説明なし） |
+
+#### ai/safety
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| __init__.py | （説明なし） |
+| rule_loader.py | 安全ルール設定ファイルの読み込み・検査を行うモジュール |
 
 #### ai/test_pr_cases
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -382,7 +400,6 @@ features:
 | README_backup.md | このファイルの役割: バックアップシステム（backup_state / restore_state / backup_cli）の導入ガイド |
 | README_gate.md | 門番（ci_check.py）の使い方説明書 |
 | README_improvement_template.md | README Improvement Template |
-| _archive_ai.tar | （説明なし） |
 | acceptance.md | 中期目標 受け入れ条件リスト（仮想世界の時間軸と住人データ） |
 | acceptance_gate.md | 門番最終受け入れ確認チェックリスト |
 | acceptance_run.sh | 役割: サンプル作業一式の検証を連続実行（ci_check → gate_stats → gate_report） |
@@ -575,6 +592,7 @@ features:
 | cp_summary.py | チェックポイントの進捗状況を要約する関数 |
 | cp_time.py | 役割: 保存・読み込み時刻をISO形式＋単調時計で記録し、経過秒を計算する小さなユーティリティ。 |
 | create_data_dir.py | （説明なし） |
+| create_labels.py | 境界ケース差分データに対する正解ラベルを生成して labels.json に書き出すスクリプト |
 | create_log.sh | 失敗ログ用ディレクトリの作成（存在しない場合のみ） |
 | created.txt | （説明なし） |
 | criteria_outline.md | 評価基準書アウトライン |
@@ -638,6 +656,7 @@ features:
 | diagnosis_log.txt | （説明なし） |
 | diagnosis_metrics.json | （説明なし） |
 | diagnosis_report.json | （説明なし） |
+| diff_size_guard.py | 差分サイズ上限ガード。 |
 | diff_utils.py | self-diagnosis ログの差分を可視化し、変更行を抽出するユーティリティ. |
 | difflib_learning.md | difflib 学習メモ |
 | discover_frameworks.py | Role: search GitHub for top self-improvement and AutoML frameworks and save name/stars/language/lice |
@@ -718,20 +737,5 @@ features:
 | failed_log.csv | （説明なし） |
 | failed_log.py | 定期評価の1回目不合格をCSVに記録する（難度・失敗理由付き） |
 | failure-template.txt | （説明なし） |
-| failure_analysis_report.md | 初回合格率低下因子の分析レポート |
-| failure_categories.json | （説明なし） |
-| failure_categorizer.py | 役割: unittest discovery(ファイル別実行)で失敗を取得し、import/error/assert/runtime に分類して categorization_log.txt に集計す |
-| failure_cause_log.txt | （説明なし） |
-| failure_causes_memo.md | 失敗作業の原因分析メモ |
-| failure_event_format.md | 役割: failures.jsonl 風記録に書く項目と意味の定義（後続の分類・集計スクリプトが共通フォーマットで読めるようにする）。 |
-| failure_format_sample.json | （説明なし） |
-| failure_log.txt | （説明なし） |
-| failure_log_classifier.py | 役割: 失敗ログファイルを読み込み、エラーの種類ごとに分類して集計結果を出力する |
-| failure_memo.txt | （説明なし） |
-| failure_pattern_summary.py | 役割: 失敗記録を失敗理由ごとに集計し、多い不合格を見える化する |
-| failure_patterns.md | 失敗パターンと軽減策のメモ |
-| failure_patterns_minimal.json | （説明なし） |
-| failure_summary.txt | 失敗作業の自動要約（作成日: 2026-12-28 JST） |
-| failure_type_table.py | 失敗記録から失敗種類ごとの件数表を Markdown で出力する |
 
 先頭に説明の無いファイルが 181 件あります（役割が分からないもの）。

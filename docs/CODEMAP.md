@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 850 個・計 184932 行・800 行超 30 個
+ファイル 850 個・計 184969 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -134,7 +134,7 @@
 | app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt | 88 | フェーズ 8 段階 1（DETERMINISTIC_PLAN.md「現状の照合と方式の決定」）の子 1：知識の内訳を読むだけで集計する。 | object KnowledgeProfile |
 | app/src/main/java/com/androidharness/app/automation/LongGoalStages.kt | 55 | 12/29 利用者「中期目標より上の階層に長期目標があるはず。長期目標から見ると、中期目標を全て完了するとどんな状態になっているのかが提示されていない」 | object LongGoalStages |
 | app/src/main/java/com/androidharness/app/automation/LoopStatusTool.kt | 36 | 自動ループ（タスクの受け取りと結果の書き戻し）を今すぐ 1 回動かし、どうなったかを 1 行で返す。引数なし。 | class LoopStatusTool |
-| app/src/main/java/com/androidharness/app/automation/ModelScout.kt | 442 | 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。 | class ModelScout, class ModelScoutTool |
+| app/src/main/java/com/androidharness/app/automation/ModelScout.kt | 449 | 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。 | class ModelScout, class ModelScoutTool |
 | app/src/main/java/com/androidharness/app/automation/NotificationTaps.kt | 23 | 通知を押したときに開く先（12/22：押しても何も起きない通知を出していた。12/19 にも同じ失敗）。 | object NotificationTaps |
 | app/src/main/java/com/androidharness/app/automation/Predictor.kt | 253 | 次の課題 A（将来予測）・K（予測の評価）の基盤。決まった計算だけで行い、モデルは呼ばない。 | object Predictor |
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
@@ -144,7 +144,7 @@
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
-| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 397 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
+| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 413 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
 | app/src/main/java/com/androidharness/app/automation/SelfModel.kt | 199 | 次世代 B：経験の記録と自己モデル。 | class ExperienceRecorder, object SelfModel |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchProposer.kt | 124 | 12/30 利用者の確認：直しは実行用アプリ（隔離・ネットなし・トークンなし）で作り、提案は判定側が今アプリに入っているトークンで出す。 | object SelfPatchProposer |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchRules.kt | 82 | 12/30 利用者「ハーネスは修正して良い」・設計 docs/autonomy/SELF_MODIFY_DESIGN.md の「門番」と「決まり」。 | object SelfPatchRules |
@@ -358,7 +358,7 @@
 | app/src/main/java/com/androidharness/app/llm/Llm.kt | 331 | Local servers (Ollama, LM Studio, llama.cpp) need no key, and an empty | class ProviderType, fun ProviderConfig.effectiveApiKey, class ProviderConfig, class ToolSchema, class RequestOptions, interface StreamEvent … |
 | app/src/main/java/com/androidharness/app/llm/ModelCapabilities.kt | 40 | A badge is presentation metadata, never a runtime permission or a promise of working tools. */ | class ModelCapabilities |
 | app/src/main/java/com/androidharness/app/llm/ModelCatalog.kt | 241 | One entry of a provider's model catalog. [reasoning] is a tri-state: | class ModelEntry, fun reasoningCapable, fun visionCapable, object ModelCatalog |
-| app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt | 297 | 使用量の上限などに当たったモデルを、しばらく休ませる（12/16 利用者の決定：1 つが上限なら次へ、無料分を使い回して止まらない）。 | object ModelCooldown |
+| app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt | 311 | 使用量の上限などに当たったモデルを、しばらく休ませる（12/16 利用者の決定：1 つが上限なら次へ、無料分を使い回して止まらない）。 | object ModelCooldown |
 | app/src/main/java/com/androidharness/app/llm/ModelPrices.kt | 160 | Rough list prices ($ per 1M tokens) for common model families, backed by models.dev. */ | object ModelPrices |
 | app/src/main/java/com/androidharness/app/llm/ModelReasoning.kt | 20 | A family-name hint is not a capability reported by this provider. */ | class ModelReasoning |
 | app/src/main/java/com/androidharness/app/llm/ModelsDev.kt | 404 | The models.dev community catalog (https://models.dev, the same feed | object ModelsDev |

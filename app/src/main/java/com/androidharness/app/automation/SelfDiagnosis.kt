@@ -55,12 +55,26 @@ class SelfDiagnosis(private val app: HarnessApp) {
                 t.sessionId?.let { sid -> app.container.runManager.controls.flow(sid).value.provider }
                     ?.let { cfg -> runCatching { com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) }.getOrDefault(false) } == true
             }
+            // 12/31 E-1b：実行が動いていない「進行中」が何を待っているかを数える（12/31 途中 進行中 15.9 に対し動いている 4.3・休み中 0.8。残りの 1 割強が不明）。
+            val idle = running.filter { t -> runCatching { !app.container.runManager.isRunning(t.sessionId) }.getOrDefault(false) }.groupingBy { t ->
+                when {
+                    t.sessionId == null -> "会話なし"
+                    runCatching { app.container.runManager.hasPendingFollowUp(t.sessionId ?: "") }.getOrDefault(false) -> "確認・後続の実行中"
+                    (t.retryAfter ?: 0L) > now -> "再開の時刻待ち"
+                    t.runState == "running" -> "実行中の印だけ"
+                    else -> "印なし"
+                }
+            }.eachCount()
+            val ed = p.edit()
+            idle.forEach { (k, v) -> ed.putLong("conc_idle_${day}_$k", p.getLong("conc_idle_${day}_$k", 0L) + v) }
+            ed.apply()
+            val idleNote = idle.entries.sortedByDescending { it.value }.joinToString(" ") { "${it.key} ${it.value}" }.let { if (it.isEmpty()) "" else "（動いていない内訳 $it）" }
             p.edit().putLong("conc_live_sum_$day", p.getLong("conc_live_sum_$day", 0L) + live)
                 .putLong("conc_cool_sum_$day", p.getLong("conc_cool_sum_$day", 0L) + cooled)
                 // 12/31 03:32 E-1a：版を入れる前の見回りも n に入って平均が薄まっていた（0.2）ので、数えた回を別に持つ。
                 .putLong("conc_live_n_$day", p.getLong("conc_live_n_$day", 0L) + 1)
                 // 日の平均を待たずに毎時の点検で読めるよう、直近の見回りの値も残す（時刻・進行中・実行が動いている・モデルが休み中）。
-                .putString("conc_last", "${java.text.SimpleDateFormat("HH:mm", java.util.Locale.JAPAN).format(java.util.Date(now))} 進行中 ${running.size}・実行が動いている $live・モデルが休み中 $cooled").apply()
+                .putString("conc_last", "${java.text.SimpleDateFormat("HH:mm", java.util.Locale.JAPAN).format(java.util.Date(now))} 進行中 ${running.size}・実行が動いている $live・モデルが休み中 $cooled$idleNote").apply()
             p.edit().putLong("conc_n_$day", p.getLong("conc_n_$day", 0L) + 1)
                 .putLong("conc_sum_$day", p.getLong("conc_sum_$day", 0L) + running.size)
                 .putLong("prov_sum_$day", p.getLong("prov_sum_$day", 0L) + providers.size)
@@ -266,6 +280,8 @@ class SelfDiagnosis(private val app: HarnessApp) {
             val liveN = p.getLong("conc_live_n_$day", 0L).takeIf { it > 0 } ?: n
             val liveNote = if (liveN > 0 && p.contains("conc_live_sum_$day"))
                 "（実行が動いている ${"%.1f".format(p.getLong("conc_live_sum_$day", 0L).toDouble() / liveN)}・モデルが休み中 ${"%.1f".format(p.getLong("conc_cool_sum_$day", 0L).toDouble() / liveN)}・数えた回 $liveN" +
+                    p.all.keys.filter { it.startsWith("conc_idle_${day}_") }.map { it.removePrefix("conc_idle_${day}_") to p.getLong(it, 0L) }
+                        .sortedByDescending { it.second }.joinToString(" ") { "${it.first} ${"%.1f".format(it.second.toDouble() / liveN)}" }.let { if (it.isEmpty()) "" else "・動いていない内訳 平均 $it" } +
                     (p.getString("conc_last", null)?.takeIf { day == byDay.keys.maxOrNull() }?.let { "・直近の見回り $it" } ?: "") + "）" else ""
             val (own, given) = es.partition { EfficiencyBreakdown.isOwn(it.taskId) }
             "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}$liveNote・" +

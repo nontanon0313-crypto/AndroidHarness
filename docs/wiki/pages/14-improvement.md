@@ -8,6 +8,7 @@ docs: [docs/autonomy/DESIGN_A_LOOP.md]
 related: [guardrails, build, evaluation]
 taskMatch: [自己診断, 振り返り, 改善]
 features:
+  - 15 分ごとの見回りで、実行が動いていない「進行中」の作業が何を待っているか（会話なし・確認・後続の実行中・再開の時刻待ち・実行中の印だけ・印なし）を数え、efficiency の「動いていない内訳」に日の平均と直近の見回りの値を出す | 実装済み | 12/31 先に効率 E-1b・SelfDiagnosis（記録だけ）
   - 見回りで異常（止まり・失敗の増加など）を見つけ、自己診断の作業を作る | 検証済み | selfdiag-
   - 毎日の振り返り（記憶の道筋の成績・しきい値の調整）と、振り返りの作業 | 検証済み | selfcheck-
   - ハーネス自身のコードの変更：安全に関わる部分は利用者の手動インストール | 実装済み | SAFETY_PATHS

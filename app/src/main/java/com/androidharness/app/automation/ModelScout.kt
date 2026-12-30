@@ -347,6 +347,13 @@ class ModelScout(
             val m = k.substringAfter('|')
             val p = runCatching { probe(cfg, key, m) }.getOrNull() ?: continue
             com.androidharness.app.automation.FeatureUsage.hit("benchRechecked")
+            // 12/31：試し直した結果で接続の確かめの記録（results）も今の値にする。12/23 の OK のまま残ると、試し直して使えなかった
+            // モデルも「OK なのに長く休ませている」と見え続ける。使えなかったら、その理由を休ませた理由に書く。
+            runCatching {
+                val rest = lastResults().filterNot { it.providerId == p.providerId && it.model == p.model }
+                prefs().edit().putString("results", json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Probe.serializer()), rest + p)).apply()
+            }
+            if (!p.ok) com.androidharness.app.llm.ModelCooldown.noteReason(cfg.id, m, "試し直しても使えない：" + p.error.orEmpty())
             if (p.ok && !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, m)) released++
         }
         released

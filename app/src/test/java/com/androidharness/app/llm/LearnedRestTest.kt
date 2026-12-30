@@ -47,3 +47,11 @@ class WrongBenchTest {
     @Test fun dailyResetIsKept() = org.junit.Assert.assertFalse(ModelCooldown.wrongBench(now + 20 * h, "", now))
     @Test fun paidIsKept() = org.junit.Assert.assertFalse(ModelCooldown.wrongBench(now + 700 * h, "直らない失敗：requires more credits", now))
 }
+
+class ShortReasonTest {
+    @Test fun jsonMessageIsKept() {
+        val r = ModelCooldown.shortReason("使えない失敗：HTTP 400: {\n   \"error\": {\n     \"code\": 400,\n     \"message\": \"Requests ending with a model turn are not supported\"")
+        assertEquals("使えない失敗：HTTP 400：Requests ending with a model turn are not supported", r)
+    }
+    @Test fun plainIsFlattened() = assertEquals("上限 a b", ModelCooldown.shortReason("上限\n a\tb"))
+}

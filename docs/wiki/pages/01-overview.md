@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/jav
 docs: [README.md, docs/autonomy/PROJECT_STATE.md]
 related: [goal, architecture, tasks, guardrails, evaluation]
 features:
+  - 15 分ごとの見回り（Housekeeping）は、1 日の上限の戻りより長く休ませたモデルを 1 日 1 回・1 回に 3 個まで試し直し、使えたら休みを解く | 実装済み | 12/31 ModelScout.recheckBenched（詳しくは models のページ）
   - 判定用アプリ（本体）と、作業を実行する分離されたアプリ（実行用 3 つ・確認用 1 つ）の構成 | 検証済み | 端末で毎日動作
   - 作業を自分で見つけ、実行し、確認し、記録する繰り返し | 検証済み | 12/19〜 端末で連続稼働
   - 結果を GitHub に書き戻し、このサイトで見る | 検証済み | results/latest.json

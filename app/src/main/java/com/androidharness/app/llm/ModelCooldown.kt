@@ -27,9 +27,23 @@ object ModelCooldown {
     private val why = ConcurrentHashMap<String, String>()
     fun reasonOf(k: String): String = why[k].orEmpty()
 
+    /** 休ませたままの理由を書き足す（試し直しても使えなかった等。理由の記録の無い古い休みを書き戻しで見分けるため）。12/31。 */
+    fun noteReason(providerId: String, model: String, reason: String) {
+        loadOnce(); if (reason.isBlank()) return
+        why[key(providerId, model)] = shortReason(reason); persistWhy()
+    }
+
+    /** 理由を 90 字に縮める。誤りの JSON は空白を詰め、"message" の中身を先に置く（12/31：Gemini の 400 が「"message": "Requests end」で切れて原因が読めなかった）。 */
+    internal fun shortReason(reason: String): String {
+        val flat = reason.replace(Regex("\\s+"), " ").trim()
+        val msg = Regex("\"message\"\\s*:\\s*\"([^\"]+)").find(flat)?.groupValues?.get(1)
+        val head = Regex("^(.*?)(HTTP \\d{3})").find(flat)?.let { it.groupValues[1] + it.groupValues[2] }
+        return (if (msg != null) listOfNotNull(head, msg).joinToString("：") else flat).take(90)
+    }
+
     fun cool(providerId: String, model: String, ms: Long, reason: String = "") {
         val k = key(providerId, model); val now0 = System.currentTimeMillis()
-        if (reason.isNotBlank()) { why[k] = reason.replace('\n', ' ').replace('\t', ' ').take(90); persistWhy() }
+        if (reason.isNotBlank()) { why[k] = shortReason(reason); persistWhy() }
         // 12/23：上限の窓が誤りの中身から分からない提供元（5 時間・1 週間など）でも余らせず・無駄に呼び過ぎないよう、
         // 休みが明けて 15 分以内にまた上限なら、前回の 2 倍休ませる（24 時間まで）。
         val prevEnd = until[k] ?: 0L
