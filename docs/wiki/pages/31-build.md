@@ -13,6 +13,7 @@ features:
   - 仕様サイトはハーネス本体（wiki/）と、ハーネスが作ったもの（wiki/products/<名前>/：仮想世界・道具）の別のサイトに分けて作り、各サイトの目次の上に互いのリンクを置く | 実装済み | 12/29 build_wiki.py・build_products.py
   - インストールは急ぎ・効率化・その他の 3 段（[急ぎ]＝すぐ、[効率]＝作業が 2 件以下か最長 1 時間、その他＝2 件以下か最長 3 時間）。試験や説明書だけの違いは入れない | 実装済み | 12/27 CiBuildResultTool.installDecision
   - ソースの地図（docs/CODEMAP.md）を変更のたびに作り直す・週 1 回大きいファイルを分ける | 実装済み | 12/27 build_codemap.py
+  - 仕様サイトを作るときに、予定表の履歴から当初・実績・残り・予測・超過の集計（effort.json）も作り、進捗ページの工数の欄に渡す | 実装済み | 12/31 build_wiki.py・build_effort.py
   - 仕様サイトを作るときに docs/autonomy/CAPABILITIES.md から wiki/capabilities.json を作る（進捗ページの「新しくできるようになったこと」の元） | 実装済み | 12/29
   - 仕様サイトを作るときに docs/product と段階の JSON を wiki/product/ に写す（完成像のページの元） | 実装済み | 12/29
 ---
