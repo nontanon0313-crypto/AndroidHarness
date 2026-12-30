@@ -140,9 +140,10 @@ class TaskInbox(
         /**
          * 道具の名前では表せない、この版でできること。タスクの "requiresTools" に書ける。
          * verify-copies-git：確認用アプリへの写しに .git も含める（12/14）。
+         * self-copy-restore：自分の直しの道具が壊れた self/ の写しを元の版の zip から取り直す（12/30 段階 2-1b-4）。
          */
         val CAPABILITIES = setOf("verify-copies-git", "report-children", "per-task-workspace", "plan-approval",
-            "auto-review", "research", "dashboard", "supervision", "report-models", "experience", "learning", "learning-v2", "learning-v3", "learning-v4", "learning-v5", "memory-m2", "memory-m2b", "memory-m5", "inbox-kind")
+            "auto-review", "research", "dashboard", "supervision", "report-models", "experience", "learning", "learning-v2", "learning-v3", "learning-v4", "learning-v5", "memory-m2", "memory-m2b", "memory-m5", "inbox-kind", "self-copy-restore")
         const val KEY_IDS = "ids"
         /** 受け取り口で書ける種類（長期目標は利用者が決めるので書けない）。 */
         val KINDS = setOf("GOAL_MID", "TASK", "LEARNING", "IMPROVEMENT")

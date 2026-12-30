@@ -30,7 +30,8 @@
    "metric": "min_since_last_start_with_ready",
    "op": ">=",
    "threshold": 15,
-   "unit": "分"
+   "unit": "分",
+   "reason": "12/30 19:32：18:28 に始めた後、18:45 の再開の判定は同時に動かす上限に達して止めていた（resumeLimitReached 最後 18:45）のに 18 分で出た誤検知。上限で止めた判定が最後に始めた時刻より後・書き戻しの 10 分以内にあれば数えない（anomalies.py）"
   },
   {
    "id": "no_start_long",

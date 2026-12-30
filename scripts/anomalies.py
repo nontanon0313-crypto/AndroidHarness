@@ -117,6 +117,12 @@ def metrics(latest, items, causes, now):
     last = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("resumeStarted", "")) or [None, ""])[1], now)
     ref = max([gen] + [t for t in (md((re.search(r"最後 (\d+/\d+ \d+:\d+)", v) or [None, ""])[1], now) for v in fu.values()) if t and t <= now])
     m["min_since_last_start_with_ready"] = round((ref - last).total_seconds() / 60) if (last and ready > 0) else None
+    # 12/30 19:32：18:28 に始めた後、18:45 の再開の判定は同時に動かす上限に達して止めていた（resumeLimitReached 最後 18:45）。
+    # 上限まで動いているときは「始められる作業」ではないので数えない（上限の取り残しは low_running・進行中の取り残しの見回りで見る）。
+    lim = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("resumeLimitReached", "")) or [None, ""])[1], now)
+    if m["min_since_last_start_with_ready"] is not None and lim and last and lim > last and (ref - lim).total_seconds() <= 10 * 60:
+        detail["no_start_limit_bound"] = f"再開の判定が上限で止めた最後 {lim:%H:%M}"
+        m["min_since_last_start_with_ready"] = None
     # 12/30 00:32：定期評価の多モデルの回（48 問）が snapshot（00:29）の後の 00:31 に作られ、queue だけに入って誤検知。
     # 作成が書き戻しの時刻から 10 分以内（後を含む）の定期評価の回の問題は、始められる作業から外す。
     for b in latest.get("bench") or []:
@@ -177,7 +183,11 @@ def metrics(latest, items, causes, now):
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
     kinds += [x.get("reason", "") for x in (w.get("outcome") or {}).get("failReasons") or []]
-    kinds += [x.get("kind", "") for x in (w.get("outcome") or {}).get("verifyFailKinds") or []]
+    # 12/30 19:32：確認の出力の切れ端（「1件 / 合格率: 50.0% …」）が「その他」に数えられていた。例が全部切れ端なら、
+    # 端末の版が Evaluation.kt の直し（記録の切り分けの誤り）を持つ前でも登録簿の「記録の切り分けの誤り」に当てる。
+    frag = re.compile(r"^\d+ ?件 / 合格率")
+    kinds += [("記録の切り分けの誤り" if x.get("kind") == "その他" and x.get("examples") and all(frag.match(e or "") for e in x["examples"]) else x.get("kind", ""))
+              for x in (w.get("outcome") or {}).get("verifyFailKinds") or []]
     keys = [k.strip().lower() for c in causes for k in c.split("、") if k.strip()]
     un = sorted({k for k in kinds if k and not any(x in k.lower() for x in keys)})
     m["unregistered_kinds"] = len(un); detail["unregistered"] = un[:10]
