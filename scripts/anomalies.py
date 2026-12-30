@@ -379,6 +379,13 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 12/31 06:50：知識を渡した作業の初回合格が、渡さない対照群より低い（3 日 45.8% 対 50.7%）のを検知していなかった（記録は前からあった）。
+    mem = (((latest.get("evaluation") or {}).get("windows") or {}).get("3d") or {}).get("memory") or {}
+    w, c = mem.get("firstPassWithMemory") or {}, mem.get("firstPassControl") or {}
+    if (w.get("n") or 0) >= 100 and (c.get("n") or 0) >= 100 and w.get("v") is not None and c.get("v") is not None:
+        m["memory_gap_pt"] = round(c["v"] - w["v"], 1)
+        detail["memory_gap_why"] = f"3 日の初回合格：知識を渡した {w['v']}%（{w['n']} 件）・渡さない対照群 {c['v']}%（{c['n']} 件）"
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
