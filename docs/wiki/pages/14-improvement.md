@@ -3,7 +3,7 @@ id: improvement
 title: 自己改善
 category: 自律エージェント
 order: 14
-files: [app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt]
+files: [app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, app/src/main/java/com/androidharness/app/automation/SelfPatchTool.kt]
 docs: [docs/autonomy/DESIGN_A_LOOP.md]
 related: [guardrails, build, evaluation]
 taskMatch: [自己診断, 振り返り, 改善]
@@ -23,6 +23,7 @@ features:
   - 段階 2-1a：自分のソース（main の今の版）の写しを、自分の作業場所の self/ に置く。判定側のアプリが zip を取り、実行用アプリの中で展開する。main が変わったときだけ・6 時間に 1 回まで。self/.harness-self.json に元の版を書く | 実装済み | 12/30。SelfSource
   - 段階 2-1b：自分の直し（差分）を出す前に、AI を使わない決まりで断る。安全の仕組み（SAFETY_PATHS）・測る仕組み（問題集・評価・書き戻し・違和感の規則・段階の正本・門番自身）に触れる、300 行か 10 ファイルを越える、提案の本文に「変わること」「確かめ方」が無い、のどれかで断る。決まりは本体にだけあり、作業からは変えられない | 一部 | 12/30。SelfPatchRules（判定だけ。直しを出す道具からはまだ呼ばない）
   - 段階 2-1b-2：実行用アプリが self/ と元の版の zip（self-base.zip）を比べて差分を作り（self_diff.py・ネットなし）、判定側が決まりに当て、送るファイルが差分のファイルと一致するときだけ、今のトークンで self-patch/<印> の枝に 1 コミット入れて提案（プルリクエスト）を出す。断った・出した結果は 20 件まで残す | 一部 | 12/30。SelfPatchProposer（作業から呼ぶ道具は 2-1b-3）
+  - 段階 2-1b-3：作業から呼ぶ道具 propose_self_patch（id・題名・本文）。差分は実行用アプリで作り、判定側は元の版の zip と今の self/ の行数で差分と中身の食い違い（差分を小さく見せた書き換え）を断ってから、決まりを当てて提案を出す。main には入れない。軽量モードの道具の一覧には入れず、自分を直す作業（2-1c）にだけ渡す | 一部 | 12/30。SelfPatchTool（端末での動きは未確認）
 ---
 ## 自己改善の流れ
 

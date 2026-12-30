@@ -30,9 +30,7 @@ object SelfSource {
         val remote = reporter.mainSha()
         if (!due(p.getString("sha", null), remote, p.getLong("at", 0L), now, force)) return@withContext status(c)
         val outcome = runCatching {
-            val ws = (c.applicationContext as com.androidharness.app.HarnessApp).container.workspace
-            val project = ws.projects.first().firstOrNull { it.kind == WorkspaceManager.KIND_EXECUTOR && it.uri == WorkspaceManager.TASK_URI_PREFIX + Discovery.LONG_GOAL_ID }
-            val fs = project?.let { ws.fsFor(it) } as? ExecutorFs ?: return@runCatching "自分の作業場所が見つからない"
+            val fs = workspace(c) ?: return@runCatching "自分の作業場所が見つからない"
             val zip = reporter.downloadZip(remote!!) ?: return@runCatching "zip を取れなかった（${reporter.lastError?.take(120)}）"
             fs.resolve(".harness-probe").mkdirs()
             fs.resolve(".harness-probe/self.zip").writeBytes(zip)
@@ -45,6 +43,13 @@ object SelfSource {
         }.getOrElse { "誤り：${it.javaClass.simpleName} ${it.message?.take(100)}" }
         p.edit().putString("outcome", outcome).apply()
         outcome
+    }
+
+    /** 写しを置く自分の作業場所（長期目標の隔離作業場所）。無ければ null。 */
+    suspend fun workspace(c: Context): ExecutorFs? {
+        val ws = (c.applicationContext as com.androidharness.app.HarnessApp).container.workspace
+        val project = ws.projects.first().firstOrNull { it.kind == WorkspaceManager.KIND_EXECUTOR && it.uri == WorkspaceManager.TASK_URI_PREFIX + Discovery.LONG_GOAL_ID }
+        return project?.let { ws.fsFor(it) } as? ExecutorFs
     }
 
     fun status(c: Context): String = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { p ->

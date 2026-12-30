@@ -556,6 +556,8 @@ class AppContainer(val appContext: Context) {
         // T2-5: CI の結果確認と成果物のインストール。github は下で宣言され、呼び出し時に解決する。
         extraTools = listOf(ciBuildResult, com.androidharness.app.executor.ExecutorCheckTool(appContext, executorEnvSync),
             com.androidharness.app.automation.LoopStatusTool(appContext, taskInbox, resultsReporter),
+            // 段階 2-1b-3：作業から自分の直しを提案として出す（決まりは判定側が当てる）。
+            com.androidharness.app.automation.SelfPatchTool(appContext, resultsReporter),
             com.androidharness.app.automation.ModelScoutTool(modelScout),
             // 深い調査・グラフとダッシュボード（12/17）。
             com.androidharness.app.tools.ResearchCollectTool { registry },
