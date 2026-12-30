@@ -1915,7 +1915,9 @@ class AgentEngine(
         val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
-        ).let { all -> if (LeanMode.isLean(config.id, config.model)) all.filter { it.name in LeanMode.CORE_TOOLS } else all }
+        ).let { all -> if (LeanMode.isLean(config.id, config.model)) all.filter { it.name in LeanMode.CORE_TOOLS ||
+                // 段階 2-1c-1：目的が「[自分の直し]」で始まる作業にだけ、自分の直しを出す道具を渡す（全作業の説明のトークンは増やさない）。
+                (it.name == com.androidharness.app.automation.SelfPatchTool.NAME && com.androidharness.app.automation.SelfPatchTool.offered(systemPrompt)) } else all }
             // 12/19：自動で動く作業（利用者の見ていないタスク）では質問の道具を渡さない。止まって再開するたびに同じ質問の
             // 通知が何度も届いた（3〜4 回）。判断して進めるか、試したことを書いて終える（中断として残り、後で再開される）。
             .let { all -> if (isBackgroundWorkSession(sessionId)) all.filter { it.name !in BACKGROUND_DENIED } else all }

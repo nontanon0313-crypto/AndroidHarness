@@ -894,6 +894,7 @@ class Discovery(private val app: HarnessApp) {
                 ApprovalPolicy.save(context, id, ApprovalPolicy.Ask(ak("what") ?: fb.what, ak("why") ?: fb.why, ak("ifNo") ?: fb.ifNo))
                 if (!AUTO_APPROVE_MID) ApprovalPolicy.post(context, id, title, checks, purpose)
             }
+            if (level == "SHORT" && purpose.startsWith(SelfPatchTool.MARKER)) FeatureUsage.hit("discoverySelfPatch")
             made += title
             madeIds[title] = id
             if (level == "SHORT") openFiles += candFiles

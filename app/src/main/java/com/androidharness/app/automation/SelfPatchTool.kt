@@ -62,6 +62,12 @@ class SelfPatchTool(private val context: Context, private val reporter: ResultsR
     companion object {
         const val NAME = "propose_self_patch"
 
+        /** 段階 2-1c-1：作業探しが出す「自分を直す作業」の目的の先頭の印。この印のある作業にだけ、軽量モードのモデルにもこの道具を渡す。 */
+        const val MARKER = "[自分の直し]"
+
+        /** 今の作業の目的がこの印で始まるか（システムプロンプトの「- 目的: 」の行で見る）。純粋（試験用）。 */
+        fun offered(systemPrompt: String): Boolean = "- 目的: $MARKER" in systemPrompt
+
         /** 文字の行数（最後の改行の後は数えない）。純粋（試験用）。 */
         fun lineCount(text: String?): Int = when {
             text.isNullOrEmpty() -> 0

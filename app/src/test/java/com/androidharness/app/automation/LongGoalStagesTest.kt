@@ -13,6 +13,12 @@ class LongGoalStagesTest {
         assertTrue(b, b.contains("2-1 自分のリポジトリを読み"))
         assertTrue(b, b.contains("次の段階 3"))
         assertTrue(b, b.contains("段階2："))
+        assertTrue(b, b.contains(SelfPatchTool.MARKER))
+    }
+
+    @Test fun `自分を直す作業の印のある作業にだけ道具を渡す`() {
+        assertTrue(SelfPatchTool.offered("x\n- タスク: a\n- 目的: ${SelfPatchTool.MARKER}確認の不合格を減らす\n"))
+        org.junit.Assert.assertFalse(SelfPatchTool.offered("x\n- 目的: 確認の不合格を減らす ${SelfPatchTool.MARKER}\n"))
     }
     @Test fun `進行中の段階が無ければ渡さない`() {
         assertNull(LongGoalStages.brief("""{"stages":[{"no":1,"name":"a","state":"b","check":"c","status":"完了"}]}"""))
