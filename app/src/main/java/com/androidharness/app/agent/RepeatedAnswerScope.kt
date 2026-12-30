@@ -57,6 +57,35 @@ internal object RepeatedAnswerScope {
         return i >= 0 && working.drop(i + 1).any { it.role == Role.TOOL }
     }
 
+    /**
+     * 12/30 10:32：いつもの繰り返し（REPEAT）で止めたとき、似ていた前の回答の直後に何があったかの種類（原因の切り分けの記録だけ）。
+     * - consecutive：前の回答がすぐ前（間に何も無い）
+     * - tool：直後が道具の結果（道具を使った後に同じまとめ）
+     * - answerNudge／forceAct／stopHook：決まった促しの文の後
+     * - userOther：ほかの利用者の役の文の後
+     * - assistant：直後が別の回答
+     * 後ろに _toolsN（前の回答から今までの道具の結果の数・0／1-3／4+）を付ける。
+     */
+    fun repeatContext(answerText: String, working: List<ChatMessage>, currentTurnId: String): String {
+        val i = working.indices.reversed()
+            .filter { j -> working[j].let { it.role == Role.ASSISTANT && it.text.isNotBlank() && (it.turnId == null || it.turnId == currentTurnId) } }
+            .take(MAX_PRIORS)
+            .firstOrNull { OutputLoopDetector.answersSimilar(working[it].text, answerText) } ?: return "none"
+        val next = working.getOrNull(i + 1)
+        val kind = when {
+            next == null -> "consecutive"
+            next.role == Role.TOOL -> "tool"
+            next.role == Role.USER && next.text.startsWith("Your previous reply ended without any visible answer") -> "answerNudge"
+            next.role == Role.USER && next.text.startsWith("【強制軌道修正】") -> "forceAct"
+            next.role == Role.USER && next.text.startsWith("Stop hook feedback") -> "stopHook"
+            next.role == Role.USER -> "userOther"
+            else -> "assistant"
+        }
+        val tools = working.drop(i + 1).count { it.role == Role.TOOL }
+        val bucket = when { tools == 0 -> "0"; tools <= 3 -> "1-3"; else -> "4+" }
+        return "${kind}_tools$bucket"
+    }
+
     fun isRepeated(answerText: String, working: List<ChatMessage>, currentTurnId: String): Boolean =
         classify(answerText, working, currentTurnId).let { it == Kind.REPEAT || it == Kind.AFTER_NUDGE_IDLE }
 }

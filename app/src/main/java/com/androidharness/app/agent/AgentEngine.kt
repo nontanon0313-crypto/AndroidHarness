@@ -1528,7 +1528,12 @@ class AgentEngine(
         val repeatKind = if (answerText.isBlank()) RepeatedAnswerScope.Kind.NONE
             else RepeatedAnswerScope.classify(answerText, working, turnId)
         when (repeatKind) {
-            RepeatedAnswerScope.Kind.REPEAT -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_STOP_OTHER)
+            RepeatedAnswerScope.Kind.REPEAT -> {
+                com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_STOP_OTHER)
+                com.androidharness.app.automation.FeatureUsage.hit(
+                    com.androidharness.app.automation.FeatureUsage.REPEAT_STOP_CTX_PREFIX + RepeatedAnswerScope.repeatContext(answerText, working, turnId),
+                )
+            }
             RepeatedAnswerScope.Kind.AFTER_NUDGE_IDLE -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_STOP_AFTER_NUDGE)
             RepeatedAnswerScope.Kind.AFTER_NUDGE_WORKED -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_KEPT_AFTER_NUDGE)
             RepeatedAnswerScope.Kind.NONE -> Unit

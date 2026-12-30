@@ -86,4 +86,13 @@ class RepeatedAnswerScopeTest {
         assertFalse(RepeatedAnswerScope.workedAfterNudge(listOf(user("t2"), tool(), nudge())))
         assertFalse(RepeatedAnswerScope.workedAfterNudge(listOf(user("t2"), assistant(report, null), tool())))
     }
+
+    @Test
+    fun repeatContextNamesWhatFollowedThePrior() {
+        assertEquals("consecutive_tools0", RepeatedAnswerScope.repeatContext(report, listOf(user("t2"), assistant(report, null)), "t2"))
+        assertEquals("tool_tools1-3", RepeatedAnswerScope.repeatContext(report, listOf(user("t2"), assistant(report, null), tool(), tool()), "t2"))
+        val force = ChatMessage(role = Role.USER, text = ActionLedger.FORCE_ACT_MESSAGE)
+        assertEquals("forceAct_tools0", RepeatedAnswerScope.repeatContext(report, listOf(user("t2"), assistant(report, null), force), "t2"))
+        assertEquals("none", RepeatedAnswerScope.repeatContext(report, listOf(user("t2")), "t2"))
+    }
 }

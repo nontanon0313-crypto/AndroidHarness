@@ -24,8 +24,13 @@ features:
 |---|---|
 | cli_test_item.json | （説明なし） |
 | cli_test_item2.json | （説明なし） |
+| handover_match_email_local.md | match_email ローカルパートエッジケース追加 - 引き継ぎメモ（2026-12-30 09:46 JST） |
+| insert_tests.py | （説明なし） |
 | list.json | （説明なし） |
 | list.txt | （説明なし） |
+| probe_env.py | 役割: 環境チェックの調査用プローブ（一時ファイル） |
+| probe_out.txt | （説明なし） |
+| sample.log | （説明なし） |
 | string_patterns_test.py | Regex pattern utilities for testing pattern presence without capturing groups |
 | test_trigger_fire.json | （説明なし） |
 | test_trigger_mem.yaml | テスト: メモリ使用率が99%超なら発火 |
@@ -355,6 +360,7 @@ features:
 | reflection_log_spec.txt | 役割: 住人の内省プロセス（思考→行動選択）を後から分析するためのログ出力フォーマット仕様 |
 | reflection_summary.txt | 内省ログ要約 |
 | rel_test.json | （説明なし） |
+| remove_duplicate_log_lines.py | ログファイルから重複行を除去するモジュール（標準ライブラリのみ） |
 | report_generator.py | report_generator.py: 集計済みエラーデータから可読性の高いマークダウンレポートを生成する。 |
 | restart_check.py | 役割: 安全停止後の復帰チェック統合確認スクリプト（最小確認） |
 | restart_failure_memo.txt | 自動再開の失敗傾向メモ |
@@ -397,6 +403,7 @@ features:
 | task_runner.py | 役割: スクリプト実行時の「Permission denied」や実行権限エラーを防ぎ、コマンドを安全に実行するラッパーを提供する |
 | task_size_guard.py | タスク記述の規模をチェックし、大きすぎる場合に分割を促すガードスクリプト。 |
 | test_battery_check.py | 役割: ai.battery_check_refactor.is_battery_safe の基本系テスト（100/0/閾値境界） |
+| test_pattern_reference.py | 役割: 標準ライブラリだけでのテスト実行パターンをまとめた参照資料 |
 | thought_engine.py | 役割: 住人の内省プロセスを経て行動を決定するエンジン |
 | token_check.py | 役割: トークン使用量を判定し、安全停止フラグを設定する簡易モジュール |
 | token_limit_guard.py | 役割: トークン使用量が制限に近づいた・超えたときに安全停止フラグを返す中断判定モジュール |
@@ -410,6 +417,7 @@ features:
 | try_expr_calc.py | 役割: 式文字列を安全に計算する四則演算専用関数（メモの失敗パターン対策込みの試作） |
 | try_sudoku.py | 数独をバックトラッキングで解き、解けた盤面を出力する試作ファイル。 |
 | validator.py | 状態データの基本検証用関数を定義するモジュール。 |
+| verification_counter.py | 検証失敗回数カウンター: 連続失敗をカウントし、しきい値超過で停止信号を発する。 |
 | verification_failure_analysis.txt | 検証失敗（VERIFICATION_FAILED）パターンの分類と対策 |
 | verification_failure_diagnosis.md | 検証失敗連鎖の根本分析メモ（ai/safe_log_reader.py・ai/battery_check.py・dashboard/app.py） |
 | verify_patch.py | 役割: 差分説明文に機械で確かめられる確認が付いているかを判定する小さな点検器 |
@@ -649,7 +657,7 @@ features:
 | battery_log.py | 役割: バッテリー容量を毎分取得し、timestamp とともに battery_log.txt に追記する |
 | battery_log.txt | （説明なし） |
 | battery_mock.json | （説明なし） |
-| battery_mock.py | Battery state mock data generator - creates varied battery state records for testing. |
+| battery_mock.py | Battery state mock data generator - creates mock battery state records for testing. |
 | battery_safe_stop.log | （説明なし） |
 | battery_safe_stop.py | 役割: 電池残量を確認し、閾値以下ならログを出して安全停止するスクリプト |
 | battery_safety.py | 役割: 電池残量を確認し、閾値以下ならログを出して安全停止する関数を提供 |
@@ -689,13 +697,5 @@ features:
 | check_condition.py | （説明なし） |
 | check_csv_operations.md | （説明なし） |
 | check_dashboard.py | ダッシュボード健全性確認スクリプト：dashboard/app.py を import して /health ルートの存在を検証する。 |
-| check_dashboard.sh | 役割: ローカルでダッシュボードサーバーを起動し、/health とルートページを curl で確認して OK と 200 を出力し終了する |
-| check_disk_space.py | ディスク空き容量を取得・表示するスクリプト |
-| check_done.py | 作業完了確認スクリプト |
-| check_env.py | Python実行環境の健全性確認（sys インポートとバージョン出力） |
-| check_env_setup.py | 環境整合性チェックユーティリティ: スクリプト実行権限と python3 パスを一括確認し READY を出力する |
-| check_git_workspace.py | Git送信前のワークスペース健全性チェックツール。 |
-| check_health.py | Check /health endpoint in dashboard_app.py. |
-| check_json_output.sh | check_json_output.sh — JSON出力ファイルの存在確認スクリプト |
 
-先頭に説明の無いファイルが 107 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 110 件あります（役割が分からないもの）。
