@@ -62,7 +62,8 @@ object SelfSource {
         val base = fs.resolve(".harness-probe/self-base.zip")
         if (!base.exists) return@withContext "self/ の写しも元の版の zip も無い"
         val before = runCatching { fs.run("find $DIR -type f 2>/dev/null | wc -l", fs.commandPath("."), 60).rawOutput.trim() }.getOrDefault("?")
-        fs.resolve(".harness-probe/self.zip").writeBytes(base.openInputStream().use { it.readBytes() })
+        val bytes = base.openInputStream()?.use { it.readBytes() } ?: return@withContext "元の版の zip を読めない"
+        fs.resolve(".harness-probe/self.zip").writeBytes(bytes)
         fs.resolve(".harness-probe/self_unpack.py").writeText(c.assets.open("probe/self_unpack.py").use { String(it.readBytes(), Charsets.UTF_8) })
         val r = fs.run("python3 .harness-probe/self_unpack.py .harness-probe/self.zip $sha", fs.commandPath("."), 300)
         FeatureUsage.hit(if (r.exitCode == 0) "selfCopyRestored" else "selfCopyRestoreFailed")
