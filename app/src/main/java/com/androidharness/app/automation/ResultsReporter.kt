@@ -397,6 +397,12 @@ class ResultsReporter(
         call(auth, "GET", "/repos/$REPO/commits/main", null)?.let { runCatching { Json.parseToJsonElement(it).jsonObject["sha"]?.jsonPrimitive?.contentOrNull }.getOrNull() }
     }
 
+    /** 12/30 段階 2-1b-2：自分の直しの提案（SelfPatchProposer）を出すための REST 呼び出し。判定側のトークンを使い、実行用アプリには渡さない。 */
+    suspend fun githubCall(method: String, path: String, json: String?): String? = withContext(Dispatchers.IO) {
+        val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext null
+        call(auth, method, path, json)
+    }
+
     /** 12/30 段階 2-1a：指定の版のソースの zip（32MB まで）。取れなければ null。 */
     suspend fun downloadZip(sha: String): ByteArray? = withContext(Dispatchers.IO) {
         val auth = runCatching { token()?.takeIf { it.isNotBlank() } }.getOrNull() ?: return@withContext null
