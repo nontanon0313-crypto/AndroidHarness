@@ -53,7 +53,7 @@ svg text{font-family:inherit}
 
 <section class="hero">
 <h1>AndroidHarness</h1><div class="tag">スマートフォンの中で動く、自律 AI エージェント</div>
-<div class="lead">目的を渡すだけで、計画・実行・確認・学習を自分で回し、<br>やがて自分で自分を良くしていく AI。</div>
+<div class="lead">目的を渡すだけで、計画・実行・確認・学習を自分で回し、<br>やがて人の手を借りずに自分で自分を良くしていく AI。</div>
 <div id="heroNow" class="sub">読み込み中…</div>
 </section>
 
@@ -136,7 +136,7 @@ Promise.all([J('wiki/product/stages.json'),J('wiki/product/features.json'),J('wi
       const pct=Math.max(0,Math.min(100,k.dir==='up'?100*last/k.goal:100*k.goal/last));
       return`<div class="sub">${esc(k.label)}：<b style="color:${ok?'#2fbf71':'#e6ecf7'}">${last}${k.unit}</b> → 目標 ${k.dir==='up'?'':'≦'}${k.goal}${k.unit}（${v.slice().reverse().join(' → ')}）</div><div class="meter"><i style="width:${pct}%"></i></div>`}).join('')}
     return`<div class="st ${cls}"><div class="no">${s.status==='完了'?'✓':s.no}</div><div><b>${esc(s.name)}</b> <span class="sub">${esc(s.status)}・目安 ${esc(s.target)}${s.doneAt?'・'+esc(s.doneAt)+' 完了':''}</span>
-      <div>終わると：${esc(s.state)}</div><div class="sub">確かめ方：${esc(s.check)}</div>${m}</div></div>`}).join('');
+      <div>終わると：${esc(s.state)}</div><div class="sub">確かめ方：${esc(s.check)}</div>${m}${(s.items||[]).length?`<details${s.status==='進行中'?' open':''}><summary>この段階の作業（${s.items.length}）</summary>${s.items.map(i=>`<div class="it"><b>${esc(i.id)} ${esc(i.name)}</b><div class="sub">変わること：${esc(i.change)}・目安 ${esc(i.target)}</div></div>`).join('')}</details>`:''}</div></div>`}).join('');
   $('fNote').textContent=F.note;
   $('areas').innerHTML=F.areas.map(a=>{const c={};a.items.forEach(i=>c[i.status]=(c[i.status]||0)+1);
     return`<div class="card"><h3>${a.icon} ${esc(a.name)}</h3><div class="bar">${ORDER.filter(s=>c[s]).map(s=>`<i style="width:${100*c[s]/a.items.length}%;background:${COL[s]}"></i>`).join('')}</div>
