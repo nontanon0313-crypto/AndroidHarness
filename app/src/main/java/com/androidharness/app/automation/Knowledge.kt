@@ -127,6 +127,11 @@ object KnowledgeBase {
      * 何を探し、何が候補で、何を除き、何を入れたかを retrievals に残す。
      */
     suspend fun forTask(task: WorkTaskEntity): List<KnowledgeEntity> {
+        val t0 = System.currentTimeMillis()
+        return forTaskInner(task).also { FeatureUsage.time("knowledgeForTask", System.currentTimeMillis() - t0) }
+    }
+
+    private suspend fun forTaskInner(task: WorkTaskEntity): List<KnowledgeEntity> {
         val d = dao ?: return emptyList()
         val cat = ExperienceRecorder.categorize(task, emptySet())
         val text = (task.title + " " + task.purpose.orEmpty()).lowercase()

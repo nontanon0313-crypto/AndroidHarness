@@ -90,6 +90,8 @@ class ResultsReporter(
             outcome = when (r) { null -> "同じ内容"; true -> "書いた"; false -> "失敗：${lastError?.take(80)}" }
             // 12/29 利用者の決定：仮想世界の実装を端末の中で調べ、報告書だけを置く（6 時間に 1 回）。
             if (r != false) runCatching { WorldProbe.maybeRun(context, ::uploadFile) }
+            // 12/31 利用者「必要な知識や道具を即時結びつけられるように見えないので見直して」：知識の引き出しの取り逃しを DB で確かめ、結果だけ置く。
+            if (r != false) runCatching { RetrievalAudit.maybeRun(context, dao, ::uploadFile) }
             // 12/30 段階 2-1a：自分のソースの写しを作業場所の self/ に置く（main が変わったときだけ・6 時間に 1 回まで）。
             // 段階 2-1c-2：自分を直す作業が待っていて、動いているものが無ければ、6 時間を待たずに今の main に揃える（古い写しへの直しを出さない）。
             if (r != false) runCatching {
