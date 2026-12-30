@@ -248,7 +248,8 @@ class ResultsReporter(
                 runCatching { put("cooldownCycles", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.learnedCycles().entries.map {
                     kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} ${it.value.loMs / 60_000}〜${it.value.hiMs / 60_000} 分（${it.value.n} 回）") })) }
                 runCatching { val now = System.currentTimeMillis(); put("cooling", kotlinx.serialization.json.JsonArray(com.androidharness.app.llm.ModelCooldown.cooling().entries
-                    .sortedBy { it.value }.map { kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} あと ${(it.value - now) / 60_000} 分") })) }
+                    .sortedBy { it.value }.map { kotlinx.serialization.json.JsonPrimitive("${it.key.substringAfter('|')} あと ${(it.value - now) / 60_000} 分" +
+                        com.androidharness.app.llm.ModelCooldown.reasonOf(it.key).let { r -> if (r.isBlank()) "" else "（理由：$r）" }) })) }
                 mark("codeVolume")
                 runCatching { put("codeVolume", CodeVolume.snapshot()) }
                 // 12/29 利用者「難易度を推定するべき」「弱いモデルでも時間をかければできるのか」：見積もった難しさの当たりと、時間・回数ごとの合格（記録だけ）。

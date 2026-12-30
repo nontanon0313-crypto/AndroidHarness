@@ -39,3 +39,11 @@ class GeminiForeignSignatureTest {
         assertEquals(1, Regex("skip_thought_signature_validator").findAll(parts).count())
     }
 }
+
+class WrongBenchTest {
+    private val h = 60 * 60_000L
+    private val now = 1_798_000_000_000L
+    @Test fun longBenchIsWrongWhenProbeWorks() = org.junit.Assert.assertTrue(ModelCooldown.wrongBench(now + 700 * h, "直らない失敗：token status is unavailable", now))
+    @Test fun dailyResetIsKept() = org.junit.Assert.assertFalse(ModelCooldown.wrongBench(now + 20 * h, "", now))
+    @Test fun paidIsKept() = org.junit.Assert.assertFalse(ModelCooldown.wrongBench(now + 700 * h, "直らない失敗：requires more credits", now))
+}

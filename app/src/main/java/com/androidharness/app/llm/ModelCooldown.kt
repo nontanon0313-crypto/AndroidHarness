@@ -23,8 +23,13 @@ object ModelCooldown {
     /** 前回休ませた長さ（同じモデルが戻ってすぐまた上限なら、窓が長いとみなして倍にする）。 */
     private val lastLen = ConcurrentHashMap<String, Long>()
 
-    fun cool(providerId: String, model: String, ms: Long) {
+    /** 休ませた理由（モデルごとの最後の理由。書き戻しの cooling に出す）。12/31 利用者「発見出来なかったことも含めて問題」。 */
+    private val why = ConcurrentHashMap<String, String>()
+    fun reasonOf(k: String): String = why[k].orEmpty()
+
+    fun cool(providerId: String, model: String, ms: Long, reason: String = "") {
         val k = key(providerId, model); val now0 = System.currentTimeMillis()
+        if (reason.isNotBlank()) { why[k] = reason.replace('\n', ' ').replace('\t', ' ').take(90); persistWhy() }
         // 12/23：上限の窓が誤りの中身から分からない提供元（5 時間・1 週間など）でも余らせず・無駄に呼び過ぎないよう、
         // 休みが明けて 15 分以内にまた上限なら、前回の 2 倍休ませる（24 時間まで）。
         val prevEnd = until[k] ?: 0L
@@ -49,6 +54,11 @@ object ModelCooldown {
         until[k] = t
         record("cool", "$providerId|$model")
         persistUntil(k, t)
+    }
+
+    private fun persistWhy() {
+        appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE)?.edit()
+            ?.putString("why", why.entries.takeLast(300).joinToString("\n") { "${it.key}\t${it.value}" })?.apply()
     }
 
     private fun persistUntil(k: String, t: Long) {
@@ -116,6 +126,7 @@ object ModelCooldown {
         p.getString("learned", "").orEmpty().lines().forEach { l -> val f = l.split('\t'); if (f.size >= 4) {
             val lo = f[1].toLongOrNull(); val hi = f[2].toLongOrNull(); val n = f[3].toIntOrNull()
             if (lo != null && hi != null && n != null) learned[f[0]] = Learned(lo, hi, n) } }
+        p.getString("why", "").orEmpty().lines().forEach { l -> l.split('\t').takeIf { it.size >= 2 }?.let { why[it[0]] = it[1] } }
         p.getString("until", "").orEmpty().lines().forEach { l ->
             val t = l.substringAfterLast('\t').toLongOrNull() ?: return@forEach
             until.merge(l.substringBeforeLast('\t'), t) { a, b -> maxOf(a, b) }
@@ -129,6 +140,24 @@ object ModelCooldown {
                 .putString("until", until.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
             if (freed.isNotEmpty()) com.androidharness.app.automation.FeatureUsage.hit("geminiSigReleased")
         }
+    }
+
+    /** 試して使えたモデルの、1 日の上限の戻り（約 25 時間）より長い休みを解く。有料の誤りで休ませたものは解かない。解いたら true。 */
+    fun releaseIfWrong(providerId: String, model: String, now: Long = System.currentTimeMillis()): Boolean {
+        loadOnce()
+        val k = key(providerId, model)
+        if (!wrongBench(until[k], why[k].orEmpty(), now)) return false
+        until.remove(k); lastLen.remove(k); learned.remove(k)
+        why[k] = "試して使えたので休みを解いた"; persistWhy(); saveEpisodes()
+        appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE)?.edit()
+            ?.putString("until", until.entries.joinToString("\n") { "${it.key}\t${it.value}" })?.apply()
+        return true
+    }
+
+    internal fun wrongBench(end: Long?, reason: String, now: Long): Boolean {
+        if (end == null || end - now <= 26L * 60 * 60_000L) return false
+        val r = reason.lowercase()
+        return "credits" !in r && "cost" !in r
     }
 
     /** 7 日より長く休ませている Gemini・Gemma（モデル名が gemini・gemma で始まる）。 */
@@ -156,7 +185,7 @@ object ModelCooldown {
         val explicit = retryAfterSeconds != null || Regex("(?:try again|retry|reset)[^0-9]{0,20}in\\s+\\d").containsMatchIn(message.lowercase())
         val ms = (if (!explicit) learnedRest(learned[k], now - start) else null)
             ?: durationFor(message, retryAfterSeconds, model, now)
-        cool(providerId, model, ms)
+        cool(providerId, model, ms, "上限：" + message.take(70))
         saveEpisodes()
     }
 

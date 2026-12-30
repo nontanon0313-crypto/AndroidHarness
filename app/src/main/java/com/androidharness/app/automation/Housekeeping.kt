@@ -124,6 +124,9 @@ class Housekeeping(private val app: HarnessApp) {
             return
         }
         // 12/23 利用者：使えるモデルを探し直す点検はしない（上限は作業中の休ませる仕組み ModelCooldown が扱う）。
+        // 12/31：ただし 1 日の上限の戻りより長く休ませたモデルは、本当に使えないかを 1 日 1 回確かめる（ModelScout.recheckBenched）。
+        background { val n = runCatching { app.container.modelScout.recheckBenched(now) }.getOrDefault(0)
+            if (n > 0) note("長く休ませていたモデル $n 個が試して使えたので、休みを解いた") }
     }
 
     private fun background(block: suspend () -> Unit) {

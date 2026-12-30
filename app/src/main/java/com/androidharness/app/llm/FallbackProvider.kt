@@ -56,7 +56,7 @@ class FallbackProvider(
         val consent = coroutineContext[FallbackRun]
         if (consent == null) {
             factory(config).streamChat(config, apiKey, systemPrompt, messages, tools, options).collect {
-                if (it is StreamEvent.Failure && ModelCooldown.enabled && ModelCooldown.permanent(it.message)) ModelCooldown.cool(config.id, config.model, ModelCooldown.PERMANENT_MS)
+                if (it is StreamEvent.Failure && ModelCooldown.enabled && ModelCooldown.permanent(it.message)) ModelCooldown.cool(config.id, config.model, ModelCooldown.PERMANENT_MS, "直らない失敗：" + it.message.take(70))
                 emit(it)
             }
             return@flow
@@ -150,7 +150,7 @@ class FallbackProvider(
                         // 作業が中断してまた同じモデルで始まっていた。途切れたモデルを短く休ませ、次の作業・再開は別のモデルで始める
                         // （休みが明けて 15 分以内にまた途切れれば cool が倍にする）。端末のモデルは休ませない。
                         if (ModelCooldown.enabled && !com.androidharness.app.local.LocalModelCatalog.isLocal(current.id)) {
-                            ModelCooldown.cool(current.id, current.model, STALL_COOL_MS)
+                            ModelCooldown.cool(current.id, current.model, STALL_COOL_MS, "返事が途切れた")
                             com.androidharness.app.automation.FeatureUsage.hit("stallCooled")
                         }
                         emit(StreamEvent.Failure(com.androidharness.app.agent.stalledMessage(e.silentMs)))
@@ -178,20 +178,20 @@ class FallbackProvider(
             val rotate = ModelCooldown.enabled
             val limited = rotate && (kind == FallbackFailureKind.QUOTA || failed.code == 413 || failed.code == 429)
             if (limited) ModelCooldown.limited(current.id, current.model, failed.message, failed.retryAfterSeconds?.toLong())
-            if (rotate && ModelCooldown.permanent(failed.message)) ModelCooldown.cool(current.id, current.model, ModelCooldown.PERMANENT_MS)
+            if (rotate && ModelCooldown.permanent(failed.message)) ModelCooldown.cool(current.id, current.model, ModelCooldown.PERMANENT_MS, "直らない失敗：" + failed.message.take(70))
             // 返事が始まる前の失敗なら、モデル固有の失敗（提供終了・道具の非対応など）でも次のモデルへ進む。
             if (output || (!rotate && kind == FallbackFailureKind.TERMINAL)) {
                 // 12/29 18:32：返事の途中で通信が切れた（Software caused connection abort）24h 18 回のうち 16 回が途切れと同じ
                 // poolside/laguna-xs-2.1 で、途切れ（StreamStalledException）と違い休ませていなかった。途切れと同じく短く休ませる。
                 if (output && rotate && midStreamCut(failed.message) &&
                     !com.androidharness.app.local.LocalModelCatalog.isLocal(current.id)) {
-                    ModelCooldown.cool(current.id, current.model, STALL_COOL_MS)
+                    ModelCooldown.cool(current.id, current.model, STALL_COOL_MS, "返事が途切れた")
                     com.androidharness.app.automation.FeatureUsage.hit("abortCooled")
                 }
                 emit(failed.copy(retryable = false))
                 return@flow
             }
-            if (kind == FallbackFailureKind.TERMINAL && !limited) ModelCooldown.cool(current.id, current.model, ModelCooldown.BROKEN_MS)
+            if (kind == FallbackFailureKind.TERMINAL && !limited) ModelCooldown.cool(current.id, current.model, ModelCooldown.BROKEN_MS, "使えない失敗：" + failed.message.take(70))
             val policy = consent.policy()?.takeIf { it.enabled && it.valid() }
             if (policy == null) { emit(failed.copy(retryable = false)); return@flow }
             if (kind == FallbackFailureKind.TRANSIENT && !limited && attempts < policy.retries) {

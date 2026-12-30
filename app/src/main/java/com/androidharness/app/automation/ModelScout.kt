@@ -329,6 +329,29 @@ class ModelScout(
         return s
     }
 
+    /**
+     * 12/31 利用者「サボってるモデルをなるべく作らないこと」「発見出来なかったことも含めて問題」：1 日の上限の戻り（約 25 時間）より長く
+     * 休ませているモデルを、1 日 1 回、1 回に 3 個まで試し直す。道具を呼べたら休ませた判定が誤りなので休みを解く（probe の中）。
+     * 試したモデルの一覧を試し直さない決まり（12/23）は新しいモデルの点検のことで、休ませたモデルが本当に使えないかの確かめは別に要る。
+     */
+    suspend fun recheckBenched(now: Long = System.currentTimeMillis()): Int = withContext(Dispatchers.IO) {
+        val cfgs = providers.providers.first().filter { it.enabled }.associateBy { it.id }
+        val due = com.androidharness.app.llm.ModelCooldown.cooling().filter { (k, t) ->
+            t - now > 26L * 60 * 60_000L && now - prefs().getLong("recheck_$k", 0L) > 24L * 60 * 60_000L
+        }.keys.take(3)
+        var released = 0
+        for (k in due) {
+            prefs().edit().putLong("recheck_$k", now).apply()
+            val cfg = cfgs[k.substringBefore('|')] ?: continue
+            val key = providers.apiKey(cfg.id)?.takeIf { it.isNotBlank() } ?: continue
+            val m = k.substringAfter('|')
+            val p = runCatching { probe(cfg, key, m) }.getOrNull() ?: continue
+            com.androidharness.app.automation.FeatureUsage.hit("benchRechecked")
+            if (p.ok && !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, m)) released++
+        }
+        released
+    }
+
     private suspend fun probe(cfg: ProviderConfig, key: String, model: String): Probe {
         val started = System.currentTimeMillis()
         val tool = ToolSchema("add", "Add two integers and return the sum.", buildJsonObject {
@@ -374,6 +397,9 @@ class ModelScout(
         if (done == null) job.cancel()
         if (done == null && error == null) error = "応答が ${PROBE_TIMEOUT_MS / 1000} 秒以内に来ない"
         val indentOk = note?.let { indentKept(it) }
+        // 12/31 利用者「発見出来なかったことも含めて問題」：試して道具を呼べた（今使える）のに、1 日の上限の戻りより長く休ませているなら、
+        // 休ませた判定が誤り（直らない失敗と思ったのがこちらの不具合だった等）なので休みを解く。有料の誤り（credits・cost）で休ませたものは解かない。
+        if (called && com.androidharness.app.llm.ModelCooldown.releaseIfWrong(cfg.id, model)) com.androidharness.app.automation.FeatureUsage.hit("benchReleasedByProbe")
         return Probe(cfg.id, cfg.name, model, called, System.currentTimeMillis() - started, score(model),
             if (!called) (error ?: "道具を呼ばなかった") else if (indentOk == false) "字下げが崩れた" else null, indentOk)
     }

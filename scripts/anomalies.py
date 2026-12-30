@@ -303,6 +303,17 @@ def metrics(latest, items, causes, now):
             cool[mm[1]] = int(mm[2])
     used = {x.get("model") for d in latest.get("daily") or [] for x in d.get("byModel") or [] if x.get("runs")}
     if okn:
+        # 12/31 02:41 利用者「大迷惑だろ…発見出来なかったことも含めて問題」：接続の確かめで使える（OK）のに、1 日の上限の戻り（最長 約 25 時間）より
+        # 長く休ませているのは、記録どうしの食い違い（休ませる判定の誤り）。Gemini 13 個を 30 日休ませていたのを 1 週間見逃した。急ぎで出す。
+        long = sorted(((cool[n], n) for n in okn if cool.get(n, 0) > 26 * 60), reverse=True)
+        reasons = {}
+        for c in latest.get("cooling") or []:
+            mm = re.match(r"(.+?) あと \d+ 分（理由：(.+)）", c)
+            if mm:
+                reasons[mm[1]] = mm[2]
+        m["bench_contradiction"] = len(long)
+        detail["bench_contradiction_why"] = "接続の確かめは OK なのに長く休ませている：" + "・".join(
+            f"{n.split('/')[-1]} {round(v / 60)} 時間" + (f"（{reasons[n][:40]}）" if n in reasons else "（理由の記録なし）") for v, n in long[:6]) if long else ""
         resting = sorted(((cool[n], n) for n in okn if n in cool), reverse=True)
         unused = sorted(n for n in okn if n not in cool and n not in used)
         m["models_resting_pct"] = round(100 * len(resting) / len(okn))

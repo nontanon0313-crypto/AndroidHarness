@@ -2864,7 +2864,7 @@ class AgentEngine(
                     "まず実際の中身を 1 回で確かめる（例：python3 -c \"print(repr(open('対象').read()[:400]))\" で字下げや改行を見る）か、" +
                     "書き方そのものを変える（ファイル全体を Python の文字列から書き出す、短い部分に分ける、別の道具を使う）。"
                 n == 6 && background -> {
-                    com.androidharness.app.llm.ModelCooldown.cool(config.id, config.model, 2 * 60 * 60_000L)
+                    com.androidharness.app.llm.ModelCooldown.cool(config.id, config.model, 2 * 60 * 60_000L, "同じ種類の誤りが 6 回：$c")
                     "SYSTEM: 同じ種類の誤り（$c）が $n 回続いたため、今のモデル（${config.model}）を 2 時間休ませ、別のモデルに切り替えます。" +
                         "これまでのやり方を引き継がず、原因を確かめ直してください。"
                 }
