@@ -489,6 +489,7 @@ class WorkResumptionManager(
             val weak = runCatching { c.modelScout.weakModels() }.getOrDefault(emptySet())
             val loopy = runCatching { c.modelScout.loopProneModels() }.getOrDefault(emptySet())
             val verifyBad = runCatching { c.modelScout.verifyProneModels() }.getOrDefault(emptySet())
+            val heavy = runCatching { c.modelScout.tokenHeavyModels() }.getOrDefault(emptySet())
             // 12/26：途中の切り替え先でも同じモデルを後回しにする（FallbackDefer）。
             com.androidharness.app.llm.FallbackDefer.models = loopy + verifyBad
             val cands = configured.map { cfg ->
@@ -497,7 +498,7 @@ class WorkResumptionManager(
                         !com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) &&
                         (cfg.id == com.androidharness.app.llm.HarnessProvider.ID || !c.providers.apiKey(cfg.id).isNullOrBlank()),
                     busy = cfg.id in busy, weak = cfg.model in weak, loopProne = cfg.model in loopy,
-                    verifyProne = cfg.model in verifyBad, running = runningByModel[cfg.id + "|" + cfg.model] ?: 0,
+                    verifyProne = cfg.model in verifyBad, tokenHeavy = cfg.model in heavy, running = runningByModel[cfg.id + "|" + cfg.model] ?: 0,
                     providerRunning = runningByProvider[cfg.id] ?: 0,
                     sharedLimit = com.androidharness.app.llm.ProviderLimitScope.of(cfg.baseUrl, cfg.type) == com.androidharness.app.llm.ProviderLimitScope.Scope.SHARED)
             }
@@ -506,6 +507,7 @@ class WorkResumptionManager(
             com.androidharness.app.automation.FeatureUsage.hit("difficulty_$level")
             val wouldLoopy = ModelAssignment.wouldPickLoopProne(cands, hard)
             val wouldVerifyBad = ModelAssignment.wouldPickVerifyProne(cands, hard)
+            val wouldHeavy = ModelAssignment.wouldPickTokenHeavy(cands, hard)
             val picked = when (val ch = ModelAssignment.choose(cands, hard)) {
                 is ModelAssignment.Choice.Pick -> configured.first { it.id == ch.c.providerId && it.model == ch.c.model }
                 ModelAssignment.Choice.None -> primary
@@ -518,6 +520,9 @@ class WorkResumptionManager(
             if (wouldVerifyBad && picked != null) com.androidharness.app.automation.FeatureUsage.hit(
                 if (picked.model in verifyBad) com.androidharness.app.automation.FeatureUsage.MODEL_VERIFY_PRONE_KEPT
                 else com.androidharness.app.automation.FeatureUsage.MODEL_VERIFY_PRONE_SKIPPED)
+            // 12/31 E-2：成功 1 件のトークンの多いモデルを後回しにして別のモデルで始めた回・それでも使った回。
+            if (wouldHeavy && picked != null) com.androidharness.app.automation.FeatureUsage.hit(
+                if (picked.model in heavy) "modelTokenHeavyKept" else "modelTokenHeavySkipped")
             // 12/24 20:30 定期点検：返答の繰り返しで打ち切った作業の次の回が同じモデルだったのが 28/77。避けるモデルを覚えているのに
             // どの道で同じモデルに戻るのか（別の提供元の同じモデル・候補が無く選ばれているモデルに戻る・自動の振り分け）を見分ける記録。動作は変えない。
             if (avoided.isNotEmpty() && picked != null) com.androidharness.app.automation.FeatureUsage.hit(

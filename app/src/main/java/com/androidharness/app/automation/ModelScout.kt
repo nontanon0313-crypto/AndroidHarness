@@ -269,6 +269,17 @@ class ModelScout(
         })
     }
 
+    /** 12/31 先に効率 E-2：直近 3 日の作業で、成功 1 件のトークンが全体の 2 倍以上のモデル（[com.androidharness.app.agent.ModelAssignment.tokenHeavy]）。 */
+    suspend fun tokenHeavyModels(now: Long = System.currentTimeMillis()): Set<String> {
+        val dao = KnowledgeBase.dao ?: return emptySet()
+        val ex = runCatching { dao.recentExperiences(3000) }.getOrDefault(emptyList())
+            .filter { it.outcome != "INFRA" && now - it.createdAt <= 3 * 24 * 60 * 60_000L }
+        return com.androidharness.app.agent.ModelAssignment.tokenHeavy(ex.mapNotNull { e ->
+            val main = EfficiencyBreakdown.mainModel(e.models) ?: return@mapNotNull null
+            Triple(main, e.tokens, e.outcome == "SUCCESS")
+        })
+    }
+
     /** 作業の割り振り（MT4）用：モデル名から強さ（経験の初回合格率と名前の規模の見積もりを混ぜたもの）を返す関数。 */
     suspend fun strength(): (String) -> Double { val q = quality(); return { m -> q(m, score(m)) } }
 

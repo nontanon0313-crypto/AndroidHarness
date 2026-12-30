@@ -8,6 +8,7 @@ docs: [SECURITY.md, repowiki/35-shell-policy-and-secret-redaction.md, repowiki/7
 related: [run, improvement, evaluation]
 taskMatch: [禁止, ガード]
 features:
+  - 確認の分離はそのまま：前の確認が不合格なら残りのコマンドを確認用アプリへ頼まないだけで、合格にする向きの変更はしない（CompletionVerifier）| 実装済み | 12/31 2620cfc。端末確認待ち
   - 判定・実行・確認を別のアプリに分け、実行用アプリはネットワークなし | 検証済み | 計画 A
   - 危険な命令の拒否（ShellPolicy） | 検証済み | 元のアプリから
   - 実行用アプリで /tmp を使う命令を実行前に断る | 実装済み | 12/22

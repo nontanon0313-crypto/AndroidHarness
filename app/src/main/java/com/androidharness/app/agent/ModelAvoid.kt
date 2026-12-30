@@ -61,7 +61,9 @@ object ModelAssignment {
                           *  モデルが多くても提供元が偏ると（24h で 627/約 1000 回が Nvidia のキー）、そのキーの上限・混雑にまとめて当たる。 */
                          val providerRunning: Int = 0,
                          /** 12/27：上限が提供元（キー）全体で共有される提供元（ProviderLimitScope.SHARED）。中で散らしても上限は同じなので、強いモデルを選ぶ。 */
-                         val sharedLimit: Boolean = false)
+                         val sharedLimit: Boolean = false,
+                         /** 12/31 先に効率 E-2：直近 3 日の成功 1 件あたりのトークンが全体の [HEAVY_FACTOR] 倍以上のモデル（[tokenHeavy]）。検証の不合格の次に後回しにする（外さない）。 */
+                         val tokenHeavy: Boolean = false)
 
     sealed class Choice {
         data class Pick(val c: Candidate) : Choice()
@@ -96,10 +98,12 @@ object ModelAssignment {
         // 12/29 利用者「強さの評価も難易度と合格率両方見るべき」：難しい作業は、その難しさでの合格率（[strength]）を提供元の散らしより先に見る
         // （12/28 までは強さが最後の決め手で、やり直しの 207 回が合格 40% のモデルに流れ、合格 73〜80% のモデルは 20〜80 回だった）。
         // 0.05 刻みで丸め、ほぼ同じ強さの中では従来どおり空いている提供元へ散らす。
-        if (hard) return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }
+        // 12/31 先に効率 E-2（利用者「問題なのはモデルが効率よく動いているかどうか」）：成功 1 件 313k（12/30）の増えは、トークンの多いモデルへ
+        // 合格が寄った分を含む（nemotron-3-nano-omni-reasoning 1545k/件 など）。成功 1 件のトークンが全体の 2 倍以上のモデルは、検証の不合格の次に後回しにする。
+        if (hard) return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.tokenHeavy }
             .thenByDescending { Math.round(it.strength * 20) }.thenBy { it.providerRunning }.thenBy { if (it.sharedLimit) 0 else it.running }
             .thenBy { it.busy }.thenByDescending { it.strength }).first())
-        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.providerRunning }.thenBy { if (it.sharedLimit) 0 else it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
+        return Choice.Pick(pool.sortedWith(compareBy<Candidate> { it.loopProne }.thenBy { it.verifyProne }.thenBy { it.tokenHeavy }.thenBy { it.providerRunning }.thenBy { if (it.sharedLimit) 0 else it.running }.thenBy { it.busy }.thenByDescending { it.strength }).first())
     }
 
     /** 検証の不合格の多さを見ない並びで選ばれたはずの候補が、検証の不合格が多いモデルだったか（記録用）。 */
@@ -153,6 +157,31 @@ object ModelAssignment {
         return runs.groupBy { it.first }.filter { (_, v) ->
             val rate = v.count { it.second }.toDouble() / v.size
             v.size >= LOOP_MIN_RUNS && rate >= LOOP_MIN_RATE && rate >= overall * LOOP_RATE_FACTOR
+        }.keys
+    }
+
+    /** 成功 1 件のトークンの多いモデルを見ない並びで選ばれたはずの候補が、トークンの多いモデルだったか（記録用・E-2）。 */
+    fun wouldPickTokenHeavy(all: List<Candidate>, hard: Boolean): Boolean {
+        val picked = (choose(all.map { it.copy(tokenHeavy = false) }, hard) as? Choice.Pick)?.c ?: return false
+        return all.firstOrNull { it.providerId == picked.providerId && it.model == picked.model }?.tokenHeavy == true
+    }
+
+    /** 成功 1 件のトークンの多いモデルとみなす下限：作業の数・全体の成功 1 件のトークンに対する倍率（E-2）。 */
+    const val HEAVY_MIN_RUNS = 5
+    const val HEAVY_FACTOR = 2.0
+
+    /**
+     * 直近の作業（主に使ったモデル・使ったトークン・合格したか）から、成功 1 件のトークンの多いモデルを選ぶ純粋な関数（E-2）。
+     * 失敗した作業のトークンも成功 1 件の費用に入れる。作業が [HEAVY_MIN_RUNS] 件以上あり、
+     * 合格が 0 件か、成功 1 件のトークンが全体の [HEAVY_FACTOR] 倍以上のもの。
+     */
+    fun tokenHeavy(runs: List<Triple<String, Long, Boolean>>): Set<String> {
+        val ok = runs.count { it.third }
+        if (ok == 0) return emptySet()
+        val overall = runs.sumOf { it.second }.toDouble() / ok
+        return runs.groupBy { it.first }.filter { (_, v) ->
+            val k = v.count { it.third }
+            v.size >= HEAVY_MIN_RUNS && (k == 0 || v.sumOf { it.second }.toDouble() / k >= overall * HEAVY_FACTOR)
         }.keys
     }
 }

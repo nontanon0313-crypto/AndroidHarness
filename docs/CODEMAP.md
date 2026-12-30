@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 852 個・計 185251 行・800 行超 30 個
+ファイル 852 個・計 185296 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -47,7 +47,7 @@
 | app/src/main/java/com/androidharness/app/agent/MemoryNotes.kt | 39 | Workspace memory (.harness/memory.md) with a hard cap so it cannot grow | object MemoryNotes |
 | app/src/main/java/com/androidharness/app/agent/MemoryTopics.kt | 40 | Topic memory: optional long-form notes in .harness/memory/<topic>.md next | object MemoryTopics |
 | app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt | 149 | 作業のモデルが「終わった」と答えたとき、確認が見るファイルがまだ作業場所に無ければ、1 回だけ作るよう促す（12/28）。 | object MissingFileNudge |
-| app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 159 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
+| app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 188 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
 | app/src/main/java/com/androidharness/app/agent/NotificationActionReceiver.kt | 59 | Resolves agent prompts straight from notification action buttons by calling | class NotificationActionReceiver |
 | app/src/main/java/com/androidharness/app/agent/OperationPolicy.kt | 50 | この改造版の運用で禁止している操作を、ツールの実行前にプログラムで止める（T3-2）。 | object OperationPolicy |
 | app/src/main/java/com/androidharness/app/agent/OutOfScopeWrite.kt | 56 | 12/27 フェーズ 12「記録：決められた範囲の外で書き換えたファイル」：作業の中で write_file・edit_file で書いたファイルが、 | object OutOfScopeWrite |
@@ -99,7 +99,7 @@
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
 | app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt | 48 |  | class CheckStatus, class VerificationCheck, object VerificationEvidence |
 | app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt | 81 | 直らない検証の不合格を何度も再開しないための判定（12/22 利用者の指摘：作業の繰り返し・/tmp を何度も見に行く）。 | object VerifyRepeat |
-| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 699 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
+| app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt | 704 | 再開処理が依存する最小限の操作。 | interface WorkResumptionDeps, class ResumeOutcome, class TaskAlreadyRunningException, class WorkResumptionManager |
 | app/src/main/java/com/androidharness/app/agent/WrittenFileSize.kt | 39 | 12/27 フェーズ 12「ソースの地図と構成の方針」の確かめ：作業の中でモデルが write_file で書いたファイルの行数を、 | object WrittenFileSize |
 | app/src/main/java/com/androidharness/app/agent/events/AgentEvent.kt | 84 | エージェント実行ループが発行するイベントの契約。 | interface AgentEvent |
 | app/src/main/java/com/androidharness/app/artifacts/ArtifactAttachment.kt | 30 | Small native composer attachment; internal references never occupy the user's input. */ | class ArtifactAttachment |
@@ -135,7 +135,7 @@
 | app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt | 88 | フェーズ 8 段階 1（DETERMINISTIC_PLAN.md「現状の照合と方式の決定」）の子 1：知識の内訳を読むだけで集計する。 | object KnowledgeProfile |
 | app/src/main/java/com/androidharness/app/automation/LongGoalStages.kt | 55 | 12/29 利用者「中期目標より上の階層に長期目標があるはず。長期目標から見ると、中期目標を全て完了するとどんな状態になっているのかが提示されていない」 | object LongGoalStages |
 | app/src/main/java/com/androidharness/app/automation/LoopStatusTool.kt | 36 | 自動ループ（タスクの受け取りと結果の書き戻し）を今すぐ 1 回動かし、どうなったかを 1 行で返す。引数なし。 | class LoopStatusTool |
-| app/src/main/java/com/androidharness/app/automation/ModelScout.kt | 452 | 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。 | class ModelScout, class ModelScoutTool |
+| app/src/main/java/com/androidharness/app/automation/ModelScout.kt | 463 | 使えるモデルを探して、自動で選ぶ（12/15 利用者の決定）。 | class ModelScout, class ModelScoutTool |
 | app/src/main/java/com/androidharness/app/automation/NotificationTaps.kt | 23 | 通知を押したときに開く先（12/22：押しても何も起きない通知を出していた。12/19 にも同じ失敗）。 | object NotificationTaps |
 | app/src/main/java/com/androidharness/app/automation/Predictor.kt | 253 | 次の課題 A（将来予測）・K（予測の評価）の基盤。決まった計算だけで行い、モデルは呼ばない。 | object Predictor |
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
