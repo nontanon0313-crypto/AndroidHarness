@@ -11,6 +11,7 @@ features:
 
 ## 機能（できあがったもの）
 
+- Modular test harness framework
 - バッテリー状態判定関数の単体テスト
 - 検証スクリプト自動生成フレームワーク
 - CSV列合計関数の実装と評価

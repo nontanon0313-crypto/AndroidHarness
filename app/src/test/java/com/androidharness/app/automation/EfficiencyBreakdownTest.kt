@@ -28,4 +28,14 @@ class EfficiencyBreakdownTest {
         assertFalse(s.contains("成功 1 件"))
         assertEquals("", EfficiencyBreakdown.tokenSplit(listOf(ex("FAIL", false, 1))))
     }
+
+    @Test fun givenByKind() {
+        fun g(id: String, outcome: String, first: Boolean, tokens: Long) =
+            com.androidharness.app.data.db.ExperienceEntity("e$id", id, null, "CODE", "題", null, tokens, 1, 0, outcome, first, null, null, null, 0L)
+        val es = listOf(g("bench-1", "SUCCESS", true, 100_000), g("bench-2", "SUCCESS", false, 300_000), g("goalcheck-a", "FAIL", false, 50_000))
+        val s = EfficiencyBreakdown.givenByKind(es)
+        assertTrue(s, s.contains("bench 2件 初回 50% 成功 1 件 200k"))
+        assertTrue(s, s.contains("goalcheck 1件 初回 0% 成功 1 件 －"))
+        assertEquals("", EfficiencyBreakdown.givenByKind(emptyList()))
+    }
 }

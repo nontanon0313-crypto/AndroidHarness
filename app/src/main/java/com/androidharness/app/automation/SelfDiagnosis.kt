@@ -253,6 +253,7 @@ class SelfDiagnosis(private val app: HarnessApp) {
             "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}・" +
                 "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分" + slotLine(day) +
                 "・自分で作った作業 ${EfficiencyBreakdown.line(own)}・渡された作業 ${EfficiencyBreakdown.line(given)}" +
+                EfficiencyBreakdown.givenByKind(given) +
                 EfficiencyBreakdown.tokenSplit(es)
         }
     }
@@ -319,6 +320,21 @@ object EfficiencyBreakdown {
         val ok = es.count { it.outcome == "SUCCESS" }
         val first = es.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }
         return "完了 $ok/${es.size}・初回合格 ${first * 100 / es.size}%・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"}"
+    }
+
+    /**
+     * 12/30 11:32 定期点検：段階 2 の確かめ方「渡された作業の 1 回目の合格 50% 以上」が 26% で一番遠いが、渡された作業が
+     * 定期評価の問題・中期目標の完了確認・仮想世界の作業などのどれで落ちているかを数えていなかった。id の頭（最初の「-」の前）ごとに
+     * 件数・初回合格・成功 1 件のトークンを件数の多い順に 5 つ出す（記録だけ）。
+     */
+    fun givenByKind(given: List<com.androidharness.app.data.db.ExperienceEntity>): String {
+        if (given.isEmpty()) return ""
+        val kinds = given.groupBy { it.taskId.substringBefore('-').ifBlank { "その他" } }.entries.sortedByDescending { it.value.size }.take(5)
+        return "・渡された作業の内訳（" + kinds.joinToString(" ") { (k, xs) ->
+            val ok = xs.count { it.outcome == "SUCCESS" }
+            val first = xs.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }
+            "$k ${xs.size}件 初回 ${first * 100 / xs.size}% 成功 1 件 ${if (ok == 0) "－" else (xs.sumOf { it.tokens } / ok / 1000).toString() + "k"}"
+        } + "）"
     }
 
     /**
