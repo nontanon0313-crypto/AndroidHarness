@@ -339,6 +339,25 @@ def metrics(latest, items, causes, now):
             + (f"・頼んだときの順番待ち 平均 {q[1]} 件" if q else "・順番待ちの記録なし（E-1d の版の前）")
             + (f"・待ちの無いときの 1 回 平均 {solo[1]} 秒" if solo else ""))
 
+    # 12/31 05:49 利用者「168H も超過を放置し続けてるのは何？」：子「calc を作業の道具として渡す」が 12/26 17:32 から利用者の判断待ちのまま、
+    # 毎日見積もりを 1 日ずつ延ばすだけで 5 日間利用者に聞いていなかった。予定表の終わっていない行で「利用者の判断待ち」「手動インストール待ち」が
+    # 書かれてから 24 時間を過ぎたものを数え、急ぎで出す（違和感の欄は利用者が最初に見るので、そのまま聞く役にもなる）。
+    try:
+        txt = open(os.path.join(ROOT, "docs/autonomy/ROADMAP.md"), encoding="utf-8").read()
+        waits = []
+        for line in txt.split("\n"):
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c) < 9 or c[0] not in ("項目", "子") or c[2] == "完了":
+                continue
+            for mm in re.finditer(r"(\d+)/(\d+) (\d+):(\d+)：(利用者の判断待ち|手動インストール待ち)", c[8]):
+                t = dt.datetime(2026 if int(mm[1]) >= 10 else 2027, int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), tzinfo=JST)
+                waits.append(((now - t).total_seconds() / 3600, c[1], mm[5]))
+        waits = [w for w in waits if w[0] >= 24]
+        m["user_wait_items"] = len(waits)
+        detail["user_wait_why"] = "・".join(f"「{n[:36]}」{w} {round(h / 24, 1)} 日" for h, n, w in sorted(waits, reverse=True)[:5])
+    except Exception:
+        pass
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]

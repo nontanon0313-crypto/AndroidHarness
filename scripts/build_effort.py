@@ -78,7 +78,13 @@ def history():
 
 def build(now=None):
     now = now or dt.datetime.now(JST)
-    cur = [r for r in rows(open(os.path.join(ROOT, PATH), encoding="utf-8").read()) if r["kind"] == "項目"]
+    allr = rows(open(os.path.join(ROOT, PATH), encoding="utf-8").read())
+    cur, kids, last = [], {}, None
+    for r in allr:
+        if r["kind"] == "項目":
+            cur.append(r); last = key(r["name"])
+        elif last:
+            kids.setdefault(last, []).append(r)
     first, changes, trend = history()
     items = []
     for r in cur:
@@ -101,8 +107,17 @@ def build(now=None):
         over = round(fc - plan, 1) if fc is not None and plan is not None else None
         # 終わっていない項目は、見積もり完了を過ぎていたら残りを 0 にしているので、遅れの分も超過に入れる
         late = hours(e_e, now) if e_e and r["state"] in ("実行中", "未着手") and e_e < now else None
+        # 12/31 05:49 利用者「168H も超過を放置し続けてるのは何？」：経過時間で数えるので、週 1 回の繰り返しの作業（1 回 1 時間ほど）が
+        # 1 週間ずっと「実行中」で +168h に見え、本当に止まっていた「利用者の判断待ち」（5 日聞いていない）が埋もれていた。
+        # 繰り返しの作業は超過に数えず、止まっている理由（利用者の判断待ち・手動インストール待ち）を項目に付ける。
+        recurring = bool(re.match(r"(週\s*1\s*回|毎日|毎週|日曜)", r["name"]))
+        open_notes = [r["note"]] * (r["state"] not in ("完了",)) + [c["note"] for c in kids.get(k, []) if c["state"] not in ("完了",)]
+        blocked = next((w for w in ("利用者の判断待ち", "手動インストール待ち") if any(re.search(w + r"[。．）]|" + w + "$", n) for n in open_notes)), None) \
+            if r["state"] != "完了" else None
+        if recurring:
+            over = None
         items.append({
-            "name": r["name"], "phase": r["phase"], "state": r["state"],
+            "name": r["name"], "phase": r["phase"], "state": r["state"], "recurring": recurring, "blocked": blocked,
             "plan": plan, "planEnd": f["end"].strftime("%m/%d %H:%M") if f else None,
             "plannedAt": f["at"] if f else None, "actual": actual, "remain": remain, "forecast": fc,
             "over": over, "lateH": late, "estChanges": changes.get(k, 0),
