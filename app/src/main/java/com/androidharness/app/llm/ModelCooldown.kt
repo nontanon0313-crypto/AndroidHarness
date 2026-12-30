@@ -58,7 +58,7 @@ object ModelCooldown {
 
     private fun persistWhy() {
         appContext?.getSharedPreferences("model_cooldown", Context.MODE_PRIVATE)?.edit()
-            ?.putString("why", why.entries.takeLast(300).joinToString("\n") { "${it.key}\t${it.value}" })?.apply()
+            ?.putString("why", why.entries.toList().takeLast(300).joinToString("\n") { "${it.key}\t${it.value}" })?.apply()
     }
 
     private fun persistUntil(k: String, t: Long) {
