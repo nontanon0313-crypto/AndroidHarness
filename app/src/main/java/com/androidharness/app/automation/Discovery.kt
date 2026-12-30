@@ -107,12 +107,14 @@ class Discovery(private val app: HarnessApp) {
         /** 作業探しを端末の中で 1 つずつだけ動かすための鍵。 */
         private val RUN_LOCK = kotlinx.coroutines.sync.Mutex()
 
-        /** 端末の負荷に応じた同時実行の上限（熱いとき 2・充電中 [MAX_OPEN_CHARGING]・電池 50% 以上 [MAX_OPEN_BUSY]・それ以外 [MAX_OPEN]）。 */
+        /** 端末の負荷に応じた同時実行の上限（熱いとき 2・充電中 [MAX_OPEN_CHARGING]（少し熱ければ [MAX_OPEN_BUSY]）・電池 50% 以上 [MAX_OPEN_BUSY]・それ以外 [MAX_OPEN]）。 */
         fun limitFor(context: Context): Int = runCatching {
             val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
             if (android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_SEVERE) return@runCatching 2
             val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-            if (bm.isCharging) MAX_OPEN_CHARGING
+            // 12/30 利用者「充電中は 20 じゃなくてもっと動かしてもいいのでは」：充電中は 30。ただし少し熱い（MODERATE）ときは 12 に抑える。
+            val warm = android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_MODERATE
+            if (bm.isCharging) (if (warm) MAX_OPEN_BUSY else MAX_OPEN_CHARGING)
             else if (bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) MAX_OPEN_BUSY else MAX_OPEN
         }.getOrDefault(MAX_OPEN)
         /**
@@ -123,14 +125,17 @@ class Discovery(private val app: HarnessApp) {
             val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
             if (android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_SEVERE) return@runCatching "hot"
             val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-            if (bm.isCharging) "charging"
+            val warm = android.os.Build.VERSION.SDK_INT >= 29 && pm.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_MODERATE
+            if (bm.isCharging && warm) "chargingWarm"
+            else if (bm.isCharging) "charging"
             else if (bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) >= 50) "battery50" else "batterylow"
         }.getOrDefault("unknown")
         const val SPLIT_TOKENS = 800_000L
         const val MAX_OPEN = 3
         /** 端末に余裕があるときの、同時に抱える自分の作業の数。 */
         const val MAX_OPEN_BUSY = 12
-        const val MAX_OPEN_CHARGING = 20
+        /** 12/30 利用者の提案で 20→30（20 で頭打ちの回は 12/29 で 36/217 回）。少し熱いときは [MAX_OPEN_BUSY]。 */
+        const val MAX_OPEN_CHARGING = 30
         /** 前もって用意しておく、すぐ動ける自分の作業の数。 */
         const val READY_TARGET = 2
         const val MIN_WORTH = 0.2

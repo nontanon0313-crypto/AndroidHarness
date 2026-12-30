@@ -193,7 +193,7 @@ class SelfDiagnosis(private val app: HarnessApp) {
     /** 上限の決まり方の回数（[recordSlots]）。「・上限の理由 充電中 n（上限まで m）…」。記録が無い日は空文字。 */
     private fun limitWhyLine(day: String): String {
         val p = prefs()
-        val names = listOf("charging" to "充電中", "battery50" to "電池 50% 以上", "batterylow" to "電池 50% 未満", "hot" to "高温", "unknown" to "不明")
+        val names = listOf("charging" to "充電中", "chargingWarm" to "充電中・少し熱い", "battery50" to "電池 50% 以上", "batterylow" to "電池 50% 未満", "hot" to "高温", "unknown" to "不明")
         val parts = names.mapNotNull { (k, label) ->
             val n = p.getLong("slot_why_${k}_$day", 0L)
             if (n == 0L) null else "$label $n（上限まで ${p.getLong("slot_whyfull_${k}_$day", 0L)}）"
