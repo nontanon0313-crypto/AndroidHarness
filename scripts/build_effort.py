@@ -1,0 +1,158 @@
+# 役割：予定表（docs/autonomy/ROADMAP.md）の git の履歴から、項目ごとの当初の見積もり（最初に予定表へ載ったときの見積もり開始〜完了）・
+# 実績（実績開始〜完了、または今まで）・残り・完了予測・超過を作り、進捗ページの工数の欄（wiki/effort.json）に渡す。
+# 当初の見積もりは履歴から取るので、予定表の見積もりを書き換えても過去の超過は消えない（12/31 利用者の参考の 8）。
+# 時間は「経過時間」（開始から完了までの時間。Claude が実際に手を動かした時間ではない）。記録の無いものは「不明」（null）にする。
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PATH = "docs/autonomy/ROADMAP.md"
+JST = dt.timezone(dt.timedelta(hours=9))
+
+
+def git(*a):
+    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout
+
+
+def parse_time(s):
+    m = re.match(r"(\d+)/(\d+)(?:\s+(\d+):(\d+))?", (s or "").strip())
+    if not m:
+        return None
+    mo, d = int(m[1]), int(m[2])
+    return dt.datetime(2026 if mo >= 10 else 2027, mo, d, int(m[3] or 0), int(m[4] or 0), tzinfo=JST)
+
+
+def rows(text):
+    """予定表の行を (区分, 名前, 状態, 実績開始, 実績完了, 見積もり開始, 見積もり完了, 当初, 補足, フェーズ) で返す。"""
+    out, phase = [], None
+    for line in text.split("\n"):
+        if not line.startswith("|") or line.startswith("|---"):
+            continue
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) < 9 or c[0] not in ("フェーズ", "項目", "子"):
+            continue
+        if c[0] == "フェーズ":
+            phase = c[1]
+            continue
+        out.append({"kind": c[0], "name": c[1], "state": c[2], "as": c[3], "ae": c[4], "es": c[5], "ee": c[6],
+                    "base": c[7], "note": c[8], "phase": phase})
+    return out
+
+
+def key(name):
+    # 名前の先頭 24 文字で同じ項目とみなす（後ろに補足を書き足して名前が伸びることがあるため）
+    return re.sub(r"\s+", "", name)[:24]
+
+
+def hours(a, b):
+    return round((b - a).total_seconds() / 3600, 1) if a and b and b >= a else None
+
+
+def history():
+    """項目ごとに、最初に見積もり開始・完了が両方載った版の値と、見積もり完了が変わった回数。
+    あわせて、日ごとの最後の版での「終わっていない項目の見積もり完了のいちばん遅い日」（完成予測の推移）。"""
+    first, changes, last_ee, trend = {}, {}, {}, {}
+    for line in git("log", "--reverse", "--format=%H %cI", "--", PATH).splitlines():
+        h, at = line.split(" ", 1)
+        rs = rows(git("show", f"{h}:{PATH}"))
+        ends = [parse_time(r["ee"]) for r in rs if r["kind"] == "項目" and r["state"] not in ("完了", "保留") and parse_time(r["ee"])]
+        if ends:
+            trend[at[5:10].replace("-", "/")] = {"end": max(ends).strftime("%m/%d"), "open": len(ends)}
+        for r in rs:
+            if r["kind"] != "項目":
+                continue
+            k = key(r["name"])
+            s, e = parse_time(r["es"]), parse_time(r["ee"])
+            if k not in first and s and e:
+                first[k] = {"start": s, "end": e, "at": at[:16]}
+            if e and last_ee.get(k) and last_ee[k] != e:
+                changes[k] = changes.get(k, 0) + 1
+            if e:
+                last_ee[k] = e
+    return first, changes, trend
+
+
+def build(now=None):
+    now = now or dt.datetime.now(JST)
+    cur = [r for r in rows(open(os.path.join(ROOT, PATH), encoding="utf-8").read()) if r["kind"] == "項目"]
+    first, changes, trend = history()
+    items = []
+    for r in cur:
+        k = key(r["name"])
+        f = first.get(k)
+        a_s, a_e = parse_time(r["as"]), parse_time(r["ae"])
+        e_s, e_e = parse_time(r["es"]), parse_time(r["ee"])
+        plan = hours(f["start"], f["end"]) if f else None
+        held = r["state"] == "保留"
+        if r["state"] == "完了":
+            actual = hours(a_s, a_e)
+            remain = 0.0 if actual is not None else None
+        elif a_s:
+            actual = hours(a_s, min(now, a_e) if a_e else now)
+            remain = 0.0 if held else (hours(now, e_e) if e_e and e_e > now else 0.0)
+        else:
+            actual = 0.0
+            remain = 0.0 if held else hours(max(e_s, now) if e_s else now, e_e) if e_e else None
+        fc = round(actual + remain, 1) if actual is not None and remain is not None else None
+        over = round(fc - plan, 1) if fc is not None and plan is not None else None
+        # 終わっていない項目は、見積もり完了を過ぎていたら残りを 0 にしているので、遅れの分も超過に入れる
+        late = hours(e_e, now) if e_e and r["state"] in ("実行中", "未着手") and e_e < now else None
+        items.append({
+            "name": r["name"], "phase": r["phase"], "state": r["state"],
+            "plan": plan, "planEnd": f["end"].strftime("%m/%d %H:%M") if f else None,
+            "plannedAt": f["at"] if f else None, "actual": actual, "remain": remain, "forecast": fc,
+            "over": over, "lateH": late, "estChanges": changes.get(k, 0),
+            "start": (a_s or e_s).strftime("%m/%d %H:%M") if (a_s or e_s) else None,
+            "end": (a_e or e_e).strftime("%m/%d %H:%M") if (a_e or e_e) else None,
+            "note": r["note"][-400:],
+        })
+    known = [x for x in items if x["plan"] is not None and x["forecast"] is not None]
+    by = {}
+    for x in known:
+        p = by.setdefault(x["phase"] or "－", {"phase": x["phase"] or "－", "plan": 0, "actual": 0, "remain": 0, "items": 0, "done": 0})
+        p["plan"] += x["plan"]; p["actual"] += x["actual"]; p["remain"] += x["remain"]; p["items"] += 1
+        p["done"] += x["state"] == "完了"
+    phases = sorted(({**v, "plan": round(v["plan"], 1), "actual": round(v["actual"], 1), "remain": round(v["remain"], 1),
+                      "over": round(v["actual"] + v["remain"] - v["plan"], 1)} for v in by.values()),
+                    key=lambda v: -(v["actual"] + v["remain"]))
+    ends = [parse_time(x["end"]) for x in items if x["end"] and x["state"] not in ("完了", "保留")]
+    first_ends = [first[key(x["name"])]["end"] for x in items if key(x["name"]) in first and x["state"] not in ("保留",)]
+    s = {
+        "items": len(items), "known": len(known), "unknown": len(items) - len(known),
+        "done": sum(x["state"] == "完了" for x in items),
+        "plan": round(sum(x["plan"] for x in known), 1), "actual": round(sum(x["actual"] for x in known), 1),
+        "remain": round(sum(x["remain"] for x in known), 1), "forecast": round(sum(x["forecast"] for x in known), 1),
+        "planEnd": max(first_ends).strftime("%m/%d") if first_ends else None,
+        "forecastEnd": max(ends).strftime("%m/%d") if ends else None,
+    }
+    s["over"] = round(s["forecast"] - s["plan"], 1)
+    s["progress"] = round(100 * s["actual"] / s["forecast"]) if s["forecast"] else None
+    if first_ends and ends:
+        s["delayDays"] = (max(ends).date() - max(first_ends).date()).days
+    over = sorted((x for x in items if (x["over"] or 0) > 0), key=lambda x: -x["over"])[:10]
+    tl = [{"day": d, **v} for d, v in trend.items()]
+    if tl:
+        s["firstPlanEnd"] = tl[0]["end"]
+        s["firstPlanAt"] = tl[0]["day"]
+    return {"generatedAt": now.isoformat(timespec="minutes"), "unit": "経過時間（時間）", "summary": s, "trend": tl,
+            "phases": phases, "overrun": over, "items": items,
+            "note": "当初＝その項目が初めて予定表に見積もり付きで載ったときの見積もり（git の履歴から）。実績＝実績開始から完了（または今）まで。"
+                    "残り＝今から見積もり完了まで。完了予測＝実績＋残り。時間は経過時間で、Claude やハーネスが手を動かした時間ではない。"
+                    "当初の見積もりが無い項目は数えず「不明」に入れる。"}
+
+
+if __name__ == "__main__":
+    out = sys.argv[1] if len(sys.argv) > 1 else None
+    res = build()
+    if out:
+        with open(out, "w", encoding="utf-8") as fp:
+            json.dump(res, fp, ensure_ascii=False)
+    print(json.dumps(res["summary"], ensure_ascii=False))
+    for p in res["phases"][:8]:
+        print(p["phase"][:30], p)
+    for o in res["overrun"][:5]:
+        print("超過", o["over"], o["name"][:40], o["plan"], o["actual"], o["remain"])

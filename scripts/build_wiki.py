@@ -285,6 +285,13 @@ def main(out):
                 json.dump(anomalies.evaluate(latest), fp, ensure_ascii=False)
     except Exception as e:
         print(f"  違和感の検知に失敗: {e}")
+    # 12/31 利用者の参考「開発スケジュール・工数管理の可視化改善」：予定表の履歴から当初・実績・残り・予測・超過を作る（scripts/build_effort.py）。
+    try:
+        import build_effort
+        with open(os.path.join(out, "effort.json"), "w", encoding="utf-8") as fp:
+            json.dump(build_effort.build(), fp, ensure_ascii=False)
+    except Exception as e:
+        print(f"  工数の集計に失敗: {e}")
     stale = [(p["id"], p["stale"]) for p in pages if p.get("stale")]
     missing = [(p["id"], p["missing"]) for p in pages if p.get("missing")]
     print(f"ページ {len(pages)}・仕様のページ {sum(p['kind'] == 'spec' for p in pages)}・機能 {len(allf)}")
