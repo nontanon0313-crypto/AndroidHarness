@@ -104,6 +104,9 @@ body{overflow-wrap:anywhere}
 <section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
 <section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
 <div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
+<section id="plan-ms"><h2>全体の計画（マイルストーンとガント）</h2><div id="g-plan"><p class="small">読み込み中…</p></div>
+<p class="small">濃い帯＝作業する期間・薄い斜線＝確かめの待ち（数字が続くか・口出しゼロの 1 週間など、日にちが要る確かめ方）・◆＝段階の終わり・赤い線＝今。毎時の定期点検が予定表（ROADMAP.md）と段階（stages.json）を直すと、ここも変わります。</p>
+<details><summary class="small">それぞれ何に日にちがかかるか</summary><ul id="g-plan-why" class="small"></ul></details></section>
 <section><div class="ghead"><h2>タスクスケジュール</h2><div class="seg" id="r-scale"><button type="button" data-s="day" aria-pressed="false">1日</button><button type="button" data-s="week" aria-pressed="true">1週</button><button type="button" data-s="month" aria-pressed="false">1ヶ月</button></div><button type="button" class="tonow" id="r-tonow">現在に移動</button></div>
 <div class="legend" id="r-legend"></div><div class="gantt" id="r-gantt"></div><p class="small" id="r-note"></p></section>
 <section id="g-why-s"><h2 style="margin:0 0 6px;font-size:17px">1 回目で落ちる理由（直近 24 時間）</h2><div id="g-why"><p class="small">読み込み中…</p></div></section>
@@ -483,6 +486,31 @@ async function load(){
     $('limits').textContent=(d.modelLimits||'').slice(0,300);
   }catch(e){$('meta').textContent='記録を読めませんでした：'+e.message}
 }
+/* 12/31 利用者「何にそんなに時間がかかっているのか、計画ページでマイルストーンとガントチャートを組み合わせて図を書いて」：
+   段階（wiki/product/stages.json の start・target・waitFrom・waitTo・who・why）と先に効率（pre）を 1 行ずつ帯で描く。 */
+function loadPlan(){fetch('wiki/product/stages.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  const y=new Date().getFullYear(),D=86400000,now=Date.now();
+  const rows=[...(j.pre||[]).map(x=>({...x,label:x.name,status:'進行中'})),...j.stages.map(x=>({...x,label:`段階${x.no} ${x.name}`}))]
+    .map(x=>({...x,s:pd(x.start,y),e:pd(x.target,y),w:pd(x.waitFrom,y)})).filter(x=>x.s&&x.e);
+  if(!rows.length){$('g-plan').innerHTML='<p class="small">段階の日付がありません</p>';return}
+  const t0=Math.max(Math.min(...rows.map(x=>x.s)),now-3*D),t1=Math.max(...rows.map(x=>x.e))+2*D;
+  const W=320,L=4,R=316,H=40,top=26,X=t=>L+(R-L)*(Math.min(Math.max(t,t0),t1)-t0)/(t1-t0);
+  let g=`<defs><pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e0a200" fill-opacity=".18"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e0a200" stroke-width="2.5" stroke-opacity=".6"/></pattern></defs>`;
+  for(let t=new Date(t0);t<=t1;t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)){const d=t.getDate();if((d===1||d===8||d===15||d===22)&&X(t.getTime())<R-22){const x=X(t.getTime());g+=`<line x1="${x}" y1="${top-4}" x2="${x}" y2="${top+rows.length*H}" stroke="currentColor" stroke-opacity=".15"/><text x="${x+2}" y="${top-8}" font-size="12" fill="currentColor" opacity=".7">${t.getMonth()+1}/${d}</text>`}}
+  rows.forEach((r,i)=>{const yy=top+i*H,done=r.status==='完了',col=done?'#2e9e5b':r.status==='進行中'?'#2f6fe4':'#8a909a',we=r.w&&r.w<r.e?r.w:r.e;
+    g+=`<text x="${L}" y="${yy+11}" font-size="12.5" fill="currentColor" font-weight="600">${esc(r.label.split('（')[0])}<tspan font-weight="400" font-size="11" opacity=".75">${r.who?`・${esc(r.who)}`:''}</tspan></text>`;
+    g+=`<rect x="${X(r.s)}" y="${yy+17}" width="${Math.max(2,X(we)-X(r.s))}" height="11" rx="2" fill="${col}"/>`;
+    if(we<r.e)g+=`<rect x="${X(we)}" y="${yy+17}" width="${X(r.e)-X(we)}" height="11" rx="2" fill="url(#hz)" stroke="#e0a200" stroke-opacity=".6"/>`;
+    const mx=X(r.e),rt=mx>R-44;g+=`<path d="M${mx} ${yy+15} l6 7.5 l-6 7.5 l-6 -7.5z" fill="${done?'#2e9e5b':'#d93025'}"/><text x="${rt?X(r.s)-4:mx+8}" y="${yy+27}" font-size="11.5" text-anchor="${rt?'end':'start'}" fill="currentColor">${esc(r.target)}</text>`});
+  const nx=X(now);g+=`<line x1="${nx}" y1="${top-4}" x2="${nx}" y2="${top+rows.length*H}" stroke="#d93025" stroke-width="1.5"/>`;
+  const end=Math.max(...rows.map(x=>x.e));
+  // 待ちの日数は重なり（段階 3 と 4 の同じ 1 週間など）を 1 回だけ数える
+  const iv=rows.filter(x=>x.w&&x.w<x.e&&x.status!=='完了').map(x=>[Math.max(x.w,now),x.e]).filter(a=>a[1]>a[0]).sort((a,b)=>a[0]-b[0]);let wait=0,ce=0;for(const [a,b] of iv){const s0=Math.max(a,ce);if(b>s0)wait+=b-s0;ce=Math.max(ce,b)}
+  $('g-plan').innerHTML=`<p><b>全部終わる見込み ${fd(end)}</b>（残り約 ${Math.round((end-now)/D)} 日。うち作業は約 ${Math.round((end-now-wait)/D)} 日、残りは確かめの待ち 約 ${Math.round(wait/D)} 日）</p>`+
+    `<svg viewBox="0 0 ${W} ${top+rows.length*H+4}" width="100%" role="img" aria-label="全体の計画">${g}</svg>`+(j.planned?`<p class="small">${esc(j.planned)}</p>`:'');
+  $('g-plan-why').innerHTML=rows.map(r=>`<li><b>${esc(r.label)}</b>：${esc(r.start)}〜${esc(r.target)}。${esc(r.why||'')}</li>`).join('');
+}).catch(()=>{$('g-plan').innerHTML='<p class="small" style="color:#d93025">計画を読めませんでした</p>'})}
+loadPlan();
 load();loadExt();loadRoad();loadAnom();loadCap();drawGlance();drawWhy();setInterval(()=>{load();loadRoad();loadAnom();drawGlance();drawWhy()},60000);
 }
 </script></body></html>
