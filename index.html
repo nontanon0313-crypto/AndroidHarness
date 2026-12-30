@@ -93,20 +93,32 @@ body{overflow-wrap:anywhere}
 .kv b{overflow-wrap:anywhere}
 .attempts th,.attempts td{padding:4px 3px;white-space:nowrap}
 .attempts th{font-size:12px;line-height:1.3}
+
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi{background:light-dark(#f4f5f7,#26292d);border-radius:10px;padding:8px 10px;border-left:4px solid #8a909a}
+.kpi b{display:block;font-size:24px;line-height:1.2}.kpi span{font-size:12.5px;color:var(--sub)}.kpi.ok{border-color:#2e9e5b}.kpi.warn{border-color:#e0a200}.kpi.bad{border-color:#d93025}
+.hb{margin:6px 0 10px}.hb .t{font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;gap:6px}.hb .t em{font-style:normal;font-weight:700}
+.hb .r{height:9px;border-radius:3px;margin-top:3px;display:flex;overflow:hidden;background:light-dark(#eceef1,#2a2d31)}
+.olist summary{cursor:pointer;padding:6px 0;font-size:14px}.olist .bar{height:8px;background:#d93025;border-radius:3px;margin:2px 0 4px}
 </style></head><body><main>
 <div class="top"><h1>AndroidHarness</h1><div class="meta" id="meta">読み込み中…</div></div>
 <nav class="tabs2" aria-label="画面"><a href="product.html">完成像</a><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
 <div class="panel" id="p-progress">
 <section id="g-anom-s"><h2 style="margin:0 0 6px;font-size:17px">違和感（自動検知）</h2><div id="g-anom"><p class="small">読み込み中…</p></div></section>
+<section id="dev-eff-s"><h2 style="margin:0 0 6px;font-size:17px">開発の時間と予定差</h2><div id="dvx-sum"><p class="small">読み込み中…</p></div>
+<details><summary class="small">数え方</summary><p class="small" id="dvx-note"></p></details></section>
+<section id="effort-trend-s"><h2 style="margin:0 0 6px;font-size:17px">完成予測の推移</h2><div id="g-trend"></div><p class="small">◆＝その日の予定表で、終わっていない項目のいちばん遅い見積もり完了。棒＝終わっていない項目の数（範囲を足すと増える）。</p></section>
+<section id="effort-phase-s"><h2 style="margin:0 0 6px;font-size:17px">機能別　予定と実績（時間）</h2><div id="g-phase"></div>
+<p class="small"><i class="dot" style="background:#8a909a"></i>当初　<i class="dot" style="background:#2f6fe4"></i>実績　<i class="dot" style="background:#9cc0f5"></i>残りの見込み　<i class="dot" style="background:#d93025"></i>当初を超える分　<i class="dot" style="background:#2e9e5b"></i>完了</p></section>
+<section id="plan-ms"><h2>全体の計画（マイルストーンとガント）</h2><div id="g-plan"><p class="small">読み込み中…</p></div>
+<p class="small">濃い帯＝作業する期間・薄い斜線＝確かめの待ち（数字が続くか・口出しゼロの 1 週間など、日にちが要る確かめ方）・◆＝段階の終わり・赤い線＝今。毎時の定期点検が予定表（ROADMAP.md）と段階（stages.json）を直すと、ここも変わります。</p>
+<details><summary class="small">それぞれ何に日にちがかかるか</summary><ul id="g-plan-why" class="small"></ul></details></section>
+<section id="effort-over-s"><h2 style="margin:0 0 6px;font-size:17px">工数超過ランキング</h2><div id="g-over" class="olist"></div></section>
 <section id="g-cap-s"><h2 style="margin:0 0 6px;font-size:17px">新しくできるようになったこと</h2><div id="g-cap"><p class="small">読み込み中…</p></div></section>
 <div class="gl" id="glance"><section><h2>作業効率（日ごと）</h2><div id="g-eff"><p class="small">読み込み中…</p></div></section>
 <section><h2>端末の作業の進み具合</h2><div id="g-dev"><p class="small">読み込み中…</p></div></section>
 <section><h2>ハーネス開発の進み具合</h2><div id="g-road"><p class="small">読み込み中…</p></div></section></div>
 <section class="sum"><div class="ring" id="r-ring"></div><div class="sumr"><div class="cnts" id="r-cnt"></div><div class="sbar" id="r-bar"></div><p class="small" id="r-basis"></p></div>
 <div class="eta"><div class="small">完了予定（見込み）</div><div class="etad" id="r-eta">－</div><div id="r-diff" class="small"></div></div></section>
-<section id="plan-ms"><h2>全体の計画（マイルストーンとガント）</h2><div id="g-plan"><p class="small">読み込み中…</p></div>
-<p class="small">濃い帯＝作業する期間・薄い斜線＝確かめの待ち（数字が続くか・口出しゼロの 1 週間など、日にちが要る確かめ方）・◆＝段階の終わり・赤い線＝今。毎時の定期点検が予定表（ROADMAP.md）と段階（stages.json）を直すと、ここも変わります。</p>
-<details><summary class="small">それぞれ何に日にちがかかるか</summary><ul id="g-plan-why" class="small"></ul></details></section>
 <section><div class="ghead"><h2>タスクスケジュール</h2><div class="seg" id="r-scale"><button type="button" data-s="day" aria-pressed="false">1日</button><button type="button" data-s="week" aria-pressed="true">1週</button><button type="button" data-s="month" aria-pressed="false">1ヶ月</button></div><button type="button" class="tonow" id="r-tonow">現在に移動</button></div>
 <div class="legend" id="r-legend"></div><div class="gantt" id="r-gantt"></div><p class="small" id="r-note"></p></section>
 <section id="g-why-s"><h2 style="margin:0 0 6px;font-size:17px">1 回目で落ちる理由（直近 24 時間）</h2><div id="g-why"><p class="small">読み込み中…</p></div></section>
@@ -511,6 +523,40 @@ function loadPlan(){fetch('wiki/product/stages.json?t='+Date.now(),{cache:'no-st
   $('g-plan-why').innerHTML=rows.map(r=>`<li><b>${esc(r.label)}</b>：${esc(r.start)}〜${esc(r.target)}。${esc(r.why||'')}</li>`).join('');
 }).catch(()=>{$('g-plan').innerHTML='<p class="small" style="color:#d93025">計画を読めませんでした</p>'})}
 loadPlan();
+/* 12/31 利用者の参考「開発スケジュール・工数管理の可視化改善」：wiki/effort.json（scripts/build_effort.py が予定表の履歴から作る）。
+   時間は経過時間。当初の見積もりは履歴の最初の値で、見積もりを書き換えても消えない。 */
+function loadEffort(){fetch('wiki/effort.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(e=>{
+  const s=e.summary,h=v=>v==null?'不明':(Math.abs(v)>=100?Math.round(v):v.toFixed?v.toFixed(0):v)+'h',sg=v=>(v>0?'+':'')+h(v);
+  const cls=(v,w)=>v==null?'':v<=0?'ok':v<=w?'warn':'bad';
+  const K=[[`${s.progress??'不明'}%`,'時間の進捗（実績÷完了予測）',''],[sg(s.over),'予定差（完了予測−当初）',cls(s.over,s.plan*.1)],
+    [h(s.actual),'累計の実績',''],[h(s.remain),'残りの見込み',''],[h(s.plan),'当初の見積もり（合計）',''],[h(s.forecast),'完了予測（合計）',cls(s.over,s.plan*.1)],
+    [s.firstPlanEnd||'不明',`最初の完成予定（${s.firstPlanAt||'－'} の予定表）`,''],[s.forecastEnd||'不明','最新の完成予測',''],
+    [s.delayDays!=null?sg(s.delayDays).replace('h','日'):'不明','見積もり直しによる遅れ（今の項目の当初予定と比べて）',cls(s.delayDays,3)],[(()=>{const y=new Date().getFullYear(),a=pd(s.firstPlanEnd,y),b=pd(s.forecastEnd,y);return a&&b?'+'+Math.round((b-a)/864e5)+'日':'不明'})(),`最初の予定から延びた日数（範囲の追加を含む・項目 ${(e.trend||[])[0]?.open??'－'}→${(e.trend||[]).slice(-1)[0]?.open??'－'} 件）`,'warn'],[`${s.unknown} 件`,'当初の見積もりが無く数えていない項目','']];
+  $('dvx-sum').innerHTML=`<div class="kpis">${K.map(([v,l,c])=>`<div class="kpi ${c}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+  $('dvx-note').textContent=e.note+`（項目 ${s.items} 件・完了 ${s.done} 件・集計 ${(e.generatedAt||'').replace('T',' ').slice(5,16)}）`;
+  // 完成予測の推移
+  const T=e.trend||[];if(T.length){const y=new Date().getFullYear(),dd=x=>pd(x,y),W=320,H=156,L=24,R=286,top=30,bot=132;
+    const vs=T.map(t=>dd(t.end)),lo=Math.min(...vs),hi=Math.max(...vs),mo=Math.max(...T.map(t=>t.open));
+    const X=i=>L+(R-L)*(T.length===1?0:i/(T.length-1)),Y=v=>bot-(bot-top)*(hi===lo?0:(v-lo)/(hi-lo));
+    let g='';T.forEach((t,i)=>{const bh=(bot-top)*t.open/mo*.6;g+=`<rect x="${X(i)-5}" y="${bot-bh}" width="10" height="${bh}" fill="#8a909a" fill-opacity=".35"/>`});
+    g+=`<polyline points="${T.map((t,i)=>X(i)+','+Y(dd(t.end))).join(' ')}" fill="none" stroke="#d93025" stroke-width="2"/>`;
+    T.forEach((t,i)=>{g+=`<path d="M${X(i)} ${Y(dd(t.end))-5} l4 5 l-4 5 l-4 -5z" fill="#d93025"/>`;if(i===0||i===T.length-1||T[i-1].end!==t.end)g+=`<text x="${Math.min(X(i)+5,R-30)}" y="${Y(dd(t.end))-7}" font-size="11" fill="currentColor">${esc(t.end)}</text>`;
+      if(i%2===0||i===T.length-1)g+=`<text x="${X(i)}" y="${H-6}" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".7">${esc(t.day)}</text>`});
+    $('g-trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="完成予測の推移">${g}</svg>`}
+  // 機能別
+  const P=(e.phases||[]).slice(0,8),mx=Math.max(...P.map(p=>Math.max(p.plan,p.actual+p.remain)),1),pc=v=>(100*v/mx).toFixed(2)+'%';
+  $('g-phase').innerHTML=P.map(p=>{const fc=p.actual+p.remain,ov=Math.max(0,fc-p.plan),done=p.done===p.items,a=Math.min(p.actual,p.plan),r=Math.max(0,Math.min(fc,p.plan)-p.actual);
+    return `<div class="hb"><div class="t"><span>${esc(p.phase.split('（')[0])}</span><em style="color:${ov>0?'#d93025':'inherit'}">${ov>0?'+'+Math.round(ov)+'h':Math.round(fc-p.plan)+'h'}</em></div>
+    <div class="r" title="当初 ${p.plan}h"><i style="width:${pc(p.plan)};background:#8a909a"></i></div>
+    <div class="r"><i style="width:${pc(a)};background:${done?'#2e9e5b':'#2f6fe4'}"></i><i style="width:${pc(r)};background:#9cc0f5"></i><i style="width:${pc(ov)};background:#d93025"></i></div>
+    <div class="small">当初 ${Math.round(p.plan)}h・実績 ${Math.round(p.actual)}h・残り ${Math.round(p.remain)}h（項目 ${p.done}/${p.items} 完了）</div></div>`}).join('')||'<p class="small">データなし</p>';
+  // 超過ランキング
+  const O=e.overrun||[],om=Math.max(...O.map(o=>o.over),1);
+  $('g-over').innerHTML=O.length?O.map((o,i)=>`<details><summary><b>${i+1}.</b> ${esc(o.name.slice(0,34))} <b style="color:#d93025">+${Math.round(o.over)}h</b><div class="bar" style="width:${(100*o.over/om).toFixed(1)}%"></div></summary>
+    <p class="small">${esc(o.phase||'')}・${esc(o.state)}<br>当初 ${o.plan}h（${esc(o.plannedAt||'')} に載せた・完了予定 ${esc(o.planEnd||'')}）→ 実績 ${o.actual}h＋残り ${o.remain}h＝${o.forecast}h。見積もり完了の変更 ${o.estChanges} 回。${o.lateH?`見積もり完了を ${o.lateH}h 過ぎている。`:''}</p>
+    <p class="small">経緯：${esc(o.note)}</p></details>`).join(''):'<p class="small" style="color:#2e9e5b">超過している項目はありません</p>';
+}).catch(()=>{$('dvx-sum').innerHTML='<p class="small" style="color:#d93025">工数の集計を読めませんでした</p>'})}
+loadEffort();
 load();loadExt();loadRoad();loadAnom();loadCap();drawGlance();drawWhy();setInterval(()=>{load();loadRoad();loadAnom();drawGlance();drawWhy()},60000);
 }
 </script></body></html>
