@@ -70,6 +70,22 @@ def day_stats(line):
     }
 
 
+def mix_adjusted_rise(latest, base_md, cur_md):
+    """daily.byModel から、今の日のモデルの組み合わせのまま基準の日のモデルごとの成功 1 件のトークンと比べた倍率。"""
+    days = {str(x.get("day", ""))[5:].replace("-", "/"): x for x in latest.get("daily") or [] if isinstance(x, dict)}
+    b, c = days.get(base_md), days.get(cur_md)
+    if not b or not c:
+        return None
+    bm = {x["model"]: x for x in b.get("byModel") or [] if x.get("completed")}
+    cm = [x for x in c.get("byModel") or [] if x.get("completed") and x.get("model") in bm]
+    n = sum(x["completed"] for x in cm)
+    if n < 50:
+        return None
+    actual = sum(x["tokens"] for x in cm)
+    expect = sum(bm[x["model"]]["tokens"] / bm[x["model"]]["completed"] * x["completed"] for x in cm)
+    return round(actual / expect, 2) if expect else None
+
+
 def metrics(latest, items, causes, now):
     m, detail = {}, {}
     gen = dt.datetime.fromisoformat(latest["generatedAt"]).astimezone(JST)
@@ -145,7 +161,17 @@ def metrics(latest, items, causes, now):
         # 新しい日 − 3 日前（ポイント）。改善が 1 ポイント以下なら横ばい。
         m["first_pass_gain_3d"] = round(fin[0]["first"] - fin[2]["first"], 1)
     if len(fin) == 3 and all(d.get("tokPerOk") for d in fin):
-        m["tok_per_ok_rise_3d"] = round(fin[0]["tokPerOk"] / fin[2]["tokPerOk"], 2)
+        raw = round(fin[0]["tokPerOk"] / fin[2]["tokPerOk"], 2)
+        m["tok_per_ok_rise_3d"] = raw
+        # 12/30 13:32：12/28→12/29 の増加（193k→249k）は、トークンの多いモデル（laguna 等）の合格が増えた組み合わせの変化でほぼ全部説明できた
+        # （12/28 のモデルごとの値で 12/29 の組み合わせなら 255k）。モデルごとの値が増えたときだけ数えるよう、組み合わせを揃えた倍率で見る。
+        # daily は 3 日分しか持たないので、3 日前が無ければ持っている中でいちばん古い終わった日と比べる。
+        mix = mix_adjusted_rise(latest, fin[2]["day"], fin[0]["day"])
+        if mix is None:
+            mix = mix_adjusted_rise(latest, fin[1]["day"], fin[0]["day"])
+        if mix is not None:
+            m["tok_per_ok_rise_3d"] = mix
+            detail["tok_per_ok_raw_rise"] = raw
 
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
