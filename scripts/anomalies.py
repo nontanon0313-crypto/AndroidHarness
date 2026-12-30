@@ -113,6 +113,33 @@ def done_drop_why(latest, a, b):
     return "・".join(parts)
 
 
+def heavy_models(latest, cur_md):
+    days = {str(x.get("day", ""))[5:].replace("-", "/"): x for x in latest.get("daily") or [] if isinstance(x, dict)}
+    c = days.get(cur_md)
+    if not c:
+        return ""
+    ms = sorted((x for x in c.get("byModel") or [] if (x.get("completed") or 0) >= 5),
+                key=lambda x: -x["tokens"] / x["completed"])[:3]
+    return "・成功 1 件の多いモデル " + "・".join(f"{x['model'].split('/')[-1]} {x['tokens'] // x['completed'] // 1000}k（{x['completed']} 件）" for x in ms) if ms else ""
+
+
+def roadmap_end(text):
+    """予定表の、終わっていない項目・子の見積もり完了のいちばん遅いもの（(月日の並び順, 表示, 名前)）。"""
+    best = None
+    for line in text.split("\n"):
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if not line.startswith("|") or len(c) < 7 or c[0] not in ("項目", "子") or c[2] in ("完了", "保留"):
+            continue
+        mm = re.match(r"(\d+)/(\d+)", c[6])
+        if not mm:
+            continue
+        mo, d = int(mm[1]), int(mm[2])
+        key = ((mo if mo >= 10 else mo + 12), d)
+        if best is None or key > best[0]:
+            best = (key, c[6], c[1])
+    return best
+
+
 def metrics(latest, items, causes, now):
     m, detail = {}, {}
     gen = dt.datetime.fromisoformat(latest["generatedAt"]).astimezone(JST)
@@ -199,12 +226,19 @@ def metrics(latest, items, causes, now):
         # 12/30 13:32：12/28→12/29 の増加（193k→249k）は、トークンの多いモデル（laguna 等）の合格が増えた組み合わせの変化でほぼ全部説明できた
         # （12/28 のモデルごとの値で 12/29 の組み合わせなら 255k）。モデルごとの値が増えたときだけ数えるよう、組み合わせを揃えた倍率で見る。
         # daily は 3 日分しか持たないので、3 日前が無ければ持っている中でいちばん古い終わった日と比べる。
+        mb = fin[2]
         mix = mix_adjusted_rise(latest, fin[2]["day"], fin[0]["day"])
         if mix is None:
+            mb = fin[1]
             mix = mix_adjusted_rise(latest, fin[1]["day"], fin[0]["day"])
+        # 12/31 01:25 利用者「効率が 3 日間上がってないのは何故？」：組み合わせを揃えた倍率（1.09）で見ていたので、
+        # トークンの多いモデルへ作業が寄った分（205k→313k の大半）を違和感にしていなかった。組み合わせの寄りも
+        # 振り分けの効率の問題なので、実際の倍率で検知し、内訳（組み合わせの分・モデルごとの増えの分）を欄に出す。
         if mix is not None:
-            m["tok_per_ok_rise_3d"] = mix
-            detail["tok_per_ok_raw_rise"] = raw
+            detail["tok_per_ok_why"] = (f"成功 1 件 {fin[2]['tokPerOk']}k→{fin[0]['tokPerOk']}k（{raw} 倍）・"
+                                        f"{mb['day']}→{fin[0]['day']} で比べると {mb['tokPerOk']}k→{fin[0]['tokPerOk']}k のうち、同じモデルでの増え {mix} 倍・"
+                                        f"トークンの多いモデルへ合格が寄った分 {round(fin[0]['tokPerOk'] / mb['tokPerOk'] / mix, 2)} 倍"
+                                        + heavy_models(latest, fin[0]["day"]))
 
     # 12/31 利用者「意識的に確かめないと分からない作りにしないで」：12/29→12/30 の合格 855→625（-27%）を検知していなかった。
     # 終わった日の合格が前の終わった日より減ったら検知し、どの要因が減ったか（動いていた分・1 分あたりの合格・合格率・待ちの理由の上位）を
@@ -212,6 +246,24 @@ def metrics(latest, items, causes, now):
     if len(fin) >= 2 and fin[0]["done"] and fin[1]["done"]:
         m["done_drop_pct"] = round((1 - fin[0]["done"] / fin[1]["done"]) * 100, 1)
         detail["done_drop_why"] = done_drop_why(latest, fin[1], fin[0])
+
+    # 12/31 01:25 利用者「完了見込みが急に 1 ヶ月先になったのは何故？」：12/30 05 時台に段階 2〜4 を予定表に足して
+    # 全体の完了見込みが 01/04→02/07 に動いたのを、理由つきで出していなかった。24 時間前の予定表と比べて 3 日以上動いたら、
+    # どの項目が最後になったか・範囲を足したのか遅れたのかを欄に出す。
+    try:
+        rp = os.path.join(ROOT, "docs/autonomy/ROADMAP.md")
+        cur = roadmap_end(open(rp, encoding="utf-8").read())
+        rev = git("rev-list", "-1", "--before=" + (now - dt.timedelta(hours=24)).isoformat(), "HEAD").strip()
+        old = roadmap_end(git("show", f"{rev}:docs/autonomy/ROADMAP.md")) if rev else None
+        if cur and old:
+            days = (dt.date(2026 + (cur[0][0] > 12), (cur[0][0] - 1) % 12 + 1, cur[0][1]) -
+                    dt.date(2026 + (old[0][0] > 12), (old[0][0] - 1) % 12 + 1, old[0][1])).days
+            m["eta_shift_days"] = days
+            added = cur[2] not in git("show", f"{rev}:docs/autonomy/ROADMAP.md")
+            detail["eta_shift_why"] = (f"全体の完了見込み {old[1]}→{cur[1]}（{days:+d} 日）・最後の項目「{cur[2][:40]}」"
+                                       + ("（24 時間以内に予定表に足した項目＝範囲の追加）" if added else "（前からある項目の見積もり直し＝遅れ）"))
+    except Exception:
+        pass
 
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
