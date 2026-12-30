@@ -8,6 +8,7 @@ docs: [docs/autonomy/EVALUATION_DESIGN.md]
 related: [progress, prediction, memory, guardrails]
 taskMatch: [評価]
 features:
+  - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
   - 書き戻しの cooling に休ませた理由を出し、違和感 bench_contradiction（接続の確かめは OK なのに 1 日の上限の戻りより長く休ませている）の内訳に使う | 実装済み | 12/31 ResultsReporter・scripts/anomalies.py
   - 違和感 verify_wait：作業の後の確かめ（確認用アプリ）の今日の平均が 15 分以上なら出し、順番待ちの数と 1 回の確かめの時間を内訳に出す | 実装済み | 12/31 scripts/anomalies.py
   - 書き戻しに説明書の操作者の状態（manualShots：撮った手順の版・最後に撮った時刻・結果）を足した | 実装済み | 12/29。端末確認待ち

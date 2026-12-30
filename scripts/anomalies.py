@@ -372,7 +372,7 @@ def metrics(latest, items, causes, now):
             if x["state"] in ("完了", "保留") or x["recurring"] or not x["planEnd"] or not x["end"]:
                 continue
             lag = (build_effort.parse_time(x["end"]) - build_effort.parse_time(x["planEnd"])).total_seconds() / 3600
-            if lag >= 24 and "整理：" not in x["note"]:
+            if lag >= 24 and not x.get("sortedNote"):
                 unsorted.append((lag, x["name"]))
         m["delay_unsorted"] = len(unsorted)
         detail["delay_unsorted_why"] = "・".join(f"「{n[:30]}」{round(h)}h 遅れ" for h, n in sorted(unsorted, reverse=True)[:6])

@@ -8,6 +8,7 @@ docs: [docs/autonomy/MEMORY_DESIGN.md]
 related: [run, prediction, improvement, evaluation]
 taskMatch: [記憶, 知識, 学習]
 features:
+  - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
   - 作業の経験（結果・トークン・時間・誤り）を記録 | 検証済み | experiences
   - 経験から知識（事実・手順・落とし穴・判断の決まり）を作る | 検証済み | Learner
   - 複数の道筋（言葉・文の似かた・目標・実績・つながり・試し）で知識を探して渡す | 実装済み | KnowledgeBase.forTask

@@ -124,6 +124,8 @@ def build(now=None):
             "start": (a_s or e_s).strftime("%m/%d %H:%M") if (a_s or e_s) else None,
             "end": (a_e or e_e).strftime("%m/%d %H:%M") if (a_e or e_e) else None,
             "note": r["note"][-400:],
+            # 12/31 07:32：補足の後ろ 400 字だけ見ると、前の方の「整理：」を見落として遅れの整理の漏れに誤って数えた。
+            "sortedNote": bool(re.search(r"整理(し直し)?：", r["note"])),
         })
     known = [x for x in items if x["plan"] is not None and x["forecast"] is not None]
     by = {}
