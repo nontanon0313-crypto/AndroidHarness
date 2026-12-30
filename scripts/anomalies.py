@@ -292,6 +292,24 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 12/31 02:19 利用者「サボってるモデルをなるべく作らないこと」：接続の確かめで使える（OK）モデルのうち、休ませている割合と、
+    # 休んでいないのに直近 2 日で 1 回も使っていないモデルを数え、長く休ませているモデルを内訳に出す。
+    ok = [x.split()[1] for x in latest.get("models") or [] if isinstance(x, str) and x.startswith("OK ")]
+    okn = {x.split(":", 1)[1] if ":" in x else x for x in ok}
+    cool = {}
+    for c in latest.get("cooling") or []:
+        mm = re.match(r"(.+?) あと (\d+) 分", c)
+        if mm:
+            cool[mm[1]] = int(mm[2])
+    used = {x.get("model") for d in latest.get("daily") or [] for x in d.get("byModel") or [] if x.get("runs")}
+    if okn:
+        resting = sorted(((cool[n], n) for n in okn if n in cool), reverse=True)
+        unused = sorted(n for n in okn if n not in cool and n not in used)
+        m["models_resting_pct"] = round(100 * len(resting) / len(okn))
+        detail["models_resting_why"] = (f"使えるモデル {len(okn)}・休ませている {len(resting)}・休んでいないのに 2 日使っていない {len(unused)}"
+                                        + ("（" + "・".join(unused[:5]) + "）" if unused else "")
+                                        + "・長く休ませている " + "・".join(f"{n.split('/')[-1]} {round(v / 60)} 時間" for v, n in resting[:5]))
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]

@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 850 個・計 184838 行・800 行超 30 個
+ファイル 850 個・計 184867 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -352,13 +352,13 @@
 | app/src/main/java/com/androidharness/app/llm/CompatHistory.kt | 42 | Repair only the request view of interrupted/legacy tool exchanges, leaving saved history intact. */ | object CompatHistory |
 | app/src/main/java/com/androidharness/app/llm/FallbackPolicy.kt | 70 | Null preserves opt-in ChatGPT account rotation when no chain was configured. */ | class FallbackTarget, class FallbackPolicy, class FallbackMode, fun effectiveFallback, class FallbackRun, object FallbackDefer |
 | app/src/main/java/com/androidharness/app/llm/FallbackProvider.kt | 261 | 途切れたモデルを休ませる長さ（12/29）。上限の既定 10 分より短くし、他のモデルが休み中の夜に枠を空け過ぎない。 */ | class FallbackFailureKind, fun midStreamCut, fun fallbackFailureKind, class FallbackProvider, fun Flow, fun StreamEvent.hasResponseOutput |
-| app/src/main/java/com/androidharness/app/llm/GeminiProvider.kt | 276 | Gemini streamGenerateContent with function calling. */ | class GeminiProvider |
+| app/src/main/java/com/androidharness/app/llm/GeminiProvider.kt | 284 | Gemini streamGenerateContent with function calling. */ | class GeminiProvider |
 | app/src/main/java/com/androidharness/app/llm/HarnessFreeLimit.kt | 58 | Only Harness's anonymous Kilo transport creates these user-facing notices. */ | object HarnessFreeLimit |
 | app/src/main/java/com/androidharness/app/llm/HarnessProvider.kt | 260 | Routing for the last successful free catalog, restored from disk on startup. */ | object HarnessProvider |
 | app/src/main/java/com/androidharness/app/llm/Llm.kt | 331 | Local servers (Ollama, LM Studio, llama.cpp) need no key, and an empty | class ProviderType, fun ProviderConfig.effectiveApiKey, class ProviderConfig, class ToolSchema, class RequestOptions, interface StreamEvent … |
 | app/src/main/java/com/androidharness/app/llm/ModelCapabilities.kt | 40 | A badge is presentation metadata, never a runtime permission or a promise of working tools. */ | class ModelCapabilities |
 | app/src/main/java/com/androidharness/app/llm/ModelCatalog.kt | 241 | One entry of a provider's model catalog. [reasoning] is a tri-state: | class ModelEntry, fun reasoningCapable, fun visionCapable, object ModelCatalog |
-| app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt | 247 | 使用量の上限などに当たったモデルを、しばらく休ませる（12/16 利用者の決定：1 つが上限なら次へ、無料分を使い回して止まらない）。 | object ModelCooldown |
+| app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt | 268 | 使用量の上限などに当たったモデルを、しばらく休ませる（12/16 利用者の決定：1 つが上限なら次へ、無料分を使い回して止まらない）。 | object ModelCooldown |
 | app/src/main/java/com/androidharness/app/llm/ModelPrices.kt | 160 | Rough list prices ($ per 1M tokens) for common model families, backed by models.dev. */ | object ModelPrices |
 | app/src/main/java/com/androidharness/app/llm/ModelReasoning.kt | 20 | A family-name hint is not a capability reported by this provider. */ | class ModelReasoning |
 | app/src/main/java/com/androidharness/app/llm/ModelsDev.kt | 404 | The models.dev community catalog (https://models.dev, the same feed | object ModelsDev |

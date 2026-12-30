@@ -8,6 +8,7 @@ docs: [repowiki/28-model-catalog-and-capabilities.md, repowiki/30-provider-contr
 related: [tasks, run, evaluation]
 taskMatch: [モデル, 提供元]
 features:
+  - 休ませる長さに、覚えた周期は 2 回以上測ったものだけを使う（1 回だけの測定は試さなかった時間まで含むため）。Gemini 3 以降に別のモデルが作った履歴を渡すときは、署名の無い呼び出しに公式の検証を飛ばす印を付け、署名の誤りで 30 日休ませない | 実装済み | 12/31 利用者「サボってるモデルをなるべく作らないこと」。ModelCooldown.learnedRest・GeminiProvider.FOREIGN_SIGNATURE
   - 登録した提供元の全モデルを試し、使えるものを記録（3 日以内に確かめたものは飛ばす） | 検証済み | ModelScout v9
   - 強さの順位（経験の初回合格＋名前の規模の見積もり） | 実装済み | 
   - 作業の種類ごとの成績で割り当てる | 実装済み | 12/22

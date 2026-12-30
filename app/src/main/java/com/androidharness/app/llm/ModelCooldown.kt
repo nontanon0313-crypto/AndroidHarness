@@ -120,7 +120,20 @@ object ModelCooldown {
             val t = l.substringAfterLast('\t').toLongOrNull() ?: return@forEach
             until.merge(l.substringBeforeLast('\t'), t) { a, b -> maxOf(a, b) }
         }
+        // 12/31：署名の無い呼び出しで 30 日休ませた Gemini・Gemma を、署名の直し（GeminiProvider.FOREIGN_SIGNATURE）が入った版で 1 回だけ戻す。
+        if (!p.getBoolean("foreign_sig_released", false)) {
+            val now = System.currentTimeMillis()
+            val freed = releasable(until, now)
+            freed.forEach { until.remove(it) }
+            p.edit().putBoolean("foreign_sig_released", true)
+                .putString("until", until.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
+            if (freed.isNotEmpty()) com.androidharness.app.automation.FeatureUsage.hit("geminiSigReleased")
+        }
     }
+
+    /** 7 日より長く休ませている Gemini・Gemma（モデル名が gemini・gemma で始まる）。 */
+    internal fun releasable(until: Map<String, Long>, now: Long): List<String> =
+        until.filter { (k, t) -> t - now > 7L * 24 * 60 * 60_000L && k.substringAfter('|').lowercase().let { it.startsWith("gemini") || it.startsWith("gemma") } }.keys.toList()
 
     /**
      * 12/23 利用者「回復の周期は基本的に同じ時間。ちゃんと計ってモデルごとに記録しておけばいい」：
@@ -141,14 +154,22 @@ object ModelCooldown {
         val start = episodeStart.getOrPut(k) { now }
         if (now != start) episodeLastFail[k] = now
         val explicit = retryAfterSeconds != null || Regex("(?:try again|retry|reset)[^0-9]{0,20}in\\s+\\d").containsMatchIn(message.lowercase())
-        val l = learned[k]
-        val ms = if (!explicit && l != null) {
-            // 覚えた周期の真ん中（測った回数が増えるほど幅が狭い）から、期間の始まりからの経過を引く
-            val target = l.loMs + (l.hiMs - l.loMs) / 2
-            (target - (now - start)).coerceAtLeast(60_000L)
-        } else durationFor(message, retryAfterSeconds, model, now)
+        val ms = (if (!explicit) learnedRest(learned[k], now - start) else null)
+            ?: durationFor(message, retryAfterSeconds, model, now)
         cool(providerId, model, ms)
         saveEpisodes()
+    }
+
+    /**
+     * 覚えた周期から休ませる長さ（周期の真ん中から、上限の期間の始まりからの経過を引く）。
+     * 12/31 利用者「サボってるモデルをなるべく作らないこと」：1 回だけ測った周期は、休み明けに試さなかった時間まで周期に含むので
+     * （gemini-3.7-flash 1032〜3251 分・inkling-2-small 4947〜6077 分など 1 回の測定で 17〜100 時間）、次の上限でも何日も休ませ、
+     * 使えるのに使わないモデルを作っていた。2 回以上測って幅が狭まった周期だけを使い、1 回だけなら誤りの中身から決める（null）。
+     */
+    fun learnedRest(l: Learned?, elapsedMs: Long): Long? {
+        if (l == null || l.n < 2) return null
+        val target = l.loMs + (l.hiMs - l.loMs) / 2
+        return (target - elapsedMs).coerceAtLeast(60_000L)
     }
 
     /** 使えた（返事が来た）。上限の期間の途中なら、周期を測って記録する。 */

@@ -176,6 +176,9 @@ class GeminiProvider(
         return options.applyReasoningMapping(config, body)
     }
 
+    /** Gemini が作っていない functionCall に付ける印（公式：skip_thought_signature_validator）。 */
+    internal val FOREIGN_SIGNATURE = "skip_thought_signature_validator"
+
     internal fun serializeMessages(messages: List<ChatMessage>, config: ProviderConfig): List<JsonObject> {
         val out = ArrayList<JsonObject>(messages.size)
         val nativeCallIds = messages.flatMap { m -> m.generation.state?.takeIf { it.matches(config, "gemini", m) }?.items.orEmpty() }
@@ -212,7 +215,7 @@ class GeminiProvider(
                             if (m.text.isNotBlank()) {
                                 add(buildJsonObject { put("text", m.text) })
                             }
-                            m.toolCalls.forEach { call ->
+                            m.toolCalls.forEachIndexed { idx, call ->
                                 add(buildJsonObject {
                                     putJsonObject("functionCall") {
                                         put("name", call.name)
@@ -220,6 +223,11 @@ class GeminiProvider(
                                             json.parseToJsonElement(call.argumentsJson)
                                         }.getOrElse { buildJsonObject {} })
                                     }
+                                    // 12/31 利用者「サボってるモデルをなるべく作らないこと」：別のモデルが作った履歴（途中でモデルを切り替えた作業）を
+                                    // Gemini 3 以降に渡すと、署名の無い functionCall で 400「Function call is missing a thought_signature」になり、
+                                    // そのモデルを 30 日休ませていた（12/31 に使える Gemini 13 個がこれで休み中）。Gemini が作っていない呼び出しには、
+                                    // 公式の手順どおり検証を飛ばす印を付ける（各回の最初の呼び出しだけに要る）。
+                                    if (idx == 0) put("thoughtSignature", FOREIGN_SIGNATURE)
                                 })
                             }
                         }
