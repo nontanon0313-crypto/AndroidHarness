@@ -138,6 +138,8 @@ object FeatureUsage {
     const val NO_MID_ASK_MID = "noMidAskMid"
     /** 12/28 19:32：進めている中期目標が無いとき、やり方の改善の言葉を含む中期目標の提案を、自己改善に落とさず中期目標のまま登録した数。 */
     const val NO_MID_KEPT_MID = "noMidKeptMid"
+    /** 12/30 12:32：同じファイルの未完了の作業が多いので、作業探しの候補を登録しなかった数。 */
+    const val DISCOVERY_FILE_CROWDED = "discoveryFileCrowded"
     /** 作業探しに今の弱点（直近 24h の失敗・中断の理由の上位）を渡した数と、渡すものが無かった数（12/26 02:40。渡した時刻が端末の設定にだけ残り確かめられなかった）。 */
     const val WEAKNESS_BRIEF_GIVEN = "weaknessBriefGiven"
     const val WEAKNESS_BRIEF_EMPTY = "weaknessBriefEmpty"

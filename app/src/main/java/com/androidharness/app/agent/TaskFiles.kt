@@ -14,9 +14,12 @@ object TaskFiles {
     fun of(task: WorkTaskEntity): Set<String> {
         val spec = CompletionVerifier.parse(task.verificationMethod)
         val fromChecks = spec?.checks.orEmpty().filter { it.type != CompletionVerifier.COMMAND }.map { it.path }
-        val fromTitle = FILE.findAll(task.title).map { it.value }.toList()
-        return (fromChecks + fromTitle).mapNotNull { norm(it) }.toSet()
+        return ofParts(fromChecks, task.title)
     }
+
+    /** 確認の対象のパス（command 以外）と題名から、[of] と同じ決まりでファイル名を出す（作業探しの候補を登録する前に使う）。 */
+    fun ofParts(checkPaths: List<String>, title: String): Set<String> =
+        (checkPaths + FILE.findAll(title).map { it.value }.toList()).mapNotNull { norm(it) }.toSet()
 
     fun norm(path: String): String? = path.trim().substringAfterLast('/').lowercase().takeIf { it.isNotBlank() && '.' in it }
 }

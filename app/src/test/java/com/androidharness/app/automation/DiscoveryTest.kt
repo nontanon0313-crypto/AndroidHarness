@@ -6,6 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DiscoveryTest {
+    @Test fun crowdedFileRejectsWhenOpenTasksReachCap() {
+        val cand = com.androidharness.app.agent.TaskFiles.ofParts(listOf("src/string_patterns.py"), "型ヒントを追加")
+        val open = listOf(setOf("string_patterns.py"), setOf("string_patterns.py", "readme.md"), setOf("other.py"))
+        assertEquals(null, Discovery.crowdedFile(cand, open))
+        assertEquals("string_patterns.py", Discovery.crowdedFile(cand, open + listOf(setOf("string_patterns.py"))))
+        assertEquals(null, Discovery.crowdedFile(setOf("new.py"), open + listOf(setOf("string_patterns.py"))))
+    }
+
     @Test fun fingerprintIgnoresNumbersAndPunctuation() {
         assertEquals(Discovery.fingerprint("T30A ledger の作業：合計を書く"), Discovery.fingerprint("T31A ledger の作業、合計を書く"))
     }

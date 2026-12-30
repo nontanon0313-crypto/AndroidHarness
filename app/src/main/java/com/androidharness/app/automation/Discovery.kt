@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import android.content.Context
 import android.os.BatteryManager
 import com.androidharness.app.HarnessApp
+import com.androidharness.app.agent.TaskFiles
 import com.androidharness.app.data.WorkTimelineRepository
 import com.androidharness.app.data.db.TaskMetaEntity
 import com.androidharness.app.data.db.WorkTaskEntity
@@ -139,6 +140,16 @@ class Discovery(private val app: HarnessApp) {
         /** 前もって用意しておく、すぐ動ける自分の作業の数。 */
         const val READY_TARGET = 2
         const val MIN_WORTH = 0.2
+        /**
+         * 12/30 12:32：作業探しが同じファイル（string_patterns.py 10 件・readme.md など）を直す作業を大量に出し、
+         * 再開の回で「同じファイル」で始めなかった数が 12/29 の 36 回→12/30 は半日で 263 回、空き「同じファイルの作業待ち」平均 2.1 枠になった。
+         * 未完了の作業がこの数以上あるファイルを直す候補は登録しない。
+         */
+        const val FILE_OPEN_CAP = 3
+
+        /** 候補のファイルのうち、未完了の作業（[open]、作業ごとのファイル名の集合）が [cap] 件以上あるものを 1 つ返す。無ければ null。 */
+        fun crowdedFile(candidate: Set<String>, open: List<Set<String>>, cap: Int = FILE_OPEN_CAP): String? =
+            candidate.firstOrNull { f -> open.count { f in it } >= cap }
         val DONE = setOf(WorkTimelineRepository.TASK_STATE_COMPLETED, WorkTimelineRepository.TASK_STATE_FAILED,
             WorkTimelineRepository.TASK_STATE_REJECTED)
 
@@ -739,6 +750,7 @@ class Discovery(private val app: HarnessApp) {
             append("- 作業はスマートフォン上の隔離した作業場所で、Python・シェル・調査・Git（ai/ ブランチへの送信とプルリクエストまで）でできることだけ。ハーネス本体のプログラムは、プルリクエストを出すところまで（取り込みは利用者）。\n")
             append("- 既にある作業と同じものは出さない。完了済みの作業で中期目標が十分に進んだと考えるなら、その目標の残りの段階（統合・動作確認・次の機能）を出す。\n")
             prefs().getString("last_rejected", null)?.let { append("- 前回「似た作業がある」で断った候補（出し直さない）：").append(it).append("\n") }
+            prefs().getString("last_crowded", null)?.let { append("- 次のファイルは未完了の作業が既に多く、同時に進まないので、このファイルを直す候補は出さない：").append(it).append("\n") }
             append("- checks は完了を機械で確かめる方法：{\"type\":\"file_exists\",\"path\":\"…\"} か {\"type\":\"file_contains\",\"path\":\"…\",\"text\":\"…\"} か {\"type\":\"command\",\"command\":\"…\",\"text\":\"…\"}。必ず 1 つ以上。" +
                 "command の確認は別の確認用アプリで Python の標準ライブラリだけで動く（pytest・mypy・flake8 などは無い）。テストは python3 -m unittest か python3 -c で書く（1 ファイルなら python3 -m unittest tests/test_x.py。discover にはフォルダだけを渡す）。text はその出力にそのまま現れる文字（説明文ではない。例：ls -l agents.py なら agents.py）なので、grep -q や > /dev/null で出力を消さない。python3 -c で text を見るなら print で出す。python3 -c は作業で作ったファイルを import か open して確かめる（その場で関数を定義して試すだけの確認は作業の出来を見ない）。シェルスクリプトは ./x.sh ではなく bash x.sh で動かす（写しに実行権は付かない）。Python のファイルは bash ではなく python3 x.py で動かす。/tmp には書けないので出力先は作業場所の中にする。grep -c は件数が変わるので使わない。print(len(...)) のように数字だけを出すなら text はその数字にする。text は大文字小文字も区別する（unittest の成功は「OK」）。file_exists・file_contains の path はファイルにする（フォルダは確かめられない）。\n")
             append("- value（目標への価値）・urgency（急ぎ）・cost（手間）・risk（失敗や害の恐れ）は 0〜1。\n\n")
@@ -790,6 +802,8 @@ class Discovery(private val app: HarnessApp) {
         val emptyMidCount = goals.count { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" && tasks.none { it.parentId == g.id } }
         val midGoalTitles = tasks.filter { it.progressState != WorkTimelineRepository.TASK_STATE_REJECTED && dao.taskMeta(it.id)?.kind == "GOAL_MID" }.map { it.title }
         val noOpenMid = goals.none { g -> dao.taskMeta(g.id)?.kind == "GOAL_MID" }
+        val openFiles = tasks.filter { it.phase != null && it.progressState !in DONE }.map { TaskFiles.of(it) }.toMutableList()
+        val crowdedNow = linkedSetOf<String>()
         for (el in arr.take(20)) {
             val o = el as? JsonObject ?: continue
             fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
@@ -831,6 +845,8 @@ class Discovery(private val app: HarnessApp) {
                 list.filter { c -> c["type"]?.jsonPrimitive?.contentOrNull == "command" ||
                     (c["path"]?.jsonPrimitive?.contentOrNull?.trim() !in dirs && !outsideWorkspacePath(c["path"]?.jsonPrimitive?.contentOrNull.orEmpty())) }
             }
+            val candFiles = TaskFiles.ofParts(checks.filter { it["type"]?.jsonPrimitive?.contentOrNull != "command" }
+                .mapNotNull { it["path"]?.jsonPrimitive?.contentOrNull }, title)
             val reason = when {
                 title.length < 4 || purpose.length < 10 -> "題名か目的が短い"
                 level !in setOf("MID", "SHORT") -> "level が不正"
@@ -844,7 +860,12 @@ class Discovery(private val app: HarnessApp) {
                     rejected.any { Learner.similarity(it.title, title) >= 0.6 } -> "重複"
                 (live.map { it.title } + made).any { Learner.similarity(it, title) >= 0.6 } -> "似た作業がある"
                 level == "MID" && (midGoalTitles + made).any { containment(it, title) >= 0.8 } -> "似た中期目標がある"
+                level == "SHORT" && crowdedFile(candFiles, openFiles) != null ->
+                    "同じファイル（${crowdedFile(candFiles, openFiles)}）の未完了の作業が $FILE_OPEN_CAP 件以上ある"
                 else -> null
+            }
+            if (reason != null && reason.startsWith("同じファイル")) {
+                FeatureUsage.hit(FeatureUsage.DISCOVERY_FILE_CROWDED); crowdedFile(candFiles, openFiles)?.let { crowdedNow += it }
             }
             if (reason != null) {
                 note("候補「${title.take(30)}」を登録しない：$reason")
@@ -872,8 +893,10 @@ class Discovery(private val app: HarnessApp) {
             }
             made += title
             madeIds[title] = id
+            if (level == "SHORT") openFiles += candFiles
         }
-        prefs().edit().putString("last_rejected", rejectedNow.joinToString("・").ifEmpty { null }).apply()
+        prefs().edit().putString("last_rejected", rejectedNow.joinToString("・").ifEmpty { null })
+            .putString("last_crowded", crowdedNow.take(8).joinToString("・").ifEmpty { null }).apply()
         return made
     }
 
