@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 852 個・計 185229 行・800 行超 30 個
+ファイル 852 個・計 185251 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -24,7 +24,7 @@
 | app/src/main/java/com/androidharness/app/agent/CircuitCause.kt | 33 | 12/26 18:32 定期点検：失敗の最多「再開が 3 回完了しなかった（実行中の予期しない失敗）」（24h で 33 作業・3542 分）は、 | object CircuitCause |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityCapture.kt | 50 | Bounded local snapshots for foreground shell calls; never scans remote hosts or device-wide roots. */ | object CodeActivityCapture |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityGroups.kt | 139 | Code feed layout for a turn. Read-only "explore" calls (reading, searching, listing, | object CodeActivityGroups |
-| app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 281 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
+| app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 299 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
 | app/src/main/java/com/androidharness/app/agent/ConfirmedFacts.kt | 43 | 題名・目的の振り分けの段（記録用）。 */ | object ConfirmedFacts |
 | app/src/main/java/com/androidharness/app/agent/ContextBreakdown.kt | 168 | What fills the next request, split far enough to act on. Sizes use the same | class ContextBreakdown |
 | app/src/main/java/com/androidharness/app/agent/ContextHygiene.kt | 155 | Keeps the model-facing history small without lying that the user said the | object ContextHygiene |
@@ -124,10 +124,10 @@
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 919 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
-| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1129 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
+| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1131 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 213 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 215 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 51 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 215 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |

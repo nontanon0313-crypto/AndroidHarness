@@ -149,6 +149,31 @@ class CompletionVerifierTest {
     }
 
     @Test
+    fun 前の確認が不合格なら残りのコマンドは頼まない() = kotlinx.coroutines.runBlocking {
+        var calls = 0
+        val spec = TaskVerificationSpec(checks = listOf(
+            TaskVerificationCheck(type = "command", command = "python3 a.py"),
+            TaskVerificationCheck(type = "file_exists", path = "missing.txt"),
+            TaskVerificationCheck(type = "command", command = "python3 b.py"),
+        ))
+        val r = CompletionVerifier.verifyWithCommands(spec, { null }) { calls++; VerificationCommandRun(true, "ok") }
+        org.junit.Assert.assertFalse(r.passed)
+        org.junit.Assert.assertEquals(0, calls)
+        org.junit.Assert.assertEquals(2, r.details.count { CompletionVerifier.SKIPPED_COMMAND in it })
+        val two = TaskVerificationSpec(checks = listOf(
+            TaskVerificationCheck(type = "command", command = "python3 a.py"),
+            TaskVerificationCheck(type = "command", command = "python3 b.py"),
+        ))
+        calls = 0
+        val r2 = CompletionVerifier.verifyWithCommands(two, { null }) { calls++; VerificationCommandRun(false, "exit code: 1") }
+        org.junit.Assert.assertFalse(r2.passed)
+        org.junit.Assert.assertEquals(1, calls)
+        calls = 0
+        org.junit.Assert.assertTrue(CompletionVerifier.verifyWithCommands(two, { null }) { calls++; VerificationCommandRun(true, "ok") }.passed)
+        org.junit.Assert.assertEquals(2, calls)
+    }
+
+    @Test
     fun 実行環境がなければコマンドの確認は不合格() = kotlinx.coroutines.runBlocking {
         org.junit.Assert.assertFalse(CompletionVerifier.verifyWithCommands(cmdSpec("true"), { null }, null).passed)
         org.junit.Assert.assertFalse(CompletionVerifier.verify(cmdSpec("true")) { null }.passed)

@@ -109,9 +109,24 @@ object CompletionVerifier {
         isDirectory: (String) -> Boolean,
         runCommand: (suspend (String) -> VerificationCommandRun)?,
     ): TaskVerificationResult {
-        val details = spec.checks.map { check ->
-            label(check) to if (check.type == COMMAND) evaluateCommand(check, runCommand) else evaluate(check, readFile, isDirectory)
+        // 12/31 先に効率 E-1e-1：確認用アプリは 1 つずつしか確かめず 1 回 344 秒・列を含めて 1,204 秒かかる（verifyCmdSolo・verifyCmdTime）。
+        // ファイルの確認を先に行い、どれかが不合格なら（またはコマンドが 1 つ不合格なら）残りのコマンドは確認用アプリへ頼まない。
+        // 不合格であることは変わらない（合格を増やす向きの変更ではない）。頼まなかった数を verifyCmdSkipped に数える。
+        val results = arrayOfNulls<String>(spec.checks.size)
+        var failed = false
+        spec.checks.forEachIndexed { i, check ->
+            if (check.type != COMMAND) evaluate(check, readFile, isDirectory).also { results[i] = it; if (it != null) failed = true }
         }
+        spec.checks.forEachIndexed { i, check ->
+            if (check.type != COMMAND) return@forEachIndexed
+            if (failed && runCommand != null && !check.command.isNullOrBlank()) {
+                results[i] = SKIPPED_COMMAND
+                com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.VERIFY_CMD_SKIPPED)
+            } else {
+                evaluateCommand(check, runCommand).also { results[i] = it; if (it != null) failed = true }
+            }
+        }
+        val details = spec.checks.mapIndexed { i, check -> label(check) to results[i] }
         return TaskVerificationResult(
             passed = details.all { it.second == null },
             details = details.map { (path, failure) -> if (failure == null) "合格: $path" else "不合格: $path（$failure）" },
@@ -172,6 +187,9 @@ object CompletionVerifier {
         }
 
     private const val EXECUTOR_FILES = "/com.androidharness.executor/files/"
+
+    /** 前の確認が不合格だったので、確認用アプリへ頼まなかったコマンドの不合格の文（E-1e-1）。 */
+    const val SKIPPED_COMMAND = "前の確認が不合格のため、このコマンドは実行していません。前の不合格を直すと次の確認で実行します"
 
     private fun label(check: TaskVerificationCheck): String =
         if (check.type == COMMAND) "コマンド「${check.command.orEmpty().take(60)}」" else check.path

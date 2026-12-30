@@ -192,6 +192,8 @@ object FeatureUsage {
     const val VERIFY_CMD_QUEUE = "verifyCmdQueue"
     const val VERIFY_CMD_TIME = "verifyCmdTime"
     const val VERIFY_CMD_SOLO = "verifyCmdSolo"
+    /** 12/31 E-1e-1：前の確認（ファイル・前のコマンド）が不合格だったので確認用アプリへ頼まなかったコマンドの数。 */
+    const val VERIFY_CMD_SKIPPED = "verifyCmdSkipped"
     /**
      * 12/28 05:32 定期点検：12/28 は再開待ちだけの回の時刻待ちが平均 20 件で、理由の 144/160 が「強いモデルが空くまで先送り」（MT4）。
      * 先送りは「その間は他の作業を回す」前提だが、1 件も始めずに枠が空いたまま終わった回を数える（記録だけ。動作は変えない）。

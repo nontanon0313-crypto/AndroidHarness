@@ -304,7 +304,9 @@ object Evaluation {
             // 12/26 利用者「原因は分かるようにして」：「不合格: …」の部分を取り出し、落ちた理由を人が読める種類に分ける。
             val rx = Regex("不合格: (.*?)(?= / 合格:| / 不合格:|$)", RegexOption.DOT_MATCHES_ALL)
             // 12/28 10:32：対策の後に減ったかが 24h の数だけでは分からないので、不合格ごとに起きた時刻を持つ（記録だけ）。
-            val timed = er.filter { it.errorClass == "VERIFICATION_FAILED" }.flatMap { e -> rx.findAll(e.message).map { it.groupValues[1].trim() to e.occurredAt }.toList() }
+            val timed = er.filter { it.errorClass == "VERIFICATION_FAILED" }.flatMap { e -> rx.findAll(e.message).map { it.groupValues[1].trim() to e.occurredAt }
+                // 12/31 E-1e-1：前の不合格のため頼まなかったコマンドは落ちた理由ではないので数えない。
+                .filter { com.androidharness.app.agent.CompletionVerifier.SKIPPED_COMMAND !in it.first }.toList() }
             val parts = timed.map { it.first }
             val whenOf = timed.groupBy({ it.first }, { it.second })
             fun kind(p: String): String {

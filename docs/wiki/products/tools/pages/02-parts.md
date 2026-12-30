@@ -9,6 +9,11 @@ features:
 ---
 # 部品と役割
 
+#### .harness-scratch
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| tmp_wd.txt | （説明なし） |
+
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -634,6 +639,7 @@ features:
 | expr_notes.md | 式のトークン化と逆ポーランド記法への変換手順 |
 | expr_tokenizer.py | 式をトークンに分解するモジュール |
 | expression_eval.py | 役割: 数学式の文字列を安全に計算し、エッジケース（ゼロ除算・不正な式など）を ExpressionError にまとめて処理する。 |
+| extract_context.py | エラーログから指定キーワード周辺のコンテキストを抽出するユーティリティ |
 | extract_emails_practice.py | メールアドレス抽出の練習用モジュール: extract_emails(text) が正規表現でメールをリスト返す。 |
 | extract_error_logs.py | 役割: logs/ フォルダ内の .log ファイルからエラーレベルを含むファイルを抽出し、パスとサイズを CSV に出力する |
 | extract_errors.py | extract_errors: ログファイルからエラー時刻とメッセージを抽出しCSV出力する |
@@ -729,6 +735,5 @@ features:
 | generate_agents.py | 役割: 3件のサンプルエージェント（id, name, x, y）を含むJSON配列を agents.json に書き出す生成スクリプト |
 | generate_backup_name.py | 役割: ベースファイル名を受け取り、タイムスタンプ付きの一意なバックアップファイル名を返す |
 | generate_dummy_agents.py | 3人分の簡易residentダミーデータをagents_dummy.jsonに生成するスクリプト |
-| generate_git_failure_report.py | Git作業失敗レポート生成スクリプト。 |
 
-先頭に説明の無いファイルが 164 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 165 件あります（役割が分からないもの）。
