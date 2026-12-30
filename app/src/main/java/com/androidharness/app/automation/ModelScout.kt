@@ -337,7 +337,9 @@ class ModelScout(
     suspend fun recheckBenched(now: Long = System.currentTimeMillis()): Int = withContext(Dispatchers.IO) {
         val cfgs = providers.providers.first().filter { it.enabled }.associateBy { it.id }
         val due = com.androidharness.app.llm.ModelCooldown.cooling().filter { (k, t) ->
-            t - now > 26L * 60 * 60_000L && now - prefs().getLong("recheck_$k", 0L) > 24L * 60 * 60_000L
+            // 12/31 04:32：休ませた理由の記録が無いもの（6fc32d4 より前に試し直して結果を残せなかったもの）は 24 時間を待たずに試し直す。
+            t - now > 26L * 60 * 60_000L && (now - prefs().getLong("recheck_$k", 0L) > 24L * 60 * 60_000L ||
+                com.androidharness.app.llm.ModelCooldown.reasonOf(k).isBlank())
         }.keys.take(3)
         var released = 0
         for (k in due) {
@@ -345,7 +347,8 @@ class ModelScout(
             val cfg = cfgs[k.substringBefore('|')] ?: continue
             val key = providers.apiKey(cfg.id)?.takeIf { it.isNotBlank() } ?: continue
             val m = k.substringAfter('|')
-            val p = runCatching { probe(cfg, key, m) }.getOrNull() ?: continue
+            val p = runCatching { probe(cfg, key, m) }.getOrElse { e ->
+                com.androidharness.app.llm.ModelCooldown.noteReason(cfg.id, m, "試し直しに失敗：" + (e.message ?: e.javaClass.simpleName)); null } ?: continue
             com.androidharness.app.automation.FeatureUsage.hit("benchRechecked")
             // 12/31：試し直した結果で接続の確かめの記録（results）も今の値にする。12/23 の OK のまま残ると、試し直して使えなかった
             // モデルも「OK なのに長く休ませている」と見え続ける。使えなかったら、その理由を休ませた理由に書く。

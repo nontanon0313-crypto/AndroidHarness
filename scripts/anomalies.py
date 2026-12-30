@@ -311,7 +311,12 @@ def metrics(latest, items, causes, now):
             mm = re.match(r"(.+?) あと \d+ 分（理由：(.+)）", c)
             if mm:
                 reasons[mm[1]] = mm[2]
+        # 12/31 04:32：同じ名前のモデルが別の提供元（同じ表示名「カスタムエンドポイント」）で OK のことがある。試し直して使えないと
+        # 確かめた休み（理由「試し直しても使えない」）は食い違いではないので除き、内訳に数だけ出す。
+        confirmed = [x for x in long if reasons.get(x[1], "").startswith("試し直しても使えない")]
+        long = [x for x in long if x not in confirmed]
         m["bench_contradiction"] = len(long)
+        detail["bench_confirmed"] = len(confirmed)
         detail["bench_contradiction_why"] = "接続の確かめは OK なのに長く休ませている：" + "・".join(
             f"{n.split('/')[-1]} {round(v / 60)} 時間" + (f"（{reasons[n][:40]}）" if n in reasons else "（理由の記録なし）") for v, n in long[:6]) if long else ""
         resting = sorted(((cool[n], n) for n in okn if n in cool), reverse=True)

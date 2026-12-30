@@ -8,7 +8,7 @@ docs: [repowiki/28-model-catalog-and-capabilities.md, repowiki/30-provider-contr
 related: [tasks, run, evaluation]
 taskMatch: [モデル, 提供元]
 features:
-  - 休ませた理由をモデルごとに残して書き戻しに出す。1 日の上限の戻りより長く休ませたモデルは 1 日 1 回試し直し、道具を呼べたら休みを解く（有料の誤りで休ませたものは除く） | 実装済み | 12/31 利用者「発見出来なかったことも含めて問題」。ModelScout.recheckBenched・ModelCooldown.releaseIfWrong。12/31 03:07 端末に入り、03:25 までに 12 個を試し直して 2 個の休みを解いた（benchRechecked・benchReleasedByProbe）。試し直しの結果で接続の確かめの記録（models）も今の値にし、使えなかったら「試し直しても使えない：〜」を休ませた理由に書く。理由は誤りの JSON の空白を詰めて message の中身を先に置く（ModelCooldown.shortReason）
+  - 休ませた理由をモデルごとに残して書き戻しに出す。1 日の上限の戻りより長く休ませたモデルは 1 日 1 回試し直し、道具を呼べたら休みを解く（有料の誤りで休ませたものは除く） | 実装済み | 12/31 利用者「発見出来なかったことも含めて問題」。ModelScout.recheckBenched・ModelCooldown.releaseIfWrong。12/31 03:07 端末に入り、03:25 までに 12 個を試し直して 2 個の休みを解いた（benchRechecked・benchReleasedByProbe）。試し直しの結果で接続の確かめの記録（models）も今の値にし、使えなかったら「試し直しても使えない：〜」を休ませた理由に書く。理由は誤りの JSON の空白を詰めて message の中身を先に置く（ModelCooldown.shortReason）。休ませた理由の記録が無い休みは 24 時間を待たずに試し直し、試し直しが例外で失敗しても理由に残す（12/31 04:32）
   - 休ませる長さに、覚えた周期は 2 回以上測ったものだけを使う（1 回だけの測定は試さなかった時間まで含むため）。Gemini 3 以降に別のモデルが作った履歴を渡すときは、署名の無い呼び出しに公式の検証を飛ばす印を付け、署名の誤りで 30 日休ませない | 実装済み | 12/31 利用者「サボってるモデルをなるべく作らないこと」。ModelCooldown.learnedRest・GeminiProvider.FOREIGN_SIGNATURE
   - 登録した提供元の全モデルを試し、使えるものを記録（3 日以内に確かめたものは飛ばす） | 検証済み | ModelScout v9
   - 強さの順位（経験の初回合格＋名前の規模の見積もり） | 実装済み | 
