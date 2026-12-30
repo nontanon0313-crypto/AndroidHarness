@@ -48,6 +48,15 @@ class SelfDiagnosis(private val app: HarnessApp) {
             val providers = running.mapNotNull { t -> t.sessionId?.let { sid -> app.container.runManager.controls.flow(sid).value.provider?.id } }.toSet()
             val day = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).format(java.util.Date(now))
             val p = prefs()
+            // 12/31 先に効率 E-1：「進行中」の平均 14.4（12/30）に対し、実行の記録の分の合計は 1 日 4,957 分（平均 3.4 件分）しかない。
+            // 進行中のうち、実行（エージェントの回）が本当に動いている数と、その作業のモデルが休み中の数を数える（記録だけ）。
+            val live = running.count { t -> runCatching { app.container.runManager.isRunning(t.sessionId) }.getOrDefault(false) }
+            val cooled = running.count { t ->
+                t.sessionId?.let { sid -> app.container.runManager.controls.flow(sid).value.provider }
+                    ?.let { cfg -> runCatching { com.androidharness.app.llm.ModelCooldown.isCooling(cfg.id, cfg.model) }.getOrDefault(false) } == true
+            }
+            p.edit().putLong("conc_live_sum_$day", p.getLong("conc_live_sum_$day", 0L) + live)
+                .putLong("conc_cool_sum_$day", p.getLong("conc_cool_sum_$day", 0L) + cooled).apply()
             p.edit().putLong("conc_n_$day", p.getLong("conc_n_$day", 0L) + 1)
                 .putLong("conc_sum_$day", p.getLong("conc_sum_$day", 0L) + running.size)
                 .putLong("prov_sum_$day", p.getLong("prov_sum_$day", 0L) + providers.size)
@@ -249,8 +258,11 @@ class SelfDiagnosis(private val app: HarnessApp) {
             val n = p.getLong("conc_n_$day", 0L)
             val conc = if (n > 0) "%.1f".format(p.getLong("conc_sum_$day", 0L).toDouble() / n) else "－"
             val prov = if (n > 0) "%.1f".format(p.getLong("prov_sum_$day", 0L).toDouble() / n) else "－"
+            // 12/31 E-1：進行中のうち実行が動いている数・モデルが休み中の数（記録の無い日は出さない）。
+            val liveNote = if (n > 0 && p.contains("conc_live_sum_$day"))
+                "（実行が動いている ${"%.1f".format(p.getLong("conc_live_sum_$day", 0L).toDouble() / n)}・モデルが休み中 ${"%.1f".format(p.getLong("conc_cool_sum_$day", 0L).toDouble() / n)}）" else ""
             val (own, given) = es.partition { EfficiencyBreakdown.isOwn(it.taskId) }
-            "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}・" +
+            "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}$liveNote・" +
                 "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分" + slotLine(day) +
                 "・自分で作った作業 ${EfficiencyBreakdown.line(own)}・渡された作業 ${EfficiencyBreakdown.line(given)}" +
                 EfficiencyBreakdown.givenByKind(given) +

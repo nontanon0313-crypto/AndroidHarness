@@ -19,16 +19,28 @@ features:
 |---|---|
 | ci.yml | （説明なし） |
 
-#### .harness-scratch
+#### .harness-scratch/jc_test
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| resource_monitor_10355.json | （説明なし） |
+| diff1.txt | （説明なし） |
+| diff2.txt | （説明なし） |
+| rules1.json | （説明なし） |
 
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| approve_pr.py | ai/approve_pr.py: PR差分を解析し、safety_checker.is_safeで承認判定を行うモジュール |
 | gate_readme.md | 門番（ゲート）の使い方説明書 |
 | regex_negative_generator.py | 正規表現の正例から自動的に負例（マッチしない文字列）を生成する部品 |
+| safety_checker.py | ai/safety_checker.py: diffのファイルリストを受け取り、安全かどうかを判定するモジュール |
+| safety_patterns_memo.txt | 安全・危険変更パターン設計メモ |
+
+#### ai/test_pr_cases
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| danger_delete.diff | （説明なし） |
+| safe_comment.diff | （説明なし） |
+| safe_message.diff | （説明なし） |
 
 #### ai_data
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -353,13 +365,6 @@ features:
 | curr_gate.jsonl | （説明なし） |
 | prev_gate.jsonl | （説明なし） |
 
-#### fixtures
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| sample_failure.log | （説明なし） |
-| test_fail_sample.py | 役割: 門番フィクスチャ（不合格側）。必ず unittest で不合格になるサンプルテスト。 |
-| test_pass_sample.py | 役割: 門番フィクスチャ（合格側）。必ず unittest で合格するサンプルテスト。 |
-
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -373,6 +378,7 @@ features:
 | Dockerfile | （説明なし） |
 | HARNASS_COMPLETE.md | タスク完了: スケジューラ基本動作の単体テスト作成 |
 | README.md | Test Results |
+| README_auto_review.md | 自動判定・承認運用手順メモ |
 | README_backup.md | このファイルの役割: バックアップシステム（backup_state / restore_state / backup_cli）の導入ガイド |
 | README_gate.md | 門番（ci_check.py）の使い方説明書 |
 | README_improvement_template.md | README Improvement Template |
@@ -593,6 +599,7 @@ features:
 | daily_pass_rate.py | 役割: failure_event_format.md に沿った failures.jsonl 風記録から、日付ごとの タスク数・1回目合格数・合格率を集計して daily_pass_rate.md  |
 | daily_record.json | （説明なし） |
 | daily_token_log.py | 実行ごとのトークン使用量と日時を token_log.csv に追記する。 |
+| danger_patterns.py | 危険変更パターン検出モジュール。差分行に危険なコードが含まれるかを正規表現で検出する。 |
 | dash_summary.py | 役割: エラー集計JSONから総エラー数や直近の発生傾向をワンライナーで取得する集計関数 get_error_summary() を提供するモジュール |
 | dashboard.py | ダッシュボードアプリ本体: /health と / が応答する最小 HTTP サーバー |
 | dashboard_aggregate.py | ダッシュボード エラー集計モジュール |
@@ -726,12 +733,5 @@ features:
 | failure_patterns_minimal.json | （説明なし） |
 | failure_summary.txt | 失敗作業の自動要約（作成日: 2026-12-28 JST） |
 | failure_type_table.py | 失敗記録から失敗種類ごとの件数表を Markdown で出力する |
-| feedback_report.py | 役割: パターン抽出結果・傾向判定結果・提案ルール表を読み込み、頻出パターンと増加傾向・対策提案をまとめたMarkdownレポートを書き出すモジュール |
-| final_attempt.txt | （説明なし） |
-| final_check.md | 最終チェックリストの実再実行結果（中期目標：ログ安全読み取りと要約抽出の基盤完成） |
-| final_selection.md | Final selection |
-| find_unused_imports.py | find_unused_imports.py - Python ファイル内の未使用 import を ast で検出し、未使用リストを出力するスクリプト |
-| first_attempt.py | 初回だけを数える道具: 記録リストから作業ごとの初回行のみを抽出する |
-| first_pass_baseline.md | 1回目合格率ベースライン |
 
-先頭に説明の無いファイルが 178 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 181 件あります（役割が分からないもの）。
