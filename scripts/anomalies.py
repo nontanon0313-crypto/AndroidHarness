@@ -379,6 +379,17 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 12/31 06:30：フェーズ 8 の関係の表と規則による導出（5・6）は、導出が要る問いが 1%（triage_DERIVE 37／全 3,628）なので保留にした。
+    # 割合が増えたら取り込む合図にする（古いかどうかではなく、要るかで決める。利用者「必要なら取り込む」）。
+    fu = latest.get("featureUsage") or {}
+    def cnt(k):
+        mm = re.match(r"(\d+)", str(fu.get(k, "0")))
+        return int(mm[1]) if mm else 0
+    tri = {k: cnt(f"triage_{k}") for k in ("DIRECT", "TOOL", "DERIVE", "INFERENCE")}
+    if sum(tri.values()) >= 200:
+        m["derive_demand_pct"] = round(100 * tri["DERIVE"] / sum(tri.values()), 1)
+        detail["derive_demand_why"] = "問いの振り分け：" + "・".join(f"{k} {v}" for k, v in tri.items())
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
