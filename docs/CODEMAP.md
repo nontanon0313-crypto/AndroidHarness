@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 850 個・計 184808 行・800 行超 30 個
+ファイル 850 個・計 184826 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 846 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4850 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4861 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -148,7 +148,7 @@
 | app/src/main/java/com/androidharness/app/automation/SelfModel.kt | 199 | 次世代 B：経験の記録と自己モデル。 | class ExperienceRecorder, object SelfModel |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchProposer.kt | 124 | 12/30 利用者の確認：直しは実行用アプリ（隔離・ネットなし・トークンなし）で作り、提案は判定側が今アプリに入っているトークンで出す。 | object SelfPatchProposer |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchRules.kt | 82 | 12/30 利用者「ハーネスは修正して良い」・設計 docs/autonomy/SELF_MODIFY_DESIGN.md の「門番」と「決まり」。 | object SelfPatchRules |
-| app/src/main/java/com/androidharness/app/automation/SelfPatchTool.kt | 96 | 変わること：ハーネスの作業が、self/ で直した自分のコードを提案（self-patch/ の枝とプルリクエスト）として出せる。 | class SelfPatchTool |
+| app/src/main/java/com/androidharness/app/automation/SelfPatchTool.kt | 103 | 変わること：ハーネスの作業が、self/ で直した自分のコードを提案（self-patch/ の枝とプルリクエスト）として出せる。 | class SelfPatchTool |
 | app/src/main/java/com/androidharness/app/automation/SelfSource.kt | 91 | 12/30 利用者「ハーネスは修正して良い。実行用のアカウントが別にある」・段階 2「自分を直せる」（docs/autonomy/SELF_MODIFY_DESIGN.md）。 | object SelfSource |
 | app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 82 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
 | app/src/main/java/com/androidharness/app/automation/SlotRetryWhy.kt | 15 | 中断の理由を、空白・コロンの無い短い名前にする（数字は #、空なら「理由なし」）。 */ | object SlotRetryWhy |

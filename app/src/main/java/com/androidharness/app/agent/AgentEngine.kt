@@ -527,6 +527,7 @@ class AgentEngine(
         var missingFileNudges = 0
         var importNudges = 0
         var outputNudges = 0
+        var selfPatchNudges = 0
         var imageReminders = 0
         var turnFoundImage = false
         val alwaysImages = conversation.isChat && com.androidharness.app.core.ChatExperience
@@ -1093,6 +1094,16 @@ class AgentEngine(
             suspend fun doTools(): Boolean {
             val nudge = nudgeFor(failure != null, text, thinking, calls.isEmpty(), conversation.isChat, scopedSearch?.budget(),
                 alwaysImages, firstChatAnswer, answerNudges, researchNudges, imageNudges)
+            // 段階 2-1c-3b：自分を直す作業が propose_self_patch を呼ばずに終わろうとしたら、終わる前に 1 回だけ呼ぶよう促す（判定は変えない）。
+            if (nudge == Nudge.NONE && failure == null && calls.isEmpty() && text.isNotBlank() && taskId != null &&
+                com.androidharness.app.automation.SelfPatchTool.needsNudge(systemPrompt, working.filter { it.role == Role.TOOL }.map { it.text }, selfPatchNudges)) {
+                selfPatchNudges++
+                com.androidharness.app.automation.FeatureUsage.hit("selfPatchNudged")
+                working += ChatMessage(role = Role.ASSISTANT, text = text.toString())
+                emit(AgentEvent.DraftDiscarded)
+                working += ChatMessage(role = Role.USER, text = com.androidharness.app.automation.SelfPatchTool.NUDGE_MESSAGE)
+                return true
+            }
             // 12/28：作業が終わると答えたのに確認の見るファイルが作業場所に無ければ、確認の前に 1 回だけ作るよう促す（判定は変えない）。
             if (nudge == Nudge.NONE && failure == null && calls.isEmpty() && text.isNotBlank() && taskId != null &&
                 (missingFileNudges < MissingFileNudge.MAX || importNudges < MissingFileNudge.MAX || outputNudges < MissingFileNudge.MAX)) {

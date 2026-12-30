@@ -1,6 +1,8 @@
 package com.androidharness.app.automation
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SelfPatchToolTest {
@@ -26,5 +28,13 @@ class SelfPatchToolTest {
         }.toByteArray()
         val got = SelfPatchTool.baseTexts(bytes.inputStream(), setOf("app/x.kt", "gone.kt"))
         assertEquals("hi\n", got["app/x.kt"]); assertEquals(null, got["gone.kt"])
+    }
+
+    @Test fun nudgesOnceOnlyForSelfTasksWithoutProposal() {
+        val sp = "x\n- 目的: [自分の直し] 確認の不合格を減らす\n"
+        assertTrue(SelfPatchTool.needsNudge(sp, listOf("ok"), 0))
+        assertFalse(SelfPatchTool.needsNudge(sp, listOf("SELF_PATCH 断った：…"), 0))
+        assertFalse(SelfPatchTool.needsNudge(sp, emptyList(), 1))
+        assertFalse(SelfPatchTool.needsNudge("- 目的: 別の作業", emptyList(), 0))
     }
 }

@@ -68,6 +68,13 @@ class SelfPatchTool(private val context: Context, private val reporter: ResultsR
         /** 今の作業の目的がこの印で始まるか（システムプロンプトの「- 目的: 」の行で見る）。純粋（試験用）。 */
         fun offered(systemPrompt: String): Boolean = "- 目的: $MARKER" in systemPrompt
 
+        /** 段階 2-1c-3b：自分を直す作業が道具を 1 回も呼ばずに終わろうとしているか（促すのは 1 回だけ）。純粋（試験用）。 */
+        fun needsNudge(systemPrompt: String, toolTexts: List<String>, nudged: Int): Boolean =
+            nudged < 1 && offered(systemPrompt) && toolTexts.none { "SELF_PATCH " in it }
+
+        const val NUDGE_MESSAGE = "この作業は自分の直しの作業です。self/ のファイルを直したなら、終える前に $NAME を呼んで提案を出してください" +
+            "（body に「変わること」「確かめ方」を書く）。断られたら理由に合わせて直してもう一度呼んでください。直す必要が無かったなら、その理由を書いて終えてください。"
+
         /** 文字の行数（最後の改行の後は数えない）。純粋（試験用）。 */
         fun lineCount(text: String?): Int = when {
             text.isNullOrEmpty() -> 0
