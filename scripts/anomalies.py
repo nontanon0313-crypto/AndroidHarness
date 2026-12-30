@@ -358,6 +358,24 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 12/31 06:03 利用者「タスクが遅延してたら整理しないといけないのでは？」：当初の見積もり完了より 24 時間以上遅れた終わっていない項目を、
+    # 原因と対処（続ける・分ける・段階へ移す・保留を提案する・利用者に聞く）を書かずに「後ろへ」と延ばすだけにしていた（17 件）。
+    # 遅れているのに補足に「整理：」が無い項目を数える。
+    try:
+        import build_effort
+        ef = build_effort.build(now)
+        unsorted = []
+        for x in ef["items"]:
+            if x["state"] in ("完了", "保留") or x["recurring"] or not x["planEnd"] or not x["end"]:
+                continue
+            lag = (build_effort.parse_time(x["end"]) - build_effort.parse_time(x["planEnd"])).total_seconds() / 3600
+            if lag >= 24 and "整理：" not in x["note"]:
+                unsorted.append((lag, x["name"]))
+        m["delay_unsorted"] = len(unsorted)
+        detail["delay_unsorted_why"] = "・".join(f"「{n[:30]}」{round(h)}h 遅れ" for h, n in sorted(unsorted, reverse=True)[:6])
+    except Exception:
+        pass
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
