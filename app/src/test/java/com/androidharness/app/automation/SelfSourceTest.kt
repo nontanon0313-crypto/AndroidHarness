@@ -14,4 +14,10 @@ class SelfSourceTest {
         assertTrue(SelfSource.due("a", "b", now - 6 * 60 * 60_000L, now, false))
         assertFalse(SelfSource.due("a", null, 0, now, true))               // 版が取れない
     }
+
+    @Test fun `写しの印が今の版を指しているかを見る`() {
+        assertTrue(SelfSource.metaMatches("{\"sha\": \"abc123\", \"at\": 1}", "abc123"))
+        assertFalse(SelfSource.metaMatches("{\"base_commit\": \"unknown\"}", "abc123"))
+        assertFalse(SelfSource.metaMatches(null, "abc123"))
+    }
 }

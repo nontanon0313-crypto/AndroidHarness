@@ -45,6 +45,31 @@ object SelfSource {
         outcome
     }
 
+    /** 判定側が覚えている写しの元の版。作業は self/.harness-self.json を書き換えられるので、提案の親はこちらで決める。 */
+    fun baseSha(c: Context): String? = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("sha", null)
+
+    /** self/.harness-self.json が今の版を指しているか。純粋（試験用）。 */
+    fun metaMatches(meta: String?, sha: String): Boolean = meta != null && meta.contains("\"$sha\"")
+
+    /**
+     * 12/30 18:32 定期点検：試しの作業で self/.harness-self.json が無く（作業が自分で作り直した）、道具が「元の版が分からない」と断り続けた。
+     * 写しが壊れていたら、残してある元の版の zip（self-base.zip）から取り直す（ネットは使わない）。取り直したら説明の文、壊れていなければ null。
+     */
+    suspend fun restoreIfBroken(c: Context, fs: ExecutorFs): String? = withContext(Dispatchers.IO) {
+        val sha = baseSha(c) ?: return@withContext null
+        val meta = runCatching { fs.resolve("$DIR/.harness-self.json").readText() }.getOrNull()
+        if (metaMatches(meta, sha)) return@withContext null
+        val base = fs.resolve(".harness-probe/self-base.zip")
+        if (!base.exists) return@withContext "self/ の写しも元の版の zip も無い"
+        val before = runCatching { fs.run("find $DIR -type f 2>/dev/null | wc -l", fs.commandPath("."), 60).rawOutput.trim() }.getOrDefault("?")
+        fs.resolve(".harness-probe/self.zip").writeBytes(base.openInputStream().use { it.readBytes() })
+        fs.resolve(".harness-probe/self_unpack.py").writeText(c.assets.open("probe/self_unpack.py").use { String(it.readBytes(), Charsets.UTF_8) })
+        val r = fs.run("python3 .harness-probe/self_unpack.py .harness-probe/self.zip $sha", fs.commandPath("."), 300)
+        FeatureUsage.hit(if (r.exitCode == 0) "selfCopyRestored" else "selfCopyRestoreFailed")
+        if (r.exitCode != 0) "self/ の写しが壊れていて取り直しにも失敗（${r.exitCode}・${r.rawStderr.takeLast(120)}）"
+        else "self/ の写しが壊れていた（ファイル $before 個・.harness-self.json が ${if (meta == null) "無い" else "元の版と違う"}）ので元の版 ${sha.take(8)} から取り直した。self/ の直しをやり直してから、もう一度呼ぶ"
+    }
+
     /** 写しを置く自分の作業場所（長期目標の隔離作業場所）。無ければ null。 */
     suspend fun workspace(c: Context): ExecutorFs? {
         val ws = (c.applicationContext as com.androidharness.app.HarnessApp).container.workspace

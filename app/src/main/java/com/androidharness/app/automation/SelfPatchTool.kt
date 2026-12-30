@@ -6,12 +6,9 @@ import com.androidharness.app.tools.Schema
 import com.androidharness.app.tools.Tool
 import com.androidharness.app.tools.ToolContext
 import com.androidharness.app.tools.ToolResult
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * 変わること：ハーネスの作業が、self/ で直した自分のコードを提案（self-patch/ の枝とプルリクエスト）として出せる。
@@ -45,9 +42,9 @@ class SelfPatchTool(private val context: Context, private val reporter: ResultsR
 
     private suspend fun run(id: String, title: String, body: String): SelfPatchProposer.Outcome {
         val fs = SelfSource.workspace(context) ?: return SelfPatchProposer.Outcome(false, "自分の作業場所が見つからない")
-        val meta = runCatching { fs.resolve("${SelfSource.DIR}/.harness-self.json").readText() }.getOrNull()
-        val baseSha = runCatching { Json.parseToJsonElement(meta!!).jsonObject["sha"]!!.jsonPrimitive.content }.getOrNull()
-            ?: return SelfPatchProposer.Outcome(false, "写しの元の版が分からない（self/.harness-self.json）")
+        // 元の版は判定側の記録で決める（作業が self/.harness-self.json を書き換えても提案の親は変わらない）。写しが壊れていれば取り直して断る。
+        val baseSha = SelfSource.baseSha(context) ?: return SelfPatchProposer.Outcome(false, "写しの元の版が分からない（まだ写しを取っていない）")
+        SelfSource.restoreIfBroken(context, fs)?.let { return SelfPatchProposer.Outcome(false, it) }
         fs.resolve(".harness-probe/self_diff.py").writeText(context.assets.open("probe/self_diff.py").use { String(it.readBytes(), Charsets.UTF_8) })
         val r = fs.run("python3 .harness-probe/self_diff.py .harness-probe/self-base.zip ${SelfSource.DIR}", fs.commandPath("."), 300)
         if (r.exitCode != 0) return SelfPatchProposer.Outcome(false, "差分を作れない（${r.exitCode}・${r.rawStderr.takeLast(160)}）")
