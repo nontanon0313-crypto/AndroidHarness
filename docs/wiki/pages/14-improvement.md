@@ -28,6 +28,7 @@ features:
   - 段階 2-1c-1：作業探しが段階 2〜4 の間、self/ を直して propose_self_patch で出す「自分を直す作業」（目的の先頭に [自分の直し]）を出せる。決まり（self/ の下だけ・300 行 10 ファイルまで・安全と測る仕組みのファイルは直さない）を説明に渡し、その印のある作業にだけ軽量モードのモデルにも propose_self_patch を渡す | 一部 | 12/30。LongGoalStages.selfPatchBrief・SelfPatchTool.offered（端末での動きは未確認・featureUsage の discoverySelfPatch）
   - 段階 2-1b-4：提案の親の版は判定側が覚えている写しの版で決める（作業が self/.harness-self.json を書き換えても変わらない）。写しの印が今の版を指していなければ、残してある元の版の zip から self/ を取り直し、直しをやり直すよう伝えて断る（ネットなし・取り直しの回数は featureUsage の selfCopyRestored） | 一部 | 12/30 18:32。SelfSource.restoreIfBroken（端末での動きは未確認）
   - 段階 2-1c-3a：書き戻しの selfPatch に、自分を直す作業（[自分の直し]）の数と進み具合・提案の出た数・断られた数・断りの理由の上位・最近の記録 10 件を出す（作業が出ない・作業が失敗・道具が断る、のどこで止まったかを見る） | 一部 | 12/30 23:32 SelfPatchProposer.summary（端末での動きは未確認）
+  - 段階 2-1c-3b：自分を直す作業（[自分の直し]）が propose_self_patch を 1 回も呼ばずに終わると答えたら、終わる前に 1 回だけ呼ぶよう促す（直す必要が無かったなら理由を書いて終える。促した回数は featureUsage の selfPatchNudged） | 実装済み | 12/31 00:32（SelfPatchTool.needsNudge・AgentEngine）。端末確認待ち
 ---
 ## 自己改善の流れ
 
