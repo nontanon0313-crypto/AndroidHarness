@@ -45,6 +45,12 @@ object SelfSource {
         outcome
     }
 
+    /**
+     * 段階 2-1c-2：自分を直す作業（目的が [自分の直し] で始まる）が始まる前に、写しを今の main に揃える時期か。
+     * まだ始まっていない作業があり、動いている・中断の自分を直す作業が無いときだけ（直しかけの self/ を消さない）。純粋（試験用）。
+     */
+    fun syncBeforeSelfTask(waiting: Int, running: Int): Boolean = waiting > 0 && running == 0
+
     /** 判定側が覚えている写しの元の版。作業は self/.harness-self.json を書き換えられるので、提案の親はこちらで決める。 */
     fun baseSha(c: Context): String? = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("sha", null)
 

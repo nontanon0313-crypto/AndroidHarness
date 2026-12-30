@@ -91,7 +91,17 @@ class ResultsReporter(
             // 12/29 利用者の決定：仮想世界の実装を端末の中で調べ、報告書だけを置く（6 時間に 1 回）。
             if (r != false) runCatching { WorldProbe.maybeRun(context, ::uploadFile) }
             // 12/30 段階 2-1a：自分のソースの写しを作業場所の self/ に置く（main が変わったときだけ・6 時間に 1 回まで）。
-            if (r != false) runCatching { SelfSource.refresh(context, this@ResultsReporter) }
+            // 段階 2-1c-2：自分を直す作業が待っていて、動いているものが無ければ、6 時間を待たずに今の main に揃える（古い写しへの直しを出さない）。
+            if (r != false) runCatching {
+                val self = dao.getAllWorkTasks().filter { it.purpose?.startsWith(SelfPatchTool.MARKER) == true }
+                // 中断の作業も self/ を直しかけていることがあるので「動いている」に数え、揃えない。
+                val running = self.count { it.runState == "running" || it.progressState in setOf("進行中", "中断") }
+                val waiting = self.count { it.progressState == "未着手" && it.runState != "running" }
+                val sync = SelfSource.syncBeforeSelfTask(waiting, running)
+                val before = SelfSource.baseSha(context)
+                SelfSource.refresh(context, this@ResultsReporter, force = sync)
+                if (sync && SelfSource.baseSha(context) != before) FeatureUsage.hit("selfSourceSyncBeforeTask")
+            }
             // 12/29 12:32：仮想世界のつなぎ役（世界の要求にモデルで答える）。書き戻しを待たせないよう別に動かす（8 分に 1 回・1 番だけ）。
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch { runCatching { WorldBridge.maybeRun(context) } }
             return r == true

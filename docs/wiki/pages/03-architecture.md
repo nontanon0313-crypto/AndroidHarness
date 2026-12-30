@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - 実行の中心 AgentEngine は、目的が [自分の直し] で始まる作業にだけ軽量モードでも propose_self_patch を渡す（他の作業の道具の説明は増やさない） | 実装済み | 12/30 21:32 段階 2-1c-1。端末確認待ち
   - 説明書の画面を撮る操作者（manual/：OperatorRole・OperatorSession・ScreenCapture）と、latest.json 以外のファイルを harness-results に置く uploadFile | 実装済み | 12/29。端末確認待ち
   - 作業探し（Discovery）は、進めている中期目標が無くなると次の中期目標を求め、求めた中期目標は言葉で自己改善に落とさない | 実装済み | 12/28 15:32・19:32。詳しくは「開発の最終目標と目標の階層」
   - 作業探し（Discovery）は、未完了の作業が 3 件以上あるファイルを直す候補を登録しない（同じファイルの作業は同時に進まない） | 実装済み | 12/30 12:32。詳しくは「タスク管理・スケジューリング」。端末確認待ち
@@ -32,6 +33,7 @@ features:
   - 同時に動かす作業の上限は端末の状態で決める：充電中 30（少し熱いときは 12）・電池 50% 以上 12・50% 未満 3・熱いとき 2。上限の理由ごとの回数を毎日数える | 実装済み | 12/30 利用者の提案で充電中を 20→30
   - 中期目標は目的に「変わること（ハーネス本体・仮想世界・段階の数字のどれがどう変わるか）」と「確かめ方」を書いたものだけ受け付ける。作業場所に道具を作るだけでどこにもつながらない目標・最近の目標と同じ方向の目標は出させない。進捗ページは中期目標ごとに「これで変わること」を出す | 実装済み | 12/30 利用者「同じようなタスクを何回も実施していて進んでるのかわからない」
   - 段階 2-1a：自分のソース（main の今の版）の写しを、自分の作業場所の self/ に置く。判定側のアプリが zip を取り、実行用アプリの中で展開する。main が変わったときだけ・6 時間に 1 回まで。self/.harness-self.json に元の版を書く | 実装済み | 12/30。SelfSource
+  - 段階 2-1c-2：自分を直す作業（[自分の直し]）がまだ始まっていなくて、動いている・中断の自分を直す作業が無いときは、6 時間を待たずに self/ の写しを今の main に揃える（直しかけの self/ は消さない・揃えた回数は featureUsage の selfSourceSyncBeforeTask） | 実装済み | 12/30 22:32（SelfSource.syncBeforeSelfTask・ResultsReporter）。端末確認待ち
 ---
 ## 主要な部品
 

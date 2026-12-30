@@ -20,4 +20,10 @@ class SelfSourceTest {
         assertFalse(SelfSource.metaMatches("{\"base_commit\": \"unknown\"}", "abc123"))
         assertFalse(SelfSource.metaMatches(null, "abc123"))
     }
+
+    @Test fun `自分を直す作業が始まる前だけ写しを揃える`() {
+        assertTrue(SelfSource.syncBeforeSelfTask(1, 0))
+        assertFalse(SelfSource.syncBeforeSelfTask(0, 0))   // 待っている作業が無い
+        assertFalse(SelfSource.syncBeforeSelfTask(2, 1))   // 直しかけの作業がある
+    }
 }
