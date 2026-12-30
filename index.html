@@ -356,7 +356,7 @@ async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='
 /* 12/27 利用者「私が確認しないと気が付かない作りは構造的に問題」：scripts/anomalies.py の検知結果（しきい値は scripts/anomaly_rules.json）。 */
 function loadAnom(){fetch('wiki/anomalies.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(a=>{const col={'急ぎ':'#d93025','効率':'#e0a200','表示':'#2f6fe4'};const t=s=>(s||'').replace('T',' ').slice(5,16);
   const L=a.alerts||[];const head=`<p class="small">検知 ${t(a.checkedAt)}・端末の記録 ${t(a.dataAt)}・規則 ${a.rules} 件。毎時の点検が急ぎ→効率→表示の順に直します。</p>`;
-  $('g-anom').innerHTML=(L.length?`<ul class="iss">`+L.map(x=>`<li><span class="j" style="background:${col[x.level]||'#8a909a'}">${esc(x.level)}</span> ${esc(x.title)}：<b>${esc(x.value)}${esc(x.unit)}</b>（しきい値 ${esc(x.op)} ${esc(x.threshold)}${esc(x.unit)}）</li>`).join('')+`</ul>`:`<p style="color:#2e9e5b;font-weight:600">違和感なし</p>`)+head;
+  $('g-anom').innerHTML=(L.length?`<ul class="iss">`+L.map(x=>`<li><span class="j" style="background:${col[x.level]||'#8a909a'}">${esc(x.level)}</span> ${esc(x.title)}：<b>${esc(x.value)}${esc(x.unit)}</b>（しきい値 ${esc(x.op)} ${esc(x.threshold)}${esc(x.unit)}）${x.why?`<br><span class="small">内訳：${esc(x.why)}</span>`:''}</li>`).join('')+`</ul>`:`<p style="color:#2e9e5b;font-weight:600">違和感なし</p>`)+head;
   $('g-anom-s').style.borderLeft=L.some(x=>x.level==='急ぎ')?'4px solid #d93025':L.length?'4px solid #e0a200':'4px solid #2e9e5b'}).catch(()=>{$('g-anom').innerHTML='<p class="small" style="color:#d93025">検知の結果を読めませんでした（検知が動いていない可能性）</p>'})}
 /* 12/29 利用者「新しくできるようになったこと、をどこかにまとめてほしい。障害対応や改善や、小規模の改修はいらない」：main の docs/autonomy/CAPABILITIES.md から。新しい順に 5 件、残りは開いて見る。 */
 function loadCap(){fetch('wiki/capabilities.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(c=>{
