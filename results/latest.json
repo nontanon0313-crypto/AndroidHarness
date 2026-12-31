@@ -1,8 +1,7 @@
 {
-    "generatedAt": "2026-12-31T21:47:24.723928+09:00",
+    "generatedAt": "2026-12-31T22:05:29.737698+09:00",
     "appSha": "1ff681b",
     "reportAttempts": [
-        "12/31 20:30 作成 40秒・全体 45秒・書いた",
         "12/31 20:35 作成 275秒・全体 279秒・書いた",
         "12/31 20:42 作成 23秒・全体 27秒・書いた",
         "12/31 20:44 作成 37秒・全体 41秒・書いた",
@@ -13,11 +12,12 @@
         "12/31 21:14 作成 48秒・全体 52秒・書いた",
         "12/31 21:25 作成 417秒・全体 424秒・書いた",
         "12/31 21:40 作成 63秒・全体 69秒・書いた",
-        "12/31 21:45 作成 57秒・全体 64秒・書いた"
+        "12/31 21:45 作成 57秒・全体 64秒・書いた",
+        "12/31 21:47 作成 493秒・全体 497秒・書いた"
     ],
     "executorVersion": 6,
     "verifierVersion": 6,
-    "resumptionLastRun": 1798721003692,
+    "resumptionLastRun": 1798722202646,
     "resumptionLastAllowed": true,
     "runInBackground": true,
     "modelScoutAt": 1798011971405,
@@ -33,7 +33,7 @@
     "experiences": 500,
     "learned": 2000,
     "health": {
-        "lastTick": 1798721235946,
+        "lastTick": 1798722316229,
         "lastClean": 1798698952340,
         "cleanSummary": "知識 15 件・知識の控え 87 件・やり直しの控え 6 件・診断ファイル 0 件を削除",
         "notes": [
@@ -70,8 +70,6 @@
         ]
     },
     "autoInstall": [
-        "12/31 19:54 本体 1ff681b は今は入れない：効率化の修正を含む変更で、動いている作業が 3 件ある。作業が減るか、5 分後に入れる",
-        "12/31 20:00 本体 1ff681b を入れる：最初の新しい版から 60 分たった（効率化の修正を含む）",
         "12/31 20:03 更新の確認が別の回と重なったので、この回は飛ばした",
         "12/31 20:03 本体 1ff681b を取った（取得済み 85/85MB（続きから 0MB）・この回 469KB/秒）",
         "12/31 20:03 本体 1ff681b は確認が必要：安全の仕組みに関わる変更を含む",
@@ -89,42 +87,44 @@
         "12/31 21:14 本体 1efda28 は今は入れない：効率化の修正を含む変更で、動いている作業が 28 件ある。作業が減るか、5 分後に入れる",
         "12/31 21:21 本体 1efda28 を入れる：最初の新しい版から 61 分たった（効率化の修正を含む）",
         "12/31 21:25 更新の確認が別の回と重なったので、この回は飛ばした",
-        "12/31 21:30 本体 1efda28 の取得に失敗（540 秒）：InterruptedIOException timeout（取得済み 71/85MB（続きから 0MB）・この回 133KB/秒）"
+        "12/31 21:30 本体 1efda28 の取得に失敗（540 秒）：InterruptedIOException timeout（取得済み 71/85MB（続きから 0MB）・この回 133KB/秒）",
+        "12/31 21:56 本体 745a28e を入れる：最初の新しい版から 95 分たった（効率化の修正を含む）",
+        "12/31 22:05 本体 745a28e の取得に失敗（540 秒）：InterruptedIOException timeout（取得済み 71/85MB（続きから 0MB）・この回 133KB/秒）"
     ],
     "selfCheck": "知識なしの初回合格率=54%（560 件）\n経路 KEYWORD：271 件・初回合格 41%\n経路 ENTITY：7 件・初回合格 14%\n経路 GOAL：294 件・初回合格 44%\n経路 RECENT_FAIL：300 件・初回合格 43%\n経路 LINK：131 件・初回合格 52%\n経路 TRIAL：301 件・初回合格 43%\n経路 TEXT：102 件・初回合格 40%\n経路 PROVEN：100 件・初回合格 47%\n該当なし 105/406 件・取りこぼし 227 件・誤適用 342 件\n対照群との比較：知識あり 初回合格 43%（301 件）／対照群（入れない）46%（105 件）\n本文の近さの閾値を 0.13→0.16 に変えた\n苦手：DATA の初回合格 21%（14 件）\n苦手：CODE の初回合格 37%（169 件）\n苦手：GIT の初回合格 40%（10 件）\n振り返りの作業 selfcheck-data-20261231 を作った",
     "predictions": [
-        "SUCCESS［始める前の種類で直近の割合を縮める v3］：267 件 外れの大きさ 0.159（毎回平均と答えた場合 0.159・0% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
-        "  校正 予測 67〜100%：実際 82%（267 件）",
-        "  種類別 OTHER 231 件 外れ 0.155（平均と答えた場合 0.154）予測の平均 86%・実際 83% / DATA 15 件 外れ 0.178（平均と答えた場合 0.177）予測の平均 87%・実際 80% / CODE 11 件 外れ 0.349（平均と答えた場合 0.393）予測の平均 86%・実際 55% / GIT 10 件 外れ 0.016（平均と答えた場合 0.006）予測の平均 88%・実際 100%",
-        "SUCCESS［出どころと似た題名で縮める v4］：267 件 外れの大きさ 0.169（毎回平均と答えた場合 0.159・6% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
-        "  校正 予測 67〜100%：実際 82%（267 件）",
-        "  種類別 OTHER 231 件 外れ 0.166（平均と答えた場合 0.154）予測の平均 86%・実際 83% / DATA 15 件 外れ 0.189（平均と答えた場合 0.177）予測の平均 89%・実際 80% / CODE 11 件 外れ 0.349（平均と答えた場合 0.393）予測の平均 84%・実際 55% / GIT 10 件 外れ 0.008（平均と答えた場合 0.006）予測の平均 92%・実際 100%",
-        "  段ごとの費用 予測 67〜100%：1 件 123 分・335k トークン・やり直し 0.5 回・失敗 17%（267 件）",
-        "SUCCESS［確認の数と同じ親の結果で縮める v5］：267 件 外れの大きさ 0.169（毎回平均と答えた場合 0.159・6% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
-        "  校正 予測 67〜100%：実際 82%（267 件）",
-        "  種類別 OTHER 231 件 外れ 0.165（平均と答えた場合 0.154）予測の平均 86%・実際 83% / DATA 15 件 外れ 0.208（平均と答えた場合 0.177）予測の平均 84%・実際 80% / CODE 11 件 外れ 0.347（平均と答えた場合 0.393）予測の平均 86%・実際 55% / GIT 10 件 外れ 0.019（平均と答えた場合 0.006）予測の平均 87%・実際 100%",
-        "  段ごとの費用 予測 67〜100%：1 件 123 分・335k トークン・やり直し 0.5 回・失敗 17%（267 件）",
-        "FIRST_PASS［始める前の種類で直近の割合を縮める v3］：267 件 外れの大きさ 0.258（毎回平均と答えた場合 0.247・5% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
-        "  校正 予測 0〜33%：実際 44%（18 件） / 予測 33〜67%：実際 42%（249 件）",
-        "  種類別 OTHER 231 件 外れ 0.258（平均と答えた場合 0.247）予測の平均 45%・実際 42% / DATA 15 件 外れ 0.248（平均と答えた場合 0.246）予測の平均 37%・実際 40% / CODE 11 件 外れ 0.240（平均と答えた場合 0.244）予測の平均 29%・実際 36% / GIT 10 件 外れ 0.309（平均と答えた場合 0.257）予測の平均 34%・実際 60%",
-        "FIRST_PASS［出どころと似た題名で縮める v4］：267 件 外れの大きさ 0.227（毎回平均と答えた場合 0.247・8% 小さい） → 予測はわずかに当たっているが目標未達（平均より 1 割以上小さくする）",
-        "  校正 予測 0〜33%：実際 17%（68 件） / 予測 33〜67%：実際 50%（199 件）",
-        "  種類別 OTHER 231 件 外れ 0.222（平均と答えた場合 0.247）予測の平均 43%・実際 42% / DATA 15 件 外れ 0.228（平均と答えた場合 0.246）予測の平均 37%・実際 40% / CODE 11 件 外れ 0.247（平均と答えた場合 0.244）予測の平均 25%・実際 36% / GIT 10 件 外れ 0.311（平均と答えた場合 0.257）予測の平均 32%・実際 60%",
-        "  段ごとの費用 予測 0〜33%：1 件 84 分・294k トークン・やり直し 0.9 回・失敗 29%（68 件） / 予測 33〜67%：1 件 136 分・350k トークン・やり直し 0.4 回・失敗 14%（199 件）",
-        "FIRST_PASS［確認の数と同じ親の結果で縮める v5］：267 件 外れの大きさ 0.218（毎回平均と答えた場合 0.247・12% 小さい） → 予測は役に立っている（目標達成：平均より 1 割以上小さい）",
-        "  校正 予測 0〜33%：実際 4%（48 件） / 予測 33〜67%：実際 50%（207 件） / 予測 67〜100%：実際 50%（12 件）",
-        "  種類別 OTHER 231 件 外れ 0.213（平均と答えた場合 0.247）予測の平均 42%・実際 42% / DATA 15 件 外れ 0.274（平均と答えた場合 0.246）予測の平均 32%・実際 40% / CODE 11 件 外れ 0.244（平均と答えた場合 0.244）予測の平均 48%・実際 36% / GIT 10 件 外れ 0.224（平均と答えた場合 0.257）予測の平均 48%・実際 60%",
-        "  段ごとの費用 予測 0〜33%：1 件 82 分・272k トークン・やり直し 1.0 回・失敗 33%（48 件） / 予測 33〜67%：1 件 123 分・347k トークン・やり直し 0.4 回・失敗 14%（207 件） / 予測 67〜100%：1 件 277 分・393k トークン・やり直し 0.3 回・失敗 8%（12 件）",
-        "TOKENS［直近の種類別の範囲 v2］：範囲（25〜75%）に入った 126/267（よく校正されていれば約 50%）",
-        "MINUTES［直近の種類別の範囲 v2］：範囲（25〜75%）に入った 115/267（よく校正されていれば約 50%）"
+        "SUCCESS［始める前の種類で直近の割合を縮める v3］：268 件 外れの大きさ 0.159（毎回平均と答えた場合 0.159・0% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
+        "  校正 予測 67〜100%：実際 82%（268 件）",
+        "  種類別 OTHER 231 件 外れ 0.155（平均と答えた場合 0.154）予測の平均 86%・実際 83% / DATA 15 件 外れ 0.178（平均と答えた場合 0.177）予測の平均 87%・実際 80% / GIT 11 件 外れ 0.017（平均と答えた場合 0.006）予測の平均 87%・実際 100% / CODE 11 件 外れ 0.349（平均と答えた場合 0.393）予測の平均 86%・実際 55%",
+        "SUCCESS［出どころと似た題名で縮める v4］：268 件 外れの大きさ 0.169（毎回平均と答えた場合 0.159・6% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
+        "  校正 予測 67〜100%：実際 82%（268 件）",
+        "  種類別 OTHER 231 件 外れ 0.166（平均と答えた場合 0.154）予測の平均 86%・実際 83% / DATA 15 件 外れ 0.189（平均と答えた場合 0.177）予測の平均 89%・実際 80% / GIT 11 件 外れ 0.008（平均と答えた場合 0.006）予測の平均 91%・実際 100% / CODE 11 件 外れ 0.349（平均と答えた場合 0.393）予測の平均 84%・実際 55%",
+        "  段ごとの費用 予測 67〜100%：1 件 123 分・335k トークン・やり直し 0.5 回・失敗 17%（268 件）",
+        "SUCCESS［確認の数と同じ親の結果で縮める v5］：268 件 外れの大きさ 0.169（毎回平均と答えた場合 0.159・6% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
+        "  校正 予測 67〜100%：実際 82%（268 件）",
+        "  種類別 OTHER 231 件 外れ 0.165（平均と答えた場合 0.154）予測の平均 86%・実際 83% / DATA 15 件 外れ 0.208（平均と答えた場合 0.177）予測の平均 84%・実際 80% / GIT 11 件 外れ 0.020（平均と答えた場合 0.006）予測の平均 86%・実際 100% / CODE 11 件 外れ 0.347（平均と答えた場合 0.393）予測の平均 86%・実際 55%",
+        "  段ごとの費用 予測 67〜100%：1 件 123 分・335k トークン・やり直し 0.5 回・失敗 17%（268 件）",
+        "FIRST_PASS［始める前の種類で直近の割合を縮める v3］：268 件 外れの大きさ 0.259（毎回平均と答えた場合 0.247・5% 大きい） → 予測は役に立っていない（平均と答えるのと同じかそれ以下）",
+        "  校正 予測 0〜33%：実際 47%（19 件） / 予測 33〜67%：実際 42%（249 件）",
+        "  種類別 OTHER 231 件 外れ 0.258（平均と答えた場合 0.247）予測の平均 45%・実際 42% / DATA 15 件 外れ 0.248（平均と答えた場合 0.246）予測の平均 37%・実際 40% / GIT 11 件 外れ 0.329（平均と答えた場合 0.259）予測の平均 33%・実際 64% / CODE 11 件 外れ 0.240（平均と答えた場合 0.244）予測の平均 29%・実際 36%",
+        "FIRST_PASS［出どころと似た題名で縮める v4］：268 件 外れの大きさ 0.228（毎回平均と答えた場合 0.247・8% 小さい） → 予測はわずかに当たっているが目標未達（平均より 1 割以上小さくする）",
+        "  校正 予測 0〜33%：実際 18%（69 件） / 予測 33〜67%：実際 50%（199 件）",
+        "  種類別 OTHER 231 件 外れ 0.222（平均と答えた場合 0.247）予測の平均 43%・実際 42% / DATA 15 件 外れ 0.228（平均と答えた場合 0.246）予測の平均 37%・実際 40% / GIT 11 件 外れ 0.340（平均と答えた場合 0.259）予測の平均 31%・実際 64% / CODE 11 件 外れ 0.247（平均と答えた場合 0.244）予測の平均 25%・実際 36%",
+        "  段ごとの費用 予測 0〜33%：1 件 84 分・291k トークン・やり直し 0.8 回・失敗 28%（69 件） / 予測 33〜67%：1 件 136 分・350k トークン・やり直し 0.4 回・失敗 14%（199 件）",
+        "FIRST_PASS［確認の数と同じ親の結果で縮める v5］：268 件 外れの大きさ 0.219（毎回平均と答えた場合 0.247・11% 小さい） → 予測は役に立っている（目標達成：平均より 1 割以上小さい）",
+        "  校正 予測 0〜33%：実際 4%（48 件） / 予測 33〜67%：実際 50%（208 件） / 予測 67〜100%：実際 50%（12 件）",
+        "  種類別 OTHER 231 件 外れ 0.213（平均と答えた場合 0.247）予測の平均 42%・実際 42% / DATA 15 件 外れ 0.274（平均と答えた場合 0.246）予測の平均 32%・実際 40% / GIT 11 件 外れ 0.242（平均と答えた場合 0.259）予測の平均 47%・実際 64% / CODE 11 件 外れ 0.244（平均と答えた場合 0.244）予測の平均 48%・実際 36%",
+        "  段ごとの費用 予測 0〜33%：1 件 82 分・272k トークン・やり直し 1.0 回・失敗 33%（48 件） / 予測 33〜67%：1 件 123 分・346k トークン・やり直し 0.4 回・失敗 14%（208 件） / 予測 67〜100%：1 件 277 分・393k トークン・やり直し 0.3 回・失敗 8%（12 件）",
+        "TOKENS［直近の種類別の範囲 v2］：範囲（25〜75%）に入った 127/268（よく校正されていれば約 50%）",
+        "MINUTES［直近の種類別の範囲 v2］：範囲（25〜75%）に入った 115/268（よく校正されていれば約 50%）"
     ],
     "efficiency": [
-        "12/31 完了 261/324・初回合格 40%・同時 平均 18.1 最大 30（実行が動いている 3.4・モデルが休み中 1.7・数えた回 298・動いていない内訳 平均 確認・後続の実行中 14.2 実行中の印だけ 0.1・直近の見回り 21:47 進行中 18・実行が動いている 0・モデルが休み中 0（動いていない内訳 確認・後続の実行中 18））・提供元 平均 2.8・成功 1 件 439k トークン・止まり 0 分・上限 平均 19.1・空き 平均（作業なし 0.0・再開待ちだけ 0.8・同じファイルの作業待ち 0.1・始められる作業あり 2.1）・上限まで 225/349 回・上限の理由 充電中 170（上限まで 68） 充電中・少し熱い 35（上限まで 32） 電池 50% 以上 88（上限まで 69） 電池 50% 未満 18（上限まで 17） 高温 39（上限まで 39）・再開待ちだけの回 38 回（時刻待ち 平均 3.7 件・最短の時刻まで 平均 63 分・依存の完了待ち 平均 4.7 件・時刻待ちの理由 利用者の判断待ち_bash_git_:38 利用者の判断待ち_指定の検証コマンド:38 利用者の判断待ち_gate_time:38 使用量の上限に達しました（Time_:4 検証失敗_合格_tests/test:3）・始められる作業ありの回 92 回（作業 平均 26.6 件・再開の判定から 平均 0 分・起動から 10 分以内 36 回・そのとき再開の判定が ロック待ち 34 回・途中 16 回（経過 平均 50 秒）・このプロセスで未実行 0 回・終わっていた 42 回（所要 平均 4 秒・終わってから 平均 0 分・候補 平均 12.8 件・動いていた 平均 25.4 件・始めた 平均 0.8 件・始めなかった理由 計：同じファイル 6（この回に始めた作業と 0）・上限 497・再開中 0・利用者の停止 0・回数の上限 1・実行中/先送り/開始の失敗 0・重なったファイル gen_regex_data.py:4 token_logger.py:1））・依存の完了待ち 平均 8.1 件・自分で作った作業 完了 196/242・初回合格 46%・成功 1 件 474k・渡された作業 完了 65/82・初回合格 21%・成功 1 件 332k・渡された作業の内訳（bench 64件 初回 4% 成功 1 件 346k goalcheck 9件 初回 77% 成功 1 件 373k goal 8件 初回 100% 成功 1 件 0k self 1件 初回 0% 成功 1 件 －）・トークンの内訳（合格 1 件あたり：初回合格の分 128k・やり直した合格の分 187k・失敗の分 122k／1 件の平均：初回合格 258k 130件・やり直した合格 373k 131件・失敗 507k 63件／種類ごと CODE 447k/261件 DATA 539k/28件 GIT 407k/22件 OTHER 68k/10件）",
+        "12/31 完了 266/329・初回合格 40%・同時 平均 18.1 最大 30（実行が動いている 3.4・モデルが休み中 1.7・数えた回 299・動いていない内訳 平均 確認・後続の実行中 14.2 実行中の印だけ 0.1・直近の見回り 22:05 進行中 13・実行が動いている 0・モデルが休み中 0（動いていない内訳 確認・後続の実行中 13））・提供元 平均 2.8・成功 1 件 439k トークン・止まり 0 分・上限 平均 19.1・空き 平均（作業なし 0.0・再開待ちだけ 0.8・同じファイルの作業待ち 0.1・始められる作業あり 2.1）・上限まで 226/350 回・上限の理由 充電中 170（上限まで 68） 充電中・少し熱い 36（上限まで 33） 電池 50% 以上 88（上限まで 69） 電池 50% 未満 18（上限まで 17） 高温 39（上限まで 39）・再開待ちだけの回 38 回（時刻待ち 平均 3.7 件・最短の時刻まで 平均 63 分・依存の完了待ち 平均 4.7 件・時刻待ちの理由 利用者の判断待ち_bash_git_:38 利用者の判断待ち_指定の検証コマンド:38 利用者の判断待ち_gate_time:38 使用量の上限に達しました（Time_:4 検証失敗_合格_tests/test:3）・始められる作業ありの回 92 回（作業 平均 26.6 件・再開の判定から 平均 0 分・起動から 10 分以内 36 回・そのとき再開の判定が ロック待ち 34 回・途中 16 回（経過 平均 50 秒）・このプロセスで未実行 0 回・終わっていた 42 回（所要 平均 4 秒・終わってから 平均 0 分・候補 平均 12.8 件・動いていた 平均 25.4 件・始めた 平均 0.8 件・始めなかった理由 計：同じファイル 6（この回に始めた作業と 0）・上限 497・再開中 0・利用者の停止 0・回数の上限 1・実行中/先送り/開始の失敗 0・重なったファイル gen_regex_data.py:4 token_logger.py:1））・依存の完了待ち 平均 8.1 件・自分で作った作業 完了 200/246・初回合格 46%・成功 1 件 476k・渡された作業 完了 66/83・初回合格 22%・成功 1 件 327k・渡された作業の内訳（bench 64件 初回 4% 成功 1 件 346k goal 9件 初回 100% 成功 1 件 0k goalcheck 9件 初回 77% 成功 1 件 373k self 1件 初回 0% 成功 1 件 －）・トークンの内訳（合格 1 件あたり：初回合格の分 128k・やり直した合格の分 190k・失敗の分 120k／1 件の平均：初回合格 256k 133件・やり直した合格 381k 133件・失敗 507k 63件／種類ごと CODE 452k/262件 DATA 527k/29件 GIT 371k/25件 OTHER 68k/10件）",
         "12/30 完了 625/666・初回合格 50%・同時 平均 14.4 最大 30・提供元 平均 2.2・成功 1 件 313k トークン・止まり 21 分・上限 平均 21.2・空き 平均（作業なし 0.0・再開待ちだけ 3.6・同じファイルの作業待ち 2.2・始められる作業あり 2.1）・上限まで 101/330 回・上限の理由 充電中 252（上限まで 56） 充電中・少し熱い 9（上限まで 8） 電池 50% 以上 59（上限まで 26） 高温 12（上限まで 11）・再開待ちだけの回 108 回（時刻待ち 平均 6.8 件・最短の時刻まで 平均 56 分・依存の完了待ち 平均 0.8 件・時刻待ちの理由 定期評価で決めたモデルが休み中のため:471 利用者の判断待ち_bash_git_:108 利用者の判断待ち_指定の検証コマンド:108 使用量の上限に達しました（Token:20 返答の繰り返しで打ち切り（outpu:9）・始められる作業ありの回 124 回（作業 平均 18.3 件・再開の判定から 平均 1 分・起動から 10 分以内 23 回・そのとき再開の判定が ロック待ち 21 回・途中 15 回（経過 平均 12 秒）・このプロセスで未実行 0 回・終わっていた 88 回（所要 平均 7 秒・終わってから 平均 1 分・候補 平均 14.9 件・動いていた 平均 11.9 件・始めた 平均 1.6 件・始めなかった理由 計：同じファイル 291（この回に始めた作業と 10）・上限 803・再開中 0・利用者の停止 0・回数の上限 2・実行中/先送り/開始の失敗 68・重なったファイル readme.md:6 battery_check_refactor.py:4 run_test.sh:3 resident_memory.py:1 parser.py:1））・依存の完了待ち 平均 2.2 件・自分で作った作業 完了 488/527・初回合格 56%・成功 1 件 345k・渡された作業 完了 137/139・初回合格 30%・成功 1 件 198k・渡された作業の内訳（bench 97件 初回 7% 成功 1 件 176k goal 19件 初回 100% 成功 1 件 20k goalcheck 18件 初回 88% 成功 1 件 288k vw 4件 初回 0% 成功 1 件 1216k self 1件 初回 0% 成功 1 件 1041k）・トークンの内訳（合格 1 件あたり：初回合格の分 124k・やり直した合格の分 144k・失敗の分 43k／1 件の平均：初回合格 230k 338件・やり直した合格 315k 287件・失敗 669k 41件／種類ごと CODE 320k/495件 DATA 308k/102件 OTHER 96k/24件 RESEARCH 495k/23件）",
         "12/29 完了 855/912・初回合格 48%・同時 平均 12.0 最大 20・提供元 平均 2.2・成功 1 件 267k トークン・止まり 0 分・上限 平均 18.2・空き 平均（作業なし 0.0・再開待ちだけ 3.2・同じファイルの作業待ち 1.3・始められる作業あり 1.7）・上限まで 51/275 回・上限の理由 充電中 217（上限まで 36） 電池 50% 以上 54（上限まで 12） 高温 4（上限まで 3）・再開待ちだけの回 118 回（時刻待ち 平均 2.3 件・最短の時刻まで 平均 95 分・依存の完了待ち 平均 1.3 件・時刻待ちの理由 利用者の判断待ち_bash_git_:118 利用者の判断待ち_指定の検証コマンド:118 返答の繰り返しで打ち切り（repea:12 使用量の上限に達しました（Token:5 モデル・通信の誤りで中断_Strea:5）・始められる作業ありの回 103 回（作業 平均 9.6 件・再開の判定から 平均 1 分・起動から 10 分以内 22 回・そのとき再開の判定が ロック待ち 17 回・途中 28 回（経過 平均 9 秒）・このプロセスで未実行 0 回・終わっていた 58 回（所要 平均 10 秒・終わってから 平均 2 分・候補 平均 9.4 件・動いていた 平均 12.8 件・始めた 平均 2.2 件・始めなかった理由 計：同じファイル 36（この回に始めた作業と 2）・上限 382・再開中 0・利用者の停止 0・回数の上限 0・実行中/先送り/開始の失敗 0・重なったファイル battery_check.py:4 safe_log_reader.py:3 test_state_integration.py:1 checklist_verification.md:1 state.py:1））・依存の完了待ち 平均 2.0 件・自分で作った作業 完了 732/760・初回合格 51%・成功 1 件 257k・渡された作業 完了 123/152・初回合格 31%・成功 1 件 324k・渡された作業の内訳（bench 68件 初回 5% 成功 1 件 270k goalcheck 54件 初回 31% 成功 1 件 606k goal 27件 初回 100% 成功 1 件 0k vw 3件 初回 0% 成功 1 件 2717k）・トークンの内訳（合格 1 件あたり：初回合格の分 98k・やり直した合格の分 142k・失敗の分 26k／1 件の平均：初回合格 190k 442件・やり直した合格 294k 413件・失敗 404k 57件／種類ごと CODE 276k/730件 DATA 308k/89件 OTHER 86k/42件 RESEARCH 241k/37件）",
         "12/28 完了 589/629・初回合格 46%・同時 平均 8.1 最大 20・提供元 平均 2.1・成功 1 件 205k トークン・止まり 19 分・上限 平均 15.7・空き 平均（作業なし 0.0・再開待ちだけ 3.0・同じファイルの作業待ち 1.4・始められる作業あり 3.6）・上限まで 27/154 回・上限の理由 充電中 87（上限まで 6） 電池 50% 以上 30（上限まで 4） 電池 50% 未満 21（上限まで 14） 高温 4（上限まで 3）・再開待ちだけの回 55 回（時刻待ち 平均 4.8 件・最短の時刻まで 平均 84 分・依存の完了待ち 平均 1.6 件・時刻待ちの理由 難しい作業のため、強いモデルが空くま:146 利用者の判断待ち_bash_git_:55 利用者の判断待ち_指定の検証コマンド:55 モデル・通信の誤りで中断_Strea:1 検証失敗_合格_run_improv:1）・始められる作業ありの回 67 回（作業 平均 17.7 件・再開の判定から 平均 2 分・起動から 10 分以内 4 回・そのとき再開の判定が ロック待ち 39 回・途中 10 回（経過 平均 23 秒）・このプロセスで未実行 0 回・終わっていた 18 回（所要 平均 26 秒・終わってから 平均 3 分・候補 平均 11.4 件・動いていた 平均 9.7 件・始めた 平均 0.9 件・始めなかった理由 計：同じファイル 20（この回に始めた作業と 2）・上限 97・再開中 0・利用者の停止 0・回数の上限 0・実行中/先送り/開始の失敗 71・重なったファイル improvement_evaluator.py:5 sample_proposal.json:4 proposal_schema.md:3 backup_lock.py:1 backup_error_handler.py:1））・依存の完了待ち 平均 2.7 件・自分で作った作業 完了 479/507・初回合格 53%・成功 1 件 222k・渡された作業 完了 110/122・初回合格 18%・成功 1 件 130k・渡された作業の内訳（bench 85件 初回 5% 成功 1 件 116k goalcheck 24件 初回 16% 成功 1 件 350k goal 13件 初回 100% 成功 1 件 0k）・トークンの内訳（合格 1 件あたり：初回合格の分 82k・やり直した合格の分 106k・失敗の分 16k／1 件の平均：初回合格 165k 295件・やり直した合格 213k 294件・失敗 240k 40件／種類ごと CODE 210k/538件 DATA 193k/30件 RESEARCH 151k/30件 OTHER 118k/23件）",
         "12/27 完了 703/748・初回合格 46%・同時 平均 7.9 最大 20・提供元 平均 1.8・成功 1 件 206k トークン・止まり 0 分・上限 平均 18.3・空き 平均（作業なし 0.0・再開待ちだけ 3.1・同じファイルの作業待ち 2.4・始められる作業あり 4.9）・上限まで 5/176 回・再開待ちだけの回 18 回（時刻待ち 平均 1.7 件・最短の時刻まで 平均 89 分・依存の完了待ち 平均 2.2 件・時刻待ちの理由 利用者の判断待ち_bash_git_:18 利用者の判断待ち_指定の検証コマンド:6 使用量の上限に達しました（Token:5 返答の繰り返しで打ち切り（repea:1 検証失敗_不合格_research_:1）・始められる作業ありの回 117 回（作業 平均 29.9 件・再開の判定から 平均 2 分・起動から 10 分以内 9 回・そのとき再開の判定が ロック待ち 50 回・途中 30 回（経過 平均 93 秒）・このプロセスで未実行 0 回・終わっていた 15 回（所要 平均 48 秒・終わってから 平均 1 分・候補 平均 8.1 件・動いていた 平均 8.1 件・始めた 平均 1.4 件・始めなかった理由 計：同じファイル 6（この回に始めた作業と 2）・上限 0・再開中 0・利用者の停止 0・回数の上限 0・実行中/先送り/開始の失敗 0・重なったファイル restore_state.py:3 world.py:1 backup_state.py:1））・依存の完了待ち 平均 3.4 件・自分で作った作業 完了 629/665・初回合格 49%・成功 1 件 206k・渡された作業 完了 74/83・初回合格 19%・成功 1 件 207k・渡された作業の内訳（bench 52件 初回 5% 成功 1 件 117k goalcheck 20件 初回 10% 成功 1 件 838k goal 11件 初回 100% 成功 1 件 0k）・トークンの内訳（合格 1 件あたり：初回合格の分 75k・やり直した合格の分 98k・失敗の分 31k／1 件の平均：初回合格 153k 346件・やり直した合格 194k 357件・失敗 494k 45件／種類ごと CODE 202k/617件 DATA 206k/74件 OTHER 72k/29件 RESEARCH 349k/17件）",
-        "12/26 完了 652/721・初回合格 46%・同時 平均 9.0 最大 20・提供元 平均 1.8・成功 1 件 273k トークン・止まり 0 分・上限 平均 16.9・空き 平均（作業なし 0.3・再開待ちだけ 3.8・同じファイルの作業待ち 0.2・始められる作業あり 6.3）・上限まで 3/127 回・始められる作業ありの回 34 回（作業 平均 3.6 件・再開の判定から 平均 1 分・起動から 10 分以内 0 回・そのとき再開の判定が ロック待ち 0 回・途中 0 回・このプロセスで未実行 0 回）・依存の完了待ち 平均 0.0 件・自分で作った作業 完了 567/631・初回合格 48%・成功 1 件 283k・渡された作業 完了 85/90・初回合格 32%・成功 1 件 211k・渡された作業の内訳（bench 58件 初回 5% 成功 1 件 208k goalcheck 16件 初回 62% 成功 1 件 435k goal 16件 初回 100% 成功 1 件 0k）・トークンの内訳（合格 1 件あたり：初回合格の分 87k・やり直した合格の分 132k・失敗の分 54k／1 件の平均：初回合格 169k 337件・やり直した合格 273k 315件・失敗 512k 69件／種類ごと CODE 276k/547件 DATA 250k/61件 OTHER 194k/50件 GIT 415k/31件）"
+        "12/26 完了 647/716・初回合格 46%・同時 平均 9.0 最大 20・提供元 平均 1.8・成功 1 件 275k トークン・止まり 0 分・上限 平均 16.9・空き 平均（作業なし 0.3・再開待ちだけ 3.8・同じファイルの作業待ち 0.2・始められる作業あり 6.3）・上限まで 3/127 回・始められる作業ありの回 34 回（作業 平均 3.6 件・再開の判定から 平均 1 分・起動から 10 分以内 0 回・そのとき再開の判定が ロック待ち 0 回・途中 0 回・このプロセスで未実行 0 回）・依存の完了待ち 平均 0.0 件・自分で作った作業 完了 564/628・初回合格 48%・成功 1 件 284k・渡された作業 完了 83/88・初回合格 32%・成功 1 件 212k・渡された作業の内訳（bench 56件 初回 5% 成功 1 件 208k goalcheck 16件 初回 62% 成功 1 件 435k goal 16件 初回 100% 成功 1 件 0k）・トークンの内訳（合格 1 件あたり：初回合格の分 87k・やり直した合格の分 132k・失敗の分 54k／1 件の平均：初回合格 169k 335件・やり直した合格 274k 312件・失敗 512k 69件／種類ごと CODE 277k/544件 DATA 252k/60件 OTHER 194k/50件 GIT 415k/31件）"
     ],
     "freeProviders": [
         "Alibaba Token Plan（https://token-plan.maas.qwencloudapi.com/compatible-mode/v1）無料 31：MiniMax-M2.5, deepseek-v4-flash-0731, deepseek-v4-pro, deepseek-v4-pro-0813",
@@ -253,30 +253,30 @@
         "12/31 21:26 終了コード 0"
     ],
     "efficiencyByModel": [
-        "kilo-auto/free 完了 287/340・初回合格 46%・成功 1 件 378k",
-        "nvidia/nemotron-3.5-super-vl-120b-a12b 完了 250/278・初回合格 46%・成功 1 件 227k",
+        "kilo-auto/free 完了 288/341・初回合格 46%・成功 1 件 377k",
         "poolside/laguna-xs-2.1 完了 252/266・初回合格 45%・成功 1 件 355k",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b 完了 230/258・初回合格 44%・成功 1 件 241k",
         "agnes-2.5-flash 完了 172/188・初回合格 48%・成功 1 件 278k",
-        "nvidia/nemotron-3.5-lightning-30b-a3b 完了 162/167・初回合格 50%・成功 1 件 345k",
+        "nvidia/nemotron-3.5-lightning-30b-a3b 完了 165/170・初回合格 51%・成功 1 件 351k",
         "thinkingmachines/inkling-2-mini 完了 130/141・初回合格 48%・成功 1 件 405k",
         "z-ai/glm-5.3-flash 完了 75/79・初回合格 37%・成功 1 件 180k",
         "gemini-3.1-flash-lite 完了 75/78・初回合格 44%・成功 1 件 190k",
         "qwen/qwen4-35b-a3b 完了 76/78・初回合格 51%・成功 1 件 218k",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning 完了 74/77・初回合格 33%・成功 1 件 359k",
+        "不明 完了 55/56・初回合格 98%・成功 1 件 0k",
         "thinkingmachines/inkling-2-small 完了 47/56・初回合格 41%・成功 1 件 498k",
-        "不明 完了 54/55・初回合格 98%・成功 1 件 0k",
-        "gemini-3.1-flash-lite-preview 完了 30/31・初回合格 45%・成功 1 件 121k",
-        "gemini-3.5-flash-lite 完了 26/28・初回合格 57%・成功 1 件 149k",
+        "gemini-3.1-flash-lite-preview 完了 27/28・初回合格 42%・成功 1 件 123k",
+        "gemini-3.5-flash-lite 完了 25/27・初回合格 55%・成功 1 件 150k",
         "deepseek-v4.1-flash:free 完了 24/25・初回合格 76%・成功 1 件 376k",
         "gemini-flash-lite-latest 完了 16/17・初回合格 47%・成功 1 件 168k",
         "agnes-3.0-flash 完了 14/14・初回合格 28%・成功 1 件 282k",
-        "nvidia/nemotron-3.5-lightning:free 完了 10/11・初回合格 27%・成功 1 件 498k",
         "@cf/ibm-granite/granite-4.0-h-micro 完了 4/10・初回合格 40%・成功 1 件 491k",
+        "nvidia/nemotron-3.5-lightning:free 完了 9/10・初回合格 30%・成功 1 件 499k",
         "@cf/qwen/qwen3.8-27b 完了 9/9・初回合格 55%・成功 1 件 191k",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free 完了 5/6・初回合格 50%・成功 1 件 1052k",
-        "nvidia/nemotron-3.5-super-vl:free 完了 5/5・初回合格 100%・成功 1 件 240k",
         "scaledown/toolcall:free 完了 4/4・初回合格 75%・成功 1 件 329k",
         "z-ai/glm-5.3-flash-free 完了 4/4・初回合格 50%・成功 1 件 112k",
+        "nvidia/nemotron-3.5-super-vl:free 完了 4/4・初回合格 100%・成功 1 件 247k",
         "gemini-robotics-er-2-preview 完了 3/3・初回合格 33%・成功 1 件 234k",
         "deepseek-v4-flash:free 完了 3/3・初回合格 66%・成功 1 件 222k",
         "deepseek/deepseek-v4.1-flash-1214-free 完了 3/3・初回合格 33%・成功 1 件 99k",
@@ -23694,7 +23694,7 @@
         "TASK auto-c526b13c 却下 親=goal-mid-f5f5b28f 点=0.36 Bug pattern report file",
         "TASK auto-2cd98509 完了 親=goal-mid-f5f5b28f 点=0.65 Python インベントリ作成ツールの試作",
         "TASK auto-a4850009 完了 親=goal-mid-f5f5b28f 点=0.61 関数シグネチャ抽出ロジックの作成",
-        "TASK auto-cd3a1621 進行中 親=goal-mid-f5f5b28f 点=0.58 Git ブランチ管理用マーカーの仕様策定",
+        "TASK auto-cd3a1621 完了 親=goal-mid-f5f5b28f 点=0.58 Git ブランチ管理用マーカーの仕様策定",
         "TASK auto-4923b741 完了 親=goal-mid-f5f5b28f 点=0.58 バグパターン報告用テンプレートの作成",
         "LEARNING auto-2229d73e 却下 親=goal-mid-f5f5b28f 点=0.68 Git 枝作成と PR 送信コマンドの習得",
         "IMPROVEMENT auto-eee35377 完了 親=goal-mid-f5f5b28f 点=0.65 修正提案の検証用サンドボックス環境の準備",
@@ -23705,7 +23705,7 @@
         "LEARNING auto-814ac793 却下 親=goal-mid-f5f5b28f 点=0.45 Git 操作の自動化手法の調査",
         "TASK auto-1822599c 完了 親=goal-mid-f5f5b28f 点=0.53 署名CSVエクスポートツール",
         "TASK auto-2dad52f8 完了 親=goal-mid-f5f5b28f 点=0.48 バグレポート検証ツール",
-        "TASK auto-a6864d7e 進行中 親=goal-mid-f5f5b28f 点=0.59 サンドボックス初期化シェル",
+        "TASK auto-a6864d7e 完了 親=goal-mid-f5f5b28f 点=0.59 サンドボックス初期化シェル",
         "TASK auto-a6de1d55 完了 親=goal-mid-f5f5b28f 点=0.48 PR説明テンプレート生成",
         "TASK auto-086d8701 却下 親=goal-mid-f5f5b28f 点=0.42 ブランチマーカー単体テスト",
         "TASK auto-c72c2917 却下 親=goal-mid-f5f5b28f 点=0.48 PR説明テンプレートの生成ロジック作成",
@@ -23717,7 +23717,7 @@
         "TASK auto-26474a70 進行中 親=goal-mid-f5f5b28f 点=0.56 修正提案検証用サンドボックスのディレクトリ構造設計",
         "TASK auto-6def8ff6 完了 親=goal-mid-f5f5b28f 点=0.49 Git ブランチマーカーの管理用ファイル作成",
         "TASK auto-b878ae68 完了 親=goal-mid-f5f5b28f 点=0.70 subprocessによるGit操作の基礎習得",
-        "TASK auto-e31ce8a8 進行中 親=goal-mid-f5f5b28f 点=0.60 Gitブランチ切り替え自動化スクリプトの試作",
+        "TASK auto-e31ce8a8 中断 親=goal-mid-f5f5b28f 点=0.60 Gitブランチ切り替え自動化スクリプトの試作",
         "TASK auto-704437b0 完了 親=goal-mid-f5f5b28f 点=0.58 PR説明文自動生成のプロンプト試作",
         "TASK auto-4bbe3ab2 完了 親=goal-mid-f5f5b28f 点=0.66 サンドボックス用ディレクトリ作成スクリプト",
         "TASK auto-20de1cf8 却下 親=goal-mid-f5f5b28f 点=0.47 Git管理用マーカーファイルの定義実装",
@@ -24107,16 +24107,16 @@
     ],
     "textSimilarity": 0.1600000262260437,
     "knowledgeCount": 5000,
-    "knowledgeByStatus": "ACTIVE=4498 RETIRED=259 SUSPECT=243",
+    "knowledgeByStatus": "ACTIVE=4499 RETIRED=258 SUSPECT=243",
     "knowledgeByCertainty": "GUESS=4831 なし=169",
     "knowledgeProfile": {
         "total": 5000,
-        "active": 4498,
+        "active": 4499,
         "byTypeSourceStatus": {
-            "PITFALL/INFERRED/ACTIVE": 2821,
+            "PITFALL/INFERRED/ACTIVE": 2822,
             "FACT/INFERRED/ACTIVE": 720,
             "PROCEDURE/INFERRED/ACTIVE": 610,
-            "PITFALL/INFERRED/RETIRED": 189,
+            "PITFALL/INFERRED/RETIRED": 188,
             "DECISION_RULE/INFERRED/ACTIVE": 178,
             "DECISION/OBSERVED/ACTIVE": 169,
             "PITFALL/INFERRED/SUSPECT": 168,
@@ -24128,7 +24128,7 @@
             "DECISION_RULE/INFERRED/RETIRED": 6
         },
         "activeByShape": {
-            "GUESS": 3128,
+            "GUESS": 3129,
             "PROCEDURE": 1032,
             "CALCULATION": 286,
             "DEFINITION": 38,
@@ -24136,34 +24136,34 @@
         },
         "activeByConfidence": {
             "0.0-0.4": 4077,
-            "0.4-0.7": 246,
+            "0.4-0.7": 247,
             "0.7-0.9": 4,
             "0.9-1.0": 171
         },
-        "activeUsed": 1362,
-        "totalUses": 7762,
-        "top10UseShare": 41.8,
+        "activeUsed": 1363,
+        "totalUses": 7770,
+        "top10UseShare": 41.7,
         "topUsed": [
-            "k-e7a127c5 PITFALL GUESS c=0.72 234/433 edit_file の old_string が見つからない場合、推測で修正せず必ず read_file で現在の内容を確認し、インデントや改行コードを正確に反",
+            "k-e7a127c5 PITFALL GUESS c=0.72 234/432 edit_file の old_string が見つからない場合、推測で修正せず必ず read_file で現在の内容を確認し、インデントや改行コードを正確に反",
             "d-30a5d2ee-1797898920644 DECISION CALCULATION c=1.00 171/385 ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt",
             "d-30a5d2ee-1797898821701 DECISION CALCULATION c=1.00 171/385 ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt",
             "d-30a5d2ee-1797898723734 DECISION CALCULATION c=1.00 171/385 ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt",
             "d-30a5d2ee-1797898623981 DECISION CALCULATION c=1.00 171/385 ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt",
-            "k-633037f9 PITFALL GUESS c=0.40 180/364 record_evaluation.pyのインポート文には、必ずjsonやsysやos、datetimeをimportしておくこと。",
-            "k-631f5bf0 PITFALL GUESS c=0.39 142/294 評価結果をJSONファイルに記録するスクリプトを作成する際、def record_evaluation(...)を含むファイルがない場合、実行時にエラーが発生す",
+            "k-633037f9 PITFALL GUESS c=0.40 180/362 record_evaluation.pyのインポート文には、必ずjsonやsysやos、datetimeをimportしておくこと。",
+            "k-631f5bf0 PITFALL GUESS c=0.39 142/292 評価結果をJSONファイルに記録するスクリプトを作成する際、def record_evaluation(...)を含むファイルがない場合、実行時にエラーが発生す",
             "k-a7fcc8aa PITFALL PROCEDURE c=0.72 144/270 write_fileで同名ファイルを上書きすると前の実装が失われる。read_fileで現状を確認してから書く",
             "k-8b935364 PITFALL PROCEDURE c=0.75 138/232 write_file で同名ファイルを書き込むと、以前の実装が上書きされる可能性がある。変更前に必ず read_file で現在の内容を確認し、必要ならバックア",
             "d-30a5d2ee-1797887221986 DECISION CALCULATION c=1.00 50/111 ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-fl",
             "d-30a5d2ee-1797883548947 DECISION CALCULATION c=1.00 50/111 ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-fl",
             "d-30a5d2ee-1797890861276 DECISION CALCULATION c=1.00 50/111 ［モデルの選択］選んだもの=gemini-3.1-flash-lite／他の候補=gpt-6-luna・qwen/qwen3.8-27b・gemini-3-fl",
-            "k-ed1fa9c4 PITFALL DEFINITION c=0.41 57/109 提案JSONのschema項目が `docs/improvement_evaluation_criteria.md` の定義と合わず、スコア0.08で却下された",
+            "k-ed1fa9c4 PITFALL DEFINITION c=0.41 57/108 提案JSONのschema項目が `docs/improvement_evaluation_criteria.md` の定義と合わず、スコア0.08で却下された",
             "k-5d93ee85 PITFALL GUESS c=0.43 55/98 shell cd /executor/tasks/goal-rsiでパスエラー、pwd&&ls‑laで実効ディレクトリ確認後にpython3 -m unitte",
             "k-c1258d76 PITFALL GUESS c=0.39 42/89 /health エンドポイントの検証時、期待出力を単純な「OK」と決め打つと、JSON（{\"status\":\"ok\"}等）を返すAPIでは不一致により失敗する。",
             "k-405c8a1a PITFALL PROCEDURE c=0.51 63/88 record_evaluation.pyのrecord_evaluation関数には、proposal_id, proposal_path, score, cr",
             "k-2ef1463e PITFALL GUESS c=0.49 57/84 python3 event_log.py による動作確認の際、標準出力の内容が期待されるフォーマット（JSON文字列など）と一致しているか、出力結果全体を慎重に",
             "k-dffcc8d3 PITFALL GUESS c=0.39 38/78 shell で python3 event_validator.py を実行すると exit code 1 で終了し、出力に「FAIL: ...」が含まれるため",
             "k-8abfd15f PITFALL GUESS c=0.50 38/70 grep を使って多くの *.log ファイルを検索し \"FAILED\" をパターンにすると、Regex タイムアウトが発生する場合があります。パターンを簡易化",
-            "k-4f6f8615 PITFALL GUESS c=0.37 31/69 sim/improvement_schema.json に type プロパティ（enum: [\"TASK\"]）が無いと改善提案 JSON がスキーマ不合格にな"
+            "k-4f6f8615 PITFALL GUESS c=0.38 31/68 sim/improvement_schema.json に type プロパティ（enum: [\"TASK\"]）が無いと改善提案 JSON がスキーマ不合格にな"
         ],
         "repeats": {
             "groups": 16,
@@ -24223,6 +24223,24 @@
         "k-b59ea52c ⇔ k-4e1a5ab0（根拠 auto-453574e5@1798711551448）"
     ],
     "knowledge": [
+        "k-ed1fa9c4 ACTIVE PITFALL c=0.41 57/108 [CODE docs/improvement_evaluation_criteria.md sample_proposal.json] 提案JSONのschema項目が `docs/improvement_evaluation_criteria.md` の定義と合わず、スコア0.08で却下された。次回は評価前にcriteria.mdのschemaセクションと照合し、必須フィールドと形式を揃えてから実行すること。",
+        "k-4f6f8615 ACTIVE PITFALL c=0.38 31/68 [CODE improvement_schema.json improvement.py propose_improvement] sim/improvement_schema.json に type プロパティ（enum: [\"TASK\"]）が無いと改善提案 JSON がスキーマ不合格になる。検証コマンドが要求する type/enum 値をスキーマに揃え、提案JSONはそれに合わせる。",
+        "k-b114672e RETIRED PITFALL c=0.26 14/64 [CODE sim/resident_memory.py tests/test_resident_memory.py unittest] sim ディレクトリに __init__.py が無いと tests/test_resident_memory.py のインポートが失敗し、検証で VERIFICATION_FAILED になる。対策は sim に __init__.py を追加し、パッケージとして認識させる。",
+        "k-6773afd7 RETIRED PITFALL c=0.19 2/27 [CODE sim/resident_memory.py tests/test_resident_memory.py unittest] tests/test_resident_memory.py が期待するクラス・関数が sim/resident_memory.py に未実装だと ImportError が発生し検証が失敗する。対策はテストが要求するシグネチャのスタブ実装を先に作り、戻り値を用意しておく。",
+        "k-e8a58afa RETIRED PITFALL c=0.21 2/18 [CODE sim resident_memory test_resident_memory] 中期目標の完了確認で sim/resident_memory.py は存在しても tests/test_resident_memory.py が無いと検証に失敗する。確認前に対象テストファイルの有無を確認し、無ければ別作業として実装を出し直す。",
+        "k-07dc2f0c ACTIVE PITFALL c=0.35 4/10 [CODE self/ health_check.sh find wc -l] self/ 対象のスクリプト作成では最初の ls/find で対象ファイルと件数を確認できており、書き込み後の bash 実行も exit 0 だった。初回合格率の低い CODE 作業では、成果物より後段の実行/検証環境が律速になることがある点を前提に時間配分する。",
+        "k-633037f9 ACTIVE PITFALL c=0.40 180/362 [CODE] record_evaluation.pyのインポート文には、必ずjsonやsysやos、datetimeをimportしておくこと。",
+        "k-631f5bf0 ACTIVE PITFALL c=0.39 142/292 [CODE] 評価結果をJSONファイルに記録するスクリプトを作成する際、def record_evaluation(...)を含むファイルがない場合、実行時にエラーが発生する可能性がある。正確にファイルの内容を確認し、必要に応じて作成する。",
+        "k-e7a127c5 ACTIVE PITFALL c=0.72 234/432 [CODE edit_file] edit_file の old_string が見つからない場合、推測で修正せず必ず read_file で現在の内容を確認し、インデントや改行コードを正確に反映させる。",
+        "k-b3fbd5a5 RETIRED PITFALL c=0.33 27/76 [CODE] 初回の確認で合格がfalseとなる場合、やり直しを行う際には、同じ不合格が2回続く原因を特定し、対策として問題の原因を解決するか、再度テストを実施すること。",
+        "k-957e63de ACTIVE PITFALL c=0.45 3/5 [DATA クリーンアップ self-base.zip __pycache__ 削除] 成果物と無関係な self/ 等の大規模領域（88MB・約5000ファイル）を find/du で何度も列挙すると実行が長期化する。クリーンアップは .harness-probe/self-base.zip の存在確認を1回だけ行い、削除は1コマンドにまとめる。",
+        "k-39a28ece ACTIVE PITFALL c=0.45 3/5 [CODE EXCEPTION失敗パターン分類スクリプト作成 self/failure_patterns.py] スクリプトの判定ロジックが不十分だと、対象の失敗ログがすべて「未分類」として出力される。正規表現のパターンや抽出対象のキーワードがログの実際の形式と一致しているか、`read_file`でログの中身を直接確認し、正規表現を微調整する必要がある。",
+        "k-d1d559f0 ACTIVE PITFALL c=0.40 3/6 [GIT check_repo_clean.py status] スクリプトで git status の出力をそのまま表示すると、ハーネスが repeated_status_answer_suppressed で抑制され、実行結果が不明確になる。出力は抑制し、終了コードのみ返す設計にしてください。",
+        "k-bc6ea804 SUSPECT PITFALL c=0.28 1/4 [CODE self/.harness-self.json] 検証スクリプトが相対パス \"self/.harness-self.json\" を前提にしているが、サンドボックスの実行ディレクトリが異なるとファイルが見つからず検証が失敗する。絶対パスを使用するか、実行前に対象ファイルを作業ディレクトリへ確実に配置すること。",
+        "k-2e02417e ACTIVE PITFALL c=0.65 7/7 [OTHER ブランチ experiment git branch] ブランチ作成後に作業ツリーに未追跡ファイルが残ると、検証フェーズで失敗しやすい。作業前に `git clean -fd` でクリーンアップするべき。",
+        "k-1247aec2 ACTIVE PITFALL c=0.30 2/2 [CODE verify_schema JSONスキーマ検証] 標準ライブラリ（json等）のみでJSONスキーマ検証を行う際、仕様を全網羅しようとすると実装が極めて複雑になり失敗しやすい。検証要件を必須項目の存在確認や特定の型チェックに絞り、軽量な関数を実装する方針で進めるべき。",
+        "k-7057e979 ACTIVE PITFALL c=0.30 0/1 [DATA shell summarize_test_results.py] スクリプト編集後に実行すると正規表現ミスで例外が出て exit code 1 になることがある。変更前に小さなテストで動作確認し、エラーメッセージを参考に修正する。",
+        "k-d5c02af8 ACTIVE FACT c=0.30 1/2 [GIT self-diagnosis-selfdiag .md 「## 起きたこと」「## 原因」「## 対策（作业的な进め方）」「## プログラムの提案」] self-diagnosis-selfdiag-12311742.md 等の自己诊断レポートは、「## 起きたこと」「## 原因」「## 対策（作业的な进め方）」「## プログラムの提案」の4つのヘッダーで構成しなければならない",
         "k-15b93d83 ACTIVE PROCEDURE c=0.30 0/0 [GIT ブランチ作成検証 test-pr-automation-branch validate_pr_git_commands] 検証は `python3 validate_pr_git_commands.py` 実行後、`git branch | grep -o \"test-pr-automation-branch\"` で作成ブランチ名の存在を確認する形で行う。",
         "k-0b950c61 ACTIVE FACT c=0.30 0/0 [GIT リモート未設定 push PR スキップ サンドボックス validate_pr_git_commands] access=\"auto\" の shell は分離サンドボックスでネットワークなし。`git remote -v` が無出力になるため、スクリプトはリモート未設定時に push/PR 手順をスキップする設計にする。",
         "k-fa649cb2 ACTIVE PITFALL c=0.30 0/0 [GIT shell access=auto shizuku エラー validate_pr_git_commands] shell で access=\"shizuku\" を指定すると「Android-local」エラーで拒否される。git コマンド実行は access=\"auto\" を指定すれば成功する。",
@@ -24236,22 +24254,14 @@
         "k-7a2d6838 ACTIVE PITFALL c=0.30 0/0 [CODE grep] grep 検索は path「tools」と include「*.py」を最初に指定すると時間が短縮された",
         "k-16f2a6e9 ACTIVE PITFALL c=0.30 1/2 [CODE unittest discover test file pattern] unittest discover は '*_test.py' というパターンに一致するファイルしか検出しない。test_world_proto.py では名前が一致しないため 0 テストが走った。",
         "k-1e9b1bd5 ACTIVE PITFALL c=0.30 0/1 [CODE sim/event_memory.py tests/test_event_memory.py read_file multi_edit] EventMemory.add のシグネチャをテスト想定の event 引数と合わせず、*args のままにしたため、単体テストが失敗した。実装前に read_file で現在のシグネチャを確認し、テストと整合するか修正すること。",
-        "k-ed1fa9c4 ACTIVE PITFALL c=0.41 57/109 [CODE docs/improvement_evaluation_criteria.md sample_proposal.json] 提案JSONのschema項目が `docs/improvement_evaluation_criteria.md` の定義と合わず、スコア0.08で却下された。次回は評価前にcriteria.mdのschemaセクションと照合し、必須フィールドと形式を揃えてから実行すること。",
         "k-702879aa ACTIVE PITFALL c=0.56 30/37 [CODE Python 標準ライブラリ datetime 学習メモ作成 docs/] 存在しないファイル名（docs/datetime_learning_memo.md）を shell で ls すると終了コード 1 で失敗し、作成ファイル名は docs/learning_datetime.md と異なる",
-        "k-4f6f8615 ACTIVE PITFALL c=0.37 31/69 [CODE improvement_schema.json improvement.py propose_improvement] sim/improvement_schema.json に type プロパティ（enum: [\"TASK\"]）が無いと改善提案 JSON がスキーマ不合格になる。検証コマンドが要求する type/enum 値をスキーマに揃え、提案JSONはそれに合わせる。",
         "k-adb92655 RETIRED PITFALL c=0.25 1/5 [DATA test_analyze_main.py unittest tests] tests/test_analyze_main.py は初め存在しない。unittestを実行する前に `ls -la tests/test_analyze_main.py 2>/dev/null || echo \"File does not exist\"` で存在確認し、無ければ先に write_file で作成しないと loader error になる",
-        "k-b114672e RETIRED PITFALL c=0.26 14/65 [CODE sim/resident_memory.py tests/test_resident_memory.py unittest] sim ディレクトリに __init__.py が無いと tests/test_resident_memory.py のインポートが失敗し、検証で VERIFICATION_FAILED になる。対策は sim に __init__.py を追加し、パッケージとして認識させる。",
-        "k-6773afd7 RETIRED PITFALL c=0.19 2/28 [CODE sim/resident_memory.py tests/test_resident_memory.py unittest] tests/test_resident_memory.py が期待するクラス・関数が sim/resident_memory.py に未実装だと ImportError が発生し検証が失敗する。対策はテストが要求するシグネチャのスタブ実装を先に作り、戻り値を用意しておく。",
         "k-8181cfb7 ACTIVE PITFALL c=0.51 5/7 [CODE unstable_test_ranking.py ランキング] 不安定テストのランキングスクリプトが失敗ログ全体を集計せず 1 件しか出力しないと、上位 3 件の情報が得られず目的を満たさない。ログ解析で全テストを走査し、失敗回数でソートして上位 3 件を抽出するロジックを必ず入れる。",
-        "k-e8a58afa RETIRED PITFALL c=0.20 2/19 [CODE sim resident_memory test_resident_memory] 中期目標の完了確認で sim/resident_memory.py は存在しても tests/test_resident_memory.py が無いと検証に失敗する。確認前に対象テストファイルの有無を確認し、無ければ別作業として実装を出し直す。",
         "k-006cb8f2 ACTIVE PITFALL c=0.30 0/0 [CODE difflib change_detector.py 差分出力 old_func new_func] difflib.unified_diff を fromfile/tofile 未指定で使うと差分ヘッダが固定の「--- old_func」「+++ new_func」になり、実際のファイル名・関数名が出ない。変更ログ出力では対象パスと関数名を明示的に渡す。",
         "d-30a5d2ee-1797898920644 ACTIVE DECISION c=1.00 171/385 [モデルの選択 nvidia/nemotron-3.5-super-vl-120b-a12b] ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt-6-luna・poolside/laguna-xs-2.1・z-ai/glm-5.3-flash・~recursive/flint-latest:fr",
         "d-30a5d2ee-1797898821701 ACTIVE DECISION c=1.00 171/385 [モデルの選択 nvidia/nemotron-3.5-super-vl-120b-a12b] ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt-6-luna・poolside/laguna-xs-2.1・z-ai/glm-5.3-flash・~recursive/flint-latest:fr",
         "d-30a5d2ee-1797898723734 ACTIVE DECISION c=1.00 171/385 [モデルの選択 nvidia/nemotron-3.5-super-vl-120b-a12b] ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt-6-luna・poolside/laguna-xs-2.1・z-ai/glm-5.3-flash・~recursive/flint-latest:fr",
         "d-30a5d2ee-1797898623981 ACTIVE DECISION c=1.00 171/385 [モデルの選択 nvidia/nemotron-3.5-super-vl-120b-a12b] ［モデルの選択］選んだもの=nvidia/nemotron-3.5-super-vl-120b-a12b／他の候補=qwen/qwen4-35b-a3b・gpt-6-luna・poolside/laguna-xs-2.1・z-ai/glm-5.3-flash・~recursive/flint-latest:fr",
-        "k-07dc2f0c RETIRED PITFALL c=0.32 3/9 [CODE self/ health_check.sh find wc -l] self/ 対象のスクリプト作成では最初の ls/find で対象ファイルと件数を確認できており、書き込み後の bash 実行も exit 0 だった。初回合格率の低い CODE 作業では、成果物より後段の実行/検証環境が律速になることがある点を前提に時間配分する。",
-        "k-633037f9 ACTIVE PITFALL c=0.40 180/364 [CODE] record_evaluation.pyのインポート文には、必ずjsonやsysやos、datetimeをimportしておくこと。",
-        "k-631f5bf0 ACTIVE PITFALL c=0.39 142/294 [CODE] 評価結果をJSONファイルに記録するスクリプトを作成する際、def record_evaluation(...)を含むファイルがない場合、実行時にエラーが発生する可能性がある。正確にファイルの内容を確認し、必要に応じて作成する。",
         "k-c175b2dc RETIRED PITFALL c=0.29 4/14 [GIT self/ propose_self_patch] 作業対象として想定するディレクトリ（例: self/）が現在の環境に存在するか、開始直後に確認すべきである。存在しないことを確認せずに作業を進めると、ファイル編集や propose_self_patch の実行が失敗し続ける。",
         "k-cf223f13 ACTIVE PITFALL c=0.30 0/1 [CODE failure_patterns.py LOG] 27件分類だが未分類27件で初回不合格。ログの行頭固定ではなく、中身の例外メッセージやエラー種別を正規表現で部分的にマッチング対象にする。",
         "k-7bf09103 SUSPECT PITFALL c=0.15 0/3 [CODE apply_patch] apply_patchで「declares 6 old / 30 new lines」エラー。hunkヘッダの+側行数定義が本体内の実体行数（40行）と不一致のため自動で弾かれる。修正はdiffツールで正規化するか、行数が正確なedit_fileを用いる。",
@@ -24260,9 +24270,7 @@
         "k-71a9b0f7 ACTIVE FACT c=0.30 0/0 [GIT git_command_builder ブランチ作成 コマンド文字列 エスケープ] Gitコマンド組み立てモジュールは self/git_command_builder.py に置き、build_checkout_command(branch_name: str) -> str を公開する。文字列エスケープには標準ライブラリ shlex を使う。",
         "k-3f5a5d90 ACTIVE PITFALL c=0.30 0/0 [GIT git_exception_handling write_file] `write_file` が「Interrupted: outcome unknown」を返したら再送前に `file_info` で対象パスの有無を確認する。今回は self/git_exception_handling.py が存在せず、再書き込みで成功した。",
         "k-f9f33765 ACTIVE PITFALL c=0.30 0/2 [CODE duplicate_imports.py] self/ 配下とルートに同名のモジュールがあるとインポートが競合し、意図しないファイルが読み込まれる。python3 -c \"import module; print(module.__file__)\" を実行して、ロードされているファイルのパスを確認すること。",
-        "k-e7a127c5 ACTIVE PITFALL c=0.72 234/433 [CODE edit_file] edit_file の old_string が見つからない場合、推測で修正せず必ず read_file で現在の内容を確認し、インデントや改行コードを正確に反映させる。",
         "k-172160b8 ACTIVE PITFALL c=0.35 2/5 [GIT SELF_MODIFY_DESIGN.md] SELF_MODIFY_DESIGN.mdへの4行追加とpropose_self_patch呼び出しは、self/ワークスペースのgit基底が整ってから行うこと。基底不明確だと差分検出に失敗する。",
-        "k-b3fbd5a5 RETIRED PITFALL c=0.33 27/77 [CODE] 初回の確認で合格がfalseとなる場合、やり直しを行う際には、同じ不合格が2回続く原因を特定し、対策として問題の原因を解決するか、再度テストを実施すること。",
         "k-72cd4315 SUSPECT PITFALL c=0.28 1/4 [DATA ログ抽出 summary.csv] 記録から現時点で断言できるのは「同じ不合格が 2 回続いた」ことだけで、失敗理由の詳細（どの行・どの列・どの原因で落ちたか）は記録からは読み取れない。書き込み前に対象ログの実データ確認を怠ると、同じ不合格の原因が埋もれて再試行が重複する。",
         "k-b0cc7bd2 ACTIVE PITFALL c=0.30 0/2 [DATA summary.csv ログ抽出 100万トークン] summary.csv 作成直後に検証失敗が同じコマンドで2回続いた。盲目に再試行せず、cat/head で実体（ヘッダ・行数・中身）を確認し、不合格理由を特定してから別の確認を行う",
         "k-cb4d99dc ACTIVE PITFALL c=0.30 0/1 [CODE shell --timeout ETIMEOUT] タイムアウト実行時の終了コード `124` はプロセスkillを意味し、スクリプト内の`ETIMEOUT`ハンドリングと一致するか確認が必要だった。",
@@ -24282,7 +24290,6 @@
         "k-c63a3426 ACTIVE PROCEDURE c=0.48 2/3 [CODE ドキュメント作成タスクの見出し構造] docs/failed_log_collection.mdは# Failed Log Collection Guide と ## Save Failed Logs を冒頭に配置する",
         "k-6a3007d9 SUSPECT PITFALL c=0.15 0/3 [CODE 圧縮後のimport整合性チェックスクリプト作成] スクリプトを作成する際、保存先が作業ディレクトリ直下かサブディレクトリ（scripts/等）かを確認せずに検証を行うと、ファイルが見つからず検証に失敗する。",
         "k-afe7cda1 ACTIVE DECISION_RULE c=0.30 1/1 [CODE 自己診断 原因の切り分け ハーネスの仕組み] 自己診断の原因切り分けは「モデルの性質／作業の大きさ／ハーネスの仕組み」の3分類で絞り、実行で再現できるもの（例: run_safe.sh の EXIT=1）はハーネス側と結論づけて提案に直す場所と理由を書く。",
-        "k-957e63de ACTIVE PITFALL c=0.40 2/4 [DATA クリーンアップ self-base.zip __pycache__ 削除] 成果物と無関係な self/ 等の大規模領域（88MB・約5000ファイル）を find/du で何度も列挙すると実行が長期化する。クリーンアップは .harness-probe/self-base.zip の存在確認を1回だけ行い、削除は1コマンドにまとめる。",
         "k-48d9b859 ACTIVE PITFALL c=0.30 1/1 [CODE shell] tool_call_signature_repeat が起きたら、ツール呼び出しを重複させずにエラーハンドリングしexit code を確認すること。",
         "k-3f0bdcb5 ACTIVE PITFALL c=0.30 0/0 [CODE pr_template.md pr_template_utils.py] pr_template.md のプレースホルダー名を rendering ユーティリティ（pr_template_utils.py）で期待されるキーと一致させないと、埋め込み時に空文字列やエラーが発生し、PR本文が不完全になる。",
         "k-bd015d57 ACTIVE PROCEDURE c=0.30 0/0 [CODE generate_pr_template.py pr_template.md] PR本文テンプレート作成では、既存のテンプレートを search_files で検索し、read_file で内容を確認・編集し、write_file で pr_template.md に上書きし、file_info で行数や末尾改行の有無を確認してから todo_write でタスクを更新するという一連のフローが採用されている。",
@@ -24297,10 +24304,8 @@
         "k-5c28dcd3 ACTIVE PROCEDURE c=0.30 0/0 [CODE models/data_models.py Resident WorldState python3 -c 検証] dataclass定義の確認は shell で python3 -c \"from models.data_models import Resident, WorldState; ...\" の1行スクリプトで import→インスタンス生成→print を行い、表示と終了コード0で検証できた。",
         "k-b31fb827 ACTIVE FACT c=0.45 3/5 [CODE 改善案作成の差分テンプレートを作る improvement_template.md] 改善案テンプレートは improvement_template.md に「変更前」「変更後」「変更内容」「テスト項目」のセクションを含める。",
         "k-df9d82af ACTIVE FACT c=0.30 1/1 [CODE patch_desc_01.md patch_template.md] 説明文は同名(.md)でパッチと対応させ、変更の目的・変更するファイル・変更内容の要約を見出しで書く",
-        "k-39a28ece ACTIVE PITFALL c=0.53 3/4 [CODE EXCEPTION失敗パターン分類スクリプト作成 self/failure_patterns.py] スクリプトの判定ロジックが不十分だと、対象の失敗ログがすべて「未分類」として出力される。正規表現のパターンや抽出対象のキーワードがログの実際の形式と一致しているか、`read_file`でログの中身を直接確認し、正規表現を微調整する必要がある。",
         "k-8c942c17 ACTIVE PITFALL c=0.66 5/12 [CODE test_world.py world] 同名のトップレベルモジュール world.py と package ディレクトリ world/ が混在すると、`from world import World` がインポートエラーになる。どちらかに統一し、__init__.py で再エクスポートするかインポート文を修正する。",
         "k-1ff5389c ACTIVE PITFALL c=0.42 6/11 [CODE sample_seed.json] sample_seed.json が存在しないため、World の初期化に必要な住人データが不足。コード内のサンプルデータ作成ロジックが働かず、空の住人リストとなり時間進行が正しく機能しない。",
-        "k-d1d559f0 ACTIVE PITFALL c=0.35 2/5 [GIT check_repo_clean.py status] スクリプトで git status の出力をそのまま表示すると、ハーネスが repeated_status_answer_suppressed で抑制され、実行結果が不明確になる。出力は抑制し、終了コードのみ返す設計にしてください。",
         "k-b0f6f382 ACTIVE PROCEDURE c=0.30 1/1 [CODE bug_pattern_report_template.md] テンプレートファイルなどの作成後は、grep コマンドを用いて、必要なプレースホルダー（{{file_path}} など）が正しく含まれているかを shell で検証する。",
         "k-f2207db4 ACTIVE DECISION_RULE c=0.65 9/9 [RESEARCH ブランチ プルリクエスト] マージ競合を避けるため、作業開始前に main から新規ブランチを切り、定期的に main をマージまたはリベースして同期する",
         "k-41bef3f8 ACTIVE FACT c=0.30 2/2 [CODE eval_criteria テンプレート 評価基準 拡張性 安全性 Python 対応] 雛形の保存先は templates/eval_criteria.md（単数ファイル名）で、参照元の docs/self_improvement/evaluation_criteria.md とは別ファイル。目的は評価軸（拡張性・安全性・Python 対応）・採点目安・比較用の空欄表を持つ雛形の作成。",
@@ -24315,10 +24320,7 @@
         "k-644fb6fe ACTIVE PITFALL c=0.48 4/6 [CODE loop_wrapper.py] shell で du -sh . は 89M・./self 61M を示したが、その後 ./self は 'No such file or directory'、別の du は 13M と結果が一致しなかった。ディレクトリサイズの探索結果を根拠にしない",
         "k-e58cca09 ACTIVE PITFALL c=0.45 3/5 [GIT SELF_MODIFY_DESIGN.md 段階 2-1b] 検証コマンドでファイルが見つからない（No such file or directory）エラーが発生する場合、検証実行前に find 等で作業対象ファイル（SELF_MODIFY_DESIGN.md）の正確な位置を特定し、パスを補完する必要がある。",
         "k-44a35d5d ACTIVE PITFALL c=0.30 1/2 [CODE shell] shell コマンド実行時に sandbox 環境の python3 がパス外にあり、実行できずエラーとなった。ヘッダに /data/... のパスが含まれていた。その場合は Python 標準ライブラリを使用して代用するか、実行環境を確認する。",
-        "k-bc6ea804 SUSPECT PITFALL c=0.32 1/3 [CODE self/.harness-self.json] 検証スクリプトが相対パス \"self/.harness-self.json\" を前提にしているが、サンドボックスの実行ディレクトリが異なるとファイルが見つからず検証が失敗する。絶対パスを使用するか、実行前に対象ファイルを作業ディレクトリへ確実に配置すること。",
-        "k-2e02417e ACTIVE PITFALL c=0.65 6/6 [OTHER ブランチ experiment git branch] ブランチ作成後に作業ツリーに未追跡ファイルが残ると、検証フェーズで失敗しやすい。作業前に `git clean -fd` でクリーンアップするべき。",
         "k-4f73628e ACTIVE PITFALL c=0.45 0/1 [CODE grep results/ docs タイムアウト] grep で pattern=\"results/\"・path=\".\"・include=\"*.md\" とすると 2 秒でタイムアウト（pathological backtracking）した。path を docs/ に絞り、パターンを \"results\" のように単純化すると検索できた。",
-        "k-1247aec2 ACTIVE PITFALL c=0.30 1/1 [CODE verify_schema JSONスキーマ検証] 標準ライブラリ（json等）のみでJSONスキーマ検証を行う際、仕様を全網羅しようとすると実装が極めて複雑になり失敗しやすい。検証要件を必須項目の存在確認や特定の型チェックに絞り、軽量な関数を実装する方針で進めるべき。",
         "k-35d00dcf ACTIVE PITFALL c=0.34 5/13 [DATA shell python3 コマンド] CSVファイルを `samples/` へ移動後、 `python3 summary_stats.py samples/action_log.csv` を実行しパス一致を確認。相対パス不一致が再実行の原因に",
         "k-e53028c8 SUSPECT FACT c=0.32 1/3 [GIT .github/workflows] .github/workflows 配下に同名の workflow ファイルが複数あると、最後にコミットされたものが使用されるため、重複ファイルは削除しておく必要がある。",
         "k-c0a7e7cb SUSPECT PITFALL c=0.32 1/3 [GIT web_fetch トークン Kotlin 2.4.0] max_chars未設定で全文取得しトークン41万超え；次は必要箇所のみmax_charsで絞り込む",
@@ -24331,7 +24333,6 @@
         "k-7fa1e5b8 ACTIVE PITFALL c=0.30 0/1 [CODE save_results.py] save_results.py の検証を ast.parse の構文チェックのみに頼り、実際の結果 JSON を 1 件保存して出力を確認しなかったため機能未テストのまま FAIL。",
         "k-049ed340 SUSPECT PITFALL c=0.32 1/3 [CODE print battery_diagnose.py] 検証は出力に正確に \"Battery OK\" が含まれることをチェックするが、スクリプトは \"Battery OK (… )\" のみ出力し、文字列がずれて不合格になる。必要なキーワードだけを単独で出力するか、判定用文字列を正確に含めるよう調整する。",
         "k-3cea25a0 ACTIVE DECISION_RULE c=0.30 2/2 [CODE 分析結果の可視化ツールの検討] 既存のダッシュボード HTML (dashboards/pipeline_result.html) と生成スクリプト (tools/error_viz_html.py) は、可視化ツール選定の実証プロトタイプとして機能し、標準ライブラリと SVG 出力を組み合わせるアプローチが採用された",
-        "k-7057e979 ACTIVE PITFALL c=0.30 0/2 [DATA shell summarize_test_results.py] スクリプト編集後に実行すると正規表現ミスで例外が出て exit code 1 になることがある。変更前に小さなテストで動作確認し、エラーメッセージを参考に修正する。",
         "k-a6729500 SUSPECT PROCEDURE c=0.53 3/4 [OTHER README.md CI バッジ] README.md の冒頭に CI のステータスバッジを Markdown で記載する。形式は `[![CI](https://github.com/…/actions/workflows/ci.yml/badge.svg)](https://github.com/…/actions/workflows/ci.yml)` とする。",
         "k-8d678500 SUSPECT PITFALL c=0.53 3/4 [OTHER world/resource.py euclidean_distance 追記] 既存ファイルへの関数追記は cat >> world/resource.py << 'EOF' の heredoc だと同一関数の重複定義や末尾破壊の恐れがあり、直後に修正用スクリプトを1回走らせる手間が増えた。挿入前に grep で既存定義の有無を確認してから書く。",
         "k-86c52ac3 ACTIVE PITFALL c=0.30 0/2 [CODE agent.py edit_file lock] 別会話が agent.py を編集中で edit_file が拒否された。move_file で agent_backup.py に退避してから write_file で agent.py を再作成すると通った",
@@ -24350,7 +24351,6 @@
         "k-b6b49512 ACTIVE PITFALL c=0.30 0/1 [CODE tools/precheck.py shell path linker64] executor sandbox 内でシェルパスが検出できず、/data/user/0/com.androidharness.executor/files/linux/bin/bash を明示的に指定し、/system/bin/linker64 と結合して SHELL を構築した。",
         "k-3701bec4 ACTIVE PITFALL c=0.30 0/0 [GIT search_files] search_files でパス指定を誤るとファイルが見つからず、git_subprocess_demo.py の発見に 14 分を浪費した。カレントディレクトリでファイル名のみを指定して検索するべき。",
         "k-dae3c784 SUSPECT PITFALL c=0.15 0/4 [GIT check_repo_clean.py status --porcelain 非リポジトリ] check_repo_clean.py は非 git ディレクトリ（ワークスペースルート等）でも終了コード0で「クリーン」と扱われた。git リポジトリでない場合は明確にエラー（非0）を返す仕様にし、テストケースで non-repo / clean repo / dirty repo の3系統を必ず検証する。",
-        "k-d5c02af8 ACTIVE FACT c=0.30 0/1 [GIT self-diagnosis-selfdiag .md 「## 起きたこと」「## 原因」「## 対策（作业的な进め方）」「## プログラムの提案」] self-diagnosis-selfdiag-12311742.md 等の自己诊断レポートは、「## 起きたこと」「## 原因」「## 対策（作业的な进め方）」「## プログラムの提案」の4つのヘッダーで構成しなければならない",
         "k-b2521a4f ACTIVE FACT c=0.30 1/2 [CODE トークン消費量監視・保護ラッパー token_limiter token_budget] トークン消費量の実データは token usage ファイルから取得でき、既存の scripts/token_budget.py が概算トークン数と残り予算を1回実行で表示する。",
         "k-29fcc093 ACTIVE PITFALL c=0.30 0/0 [CODE 修正提案の検証用サンドボックス環境の準備] シェルコマンドを実行する際、絶対パス（/workspace等）が環境によって異なる可能性がある。事前に pwd コマンドを実行して現在の作業ディレクトリを確認してから、パスを指定したコマンドを実行すること。",
         "k-eac06fcc SUSPECT PITFALL c=0.15 0/4 [CODE 定期評価（難しさ 2）：式の文字列を計算する関数] 検証コマンド実行時に `ENV NG (sha256 mismatch)` が発生した場合、コードの不備ではなく、検証用アプリの準備や実行環境（toolchain）の不整合である可能性が高い。自作コードの修正ではなく、環境状態を確認する必要がある。",
@@ -24383,10 +24383,14 @@
         "auto-2cc8d67f 結果=作業中 入れた=k-6a9c20d1:KEYWORD+ENTITY,k-9f380c10:KEYWORD+ENTITY,k-3de8559e:ENTITY+GOAL,k-7a620346:ENTITY+GOAL+RECENT_FAIL,k-e9563584:TRIAL 除外=種類が違う=625,矛盾で負け=56 候補=k-6a9c20d1:KEYWORD+ENTITY,k-9f380c10:KEYWORD+ENTITY,k-3de8559e:ENTITY+GOAL,k-af7aa173:ENTITY,k-2ae10d0e:ENTITY+GOAL,k-5cc93f46:KEYWORD+ENTITY,k-9ee419fe:KEYWORD+ENTITY+GOAL,k-7096776b:KEYWORD+ENTITY+GOAL,k-ae383371:ENTITY,k-c0d979dd:KEYWORD+ENTITY,k-94178bb0:KEYWORD+ENTITY,k-93beffd5:ENTITY,k-7a6203",
         "auto-c237ded9 結果=作業中 入れた=k-d1d559f0:ENTITY+GOAL+RECENT_FAIL,k-4dc3c97f:ENTITY+GOAL,k-07dc2f0c:KEYWORD+ENTITY+GOAL+RECENT_FAIL,k-b8680498:ENTITY+GOAL 除外=種類が違う=323,矛盾で負け=56,絞り込みの組=1 候補=k-d1d559f0:ENTITY+GOAL+RECENT_FAIL,k-4dc3c97f:ENTITY+GOAL,k-07dc2f0c:KEYWORD+ENTITY+GOAL+RECENT_FAIL,k-b8680498:ENTITY+GOAL,k-8dc97e00:KEYWORD+ENTITY,k-f2cdc0a3:KEYWORD+ENTITY,k-c3ccc8e3:ENTITY+GOAL,k-e9fba497:ENTITY+GOAL,k-53398695:ENTITY+GOAL,k-85ed1b5c:ENTITY+GOAL,k-645df12b:ENTITY+GOAL,k-0edb4c8",
         "auto-66f51344 結果=作業中 入れた=k-8181cfb7:PROVEN+ENTITY+GOAL+RECENT_FAIL,k-ff4119c3:ENTITY+GOAL+RECENT_FAIL,k-54b3b37e:KEYWORD+TEXT+ENTITY+GOAL,k-06fb8f07:KEYWORD+ENTITY 除外=種類が違う=139,矛盾で負け=171,絞り込みの組=1 候補=k-8181cfb7:PROVEN+ENTITY+GOAL+RECENT_FAIL,k-ff4119c3:ENTITY+GOAL+RECENT_FAIL,k-54b3b37e:KEYWORD+TEXT+ENTITY+GOAL,k-06fb8f07:KEYWORD+ENTITY,k-a7a3cfe8:KEYWORD+ENTITY,k-ef360903:KEYWORD+TEXT+ENTITY+GOAL+RECENT_FAIL,k-5a8ffbf2:KEYWORD+ENTITY,k-3783b6dc:KEYWORD+ENTITY,k-5cda9448:KEYWORD+ENTITY,k-8ba56f3",
-        "auto-cd3a1621 結果=作業中 入れた=k-b9be8242:KEYWORD+ENTITY,k-90f0685a:KEYWORD+ENTITY,k-7a620346:ENTITY+GOAL,k-3c191a9e:ENTITY+GOAL+RECENT_FAIL,k-3701bec4:TRIAL 除外=種類が違う=567,矛盾で負け=57 候補=k-b9be8242:KEYWORD+ENTITY,k-af7aa173:ENTITY,k-ae383371:ENTITY,k-90f0685a:KEYWORD+ENTITY,k-93beffd5:ENTITY,k-7a620346:ENTITY+GOAL,k-d6745298:ENTITY,k-1247aec2:KEYWORD+ENTITY+GOAL,k-83145675:KEYWORD+ENTITY,k-ca839019:ENTITY,k-3c191a9e:ENTITY+GOAL+RECENT_FAIL,k-64817403:ENTITY,k-d289364d:ENTITY,k-1a186",
-        "auto-a6864d7e 結果=作業中 入れた=k-2cbbfa78:KEYWORD+ENTITY,k-bc6ea804:ENTITY+GOAL+RECENT_FAIL,k-4ddc123f:KEYWORD+ENTITY,k-f5fd8803:ENTITY 除外=種類が違う=499,矛盾で負け=79,絞り込みの組=1 候補=k-2cbbfa78:KEYWORD+ENTITY,k-bc6ea804:ENTITY+GOAL+RECENT_FAIL,k-4ddc123f:KEYWORD+ENTITY,k-f5fd8803:ENTITY,k-2e442cd7:ENTITY,k-44a35d5d:KEYWORD+ENTITY+GOAL+RECENT_FAIL,k-b8341ef7:ENTITY,k-67f40f0c:ENTITY,k-44600951:KEYWORD+ENTITY+GOAL+RECENT_FAIL,k-abf19d2e:KEYWORD+ENTITY,k-433be506:ENTITY+GOAL+RECENT"
+        "auto-cd3a1621 結果=SUCCESS 入れた=k-b9be8242:KEYWORD+ENTITY,k-90f0685a:KEYWORD+ENTITY,k-7a620346:ENTITY+GOAL,k-3c191a9e:ENTITY+GOAL+RECENT_FAIL,k-3701bec4:TRIAL 除外=種類が違う=567,矛盾で負け=57 候補=k-b9be8242:KEYWORD+ENTITY,k-af7aa173:ENTITY,k-ae383371:ENTITY,k-90f0685a:KEYWORD+ENTITY,k-93beffd5:ENTITY,k-7a620346:ENTITY+GOAL,k-d6745298:ENTITY,k-1247aec2:KEYWORD+ENTITY+GOAL,k-83145675:KEYWORD+ENTITY,k-ca839019:ENTITY,k-3c191a9e:ENTITY+GOAL+RECENT_FAIL,k-64817403:ENTITY,k-d289364d:ENTITY,k-1a186",
+        "auto-a6864d7e 結果=SUCCESS 入れた=k-2cbbfa78:KEYWORD+ENTITY,k-bc6ea804:ENTITY+GOAL+RECENT_FAIL,k-4ddc123f:KEYWORD+ENTITY,k-f5fd8803:ENTITY 除外=種類が違う=499,矛盾で負け=79,絞り込みの組=1 候補=k-2cbbfa78:KEYWORD+ENTITY,k-bc6ea804:ENTITY+GOAL+RECENT_FAIL,k-4ddc123f:KEYWORD+ENTITY,k-f5fd8803:ENTITY,k-2e442cd7:ENTITY,k-44a35d5d:KEYWORD+ENTITY+GOAL+RECENT_FAIL,k-b8341ef7:ENTITY,k-67f40f0c:ENTITY,k-44600951:KEYWORD+ENTITY+GOAL+RECENT_FAIL,k-abf19d2e:KEYWORD+ENTITY,k-433be506:ENTITY+GOAL+RECENT"
     ],
     "experienceKnowledge": [
+        "auto-5bb57c00 SUCCESS first=false 1567234tok 125分 k=k-39a28ece,k-4f363e38,k-dfb67a44,k-5d34898f",
+        "auto-2a1fbf77 SUCCESS first=true 272023tok 67分 k=k-957e63de,k-08d80029,k-e9563584,k-07dc2f0c",
+        "auto-a6864d7e SUCCESS first=false 251741tok 88分 k=k-2cbbfa78,k-bc6ea804,k-4ddc123f,k-f5fd8803",
+        "auto-cd3a1621 SUCCESS first=true 133448tok 92分 k=k-1247aec2,k-2e02417e,k-1d8b6a5a,k-d1d559f0,k-d5c02af8",
         "auto-a4850009 SUCCESS first=false 770666tok 74分 k=k-78c5530e,k-0440252f,k-1e9b1bd5,k-8181cfb7",
         "auto-f9d6b1b2 SUCCESS first=false 121628tok 60分 k=k-dfc123bb,k-c175b2dc,k-07dc2f0c,k-cf223f13,k-7bf09103",
         "auto-cc4d431c SUCCESS first=false 346987tok 31分 k=k-90f0685a,k-752e6282,k-cb4d99dc,k-c175b2dc,k-172160b8",
@@ -24756,11 +24760,7 @@
         "auto-5127cef7 SUCCESS first=true 278748tok 20分 k=k-a7fcc8aa,k-26085af9,k-58ef0b62,k-5d93ee85,k-2e02417e",
         "auto-e56c2390 SUCCESS first=false 141791tok 56分 k=k-a7fcc8aa,k-8b935364,k-e7a127c5,k-8fc9e380,k-4975724e",
         "auto-7e72ed56 SUCCESS first=false 170742tok 43分 k=k-ec7098c9,k-989289e8,k-cf19f7a9,k-7ecdcdc0,k-b17fb269",
-        "auto-875eecb5 SUCCESS first=true 173835tok 10分 k=k-7bf37675,k-118feb98,k-cf186403,k-7eff946c,k-2e02417e",
-        "auto-e7fb7809 SUCCESS first=true 29104tok 4分 k=k-7be61f5c,k-ec2ea030,k-9ad6efa5,k-118feb98,k-a0bf3348",
-        "auto-acec2ff2 SUCCESS first=true 105207tok 9分 k=k-702879aa,k-a7fcc8aa,k-8b935364,k-ed1fa9c4,k-631b03b4",
-        "auto-311f0063 SUCCESS first=true 99601tok 9分 k=k-dffcc8d3,k-af93f476,k-259bbf9f,k-a7fcc8aa,k-4975724e",
-        "auto-8a3ec843 SUCCESS first=true 116980tok 10分 k=k-418c1602,k-2ef1463e,k-ce574695,k-633037f9,k-4975724e"
+        "auto-875eecb5 SUCCESS first=true 173835tok 10分 k=k-7bf37675,k-118feb98,k-cf186403,k-7eff946c,k-2e02417e"
     ],
     "bench": [
         {
@@ -25898,7 +25898,7 @@
         }
     ],
     "queue": {
-        "evaluatedAt": "12/31 21:55",
+        "evaluatedAt": "12/31 22:05",
         "note": "上から順に次に始める（実行中は止めない）。順番はモデルを使わない規則で毎回計算：元の点＋後ろで待つ作業の分＋待ち時間＋利用者の作業−やり直し",
         "order": [
             "1. [中断] 検証パス解決ユーティリティ作成（1.09：元 0.59・待ち時間 +0.20・やり方の改善 +0.30）",
@@ -25918,19 +25918,19 @@
             "15. [未着手] Update .gitignore for test artifacts（0.68：元 0.38・やり方の改善 +0.30）",
             "16. [未着手] self/ 内のリポジトリ読み取りの仕様を調査（0.66：元 0.66）",
             "17. [未着手] Test file existence success（0.65：元 0.65）",
-            "18. [未着手] 危険なコード変更の検出ルール作成（0.59：元 0.59）",
-            "19. [未着手] 修正対象を選ぶ集計部品（0.59：元 0.59）",
-            "20. [未着手] 変更パスの範囲チェック関数作成（0.57：元 0.57）",
-            "21. [未着手] Test missing file handling in interruption_classif（0.57：元 0.57）",
-            "22. [未着手] 提案データのスキーマ検証関数を作る（0.56：元 0.56）",
-            "23. [未着手] 書き込み先の安全確認部品（0.56：元 0.56）",
-            "24. [未着手] 作業ツリーの安全確認関数作成（0.56：元 0.56）",
-            "25. [中断] 不安定テストの除外リスト管理機能の実装（0.54：元 0.54）",
-            "26. [未着手] 修正前の退避部品作成（0.54：元 0.54）",
-            "27. [未着手] 差分形式チェック関数作成（0.53：元 0.53）",
-            "28. [未着手] 失敗ログ件数表示スクリプトの作成（0.53：元 0.53）",
-            "29. [未着手] 差分生成と変更判定の補助関数作成（0.53：元 0.53）",
-            "30. [未着手] 修正提案の保存と読み出し作成（0.53：元 0.53）"
+            "18. [中断] Gitブランチ切り替え自動化スクリプトの試作（0.60：元 0.60）",
+            "19. [未着手] 危険なコード変更の検出ルール作成（0.59：元 0.59）",
+            "20. [未着手] 修正対象を選ぶ集計部品（0.59：元 0.59）",
+            "21. [未着手] 変更パスの範囲チェック関数作成（0.57：元 0.57）",
+            "22. [未着手] Test missing file handling in interruption_classif（0.57：元 0.57）",
+            "23. [未着手] 提案データのスキーマ検証関数を作る（0.56：元 0.56）",
+            "24. [未着手] 書き込み先の安全確認部品（0.56：元 0.56）",
+            "25. [未着手] 作業ツリーの安全確認関数作成（0.56：元 0.56）",
+            "26. [中断] 不安定テストの除外リスト管理機能の実装（0.54：元 0.54）",
+            "27. [未着手] 修正前の退避部品作成（0.54：元 0.54）",
+            "28. [未着手] 差分形式チェック関数作成（0.53：元 0.53）",
+            "29. [未着手] 失敗ログ件数表示スクリプトの作成（0.53：元 0.53）",
+            "30. [未着手] 差分生成と変更判定の補助関数作成（0.53：元 0.53）"
         ],
         "blocked": [
             "[未着手] duplicate_imports 用単体テスト作成：依存先の完了待ち（auto-a2d021f1）",
@@ -25944,6 +25944,17 @@
             "[未着手] Add stub central logger integration：依存先の完了待ち（auto-8b69a718）"
         ],
         "changes": [
+            "12/31 22:05 Document new file check in README 57位→59位 元 0.43",
+            "12/31 22:05 Create example usage script for file exi 56位→58位 元 0.44",
+            "12/31 22:05 実行結果の要約表示作成 55位→57位 元 0.45",
+            "12/31 22:05 JSON読み込みエラーパターン分類の学習 54位→56位 元 0.46",
+            "12/31 22:05 JSON集計エラーパターンの分類学習 53位→55位 元 0.46",
+            "12/31 22:05 修正案の取り消し手順スクリプト 52位→54位 元 0.46",
+            "12/31 22:05 関数差分の評価用サンプル作成 51位→53位 元 0.46",
+            "12/31 22:05 unstable_test_list 50位→52位 元 0.47",
+            "12/31 22:05 central_logger 49位→51位 元 0.47",
+            "12/31 22:05 プルリクエスト本文のひな形を作る 48位→50位 元 0.47",
+            "12/31 22:05 ユニットテスト for sum_func 作成 58位→49位 元 0.42・待ち時間 +0.05",
             "12/31 21:55 check_req_files 199位→59位 元 0.42",
             "12/31 21:55 ユニットテスト for sum_func 作成 198位→58位 元 0.42",
             "12/31 21:55 Document new file check in README 193位→57位 元 0.43",
@@ -25952,18 +25963,7 @@
             "12/31 21:55 JSON集計エラーパターンの分類学習 176位→53位 元 0.46",
             "12/31 21:55 unstable_test_list 169位→50位 元 0.47",
             "12/31 21:55 central_logger 168位→49位 元 0.47",
-            "12/31 21:55 selfリポジトリ読み取り仕様調査 164位→47位 元 0.47",
-            "12/31 21:55 snake_to_pascal 162位→46位 元 0.47",
-            "12/31 21:55 移動平均関数の学習 145位→43位 元 0.49",
-            "12/31 21:55 move_avg_func 112位→35位 元 0.51",
-            "12/31 21:55 Add test fixtures for file helper 105位→33位 元 0.52",
-            "12/31 21:55 JSON 集計関数の再学習とエラーパターン抽出 101位→32位 元 0.47・待ち時間 +0.05",
-            "12/31 21:55 失敗ログ件数表示スクリプトの作成 83位→28位 元 0.53",
-            "12/31 21:55 不安定テストの除外リスト管理機能の実装 70位→25位 元 0.54",
-            "12/31 21:55 Test missing file handling in interrupti 50位→21位 元 0.57",
-            "12/31 21:55 Test file existence success 28位→17位 元 0.65",
-            "12/31 21:55 self/ 内のリポジトリ読み取りの仕様を調査 26位→16位 元 0.66",
-            "12/31 21:55 Update .gitignore for test artifacts 24位→15位 元 0.38・やり方の改善 +0.30"
+            "12/31 21:55 selfリポジトリ読み取り仕様調査 164位→47位 元 0.47"
         ]
     },
     "cooldownCycles": [
@@ -26024,59 +26024,59 @@
         "mimo-v2.6-flash:free 9687〜9849 分（1 回）"
     ],
     "cooling": [
-        "google/gemma-4-31b-it あと 12 分（理由：上限：429 HTTP 429：You've hit the ra）",
-        "openai/gpt-oss-20b あと 16 分（理由：上限：HTTP 429：Rate limit reached for model `openai/gp）",
-        "gemini-4-hydrogen あと 204 分（理由：使えない失敗：HTTP 400：Requests ending with a model turn are not supported.）",
-        "scaledown/toolcall:free あと 214 分（理由：使えない失敗：HTTP 400：The toolcall model requires a non-empty 'tools' array; it can only respond）",
-        "scaledown/toolcall-fast:free あと 223 分（理由：使えない失敗：HTTP 404：This model is unavailable for free. The paid version is available now - us）",
-        "kilo-auto/free あと 283 分（理由：使えない失敗：HTTP 400：Invalid request）",
-        "z-ai/glm-5.3-flash-free あと 381 分（理由：使えない失敗：HTTP 400：This prompt is longer than the free tier allows for a single request. Shor）",
-        "agnes-3.0-flash あと 405 分（理由：上限：HTTP 429：You’ve reached the API rate l）",
-        "~z-ai/glm-latest:free あと 665 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "google/gemma-4-26b-a4b-it:free あと 665 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "@cf/qwen/qwen3.8-27b あと 665 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
-        "google/gemma-4-31b-it:free あと 665 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "prime-intellect/intellect-4:free あと 665 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "@cf/openai/gpt-oss-120b あと 665 分（理由：上限：429 HTTP 429：AiError: AiError: you have used u）",
-        "z-ai/glm-5.3:free あと 665 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "~recursive/flint-latest:free あと 665 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "nvidia/nemotron-3.5-super-vl:free あと 672 分（理由：試し直しても使えない：429 HTTP 429：Rate limit exceeded: free-models-per-day. Add 10 credits to unlock）",
-        "nvidia/nemotron-3.5-lightning:free あと 677 分（理由：試し直しても使えない：429 HTTP 429：Rate limit exceeded: free-models-per-day. Add 10 credits to unlock）",
-        "@cf/google/gemma-4-26b-a4b-it あと 693 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
-        "@cf/openai/gpt-oss-20b あと 693 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
-        "@cf/daily-co/phonellm-mini-alpha-2 あと 693 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
-        "@cf/meta/llama-4-scout-17b-16e-instruct あと 695 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
-        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 695 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
-        "gpt-6-luna あと 755 分（理由：上限：429 HTTP 429：Rate limit reached）",
-        "gemini-3.1-flash-lite あと 860 分（理由：上限：HTTP 429：You exceeded）",
-        "@cf/ibm-granite/granite-4.0-h-micro あと 937 分（理由：試し直しても使えない：429 HTTP 429：AiError: AiError: you have used up your daily free allocation of 1）",
-        "liquid/lfm-3-1.7b:free あと 1013 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "recursive/flint-v1.1:free あと 1016 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
-        "@cf/zai-org/glm-4.7-flash あと 1020 分（理由：上限：429 HTTP 429：AiError: AiError: you have used u）",
-        "gemini-3-flash-preview あと 1091 分（理由：上限：HTTP 429：You exceeded）",
-        "gemini-4-helium あと 1100 分（理由：上限：HTTP 429：You exceeded）",
-        "gemini-3.7-flash あと 1108 分（理由：上限：HTTP 429：You exceeded）",
-        "gemini-3.6-flash あと 1139 分（理由：上限：HTTP 429：You exceeded）",
-        "gemini-3.5-flash あと 1139 分（理由：上限：HTTP 429：You exceeded）",
-        "gemini-robotics-er-2-preview あと 1140 分（理由：上限：HTTP 429：You exceeded）",
-        "gemini-helium あと 1162 分（理由：上限：429 HTTP 429：You exce）",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 2468 分（理由：試し直しても使えない：JobCancellationException: DeferredCoroutine was cancelled）",
-        "deepseek-v4.1-flash:free あと 7817 分（理由：試し直しても使えない：429 HTTP 429：You've used this period's free allowance. Your next rolling 7-day ）",
-        "deepseek-v4-flash:free あと 8209 分（理由：試し直しても使えない：429 HTTP 429：You've used this period's free allowance. Your next rolling 7-day ）",
-        "mimo-v2.6-flash:free あと 8210 分（理由：試し直しても使えない：429 HTTP 429：You've used this period's free allowance. Your next rolling 7-day ）",
-        "nemotron-3-ultra-550b-a55b:free あと 40890 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230202647722249）",
-        "gpt-oss-120b:free あと 40890 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230195742577772）",
-        "nemotron-sea-lion-v4.8-120b-a12b:free あと 40890 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230203616516780）",
-        "mistral-small-4-119b-2603:free あと 40890 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230202650373058）"
+        "google/gemma-4-31b-it あと 2 分（理由：上限：429 HTTP 429：You've hit the ra）",
+        "openai/gpt-oss-20b あと 6 分（理由：上限：HTTP 429：Rate limit reached for model `openai/gp）",
+        "gemini-4-hydrogen あと 194 分（理由：使えない失敗：HTTP 400：Requests ending with a model turn are not supported.）",
+        "scaledown/toolcall:free あと 204 分（理由：使えない失敗：HTTP 400：The toolcall model requires a non-empty 'tools' array; it can only respond）",
+        "scaledown/toolcall-fast:free あと 213 分（理由：使えない失敗：HTTP 404：This model is unavailable for free. The paid version is available now - us）",
+        "kilo-auto/free あと 273 分（理由：使えない失敗：HTTP 400：Invalid request）",
+        "z-ai/glm-5.3-flash-free あと 371 分（理由：使えない失敗：HTTP 400：This prompt is longer than the free tier allows for a single request. Shor）",
+        "agnes-3.0-flash あと 394 分（理由：上限：HTTP 429：You’ve reached the API rate l）",
+        "~z-ai/glm-latest:free あと 655 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "google/gemma-4-26b-a4b-it:free あと 655 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "@cf/qwen/qwen3.8-27b あと 655 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
+        "google/gemma-4-31b-it:free あと 655 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "prime-intellect/intellect-4:free あと 655 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "@cf/openai/gpt-oss-120b あと 655 分（理由：上限：429 HTTP 429：AiError: AiError: you have used u）",
+        "z-ai/glm-5.3:free あと 655 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "~recursive/flint-latest:free あと 655 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "nvidia/nemotron-3.5-super-vl:free あと 661 分（理由：試し直しても使えない：429 HTTP 429：Rate limit exceeded: free-models-per-day. Add 10 credits to unlock）",
+        "nvidia/nemotron-3.5-lightning:free あと 666 分（理由：試し直しても使えない：429 HTTP 429：Rate limit exceeded: free-models-per-day. Add 10 credits to unlock）",
+        "@cf/google/gemma-4-26b-a4b-it あと 683 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
+        "@cf/openai/gpt-oss-20b あと 683 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
+        "@cf/daily-co/phonellm-mini-alpha-2 あと 683 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
+        "@cf/meta/llama-4-scout-17b-16e-instruct あと 684 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct あと 684 分（理由：上限：HTTP 429：AiError: AiError: you have used up yo）",
+        "gpt-6-luna あと 745 分（理由：上限：429 HTTP 429：Rate limit reached）",
+        "gemini-3.1-flash-lite あと 849 分（理由：上限：HTTP 429：You exceeded）",
+        "@cf/ibm-granite/granite-4.0-h-micro あと 926 分（理由：試し直しても使えない：429 HTTP 429：AiError: AiError: you have used up your daily free allocation of 1）",
+        "liquid/lfm-3-1.7b:free あと 1003 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "recursive/flint-v1.1:free あと 1005 分（理由：上限：HTTP 429：Rate limit exceeded: free-models-per-da）",
+        "@cf/zai-org/glm-4.7-flash あと 1009 分（理由：上限：429 HTTP 429：AiError: AiError: you have used u）",
+        "gemini-3-flash-preview あと 1081 分（理由：上限：HTTP 429：You exceeded）",
+        "gemini-4-helium あと 1090 分（理由：上限：HTTP 429：You exceeded）",
+        "gemini-3.7-flash あと 1098 分（理由：上限：HTTP 429：You exceeded）",
+        "gemini-3.6-flash あと 1129 分（理由：上限：HTTP 429：You exceeded）",
+        "gemini-3.5-flash あと 1129 分（理由：上限：HTTP 429：You exceeded）",
+        "gemini-robotics-er-2-preview あと 1130 分（理由：上限：HTTP 429：You exceeded）",
+        "gemini-helium あと 1152 分（理由：上限：429 HTTP 429：You exce）",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast あと 2457 分（理由：試し直しても使えない：JobCancellationException: DeferredCoroutine was cancelled）",
+        "deepseek-v4.1-flash:free あと 7806 分（理由：試し直しても使えない：429 HTTP 429：You've used this period's free allowance. Your next rolling 7-day ）",
+        "deepseek-v4-flash:free あと 8199 分（理由：試し直しても使えない：429 HTTP 429：You've used this period's free allowance. Your next rolling 7-day ）",
+        "mimo-v2.6-flash:free あと 8199 分（理由：試し直しても使えない：429 HTTP 429：You've used this period's free allowance. Your next rolling 7-day ）",
+        "nemotron-3-ultra-550b-a55b:free あと 40880 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230202647722249）",
+        "gpt-oss-120b:free あと 40880 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230195742577772）",
+        "nemotron-sea-lion-v4.8-120b-a12b:free あと 40880 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230203616516780）",
+        "mistral-small-4-119b-2603:free あと 40880 分（理由：試し直しても使えない：401 HTTP 401：This token status is unavailable (request id: 20261230202650373058）"
     ],
     "codeVolume": {
         "note": "行数＝ステップ数。written＝書いた行（やり直し込み）・inTasks＝そのうち作業の中・verifiedLines＝確認に合格した作業でファイルごとに増えた行の合計・verifiedTasks＝合格した作業の数",
         "12/31": {
             "written": 32987,
             "inTasks": 32987,
-            "verifiedLines": 17205,
-            "verifiedTasks": 256,
-            "verifiedFiles": 303
+            "verifiedLines": 17301,
+            "verifiedTasks": 258,
+            "verifiedFiles": 305
         },
         "12/30": {
             "written": 71956,
@@ -26104,7 +26104,7 @@
         "days": 3,
         "byLevel": {
             "1": {
-                "n": 924,
+                "n": 928,
                 "success": 95,
                 "first": 60
             },
@@ -26119,16 +26119,21 @@
                 "first": 18
             },
             "見積もり前": {
-                "n": 225,
-                "success": 96,
-                "first": 48
+                "n": 212,
+                "success": 95,
+                "first": 46
             }
         },
         "byModel": [
             {
                 "model": "kilo-auto/free",
-                "n": 340,
+                "n": 341,
                 "byMinutes": {
+                    "60分以上": {
+                        "n": 75,
+                        "success": 62,
+                        "first": 12
+                    },
                     "10〜30分": {
                         "n": 117,
                         "success": 89,
@@ -26143,18 +26148,13 @@
                         "n": 58,
                         "success": 81,
                         "first": 22
-                    },
-                    "60分以上": {
-                        "n": 74,
-                        "success": 62,
-                        "first": 12
                     }
                 },
                 "byAttempts": {
                     "0回": {
-                        "n": 287,
+                        "n": 288,
                         "success": 100,
-                        "first": 55
+                        "first": 54
                     },
                     "3回以上": {
                         "n": 30,
@@ -26163,54 +26163,6 @@
                     },
                     "2回": {
                         "n": 23,
-                        "success": 0,
-                        "first": 0
-                    }
-                }
-            },
-            {
-                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
-                "n": 267,
-                "byMinutes": {
-                    "60分以上": {
-                        "n": 65,
-                        "success": 66,
-                        "first": 21
-                    },
-                    "10分未満": {
-                        "n": 66,
-                        "success": 96,
-                        "first": 77
-                    },
-                    "30〜60分": {
-                        "n": 51,
-                        "success": 98,
-                        "first": 35
-                    },
-                    "10〜30分": {
-                        "n": 85,
-                        "success": 96,
-                        "first": 44
-                    }
-                },
-                "byAttempts": {
-                    "0回": {
-                        "n": 239,
-                        "success": 100,
-                        "first": 50
-                    },
-                    "3回以上": {
-                        "n": 20,
-                        "success": 0,
-                        "first": 0
-                    },
-                    "2回": {
-                        "n": 6,
-                        "success": 0,
-                        "first": 0
-                    },
-                    "1回": {
-                        "n": 2,
                         "success": 0,
                         "first": 0
                     }
@@ -26254,6 +26206,54 @@
                     },
                     "2回": {
                         "n": 6,
+                        "success": 0,
+                        "first": 0
+                    }
+                }
+            },
+            {
+                "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                "n": 258,
+                "byMinutes": {
+                    "60分以上": {
+                        "n": 65,
+                        "success": 66,
+                        "first": 21
+                    },
+                    "10分未満": {
+                        "n": 63,
+                        "success": 96,
+                        "first": 76
+                    },
+                    "30〜60分": {
+                        "n": 51,
+                        "success": 98,
+                        "first": 35
+                    },
+                    "10〜30分": {
+                        "n": 79,
+                        "success": 96,
+                        "first": 43
+                    }
+                },
+                "byAttempts": {
+                    "0回": {
+                        "n": 230,
+                        "success": 100,
+                        "first": 49
+                    },
+                    "3回以上": {
+                        "n": 20,
+                        "success": 0,
+                        "first": 0
+                    },
+                    "2回": {
+                        "n": 6,
+                        "success": 0,
+                        "first": 0
+                    },
+                    "1回": {
+                        "n": 2,
                         "success": 0,
                         "first": 0
                     }
@@ -26304,17 +26304,17 @@
             },
             {
                 "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-                "n": 167,
+                "n": 170,
                 "byMinutes": {
+                    "60分以上": {
+                        "n": 17,
+                        "success": 94,
+                        "first": 29
+                    },
                     "30〜60分": {
                         "n": 37,
                         "success": 91,
                         "first": 24
-                    },
-                    "60分以上": {
-                        "n": 14,
-                        "success": 92,
-                        "first": 21
                     },
                     "10〜30分": {
                         "n": 70,
@@ -26329,7 +26329,7 @@
                 },
                 "byAttempts": {
                     "0回": {
-                        "n": 162,
+                        "n": 165,
                         "success": 100,
                         "first": 52
                     },
@@ -26556,6 +26556,39 @@
                 }
             },
             {
+                "model": "不明",
+                "n": 56,
+                "byMinutes": {
+                    "60分以上": {
+                        "n": 37,
+                        "success": 100,
+                        "first": 100
+                    },
+                    "10〜30分": {
+                        "n": 6,
+                        "success": 83,
+                        "first": 83
+                    },
+                    "30〜60分": {
+                        "n": 13,
+                        "success": 100,
+                        "first": 100
+                    }
+                },
+                "byAttempts": {
+                    "0回": {
+                        "n": 55,
+                        "success": 100,
+                        "first": 100
+                    },
+                    "3回以上": {
+                        "n": 1,
+                        "success": 0,
+                        "first": 0
+                    }
+                }
+            },
+            {
                 "model": "thinkingmachines/inkling-2-small",
                 "n": 56,
                 "byMinutes": {
@@ -26597,39 +26630,6 @@
                         "first": 0
                     },
                     "1回": {
-                        "n": 1,
-                        "success": 0,
-                        "first": 0
-                    }
-                }
-            },
-            {
-                "model": "不明",
-                "n": 55,
-                "byMinutes": {
-                    "60分以上": {
-                        "n": 36,
-                        "success": 100,
-                        "first": 100
-                    },
-                    "10〜30分": {
-                        "n": 6,
-                        "success": 83,
-                        "first": 83
-                    },
-                    "30〜60分": {
-                        "n": 13,
-                        "success": 100,
-                        "first": 100
-                    }
-                },
-                "byAttempts": {
-                    "0回": {
-                        "n": 54,
-                        "success": 100,
-                        "first": 100
-                    },
-                    "3回以上": {
                         "n": 1,
                         "success": 0,
                         "first": 0
@@ -31692,10 +31692,10 @@
             "12/31 19:50 handler-v1 提案を出した（2 ファイル・137 行） https://github.com/nontanon0313-crypto/AndroidHarness/pull/16"
         ]
     },
-    "worldBridge": "答えた 3/12 番・読めない答え 10・待ちの要求 0・記録の発言（fake 以外）4・最後 12/31 21:41 vworld/run_stage1.py が無い・モデル nvidia/nemotron-3.5-super-vl-120b-a12b・住人以外の形の要求 0（）・読めなかった返事の先頭「」・読めなかった理由 未記録・最後の呼び出しの誤り「」・outbox 2（答えあり 2）・最新 turn_20261229_214429_21196_reverse.json・答えのモデル model 2・nvidia/nemotron-3.5-super-vl-120b-a12b 2・番の実行の出力の末尾「Turn: turn_20261229_214429_21196 haru responded: はじめまして！私はaoiです。この世界について色々教えてください。 aoi replied: はじめまして！私はharuです。この世界について色々とお答えできます。何か知りたいことはありますか？ 住人: aoi, haru」",
+    "worldBridge": "答えた 3/12 番・読めない答え 10・待ちの要求 0・記録の発言（fake 以外）4・最後 12/31 21:55 vworld/run_stage1.py が無い・モデル nvidia/nemotron-3.5-super-vl-120b-a12b・住人以外の形の要求 0（）・読めなかった返事の先頭「」・読めなかった理由 未記録・最後の呼び出しの誤り「」・outbox 2（答えあり 2）・最新 turn_20261229_214429_21196_reverse.json・答えのモデル model 2・nvidia/nemotron-3.5-super-vl-120b-a12b 2・番の実行の出力の末尾「Turn: turn_20261229_214429_21196 haru responded: はじめまして！私はaoiです。この世界について色々教えてください。 aoi replied: はじめまして！私はharuです。この世界について色々とお答えできます。何か知りたいことはありますか？ 住人: aoi, haru」",
     "runLimitNow": {
-        "v": 2,
-        "why": "hot"
+        "v": 12,
+        "why": "chargingWarm"
     },
     "goalLedger": [
         {
@@ -31705,10 +31705,10 @@
             "purpose": "ハーネスが self/ 内のコードを解析し、修正案を git の新しい枝にプルリクエストとして自動生成する仕組みを構築する。変わること：人間が介入せずに、ハーネスが自分自身のバグ修正案を提示できるようになる。確かめ方：実行後、self/ 内に新しい修正用ブランチが作成され、PR が作成されていること。",
             "createdAt": 1798716332905,
             "completedAt": 1798721262294,
-            "doneToday": 31,
-            "done": 31,
+            "doneToday": 33,
+            "done": 33,
             "total": 68,
-            "running": 10,
+            "running": 7,
             "failed": 0,
             "rejected": 190,
             "check": "完了",
@@ -33667,14 +33667,14 @@
         "ciStepAll": "802 回・最後 12/31 21:53・平均 251 秒・最長 806 秒・今日 305 回 平均 247 秒",
         "ciStep_discovery": "376 回・最後 12/31 20:23・平均 16 秒・最長 654 秒・今日 207 回 平均 4 秒",
         "ciStep_experience": "909 回・最後 12/31 21:53・平均 162 秒・最長 647 秒・今日 343 回 平均 173 秒",
-        "ciStep_housekeeping": "942 回・最後 12/31 21:47・平均 9 秒・最長 222 秒・今日 350 回 平均 13 秒",
-        "ciStep_inbox": "885 回・最後 12/31 21:47・平均 2 秒・最長 52 秒・今日 352 回 平均 3 秒",
+        "ciStep_housekeeping": "943 回・最後 12/31 22:05・平均 9 秒・最長 222 秒・今日 351 回 平均 13 秒",
+        "ciStep_inbox": "886 回・最後 12/31 22:05・平均 2 秒・最長 52 秒・今日 353 回 平均 3 秒",
         "ciStep_learner": "848 回・最後 12/31 21:53・平均 85 秒・最長 524 秒・今日 306 回 平均 73 秒",
         "ciStep_report": "20 回・最後 12/29 08:57・平均 554 秒・最長 1210 秒",
         "ciStep_review": "20 回・最後 12/31 21:46・平均 7 秒・最長 27 秒・今日 3 回 平均 1 秒",
         "ciStep_selfCheck": "3 回・最後 12/31 13:23・平均 8 秒・最長 17 秒・今日 1 回 平均 1 秒",
         "ciStep_supervision": "16 回・最後 12/31 21:45・平均 3 秒・最長 10 秒・今日 4 回 平均 1 秒",
-        "ciStep_update": "382 回・最後 12/31 21:30・平均 22 秒・最長 542 秒・今日 102 回 平均 32 秒",
+        "ciStep_update": "383 回・最後 12/31 22:05・平均 24 秒・最長 542 秒・今日 103 回 平均 37 秒",
         "ciStoppedAfter": "107 回・最後 12/31 21:05・平均 463 秒・最長 1219 秒・今日 34 回 平均 436 秒",
         "ciStopped_discovery": "9 回・最後 12/30 17:46",
         "ciStopped_experience": "43 回・最後 12/31 18:50",
@@ -33780,21 +33780,21 @@
         "repeatStopCtx_userOther_tools0": "1 回・最後 12/31 16:42",
         "repeatStopCtx_userOther_tools1-3": "2 回・最後 12/31 19:24",
         "repeatStopOther": "25 回・最後 12/31 20:38",
-        "reportDetached": "543 回・最後 12/31 21:46・平均 183 秒・最長 1159 秒・今日 204 回 平均 176 秒",
+        "reportDetached": "544 回・最後 12/31 21:55・平均 184 秒・最長 1159 秒・今日 205 回 平均 177 秒",
         "reportPart_bench": "294 回・最後 12/31 21:55・平均 3 秒・最長 16 秒・今日 122 回 平均 3 秒",
-        "reportPart_daily": "573 回・最後 12/31 21:55・平均 6 秒・最長 24 秒・今日 221 回 平均 7 秒",
+        "reportPart_daily": "574 回・最後 12/31 22:05・平均 6 秒・最長 24 秒・今日 222 回 平均 7 秒",
         "reportPart_efficiency": "1 回・最後 12/31 05:27・平均 2 秒・最長 2 秒・今日 1 回 平均 2 秒",
         "reportPart_evaluation": "527 回・最後 12/31 21:54・平均 170 秒・最長 1127 秒・今日 168 回 平均 193 秒",
-        "reportPart_goalLedger": "560 回・最後 12/31 21:46・平均 6 秒・最長 35 秒・今日 215 回 平均 8 秒",
-        "reportPart_goals": "576 回・最後 12/31 21:54・平均 8 秒・最長 39 秒・今日 221 回 平均 9 秒",
+        "reportPart_goalLedger": "561 回・最後 12/31 21:55・平均 6 秒・最長 35 秒・今日 216 回 平均 8 秒",
+        "reportPart_goals": "577 回・最後 12/31 22:05・平均 8 秒・最長 39 秒・今日 222 回 平均 8 秒",
         "reportPart_knowledge": "29 回・最後 12/31 21:54・平均 2 秒・最長 5 秒・今日 13 回 平均 3 秒",
         "reportPart_manualShots": "1 回・最後 12/31 05:38・平均 2 秒・最長 2 秒・今日 1 回 平均 2 秒",
-        "reportPart_predictions": "411 回・最後 12/31 21:47・平均 5 秒・最長 282 秒・今日 181 回 平均 7 秒",
+        "reportPart_predictions": "412 回・最後 12/31 22:05・平均 5 秒・最長 282 秒・今日 182 回 平均 7 秒",
         "reportPart_products": "30 回・最後 12/31 21:32・平均 14 秒・最長 33 秒・今日 11 回 平均 17 秒",
         "reportPart_queue": "1 回・最後 12/31 05:38・平均 2 秒・最長 2 秒・今日 1 回 平均 2 秒",
         "reportPart_retrievals": "61 回・最後 12/31 21:15・平均 3 秒・最長 6 秒・今日 39 回 平均 3 秒",
-        "reportPart_tasks": "179 回・最後 12/31 21:46・平均 2 秒・最長 8 秒・今日 94 回 平均 3 秒",
-        "reportPart_upload": "577 回・最後 12/31 21:46・平均 7 秒・最長 396 秒・今日 219 回 平均 6 秒",
+        "reportPart_tasks": "180 回・最後 12/31 21:55・平均 2 秒・最長 8 秒・今日 95 回 平均 3 秒",
+        "reportPart_upload": "578 回・最後 12/31 21:55・平均 7 秒・最長 396 秒・今日 220 回 平均 6 秒",
         "reportSkipBusy": "354 回・最後 12/31 21:46",
         "resumeAdvisorPrefetch": "694 回・最後 12/31 21:08・平均 30 秒・最長 91 秒・今日 187 回 平均 23 秒",
         "resumeAdvisorSkip": "170 回・最後 12/31 21:08",
@@ -33804,14 +33804,14 @@
         "resumeDeferIdleSlots": "52 回・最後 12/30 03:35・平均 8 秒・最長 18 秒",
         "resumeDeferIdleTasks": "52 回・最後 12/30 03:35・平均 4 秒・最長 21 秒",
         "resumeDeferred": "960 回・最後 12/30 03:35",
-        "resumeJudgeTime": "6999 回・最後 12/31 21:55・平均 14 秒・最長 2213 秒・今日 1120 回 平均 9 秒",
-        "resumeLimitReached": "2547 回・最後 12/31 21:55",
+        "resumeJudgeTime": "7004 回・最後 12/31 22:05・平均 13 秒・最長 2213 秒・今日 1125 回 平均 9 秒",
+        "resumeLimitReached": "2552 回・最後 12/31 22:05",
         "resumeSkipFileBusy": "7999 回・最後 12/31 19:59",
         "resumeStarted": "5866 回・最後 12/31 21:11",
         "resumeStepClassify": "1 回・最後 12/31 04:57・平均 267 秒・最長 267 秒・今日 1 回 平均 267 秒",
         "resumeStepGuard": "36 回・最後 12/30 15:08・平均 147 秒・最長 652 秒",
         "resumeStepHandoff": "2 回・最後 12/31 09:00・平均 2 秒・最長 3 秒・今日 1 回 平均 3 秒",
-        "resumeStepHousekeep": "1327 回・最後 12/31 21:55・平均 1 秒・最長 39 秒・今日 398 回 平均 1 秒",
+        "resumeStepHousekeep": "1331 回・最後 12/31 22:05・平均 1 秒・最長 39 秒・今日 402 回 平均 1 秒",
         "resumeStepModel": "3313 回・最後 12/31 21:11・平均 2 秒・最長 39 秒・今日 882 回 平均 2 秒",
         "resumeStepPredict": "700 回・最後 12/31 21:11・平均 2 秒・最長 15 秒・今日 137 回 平均 2 秒",
         "resumeStepStart": "4222 回・最後 12/31 21:11・平均 10 秒・最長 1570 秒・今日 960 回 平均 5 秒",
@@ -33875,15 +33875,15 @@
         "triage_DIRECT": "8 回・最後 12/30 14:54",
         "triage_INFERENCE": "3974 回・最後 12/31 21:12",
         "triage_TOOL": "188 回・最後 12/31 21:05",
-        "verifyCmdQueue": "338 回・最後 12/31 21:55・平均 10 秒・最長 27 秒・今日 338 回 平均 10 秒",
+        "verifyCmdQueue": "341 回・最後 12/31 22:05・平均 10 秒・最長 27 秒・今日 341 回 平均 10 秒",
         "verifyCmdSkipped": "4 回・最後 12/31 19:20",
         "verifyCmdSolo": "22 回・最後 12/31 21:02・平均 195 秒・最長 560 秒・今日 22 回 平均 195 秒",
-        "verifyCmdTime": "338 回・最後 12/31 21:55・平均 1659 秒・最長 6189 秒・今日 338 回 平均 1659 秒",
-        "verifyCopyDiffError_実行用アプリが応答しません_manifest_t": "39 回・最後 12/31 21:53",
-        "verifyCopyTime": "80 回・最後 12/31 21:55・平均 107 秒・最長 249 秒・今日 80 回 平均 107 秒",
+        "verifyCmdTime": "341 回・最後 12/31 22:05・平均 1674 秒・最長 6189 秒・今日 341 回 平均 1674 秒",
+        "verifyCopyDiffError_実行用アプリが応答しません_manifest_t": "42 回・最後 12/31 22:04",
+        "verifyCopyTime": "83 回・最後 12/31 22:05・平均 109 秒・最長 249 秒・今日 83 回 平均 109 秒",
         "verifyDirExists": "9 回・最後 12/30 02:17",
         "verifyEnvNoTrust": "3 回・最後 12/31 20:57",
-        "verifyEnvSkip": "38 回・最後 12/31 21:52・平均 22 秒・最長 68 秒・今日 38 回 平均 22 秒",
+        "verifyEnvSkip": "42 回・最後 12/31 22:05・平均 24 秒・最長 68 秒・今日 42 回 平均 24 秒",
         "verifyEnvTime": "104 回・最後 12/31 20:58・平均 29 秒・最長 180 秒・今日 104 回 平均 29 秒",
         "verifyFailFewer": "3 回・最後 12/30 00:43",
         "verifyFailSameCount": "149 回・最後 12/31 13:49",
@@ -33893,8 +33893,8 @@
         "verifyMissingNudged": "116 回・最後 12/31 21:00",
         "verifyMissingNudgedCmd": "29 回・最後 12/31 21:00",
         "verifyOutputNudged": "48 回・最後 12/31 20:53",
-        "verifyPreTime": "2021 回・最後 12/31 21:55・平均 1184 秒・最長 10706 秒・今日 415 回 平均 1906 秒",
-        "verifyRunTime": "80 回・最後 12/31 21:55・平均 0 秒・最長 2 秒・今日 80 回 平均 0 秒",
+        "verifyPreTime": "2024 回・最後 12/31 22:05・平均 1187 秒・最長 10706 秒・今日 418 回 平均 1916 秒",
+        "verifyRunTime": "83 回・最後 12/31 22:05・平均 0 秒・最長 2 秒・今日 83 回 平均 0 秒",
         "weaknessBriefGiven": "608 回・最後 12/31 21:26",
         "workspaceTidyMoved": "1 回・最後 12/31 18:38",
         "worldBridgeAnswer": "3 回・最後 12/30 03:49",
@@ -34734,12 +34734,40 @@
             "errors": []
         },
         {
+            "id": "auto-a2d021f1",
+            "title": "コマンドラインインターフェースと出力形式追加",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1798722358929,
+            "workspaceKind": "EXECUTOR",
+            "models": "gemini-3.1-flash-lite=73847/7, agnes-3.0-flash=52416/3, gemini-flash-lite-latest=28473/2, nvidia/nemotron-3.5-lightning-30b-a3b=225308/7, nvidia/nemotron-3.5-super-vl-120b-a12b=303361/9",
+            "trace": "← shell（誤り） [ran in the separated executor app: its own sandbox, no network access] exit code: 1 stderr (JSON string): \"Traceback (most recent call last):\\n  File \\\"/data/data/com.androidharness.executor/files/wo〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"self/duplicate_imports.py\\\",\\\"new_string\\\":\\\"import ast⏎import os⏎import re⏎import sys\\\",\\\"old_string\\\":\\\"import ast⏎import os⏎import sys\\\"}\n← edit_file Edited self/duplicate_imports.py (1 replacement) [took 13.5s]\n→ shell {\\\"command\\\":\\\"python3 self/duplicate_imports.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"self/log_schema.py\\nself/analysis_logger.py\\nself/duplicate_imports.py\\nself/generate_interr〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"self/duplicate_imports.py\\\",\\\"new_string\\\":\\\"def check_duplicate_imports(file_path: str) -> bool:⏎    \\\\\\\"\\\\\\\"\\\\\\\"1行に複数の import 文があるか判定する\\\\\\\"\\\\\\\"\\\\\\\"⏎    try:⏎        with open(file_path, \\\\\\\"r\\\\\\\", encoding=\\\\\\\"utf-8\\\\\\\") as f:〔以下は記録係が省略〕\n← edit_file Edited self/duplicate_imports.py (1 replacement) [took 6.3s]\n→ shell {\\\"command\\\":\\\"python3 self/duplicate_imports.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"self/ai/verify_utils.py\" [took 0.2s]\n→ edit_file {\\\"path\\\":\\\"self/duplicate_imports.py\\\",\\\"new_string\\\":\\\"def check_duplicate_imports(file_path: str) -> bool:⏎    \\\\\\\"\\\\\\\"\\\\\\\"1行に複数の import 文があるか判定する\\\\\\\"\\\\\\\"\\\\\\\"⏎    try:⏎        with open(file_path, \\\\\\\"r\\\\\\\", encoding=\\\\\\\"utf-8\\\\\\\") as f:〔以下は記録係が省略〕\n← edit_file Edited self/duplicate_imports.py (1 replacement) [took 6.8s]\n→ shell {\\\"command\\\":\\\"python3 self/duplicate_imports.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"0\" [took 0.2s]\n→ read_file {\\\"path\\\":\\\"self/duplicate_imports.py\\\"}\n← read_file 1\t# 役割: self/ 配下の .py ファイルを再帰的に走査し、同一行に \"import\" が 2 回以上出現するファイル名を検出する 2\t 3\timport ast 4\timport os 5\timport re 6\timport sys 7\t 8\tdef find_python_files(root_dir: str): 9\t    \"\"\"ディレクトリを再帰的に検索して .py ファイル〔以下は記録係が省略〕",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
+            "id": "auto-c2f9d666",
+            "title": "サンドボックス実行スクリプト作成",
+            "state": "進行中",
+            "retryCount": 0,
+            "resumptionAttempts": 1,
+            "updatedAt": 1798722356083,
+            "workspaceKind": "EXECUTOR",
+            "models": "nvidia/nemotron-3.5-super-vl-120b-a12b=558653/20",
+            "trace": "→ edit_file {\\\"path\\\":\\\"scripts/run_sandbox.sh\\\",\\\"old_string\\\":\\\"    TEST_DIR=\\\\\\\"${WORKSPACE_ROOT}\\\\\\\"⏎else⏎    TEST_DIR=\\\\\\\"${SANDBOX_DIR}/repo\\\\\\\"⏎fi\\\",\\\"new_string\\\":\\\"    TEST_DIR=\\\\\\\"${WORKSPACE_ROOT}\\\\\\\"⏎fi⏎if [ -d \\\\\\\"${SANDBOX_DIR}/repo\\\\\\\" ]〔以下は記録係が省略〕\n← edit_file Edited scripts/run_sandbox.sh (1 replacement) [took 4.0s]\n→ shell {\\\"command\\\":\\\"bash /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/scripts/run_sandbox.sh; echo \\\\\\\"exit_code=$?\\\\\\\"\\\",\\\"cwd\\\":\\\"executor://tasks/goal-rsi\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"sandbox_dir=/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/.harness-s〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"ls -la /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/scripts/ /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/tests/ 2>&1; echo '---python test files---'; find /data/data/com.andr〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/scripts/:\\ntotal 263\\n〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"cd /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi && python3 -m pytest -q 2>&1 | head -20; echo \\\\\\\"pytest_exit=$?\\\\\\\"; echo '---unittest---'; python3 -m unittest discover -s . 2>&1 | tail -20; echo \\\\\\〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"/data/user/0/com.androidharness.executor/files/linux/bin/python3: No module named pytest\\npy〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"scripts/run_sandbox.sh\\\"}\n← read_file 1\t#!/usr/bin/env bash 2\t# 3\t# 役割: リポジトリを一時ディレクトリにクローンし、指定ブランチをチェックアウトしてテストを実行し結果を stdout に出力する。 4\t# 5\t# 使い方: bash scripts/run_sandbox.sh [リポジトリ] [ブランチ] 6\t# 例:     bash scripts/run_sandbox.sh owner/rep〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"scripts/run_sandbox.sh\\\",\\\"content\\\":\\\"#!/usr/bin/env bash⏎#⏎# 役割: リポジトリを一時ディレクトリにクローンし、指定ブランチをチェックアウトしてテストを実行し結果を stdout に出力する。⏎#⏎# 使い方: bash scripts/run_sandbox.sh [リポジトリ] [ブランチ]⏎# 例:     bash scripts/run_sandbox.sh owner/repo〔以下は記録係が省略〕\n← write_file Overwrote scripts/run_sandbox.sh (2115 characters, 2691 bytes) [took 4.0s]\n→ shell {\\\"command\\\":\\\"bash /data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/scripts/run_sandbox.sh; echo \\\\\\\"exit_code=$?\\\\\\\"\\\",\\\"cwd\\\":\\\"executor://tasks/goal-rsi\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"sandbox_dir=/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/.harness-s〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"scripts/run_sandbox.sh\\\",\\\"old_string\\\":\\\"    else⏎        # unittest が失敗したか、テストが見つからなかった場合の詳細を出力⏎        UNIT_OUTPUT=\\\\\\\"$(python3 -m unittest discover -s . 2>&1 || true)\\\\\\\"⏎        echo \\\\\\\"${UNIT_OUTPUT}\\\\\\\" | tail -5⏎",
+            "children": [],
+            "verifications": [],
+            "errors": []
+        },
+        {
             "id": "auto-38603464",
             "title": "修正案のdiff出力検証用モジュールの作成",
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798721734507,
+            "updatedAt": 1798722354698,
             "workspaceKind": "EXECUTOR",
             "models": "thinkingmachines/inkling-2-mini=35700/1, nvidia/nemotron-3.5-super-vl-120b-a12b=99496/4",
             "trace": "→ shell {\\\"command\\\":\\\"ls -la && ls self/ 2>/dev/null | head -20\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"total 2051\\ndrwxr-xr-x. 94 u0_a577 u0_a577 118784 Dec 31 21:06 .\\ndrwx------. 30 u0_a577 u0_〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"grep -l \\\\\\\"diff_checker\\\\\\\\|generate_mock_diff\\\\\\\" . --include=\\\\\\\"*.py\\\\\\\" 2>/dev/null | head; echo \\\\\\\"---\\\\\\\"; python3 -c \\\\\\\"import difflib; print('difflib ok')\\\\\\\" 2>&1\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"---\\ndifflib ok\" [took 0.4s]\n→ write_file {\\\"path\\\":\\\"diff_checker.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"修正案のdiff出力をメモリ上で検証するモジュール。⏎⏎ファイルに書き込まずに、対象の元テキストと修正後のテキストを比較し、⏎統一 diff 形式（@@ で始まるヘッダ付き）の差分を生成して返す。⏎不適切な修正が提案されるのを防ぐための検証用ユーティリティ。⏎\\\\\\\"\\\\\\\"\\\\\\\"⏎⏎import difflib⏎⏎⏎def generate_mock_diff(〔以下は記録係が省略〕\n← write_file Created diff_checker.py (746 characters, 1124 bytes) [took 19.4s]\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import diff_checker; print(diff_checker.generate_mock_diff())\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"--- original.py\\n+++ modified.py\\n@@ -1,2 +1,3 @@\\n def add(a, b):\\n\\n+    # 修正案\\n\\n     ret〔以下は記録係が省略〕",
@@ -34753,7 +34781,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 3,
-            "updatedAt": 1798721730558,
+            "updatedAt": 1798722350773,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3-ultra-550b-a55b=34727/3, thinkingmachines/inkling-2-mini=26331/2, nvidia/nemotron-3.5-super-vl-120b-a12b=49157/3, gemma-4-26b-a4b-it=13061/1, gemini-flash-lite-latest=33144/2, gemini-4-helium=63347/3, gemini-3.7-flash=20402/1, gemini-3.1-flash-lite=162783/5, kilo-auto/free=98225/2, nvidia/nemotron-3.5-lightning-30b-a3b=179576/4",
             "trace": "← read_file 1\t#!/usr/bin/env python3 2\t\"\"\" 3\tjson_aggregate.pyのテスト 4\t\"\"\" 5\timport unittest 6\timport os 7\timport sys 8\t 9\tsys.path.insert(0, os.path.join(os.path.dirname(__file__), '..')) 10\t 11\tfrom json_aggregat〔以下は記録係が省略〕\n← read_file 1\t[ 2\t  {\"name\": \"item1\", \"value\": 10, \"category\": \"A\"}, 3\t  {\"name\": \"item2\", \"value\": 20, \"category\": \"B\"}, 4\t  {\"name\": \"item3\", \"value\": 30, \"category\": \"A\"} 5\t] [took 0.0s]\n← read_file 1\t#!/usr/bin/env python3 2\t\"\"\" 3\tJSONファイルを読み込み、指定キーの値を集計して合計を出力する関数 4\t\"\"\" 5\timport json 6\timport sys 7\t 8\t 9\tdef aggregate_json(filepath: str, key: str) -> int: 10\t    \"\"\" 11\t    JSONファイルを開き、各レコードの指定キ〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import json; d=json.load(open('tests/test_data.json')); print(len(d))\\\\\\\" && python3 -m unittest tests/test_json_aggregate.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"3\" stderr (JSON string): \"...\\n-------------------------------------------------------------〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"ls -R tests/⏎python3 -c \\\\\\\"import json; d=json.load(open('tests/test_data.json')); print(len(d))\\\\\\\"⏎python3 -m unittest tests/test_json_aggregate.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"tests/:\\n__init__.py\\n__pycache__\\nfailure_ranking.json\\nfixtures\\ngate_fail_sample.py\\ninte〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"# 完了条件の確認をもう一度だけ実行して、確実に完了を宣言する⏎python3 -c \\\\\\\"import json; d=json.load(open('tests/test_data.json')); print(len(d))\\\\\\\"⏎python3 -m unittest tests/test_json_aggregate.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"3\" stderr (JSON string): \"...\\n-------------------------------------------------------------〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"import json; d=json.load(open('tests/test_data.json')); print(len(d))\\\\\\\" && python3 -m unittest tests/test_json_aggregate.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"3\" stderr (JSON string): \"...\\n-------------------------------------------------------------〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"import json; d=json.load(open('tests/test_data.json')); print(len(d))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"3\" [took 0.4s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest tests/test_json_aggregate.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".",
@@ -34769,7 +34797,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798721729964,
+            "updatedAt": 1798722350136,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=616919/22, nvidia/nemotron-3.5-super-vl-120b-a12b=533136/22",
             "trace": "→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import re⏎template = 'Mixed {a} and \\\\\\\\${b}'⏎pattern = r'\\\\\\\\$\\\\\\\\{(\\\\\\\\w+)\\\\\\\\}|\\\\\\\\{(\\\\\\\\w+)\\\\\\\\}'⏎print('Template:', repr(template))⏎for m in re.finditer(pattern, template):⏎    print(f'  Match: {m.group(0〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Template: 'Mixed {a} and ${b}'\\n  Match: '{a}', G1: None, G2: 'a'\\n  Match: '{b}', G1: None,〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import re⏎template = 'Mixed {a} and \\\\\\\\${b}'⏎pattern1 = r'\\\\\\\\$\\\\\\\\{(\\\\\\\\w+)\\\\\\\\}'⏎pattern2 = r'\\\\\\\\{(\\\\\\\\w+)\\\\\\\\}'⏎print('Template:', repr(template))⏎print('Pattern1 matches:', [m.group(0) for m in re.findit〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Template: 'Mixed {a} and ${b}'\\nPattern1 matches: []\\nPattern2 matches: ['{a}', '{b}']\" [too〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import re⏎template = 'hello \\\\\\\\${b} world'⏎print('Template:', repr(template))⏎for m in re.finditer(r'\\\\\\\\$\\\\\\\\{(\\\\\\\\w+)\\\\\\\\}', template):⏎    print(f'Match: {m.group(0)!r}, G1: {m.group(1)!r}')⏎\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Template: 'hello ${b} world'\" [took 0.3s]\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import re⏎template = 'hello ${b} world'⏎print('Template:', repr(template))⏎for m in re.finditer(r'[\\\\\\\\$]\\\\\\\\{(\\\\\\\\w+)\\\\\\\\}', template):⏎    print(f'Match: {m.group(0)!r}, G1: {m.group(1)!r}')⏎\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Template: 'hello  world'\" [took 0.2s]\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import re⏎template = 'hello ${b} world'⏎print('Template:', repr(template))⏎for m in re.finditer(r'\\\\\\\\{(\\\\\\\\w+)\\\\\\\\}', template):⏎    print(f'Match: {m.group(0)!r}, G1: {m.group(1)!r}')⏎# try without escaping 〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Template: 'hello  world'\" [took 0.3s]\n→ edit_file {\\\"path\\\":\\\"self/pr_template_utils.py\\\",\\\"new_string\\\":\\\"from typing import Dict⏎⏎⏎def render_template(template: str, variables: Dict[str, str]) -> str:⏎    \\\\\\\"\\\\\\\"\\\\\\\"テンプレート文字列中の {placeholder} を変数辞書で置換する。⏎⏎    不明なプレースホルダーはそのまま残し、エラーとしない。⏎〔以下は記録係が省略〕\n← edit_file Edited self/pr_template_utils.py (1 replacement) [took 2.8s]\n→ edit_file {\\\"path\\\":\\\"self/pr_template_utils.py\\\",\\\"new_string\\\":\\\"if __name__ == \\\\\\\"__main__\\\\\\\":⏎    # 動作確認用テスト⏎    test_cases = [⏎        (\\\\\\\"Hello {name}\\\\\\\", {\\\\\\\"name\\\\\\\": \\\\\\\"World\\\\\\\"}, \\\\\\\"Hello World\\\\\\\"),⏎        (\\\\\\\"Branch {branch} has〔以下は記録係が省略〕\n← edit_file Edited self/pr_template_utils.py (1 replacement) [took 2.9s]\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import self.pr_template_utils as u; print(u.render_template('Hello {name}', {'name': 'World'}))\\\\\\\"\\\",\\\"cwd\\\":\\",
@@ -34783,7 +34811,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798721729936,
+            "updatedAt": 1798722350114,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=215921/9, nvidia/nemotron-3.5-super-vl-120b-a12b=305031/13",
             "trace": "← todo_write Task list updated (1/4 completed). [took 0.0s]\n→ read_file {\\\"path\\\":\\\"change_detector.py\\\"}\n← read_file 1\t\"\"\"Function change detector script reading two versions of a function from self/ and outputting added/removed lines.\"\"\" 2\timport difflib 3\t 4\tdef read_function_lines(filepath, func_name): 5\t    \"\"\"R〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"change_detector.py\\\",\\\"old_string\\\":\\\"def main():\\\",\\\"new_string\\\":\\\"def detect_modified_functions(old_text, new_text):⏎    \\\\\\\"\\\\\\\"\\\\\\\"Detect function names that differ between two versions of Python source text.⏎⏎    Parses bo〔以下は記録係が省略〕\n← edit_file Edited change_detector.py (1 replacement) [took 5.3s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"change_detector.py の全行を確認し、検出関数がないことを把握する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"テスト対象として 'detect_modified_functions' 関数を change_detector.py に実装する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"complete〔以下は記録係が省略〕\n← todo_write Task list updated (2/4 completed). [took 0.0s]\n→ write_file {\\\"path\\\":\\\"tests/test_function_change_detector.py\\\",\\\"content\\\":\\\"\\\\\\\"\\\\\\\"\\\\\\\"合成 diff に含まれる修正された関数名を検出するユニットテスト\\\\\\\"\\\\\\\"\\\\\\\"⏎import unittest⏎from change_detector import detect_modified_functions⏎⏎⏎class TestFunctionChangeDetector(unittest.T〔以下は記録係が省略〕\n← write_file Created tests/test_function_change_detector.py (1633 characters, 1687 bytes) [took 3.8s]\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"change_detector.py の全行を確認し、検出関数がないことを把握する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"テスト対象として 'detect_modified_functions' 関数を change_detector.py に実装する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"complete〔以下は記録係が省略〕\n← todo_write Task list updated (3/4 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest tests/test_function_change_detector.py\\\",\\\"access\\\":\\\"auto\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \"....\\n----------------------------------------------------------------------\\nRan 4 tests in〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"change_detector.py の全行を確認し、検出関数がないことを把握する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}, {\\\\\\\"content\\\\\\\": \\\\\\\"テスト対象として 'detect_modified_functions' 関数を change_detector.py に実装する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"complete〔以下は記録係が省略〕\n← todo_write Task list updated (4/4 completed). [took 0.0s]",
@@ -34797,24 +34825,10 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798721728183,
+            "updatedAt": 1798722348391,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=431947/15, thinkingmachines/inkling-2-mini=105112/4, nvidia/nemotron-3.5-super-vl-120b-a12b=128848/5",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Matches: []\" [took 0.4s]\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"⏎import re⏎source = '''class Person:⏎    def __init__(self, name: str):⏎        self.name = name'''⏎SYNC_FUNCTION_PATTERN = re.compile(r'^[ \\\\\\\\t]*def\\\\\\\\s+(\\\\\\\\w+)\\\\\\\\s*\\\\\\\\(([^)]*)\\\\\\\\)', re.MULTILINE)⏎matche〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"Matches: [('__init__', 'self, name: str')]\" [took 0.3s]\n→ multi_edit {\\\"edits\\\":[{\\\"new_string\\\":\\\"SYNC_FUNCTION_PATTERN = re.compile(r'^[ \\\\\\\\t]*def\\\\\\\\s+(\\\\\\\\w+)\\\\\\\\s*\\\\\\\\(([^)]*)\\\\\\\\)', re.MULTILINE)⏎⏎ASYNC_FUNCTION_PATTERN = re.compile(r'^[ \\\\\\\\t]*async\\\\\\\\s+def\\\\\\\\s+(\\\\\\\\w+)\\\\\\\\s*\\\\\\\\(([^)]*)\\\\\\\\)', re.〔以下は記録係が省略〕\n← multi_edit（誤り） edits[0]: old_string not found (exact or whitespace-tolerant). Re-read the file and retry with the current contents. (in extract_signature_test.py) [took 6.0s]\n→ read_file {\\\"limit\\\":80,\\\"path\\\":\\\"extract_signature_test.py\\\"}\n← read_file 1\t# 関数シグネチャ抽出用正規表現パターン検証テスト 2\t# このファイルはPythonファイルからdef文を抽出する正規表現パターンを検証します 3\t 4\timport re 5\timport sys 6\timport os 7\timport tempfile 8\t 9\t# --- 正規表現パターン定義 --- 10\t 11\t# 関数定義パターン（asyncもサポート） 12\t# グループ: 〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"extract_signature_test.py\\\",\\\"offset\\\":80}\n← read_file 80\t    \"\"\"シンプルな関数のテスト\"\"\" 81\t    source = \"def add(a, b):\\n    return a + b\" 82\t    # 同期関数パターンでテスト 83\t    matches = SYNC_FUNCTION_PATTERN.findall(source) 84\t    assert len(matches) == 1, f\"Expected 1 m〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"extract_signature_test.py\\\",\\\"old_string\\\":\\\"# 関数定義パターン（asyncもサポート）⏎# グループ: 1=関数名, 2=引数全体⏎# MULTILINEモードで^が各行の開始にマッチするようにする⏎FUNCTION_PATTERN = re.compile(⏎    r\\\\\\\"^(?:async\\\\\\\\s+)?def\\\\\\\\s+(\\\\\\\\w+)\\\\\\\\s*\\\\\\\\(([^)]*)\\\\\\\\)\\\\\\\",⏎ 〔以下は記録係が省略〕\n← edit_file Edited extract_signature_test.py (1 replacement) [took 12.6s]\n→ shell {\\\"command\\\":\\\"python3 extract_signature_test.py\\\",\\\"cwd\\\":\\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"関数シグネチャ抽出正規表現パターン検証テスト\\n==================================================\\n  OK: simple fun〔以下は記録係が省略〕\n→ file_info {\\\"path\\\":\\\"extract_signature_test.py\\\"}\n← file_info path: extract_signature_test.py type: file size_bytes: 7283 is_empty: false line_count: 193 trailing_newline: pr",
-            "children": [],
-            "verifications": [],
-            "errors": []
-        },
-        {
-            "id": "auto-9b834aca",
-            "title": "サンドボックス初期化パラメータ検証スクリプト",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1798721726318,
-            "workspaceKind": "EXECUTOR",
-            "models": "nvidia/nemotron-3.5-lightning-30b-a3b=495488/20",
-            "trace": "← list_dir logs/ test_env/ tmp_repo/ work/ [took 0.2s]\n→ list_dir {\\\"path\\\": \\\"sandbox_env\\\"}\n← list_dir bin/ include/ lib/ lib64/ .gitignore pyvenv.cfg [took 0.1s]\n→ read_file {\\\"path\\\": \\\"self/sandbox_validator.py\\\"}\n← read_file 1\t# sandbox validator 2\t\"\"\"Validates sandbox directory configuration before creation. 3\t 4\tChecks that required subdirectories and config files are properly 5\tspecified in the given path. 6\t\"\"\" 7\t 8\ti〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\": \\\"self/sandbox_validator.py\\\", \\\"old_string\\\": \\\"def validate_config(config):⏎    \\\\\\\"\\\\\\\"\\\\\\\"Validate sandbox directory configuration.⏎⏎    Args:⏎        config: dict with 'path' key pointing to the sandbox directory.⏎⏎    Retur〔以下は記録係が省略〕\n← edit_file Edited self/sandbox_validator.py (1 replacement) [took 24.7s]\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"import self.sandbox_validator as v; print(v.validate_config({'path': '.'}))\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"True\" [took 0.3s]\n→ file_info {\\\"path\\\": \\\"self/sandbox_validator.py\\\"}\n← file_info path: self/sandbox_validator.py type: file size_bytes: 870 is_empty: false line_count: 34 trailing_newline: present [took 0.3s]\n→ read_file {\\\"path\\\": \\\"self/sandbox_validator.py\\\"}\n← read_file 1\t# sandbox validator 2\t\"\"\"Validates sandbox directory configuration before creation. 3\t 4\tChecks that required subdirectories and config files are properly 5\tspecified in the given path. 6\t\"\"\" 7\t 8\ti〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"import self.sandbox_validator as v; print(v.validate_config({'path': '.'}))\\\\\\\"\\\", \\\"cwd\\\": \\\".\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"True\" [took 0.3s]",
             "children": [],
             "verifications": [],
             "errors": []
@@ -34825,7 +34839,7 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 1,
-            "updatedAt": 1798721726275,
+            "updatedAt": 1798722346469,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3.5-lightning-30b-a3b=192900/8, thinkingmachines/inkling-2-mini=52729/2, nvidia/nemotron-3.5-super-vl-120b-a12b=162969/7",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"81:# 新しいブランチ名を生成してユニークにする\\n86:echo \\\"希望するブランチ名: $desired_name\\n87:echo \\\"ユニークなブランチ名: $unique〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"sed -i 's/^echo \\\\\\\"希望するブランチ名: $desired_name$/echo \\\\\\\"desired: $desired_name\\\\\\\"/' git_branch_test.sh⏎sed -i 's/^echo \\\\\\\"ユニークなブランチ名: $unique_name$/echo \\\\\\\"unique: $unique_name\\\\\\\"/' git_branch_test.sh⏎grep -n 'desired\\\\\\\\|〔以下は記録係が省略〕\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"46:make_unique_name() {\\n47:    local desired_name=\\\"$1\\\"\\n49:    local name=\\\"$desired_name〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"bash git_branch_test.sh; echo \\\\\\\"exit=$?\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"現在のブランチ: main\\ndesired: feature/goal-rsi-branch-test-automation\\nunique: feature/goal-rsi-br〔以下は記録係が省略〕\n→ read_file {\\\"path\\\":\\\"git_branch_test.sh\\\",\\\"offset\\\":95,\\\"limit\\\":30}\n← read_file 95\t    if [ $? -ne 0 ]; then 96\t        echo \"NG: ブランチの作成に失敗しました\" 97\t        exit 1 98\t    fi 99\tfi 100\t 101\t# --- 作業エリア（プレースホルダー）--- 102\t# ここに実際の作業コードを入れても良いし、 103\t# このままではみだし防止のためダミーファイルを触るだけにとどめる。 〔以下は記録係が省略〕\n→ edit_file {\\\"path\\\":\\\"git_branch_test.sh\\\",\\\"old_string\\\":\\\"echo \\\\\\\"作業中のダミーファイルを作成します...\\\\\\\"⏎touch \\\\\\\"work_dummy_${unique_name}.txt\\\\\\\"⏎echo \\\\\\\"作業ダミー完了\\\\\\\"\\\",\\\"new_string\\\":\\\"echo \\\\\\\"作業中のダミーファイルを作成します...\\\\\\\"⏎safe_name=\\\\\\\"${unique_name//\\\\\\\\//_}\\〔以下は記録係が省略〕\n← edit_file Edited git_branch_test.sh (1 replacement) [took 19.8s]\n→ shell {\\\"command\\\":\\\"bash git_branch_test.sh; echo \\\\\\\"exit=$?\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"現在のブランチ: feature/goal-rsi-branch-test-automation\\ndesired: feature/goal-rsi-branch-test-auto〔以下は記録係が省略〕\n→ file_info {\\\"path\\\":\\\"git_branch_test.sh\\\"}\n← file_info path: git_branch_test.sh type: file size_bytes: 4342 is_empty: false line_count: 122 trailing_newline: present [took 0.1s]\n→ todo_write {\\\"todos\\\":\\\"[⏎  {\\\\\\\"content\\\\\\\": \\\\\\\"Git ブランチ作成と自動削除のテストスクリプト git_branch_test.sh を作成する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"},⏎  {\\\\\\\"content\\\\\\\": \\\\\\\"bash git_branch_test.sh を実行し SUCCESS を確認する\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}⏎]\\\"〔以下は記録係が省略〕\n← todo_write Task list updated (2/2 completed). [took 0.0s]",
@@ -34834,41 +34848,12 @@
             "errors": []
         },
         {
-            "id": "auto-cd3a1621",
-            "title": "Git ブランチ管理用マーカーの仕様策定",
-            "state": "進行中",
-            "retryCount": 0,
-            "resumptionAttempts": 1,
-            "updatedAt": 1798721726246,
-            "workspaceKind": "EXECUTOR",
-            "models": "gemini-3.1-flash-lite-preview=50701/4, nvidia/nemotron-3.5-lightning-30b-a3b=82747/3",
-            "trace": "→ list_dir {\\\"path\\\":\\\".\\\"}\n← list_dir .ai/ .data/ .git/ .github/ .harness/ .harness-probe/ .harness-scratch/ __pycache__/ ai/ ai_data/ analysis/ app/ arch/ backup/ bench/ benchmarks/ bin/ checker_report_work/ checklist/ checks/ classified〔以下は記録係が省略〕\n→ write_file {\\\"path\\\":\\\"self/git_branch_markers.json\\\",\\\"content\\\":\\\"[⏎  {⏎    \\\\\\\"branch_name\\\\\\\": \\\\\\\"feature/ui-update\\\\\\\",⏎    \\\\\\\"commit_id\\\\\\\": \\\\\\\"a1b2c3d\\\\\\\",⏎    \\\\\\\"files\\\\\\\": [\\\\\\\"app/ui/main.py\\\\\\\"],⏎    \\\\\\\"description\\\\\\\": \\\\\\\"Updated mai〔以下は記録係が省略〕\n← write_file Created self/git_branch_markers.json (1480 characters, 1480 bytes) [took 7.9s]\n→ shell {\\\"command\\\":\\\"python3 -c \\\\\\\"import json; print(len(json.load(open('self/git_branch_markers.json'))))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"10\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 -c \\\\\\\"import json; print(len(json.load(open('self/git_branch_markers.json'))))\\\\\\\"\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"10\" [took 0.4s]\n→ file_info {\\\"path\\\": \\\"self/git_branch_markers.json\\\"}\n← file_info path: self/git_branch_markers.json type: file size_bytes: 1480 is_empty: false line_count: 62 trailing_newline: present [took 0.1s]",
-            "children": [],
-            "verifications": [],
-            "errors": [
-                {
-                    "at": 1798716674290,
-                    "stage": "実行",
-                    "class": "TASK_FAILED",
-                    "exitCode": null,
-                    "message": "タスク「Git ブランチ管理用マーカーの仕様策定」: 返答の繰り返しで打ち切り: output_loop_aborted"
-                },
-                {
-                    "at": 1798716674252,
-                    "stage": "ターン処理",
-                    "class": "OUTPUT_LOOP",
-                    "exitCode": null,
-                    "message": "output_loop_aborted（runaway-line x6: \"role\": \"git_branch_markers\",）: AI返答4(ツール付4) ツール結果3(エラー1) ターン1"
-                }
-            ]
-        },
-        {
             "id": "auto-2cc8d67f",
             "title": "CSV集計関数の再学習とテストコード作成",
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798721725785,
+            "updatedAt": 1798722345975,
             "workspaceKind": "EXECUTOR",
             "models": "gemini-3.1-flash-lite=70848/6, gemma-4-31b-it=14247/1, nvidia/nemotron-3.5-lightning-30b-a3b=128848/6, gemma-4-26b-a4b-it=15666/1, nvidia/nemotron-3.5-super-vl-120b-a12b=61046/2",
             "trace": "← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ shell {\\\"command\\\":\\\"python3 -m unittest csv_sum_test.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".............\\n----------------------------------------------------------------------\\nRan 1〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"CSV集計関数とテストコードの検証\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ list_dir {\\\"path\\\":\\\".\\\"}\n← list_dir .ai/ .data/ .git/ .github/ .harness/ .harness-probe/ .harness-scratch/ __pycache__/ ai/ ai_data/ analysis/ app/ arch/ backup/ bench/ benchmarks/ bin/ checker_report_work/ checklist/ checks/ classified〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 -m unittest csv_sum_test.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".............\\n----------------------------------------------------------------------\\nRan 1〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\": \\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"CSV集計関数とテストコードの検証\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]\n→ shell {\\\"command\\\": \\\"python3 -m unittest csv_sum_test.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stderr (JSON string): \".............\\n----------------------------------------------------------------------\\nRan 1〔以下は記録係が省略〕\n→ todo_write {\\\"todos\\\":\\\"[{\\\\\\\"content\\\\\\\": \\\\\\\"CSV集計関数とテストコードの検証\\\\\\\", \\\\\\\"status\\\\\\\": \\\\\\\"completed\\\\\\\"}]\\\"}\n← todo_write Task list updated (1/1 completed). [took 0.0s]",
@@ -34904,14 +34889,13 @@
             "state": "進行中",
             "retryCount": 0,
             "resumptionAttempts": 2,
-            "updatedAt": 1798721723156,
+            "updatedAt": 1798722343320,
             "workspaceKind": "EXECUTOR",
             "models": "nvidia/nemotron-3-ultra-550b-a55b=45162/4, gemma-4-26b-a4b-it=10619/1, thinkingmachines/inkling-2-mini=48406/3, nvidia/nemotron-3.5-super-vl-120b-a12b=51938/4, gemini-flash-lite-latest=203274/13, nvidia/nemotron-3.5-lightning-30b-a3b=123668/4, kilo-auto/free=153642/4",
             "trace": "← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"EXCEPTION: 0\\nVERIFICATION_FAILED: 0\\nTASK_FAILED: 0\" [took 0.4s]\n→ read_file {\\\"path\\\":\\\"scripts/count_failures.py\\\"}\n← read_file 1\t#!/usr/bin/env python3 2\t\"\"\" 3\tログファイルから EXCEPTION、VERIFICATION_FAILED、TASK_FAILED の出現回数を数えるスクリプト 4\t\"\"\" 5\timport sys 6\tfrom pathlib import Path 7\t 8\tLOG_FILE = Path(\"self/logs/token_usage.log\") 9\t 10〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 scripts/count_failures.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"EXCEPTION: 0\\nVERIFICATION_FAILED: 0\\nTASK_FAILED: 0\" [took 0.2s]\n→ shell {\\\"command\\\": \\\"python3 scripts/count_failures.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"EXCEPTION: 0\\nVERIFICATION_FAILED: 0\\nTASK_FAILED: 0\" stderr (JSON string): \"ログファイルが見つかりません:〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 scripts/count_failures.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"EXCEPTION: 0\\nVERIFICATION_FAILED: 0\\nTASK_FAILED: 0\" stderr (JSON string): \"ログファイルが見つかりません:〔以下は記録係が省略〕\n→ shell {\\\"command\\\":\\\"python3 scripts/count_failures.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"EXCEPTION: 0\\nVERIFICATION_FAILED: 0\\nTASK_FAILED: 0\" stderr (JSON string): \"ログファイルが見つかりません:〔以下は記録係が省略〕\n→ shell {\\\"command\\\": \\\"python3 scripts/count_failures.py\\\"}\n← shell [ran in the separated executor app: its own sandbox, no network access] exit code: 0 stdout (JSON string): \"EXCEPTION: 0\\nVERIFICATION_FAILED: 0\\nTASK_FAILED: 0\" stderr (JSON string): \"ログファイルが見つかりません:〔以下は記録係が省略〕\n→ read_file {\\\"path\\\": \\\"scripts/count_failures.py\\\"}\n← read_file 1\t#!/usr/bin/env python3 2\t\"\"\" 3\tログファイルから EXCEPTION、VERIFICATION_FAILED、TASK_FAILED の出現回数を数えるスクリプト 4\t\"\"\" 5\timport sys 6\tfrom pathlib import Path 7\t 8\tLOG_FILE = Path(\"self/logs/token_usage.log\") 9\t 10〔以下は記録係が省略〕",
             "children": [],
             "verifications": [
-                "command=python3 scripts/count_failures.py\nok=true\n[確認用アプリで、作業場所の写し（1131 ファイル）に対して実行]\n（32MB を超える・通常のファイルでない・一時のため写さなかったもの: .harness-scratch/, __pycache__/, ai/__pycache__/, ai/auto_merge/__pycache__/, ai/safety/__pycache__/）\nexit code: 0\nstdout: EXCEPTION: 0\nVERIFICATION_FAILED: 0\nTASK_FAILED: 0\nstderr: ログファイルが見つかりません: self/logs/token_usage.log",
-                "command=python3 scripts/count_failures.py\nok=true\n[確認用アプリで、作業場所の写し（1079 ファイル）に対して実行]\n（32MB を超える・通常のファイルでない・一時のため写さなかったもの: .harness-scratch/, __pycache__/, ai/__pycache__/, ai/auto_merge/__pycache__/, data/__pycache__/）\nexit code: 0\nstdout: EXCEPTION: 0\nVERIFICATION_FAILED: 0\nTASK_FAILED: 0\nstderr: ログファイルが見つかりません: self/logs/token_usage.log"
+                "command=python3 scripts/count_failures.py\nok=true\n[確認用アプリで、作業場所の写し（1131 ファイル）に対して実行]\n（32MB を超える・通常のファイルでない・一時のため写さなかったもの: .harness-scratch/, __pycache__/, ai/__pycache__/, ai/auto_merge/__pycache__/, ai/safety/__pycache__/）\nexit code: 0\nstdout: EXCEPTION: 0\nVERIFICATION_FAILED: 0\nTASK_FAILED: 0\nstderr: ログファイルが見つかりません: self/logs/token_usage.log"
             ],
             "errors": []
         },
