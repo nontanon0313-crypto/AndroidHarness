@@ -8,5 +8,6 @@ class LeanModeToolsTest {
     @Test
     fun leanModeOffersTheToolNamedInTheTruncationNotice() {
         assertTrue("read_tool_output" in LeanMode.CORE_TOOLS)
+        assertTrue("calc" in LeanMode.CORE_TOOLS)
     }
 }

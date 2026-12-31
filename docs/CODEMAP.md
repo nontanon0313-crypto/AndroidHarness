@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 852 個・計 185296 行・800 行超 30 個
+ファイル 852 個・計 185299 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -40,7 +40,7 @@
 | app/src/main/java/com/androidharness/app/agent/HistoryCompactor.kt | 168 | A bounded transcript, rather than a replay of tool calls from other providers. */ | object HistoryCompactor |
 | app/src/main/java/com/androidharness/app/agent/InterruptionClassifier.kt | 90 | 中断理由の判定。 | fun classifyInterruptionText, class InterruptionReason |
 | app/src/main/java/com/androidharness/app/agent/KeepaliveTracker.kt | 31 | Background services share the wake lease without advertising an active task. */ | class KeepaliveTracker |
-| app/src/main/java/com/androidharness/app/agent/LeanMode.kt | 55 | 軽量モード（12/15 利用者の決定：無料枠のモデルも使えるようにする）。 | object LeanMode |
+| app/src/main/java/com/androidharness/app/agent/LeanMode.kt | 58 | 軽量モード（12/15 利用者の決定：無料枠のモデルも使えるようにする）。 | object LeanMode |
 | app/src/main/java/com/androidharness/app/agent/LiveCode.kt | 242 | Exact provider total for the response, including reasoning and other output; never per-file. */ | class CodeDraftStage, class LiveCodeFile, class LiveCodeLine, class LiveCodeDraft, object LiveCodePreview, class LiveCodeTracker |
 | app/src/main/java/com/androidharness/app/agent/LiveMode.kt | 153 | One spoken exchange: what the user said and what the assistant answered. */ | class LiveExchange, object LiveMode, object LiveTranscript |
 | app/src/main/java/com/androidharness/app/agent/LoopStopSummary.kt | 71 | 出力ループで停止したときの状況を、会話の中身を含めずに要約する（B-1 の計測用）。 | object LoopStopSummary |

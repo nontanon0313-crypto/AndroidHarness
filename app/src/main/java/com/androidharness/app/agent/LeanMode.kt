@@ -26,6 +26,9 @@ object LeanMode {
         // 12/24 定期点検：shell の出力が 8000 文字を超えると頭と尻だけを渡し「read_tool_output で絞って読む」と案内するが、
         // 軽量モード（作業のモデルのほぼ全部）にはこの道具を渡しておらず、絞った 13 回で 1 回も使えなかった。
         "read_tool_output",
+        // 12/31 定期点検：計算の道具（CalcTool）を 06:10 に追加の道具で渡したが、軽量モードには渡しておらず、
+        // 入って 4 時間で calcTool 0 回・python での計算は増え続けた（shellCalc 517 回）。説明は短いので軽量モードにも渡す。
+        "calc",
     )
 
     private const val PREFS = "lean_mode"

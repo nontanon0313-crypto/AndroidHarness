@@ -7,7 +7,7 @@ files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/jav
 docs: [README.md, docs/autonomy/PROJECT_STATE.md]
 related: [goal, architecture, tasks, guardrails, evaluation]
 features:
-  - 作業に計算の道具 calc を渡す（CalcTool。十進数・丸めの桁と方法を明示・ゼロ除算と単位の不一致は誤り）。安全の仕組みのファイルに触れない追加の道具として HarnessApp で登録する | 実装済み | 12/31 05:52。端末確認待ち
+  - 作業に計算の道具 calc を渡す（CalcTool。十進数・丸めの桁と方法を明示・ゼロ除算と単位の不一致は誤り）。安全の仕組みのファイルに触れない追加の道具として HarnessApp で登録し、軽量モードのモデル（作業のほぼ全部）にも渡す（LeanMode.CORE_TOOLS） | 実装済み | 12/31 10:40。端末確認待ち
   - 15 分ごとの見回り（Housekeeping）は、1 日の上限の戻りより長く休ませたモデルを 1 日 1 回・1 回に 3 個まで試し直し、使えたら休みを解く | 実装済み | 12/31 ModelScout.recheckBenched（詳しくは models のページ）
   - 判定用アプリ（本体）と、作業を実行する分離されたアプリ（実行用 3 つ・確認用 1 つ）の構成 | 検証済み | 端末で毎日動作
   - 作業を自分で見つけ、実行し、確認し、記録する繰り返し | 検証済み | 12/19〜 端末で連続稼働
