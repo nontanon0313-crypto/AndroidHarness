@@ -356,6 +356,13 @@ const PAUSE_JA=[[/Token limit/i,'トークンの上限（1 回 120 万）に達�
   [/output limit while reasoning/i,'考えている途中で出力の上限に達した'],[/Stream repetition/i,'同じ文を繰り返した'],[/Time limit/i,'1 回の時間の上限に達した'],
   [/stopped after reasoning/i,'考えただけで答えを出さずに止まった'],[/429|rate limit|quota/i,'利用制限'],[/connection abort|connection reset|unexpected end/i,'通信が切れた']];
 function pauseJa(r){for(const [re,ja] of PAUSE_JA)if(re.test(r))return ja;return r.slice(0,40)}
+/* 01/01 知識の誤適用：使った回のうち作業が合格しなかった割合（端末の knowledgeProfile.misapply）。 */
+function kmis(d){const m=((d.knowledgeProfile||{}).misapply);const ja={ACTIVE:'使う',SUSPECT:'疑わしい',RETIRED:'やめた',GUESS:'推測',PROCEDURE:'手順',CALCULATION:'計算',DEFINITION:'定義',OTHER:'その他'};
+  if(!m)return '<div class="lab" style="margin-top:12px"><b>知識の誤適用</b> <span class="small">新しい版が入ると出ます</span></div>';
+  const r=(k,x)=>`<div class="small">${esc(k)}：${x.rate}%（${x.missed}/${x.uses} 回）</div>`;
+  return `<div class="lab" style="margin-top:12px"><b>知識の誤適用（使った回のうち合格しなかった割合）</b> <span class="small">全体 ${m.all.rate}%</span></div>`+
+    Object.entries(m.byStatus||{}).map(([k,x])=>r(ja[k]||k,x)).join('')+
+    '<div class="small" style="margin-top:4px">使う知識の形別</div>'+Object.entries(m.activeByShape||{}).map(([k,x])=>r(ja[k]||k,x)).join('')}
 async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){return}
   const w=((d.evaluation||{}).windows||{})['24h']||{},vf=((w.outcome||{}).verifyFailKinds)||[],pr=((w.retries||{}).pauseReasons)||[];
   const agg={};pr.forEach(x=>{const k=pauseJa(x.reason);agg[k]=agg[k]||{n:0,min:0,raw:x.reason};agg[k].n+=x.runs;agg[k].min+=x.minutes});
@@ -374,7 +381,7 @@ async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='
     (vfI.length?vfI.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${bar(x.count)}</div></div>`).join(''):'<p class="small">なし</p>')+
     `<div class="lab" style="margin-top:12px"><b>作業の途中のコマンド失敗</b> <span class="small">${mr!=null?mr+' 作業（初回合格に数えない）':'新しい版が入ると出ます'}</span></div>`+
     `<div class="lab" style="margin-top:12px"><b>途中で止まった</b> <span class="small">計 ${pt} 回</span></div>`+
-    pl.map(([k,v])=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(k)} <b>${v.n}</b> 回 <span class="small">（${v.min} 分）</span>${cause(v.raw)}${bar(v.n)}</div></div>`).join('')}
+    pl.map(([k,v])=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(k)} <b>${v.n}</b> 回 <span class="small">（${v.min} 分）</span>${cause(v.raw)}${bar(v.n)}</div></div>`).join('')+kmis(d)}
 /* 12/27 利用者「私が確認しないと気が付かない作りは構造的に問題」：scripts/anomalies.py の検知結果（しきい値は scripts/anomaly_rules.json）。 */
 function loadAnom(){fetch('wiki/anomalies.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(a=>{const col={'急ぎ':'#d93025','効率':'#e0a200','表示':'#2f6fe4'};const t=s=>(s||'').replace('T',' ').slice(5,16);
   const L=a.alerts||[];const head=`<p class="small">検知 ${t(a.checkedAt)}・端末の記録 ${t(a.dataAt)}・規則 ${a.rules} 件。毎時の点検が急ぎ→効率→表示の順に直します。</p>`;
