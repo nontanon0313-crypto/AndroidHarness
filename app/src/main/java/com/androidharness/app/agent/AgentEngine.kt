@@ -534,6 +534,10 @@ class AgentEngine(
             .effectiveImageFrequency(conversation.imageFrequency, chatImageFrequency) == com.androidharness.app.data.ImageFrequency.ALWAYS
         val firstChatAnswer = history.count { it.role == Role.USER } <= 1
         var roundsWithoutTodoUpdate = 0
+        // 12/31 利用者「極限までコンテキストを圧縮し、効率化すること」：自動の作業の半分（ContextCompiler.inGroup）で、送る履歴だけを縮める。
+        val ctxTaskId = if (conversation.isChat) null else runCatching {
+            workTimelineRepository.getWorkTaskBySessionId(sessionId)?.takeIf { it.phase != null }?.id }.getOrNull()
+        val ctxCompile = ctxTaskId != null && ContextCompiler.enabled && ContextCompiler.inGroup(ctxTaskId)
         /** 連続した無進捗ラウンド数（同一ツール同一引数で新規結果が得られなかった回数）。 */
         var noProgressRounds = 0
         /** 前回ラウンドで実行したツール呼び出しのシグネチャ（名前＋正規化引数）。 */
@@ -962,11 +966,19 @@ class AgentEngine(
                 else if (localChat) maxOf(userStall, 600_000) else userStall
             val firstOutputWindow = StreamRetrier.firstOutputWindow(stallWindow, requestOptions, config)
 
+            // 12/31：送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。
+            val sendHistory: List<ChatMessage> = if (!ctxCompile) working else ContextCompiler.compile(working).let { c ->
+                com.androidharness.app.automation.FeatureUsage.time("ctxBeforeTok", (c.beforeChars / 4).toLong())
+                com.androidharness.app.automation.FeatureUsage.time("ctxAfterTok", (c.afterChars / 4).toLong())
+                c.messages
+            }
+            if (ctxTaskId != null && !ctxCompile) com.androidharness.app.automation.FeatureUsage.time("ctxFullTok", (ContextCompiler.chars(working) / 4).toLong())
+
             // One request with its retries; the image fallback below sends it again.
             suspend fun requestRound(allowRetries: Boolean) = StreamRetrier.run(
                 streamFor = {
                     publishSide()
-                    provider.streamChat(config, apiKey, requestSystemPrompt, working, tools, requestOptions)
+                    provider.streamChat(config, apiKey, requestSystemPrompt, sendHistory, tools, requestOptions)
                 },
                 onAttemptStart = {
                     codeTracker.clear()
@@ -1894,9 +1906,11 @@ class AgentEngine(
     private val BACKGROUND_DENIED = setOf("ask_user", "request_user_decision")
 
     /** この会話が、自動で動く作業タスク（phase を持つ）の会話か。 */
-    private suspend fun isBackgroundWorkSession(sessionId: String): Boolean = runCatching {
+    // 12/31 利用者「処理落ちしてる？」：毎手、全部の作業を DB から読み込んで調べていた。セッションごとに覚える。
+    private val backgroundSessions = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    private suspend fun isBackgroundWorkSession(sessionId: String): Boolean = backgroundSessions[sessionId] ?: runCatching {
         workTimelineRepository.isBackgroundTaskSession(sessionId)
-    }.getOrDefault(false)
+    }.getOrDefault(false).also { if (backgroundSessions.size > 500) backgroundSessions.clear(); backgroundSessions[sessionId] = it }
 
     private suspend fun roundRequest(
         runRegistry: ToolRegistry,

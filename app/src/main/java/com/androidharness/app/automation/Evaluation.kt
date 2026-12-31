@@ -471,6 +471,14 @@ object Evaluation {
         val recurring = causes.values.count { v -> v.mapNotNull { it.taskId }.toSet().size > 1 }
         put("sameFailureRecurrence", rate(recurring, causes.size))
         put("contributionNote", "記憶が判断に効いたかは直接は確かめられないため、対照群との差で推定する")
+        // 12/31：送る履歴を縮めた作業（ContextCompiler.inGroup）と縮めない作業の比べ（入れた版以降の経験だけ）。
+        val since = 1_798_711_200_000L
+        val cx = ex.filter { it.createdAt >= since }
+        val (cIn, cOut) = cx.partition { com.androidharness.app.agent.ContextCompiler.inGroup(it.taskId) }
+        put("firstPassCompiled", rate(cIn.count(::firstPass), cIn.size, "実測"))
+        put("firstPassUncompiled", rate(cOut.count(::firstPass), cOut.size, "実測"))
+        put("tokensPerOkCompiled", cIn.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
+        put("tokensPerOkUncompiled", cOut.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
     }
 
     fun prediction(ps: List<PredictionEntity>) = buildJsonObject {

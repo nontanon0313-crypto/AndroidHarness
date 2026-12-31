@@ -1,0 +1,94 @@
+// 役割：モデルへ送る履歴だけを、今の手に要るものへ縮める（原本の履歴は変えない）。決まった規則だけで行い、モデルは使わない。
+package com.androidharness.app.agent
+
+import com.androidharness.app.core.ChatMessage
+import com.androidharness.app.core.Role
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+
+/**
+ * 12/31 利用者「エージェントは行動も全て 1 動作 1 動作、最初から読み直してるの？」「やることを決める→やることのみのリスト化→実行する。
+ * コンテキストを実行内容のみに圧縮できる」「極限までコンテキストを圧縮し、効率化すること」（参考：コンテキスト極限圧縮機構）。
+ *
+ * モデルの窓口は前の手を覚えていないので、1 手ごとに履歴を全部送り直す。成功 1 件 518k トークン（12/31）。ここでは送る写しだけを縮める：
+ * - 守るもの：利用者・作業の指示（user の発言）は全部。直近 [keepRounds] 手のやり取りは全部（今の項目の作業に要る）。
+ * - 同じ道具を同じ引数で後でもう一度呼んだ古い結果（同じファイルを読み直した等）は、後の結果が最新なので 1 行にする（最新の状態を優先・重複を送らない）。
+ * - それより古い手の道具の結果は、先頭だけの 1 行の要約にする（誤りの結果は少し長く残す）。全文は原本に残り、要れば同じ道具でもう一度取れる。
+ * - 古い手のモデルの文章は短くし、道具の呼び出しの長い引数（書いたファイルの中身など）は「n 文字・省略」にする（呼んだ事実と対象は残す）。
+ * - 古い手の考え（thinking）は送らない。
+ * 道具の呼び出しと結果の組は崩さない（提供元が組を確かめるため）。
+ */
+object ContextCompiler {
+    const val VERSION = 1
+    /** 切る口（悪くなったら false にして元の送り方へ戻す）。 */
+    @Volatile var enabled = true
+    private val json = Json { ignoreUnknownKeys = true }
+
+    data class Result(val messages: List<ChatMessage>, val beforeChars: Int, val afterChars: Int, val shrunk: Int)
+
+    /** 作業の半分だけに入れて、残り半分と比べる（知識の対照群 hash%4 とは別の桁を使う）。 */
+    fun inGroup(taskId: String): Boolean = (taskId.hashCode() ushr 3) and 1 == 1
+
+    fun chars(ms: List<ChatMessage>) = ms.sumOf { it.text.length + it.thinking.length + it.toolCalls.sumOf { c -> c.argumentsJson.length } }
+
+    fun compile(history: List<ChatMessage>, keepRounds: Int = 3): Result {
+        val before = chars(history)
+        // 手の境目：道具を呼んだ assistant の発言の位置
+        val roundStarts = history.indices.filter { history[it].role == Role.ASSISTANT && history[it].toolCalls.isNotEmpty() }
+        val cut = if (roundStarts.size > keepRounds) roundStarts[roundStarts.size - keepRounds] else 0
+        if (cut == 0) return Result(history, before, before, 0)
+        // 呼び出し id → (道具名＋引数) と、同じ呼び出しが後にあるか
+        val callKey = HashMap<String, String>()
+        history.forEach { m -> m.toolCalls.forEach { c -> callKey[c.id] = c.name + "|" + c.argumentsJson } }
+        val lastIndexOfKey = HashMap<String, Int>()
+        history.forEachIndexed { i, m -> if (m.role == Role.TOOL) m.toolCallId?.let { callKey[it] }?.let { lastIndexOfKey[it] = i } }
+        var shrunk = 0
+        val out = history.mapIndexed { i, m ->
+            if (i >= cut || m.role == Role.USER || m.role == Role.SYSTEM) return@mapIndexed m
+            when (m.role) {
+                Role.TOOL -> {
+                    val k = m.toolCallId?.let { callKey[it] }
+                    val newer = k != null && (lastIndexOfKey[k] ?: i) > i
+                    val text = when {
+                        newer -> "（同じ呼び出しを後でもう一度したので、この古い結果は省略）"
+                        m.isError -> digest(m.text, 600)
+                        else -> digest(m.text, 240)
+                    }
+                    if (text.length < m.text.length) { shrunk++; m.copy(text = text) } else m
+                }
+                Role.ASSISTANT -> {
+                    val calls = m.toolCalls.map { c -> c.copy(argumentsJson = shortArgs(c.argumentsJson)) }
+                    val text = if (m.text.length > 400) m.text.take(400) + "…（省略）" else m.text
+                    val n = m.copy(text = text, toolCalls = calls, thinking = "")
+                    if (chars(listOf(n)) < chars(listOf(m))) shrunk++
+                    n
+                }
+                else -> m
+            }
+        }
+        return Result(out, before, chars(out), shrunk)
+    }
+
+    /** 先頭の [max] 文字と行数・文字数だけにする。 */
+    fun digest(text: String, max: Int): String {
+        if (text.length <= max) return text
+        val lines = text.count { it == '\n' } + 1
+        return text.take(max).trimEnd() + "\n…（古い手の結果のため省略。全 $lines 行・${text.length} 文字。要るなら同じ道具でもう一度取る）"
+    }
+
+    /** 引数の JSON の長い文字列（200 文字超）を「n 文字・省略」にする。JSON でなければ長さだけ縮める。 */
+    fun shortArgs(args: String): String {
+        if (args.length <= 300) return args
+        val obj = runCatching { json.parseToJsonElement(args).jsonObject }.getOrNull()
+            ?: return JsonObject(mapOf("省略" to JsonPrimitive("${args.length} 文字"))).toString()
+        return buildJsonObject {
+            obj.forEach { (k, v) ->
+                val s = (v as? JsonPrimitive)?.takeIf { it.isString }?.content
+                if (s != null && s.length > 200) put(k, JsonPrimitive("（${s.length} 文字・省略）")) else put(k, v)
+            }
+        }.toString()
+    }
+}
