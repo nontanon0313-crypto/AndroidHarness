@@ -404,7 +404,7 @@ def metrics(latest, items, causes, now):
                     build_effort.parse_time(x["end"]) < now + dt.timedelta(hours=24):
                 stalled.append((x["name"], x.get("blocked") or "記録なし"))
         m["reestimate_due"] = len(reest)
-        detail["reestimate_why"] = "・".join(f"「{n[:30]}」{round(h)}h 遅れ・延ばした {c} 回" for h, n, c in sorted(reest, reverse=True)[:8])
+        detail["reestimate_why"] = "・".join(f"「{n[:30]}」{round(h)}h 遅れ・延ばした {c} 回" for h, n, c in sorted(reest, reverse=True)[:12])
         m["stalled_items"] = len(stalled)
         detail["stalled_why"] = "・".join(f"「{n[:30]}」（{b}）" for n, b in stalled[:8])
     except Exception:
@@ -805,8 +805,8 @@ def metrics(latest, items, causes, now):
         pass
     # 01/01 05:56 利用者「またインストール通知が来たんだが？」：通知を出さなくしたので、Android の確認が要って入らないアプリは記録にだけ残る。
     try:
-        blocked = sorted({re.sub(r"^\d+/\d+ \d+:\d+ ", "", x).split(" は ")[0] for x in latest.get("autoInstall") or []
-                          if "確認が必要で入れられない" in x and (md(x[:11], now) and (now - md(x[:11], now)).total_seconds() <= 6 * 3600)})
+        blocked = sorted({re.sub(r"^\d+/\d+ \d+:\d+ ", "", x).split(" は ")[0].split(" のインストール失敗")[0] for x in latest.get("autoInstall") or []
+                          if ("確認が必要" in x or "インストール失敗" in x) and (md(x[:11], now) and (now - md(x[:11], now)).total_seconds() <= 6 * 3600)})
         m["install_blocked"] = len(blocked)
         detail["install_blocked_why"] = "・".join(blocked)
     except Exception:
