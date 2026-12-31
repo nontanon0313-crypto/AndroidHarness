@@ -9,43 +9,21 @@ features:
 ---
 # 部品と役割
 
-#### .github/workflows
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| duplicate_imports.yml | （説明なし） |
-
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| apply_log.py | 適用履歴の追記ログ（apply_log）を管理するユーティリティ |
-| autoflow_config.py | autoflow_config.py: 自動適用の設定JSONを読み込み・スキーマ検証・正規化するローダ |
 | check_test_imports.py | check_test_imports.py: tests/test_*.py を compileall し、ast で抽出した import 文を ai/stubs込みで試行して PASS/TOTAL |
-| data_input_validator.py | ai/data_input_validator.py |
+| data_input_validator.py | DATAタスク入力スキーマ事前検証 |
 | diff_size.py | diff_size.py: PRのunified diffから追加・削除・合計変更行数を数える計測ユーティリティ（門番のdiffサイズ上限チェック用） |
-| fix_queue.py | 修正候補キュー（JSONファイル）の管理モジュール |
-| fix_size_classifier.py | 役割: 差分テキストの変更行数から修正サイズを分類する関数 |
 | model_fallback_order.json | （説明なし） |
 | profit_schedule_ref.py | 役割: 利益最大化スケジューリング（0-1 ナップサック型 DP）の参照実装 |
-| review_logger.py | 自動レビューの結果をJSON形式で記録するモジュール |
-| rollback_apply.py | ロールバックスクリプト: 指定されたコミットハッシュを revert し、ログを記録します |
-| rollback_verify.py | Rollback 後のリポジトリ状態を snapshot（git HEAD hash + SHA-256 チェックサムリスト）と照合する。 |
 | safety_engine.py | 役割: 安全ルールを読み込み diff の安全判定を行い、判定理由をログへ残す |
 | scan_test_imports.py | scan_test_imports.py: tests/test_*.py の import を ast.parse で走査し、解決できないモジュールの JSON (missing_modules)  |
-| self_modify_safety_check.py | 安全性チェックスクリプト: Python ファイルの構文チェック（py_compile 使用） |
-| smoke_test_post_apply.py | 役割: 適用後のスモークテストスクリプト |
-| sub_git_diff_check.py | 役割: git diff から差分を抽出し、危険パターンや特定ファイルへの変更を検知して安全かどうかを判定する |
-| syntax_checker.py | 自己コード修正の適用前に Python ファイルが構文エラーを含まないかを ast で事前検証する |
 | token_budget_report.py | トークン消費をタスク種別(CODE/DATA/GIT/RESEARCH)別に集計し1行ずつ出力するスクリプト（集計 report と1行追記 append_1line の2関数） |
 | triage_firstpass.py | 役割: selfcheck-data-20261231 JSON を読み、初回不合格の作業を「失敗種別 × 対象サイズ」の 2 軸で分類し、小さくすべき閾値を ai/triage_firstpass_ |
 | triage_firstpass_report.json | （説明なし） |
 | turn_budget.py | ターン内のツール呼び出し件数をカウントし、上限の70%超過をwarn_overspending()で検知する簡易トラッカー |
 | utils.py | 役割: self/ai/utils.py の再エクスポート（実体は self/ai/utils.py にある） |
-| verify_helper.py | 検証コマンド実行前の target_path 事前チェック補助 |
-
-#### ai/fixtures
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| config_sample.json | （説明なし） |
 
 #### ai/stubs
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -88,10 +66,13 @@ features:
 | safe_comment.diff | （説明なし） |
 | safe_message.diff | （説明なし） |
 
-#### ai_data
+#### data_practice
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| exceptions.log | （説明なし） |
+| practice1_json_path.py | 役目: 二層JSONから指定パス("outer"."inner")の値を安全に抜き出す |
+| practice2_csv_sum.py | 役目: CSV3行から条件に一致する行の amount 合計を出す |
+| practice3_flatten.py | 役目: null・型違い・欠損が混ざったJSON配列を安全に平らにする |
+| test_practice.py | 役目: data_practice の練習3問の unittest（各2ケース、計6テスト） |
 
 #### executor:/tasks/goal-rsi
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -105,27 +86,17 @@ features:
 |---|---|
 | test_case_converter.py | case_converter.py の snake_to_camel / camel_to_snake の通常ケースを検証する単体テスト |
 
-#### fixtures
+#### helpers
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| snapshot_dummy.json | （説明なし） |
+| file_existence.py | file_existence.py: helpers パッケージのファイル存在系ユーティリティ（存在確認の実体化） |
+| file_existence_helper.py | file_existence_helper.py: ファイル存在確認を安全に行うヘルパー |
+| missing_file_exception.py | missing_file_exception.py: ファイル不存在を示す例外 MissingFileException の定義 |
 
 #### logs
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| central.log | （説明なし） |
-| diff.log | （説明なし） |
 | test_logger.log | （説明なし） |
-
-#### output
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| report.html | （説明なし） |
-
-#### review_logs
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| test.json | （説明なし） |
 
 #### samples
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -135,12 +106,12 @@ features:
 #### scripts
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| bench_delta.py | ベンチマーク差分計算スクリプト。旧ベンチマークJSONと新ベンチマークJSONを受け取り、指標ごとの差分と5%悪化フラグを出力する。 |
-| diff_extractor.py | 役割: 新旧ディレクトリから差分を抽出し、詳細ログを logs/diff.log に書き出す |
-| interruption_classifier.py | （説明なし） |
-| notify_apply.py | notify_apply.py - Simple notification for apply results |
 | syntax_gate.py | syntax gate: check all .py files for valid Python syntax |
-| test_notify_apply.py | test_notify_apply.py - Verify notify() prints success and failure messages |
+
+#### selfcheck_data
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| sample_week.json | （説明なし） |
 
 #### src/analyzer/data
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -166,21 +137,18 @@ features:
 | fixture_sha.json | （説明なし） |
 | import_check_report.py | tests/import_check_report.py: 欠落モジュール一覧を受け取り、各モジュールを python3 -c 'import x' で試し、PASS/FAIL 件数を一行出力する |
 | record_execution_time.py | 役割: tests/ 下の回帰テスト各メソッドの実際の実行時間を計測し、tests/execution_time_baseline.json に {test_name: seconds} で記録する。 |
-| test_apply_log.py | 適用履歴の追記ログテスト |
+| sample_trace.txt | （説明なし） |
 | test_case_converter.py | case_converter.py の snake_to_camel / camel_to_snake の通常ケースを検証する単体テスト |
-| test_central_logger.py | CentralLogger の動作を検証するユニットテスト |
-| test_change_size.py | 役割: classify_change_size 関数のユニットテスト |
-| test_data_processing.py | （説明なし） |
-| test_evidence_markdown.py | （説明なし） |
-| test_fix_queue.py | ai/fix_queue.py の unittest（add → next の流れを確認） |
-| test_fix_size.py | 役割: classify_fix_size 関数のユニットテスト |
 | test_gate_timeout.py | gate_timeout.run_with_timeout の即時完了・遅延関数・例外の3ケースを検証する単体テスト |
+| test_gatekeeper_ci_parser.py | gatekeeper_ci_parser のテスト |
+| test_gatekeeper_integration.py | 門番判定プロセス全体の流れ（設定読み込み・パッチ解析・安全要件チェック・スコアチェック・レポート生成）をシミュレーションする統合テストスクリプト |
+| test_gatekeeper_reporter.py | 門番判定結果レポート生成モジュールのテスト |
 | test_loop_history.py | Tests for loop_history: normal, loop detection, no detection. |
-| test_missing_file.py | Tests for missing file handling - verify FileNotFoundError when file does not exist |
-| test_path_guard.py | 書き込み先の安全確認部品の単体テスト |
-| test_proposal_fingerprint.py | 提案指紋生成関数の単体テスト。 |
-| test_proposal_history.py | テスト: 提案履歴の追記と重複判定 |
+| test_output_loop_boundary.py | 役割: 出力ループ hard-cap 24000 トークンの直前・到達・超過の3境界テスト（中断メッセージとログ行を assert）。 |
+| test_patch_parser.py | （説明なし） |
+| test_patch_pipeline_smoke.py | 役割: 自己修正パイプライン（文脈抽出→unified diff→バグ報告検証→PR本文レンダリング）を順に実行する最小スモークテスト（題材: case_converter の連続アンダースコア bu |
 | test_repetition_detector.py | repetition_detector の単体テスト（繰り返しあり True・通常 False） |
+| test_security_rules.py | self/security_rules.py の単体テスト |
 | test_validate_proposal.py | 役割: self/validate_proposal.py の 3 門（合格・行数超過・安全ファイル）を検証する unittest |
 | test_verify_cmd_lint.py | 役割: self/tools/verify_cmd_lint.py の lint_commands の正常・異常ケーステスト。 |
 | timeout_config.json | （説明なし） |
@@ -189,54 +157,39 @@ features:
 #### tests/fixtures
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| broken_util.py | 自己修正パイプラインのfixtureとして、既知のoff-by-oneバグ（最後の要素を足し忘れる）を含む小規模ファイル |
 | loop_sample.txt | （説明なし） |
 | regression_base.py | 回帰テスト基盤用：既知の正しい入力と期待出力を固定したベースデータ（3組） |
-
-#### tools
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| safety_report.py | 安全性チェックの実行結果（辞書）を表形式の HTML に変換して output/report.html に書き出すツール |
 
 #### utils
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| apply_timeout.py | 自動適用プロセスが長時間停止しないためのタイムアウトラッパー |
 | central_logger.py | Central logger that writes timestamped messages to a unified log file |
-| change_size.py | 差分行数に基づく修正サイズ分類関数（small/medium/large） |
-| lock_util.py | ロックユーティリティ：ファイルベースの排他ロック（acquire/release）で作業の同時実行を防ぐ。 |
-| lock_util_selftest.lock | （説明なし） |
-| lock_util_selftest.py | lock_util の簡易自己テスト：ロック取得と解放を 2 回実行し、例外が出ないことを確認する。 |
-| log_analyzer.py | 役割: 障害ログ（EXCEPTION / VERIFICATION_FAILED / スタックトレース）を解析し、原因を自動特定して logs/diagnosis にデバッグレポートを生成する |
 
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | review.md | （説明なし） |
 | .gitignore | （説明なし） |
-| .rollback.diff | （説明なし） |
+| a.py | 役割: パッチ提案の対象ファイル（self/tools/patch_proposal.py の PR 草稿のサンプル対象） |
 | apply_timeout_check_blocker.md | 自動適用タイムアウトハンドラ：完了条件コマンドのブロッカー記録 |
-| auto_apply_flow.md | Role: 自己コード修正の自動適用フロー（検出→安全性チェック→PR生成→自動レビュー→マージ）を定義する設計書草案 |
 | case_converter.py | snake_case と camelCase の相互変換を行う公開関数（snake_to_camel / camel_to_snake） |
 | check_paths.py | 検証チェックのパス引数（/com.android/... 等の絶対パス）をカレントディレクトリ基準の相対パスに正規化し、存在を確認するユーティリティ |
 | data_patterns.json | （説明なし） |
-| data_processing.py | （説明なし） |
-| ex2.lock | （説明なし） |
 | gate_log.py | 役割: ゲートテスト結果の JSONL 追記・読み込み |
 | gate_timeout.py | 門番テストのタイムアウト部品: 関数を子スレッドで制限時間付き実行し (ok, elapsed, timed_out) を返す |
+| gatekeeper_loader.py | ルート直下からの import 用シム: 実体は self/gatekeeper_loader.py |
+| gatekeeper_reporter.py | 門番判定結果のレポート生成モジュール（ルートフォロキシ） |
 | git_wrapper.sh | git_wrapper.sh: git add → 固定メッセージの commit → push を行い、成功時に "git operations successful" を出力するラッパ（add/c |
-| list_goal_files.py | 役割: 目標フォルダ（このスクリプトがあるディレクトリ）直下のファイル一覧を出力し、必須ファイルの不足を警告する |
 | loop_predictor.py | 役割: self/loop_predictor.py をワークスペースルートから import 可能にする shim |
 | midrun_check_analyzer.py | ルートからの import 用プロキシ: 実体は self/midrun_check_analyzer.py を読み込んで再エクスポート |
-| pr_creator.py | Role: PR作成スクリプト。ブランチ名とPRタイトルを生成し、gh CLI で GitHub PR を作成する。 |
+| outloop_flag.py | 役割: 直近200トークンから「出力ループ高頻度パターン3種」の兆候を0/1で判定する実行中フラグ（カタログ: self/docs/autonomy/output_loop_patterns.md）。 |
+| plan_conflict.py | 並行タスク間のファイル重複（衝突）を機械判定するスクリプト |
 | reopen_fail_patterns.md | 再開失敗（自動再開の停止）パターン整理メモ |
-| run_duplicate_ci.sh | ローカルでの duplicate_imports チェックスクリプト |
+| security_rules.py | パッチ内に含まれてはならない危険なシステム操作や不正な構文のパターンを検出するモジュール |
+| selfcheck_report.py | 役割: 直近30件のタスク記録JSON（route/task_type/first_pass/knowledge）を読み、経路×タスク種別の初回合格件数をMarkdown表でstdoutに出す（対照群 |
 | task_log.json | （説明なし） |
-| test_apply_timeout.py | apply_timeout のテスト: 遅延関数がタイムアウトされることと、正常完了・例外伝播を確認する |
-| test_pr_creator.py | Role: pr_creator.py の単体テスト。GitHub API（gh CLI）呼び出しをモックし、期待パラメータを検証する。 |
-| tmp.lock | （説明なし） |
 | token_budget_estimator.py | 役割: 作業先頭から「token_budget_estimator」を読みやすくするリエクスポート用しむ（実体は self/token_budget_estimator.py）。 |
-| unstable_test_schema.json | （説明なし） |
-| utils_sum.py | 役割: 数値辞書の値を合計する関数を提供 |
 | improve-data.md | 自己点検: DATA の作業の初回合格率 32% の原因分析 |
 | improve-data.md | # 原因 |
 | improve-code.md | CODE 作業の初回合格を上げるための改善メモ |
@@ -248,4 +201,4 @@ features:
 | improve-data.md | improve-data.md |
 | improve-data.md | # 原因 |
 
-先頭に説明の無いファイルが 33 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 19 件あります（役割が分からないもの）。

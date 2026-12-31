@@ -22,11 +22,25 @@ class ExecutorVerifier(
     /** 確認の記録の置き場（判定側の非公開領域）。結果の書き戻しで、受け取り口のタスクの分だけ読む。 */
     private val logDir: java.io.File? = null,
 ) {
-    private val lock = Mutex()
+    /**
+     * 01/01 E-1e-6：前は 1 つの鍵で確かめ全体（道具一式の印・写し・実行）を 1 列にしていた。今日の確かめ 272 回は 1 回 平均 20 分で、
+     * そのうち待ちの無い 1 回は 89 秒（写し 83 秒・実行 0 秒）・順番待ち 平均 11 件だった。写しを [LANES] 本の別々の写しの場所で並べて行い、
+     * 「道具一式の印→写しの中身の確かめ→実行」だけを [runLock] で 1 列にする（前と同じく、印を確かめてから実行までの間に他の確認のコマンドは動かない。
+     * 写している間に他の確認のコマンドが写しを書き換えても、実行の直前に確認用アプリのコードで中身を確かめ直すので使わない）。
+     * 全部を写すやり方に戻るときは、前と同じく写しから実行まで全部を [runLock] の中で行う。
+     */
+    private val runLock = Mutex()
+    private val lanes = kotlinx.coroutines.channels.Channel<Int>(LANES).apply { repeat(LANES) { trySend(it) } }
 
-    suspend fun run(source: ExecutorFs, command: String, timeoutSec: Int = 120): VerificationCommandRun = lock.withLock {
-        withContext(Dispatchers.IO) { runUnlocked(source, command, timeoutSec) }.also { record(command, it) }
+    suspend fun run(source: ExecutorFs, command: String, timeoutSec: Int = 120): VerificationCommandRun {
+        val lane = lanes.receive()
+        return try {
+            withContext(Dispatchers.IO) { runUnlocked(source, command, timeoutSec, lane) }.also { record(command, it) }
+        } finally { lanes.trySend(lane) }
     }
+
+    /** 写しの場所（0 本目は前と同じ verify/w。写しの使い回しを保つ）。 */
+    private fun laneDir(lane: Int): String = if (lane == 0) "verify/w" else "verify/w$lane"
 
     private fun record(command: String, r: VerificationCommandRun) {
         val dir = logDir ?: return
@@ -42,63 +56,78 @@ class ExecutorVerifier(
     private fun clip(s: String): String =
         if (s.length <= 4000) s else s.take(1000) + "\n…（中略）…\n" + s.takeLast(3000)
 
-    private suspend fun runUnlocked(source: ExecutorFs, command: String, timeoutSec: Int): VerificationCommandRun {
+    private suspend fun runUnlocked(source: ExecutorFs, command: String, timeoutSec: Int, lane: Int): VerificationCommandRun {
         return withContext(Dispatchers.IO) {
             if (!verifier.isInstalled()) {
                 return@withContext VerificationCommandRun(false,
                     "確認用アプリ（AH Verifier）が入っていないため、確認コマンドを実行できません。利用者にインストールを依頼してください。")
             }
-            val t0 = System.currentTimeMillis()
-            // 12/31：中身の印が展開した直後と同じなら展開し直さない（ExecutorEnvSync.ensureIntact）。
-            val env = envSync.ensureIntact()
-            com.androidharness.app.automation.FeatureUsage.time(if (env.contains("展開し直さず")) "verifyEnvSkip" else "verifyEnvTime", System.currentTimeMillis() - t0)
-            if (!env.startsWith("ENV OK")) return@withContext VerificationCommandRun(false, "確認用アプリの準備に失敗しました: $env")
+            val fu = com.androidharness.app.automation.FeatureUsage
+            val dir = laneDir(lane)
             val t1 = System.currentTimeMillis()
             val skipped = mutableListOf<String>()
             // 12/31：まず変わった分だけ写す（copyDiff）。写しの中身は確認用アプリのコードが計算した印で確かめるので、前の確認の残りは使わない。
-            val diff = runCatching { copyDiff(source, ExecutorFs(verifier, "verify/w"), skipped) }
-                .onFailure { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffError_" + (it.message ?: it.javaClass.simpleName).take(24).replace(Regex("[^A-Za-z0-9ぁ-んァ-ヶ一-龥]"), "_")) }
+            // 01/01 E-1e-6：この写しは他の確かめと並べて行う（鍵の外）。
+            val diff = runCatching { copyDiff(source, ExecutorFs(verifier, dir), skipped) }
+                .onFailure { fu.hit("verifyCopyDiffError_" + (it.message ?: it.javaClass.simpleName).take(24).replace(Regex("[^A-Za-z0-9ぁ-んァ-ヶ一-龥]"), "_")) }
                 .getOrNull()
-            if (diff != null) com.androidharness.app.automation.FeatureUsage.time("verifyCopyWritten", diff.second.toLong())
-            val copied = if (diff != null) diff.first else try {
-                // 前の写しを消してから写す（前の確認の残りを使わせない）。
-                ExecutorFs(verifier, "verify").resolve("w").delete()
-                try {
-                    copy(source, ExecutorFs(verifier, "verify/w"), skipped, skipNestedRepos = false)
-                } catch (e: IllegalStateException) {
-                    if (e.message?.startsWith(TOO_BIG) != true) throw e
-                    // 12/24 実測：作業場所に AI が置いた別リポジトリの複製（remote-clone=1641件/56MB）が残り続け、
-                    // 進行中の 8 件すべての確認が「大きすぎます」で待ち→再開を繰り返していた。上限を超えたときだけ、
-                    // 作業場所の中の別のリポジトリ（.git を持つ下のフォルダ）を写さずにやり直す。写さなかった名前は出力に出す。
+            val tw = System.currentTimeMillis()
+            runLock.withLock {
+                fu.time("verifyRunLockWait", System.currentTimeMillis() - tw)
+                val t0 = System.currentTimeMillis()
+                // 12/31：中身の印が展開した直後と同じなら展開し直さない（ExecutorEnvSync.ensureIntact）。
+                val env = envSync.ensureIntact()
+                fu.time(if (env.contains("展開し直さず")) "verifyEnvSkip" else "verifyEnvTime", System.currentTimeMillis() - t0)
+                if (!env.startsWith("ENV OK")) return@withContext VerificationCommandRun(false, "確認用アプリの準備に失敗しました: $env")
+                // 写した後の中身を、実行の直前に確認用アプリのコードでもう一度確かめる（写し損ね・他の確認のコマンドの書き換えがあれば全部を写すやり方に戻る）。
+                val target = ExecutorFs(verifier, dir)
+                val ok = diff != null && runCatching { target.manifest(".").filter { it.second != "D" }.associate { it.first to it.second } }.getOrNull() == diff.wantFiles
+                if (diff != null && !ok) fu.hit("verifyCopyDiffMismatch")
+                if (ok) fu.time("verifyCopyWritten", diff!!.written.toLong())
+                val copied = if (ok) diff!!.wantFiles.size else try {
                     skipped.clear()
-                    ExecutorFs(verifier, "verify").resolve("w").delete()
-                    copy(source, ExecutorFs(verifier, "verify/w"), skipped, skipNestedRepos = true)
+                    // 前の写しを消してから写す（前の確認の残りを使わせない）。
+                    ExecutorFs(verifier, "verify").resolve(dir.substringAfter('/')).delete()
+                    try {
+                        copy(source, target, skipped, skipNestedRepos = false)
+                    } catch (e: IllegalStateException) {
+                        if (e.message?.startsWith(TOO_BIG) != true) throw e
+                        // 12/24 実測：作業場所に AI が置いた別リポジトリの複製（remote-clone=1641件/56MB）が残り続け、
+                        // 進行中の 8 件すべての確認が「大きすぎます」で待ち→再開を繰り返していた。上限を超えたときだけ、
+                        // 作業場所の中の別のリポジトリ（.git を持つ下のフォルダ）を写さずにやり直す。写さなかった名前は出力に出す。
+                        skipped.clear()
+                        ExecutorFs(verifier, "verify").resolve(dir.substringAfter('/')).delete()
+                        copy(source, target, skipped, skipNestedRepos = true)
+                    }
+                } catch (e: Exception) {
+                    return@withContext VerificationCommandRun(false, "作業場所の写しに失敗しました: ${e.message}")
                 }
-            } catch (e: Exception) {
-                return@withContext VerificationCommandRun(false, "作業場所の写しに失敗しました: ${e.message}")
+                val t2 = System.currentTimeMillis()
+                fu.time("verifyCopyTime", t2 - t1)
+                val r = verifier.run(command, timeoutSec, dir)
+                    ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
+                fu.time("verifyRunTime", System.currentTimeMillis() - t2)
+                val out = buildString {
+                    append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
+                    if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでない・一時のため写さなかったもの: ${skipped.sortedByDescending { it.endsWith("（別のリポジトリ）") }.take(5).joinToString()}）\n")
+                    append("exit code: ").append(if (r.timedOut) "killed (timeout)" else r.exit.toString()).append('\n')
+                    if (r.stdout.isNotBlank()) append("stdout: ").append(clip(r.stdout.trimEnd())).append('\n')
+                    if (r.stderr.isNotBlank()) append("stderr: ").append(clip(r.stderr.trimEnd())).append('\n')
+                }
+                VerificationCommandRun(!r.timedOut && r.exit == 0, out.trimEnd())
             }
-            val t2 = System.currentTimeMillis()
-            com.androidharness.app.automation.FeatureUsage.time("verifyCopyTime", t2 - t1)
-            val r = verifier.run(command, timeoutSec, "verify/w")
-                ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
-            com.androidharness.app.automation.FeatureUsage.time("verifyRunTime", System.currentTimeMillis() - t2)
-            val out = buildString {
-                append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
-                if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでない・一時のため写さなかったもの: ${skipped.sortedByDescending { it.endsWith("（別のリポジトリ）") }.take(5).joinToString()}）\n")
-                append("exit code: ").append(if (r.timedOut) "killed (timeout)" else r.exit.toString()).append('\n')
-                if (r.stdout.isNotBlank()) append("stdout: ").append(clip(r.stdout.trimEnd())).append('\n')
-                if (r.stderr.isNotBlank()) append("stderr: ").append(clip(r.stderr.trimEnd())).append('\n')
-            }
-            VerificationCommandRun(!r.timedOut && r.exit == 0, out.trimEnd())
         }
     }
+
+    /** 変わった分だけ写した結果（写しにあるべきファイルの名前→印・写し直した数）。 */
+    private class DiffResult(val wantFiles: Map<String, String>, val written: Int)
 
     /**
      * 変わった分だけ写す。作業場所（実行用アプリ）と写し（確認用アプリ）の両方の名前と中身の印を、それぞれのアプリのコードに計算させ、
      * 印が同じファイルは写さず、違う・無いファイルだけ写し、作業場所に無いもの（前の確認が残したものを含む）は消す。
-     * 上限（ファイル数・大きさ）を超える・古い版で印を計算できないときは null（全部を写すやり方に戻る）。戻り：(写しのファイル数, 写し直した数)。
+     * 上限（ファイル数・大きさ）を超える・古い版で印を計算できないときは null（全部を写すやり方に戻る）。
      */
-    private fun copyDiff(source: ExecutorFs, target: ExecutorFs, skipped: MutableList<String>): Pair<Int, Int>? {
+    private fun copyDiff(source: ExecutorFs, target: ExecutorFs, skipped: MutableList<String>): DiffResult? {
         fun disposable(rel: String): Boolean { var p = ""; for (seg in rel.split('/')) { p = if (p.isEmpty()) seg else "$p/$seg"; if (isDisposableDir(p)) return true }; return false }
         // 01/01 E-1e-5：写さないフォルダ（isDisposableDir と同じ）は実行用アプリの側で読まずに飛ばす。かかった時間を verifyManifestTime に測る。
         val tm = System.currentTimeMillis()
@@ -126,11 +155,8 @@ class ExecutorVerifier(
             target.resolve(name).writeBytes(data)
             written++
         }
-        // 写した後の中身を確認用アプリのコードでもう一度確かめる（写し損ね・書き換えの残りがあれば全部を写すやり方に戻る）
-        val after = target.manifest(".").filter { it.second != "D" }.associate { it.first to it.second }
-        val wantFiles = want.filterValues { it != "D" }
-        if (after != wantFiles) { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffMismatch"); return null }
-        return wantFiles.size to written
+        // 写した後の中身の確かめは、実行の直前に鍵の中で行う（runUnlocked）。
+        return DiffResult(want.filterValues { it != "D" }, written)
     }
 
     /** 作業場所のファイルを写す。大きすぎる作業場所は写さない。 */
@@ -201,6 +227,8 @@ class ExecutorVerifier(
         }
 
         const val TOO_BIG = "作業場所が大きすぎます"
+        /** 01/01 E-1e-6：並べて写す写しの場所の数（確認用アプリのファイル操作のスレッド 3 本に合わせる）。 */
+        const val LANES = 3
         const val MAX_FILES = 2000
         const val MAX_BYTES = 64L * 1024 * 1024
     }
