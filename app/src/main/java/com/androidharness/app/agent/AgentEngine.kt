@@ -535,8 +535,8 @@ class AgentEngine(
         val firstChatAnswer = history.count { it.role == Role.USER } <= 1
         var roundsWithoutTodoUpdate = 0
         // 12/31 利用者「極限までコンテキストを圧縮し、効率化すること」：自動の作業の半分（ContextCompiler.inGroup）で、送る履歴だけを縮める。
-        val ctxTaskId = if (conversation.isChat) null else runCatching {
-            workTimelineRepository.getWorkTaskBySessionId(sessionId)?.takeIf { it.phase != null }?.id }.getOrNull()
+        // 12/31 CI：runAgentLoopBody が JVM の 1 メソッドの上限を超えた（Method too large）ので、中身は下の関数に置く。
+        val ctxTaskId = contextTaskId(conversation.isChat, sessionId)
         val ctxCompile = ctxTaskId != null && ContextCompiler.enabled && ContextCompiler.inGroup(ctxTaskId)
         /** 連続した無進捗ラウンド数（同一ツール同一引数で新規結果が得られなかった回数）。 */
         var noProgressRounds = 0
@@ -967,12 +967,7 @@ class AgentEngine(
             val firstOutputWindow = StreamRetrier.firstOutputWindow(stallWindow, requestOptions, config)
 
             // 12/31：送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。
-            val sendHistory: List<ChatMessage> = if (!ctxCompile) working else ContextCompiler.compile(working).let { c ->
-                com.androidharness.app.automation.FeatureUsage.time("ctxBeforeTok", (c.beforeChars / 4).toLong())
-                com.androidharness.app.automation.FeatureUsage.time("ctxAfterTok", (c.afterChars / 4).toLong())
-                c.messages
-            }
-            if (ctxTaskId != null && !ctxCompile) com.androidharness.app.automation.FeatureUsage.time("ctxFullTok", (ContextCompiler.chars(working) / 4).toLong())
+            val sendHistory = historyToSend(working, ctxCompile, ctxTaskId != null)
 
             // One request with its retries; the image fallback below sends it again.
             suspend fun requestRound(allowRetries: Boolean) = StreamRetrier.run(
@@ -1904,6 +1899,22 @@ class AgentEngine(
         .let { if (settings.storageAccessCards) it else it.without(setOf(com.androidharness.app.tools.StorageAccessTool.NAME)) }
 
     private val BACKGROUND_DENIED = setOf("ask_user", "request_user_decision")
+
+    /** 送る履歴を縮める組の比べに使う作業の id（会話は null）。 */
+    private suspend fun contextTaskId(isChat: Boolean, sessionId: String): String? = if (isChat) null else runCatching {
+        workTimelineRepository.getWorkTaskBySessionId(sessionId)?.takeIf { it.phase != null }?.id }.getOrNull()
+
+    /** 送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。 */
+    private fun historyToSend(working: List<ChatMessage>, compile: Boolean, isTask: Boolean): List<ChatMessage> {
+        if (!compile) {
+            if (isTask) com.androidharness.app.automation.FeatureUsage.time("ctxFullTok", (ContextCompiler.chars(working) / 4).toLong())
+            return working
+        }
+        val c = ContextCompiler.compile(working)
+        com.androidharness.app.automation.FeatureUsage.time("ctxBeforeTok", (c.beforeChars / 4).toLong())
+        com.androidharness.app.automation.FeatureUsage.time("ctxAfterTok", (c.afterChars / 4).toLong())
+        return c.messages
+    }
 
     /** この会話が、自動で動く作業タスク（phase を持つ）の会話か。 */
     // 12/31 利用者「処理落ちしてる？」：毎手、全部の作業を DB から読み込んで調べていた。セッションごとに覚える。
