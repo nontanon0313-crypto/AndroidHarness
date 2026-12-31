@@ -415,6 +415,38 @@ def metrics(latest, items, causes, now):
         except Exception:
             pass
 
+    # 12/31 21:32 点検：送る履歴を縮めた組の初回合格が縮めない組より 22pt 低い（45.8% 48 件 対 68.4% 38 件）のを規則で検知していなかった。
+    # 試しの組（ContextCompiler・ExecArm）ごとに、従来の組より初回合格が大きく下がっていないかを見る。両方 30 件以上のときだけ。
+    try:
+        mem24 = (((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}).get("memory") or {}
+        eff = latest.get("evaluation", {}).get("windows", {}).get("24h", {}).get("efficiency") or {}
+        src = {**eff, **mem24}
+        pairs = [("送る履歴を縮めた組", "firstPassCompiled", "tokensPerOkCompiled", "縮めない組", "firstPassUncompiled", "tokensPerOkUncompiled"),
+                 ("送る履歴と道具の説明を縮めた組（22:00 以降）", "firstPassCompiledTools", "-", "縮めない組", "firstPassUncompiledTools", "-"),
+                 ("実行フローの組", "firstPassArmFlow", "tokensPerOkArmFlow", "従来の組", "firstPassArmPlain", "tokensPerOkArmPlain"),
+                 ("役割分けの組", "firstPassArmSplit", "tokensPerOkArmSplit", "従来の組", "firstPassArmPlain", "tokensPerOkArmPlain")]
+        gaps, why = [], []
+        for an, af, at, bn, bf, bt in pairs:
+            a, b = src.get(af) or {}, src.get(bf) or {}
+            if (a.get("n") or 0) >= 30 and (b.get("n") or 0) >= 30 and a.get("v") is not None and b.get("v") is not None:
+                g = round(b["v"] - a["v"], 1); gaps.append(g)
+                why.append(f"{an} {a['v']}%（{a['n']} 件・成功 1 件 {round((src.get(at) or 0)/1000)}k）対 {bn} {b['v']}%（{b['n']} 件・{round((src.get(bt) or 0)/1000)}k）")
+        if gaps:
+            m["arm_first_pass_gap_pt"] = max(gaps)
+            detail["arm_gap_why"] = "24h の初回合格：" + "・".join(why)
+    except Exception:
+        pass
+
+    # 12/31 21:32 点検：端末の作業が「利用者の判断待ち」（UserDecisionGate）で止まったままでも違和感に出ていなかった（今日の行の時刻待ちの理由に 3 種）。
+    try:
+        effl = latest.get("efficiency") or []
+        today = effl[0] if effl and isinstance(effl[0], str) else ""
+        waits = sorted(set(re.findall(r"利用者の判断待ち_([^:：\s]+)", today)))
+        m["app_user_wait_kinds"] = len(waits)
+        detail["app_user_wait_why"] = "今日の時刻待ちの理由にある判断待ち：" + "・".join(waits) + "（端末の作業一覧で中身を見て、ハーネスが自分で決められるものは決まりを直す）"
+    except Exception:
+        pass
+
     # 12/31 12:32 利用者「それは以前からわかってる。改善もしていると言っていた。なのに何日も対応できていなかったどころか認識すら漏れてたのが問題」：
     # 「記憶を同じ失敗の防止に効かせる」は 12/26 に「効果：なし（記憶ありの再発 10.0%→14.3%）」と判定したのに「子の作業がすべて完了したので完了」で閉じ、
     # 次の手も同じく閉じて、誰も見なくなった。最後の判定が「効果：なし」のまま完了にした項目で、続きの終わっていない項目（補足に元の名前の頭を書いたもの）が

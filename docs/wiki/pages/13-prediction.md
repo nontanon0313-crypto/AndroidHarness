@@ -8,6 +8,7 @@ docs: [docs/autonomy/PREDICTION_DESIGN.md, docs/autonomy/NEXT_PLAN_PREDICTION.md
 related: [memory, evaluation]
 taskMatch: [予測, リスク]
 features:
+  - 評価の集計に、3 つの分け方（ExecArm：従来・実行フロー・役割分け）ごとの件数・初回合格・成功 1 件のトークンを同じ時期で出す（execArmPlainN・firstPassArmFlow・tokensPerOkArmSplit など） | 実装済み | 12/31 L-11 Evaluation。端末確認待ち
   - 評価の集計に、送る履歴を縮めた作業（ContextCompiler の組）と縮めない作業の初回合格・成功 1 件のトークンを分けて出す（firstPassCompiled・firstPassUncompiled・tokensPerOkCompiled・tokensPerOkUncompiled。入れた版以降の経験だけ） | 実装済み | 12/31 E-2b Evaluation。端末確認待ち
   - 確認の不合格の種類を数えるとき、前の不合格のため頼まなかったコマンド（SKIPPED_COMMAND）は落ちた理由に数えない（Evaluation）| 実装済み | 12/31 2620cfc。端末確認待ち
   - 作業の前に成功・初回合格の確率と、トークン・時間の範囲を予測し保存 | 検証済み | predictions（書き換え不可）

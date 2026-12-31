@@ -482,6 +482,11 @@ object Evaluation {
         put("firstPassUncompiled", rate(cOut.count(::firstPass), cOut.size, "実測"))
         put("tokensPerOkCompiled", cIn.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
         put("tokensPerOkUncompiled", cOut.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
+        // 12/31 21:32 点検：縮めた組は 45.8%（48 件）対 68.4%（38 件）。これは履歴の縮めだけの版（1ff681b）の数字で、
+        // 道具の説明を外す版（c49c36b・1efda28）が入ると同じ組に重なるため、入るころ（12/31 22:00）より後を分けて出す。
+        val (cIn2, cOut2) = cx.filter { it.createdAt >= 1_798_722_000_000L }.partition { com.androidharness.app.agent.ContextCompiler.inGroup(it.taskId) }
+        put("firstPassCompiledTools", rate(cIn2.count(::firstPass), cIn2.size, "実測"))
+        put("firstPassUncompiledTools", rate(cOut2.count(::firstPass), cOut2.size, "実測"))
         // 12/31 役割分け（RoleSplit.inGroup：考える役と実行役）。入れた版以降で比べる。設定が無効だった作業も組に入るので、
         // featureUsage の roleSplitPlannerRound が 0 のあいだは比べにならない。
         // 3 つの分け方（ExecArm：0 従来・1 実行フロー・2 役割分け）を同じ時期で比べる。
