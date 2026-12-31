@@ -16,4 +16,8 @@ class CircuitCauseTest {
         assertTrue(m.contains("回完了しなかったため自動再開を停止"))
         assertTrue(m.endsWith("（最後の止まり方：確認に不合格）"))
     }
+    @Test fun otherKeepsExcerpt() {
+        val m = CircuitCause.message(3, "モデル・Providerエラー", "なにか\n変な止まり方")
+        assertTrue(m.contains("（最後の止まり方：その他）：なにか 変な止まり方"))
+    }
 }

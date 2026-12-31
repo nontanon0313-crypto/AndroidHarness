@@ -2790,7 +2790,7 @@ class AgentEngine(
                 taskReadsDone.getOrPut(readsKey) { java.util.concurrent.ConcurrentHashMap.newKeySet() }.add(it)
             }
         }
-        return result
+        return if (result.ok) CalcUsage.hintFor(taskId, testUsageCommand)?.let { result.copy(output = result.output + it) } ?: result else result
     }
 
     private fun toolCallSignature(call: ToolCallData): String {

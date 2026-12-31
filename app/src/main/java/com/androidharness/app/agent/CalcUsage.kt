@@ -42,6 +42,21 @@ object CalcUsage {
         }
     }
 
+    /**
+     * 12/31 18:40 予定表「calc の案内」：calc を渡して 8 時間、calcTool 0 回（選ばれない）。shell で計算した回の結果に、
+     * 同じ作業で 1 回だけ calc の案内を 1 行足す（結果の中身・合否は変えない）。足した回は featureUsage の calcHinted。
+     */
+    const val HINT = "\n（計算は calc の道具で丸めを明示して行えます：expression・inputs・scale・mode）"
+    private val hinted = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    fun hintFor(taskId: String?, command: String?): String? {
+        if (taskId == null || command == null || command.length > 300 || kind(command) == null) return null
+        if (!hinted.add(taskId)) return null
+        if (hinted.size > 2000) hinted.clear()
+        runCatching { com.androidharness.app.automation.FeatureUsage.hit("calcHinted") }
+        return HINT
+    }
+
     const val SHELL_COMMAND = "shellCommand"
     const val SHELL_CALC = "shellCalc"
 }

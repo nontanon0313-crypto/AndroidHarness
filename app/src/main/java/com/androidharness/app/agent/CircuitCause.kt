@@ -27,6 +27,15 @@ object CircuitCause {
         }
     }
 
-    fun message(attempts: Int, label: String, lastReason: String?): String =
-        "再開が $attempts 回完了しなかったため自動再開を停止しました: $label（最後の止まり方：${of(lastReason)}）"
+    /**
+     * 12/31 18:32 定期点検：「モデル・Providerエラー（最後の止まり方：その他）」（0 トークン・20 分）の元の文が記録に無く、
+     * 原因を確かめられなかった。「その他」のときは最後の中断の理由の頭 40 字を後ろに足す（前の部分は変えない）。
+     */
+    fun message(attempts: Int, label: String, lastReason: String?): String {
+        val kind = of(lastReason)
+        val head = "再開が $attempts 回完了しなかったため自動再開を停止しました: $label（最後の止まり方：$kind）"
+        if (kind != "その他") return head
+        val excerpt = lastReason.orEmpty().replace(Regex("\\s+"), " ").trim().take(40)
+        return "$head：$excerpt"
+    }
 }

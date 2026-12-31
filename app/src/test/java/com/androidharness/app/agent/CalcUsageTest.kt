@@ -30,4 +30,9 @@ class CalcUsageTest {
         assertNull(CalcUsage.kind("git log --oneline -3"))
         assertNull(CalcUsage.kind(""))
     }
+    @Test fun hintOncePerTask() {
+        org.junit.Assert.assertNotNull(CalcUsage.hintFor("t-hint", "python3 -c \"print(625/855*100)\""))
+        org.junit.Assert.assertNull(CalcUsage.hintFor("t-hint", "python3 -c \"print(1+2)\""))
+        org.junit.Assert.assertNull(CalcUsage.hintFor("t-hint2", "ls -la"))
+    }
 }

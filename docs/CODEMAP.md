@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 855 個・計 185774 行・800 行超 30 個
+ファイル 855 個・計 185800 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,17 +11,17 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 862 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4889 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4891 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
 | app/src/main/java/com/androidharness/app/agent/Blackboard.kt | 42 | 掲示板（12/22 利用者：複数のモデルが何度も呼ばれるので、メモの再利用で費用を減らす。掲示板で費用が下がった実例がある）。 | object Blackboard |
 | app/src/main/java/com/androidharness/app/agent/BuildProcedureGate.kt | 123 | ビルド手順（build_guard / BUILD_PROCEDURE）が「実行中」かどうかを見て、 | object BuildProcedureGate |
 | app/src/main/java/com/androidharness/app/agent/Calc.kt | 323 | 12/26 フェーズ 8 段階 2 の子 2（DETERMINISTIC_PLAN.md「確定演算層」）：決定論的な計算の道具 calc。 | object Calc |
-| app/src/main/java/com/androidharness/app/agent/CalcUsage.kt | 48 | 12/26 フェーズ 8 段階 2 の子 1（DETERMINISTIC_PLAN.md の決定 4）：作業の中でモデルが shell で計算した回数を数え、 | object CalcUsage |
+| app/src/main/java/com/androidharness/app/agent/CalcUsage.kt | 63 | 12/26 フェーズ 8 段階 2 の子 1（DETERMINISTIC_PLAN.md の決定 4）：作業の中でモデルが shell で計算した回数を数え、 | object CalcUsage |
 | app/src/main/java/com/androidharness/app/agent/ChatContextPolicy.kt | 50 | Chat's ceiling is independent of the Code context setting. */ | object ChatContextPolicy |
 | app/src/main/java/com/androidharness/app/agent/ChatImageContext.kt | 38 | Attach recent pictures actually shown in assistant messages to the next Chat request. */ | object ChatImageContext |
-| app/src/main/java/com/androidharness/app/agent/CircuitCause.kt | 33 | 12/26 18:32 定期点検：失敗の最多「再開が 3 回完了しなかった（実行中の予期しない失敗）」（24h で 33 作業・3542 分）は、 | object CircuitCause |
+| app/src/main/java/com/androidharness/app/agent/CircuitCause.kt | 42 | 12/26 18:32 定期点検：失敗の最多「再開が 3 回完了しなかった（実行中の予期しない失敗）」（24h で 33 作業・3542 分）は、 | object CircuitCause |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityCapture.kt | 50 | Bounded local snapshots for foreground shell calls; never scans remote hosts or device-wide roots. */ | object CodeActivityCapture |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityGroups.kt | 139 | Code feed layout for a turn. Read-only "explore" calls (reading, searching, listing, | object CodeActivityGroups |
 | app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 299 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
