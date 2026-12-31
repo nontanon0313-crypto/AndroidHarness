@@ -22,7 +22,16 @@ import kotlinx.serialization.json.jsonObject
  * 道具の呼び出しと結果の組は崩さない（提供元が組を確かめるため）。
  */
 object ContextCompiler {
-    const val VERSION = 1
+    /**
+     * 2（01/01）：縮めた組の初回合格が縮めない組より 16pt 低かった（24h 44.8%・87 件 対 61.0%・77 件）ので、縮め方を弱めた。
+     * 直近の手 3→[KEEP_ROUNDS]、古い道具の結果の先頭 240→[TOOL_KEEP] 文字（誤りは 600→[ERROR_KEEP]）、古い文章 400→[TEXT_KEEP] 文字。
+     * 比べは Evaluation の firstPassCompiledV2 と firstPassUncompiledV2。
+     */
+    const val VERSION = 2
+    const val KEEP_ROUNDS = 6
+    const val TOOL_KEEP = 1000
+    const val ERROR_KEEP = 2000
+    const val TEXT_KEEP = 1200
     /** 切る口（悪くなったら false にして元の送り方へ戻す）。 */
     @Volatile var enabled = true
     private val json = Json { ignoreUnknownKeys = true }
@@ -49,7 +58,7 @@ object ContextCompiler {
 
     fun chars(ms: List<ChatMessage>) = ms.sumOf { it.text.length + it.thinking.length + it.toolCalls.sumOf { c -> c.argumentsJson.length } }
 
-    fun compile(history: List<ChatMessage>, keepRounds: Int = 3): Result {
+    fun compile(history: List<ChatMessage>, keepRounds: Int = KEEP_ROUNDS): Result {
         val before = chars(history)
         // 手の境目：道具を呼んだ assistant の発言の位置
         val roundStarts = history.indices.filter { history[it].role == Role.ASSISTANT && history[it].toolCalls.isNotEmpty() }
@@ -69,14 +78,14 @@ object ContextCompiler {
                     val newer = k != null && (lastIndexOfKey[k] ?: i) > i
                     val text = when {
                         newer -> "（同じ呼び出しを後でもう一度したので、この古い結果は省略）"
-                        m.isError -> digest(m.text, 600)
-                        else -> digest(m.text, 240)
+                        m.isError -> digest(m.text, ERROR_KEEP)
+                        else -> digest(m.text, TOOL_KEEP)
                     }
                     if (text.length < m.text.length) { shrunk++; m.copy(text = text) } else m
                 }
                 Role.ASSISTANT -> {
                     val calls = m.toolCalls.map { c -> c.copy(argumentsJson = shortArgs(c.argumentsJson)) }
-                    val text = if (m.text.length > 400) m.text.take(400) + "…（省略）" else m.text
+                    val text = if (m.text.length > TEXT_KEEP) m.text.take(TEXT_KEEP) + "…（省略）" else m.text
                     val n = m.copy(text = text, toolCalls = calls, thinking = "")
                     if (chars(listOf(n)) < chars(listOf(m))) shrunk++
                     n

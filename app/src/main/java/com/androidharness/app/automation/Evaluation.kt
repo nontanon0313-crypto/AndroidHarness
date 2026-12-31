@@ -487,6 +487,12 @@ object Evaluation {
         val (cIn2, cOut2) = cx.filter { it.createdAt >= 1_798_722_000_000L }.partition { com.androidharness.app.agent.ContextCompiler.inGroup(it.taskId) }
         put("firstPassCompiledTools", rate(cIn2.count(::firstPass), cIn2.size, "実測"))
         put("firstPassUncompiledTools", rate(cOut2.count(::firstPass), cOut2.size, "実測"))
+        // 01/01 縮め方を弱めた版（ContextCompiler.VERSION 2）が入るころ（01/01 02:00）より後を分けて出す。
+        val (cIn3, cOut3) = cx.filter { it.createdAt >= 1_798_736_400_000L }.partition { com.androidharness.app.agent.ContextCompiler.inGroup(it.taskId) }
+        put("firstPassCompiledV2", rate(cIn3.count(::firstPass), cIn3.size, "実測"))
+        put("firstPassUncompiledV2", rate(cOut3.count(::firstPass), cOut3.size, "実測"))
+        put("tokensPerOkCompiledV2", cIn3.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
+        put("tokensPerOkUncompiledV2", cOut3.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
         // 12/31 役割分け（RoleSplit.inGroup：考える役と実行役）。入れた版以降で比べる。設定が無効だった作業も組に入るので、
         // featureUsage の roleSplitPlannerRound が 0 のあいだは比べにならない。
         // 3 つの分け方（ExecArm：0 従来・1 実行フロー・2 役割分け）を同じ時期で比べる。

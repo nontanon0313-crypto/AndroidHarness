@@ -423,6 +423,7 @@ def metrics(latest, items, causes, now):
         src = {**eff, **mem24}
         pairs = [("送る履歴を縮めた組", "firstPassCompiled", "tokensPerOkCompiled", "縮めない組", "firstPassUncompiled", "tokensPerOkUncompiled"),
                  ("送る履歴と道具の説明を縮めた組（22:00 以降）", "firstPassCompiledTools", "-", "縮めない組", "firstPassUncompiledTools", "-"),
+                 ("縮め方を弱めた組（01/01 02:00 以降・版 2）", "firstPassCompiledV2", "tokensPerOkCompiledV2", "縮めない組", "firstPassUncompiledV2", "tokensPerOkUncompiledV2"),
                  ("実行フローの組", "firstPassArmFlow", "tokensPerOkArmFlow", "従来の組", "firstPassArmPlain", "tokensPerOkArmPlain"),
                  ("役割分けの組", "firstPassArmSplit", "tokensPerOkArmSplit", "従来の組", "firstPassArmPlain", "tokensPerOkArmPlain")]
         gaps, why = [], []

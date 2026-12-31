@@ -12,7 +12,7 @@ class ContextCompilerTest {
         ChatMessage(Role.ASSISTANT, "手 $i", toolCalls = listOf(ToolCallData("c$i", "read_file", """{"path":"$path"}"""))),
         ChatMessage(Role.TOOL, body, toolCallId = "c$i", toolName = "read_file"),
     )
-    private val big = "x".repeat(5000)
+    private val big = "x".repeat(8000)
 
     @Test fun keepsRecentRoundsAndUserMessagesWhole() {
         val h = listOf(ChatMessage(Role.USER, "作業の指示 " + big)) + (1..6).flatMap { round(it, "f$it.py", big) }
@@ -20,7 +20,7 @@ class ContextCompilerTest {
         assertEquals(h.size, r.messages.size)
         assertEquals(h[0].text, r.messages[0].text)
         assertEquals(big, r.messages.last().text)
-        assertTrue(r.messages[2].text.length < 400)
+        assertTrue(r.messages[2].text.length < ContextCompiler.TOOL_KEEP + 200)
         assertTrue(r.afterChars < r.beforeChars * 7 / 10)
     }
 

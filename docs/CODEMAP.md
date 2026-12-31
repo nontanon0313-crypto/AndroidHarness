@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 858 個・計 186225 行・800 行超 30 個
+ファイル 858 個・計 186241 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -27,7 +27,7 @@
 | app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 299 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
 | app/src/main/java/com/androidharness/app/agent/ConfirmedFacts.kt | 43 | 題名・目的の振り分けの段（記録用）。 */ | object ConfirmedFacts |
 | app/src/main/java/com/androidharness/app/agent/ContextBreakdown.kt | 168 | What fills the next request, split far enough to act on. Sizes use the same | class ContextBreakdown |
-| app/src/main/java/com/androidharness/app/agent/ContextCompiler.kt | 110 | 12/31 利用者「エージェントは行動も全て 1 動作 1 動作、最初から読み直してるの？」「やることを決める→やることのみのリスト化→実行する。 | object ContextCompiler |
+| app/src/main/java/com/androidharness/app/agent/ContextCompiler.kt | 119 | 12/31 利用者「エージェントは行動も全て 1 動作 1 動作、最初から読み直してるの？」「やることを決める→やることのみのリスト化→実行する。 | object ContextCompiler |
 | app/src/main/java/com/androidharness/app/agent/ContextHygiene.kt | 155 | Keeps the model-facing history small without lying that the user said the | object ContextHygiene |
 | app/src/main/java/com/androidharness/app/agent/ContextOverflow.kt | 121 | Reads a provider's "the request is too long for this model" error. Gateways | object ContextOverflow, class ContextBudget |
 | app/src/main/java/com/androidharness/app/agent/CustomReasoning.kt | 81 | Custom vocabulary belongs to one connection and model, never to an unrelated fallback. */ | class CustomReasoningConfig, object CustomReasoning |
@@ -49,7 +49,7 @@
 | app/src/main/java/com/androidharness/app/agent/MemoryNotes.kt | 39 | Workspace memory (.harness/memory.md) with a hard cap so it cannot grow | object MemoryNotes |
 | app/src/main/java/com/androidharness/app/agent/MemoryTopics.kt | 40 | Topic memory: optional long-form notes in .harness/memory/<topic>.md next | object MemoryTopics |
 | app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt | 149 | 作業のモデルが「終わった」と答えたとき、確認が見るファイルがまだ作業場所に無ければ、1 回だけ作るよう促す（12/28）。 | object MissingFileNudge |
-| app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 188 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
+| app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt | 189 | 作業ごとに「このモデルでは繰り返しに陥った」を覚え、次の回は別のモデルで始める（12/22 利用者の指摘：作業の繰り返し）。 | object ModelAvoid, object ModelAssignment |
 | app/src/main/java/com/androidharness/app/agent/NotificationActionReceiver.kt | 59 | Resolves agent prompts straight from notification action buttons by calling | class NotificationActionReceiver |
 | app/src/main/java/com/androidharness/app/agent/OperationPolicy.kt | 50 | この改造版の運用で禁止している操作を、ツールの実行前にプログラムで止める（T3-2）。 | object OperationPolicy |
 | app/src/main/java/com/androidharness/app/agent/OutOfScopeWrite.kt | 56 | 12/27 フェーズ 12「記録：決められた範囲の外で書き換えたファイル」：作業の中で write_file・edit_file で書いたファイルが、 | object OutOfScopeWrite |
@@ -128,7 +128,7 @@
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 919 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
-| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1162 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
+| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1168 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
 | app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 217 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
