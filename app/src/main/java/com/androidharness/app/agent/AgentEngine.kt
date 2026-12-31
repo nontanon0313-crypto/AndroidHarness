@@ -1893,6 +1893,17 @@ class AgentEngine(
 
     private val BACKGROUND_DENIED = setOf("ask_user", "request_user_decision")
 
+    /** 役割分けの組か（RoleSplit）。実行役に書き換えを許す設定が無効なら分けない（許可を広げない）。 */
+    private suspend fun roleSplitFor(isChat: Boolean, sessionId: String, settings: com.androidharness.app.data.AppSettings): Boolean {
+        if (isChat || !RoleSplit.enabled || !isBackgroundWorkSession(sessionId)) return false
+        val inGroup = contextTaskId(false, sessionId)?.let(RoleSplit::inGroup) == true
+        if (!inGroup) return false
+        if (!settings.subagentFullAccess || !settings.subagentsEnabled) {
+            com.androidharness.app.automation.FeatureUsage.hit("roleSplitBlockedSetting"); return false
+        }
+        return true
+    }
+
     /** 前回の実行で 429 が残ったまま終わった制限枠の、未解除の記録（今の制限枠、無ければ最も古いもの）と鍵の指紋。 */
     private suspend fun unclearedRateLimitHit(provider: String, model: String, apiKey: String): Pair<com.androidharness.app.data.db.WorkEventEntity, String?>? = runCatching {
         val keyId = workTimelineRepository.apiKeyFingerprint(apiKey)
@@ -1955,6 +1966,7 @@ class AgentEngine(
         roundsWithoutTodoUpdate: Int,
         fileBlocksDeclined: Boolean,
     ): RoundRequest {
+        val roleSplit = roleSplitFor(conversation.isChat, sessionId, settings)
         val roundRegistry = settingsTools((if (conversation.isChat && !visionAvailable)
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.androidharness.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
@@ -1972,6 +1984,9 @@ class AgentEngine(
             // 道具の説明文と引数の説明を送らず、名前と引数の名前・型だけにする（ContextCompiler.compactTools）。
             .let { all -> if (!conversation.isChat && contextTaskId(false, sessionId)?.let { ContextCompiler.enabled && ContextCompiler.inGroup(it) } == true)
                 ContextCompiler.compactTools(all) else all }
+            .let { all -> if (roleSplit && all.any { it.name == "task" }) all.filter { it.name in RoleSplit.PLANNER_TOOLS } else all }
+        val planner = roleSplit && tools.any { it.name == "task" }
+        if (planner) com.androidharness.app.automation.FeatureUsage.hit("roleSplitPlannerRound")
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
                 modelIdentity(config, options.modelCatalogs) +
@@ -1995,6 +2010,7 @@ class AgentEngine(
             (bufferKey in settings.bufferedToolCallModels || TextFileWrites.buffersToolCalls(config.baseUrl)) &&
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
+        if (planner) requestSystemPrompt += RoleSplit.PLANNER_NOTE
         return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
     }
 
@@ -4022,7 +4038,9 @@ class AgentEngine(
         // Subagent answers are folded back into the parent's context, so the
         // reply style applies here too. Code, paths and quoted errors stay exact.
         val caveman = cavemanSettings()
-        val system = com.androidharness.app.caveman.CavemanPolicy.apply(
+        val executor = actionTools && roleSplitFor(false, sessionId, cavemanSettings())
+        if (executor) com.androidharness.app.automation.FeatureUsage.hit("roleSplitExecutorRun")
+        val system = if (executor) RoleSplit.EXECUTOR_SYSTEM else com.androidharness.app.caveman.CavemanPolicy.apply(
             (if (actionTools) {
                 "You are a coding subagent inside a coding harness. You may edit files and run tools " +
                     "to complete the delegated task, under the parent run's permission mode. "
@@ -4091,6 +4109,7 @@ class AgentEngine(
                 }
             }
             val subTools = subagentTools(registry.filter { runConfig?.denies(it) != true && (runConfig == null || com.androidharness.app.config.ConfigToolPolicy.permission(runConfig.config, it, permissionMode) != "deny") }, ctx, actionTools)
+                .let { all -> if (executor) ContextCompiler.compactTools(all.filter { it.name != "task" && it.name != "todo_write" }) else all }
             val liveSystem = system + (runConfig?.config?.prompt(runConfig.agent) ?: "") + runtimeEnvironment(workspace, sessionId,
                 if (actionTools) AgentMode.ACT else AgentMode.PLAN, permissionMode, subTools) +
                 modelIdentity(config, requestOptions.modelCatalogs)

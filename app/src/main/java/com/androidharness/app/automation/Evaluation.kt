@@ -479,6 +479,14 @@ object Evaluation {
         put("firstPassUncompiled", rate(cOut.count(::firstPass), cOut.size, "実測"))
         put("tokensPerOkCompiled", cIn.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
         put("tokensPerOkUncompiled", cOut.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
+        // 12/31 役割分け（RoleSplit.inGroup：考える役と実行役）。入れた版以降で比べる。設定が無効だった作業も組に入るので、
+        // featureUsage の roleSplitPlannerRound が 0 のあいだは比べにならない。
+        val rs = ex.filter { it.createdAt >= 1_798_725_600_000L }
+        val (rIn, rOut) = rs.partition { com.androidharness.app.agent.RoleSplit.inGroup(it.taskId) }
+        put("firstPassRoleSplit", rate(rIn.count(::firstPass), rIn.size, "実測"))
+        put("firstPassNoRoleSplit", rate(rOut.count(::firstPass), rOut.size, "実測"))
+        put("tokensPerOkRoleSplit", rIn.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
+        put("tokensPerOkNoRoleSplit", rOut.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
     }
 
     fun prediction(ps: List<PredictionEntity>) = buildJsonObject {
