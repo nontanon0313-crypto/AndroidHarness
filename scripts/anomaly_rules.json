@@ -12,6 +12,30 @@
    "unit": "分"
   },
   {
+   "id": "pass_stalled",
+   "category": "処理量",
+   "level": "急ぎ",
+   "title": "進行中の作業があるのに、今日の合格数が長く増えていない（作業か確認が止まっている）",
+   "metric": "pass_stalled_min",
+   "op": ">=",
+   "threshold": 60,
+   "unit": "分",
+   "why": "pass_stalled",
+   "reason": "12/31 16:32：14:47 から合格 153 のまま 1 時間 40 分止まった（確認がすべて「作業場所が大きすぎます」で待ち）のを、どの規則も検知しなかった。直近の日は 1 時間に平均 25 件以上合格している"
+  },
+  {
+   "id": "verify_infra_blocked",
+   "category": "処理量",
+   "level": "急ぎ",
+   "title": "進行中の作業の確認が、作業の誤りでない理由（写し・確認用アプリ）で動いていない",
+   "metric": "verify_infra_blocked",
+   "op": ">=",
+   "threshold": 3,
+   "unit": "件",
+   "why": "verify_infra",
+   "reason": "12/31 16:32：進行中 12 件すべての確認が「作業場所が大きすぎます」で 1 分ごとに確かめ直され、失敗・中断に出なかった"
+  },
+  {
    "id": "report_lag",
    "category": "データの鮮度",
    "level": "効率",

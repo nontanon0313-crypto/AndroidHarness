@@ -9,6 +9,22 @@ import difflib, os, sys, zipfile
 
 SKIP_DIRS = {".git", "build", ".gradle", "node_modules", "__pycache__"}
 SKIP_FILES = {".harness-self.json"}
+# self_unpack.py と同じ値にすること（写しに置いた場所だけを比べる。置いていないファイルを消したと見なさない）。
+INCLUDE = (
+    "app/src/main/java/com/androidharness/app/agent/",
+    "app/src/main/java/com/androidharness/app/automation/",
+    "app/src/main/java/com/androidharness/app/tools/",
+    "app/src/main/assets/product/",
+    "app/src/main/assets/probe/",
+    "scripts/",
+    "docs/autonomy/",
+    "docs/wiki/pages/",
+    "docs/CODEMAP.md",
+)
+
+
+def included(rel):
+    return any(rel == p or (p.endswith("/") and rel.startswith(p)) for p in INCLUDE)
 
 
 def base_files(zp):
@@ -46,7 +62,8 @@ def main():
     zp = sys.argv[1] if len(sys.argv) > 1 else ".harness-probe/self-base.zip"
     root = sys.argv[2] if len(sys.argv) > 2 else "self"
     a, b = base_files(zp), work_files(root)
-    a = {k: v for k, v in a.items() if not (set(k.split("/")[:-1]) & SKIP_DIRS)}
+    a = {k: v for k, v in a.items() if not (set(k.split("/")[:-1]) & SKIP_DIRS) and included(k)}
+    b = {k: v for k, v in b.items() if included(k)}
     changed = 0
     for path in sorted(set(a) | set(b)):
         old, new = a.get(path), b.get(path)

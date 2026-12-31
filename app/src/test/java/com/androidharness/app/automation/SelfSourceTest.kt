@@ -26,4 +26,10 @@ class SelfSourceTest {
         assertFalse(SelfSource.syncBeforeSelfTask(0, 0))   // 待っている作業が無い
         assertFalse(SelfSource.syncBeforeSelfTask(2, 1))   // 直しかけの作業がある
     }
+
+    @Test fun `置き方の版が古い写しだけをすぐ置き直す`() {
+        assertTrue(SelfSource.layoutStale(1, true))                         // 全部を置いた前の版
+        assertFalse(SelfSource.layoutStale(SelfSource.UNPACK_VER, true))    // 今の版
+        assertFalse(SelfSource.layoutStale(1, false))                       // まだ写しが無い（ふつうの取り方に任せる）
+    }
 }

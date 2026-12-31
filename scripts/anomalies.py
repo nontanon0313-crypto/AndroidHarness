@@ -655,6 +655,42 @@ def metrics(latest, items, causes, now):
             if (v.get("minutes") or 0) < 0 or (v.get("tokens") or 0) < 0:
                 insane.append(f"{d.get('day')} {s} が負の値")
     m["insane_values"] = len(insane); detail["insane"] = insane[:10]
+
+    # 12/31 16:32：14:47 から合格が 153 のまま 1 時間 40 分止まったのに、確認の不合格が「作業の誤りでない待ち」扱いで
+    # 失敗・中断に出ず、どの規則にも掛からなかった。今日の合格数が最後に増えた時刻からの分を、書き戻しの履歴で測る。
+    def done_of(d):
+        e = (d.get("efficiency") or [""])[0] if isinstance(d.get("efficiency"), list) else ""
+        mm = re.search(r"^(\d+/\d+) 完了 (\d+)/(\d+)", e or "")
+        return (mm.group(1), int(mm.group(2)), int(mm.group(3))) if mm else None
+    cur = done_of(latest)
+    if cur and cur[2] >= 10:
+        since = gen
+        for h in git("log", "-60", "--format=%h", "origin/harness-results", "--", "results/latest.json").split():
+            try:
+                d = json.loads(git("show", f"{h}:results/latest.json"))
+            except ValueError:
+                continue
+            o = done_of(d)
+            if not o or o[0] != cur[0] or o[1] != cur[1]:
+                break
+            since = dt.datetime.fromisoformat(d["generatedAt"]).astimezone(JST)
+        running = len([t for t in latest.get("tasks") or [] if t.get("state") == "進行中"])
+        if running:
+            m["pass_stalled_min"] = round((gen - since).total_seconds() / 60)
+    # 進行中の作業のうち、最後の確認が作業の誤りでない理由（写し・確認用アプリ・準備）で動かなかったもの。
+    infra = re.compile(r"作業場所の写しに失敗しました|確認用アプリが応答しませんでした|確認用アプリの準備に失敗しました")
+    blocked, kinds = 0, {}
+    for t in latest.get("tasks") or []:
+        v = (t.get("verifications") or [])
+        if t.get("state") == "進行中" and v and infra.search(str(v[-1])):
+            blocked += 1
+            k = re.search(r"(作業場所の写しに失敗しました: [^（(]*|確認用アプリが応答しませんでした|確認用アプリの準備に失敗しました)", str(v[-1])).group(1)[:60]
+            kinds[k] = kinds.get(k, 0) + 1
+    m["verify_infra_blocked"] = blocked
+    if kinds:
+        detail["verify_infra"] = "・".join(f"{k} {n} 件" for k, n in sorted(kinds.items(), key=lambda x: -x[1]))
+    if m.get("pass_stalled_min") is not None:
+        detail["pass_stalled"] = f"今日の合格 {cur[1]} が {since.strftime('%H:%M')} から増えていない・進行中 {running}" + (f"・確認が動かない {blocked} 件（{detail['verify_infra']}）" if kinds else "")
     return m, detail, gen
 
 

@@ -19,16 +19,27 @@ object SelfSource {
     private const val GAP_MS = 6 * 60 * 60_000L
     private const val PREFS = "self_source"
 
+    /**
+     * 写しの置き方の版。12/31 16:32 定期点検：self/ に全部（約 2,800 ファイル）を置いたため共有の作業場所が確認の写しの上限
+     * （2,000 ファイル）を超え、14:47 から全部の作業の確認が止まった。直す対象の場所だけを置く版（2）に上げ、
+     * 前の版で置いた写しは main の版が同じでも 6 時間を待たずに置き直す。
+     */
+    const val UNPACK_VER = 2
+
+    /** 置き方の版が古く、すぐ置き直す必要があるか。純粋（試験用）。 */
+    fun layoutStale(storedVer: Int, hasCopy: Boolean): Boolean = hasCopy && storedVer != UNPACK_VER
+
     /** 取り直す時期か。純粋（試験用）。 */
     fun due(storedSha: String?, remoteSha: String?, lastAt: Long, now: Long, force: Boolean): Boolean =
         remoteSha != null && remoteSha != storedSha && (force || now - lastAt >= GAP_MS || storedSha == null)
 
     suspend fun refresh(c: Context, reporter: ResultsReporter, force: Boolean = false, now: Long = System.currentTimeMillis()): String = withContext(Dispatchers.IO) {
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (!force && now - p.getLong("checkedAt", 0L) < GAP_MS) return@withContext status(c)
+        val stale = layoutStale(p.getInt("unpackVer", 1), p.getString("sha", null) != null)
+        if (!force && !stale && now - p.getLong("checkedAt", 0L) < GAP_MS) return@withContext status(c)
         p.edit().putLong("checkedAt", now).apply()
         val remote = reporter.mainSha()
-        if (!due(p.getString("sha", null), remote, p.getLong("at", 0L), now, force)) return@withContext status(c)
+        if (!(stale && remote != null) && !due(p.getString("sha", null), remote, p.getLong("at", 0L), now, force)) return@withContext status(c)
         val outcome = runCatching {
             val fs = workspace(c) ?: return@runCatching "自分の作業場所が見つからない"
             val zip = reporter.downloadZip(remote!!) ?: return@runCatching "zip を取れなかった（${reporter.lastError?.take(120)}）"
@@ -37,8 +48,8 @@ object SelfSource {
             fs.resolve(".harness-probe/self_unpack.py").writeText(c.assets.open("probe/self_unpack.py").use { String(it.readBytes(), Charsets.UTF_8) })
             val r = fs.run("python3 .harness-probe/self_unpack.py .harness-probe/self.zip $remote", fs.commandPath("."), 300)
             if (r.exitCode != 0) return@runCatching "展開に失敗（${r.exitCode}・${r.rawStderr.takeLast(160)}）"
-            p.edit().putString("sha", remote).putLong("at", now).apply()
-            FeatureUsage.hit("selfSource")
+            p.edit().putString("sha", remote).putLong("at", now).putInt("unpackVer", UNPACK_VER).apply()
+            FeatureUsage.hit(if (stale) "selfSourceRelayout" else "selfSource")
             "最新（${remote.take(8)}・${zip.size / 1024}KB）"
         }.getOrElse { "誤り：${it.javaClass.simpleName} ${it.message?.take(100)}" }
         p.edit().putString("outcome", outcome).apply()
