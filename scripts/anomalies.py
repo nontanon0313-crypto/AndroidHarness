@@ -407,6 +407,27 @@ def metrics(latest, items, causes, now):
         m["memory_gap_pt"] = round(c["v"] - w["v"], 1)
         detail["memory_gap_why"] = f"3 日の初回合格：知識を渡した {w['v']}%（{w['n']} 件）・渡さない対照群 {c['v']}%（{c['n']} 件）"
 
+    # 12/31 12:32 利用者「それは以前からわかってる。改善もしていると言っていた。なのに何日も対応できていなかったどころか認識すら漏れてたのが問題」：
+    # 「記憶を同じ失敗の防止に効かせる」は 12/26 に「効果：なし（記憶ありの再発 10.0%→14.3%）」と判定したのに「子の作業がすべて完了したので完了」で閉じ、
+    # 次の手も同じく閉じて、誰も見なくなった。最後の判定が「効果：なし」のまま完了にした項目で、続きの終わっていない項目（補足に元の名前の頭を書いたもの）が
+    # 無いものを数える。子の作業が終わったことは完了ではない。
+    try:
+        txt = open(os.path.join(ROOT, "docs/autonomy/ROADMAP.md"), encoding="utf-8").read()
+        rows_ = [[x.strip() for x in l.strip().strip("|").split("|")] for l in txt.split("\n") if l.startswith("| 項目") or l.startswith("| 子")]
+        rows_ = [c for c in rows_ if len(c) >= 9]
+        open_text = " ".join(c[1] + " " + c[8] for c in rows_ if c[2] != "完了")
+        dead = []
+        for c in rows_:
+            if c[2] != "完了":
+                continue
+            js = re.findall(r"効果：(あり|なし|保留|判定できない|不明)", c[8])
+            if js and js[-1] == "なし" and "打ち切り" not in c[8].split("効果：なし")[-1] and re.sub(r"\s", "", c[1])[:16] not in re.sub(r"\s", "", open_text):
+                dead.append(c[1])
+        m["closed_no_effect"] = len(dead)
+        detail["closed_no_effect_why"] = "・".join(f"「{n[:28]}」" for n in dead[:6]) + (f" ほか {len(dead) - 6} 件" if len(dead) > 6 else "")
+    except Exception:
+        pass
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
