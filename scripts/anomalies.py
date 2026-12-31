@@ -415,13 +415,44 @@ def metrics(latest, items, causes, now):
         txt = open(os.path.join(ROOT, "docs/autonomy/ROADMAP.md"), encoding="utf-8").read()
         rows_ = [[x.strip() for x in l.strip().strip("|").split("|")] for l in txt.split("\n") if l.startswith("| 項目") or l.startswith("| 子")]
         rows_ = [c for c in rows_ if len(c) >= 9]
+        # 子の後ろに続く兄弟の子（同じ項目の下）を覚える：後の兄弟が効果ありで完了・まだ終わっていなければ、元の子は放っていない
+        later_sibs, cur = {}, []
+        for c in rows_:
+            if c[0] == "項目":
+                cur = []
+            else:
+                for prev in cur:
+                    later_sibs.setdefault(id(prev), []).append(c)
+                cur.append(c)
         open_text = " ".join(c[1] + " " + c[8] for c in rows_ if c[2] != "完了")
+        # 12/31 13:32：補足に「次の手：「…」」と続きの項目の名前を書いたものは、その続きの項目をたどって判定する
+        # （続きが終わっていない・効果ありで完了なら、元の項目は放っていない）。続きが見つからない・続きも効果なしで止まっているものだけ数える。
+        norm = lambda t: re.sub(r"[\s…。、]", "", t)
+        def last_judge(c):
+            js = re.findall(r"効果：(あり|なし|保留|判定できない|不明)", c[8])
+            return js[-1] if js else ""
+        def find_row(ref):
+            k = norm(ref)[:14]
+            return next((r for r in rows_ if k and norm(r[1]).startswith(k)), None)
+        def followed(c, depth=0):
+            if depth > 6:
+                return False
+            if c[2] != "完了" or last_judge(c) != "なし":
+                return True
+            tail = c[8].split("効果：なし")[-1] if "効果：なし" in c[8] else c[8]
+            if "打ち切り" in tail or norm(c[1])[:16] in norm(open_text):
+                return True
+            if any(r[2] != "完了" or last_judge(r) == "あり" for r in later_sibs.get(id(c), [])):
+                return True
+            key = norm(c[1])[:16]
+            conts = [r for r in rows_ if r is not c and ("元の項目：" + key) in norm(r[8])]
+            if any(followed(r, depth + 1) for r in conts):
+                return True
+            refs = re.findall(r"次の手(?:は下の|は|：)?「(.+?)」", c[8])
+            return any((r := find_row(ref)) is not None and r is not c and followed(r, depth + 1) for ref in refs[-2:])
         dead = []
         for c in rows_:
-            if c[2] != "完了":
-                continue
-            js = re.findall(r"効果：(あり|なし|保留|判定できない|不明)", c[8])
-            if js and js[-1] == "なし" and "打ち切り" not in c[8].split("効果：なし")[-1] and re.sub(r"\s", "", c[1])[:16] not in re.sub(r"\s", "", open_text):
+            if c[2] == "完了" and last_judge(c) == "なし" and not followed(c):
                 dead.append(c[1])
         m["closed_no_effect"] = len(dead)
         detail["closed_no_effect_why"] = "・".join(f"「{n[:28]}」" for n in dead[:6]) + (f" ほか {len(dead) - 6} 件" if len(dead) > 6 else "")
@@ -431,7 +462,8 @@ def metrics(latest, items, causes, now):
     # 12/31 12:39 利用者「このフォークは無効になっていますと出たので有効にしたぞ」：Actions が 09:08 ごろから止まり、main に 4 回 push しても
     # Debug build が 1 回も動かなかったのを、急ぎとして利用者に知らせていなかった。最後の main の版から 30 分たっても Debug build が無ければ急ぎで出す。
     try:
-        head = git("log", "-1", "--format=%H %ct", "origin/main").split()
+        # Debug build は app/・executor/・nightly.yml の変更でだけ動く（paths の絞り込み）。scripts/・docs/ だけの版は数えない（12/31 13:32 の誤検知）。
+        head = git("log", "-1", "--format=%H %ct", "origin/main", "--", "app", "executor", ".github/workflows/nightly.yml").split()
         if head and now.timestamp() - int(head[1]) > 1800:
             out = subprocess.run(["gh", "run", "list", "-w", "Debug build", "-L", "20", "--json", "headSha", "-q", ".[].headSha"],
                                  cwd=ROOT, capture_output=True, text=True, timeout=30)

@@ -17,8 +17,15 @@ features:
 #### .harness-scratch
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| check.log | （説明なし） |
 | gen_test.json | （説明なし） |
+| ic_sample.out | （説明なし） |
 | labels.json | （説明なし） |
+| resource_monitor_18065.json | （説明なし） |
+| resource_monitor_28053.json | （説明なし） |
+| resource_monitor_29719.json | （説明なし） |
+| resource_monitor_30905.json | （説明なし） |
+| resource_monitor_3566.json | （説明なし） |
 | test_auto_merge.log | （説明なし） |
 
 #### .harness-scratch/results
@@ -26,10 +33,27 @@ features:
 |---|---|
 | results.json | （説明なし） |
 
+#### .harness-scratch/root_pycache_dupes
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| test_csv_sum.cpython-314.pyc | （説明なし） |
+
+#### .harness-scratch/root_test_dupes
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| test_csv_sum.py | CSVの各列合計計算関数 sum_csv_columns のユニットテスト |
+| test_gate_config.py | gate_config.py のテスト。 |
+| test_gate_report.py | gate_report.format_report の単体テスト |
+| test_gate_stats.py | テスト: gate_stats の追記・合格率計算・壊れ/空ファイル時の挙動 |
+| test_string_patterns.py | ルート string_patterns.py の回帰テスト（URL検証の不合格2件を修正済みであることを確認） |
+| test_sum_csv_columns.py | 役割: sum_csv_columns 関数の単体テスト（サンプル CSV と expected.json を使用） |
+
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | auto_merge_guard.py | 役割: SafetyRule クラス - 禁止パターン・許可リストでリスクスコア(0-100)を算出する安全判定エンジン |
+| diff_delete_rename.py | 役割: unified diff から削除ファイルとリネームを抽出するパーサ |
+| diff_parser.py | 役割: PR差分（unified diff）をパースし、ファイルごとの追加/削除行を返す |
 | judge_log.py | 機械的な判定結果を1行JSONで追記するログ記録機能。 |
 | merge_rules.yaml | 役割: auto_merge_guard.py 用の安全判定ルール設定 (禁止パターン・許可リスト・リスクスコア重み) |
 | regex_neg_eval.py | 負例リストの品質を数値で評価する部品（evaluate_coverage） |
@@ -203,6 +227,7 @@ features:
 | json_exp_dashboard.html | （説明なし） |
 | observer-spec.html | （説明なし） |
 | pipeline_result.html | （説明なし） |
+| regression-summary.html | （説明なし） |
 | temp_check.html | （説明なし） |
 
 #### data
@@ -601,6 +626,7 @@ features:
 | dummy_verify | （説明なし） |
 | dummy_verify.sha256 | （説明なし） |
 | dupes.txt | （説明なし） |
+| duplicate_imports.py | 役割: self/ 配下の .py ファイルを AST で走査し、同一行に複数の import 文があるファイル名を出力する（なければ 0） |
 | duplicate_log.txt | （説明なし） |
 | duplicate_log.txt.dedup | （説明なし） |
 | edge.csv | （説明なし） |
@@ -737,20 +763,5 @@ features:
 | gate_retry.py | 門番結果の JSONL を読み、前回不合格だったコマンドだけを再実行して追記する |
 | gate_rules.json | （説明なし） |
 | gate_sample_check.py | 役割: サンプルフォルダ内の .py を順に python3 で実行し、すべて成功したら 0、失敗があれば 1 を返す門番チェッカー。 |
-| gate_schema_validator.py | 役割: 門番の設定JSONに必須キーや型が揃っているか事前チェックするモジュール |
-| gate_stats.json | （説明なし） |
-| gate_stats.py | 門番JSONLログから合格率統計を集計し標準出力と stats_summary.txt に書き出す。 |
-| gate_summary.py | 門番直近判定結果の簡易サマリー表示ツール: 最新ログから合格数・不合格数・失敗理由の概要をまとめて表示する CLI |
-| gate_threshold.py | しきい値合否判定モジュール: passed/total の合格率をしきい値と比較して PASS/FAIL を返す |
-| gate_timeout.py | 門番が検証コマンドを制限時間内で安全に実行・強制終了するタイムアウトラッパーモジュール（スレッド版 run_with_timeout も提供） |
-| gatekeeper_logic.py | 役割: 一括テスト実行スクリプトの出力JSONを受け取り、全必須テストの合否を判定する自動門番ロジック |
-| gen_test_data.py | ランダムな関係値データを JSON 形式で生成するテスト用スクリプト |
-| generate_agents.py | 役割: 3件のサンプルエージェント（id, name, x, y）を含むJSON配列を agents.json に書き出す生成スクリプト |
-| generate_backup_name.py | 役割: ベースファイル名を受け取り、タイムスタンプ付きの一意なバックアップファイル名を返す |
-| generate_dummy_agents.py | 3人分の簡易residentダミーデータをagents_dummy.jsonに生成するスクリプト |
-| generate_git_failure_report.py | Git作業失敗レポート生成スクリプト。 |
-| generate_test_agents.py | 役割: テスト用の住人データ3名分を agents_test.json に書き出す生成スクリプト |
-| generate_verify.py | generate_verify.py: read a test-item JSON and write a verification script skeleton (.py). |
-| generate_weekly_summary.py | 役割: カテゴリ別に分類されたログディレクトリを読み込み、各カテゴリの件数とキーワード出現回数を集計して summary_weekly.csv を生成する |
 
-先頭に説明の無いファイルが 159 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 167 件あります（役割が分からないもの）。

@@ -26,6 +26,12 @@ import java.util.concurrent.TimeUnit
 
 /** 道具一式の固め直しを今いくつが書いているか（重なりの記録用）。 */
 private val stagingWriters = java.util.concurrent.atomic.AtomicInteger(0)
+/**
+ * 12/31 13:32：固め直しを 1 本にする錠。実行用アプリ 1〜3 と確認用アプリの受け渡しがそれぞれ別の錠で stageForShell を呼び、
+ * 同じ prefix.tar.gz.tmp へ 2 本が同時に書いて壊れた写しを渡していた（確認の不合格「ENV NG（ZipException・IOException: Corrupt）」
+ * 24h 56 回・envRestageOverlap 113 回）。錠の中で印を見直すので、後から来た呼び出しは固め終わった写しをそのまま使う。
+ */
+private val stagingLock = Any()
 
 data class PkgMeta(
     val name: String,
@@ -1510,7 +1516,9 @@ class LinuxEnvironmentManager(
     fun relocationSources(): List<String> = listOf(prefix.absolutePath, tmpPrefix)
 
     /** Writes (or refreshes) the staging tarball on shared storage. */
-    fun stageForShell() {
+    fun stageForShell() = synchronized(stagingLock) { stageForShellLocked() }
+
+    private fun stageForShellLocked() {
         try {
             if (!File(prefix, "bin/bash").exists()) return
             // Repair earlier env shebangs before checking or creating the tarball.

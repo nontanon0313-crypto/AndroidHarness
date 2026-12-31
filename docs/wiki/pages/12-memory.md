@@ -3,12 +3,13 @@ id: memory
 title: 記憶・学習
 category: 自律エージェント
 order: 12
-files: [app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/SelfModel.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/agent/Blackboard.kt]
+files: [app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/TermIndex.kt, app/src/main/java/com/androidharness/app/automation/SelfModel.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/agent/Blackboard.kt]
 docs: [docs/autonomy/MEMORY_DESIGN.md]
 related: [run, prediction, improvement, evaluation]
 taskMatch: [記憶, 知識, 学習]
 features:
   - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
+  - 語句（実体）で知識を引く（経路 ENTITY）：作業の題名・目的・途中の誤りに出るファイル名・英字の名前・カタカナ・漢字の語・「」の語・人名（○○さん）について、同じ語句を持つ知識を引く。文字の似かたでは選ばない。多くの知識に出る語は使わず、当たった知識の珍しい語句から 1 段だけたどる（モデルは使わない） | 実装済み | 12/31 12:39 TermIndex。端末確認待ち
   - 作業の経験（結果・トークン・時間・誤り）を記録 | 検証済み | experiences
   - 経験から知識（事実・手順・落とし穴・判断の決まり）を作る | 検証済み | Learner
   - 複数の道筋（言葉・文の似かた・目標・実績・つながり・試し）で知識を探して渡す | 実装済み | KnowledgeBase.forTask
@@ -27,7 +28,7 @@ flowchart LR
   R[作業が終わる] --> X[経験を記録]
   X --> L[Learner が知識を作る<br/>事実・手順・落とし穴・判断の決まり]
   L --> K[(知識)]
-  N[次の作業が始まる] --> S[知識を探す<br/>言葉・文の似かた・目標・実績・つながり・試し]
+  N[次の作業が始まる] --> S[知識を探す<br/>語句（実体）・言葉・文の似かた・目標・実績・つながり・試し]
   K --> S
   S --> C{対照群?<br/>4 件に 1 件}
   C -- はい --> Z[渡さない]

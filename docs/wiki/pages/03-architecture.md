@@ -75,7 +75,7 @@ flowchart TB
 | Discovery | 目標に向けた次の作業を探して登録する |
 | Housekeeping | 15 分ごとの見回り（回復・上限の監視・自己診断） |
 | ModelScout | 使えるモデルを全部試し、強い順に並べる |
-| KnowledgeBase / Learner | 経験から知識を作り、次の作業に渡す |
+| KnowledgeBase / Learner | 経験から知識を作り、次の作業に渡す（作業に出る語句〔ファイル名・名前など〕について持っている知識を TermIndex で引き、途中の誤りの語句でも引き直す） |
 | Predictor | 作業の前に結果とリスクを予測し、後で答え合わせする |
 | Evaluation | 成果・効率・判断を集計する（AI は呼ばない） |
 | ResultsReporter | 状態と評価を GitHub に書き戻す |
