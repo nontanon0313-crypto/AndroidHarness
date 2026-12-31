@@ -512,7 +512,17 @@ class AppContainer(val appContext: Context) {
         com.androidharness.app.executor.ExecutorEnvSync(appContext, linuxEnv,
             com.androidharness.app.executor.ExecutorClient(appContext, com.androidharness.app.executor.ExecutorClient.VERIFIER_PACKAGE)),
         java.io.File(appContext.filesDir, "diagnostics/verify"),
-    )
+    ).also { v ->
+        // 12/31 E-1e-2：1 回の確かめの内訳（展開・消去・写し・実行）を測る（記録だけ）。
+        v.onTimings = { envMs, deleteMs, copyMs, runMs, files ->
+            val fu = com.androidharness.app.automation.FeatureUsage
+            fu.time(fu.VERIFY_ENV_TIME, envMs)
+            fu.time(fu.VERIFY_DELETE_TIME, deleteMs)
+            fu.time(fu.VERIFY_COPY_TIME, copyMs)
+            fu.time(fu.VERIFY_RUN_TIME, runMs)
+            fu.time(fu.VERIFY_COPY_FILES, files * 1000L)
+        }
+    }
     val ciBuildResult = com.androidharness.app.tools.CiBuildResultTool(fetchClient, { github.accessToken() }, appContext)
     /** 作業タスクの受け取り口（自動ループ）。main の docs/autonomy/tasks の JSON を拾って登録する。 */
     /** 使えるモデルを探して自動で選ぶ（12/15）。 */

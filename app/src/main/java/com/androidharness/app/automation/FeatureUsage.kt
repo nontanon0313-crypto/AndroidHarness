@@ -195,6 +195,15 @@ object FeatureUsage {
     /** 12/31 E-1e-1：前の確認（ファイル・前のコマンド）が不合格だったので確認用アプリへ頼まなかったコマンドの数。 */
     const val VERIFY_CMD_SKIPPED = "verifyCmdSkipped"
     /**
+     * 12/31 E-1e-2：確認用アプリの 1 回の内訳（記録だけ）。verifyEnvTime＝道具一式の展開、verifyDeleteTime＝前の写しの消去、
+     * verifyCopyTime＝作業場所の写し、verifyRunTime＝コマンドの実行、verifyCopyFiles＝写したファイルの数（「平均 n 秒」の n が件数）。
+     */
+    const val VERIFY_ENV_TIME = "verifyEnvTime"
+    const val VERIFY_DELETE_TIME = "verifyDeleteTime"
+    const val VERIFY_COPY_TIME = "verifyCopyTime"
+    const val VERIFY_RUN_TIME = "verifyRunTime"
+    const val VERIFY_COPY_FILES = "verifyCopyFiles"
+    /**
      * 12/28 05:32 定期点検：12/28 は再開待ちだけの回の時刻待ちが平均 20 件で、理由の 144/160 が「強いモデルが空くまで先送り」（MT4）。
      * 先送りは「その間は他の作業を回す」前提だが、1 件も始めずに枠が空いたまま終わった回を数える（記録だけ。動作は変えない）。
      * resumeDeferIdle＝その回の数、resumeDeferIdleTasks＝その回に先送りした作業の数、resumeDeferIdleSlots＝その回に空いていた枠の数（どちらも「平均 n 秒」の n が 1 回あたりの件数・枠数）。

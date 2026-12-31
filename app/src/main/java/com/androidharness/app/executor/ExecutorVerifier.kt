@@ -24,6 +24,12 @@ class ExecutorVerifier(
 ) {
     private val lock = Mutex()
 
+    /**
+     * 12/31 先に効率 E-1e-2：1 回の確かめ（待ちの無いとき 344〜452 秒）の内訳を測る（記録だけ・動作は変えない）。
+     * 道具一式の展開・前の写しの消去・写し・コマンドの実行のミリ秒と、写したファイルの数を渡す。
+     */
+    var onTimings: ((envMs: Long, deleteMs: Long, copyMs: Long, runMs: Long, files: Int) -> Unit)? = null
+
     suspend fun run(source: ExecutorFs, command: String, timeoutSec: Int = 120): VerificationCommandRun = lock.withLock {
         withContext(Dispatchers.IO) { runUnlocked(source, command, timeoutSec) }.also { record(command, it) }
     }
@@ -48,12 +54,16 @@ class ExecutorVerifier(
                 return@withContext VerificationCommandRun(false,
                     "確認用アプリ（AH Verifier）が入っていないため、確認コマンドを実行できません。利用者にインストールを依頼してください。")
             }
+            val t0 = System.currentTimeMillis()
             val env = envSync.ensure(force = true)
+            val t1 = System.currentTimeMillis()
+            var deleteMs = 0L
             if (!env.startsWith("ENV OK")) return@withContext VerificationCommandRun(false, "確認用アプリの準備に失敗しました: $env")
             val skipped = mutableListOf<String>()
             val copied = try {
                 // 前の写しを消してから写す（前の確認の残りを使わせない）。
                 ExecutorFs(verifier, "verify").resolve("w").delete()
+                deleteMs = System.currentTimeMillis() - t1
                 try {
                     copy(source, ExecutorFs(verifier, "verify/w"), skipped, skipNestedRepos = false)
                 } catch (e: IllegalStateException) {
@@ -68,8 +78,10 @@ class ExecutorVerifier(
             } catch (e: Exception) {
                 return@withContext VerificationCommandRun(false, "作業場所の写しに失敗しました: ${e.message}")
             }
+            val t2 = System.currentTimeMillis()
             val r = verifier.run(command, timeoutSec, "verify/w")
-                ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
+            runCatching { onTimings?.invoke(t1 - t0, deleteMs, t2 - t1 - deleteMs, System.currentTimeMillis() - t2, copied) }
+            if (r == null) return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
             val out = buildString {
                 append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
                 if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでない・一時のため写さなかったもの: ${skipped.sortedByDescending { it.endsWith("（別のリポジトリ）") }.take(5).joinToString()}）\n")
