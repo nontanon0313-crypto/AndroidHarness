@@ -1903,8 +1903,10 @@ class AgentEngine(
     }.getOrNull()
 
     /** 送る履歴を縮める組の比べに使う作業の id（会話は null）。 */
-    private suspend fun contextTaskId(isChat: Boolean, sessionId: String): String? = if (isChat) null else runCatching {
+    private val ctxTaskIds = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private suspend fun contextTaskId(isChat: Boolean, sessionId: String): String? = if (isChat) null else ctxTaskIds[sessionId] ?: runCatching {
         workTimelineRepository.getWorkTaskBySessionId(sessionId)?.takeIf { it.phase != null }?.id }.getOrNull()
+        ?.also { if (ctxTaskIds.size > 500) ctxTaskIds.clear(); ctxTaskIds[sessionId] = it }
 
     /** 送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。 */
     private fun historyToSend(working: List<ChatMessage>, compile: Boolean, isTask: Boolean,
@@ -1966,6 +1968,10 @@ class AgentEngine(
             // 12/19：自動で動く作業（利用者の見ていないタスク）では質問の道具を渡さない。止まって再開するたびに同じ質問の
             // 通知が何度も届いた（3〜4 回）。判断して進めるか、試したことを書いて終える（中断として残り、後で再開される）。
             .let { all -> if (isBackgroundWorkSession(sessionId)) all.filter { it.name !in BACKGROUND_DENIED } else all }
+            // 12/31 利用者「説明はいらない。…『何をしたいか』『それに利用するものはどれか』だけあれば充分」：送る履歴を縮める組では、
+            // 道具の説明文と引数の説明を送らず、名前と引数の名前・型だけにする（ContextCompiler.compactTools）。
+            .let { all -> if (!conversation.isChat && contextTaskId(false, sessionId)?.let { ContextCompiler.enabled && ContextCompiler.inGroup(it) } == true)
+                ContextCompiler.compactTools(all) else all }
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
                 modelIdentity(config, options.modelCatalogs) +

@@ -32,6 +32,21 @@ object ContextCompiler {
     /** 作業の半分だけに入れて、残り半分と比べる（知識の対照群 hash%4 とは別の桁を使う）。 */
     fun inGroup(taskId: String): Boolean = (taskId.hashCode() ushr 3) and 1 == 1
 
+    /**
+     * 道具の説明を送らない：名前と引数の名前・型・必須だけにする（説明文・引数の説明・例は外す）。
+     * 12/31 利用者「説明はいらない。やることリストを作り、実行させるだけでいい」。道具の名前が目的を表す。
+     */
+    fun compactTools(tools: List<com.androidharness.app.llm.ToolSchema>): List<com.androidharness.app.llm.ToolSchema> =
+        tools.map { t -> t.copy(description = "", parametersJson = stripDescriptions(t.parametersJson) as JsonObject) }
+
+    /** 型の説明の中の description・examples・title を外す。properties の下は引数の名前なので、名前は外さずに中だけ見る。 */
+    private fun stripDescriptions(e: kotlinx.serialization.json.JsonElement): kotlinx.serialization.json.JsonElement = when (e) {
+        is JsonObject -> JsonObject(e.filterKeys { it != "description" && it != "examples" && it != "title" }.mapValues { (k, v) ->
+            if (k == "properties" && v is JsonObject) JsonObject(v.mapValues { stripDescriptions(it.value) }) else stripDescriptions(v) })
+        is kotlinx.serialization.json.JsonArray -> kotlinx.serialization.json.JsonArray(e.map { stripDescriptions(it) })
+        else -> e
+    }
+
     fun chars(ms: List<ChatMessage>) = ms.sumOf { it.text.length + it.thinking.length + it.toolCalls.sumOf { c -> c.argumentsJson.length } }
 
     fun compile(history: List<ChatMessage>, keepRounds: Int = 3): Result {

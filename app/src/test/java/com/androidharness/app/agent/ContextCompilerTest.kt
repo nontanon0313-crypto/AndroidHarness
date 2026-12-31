@@ -49,3 +49,22 @@ class ContextCompilerTest {
         assertEquals(h, ContextCompiler.compile(h).messages)
     }
 }
+
+class CompactToolsTest {
+    @Test fun descriptionsAreRemovedButShapeIsKept() {
+        val schema = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"type":"object","properties":{"path":{"type":"string","description":"long text"}},"required":["path"]}""") as kotlinx.serialization.json.JsonObject
+        val t = ContextCompiler.compactTools(listOf(com.androidharness.app.llm.ToolSchema("read_file", "Reads a file. Long guidance...", schema))).single()
+        assertEquals("", t.description)
+        assertEquals("""{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}""", t.parametersJson.toString())
+    }
+}
+
+class CompactToolsParamNamedDescriptionTest {
+    @Test fun parameterNamedDescriptionIsKept() {
+        val schema = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"type":"object","properties":{"description":{"type":"string","description":"x"}}}""") as kotlinx.serialization.json.JsonObject
+        val t = ContextCompiler.compactTools(listOf(com.androidharness.app.llm.ToolSchema("todo", "d", schema))).single()
+        org.junit.Assert.assertEquals("""{"type":"object","properties":{"description":{"type":"string"}}}""", t.parametersJson.toString())
+    }
+}
