@@ -365,8 +365,14 @@ async function drawWhy(){let d;try{d=await (await fetch('results/latest.json?t='
   const pl=Object.entries(agg).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
   const vt=vf.reduce((a,x)=>a+x.count,0),pt=pl.reduce((a,x)=>a+x[1].n,0),mx=Math.max(1,...vf.map(x=>x.count),...pl.map(x=>x[1].n));
   const bar=n=>`<div class="meter" style="height:8px"><i style="width:${Math.round(100*n/mx)}%;background:#d9822b"></i></div>`;
-  $('g-why').innerHTML=`<div class="lab" style="margin-top:4px"><b>確認（試験）で不合格</b> <span class="small">計 ${vt} 回</span></div>`+
-    (vf.length?vf.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${cause(x.kind+' '+((x.examples||[])[0]||''))}${bar(x.count)}</div></div>`).join(''):'<p class="small">まだ記録がありません（新しい版が入ると出ます）</p>')+
+  /* 01/01 利用者「作業用のコマンド失敗と本来のテストの失敗を区別しないといけないのでは」：確認用アプリ側の失敗（作業のせいでない）を分けて出す。 */
+  const isInfra=x=>x.group==='確認の基盤'||/作業のせいでない/.test(x.kind),vfT=vf.filter(x=>!isInfra(x)),vfI=vf.filter(isInfra),vtI=vfI.reduce((a,x)=>a+x.count,0);
+  const mr=((w.outcome||{}).midRunCheckFailTasks||{}).v;
+  $('g-why').innerHTML=`<div class="lab" style="margin-top:4px"><b>本来のテストで不合格</b> <span class="small">計 ${vt-vtI} 回</span></div>`+
+    (vfT.length?vfT.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${cause(x.kind+' '+((x.examples||[])[0]||''))}${bar(x.count)}</div></div>`).join(''):'<p class="small">まだ記録がありません（新しい版が入ると出ます）</p>')+
+    `<div class="lab" style="margin-top:12px"><b>確認用アプリ側の失敗（作業のせいでない・初回合格に数えない）</b> <span class="small">計 ${vtI} 回</span></div>`+
+    (vfI.length?vfI.map(x=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(x.kind)} <b>${x.count}</b> 回${x.examples&&x.examples[0]?`<div class="small">例：${esc(x.examples[0])}</div>`:''}${bar(x.count)}</div></div>`).join(''):'<p class="small">なし</p>')+
+    `<div class="lab" style="margin-top:12px"><b>作業の途中のコマンド失敗</b> <span class="small">${mr!=null?mr+' 作業（初回合格に数えない）':'新しい版が入ると出ます'}</span></div>`+
     `<div class="lab" style="margin-top:12px"><b>途中で止まった</b> <span class="small">計 ${pt} 回</span></div>`+
     pl.map(([k,v])=>`<div class="row" style="margin:6px 0 0"><div class="lab">${esc(k)} <b>${v.n}</b> 回 <span class="small">（${v.min} 分）</span>${cause(v.raw)}${bar(v.n)}</div></div>`).join('')}
 /* 12/27 利用者「私が確認しないと気が付かない作りは構造的に問題」：scripts/anomalies.py の検知結果（しきい値は scripts/anomaly_rules.json）。 */
