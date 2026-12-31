@@ -95,4 +95,15 @@ class RepeatedAnswerScopeTest {
         assertEquals("forceAct_tools0", RepeatedAnswerScope.repeatContext(report, listOf(user("t2"), assistant(report, null), force), "t2"))
         assertEquals("none", RepeatedAnswerScope.repeatContext(report, listOf(user("t2")), "t2"))
     }
+
+    @Test
+    fun sameSummaryAfterToolsIsKept() {
+        // 道具を呼ぶときに添えた文と同じまとめを、道具を使った後に最後の答えとして書いた → 止めない。
+        val working = listOf(user("t2"), assistant(report, null), tool(), tool())
+        assertEquals(RepeatedAnswerScope.Kind.AFTER_TOOLS_WORKED, RepeatedAnswerScope.classify(report, working, "t2"))
+        assertFalse(RepeatedAnswerScope.isRepeated(report, working, "t2"))
+        // 最後の答えのすぐ後にまた同じ答え（間に何も無い）は今まで通り止める。
+        val again = listOf(user("t2"), assistant(report, null), tool(), assistant(report, "t2"))
+        assertEquals(RepeatedAnswerScope.Kind.REPEAT, RepeatedAnswerScope.classify(report, again, "t2"))
+    }
 }

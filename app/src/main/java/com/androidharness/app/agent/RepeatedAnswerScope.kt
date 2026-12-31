@@ -28,8 +28,11 @@ internal object RepeatedAnswerScope {
      * - REPEAT：いつもの繰り返し（止める）。
      * - AFTER_NUDGE_IDLE：促しの前の下書きと同じで、促しの後に道具を 1 回も使っていない（止める）。
      * - AFTER_NUDGE_WORKED：促しの前の下書きと同じだが、促しの後に道具を使って直した（正当なまとめなので止めない）。
+     * - AFTER_TOOLS_WORKED：12/31 11:32 似ていた前の回答が道具を呼ぶときに添えた文で（直後が道具の結果）、その後に道具を使ってから
+     *   同じまとめを最後の答えとして書いた（正当なまとめなので止めず確認へ進める）。repeatStopCtx の 11 回のうち 9 回がこれだった。
+     *   本当に同じ答えを繰り返すときは、後ろの回答指紋の再出現（output_loop_fingerprint_repeat）が止める。
      */
-    enum class Kind { NONE, REPEAT, AFTER_NUDGE_IDLE, AFTER_NUDGE_WORKED }
+    enum class Kind { NONE, REPEAT, AFTER_NUDGE_IDLE, AFTER_NUDGE_WORKED, AFTER_TOOLS_WORKED }
 
     fun classify(answerText: String, working: List<ChatMessage>, currentTurnId: String): Kind {
         if (answerText.isBlank()) return Kind.NONE
@@ -39,12 +42,16 @@ internal object RepeatedAnswerScope {
             .filter { OutputLoopDetector.answersSimilar(working[it].text, answerText) }
         if (idx.isEmpty()) return Kind.NONE
         var idle = false
+        var nudgedAny = false
         for (i in idx) {
             val next = working.getOrNull(i + 1)
+            if (next != null && next.role == Role.TOOL) continue
             val nudged = next != null && next.role == Role.USER && next.text.startsWith(NUDGE_HEAD)
             if (!nudged) return Kind.REPEAT
+            nudgedAny = true
             if (working.drop(i + 2).none { it.role == Role.TOOL }) idle = true
         }
+        if (!nudgedAny) return Kind.AFTER_TOOLS_WORKED
         return if (idle) Kind.AFTER_NUDGE_IDLE else Kind.AFTER_NUDGE_WORKED
     }
 

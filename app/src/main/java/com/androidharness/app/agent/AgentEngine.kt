@@ -1547,6 +1547,7 @@ class AgentEngine(
             }
             RepeatedAnswerScope.Kind.AFTER_NUDGE_IDLE -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_STOP_AFTER_NUDGE)
             RepeatedAnswerScope.Kind.AFTER_NUDGE_WORKED -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_KEPT_AFTER_NUDGE)
+            RepeatedAnswerScope.Kind.AFTER_TOOLS_WORKED -> com.androidharness.app.automation.FeatureUsage.hit(com.androidharness.app.automation.FeatureUsage.REPEAT_KEPT_AFTER_TOOLS)
             RepeatedAnswerScope.Kind.NONE -> Unit
         }
         if (repeatKind == RepeatedAnswerScope.Kind.REPEAT || repeatKind == RepeatedAnswerScope.Kind.AFTER_NUDGE_IDLE) {

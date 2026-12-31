@@ -12,53 +12,40 @@ features:
 #### .github/workflows
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| auto_merge.yml | auto_merge.yml: PRラベル auto-merge-candidate 付与時に test → lint → bench を実行し成果物を artifacts 保存 |
+| auto_merge.yml | 役割: PR 作成・更新時に auto_merge_guard.py の安全判定を実行して判定ログを出力し、低リスク時のみ auto-merge ラベルを付与する（実際のマージは手動承認のまま） |
+
+#### .harness-scratch
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| gen_test.json | （説明なし） |
+| labels.json | （説明なし） |
+| test_auto_merge.log | （説明なし） |
+
+#### .harness-scratch/results
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| results.json | （説明なし） |
 
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| __init__.py | （説明なし） |
-| approve_pr.py | ai/approve_pr.py: PR差分を解析し、safety_checker.is_safeで承認判定を行うモジュール |
-| auto_merge_guard.py | ai/auto_merge_guard.py: PR の変更ファイル一覧から自動マージの安全性を判定するガード |
-| diff_delete_rename.py | Parser for file deletions and renames in unified diffs. |
-| diff_parser.py | Unified diff parser for the safety engine. |
-| edge_case_diffs.json | （説明なし） |
-| edge_case_diffs_status.md | 境界ケース差分データ作成タスク 状態メモ |
-| gate_readme.md | 門番（ゲート）の使い方説明書 |
+| auto_merge_guard.py | 役割: SafetyRule クラス - 禁止パターン・許可リストでリスクスコア(0-100)を算出する安全判定エンジン |
 | judge_log.py | 機械的な判定結果を1行JSONで追記するログ記録機能。 |
-| judge_metrics.py | 誤判定集計ツール。 |
-| judge_reason.py | 判定理由の説明文生成。当てはまったルール一覧を受け取り、人が読める日本語理由文に組み立てる。 |
-| mock_pr_diff.py | モックPR差分生成機能 |
-| regex_negative_generator.py | 正規表現の正例から自動的に負例（マッチしない文字列）を生成する部品 |
-| safety_check.py | ai/safety_check.py: コマンドライン引数から差分ファイルと設定ファイルを受け取り安全性を判定する入り口スクリプトの骨格 |
-| safety_checker.py | ai/safety_checker.py: diffのファイルリストを受け取り、安全かどうかを判定するモジュール |
-| safety_config.py | 設定ファイル読み込みモジュール: YAML 設定ファイルを開いて protected_paths と allowed_paths を辞書で返す |
-| safety_config.yaml | （説明なし） |
-| safety_engine.py | ai/safety_engine.py: 安全評価エンジン。差分と安全ルールから is_safe で判定し、判定ログを記録する。 |
-| safety_integration_memo.md | ai/safety_integration_memo.md: プルリクエスト作成前に差分の安全判定を挟む手順書 |
-| safety_patterns_memo.txt | 安全・危険変更パターン設計メモ |
-| safety_rules.json | （説明なし） |
-| safety_rules_memo.md | 安全ルール一覧の設計メモ |
-| test_labels.json | （説明なし） |
-| test_results.json | （説明なし） |
+| merge_rules.yaml | 役割: auto_merge_guard.py 用の安全判定ルール設定 (禁止パターン・許可リスト・リスクスコア重み) |
+| regex_neg_eval.py | 負例リストの品質を数値で評価する部品（evaluate_coverage） |
+| regex_negative_generator.py | 正規表現パターンからマッチしない文字列を生成する部品（generate_negative_examples） |
 
 #### ai/auto_merge
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | benchmark_check.py | ai/auto_merge/benchmark_check.py: ベンチマーク指標が基準値（ベースライン）を下回らないかを判定する |
+| logger.py | ai/auto_merge/logger.py: 自動マージ判定 (allow/deny) と理由を標準出力と logs/auto_merge.log に記録する。 |
+| safety_engine.py | ai/auto_merge/safety_engine.py: 安全判定エンジン。ルールJSONを読み込み、差分テキストが安全か判定する。 |
 
 #### ai/safety
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| __init__.py | （説明なし） |
-| rule_loader.py | 安全ルール設定ファイルの読み込み・検査を行うモジュール |
-
-#### ai/test_pr_cases
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| danger_delete.diff | （説明なし） |
-| safe_comment.diff | （説明なし） |
-| safe_message.diff | （説明なし） |
+| risk_scorer.py | 役割: 安全判定ルールの検出結果から 0〜100 の整数リスクスコアを算出するモジュール |
 
 #### ai_data
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -192,6 +179,8 @@ features:
 | load_weights.py | 優先度重みの読み込み関数。JSONファイルから要素ごとの重みを読み込み、欠けているキーは既定値を返す。 |
 | priority_weights.json | （説明なし） |
 | recovery_config.json | （説明なし） |
+| safety_rules_sample.json | （説明なし） |
+| safety_rules_schema.json | （説明なし） |
 
 #### constants
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -223,6 +212,7 @@ features:
 | gen_regex_cases.py | 正規表現マッチング課題の頻出パターンと例外ケースを自動生成し data/regex_cases.json に保存する |
 | regex_cases.json | （説明なし） |
 | regex_gen_data.json | （説明なし） |
+| regex_negative_generator.py | 正規表現パターンと正例から、パターンにマッチしない負例文字列を生成する核心ロジック |
 | regex_test_cases.json | （説明なし） |
 | sample_errors.json | （説明なし） |
 | sensor_data.csv | （説明なし） |
@@ -237,6 +227,7 @@ features:
 | gate_log_selftest.jsonl | （説明なし） |
 | log_parser.py | log_parser.py - Python module for parsing error logs from various system sources |
 | regex_repeat_practice.py | re 繰り返し練習：re.findall で繰り返しを含む正規表現を 3 つ以上試し、一致リストを出力する |
+| safe_test.py | 役割: 安全なテスト用ファイル |
 
 #### data/user/0/com.androidharness.app.debug/files/tests
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -248,9 +239,15 @@ features:
 |---|---|
 | string_patterns.py | Regex pattern utilities for testing pattern presence without capturing groups |
 
+#### diagnostics
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| context_extractor.py | エラーログから指定キーワード前後N行を抽出するモジュール（原因特定用コンテキスト提供） |
+
 #### docs
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| auto_merge_README.md | 自動マージシステム |
 | verification_failure_analysis.md | VERIFICATION_FAILED 失敗パターンの分類と対策設計 |
 
 #### error_analysis
@@ -734,7 +731,6 @@ features:
 | gate_pr_note.py | プルリク用の門番結果要約生成: 門番ログ(JSONL)を読み、PR本文に貼れる3行以内の定型要約（合計・合格・不合格・合格率・最後の実行日時）を出力する |
 | gate_readme.md | 門番（ゲート）の使い方説明書 |
 | gate_report.py | 合否レポートの整形（結果リストから人が読める固定形式テキストを返す） |
-| gate_report.py.bak | （説明なし） |
 | gate_repro_cmd.py | 門番で不合格となったテスト項目を単体で手動再現する実行コマンド文字列を生成する |
 | gate_resource_limiter.py | 役割: 門番テスト実行前のリソース制限判定（メモリ超過・連続高負荷の事前ブロック） |
 | gate_result_logger.py | 門番結果（テスト名・合否・時刻・所要秒）を gate_results.jsonl に追記・読込する記録モジュール |
@@ -747,5 +743,14 @@ features:
 | gate_summary.py | 門番直近判定結果の簡易サマリー表示ツール: 最新ログから合格数・不合格数・失敗理由の概要をまとめて表示する CLI |
 | gate_threshold.py | しきい値合否判定モジュール: passed/total の合格率をしきい値と比較して PASS/FAIL を返す |
 | gate_timeout.py | 門番が検証コマンドを制限時間内で安全に実行・強制終了するタイムアウトラッパーモジュール（スレッド版 run_with_timeout も提供） |
+| gatekeeper_logic.py | 役割: 一括テスト実行スクリプトの出力JSONを受け取り、全必須テストの合否を判定する自動門番ロジック |
+| gen_test_data.py | ランダムな関係値データを JSON 形式で生成するテスト用スクリプト |
+| generate_agents.py | 役割: 3件のサンプルエージェント（id, name, x, y）を含むJSON配列を agents.json に書き出す生成スクリプト |
+| generate_backup_name.py | 役割: ベースファイル名を受け取り、タイムスタンプ付きの一意なバックアップファイル名を返す |
+| generate_dummy_agents.py | 3人分の簡易residentダミーデータをagents_dummy.jsonに生成するスクリプト |
+| generate_git_failure_report.py | Git作業失敗レポート生成スクリプト。 |
+| generate_test_agents.py | 役割: テスト用の住人データ3名分を agents_test.json に書き出す生成スクリプト |
+| generate_verify.py | generate_verify.py: read a test-item JSON and write a verification script skeleton (.py). |
+| generate_weekly_summary.py | 役割: カテゴリ別に分類されたログディレクトリを読み込み、各カテゴリの件数とキーワード出現回数を集計して summary_weekly.csv を生成する |
 
-先頭に説明の無いファイルが 164 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 159 件あります（役割が分からないもの）。

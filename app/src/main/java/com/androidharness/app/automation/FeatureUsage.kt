@@ -79,6 +79,8 @@ object FeatureUsage {
     const val REPEAT_STOP_OTHER = "repeatStopOther"
     const val REPEAT_STOP_AFTER_NUDGE = "repeatStopAfterNudge"
     const val REPEAT_KEPT_AFTER_NUDGE = "repeatKeptAfterNudge"
+    /** 12/31：道具を呼ぶときに添えた文と同じまとめを、道具を使った後の最後の答えとして書いた（止めずに確認へ進めた）。 */
+    const val REPEAT_KEPT_AFTER_TOOLS = "repeatKeptAfterTools"
     /** 12/30 10:32：いつもの繰り返しで止めたとき、似ていた前の回答の直後の種類と、その後の道具の数（RepeatedAnswerScope.repeatContext）。記録だけ。 */
     const val REPEAT_STOP_CTX_PREFIX = "repeatStopCtx_"
     /** 12/30 08:32：回答指紋の再出現で止めた数（促しの後に道具を使った回／それ以外）。原因の切り分けの記録だけ。 */

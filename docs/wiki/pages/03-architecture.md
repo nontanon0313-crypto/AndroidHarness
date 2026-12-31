@@ -9,6 +9,7 @@ related: [overview, tasks, memory, models]
 features:
   - 作業の振り分けで、直近 3 日の成功 1 件あたりのトークン（失敗の分も含む）が全体の 2 倍以上のモデル（作業 5 件以上）を、打ち切り・検証の不合格の次に後回しにする（外さない。ModelAssignment.tokenHeavy・ModelScout.tokenHeavyModels。後回しにした回・それでも使った回は featureUsage の modelTokenHeavySkipped・modelTokenHeavyKept）| 実装済み | 12/31 先に効率 E-2。端末確認待ち
   - 作業の後の確かめは、ファイルの確認を先に行い、どれかが不合格なら（またはコマンドが 1 つ不合格なら）残りのコマンドを確認用アプリへ頼まない（CompletionVerifier。不合格は変わらない。頼まなかった数は featureUsage の verifyCmdSkipped）| 実装済み | 12/31 2620cfc。端末確認待ち
+  - いつもの「同じ回答の繰り返し」の見分けで、似ていた前の回答が道具を呼ぶときに添えた文（直後が道具の結果）なら、道具を使った後に同じまとめを最後の答えとして書いても止めず確認へ進める（RepeatedAnswerScope.Kind.AFTER_TOOLS_WORKED。本当に同じ答えを繰り返すときは回答指紋の再出現が止める。止めなかった回は featureUsage の repeatKeptAfterTools）| 実装済み | 12/31 11:32 [効率]。端末確認待ち
   - 作業に計算の道具 calc を渡す（CalcTool。十進数・丸めの桁と方法を明示・ゼロ除算と単位の不一致は誤り）。安全の仕組みのファイルに触れない追加の道具として HarnessApp で登録し、軽量モードのモデル（作業のほぼ全部）にも渡す（LeanMode.CORE_TOOLS） | 実装済み | 12/31 10:40。端末確認待ち
   - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
   - モデルの休み（ModelCooldown）は理由をモデルごとに持ち、書き戻し（ResultsReporter）の cooling に「（理由：〜）」で出す。見回り（Housekeeping）が長い休みを試し直し（ModelScout）、作業の実行（AgentEngine）は直らない失敗の理由を休みに渡す | 実装済み | 12/31
