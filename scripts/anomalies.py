@@ -474,7 +474,15 @@ def metrics(latest, items, causes, now):
         effl = latest.get("efficiency") or []
         today = effl[0] if effl and isinstance(effl[0], str) else ""
         waits = sorted(set(re.findall(r"利用者の判断待ち_([^:：\s]+)", today)))
-        m["app_user_wait_kinds"] = len(waits)
+        # 01/01 05:32 点検：821b77e（03:55 に端末入り）から見回りが判断待ちの作業を毎回続けさせる（featureUsage userWaitRuleResumed）。
+        # 今日の行は 00:00 からの累計なので、続けさせた後も 3 種が残って見えていた。今日続けさせていれば、その後の
+        # 再開待ちだけの回の数（今日の行の数）と比べられないので、続けさせた最後の時刻を内訳に出し、件数は数えない。
+        fu = (latest.get("featureUsage") or {}).get("userWaitRuleResumed", "")
+        gd = gen.strftime("%m/%d")
+        resumed_today = isinstance(fu, str) and f"最後 {gd}" in fu
+        m["app_user_wait_kinds"] = 0 if resumed_today and waits else len(waits)
+        if resumed_today and waits:
+            detail["app_user_wait_note"] = f"今日の累計に判断待ち {len(waits)} 種があるが、見回りが続けさせた（{fu}）ので数えない"
         detail["app_user_wait_why"] = "今日の時刻待ちの理由にある判断待ち：" + "・".join(waits) + "（端末の作業一覧で中身を見て、ハーネスが自分で決められるものは決まりを直す）"
     except Exception:
         pass
@@ -679,7 +687,7 @@ def metrics(latest, items, causes, now):
         if mm:
             t = dt.datetime(2000 + int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), int(mm[5]), tzinfo=JST)
             m["bench_unfinished_hours"] = round((gen - t).total_seconds() / 3600, 1)
-            detail["bench"] = f"{b.get('run')}：{b.get('finished')}/{b.get('problems')} 問が終わった"
+            detail["bench"] = f"{b.get('run')}：{b.get('finished')}/{b.get('problems')} 問が終わった・残り " + "・".join(str(x)[:90] for x in (b.get("pending") or [])[:3])
 
     # 12/28 利用者「wiki は更新されてるのか？仕様が決まる度に更新が必須」：仕様のページより、そのページの実装ファイルの方が新しいページを数える
     stale = []

@@ -141,7 +141,17 @@ class GeminiProvider(
                 }
             }
             putJsonArray("contents") {
-                serializeMessages(messages, config).forEach { add(it) }
+                val contents = serializeMessages(messages, config).toMutableList()
+                // 01/01 05:32 定期点検（E-1c）：履歴が model の発言で終わると Gemini は「HTTP 400：Requests ending with a model turn are not
+                // supported.」を返し、使えない失敗としてモデルを休ませていた（gemini-flash-lite-latest・gemini-3.5-flash-lite）。
+                // 別のモデルが最後に答えた履歴を渡す・送る履歴を縮めた後などで起きる。最後に短い user の発言を足して続けさせる。
+                if (contents.lastOrNull()?.get("role")?.jsonPrimitive?.contentOrNull == "model") {
+                    contents += buildJsonObject {
+                        put("role", "user")
+                        putJsonArray("parts") { add(buildJsonObject { put("text", "続けてください。") }) }
+                    }
+                }
+                contents.forEach { add(it) }
             }
             if (tools.isNotEmpty()) {
                 putJsonArray("tools") {

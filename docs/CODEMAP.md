@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 859 個・計 186403 行・800 行超 30 個
+ファイル 859 個・計 186418 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -121,7 +121,7 @@
 | app/src/main/java/com/androidharness/app/automation/AutomationRecovery.kt | 14 |  | class AutomationRecovery, fun automationRecovery |
 | app/src/main/java/com/androidharness/app/automation/AutomationRepository.kt | 135 | One occurrence survives worker retries without sending its prompt twice. */ | class AutomationSchedule, class AutomationStatus, class AutomationTask, class AutomationRun, class AutomationHistoryEntry, class AutomationRepository |
 | app/src/main/java/com/androidharness/app/automation/AutomationWorker.kt | 77 |  | class AutomationWorker |
-| app/src/main/java/com/androidharness/app/automation/Bench.kt | 407 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
+| app/src/main/java/com/androidharness/app/automation/Bench.kt | 412 | 定期評価（決まった試験問題）。12/23 利用者の了承（Anthropic の「以前できたことが今もできるか」を確かめる評価）。 | object Bench |
 | app/src/main/java/com/androidharness/app/automation/CalcTool.kt | 62 | 変わること：作業が shell（python -c・bc など）で計算する代わりに、丸めと単位を明示した計算を使える。 | class CalcTool |
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 112 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
@@ -361,7 +361,7 @@
 | app/src/main/java/com/androidharness/app/llm/CompatHistory.kt | 42 | Repair only the request view of interrupted/legacy tool exchanges, leaving saved history intact. */ | object CompatHistory |
 | app/src/main/java/com/androidharness/app/llm/FallbackPolicy.kt | 70 | Null preserves opt-in ChatGPT account rotation when no chain was configured. */ | class FallbackTarget, class FallbackPolicy, class FallbackMode, fun effectiveFallback, class FallbackRun, object FallbackDefer |
 | app/src/main/java/com/androidharness/app/llm/FallbackProvider.kt | 262 | 途切れたモデルを休ませる長さ（12/29）。上限の既定 10 分より短くし、他のモデルが休み中の夜に枠を空け過ぎない。 */ | class FallbackFailureKind, fun midStreamCut, fun fallbackFailureKind, class FallbackProvider, fun Flow, fun StreamEvent.hasResponseOutput |
-| app/src/main/java/com/androidharness/app/llm/GeminiProvider.kt | 284 | Gemini streamGenerateContent with function calling. */ | class GeminiProvider |
+| app/src/main/java/com/androidharness/app/llm/GeminiProvider.kt | 294 | Gemini streamGenerateContent with function calling. */ | class GeminiProvider |
 | app/src/main/java/com/androidharness/app/llm/HarnessFreeLimit.kt | 58 | Only Harness's anonymous Kilo transport creates these user-facing notices. */ | object HarnessFreeLimit |
 | app/src/main/java/com/androidharness/app/llm/HarnessProvider.kt | 260 | Routing for the last successful free catalog, restored from disk on startup. */ | object HarnessProvider |
 | app/src/main/java/com/androidharness/app/llm/Llm.kt | 331 | Local servers (Ollama, LM Studio, llama.cpp) need no key, and an empty | class ProviderType, fun ProviderConfig.effectiveApiKey, class ProviderConfig, class ToolSchema, class RequestOptions, interface StreamEvent … |

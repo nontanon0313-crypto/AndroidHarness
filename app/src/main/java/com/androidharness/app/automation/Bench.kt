@@ -249,6 +249,8 @@ object Bench {
         val edit = p.edit()
         val pending = HashMap<String, String>()
         var changed = false
+        val strong = runCatching { app.container.modelScout.strength() }.getOrNull()
+        val order by lazy { usableOrder(app, s, configs).let { l -> if (strong == null) l else l.sortedByDescending { strong(it.second) } } }
         for ((i, pm) in picks.withIndex()) {
             val pid = pm.substringBefore('|'); val model = pm.substringAfter('|')
             val mine = tasks.filter { it.id.endsWith("-$i") }
@@ -263,7 +265,10 @@ object Bench {
                     val key = t.id.substringBeforeLast('-')
                     val sibling = tasks.filter { it.id != t.id && it.id.substringBeforeLast('-') == key }
                         .mapNotNull { (pending["force_${it.id}"] ?: p.getString("force_${it.id}", null))?.substringBefore('|') }.toSet()
-                    val alt = usableOrder(app, s, configs).firstOrNull { it.first !in used && it.first !in sibling } ?: continue
+                    // 01/01 05:32 定期点検（E-1g）：替え先を選ばれている順の先頭にしていたので、m2701010101 の rhttp-0 が
+                    // 1.7B の小さいモデル（liquid/lfm-3-1.7b）に替わり、調べ物の確認に落ち続けて回が 4.5 時間終わらなかった。
+                    // 残りの問題を確実に終わらせるための替えなので、使える中で強さ（ModelScout.strength）の高い順に選ぶ。
+                    val alt = order.firstOrNull { it.first !in used && it.first !in sibling } ?: continue
                     pending["force_${t.id}"] = "${alt.first}|${alt.second}"
                     edit.putString("force_${t.id}", "${alt.first}|${alt.second}"); changed = true
                     FeatureUsage.hit("benchReassignTask", now)
