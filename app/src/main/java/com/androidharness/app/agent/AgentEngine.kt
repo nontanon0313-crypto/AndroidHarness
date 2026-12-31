@@ -2014,6 +2014,7 @@ class AgentEngine(
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
         if (planner) requestSystemPrompt += RoleSplit.PLANNER_NOTE
+        if (!conversation.isChat) ToolLedger.offered(tools.map { it.name })
         if (tools.any { it.name == RunSteps.NAME }) { requestSystemPrompt += RunSteps.NOTE; com.androidharness.app.automation.FeatureUsage.hit("runStepsOffered") }
         else if (flowArm) com.androidharness.app.automation.FeatureUsage.hit("runStepsNotOffered")
         return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
@@ -2146,6 +2147,7 @@ class AgentEngine(
         taskId: String? = null,
     ): Boolean {
         var ordinaryIndex = 0
+        calls.forEach { ToolLedger.used(it.name) }
         val runContext = kotlin.coroutines.coroutineContext[
             com.androidharness.app.config.ConfigRunContext
         ]

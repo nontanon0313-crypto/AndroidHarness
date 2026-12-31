@@ -211,9 +211,24 @@ class ResultsReporter(
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 runCatching { put("weaknessEffect", buildJsonArray { com.androidharness.app.automation.Discovery(app).weaknessEffect().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) }
                 mark("goals")
+                // 01/01 利用者「色んなページに完了したタスクが残り続けている」「今日終わったタスクの一覧がどこにもない」：
+                // 終わった作業は今日と昨日に終わった分だけ載せ（5,901 件が毎回積み上がっていた）、今日・昨日に終わった作業の一覧を別に載せる。
+                val allTasks = runCatching { dao.getAllWorkTasks() }.getOrDefault(emptyList())
+                val dayStart = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
+                val endStates = setOf("完了", "却下", "失敗")
+                val keepFrom = dayStart - 24 * 60 * 60_000L
+                put("goalsFinishedTotal", allTasks.count { it.progressState in endStates })
+                put("doneRecent", buildJsonArray {
+                    allTasks.filter { it.progressState in endStates && it.updatedAt >= keepFrom }.sortedByDescending { it.updatedAt }.take(400).forEach { t ->
+                        add(buildJsonObject {
+                            put("id", t.id); put("title", t.title.take(80)); put("state", t.progressState); put("at", t.updatedAt)
+                            put("parent", t.parentId ?: "")
+                        })
+                    }
+                })
                 put("goals", buildJsonArray {
-                    val all = runCatching { dao.getAllWorkTasks() }.getOrDefault(emptyList())
-                    for (g in all) {
+                    for (g in allTasks) {
+                        if (g.progressState in endStates && g.updatedAt < keepFrom) continue
                         val m = runCatching { dao.taskMeta(g.id) }.getOrNull() ?: continue
                         if (m.kind !in setOf("GOAL_LONG", "GOAL_MID") && m.origin != "DISCOVERY") continue
                         add(kotlinx.serialization.json.JsonPrimitive("${m.kind} ${g.id} ${g.progressState} 親=${g.parentId} " +

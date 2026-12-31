@@ -19,6 +19,7 @@ object TaskProgressModel {
     const val STALE_MIN = 60
     const val IDLE_RUNNABLE_MIN = 30
     const val MIN_SAMPLES = 5
+    const val FINISHED_KEEP_MS = 24 * 60 * 60_000L
 
     data class Input(
         val now: Long,
@@ -74,8 +75,14 @@ object TaskProgressModel {
                 else Triple(kids.sumOf { it.done }, kids.sumOf { it.total }, kids.sumOf { it.failed })
             return Node(t, kindOf(t, i.metas, !leaf), counts.first, counts.second, counts.third, kids)
         }
+        // 01/01 利用者「色んなページに完了したタスクが残り続けている。削除契機が無いものがあるのでは？」：
+        // 終わった（完了・却下・失敗）まま 24 時間たった枝は表示から外す（件数・進捗率の数え方は変えない）。
+        val finished = setOf(W.TASK_STATE_COMPLETED, W.TASK_STATE_REJECTED, W.TASK_STATE_FAILED)
+        fun live(n: Node): Boolean = n.task.progressState !in finished || i.now - n.task.updatedAt < FINISHED_KEEP_MS || n.children.any(::live)
+        fun prune(n: Node): Node = n.copy(children = n.children.filter(::live).map(::prune))
         val roots = i.tasks.filter { it.parentId == null || it.parentId !in byId }.sortedBy { it.createdAt }.map { node(it, 0) }
             .filter { it.children.isNotEmpty() || it.task.phase != null }
+            .filter(::live).map(::prune)
 
         val running = i.tasks.filter { it.progressState == W.TASK_STATE_IN_PROGRESS && !isGoal(kindOf(it, i.metas, !children[it.id].isNullOrEmpty())) }
         val busyFiles = running.flatMap { TaskFiles.of(it) }.toSet()

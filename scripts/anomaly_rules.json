@@ -452,6 +452,77 @@
    "unit": "種",
    "why": "app_user_wait_why",
    "reason": "12/31 21:32 点検で、今日の時刻待ちの理由に判断待ち 3 種（各 38 回）があるのに違和感に出ていなかった"
+  },
+  {
+   "id": "reestimate_due",
+   "category": "予定",
+   "level": "急ぎ",
+   "title": "見積もりより 24 時間以上遅れた項目を、24 時間以上見積もり直していない（延ばすだけになっている）",
+   "metric": "reestimate_due",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "件",
+   "why": "reestimate_why",
+   "reason": "01/01 利用者「予定が完成予定時刻から24時間以上遅延してしまった場合は再見積もりしてくれ」。phase 8 の子が 74〜226 時間遅れ・5〜9 回延ばしても、補足に一度「整理：」があれば数えていなかった"
+  },
+  {
+   "id": "stalled_items",
+   "category": "予定",
+   "level": "急ぎ",
+   "title": "実行中の項目が 24 時間以上進んだ記録が無い（停滞の原因を調べる）",
+   "metric": "stalled_items",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "件",
+   "why": "stalled_why",
+   "reason": "01/01 利用者「問題があって停滞しているなら原因調査する」"
+  },
+  {
+   "id": "resolved_recurred",
+   "category": "正しさ",
+   "level": "急ぎ",
+   "title": "対処済みにした原因が直近 3 時間にまた起きている（対策が効いていない・戻った）",
+   "metric": "resolved_recurred",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "種",
+   "why": "resolved_recurred_why",
+   "reason": "01/01 利用者「対処済みになっている問題が再発してないか確認しているか？」"
+  },
+  {
+   "id": "catchall_top",
+   "category": "正しさ",
+   "level": "急ぎ",
+   "title": "確認の不合格の 1 番目が「その他」の受け皿で、原因が隠れている（分け方を足す）",
+   "metric": "catchall_top",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "",
+   "why": "catchall_why",
+   "reason": "01/01 利用者「課題がいつも『コマンドが失敗し繰り返し実行している』になっている。なにか、あなたが気付けない致命的な問題がありそう」。12/31 の「コマンドが失敗：その他」65 回は確認用アプリの準備の失敗（作業のせいでない）だった"
+  },
+  {
+   "id": "capability_gap",
+   "category": "進み",
+   "level": "効率",
+   "title": "新しくできるようになったことが 1 日以上増えていない（進んでいないか、書き忘れ）",
+   "metric": "capability_gap_days",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "日",
+   "reason": "01/01 利用者「昨日新しくできるようになったことが何も無いが、何も進まなかったのか？」"
+  },
+  {
+   "id": "tool_unused",
+   "category": "効率",
+   "level": "効率",
+   "title": "足した道具が見せても使われていない（使う状況の書き方を直す・ハーネスが使う・片付ける）",
+   "metric": "tool_unused",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "個",
+   "why": "tool_unused_why",
+   "reason": "01/01 利用者「使われていない道具は何のために作ったの？」。run_steps が 41 件で 0 回だった"
   }
  ]
 }

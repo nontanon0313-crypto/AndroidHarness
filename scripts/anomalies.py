@@ -376,6 +376,37 @@ def metrics(latest, items, causes, now):
                 unsorted.append((lag, x["name"]))
         m["delay_unsorted"] = len(unsorted)
         detail["delay_unsorted_why"] = "・".join(f"「{n[:30]}」{round(h)}h 遅れ" for h, n in sorted(unsorted, reverse=True)[:6])
+        # 01/01 利用者「予定が完成予定時刻から24時間以上遅延してしまった場合は再見積もりしてくれ。優先順位が変わったなら再度スケジュールを引き直す。
+        # 問題があって停滞しているなら原因調査する」：補足に「整理：」が一度あれば数えなかったので、見積もりを 5〜9 回延ばすだけの項目
+        # （phase 8 の子は 74〜226 時間遅れ）が出なかった。最後の見積もり直し・整理から 24 時間たった遅れを数え直す。
+        def last_mark(note, words=("見積もり直し", "整理：", "引き直し", "原因：")):
+            best = None
+            for mm in re.finditer(r"(\d+)/(\d+) (\d+):(\d+)", note or ""):
+                tail = (note or "")[mm.end():mm.end() + 14]
+                if any(w in tail for w in words):
+                    t = dt.datetime(2026 if int(mm[1]) >= 10 else 2027, int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), tzinfo=JST)
+                    best = t if best is None or t > best else best
+            return best
+        def last_any(note):
+            ts = [dt.datetime(2026 if int(a) >= 10 else 2027, int(a), int(b), int(c), int(d), tzinfo=JST)
+                  for a, b, c, d in re.findall(r"(\d+)/(\d+) (\d+):(\d+)", note or "")]
+            return max(ts) if ts else None
+        reest, stalled = [], []
+        for x in ef["items"]:
+            if x["state"] in ("完了", "保留") or x["recurring"] or not x["planEnd"] or not x["end"]:
+                continue
+            lag = (build_effort.parse_time(x["end"]) - build_effort.parse_time(x["planEnd"])).total_seconds() / 3600
+            mark = last_mark(x.get("note"))
+            if lag >= 24 and (mark is None or (now - mark).total_seconds() >= 24 * 3600):
+                reest.append((lag, x["name"], x.get("estChanges", 0)))
+            la = last_any(x.get("note"))
+            if x["state"] in ("実行中", "着手") and (la is None or (now - la).total_seconds() >= 24 * 3600) and \
+                    build_effort.parse_time(x["end"]) < now + dt.timedelta(hours=24):
+                stalled.append((x["name"], x.get("blocked") or "記録なし"))
+        m["reestimate_due"] = len(reest)
+        detail["reestimate_why"] = "・".join(f"「{n[:30]}」{round(h)}h 遅れ・延ばした {c} 回" for h, n, c in sorted(reest, reverse=True)[:8])
+        m["stalled_items"] = len(stalled)
+        detail["stalled_why"] = "・".join(f"「{n[:30]}」（{b}）" for n, b in stalled[:8])
     except Exception:
         pass
 
@@ -734,6 +765,64 @@ def metrics(latest, items, causes, now):
         detail["verify_infra"] = "・".join(f"{k} {n} 件" for k, n in sorted(kinds.items(), key=lambda x: -x[1]))
     if m.get("pass_stalled_min") is not None:
         detail["pass_stalled"] = f"今日の合格 {cur[1]} が {since.strftime('%H:%M')} から増えていない・進行中 {running}" + (f"・確認が動かない {blocked} 件（{detail['verify_infra']}）" if kinds else "")
+    # 01/01 利用者「対処済みになっている問題が再発してないか確認しているか？課題がいつも『コマンドが失敗し繰り返し実行している』になっている」：
+    # (1) 原因の登録簿で「対処済み」の原因が、直近 3 時間にまた起きていないか。(2) 確認の不合格の 1 番目が「その他」のように
+    # 原因を隠す受け皿になっていないか（12/31 は「コマンドが失敗：その他」65 回の中身が確認用アプリの準備の失敗だった）。
+    try:
+        import build_wiki
+        fcs = build_wiki.roadmap().get("failureCauses") or []
+        w24 = (((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {})
+        vf = (w24.get("outcome") or {}).get("verifyFailKinds") or []
+        pr = (w24.get("retries") or {}).get("pauseReasons") or []
+        texts = [(f"{x.get('kind', '')} {' '.join(x.get('examples') or [])}", x.get("last3h", 0)) for x in vf]
+        for x in pr:
+            t = md(x.get("last"), now)
+            texts.append((x.get("reason", ""), x.get("runs", 0) if t and (now - t).total_seconds() <= 3 * 3600 else 0))
+        rec = []
+        for c in fcs:
+            if c.get("state") != "対処済み":
+                continue
+            keys = [k.strip().lower() for k in (c.get("match") or "").split("、") if k.strip()]
+            n = sum(cnt for txt, cnt in texts if cnt and any(k in txt.lower() for k in keys))
+            if n:
+                rec.append((n, c.get("label") or c.get("match")))
+        m["resolved_recurred"] = len(rec)
+        detail["resolved_recurred_why"] = "・".join(f"「{l[:36]}」直近 3 時間 {n} 回" for n, l in sorted(rec, reverse=True)[:6])
+        top = max(vf, key=lambda x: x.get("count", 0)) if vf else None
+        total = sum(x.get("count", 0) for x in vf)
+        m["catchall_top"] = 1 if top and "その他" in top.get("kind", "") and total and top["count"] / total >= 0.3 else 0
+        if m["catchall_top"]:
+            detail["catchall_why"] = f"「{top['kind']}」{top['count']}/{total} 回・例：{(top.get('examples') or [''])[0][:120]}"
+    except Exception:
+        pass
+    # 01/01 利用者「昨日新しくできるようになったことが何も無いが、何も進まなかったのか？」：できるようになったことの一覧の最後の日。
+    try:
+        cp = os.path.join(ROOT, "docs/autonomy/CAPABILITIES.md")
+        days = re.findall(r"^- (\d\d)/(\d\d) \|", open(cp, encoding="utf-8").read(), re.M)
+        if days:
+            lastd = max(dt.datetime(2026 if int(a) >= 10 else 2027, int(a), int(b), tzinfo=JST) for a, b in days)
+            m["capability_gap_days"] = (now.replace(hour=0, minute=0, second=0, microsecond=0) - lastd).days
+    except Exception:
+        pass
+    # 01/01 利用者「使われていない道具は何のために作ったの？」：TOOLS.md の帳簿の道具で、見せた回数が多いのに使われていないもの。
+    try:
+        tp = os.path.join(ROOT, "docs/autonomy/TOOLS.md")
+        unused = []
+        for line in open(tp, encoding="utf-8"):
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if not line.startswith("|") or len(c) < 8 or c[0] in ("名前", "---") or c[0].startswith("-"):
+                continue
+            name = c[0].split("（")[0].strip()
+            fu = latest.get("featureUsage") or {}
+            off = num(r"^(\d+) 回", fu.get(f"offer_{name}", ""), int) or 0
+            use = num(r"^(\d+) 回", fu.get(f"use_{name}", ""), int) or 0
+            due = md(c[5] + " 00:00", now) if re.match(r"\d+/\d+$", c[5]) else None
+            if off >= 200 and use == 0:
+                unused.append(f"{name}（見せた {off} 回・使った 0 回・判定の日 {c[5]}・理由：{c[2][:40]}）" + ("・判定の日を過ぎた" if due and now >= due else ""))
+        m["tool_unused"] = len(unused)
+        detail["tool_unused_why"] = "・".join(unused[:6])
+    except Exception:
+        pass
     return m, detail, gen
 
 

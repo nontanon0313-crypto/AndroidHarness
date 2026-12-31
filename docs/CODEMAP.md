@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 858 個・計 186294 行・800 行超 30 個
+ファイル 859 個・計 186344 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 864 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4959 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4961 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -98,6 +98,7 @@
 | app/src/main/java/com/androidharness/app/agent/TodoPrompt.kt | 21 | Renders the live todo list for the system prompt. */ | object TodoPrompt |
 | app/src/main/java/com/androidharness/app/agent/TodoStore.kt | 42 | Session-scoped task list the agent maintains via the todo_write tool. | class TodoItem, class TodoStore |
 | app/src/main/java/com/androidharness/app/agent/ToolFailurePolicy.kt | 33 | Files, dependencies and backends may change between identical calls. */ | fun immutableToolFailureHint, fun emptyArgumentsHint |
+| app/src/main/java/com/androidharness/app/agent/ToolLedger.kt | 23 | 足した道具の帳簿（01/01 利用者「使われていない道具は何のために作ったの？使う理由を記録してないんじゃないか？ | object ToolLedger |
 | app/src/main/java/com/androidharness/app/agent/ToolPresentation.kt | 267 |  | class ToolActivityKind, class ToolPresentation, fun toolPresentation, fun describeToolCall, fun isVerificationCommand |
 | app/src/main/java/com/androidharness/app/agent/TransientRefund.kt | 84 | 12/25 08:40 定期点検：失敗の最多「再開が 3 回完了しなかった（予期しない失敗）」（24h で 38 作業・2830 万トークン）の | object TransientRefund |
 | app/src/main/java/com/androidharness/app/agent/UserDecisionGate.kt | 63 | ハーネス自身で解決できない問題で、自動実行タスクを止めて利用者の判断を待つ（T4-4）。 | object UserDecisionGate |
@@ -128,7 +129,7 @@
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 919 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
-| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1168 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
+| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1171 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
 | app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 217 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
@@ -145,7 +146,7 @@
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
 | app/src/main/java/com/androidharness/app/automation/ProductInventory.kt | 98 | 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる。でなければ何をしているか分からない」。 | object ProductInventory |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 525 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 540 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/RetrievalAudit.kt | 168 | 12/31 利用者「今のやり方で必要な知識や道具を即時結びつけられるように見えないので見直して」（参考：知識検索の実効性と連想能力の検証）。 | object RetrievalAudit |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
@@ -739,7 +740,7 @@
 | app/src/main/java/com/androidharness/app/ui/learn/LearnCatalog.kt | 69 | Owning implementations used to review this lesson; never displayed as user instructions. */ | class LearnCatalog, class LearnCategory, class LearnLesson, class LearnDestination |
 | app/src/main/java/com/androidharness/app/ui/learn/LearnGuideAssets.kt | 41 | Locales that ship as guide-<language>.json next to the English guide. */ | fun learnGuideAsset, fun loadLearnGuide |
 | app/src/main/java/com/androidharness/app/ui/learn/LearnSection.kt | 439 |  | fun LearnEntryCard, fun LearnSection, fun LearnLibrary, fun categoryIcon, fun LessonCard, fun LearnReader … |
-| app/src/main/java/com/androidharness/app/ui/progress/TaskProgressModel.kt | 159 | タスクの進捗の画面（12/22 利用者：何がどこまで進んでいるか分からない）の計算。DB の記録から決まった計算だけで作り、AI は呼ばない。 | object TaskProgressModel |
+| app/src/main/java/com/androidharness/app/ui/progress/TaskProgressModel.kt | 166 | タスクの進捗の画面（12/22 利用者：何がどこまで進んでいるか分からない）の計算。DB の記録から決まった計算だけで作り、AI は呼ばない。 | object TaskProgressModel |
 | app/src/main/java/com/androidharness/app/ui/progress/TaskProgressScreen.kt | 291 | タスクの進捗（12/22）。DB を 10 秒ごとに読み直して表示する（表示のために AI は呼ばない）。 */ | class Loaded, class Filter, class Sort, fun t, fun mins, fun TaskProgressScreen … |
 | app/src/main/java/com/androidharness/app/ui/projects/AppWorkspaceResetDialog.kt | 94 | Empties the permanent app workspace (issue #106). Unlike [ProjectDeletionDialog] the | fun AppWorkspaceResetDialog |
 | app/src/main/java/com/androidharness/app/ui/projects/ProjectDeletionDialog.kt | 72 |  | fun ProjectDeletionDialog |
