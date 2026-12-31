@@ -82,7 +82,10 @@ object Evaluation {
         if (den == 0) metric(null, 0, "評価不能", u) else metric(Math.round(num / den * 10) / 10.0, den, k, u)
 
     private val dayFmt get() = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Tokyo") }
-    private fun dayOf(t: Long) = dayFmt.format(java.util.Date(t))
+    // 12/31 20:40 E-1f-2：dayFmt は呼ぶたびに日付の書式を作り直すので、daily（14 日×全行）で 1 回 平均 99 秒かかっていた。
+    // 日本時間は夏時間が無いので、(時刻＋9 時間)÷1 日 の番号ごとに文字を 1 回だけ作って使い回す。
+    private val dayCache = java.util.concurrent.ConcurrentHashMap<Long, String>()
+    private fun dayOf(t: Long): String = dayCache.getOrPut(Math.floorDiv(t + 9 * 60 * 60_000L, DAY)) { dayFmt.format(java.util.Date(t)) }
     private fun daysIn(now: Long, span: Long): Set<String> {
         val n = if (span == Long.MAX_VALUE) 400 else ((span + DAY - 1) / DAY).toInt()
         return (0 until n).map { dayOf(now - it * DAY) }.toSet()
@@ -537,12 +540,17 @@ object Evaluation {
     }
 
     private fun daily(i: Input): JsonArray = buildJsonArray {
+        // 12/31 E-1f-2：14 日ぶん毎回全行を見直さず、日ごとに 1 回だけ分ける。
+        val exBy = i.experiences.filter(::real).groupBy { dayOf(it.createdAt) }
+        val ocBy = i.outcomes.groupBy { dayOf(it.at) }
+        val gdBy = i.guards.groupBy { dayOf(it.at) }
+        val usBy = i.usage.groupBy { dayOf(it.createdAt) }
         for (d in 0 until 14) {
             val day = dayOf(i.now - d * DAY)
-            val ex = i.experiences.filter { real(it) && dayOf(it.createdAt) == day }
-            val oc = i.outcomes.filter { dayOf(it.at) == day }
-            val gd = i.guards.filter { dayOf(it.at) == day }
-            val us = i.usage.filter { dayOf(it.createdAt) == day }
+            val ex = exBy[day].orEmpty()
+            val oc = ocBy[day].orEmpty()
+            val gd = gdBy[day].orEmpty()
+            val us = usBy[day].orEmpty()
             val verified = oc.filter { it.verified }.map { it.taskId }.toSet().size
             val calls = i.toolCallsByDay[day]
             add(buildJsonObject {

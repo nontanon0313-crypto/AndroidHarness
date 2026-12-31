@@ -8,9 +8,11 @@ docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery
 related: [overview, tasks, memory, models]
 features:
   - 作業の 1 回の呼び出しで送る指示文と道具の説明の大きさ（千トークンの目安）を測る（featureUsage の ctxSystemKtok・ctxToolsKtok。費用の式 T ≈ n·S + … の S。送る中身は変えない） | 実装済み | 12/31 19:31。端末確認待ち
+  - 送る履歴を縮める組（ContextCompiler.compactTools）では、道具の説明文と引数の説明を送らず、道具の名前と引数の名前・型だけを送る（「何をしたいか」「それに使うものはどれか」だけ。比べは同じ組の ctxToolsKtok と初回合格）
   - 実行の中心 AgentEngine の作業の繰り返しの本体は、送る履歴を縮める処理（ContextCompiler）と 429 の未解除の記録の引き継ぎを別の関数に出し、JVM の 1 メソッドの上限を超えないようにする（動きは変えない） | 実装済み | 12/31 18:06
   - 再開を 3 回くり返して止めるとき（WorkResumptionManager）、最後の止まり方が種類分けのどれにも当たらない「その他」なら、打ち切りの文の後ろに最後の中断の理由の頭 40 字を足す（原因を後から確かめるため・CircuitCause） | 実装済み | 12/31 18:32。端末確認待ち
   - 端末の重い処理を減らす：知識の引き出しは作業の始めと新しい誤りが出たときだけ（作業のあいだは同じ結果）、評価の集計は 15 分に 1 回（12/31 利用者「処理落ちしてる？」「探索は探索」） | 実装済み | 12/31 17:15。端末確認待ち
+  - 評価の集計の日ごとの数（daily）は、日付の文字を日の番号ごとに 1 回だけ作って使い回し、14 日ぶんを日ごとに 1 回だけ分けて数える（毎回全行を見直さない）
   - 共有の作業場所の片付け（WorkspaceTidy）：書き戻しのたび（10 分に 1 回まで）作業場所のファイル数を数え、1,200（確認の写しの上限 2,000 の 6 割）を超えたら、6 時間より古いファイルから .harness-scratch/archive/ へ移して 900 まで減らす（消さない・self/・.git/・.harness-probe/・.ai/ は動かさない） | 実装済み | 12/31 17:32 E-3c。端末確認待ち
   - 作業の振り分けで、直近 3 日の成功 1 件あたりのトークン（失敗の分も含む）が全体の 2 倍以上のモデル（作業 5 件以上）を、打ち切り・検証の不合格の次に後回しにする（外さない。ModelAssignment.tokenHeavy・ModelScout.tokenHeavyModels。後回しにした回・それでも使った回は featureUsage の modelTokenHeavySkipped・modelTokenHeavyKept）| 実装済み | 12/31 先に効率 E-2。端末確認待ち
   - 作業の後の確かめは、ファイルの確認を先に行い、どれかが不合格なら（またはコマンドが 1 つ不合格なら）残りのコマンドを確認用アプリへ頼まない（CompletionVerifier。不合格は変わらない。頼まなかった数は featureUsage の verifyCmdSkipped）| 実装済み | 12/31 2620cfc。端末確認待ち
