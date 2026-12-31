@@ -31,9 +31,6 @@ import java.util.zip.GZIPInputStream
  *   自分の領域（filesDir/linux）に展開して使う（A1）。自分では取りに行けない。
  */
 class ExecutorService : Service() {
-    /** 12/31：manifest の中身の印の使い回し（絶対パス→大きさ・更新時刻・印）。 */
-    private val manifestCache = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, Long, String>>()
-
     private lateinit var worker: HandlerThread
     private lateinit var messenger: Messenger
 
@@ -41,7 +38,15 @@ class ExecutorService : Service() {
         super.onCreate()
         worker = HandlerThread("executor").apply { start() }
         messenger = Messenger(object : Handler(worker.looper) {
-            override fun handleMessage(msg: Message) = handle(msg)
+            override fun handleMessage(msg: Message) {
+                // 01/01 E-1e-4：前は 1 本のスレッドで全部の依頼を順に処理していたので、ある作業のコマンド（最長 600 秒）の間、
+                // 他の作業のコマンドもファイル操作（確認の写しの manifest など）も待たされ、判定側で 75 秒の「応答しません」になっていた
+                // （verifyCopyDiffError 131 回）。送り主の確かめは各スレッドで従来どおり行い、コマンドとファイル操作は別々の決まった数のスレッドで並べて動かす。
+                // Message は戻ると使い回されるので、要る値をここで取り出す。
+                val what = msg.what; val data = Bundle(msg.data); val replyTo = msg.replyTo; val uid = msg.sendingUid
+                val pool = if (what == WHAT_RUN) runPool else fsPool
+                pool.execute { handle(what, data, replyTo, uid) }
+            }
         })
     }
 
@@ -52,30 +57,37 @@ class ExecutorService : Service() {
         super.onDestroy()
     }
 
-    private fun handle(msg: Message) {
+    private fun handle(what: Int, data: Bundle, replyTo: Messenger?, uid: Int) {
         val reply = Bundle()
-        if (!isJudge(msg.sendingUid)) {
+        if (!isJudge(uid)) {
             reply.putInt(KEY_EXIT, -1)
             reply.putString(KEY_STDERR, "rejected: caller is not the harness")
         } else runCatching {
-            when (msg.what) {
-                WHAT_RUN -> run(msg.data, reply)
+            // 道具一式の展開と中身の印（tmp・home を消す）は、コマンドやファイル操作と同時に動かさない（書く側の鍵）。
+            val l = if (what == WHAT_INSTALL_ENV || what == WHAT_ENV_HASH) envLock.writeLock() else envLock.readLock()
+            l.lock()
+            try { dispatch(what, data, reply) } finally { l.unlock() }
+        }.onFailure {
+            reply.putInt(KEY_EXIT, -1)
+            reply.putString(KEY_STDERR, "${it.javaClass.simpleName}: ${it.message}")
+        }
+        runCatching { replyTo?.send(Message.obtain(null, what).apply { this.data = reply }) }
+    }
+
+    private fun dispatch(what: Int, data: Bundle, reply: Bundle) {
+            when (what) {
+                WHAT_RUN -> run(data, reply)
                 WHAT_INFO -> {
                     reply.putInt(KEY_EXIT, 0)
                     reply.putString(KEY_STDOUT, "uid=${Process.myUid()} workspace=${workspace().absolutePath} version=$VERSION")
                     reply.putString(KEY_FILES_DIR, filesDir.absolutePath)
                     reply.putString(KEY_TAG, envTag())
                 }
-                WHAT_INSTALL_ENV -> installEnv(msg.data, reply)
-                WHAT_FS -> fs(msg.data, reply)
+                WHAT_INSTALL_ENV -> installEnv(data, reply)
+                WHAT_FS -> fs(data, reply)
                 WHAT_ENV_HASH -> envHash(reply)
                 else -> { reply.putInt(KEY_EXIT, -1); reply.putString(KEY_STDERR, "unknown request") }
             }
-        }.onFailure {
-            reply.putInt(KEY_EXIT, -1)
-            reply.putString(KEY_STDERR, "${it.javaClass.simpleName}: ${it.message}")
-        }
-        runCatching { msg.replyTo?.send(Message.obtain(null, msg.what).apply { data = reply }) }
     }
 
     private fun isJudge(uid: Int): Boolean {
@@ -387,6 +399,13 @@ class ExecutorService : Service() {
     }
 
     companion object {
+        /** 12/31：manifest の中身の印の使い回し（絶対パス→大きさ・更新時刻・印）。01/01：判定側は依頼のたびに接続を切るのでサービスが作り直されて
+         *  使い回せていなかった。プロセスが生きているあいだ持つ（このアプリの中だけ）。 */
+        private val manifestCache = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, Long, String>>()
+        /** 01/01 E-1e-4：同時に動かすコマンドの数と、ファイル操作の数（コマンドが長くてもファイル操作を待たせない）。 */
+        private val runPool = java.util.concurrent.Executors.newFixedThreadPool(4)
+        private val fsPool = java.util.concurrent.Executors.newFixedThreadPool(3)
+        private val envLock = java.util.concurrent.locks.ReentrantReadWriteLock(true)
         const val VERSION = 4
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2

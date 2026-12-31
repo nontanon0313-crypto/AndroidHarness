@@ -8,6 +8,7 @@ docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery
 related: [overview, tasks, memory, models]
 features:
   - 実行フロー（RunSteps）：モデルが決めた手順（道具の呼び出しの並び）を 1 回で受け取り、依存（needs）の無い読むだけの手は同時に、他は順に、普段と同じ許可の道で実行する。失敗した手に依存する手だけを飛ばす。成功の判定はプログラム（道具の成功・終了コード 0・expect の文字列）。自動の作業を 3 組（従来・実行フロー・役割分け、ExecArm）に分け、AgentEngine が組ごとに見せる道具を変える | 実装済み | 12/31 L-11 AgentEngine・RunSteps。端末確認待ち
+  - 実行フローの組では軽量モードのモデルにも run_steps を渡し、指示文に使う場面（互いの出力に依存しない手）と形の例を具体的に書く。見せた回数を featureUsage の runStepsOffered・見せなかった回数を runStepsNotOffered に数える（12/31 23:00〜01/01 02:20 の 41 件で使われた回数 0 だったため） | 実装済み | 01/01 RunSteps.NOTE・AgentEngine。端末確認待ち
   - 作業の 1 回の呼び出しで送る指示文と道具の説明の大きさ（千トークンの目安）を測る（featureUsage の ctxSystemKtok・ctxToolsKtok。費用の式 T ≈ n·S + … の S。送る中身は変えない） | 実装済み | 12/31 19:31。端末確認待ち
   - 送る履歴を縮める組（ContextCompiler.compactTools）では、道具の説明文と引数の説明を送らず、道具の名前と引数の名前・型だけを送る（「何をしたいか」「それに使うものはどれか」だけ。比べは同じ組の ctxToolsKtok と初回合格）
   - 実行の中心 AgentEngine の作業の繰り返しの本体は、送る履歴を縮める処理（ContextCompiler）と 429 の未解除の記録の引き継ぎを別の関数に出し、JVM の 1 メソッドの上限を超えないようにする（動きは変えない） | 実装済み | 12/31 18:06

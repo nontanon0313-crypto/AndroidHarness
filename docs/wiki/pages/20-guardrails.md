@@ -3,11 +3,13 @@ id: guardrails
 title: 制約・ガードレール
 category: 安全
 order: 20
-files: [app/src/main/java/com/androidharness/app/tools/ShellPolicy.kt, app/src/main/java/com/androidharness/app/tools/ShellTool.kt, app/src/main/java/com/androidharness/app/tools/TmpGuard.kt, app/src/main/java/com/androidharness/app/agent/FileLocks.kt, app/src/main/java/com/androidharness/app/agent/StatusPollGate.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, executor/build.gradle.kts]
+files: [app/src/main/java/com/androidharness/app/tools/ShellPolicy.kt, app/src/main/java/com/androidharness/app/tools/ShellTool.kt, app/src/main/java/com/androidharness/app/tools/TmpGuard.kt, app/src/main/java/com/androidharness/app/agent/FileLocks.kt, app/src/main/java/com/androidharness/app/agent/StatusPollGate.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, executor/build.gradle.kts, executor/src/main/java/com/androidharness/executor/ExecutorService.kt]
 docs: [SECURITY.md, repowiki/35-shell-policy-and-secret-redaction.md, repowiki/70-security-model-and-approvals.md]
 related: [run, improvement, evaluation]
 taskMatch: [禁止, ガード]
 features:
+  - 実行用・確認用アプリは、送り主が判定側かを依頼ごとに確かめたうえで、コマンドを 4 本・ファイル操作を 3 本のスレッドで並べて処理する（前は 1 本で順に処理し、他の作業のコマンドの間ファイル操作が 75 秒待って切れていた）。道具一式の展開と中身の印は、他の依頼と同時に動かさない | 実装済み | 01/01 E-1e-4 ExecutorService（版 8）。端末確認待ち
+  - 安全の仕組みのファイル（SAFETY_PATHS）は、自分の直しの提案（SelfPatchRules）が触れたら拒む決まりにだけ使う。更新のインストールの確認には使わない（01/01 利用者の指示） | 実装済み | 01/01 SilentInstaller・CiBuildResultTool
   - 確認用アプリへ渡す環境に PYTHONDONTWRITEBYTECODE=1 を足し、確認のたびに python が道具一式へ .pyc を書いて中身の印が変わり展開を省けない形を止める。展開を省けなかった理由（印の違い・印の誤り・印が無い・版が変わった）と写しの差分が使えなかった理由（大きすぎ・写し後の不一致・誤り）を featureUsage に数える（確認の厳しさは変えない） | 実装済み | 12/31 19:31。手動インストール待ち
   - 確認の前の写しは確認用アプリ自身が中身の印を計算して比べ、違う・無いものだけ写し直し・余分は消す（前の確認の残りは使わせない）。道具一式も印が展開直後と同じなら展開し直さない（ExecutorVerifier・ExecutorService） | 実装済み | 12/31 5976777・542d7b7。手動インストール待ち
   - 実行用アプリ・確認用アプリの中身の印（manifest）は、ファイルの大きさと更新時刻が前に読んだときと同じなら、そのアプリの中で持っている前の印を使う（毎回全部を読み直さない。持つのはアプリが動いているあいだだけ）

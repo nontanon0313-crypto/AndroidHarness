@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 858 個・計 186249 行・800 行超 30 個
+ファイル 858 個・計 186294 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 864 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4958 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4959 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -70,7 +70,7 @@
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
 | app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2276 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
-| app/src/main/java/com/androidharness/app/agent/RunSteps.kt | 170 | 実行フロー（12/31 利用者「判断と実行の分離」。ChatGPT の参考「AI の計画を実行可能なフローに変換する」「DAG」「局所的な再計画」）。 | object RunSteps |
+| app/src/main/java/com/androidharness/app/agent/RunSteps.kt | 177 | 実行フロー（12/31 利用者「判断と実行の分離」。ChatGPT の参考「AI の計画を実行可能なフローに変換する」「DAG」「局所的な再計画」）。 | object RunSteps |
 | app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
 | app/src/main/java/com/androidharness/app/agent/SideQuestions.kt | 185 | The exact request the main loop last sent for a chat. A side question | class SideContext, class SideContexts, class SideTurn, interface SideEvent, object SideQuestion |
@@ -156,7 +156,7 @@
 | app/src/main/java/com/androidharness/app/automation/SelfPatchRules.kt | 82 | 12/30 利用者「ハーネスは修正して良い」・設計 docs/autonomy/SELF_MODIFY_DESIGN.md の「門番」と「決まり」。 | object SelfPatchRules |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchTool.kt | 103 | 変わること：ハーネスの作業が、self/ で直した自分のコードを提案（self-patch/ の枝とプルリクエスト）として出せる。 | class SelfPatchTool |
 | app/src/main/java/com/androidharness/app/automation/SelfSource.kt | 102 | 12/30 利用者「ハーネスは修正して良い。実行用のアカウントが別にある」・段階 2「自分を直せる」（docs/autonomy/SELF_MODIFY_DESIGN.md）。 | object SelfSource |
-| app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 82 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
+| app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 99 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
 | app/src/main/java/com/androidharness/app/automation/SlotRetryWhy.kt | 15 | 中断の理由を、空白・コロンの無い短い名前にする（数字は #、空なら「理由なし」）。 */ | object SlotRetryWhy |
 | app/src/main/java/com/androidharness/app/automation/Supervision.kt | 363 | 方針と承認だけを利用者が行うための通知（12/17 利用者が導入を決定）。 | class Supervision, class MergeReceiver, class ProposeGoalTool, object GoalApproval, class GoalApprovalReceiver |
 | app/src/main/java/com/androidharness/app/automation/TaskInbox.kt | 156 | 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、 | class TaskInbox |
@@ -476,7 +476,7 @@
 | app/src/main/java/com/androidharness/app/tools/ChatImageZoomTool.kt | 242 | Stable identities refer only to images actually discovered in the owning chat. */ | interface ChatImageSource, object ChatImageInventory, class ChatImageTurnInventory, class ChatImageZoomTool |
 | app/src/main/java/com/androidharness/app/tools/ChatRecallTools.kt | 217 | Search the user's other chats. Results stay compact: one hit per chat, | class SearchChatsTool, class RecentChatsTool, class ReadChatSnippetTool, fun day |
 | app/src/main/java/com/androidharness/app/tools/ChatTools.kt | 96 | Reads conversation input, never a workspace or a user-supplied filesystem path. */ | class ViewChatImageTool, class ReadChatTextTool, class OfferCodeHandoffTool |
-| app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt | 548 | CI（GitHub Actions の nightly）の結果を 1 回の呼び出しで返す（T2-5 / B-4）。 | class CiBuildResultTool |
+| app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt | 549 | CI（GitHub Actions の nightly）の結果を 1 回の呼び出しで返す（T2-5 / B-4）。 | class CiBuildResultTool |
 | app/src/main/java/com/androidharness/app/tools/CiLogSummary.kt | 49 | GitHub Actions のジョブログから、失敗の原因になった行だけを抜き出す（T2-5 / B-4）。 | object CiLogSummary |
 | app/src/main/java/com/androidharness/app/tools/CodeGraphTools.kt | 114 |  | fun CodeGraphCommandResult.asToolResult, class CodeGraphExploreTool, class CodeGraphNodeTool, class CodeGraphImpactTool, class CodeGraphAffectedTool, class CodeGraphSyncTool |
 | app/src/main/java/com/androidharness/app/tools/DeviceOwnerShellTool.kt | 46 | Explicit owner-app execution; never silently substitutes for ADB, root, or SSH. */ | class DeviceOwnerShellTool |
@@ -863,4 +863,4 @@
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceFs.kt | 585 | Abstraction over the agent workspace so tools work identically on a real | interface WorkspaceFs, interface FsNode, fun FsNode.readUtf8ForEdit, class FileFs, class FileFsNode, class UnboundedFileFs … |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceIgnore.kt | 49 | Directories a coding harness should never crawl during search/grep. | object WorkspaceIgnore |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceManager.kt | 582 | Plain-language rendering of a project kind for the workspace UI. */ | class WorkspaceDescription, class PathAssessment, class WorkspaceManager |
-| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 435 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
+| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 454 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
