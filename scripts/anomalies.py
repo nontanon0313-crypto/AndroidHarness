@@ -428,6 +428,21 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 12/31 12:39 利用者「このフォークは無効になっていますと出たので有効にしたぞ」：Actions が 09:08 ごろから止まり、main に 4 回 push しても
+    # Debug build が 1 回も動かなかったのを、急ぎとして利用者に知らせていなかった。最後の main の版から 30 分たっても Debug build が無ければ急ぎで出す。
+    try:
+        head = git("log", "-1", "--format=%H %ct", "origin/main").split()
+        if head and now.timestamp() - int(head[1]) > 1800:
+            out = subprocess.run(["gh", "run", "list", "-w", "Debug build", "-L", "20", "--json", "headSha", "-q", ".[].headSha"],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=30)
+            if out.returncode == 0:
+                built = set(out.stdout.split())
+                mins = round((now.timestamp() - int(head[1])) / 60)
+                m["ci_not_running"] = 0 if head[0] in built else mins
+                detail["ci_not_running_why"] = "" if head[0] in built else f"main の {head[0][:8]} から {mins} 分、Debug build が動いていない（GitHub Actions が止まっていないか、利用者に確かめてもらう）"
+    except Exception:
+        pass
+
     # 原因究明：登録簿に当たらない理由
     w = ((latest.get("evaluation") or {}).get("windows") or {}).get("24h") or {}
     kinds = [x.get("reason", "") for x in (w.get("retries") or {}).get("pauseReasons") or []]
