@@ -56,7 +56,7 @@ class FallbackProvider(
         val consent = coroutineContext[FallbackRun]
         if (consent == null) {
             factory(config).streamChat(config, apiKey, systemPrompt, messages, tools, options).collect {
-                if (it is StreamEvent.Failure && ModelCooldown.enabled && ModelCooldown.permanent(it.message)) ModelCooldown.cool(config.id, config.model, ModelCooldown.PERMANENT_MS, "直らない失敗：" + it.message.take(70))
+                if (it is StreamEvent.Failure && ModelCooldown.enabled && ModelCooldown.permanent(it.message)) ModelCooldown.cool(config.id, config.model, ModelCooldown.PERMANENT_MS, "直らない失敗：" + it.message.take(400))
                 emit(it)
             }
             return@flow
@@ -178,7 +178,7 @@ class FallbackProvider(
             val rotate = ModelCooldown.enabled
             val limited = rotate && (kind == FallbackFailureKind.QUOTA || failed.code == 413 || failed.code == 429)
             if (limited) ModelCooldown.limited(current.id, current.model, failed.message, failed.retryAfterSeconds?.toLong())
-            if (rotate && ModelCooldown.permanent(failed.message)) ModelCooldown.cool(current.id, current.model, ModelCooldown.PERMANENT_MS, "直らない失敗：" + failed.message.take(70))
+            if (rotate && ModelCooldown.permanent(failed.message)) ModelCooldown.cool(current.id, current.model, ModelCooldown.PERMANENT_MS, "直らない失敗：" + failed.message.take(400))
             // 返事が始まる前の失敗なら、モデル固有の失敗（提供終了・道具の非対応など）でも次のモデルへ進む。
             if (output || (!rotate && kind == FallbackFailureKind.TERMINAL)) {
                 // 12/29 18:32：返事の途中で通信が切れた（Software caused connection abort）24h 18 回のうち 16 回が途切れと同じ
@@ -191,7 +191,8 @@ class FallbackProvider(
                 emit(failed.copy(retryable = false))
                 return@flow
             }
-            if (kind == FallbackFailureKind.TERMINAL && !limited) ModelCooldown.cool(current.id, current.model, ModelCooldown.BROKEN_MS, "使えない失敗：" + failed.message.take(70))
+            // 12/31 12:32：ここで 70 字に切ってから渡していたので、ModelCooldown.shortReason が誤りの JSON の message を取り出せず、Gemini の 400 が「Requests end」で切れたままだった。長めに渡し、縮めるのは shortReason に任せる。
+            if (kind == FallbackFailureKind.TERMINAL && !limited) ModelCooldown.cool(current.id, current.model, ModelCooldown.BROKEN_MS, "使えない失敗：" + failed.message.take(400))
             val policy = consent.policy()?.takeIf { it.enabled && it.valid() }
             if (policy == null) { emit(failed.copy(retryable = false)); return@flow }
             if (kind == FallbackFailureKind.TRANSIENT && !limited && attempts < policy.retries) {
