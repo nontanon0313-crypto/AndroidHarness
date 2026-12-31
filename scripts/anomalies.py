@@ -807,7 +807,7 @@ def metrics(latest, items, causes, now):
     # 01/01 利用者「使われていない道具は何のために作ったの？」：TOOLS.md の帳簿の道具で、見せた回数が多いのに使われていないもの。
     try:
         tp = os.path.join(ROOT, "docs/autonomy/TOOLS.md")
-        unused = []
+        unused = []; overdue = 0
         for line in open(tp, encoding="utf-8"):
             c = [x.strip() for x in line.strip().strip("|").split("|")]
             if not line.startswith("|") or len(c) < 8 or c[0] in ("名前", "---") or c[0].startswith("-"):
@@ -819,7 +819,10 @@ def metrics(latest, items, causes, now):
             due = md(c[5] + " 00:00", now) if re.match(r"\d+/\d+$", c[5]) else None
             if off >= 200 and use == 0:
                 unused.append(f"{name}（見せた {off} 回・使った 0 回・判定の日 {c[5]}・理由：{c[2][:40]}）" + ("・判定の日を過ぎた" if due and now >= due else ""))
-        m["tool_unused"] = len(unused)
+                # 01/01 04:40：TOOLS.md の決まり（見せた 200 回以上・0 回・判定の日を過ぎた）のとおり、判定の日の前の道具は数えない（内訳には出す）。
+                if due is None or now >= due:
+                    overdue += 1
+        m["tool_unused"] = overdue
         detail["tool_unused_why"] = "・".join(unused[:6])
     except Exception:
         pass

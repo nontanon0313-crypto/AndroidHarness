@@ -100,12 +100,16 @@ class ExecutorVerifier(
      */
     private fun copyDiff(source: ExecutorFs, target: ExecutorFs, skipped: MutableList<String>): Pair<Int, Int>? {
         fun disposable(rel: String): Boolean { var p = ""; for (seg in rel.split('/')) { p = if (p.isEmpty()) seg else "$p/$seg"; if (isDisposableDir(p)) return true }; return false }
-        val src = source.manifest(".").filterNot { disposable(it.first) }
+        // 01/01 E-1e-5：写さないフォルダ（isDisposableDir と同じ）は実行用アプリの側で読まずに飛ばす。かかった時間を verifyManifestTime に測る。
+        val tm = System.currentTimeMillis()
+        val src = source.manifest(".", skipTop = listOf(".harness-scratch"), skipAny = listOf("__pycache__")).filterNot { disposable(it.first) }
+        com.androidharness.app.automation.FeatureUsage.time("verifyManifestTime", System.currentTimeMillis() - tm)
         val files = src.filter { it.second != "D" && it.second != "X" }
         if (files.size > MAX_FILES || files.sumOf { it.third } > MAX_BYTES) { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffTooBig"); return null }
         src.filter { it.second == "X" || (it.second != "D" && it.third > ExecutorFs.MAX_TRANSFER) }.forEach { skipped += it.first }
         val want = src.filter { it.second == "D" || (it.second != "X" && it.third <= ExecutorFs.MAX_TRANSFER) }.associate { it.first to it.second }
         target.resolve(".").mkdirs()
+        // 写しの側は全部を見る（前の確認が残した __pycache__ なども消すため）。
         val have = target.manifest(".").associate { it.first to it.second }
         // 要らないもの・種類や中身が違うものを消す（深いものから）
         for ((name, h) in have.entries.sortedByDescending { it.key.count { c -> c == '/' } }) {

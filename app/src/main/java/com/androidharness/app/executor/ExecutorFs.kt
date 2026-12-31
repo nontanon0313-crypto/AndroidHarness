@@ -46,8 +46,12 @@ class ExecutorFs(val client: ExecutorClient, val base: String) : WorkspaceFs {
 
     /** シェルのコマンドを実行用アプリで実行する。 */
     /** フォルダの下の全部の（名前, 印, 大きさ）。印はファイルが SHA-256・フォルダが D・読めないものが X。実行用・確認用アプリのコードが計算する。古い版は例外。 */
-    fun manifest(path: String = "."): List<Triple<String, String, Long>> {
-        val r = client.fsBlocking("manifest", commandPath(path))
+    fun manifest(path: String = ".", skipTop: List<String> = emptyList(), skipAny: List<String> = emptyList()): List<Triple<String, String, Long>> {
+        // 01/01 E-1e-5：写さないフォルダの中を実行用アプリに読ませない（版 9 から。古い版は無視して全部を返す）。
+        val r = client.fsBlocking("manifest", commandPath(path)) {
+            if (skipTop.isNotEmpty()) putStringArray(ExecutorClient.KEY_SKIP_TOP, skipTop.toTypedArray())
+            if (skipAny.isNotEmpty()) putStringArray(ExecutorClient.KEY_SKIP_ANY, skipAny.toTypedArray())
+        }
         val names = r.getStringArray(ExecutorClient.KEY_NAMES) ?: error("manifest に対応していない版")
         val hashes = r.getStringArray(ExecutorClient.KEY_HASHES) ?: error("manifest に対応していない版")
         val lengths = r.getLongArray(ExecutorClient.KEY_LENGTHS) ?: LongArray(names.size)

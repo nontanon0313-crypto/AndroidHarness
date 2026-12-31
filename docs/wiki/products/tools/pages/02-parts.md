@@ -33,6 +33,7 @@ features:
 | judge_log.py | 機械的な判定結果を1行JSONで追記するログ記録機能。 |
 | judge_reason.py | 役割: ルールに基づく判定理由の生成 |
 | merge_rules.yaml | 役割: auto_merge_guard.py 用の安全判定ルール設定 (禁止パターン・許可リスト・リスクスコア重み) |
+| profit_schedule_ref.py | 役割: 利益最大化スケジューリング（0-1 ナップサック型 DP）の参照実装 |
 | regex_neg_core.py | 負例生成の核心ロジック：generate() でテスト用に負例の種類を指定できる |
 | regex_neg_eval.py | 負例リストの品質を数値で評価する部品（evaluate_coverage） |
 | regex_negative_generator.py | 正規表現パターンからマッチしない文字列を生成する部品（generate_negative_examples） |
@@ -40,10 +41,14 @@ features:
 | rollback_apply.py | ロールバックスクリプト: 指定されたコミットハッシュを revert し、ログを記録します |
 | rollback_verify.py | Rollback 後のリポジトリ状態を snapshot（git HEAD hash + SHA-256 チェックサムリスト）と照合する。 |
 | safety_checker.py | ai/safety_checker.py: diffのファイルリストを受け取り、安全かどうかを判定するモジュール |
+| safety_engine.py | 役割: 安全ルールを読み込み diff の安全判定を行い、判定理由をログへ残す |
+| scan_test_imports.py | scan_test_imports.py: tests/test_*.py の import を ast.parse で走査し、解決できないモジュールの JSON (missing_modules)  |
 | self_modify_safety_check.py | 安全性チェックスクリプト: Python ファイルの構文チェック（py_compile 使用） |
 | smoke_test_post_apply.py | 役割: 適用後のスモークテストスクリプト |
 | sub_git_diff_check.py | 役割: git diff から差分を抽出し、危険パターンや特定ファイルへの変更を検知して安全かどうかを判定する |
 | syntax_checker.py | 自己コード修正の適用前に Python ファイルが構文エラーを含まないかを ast で事前検証する |
+| triage_firstpass.py | 役割: selfcheck-data-20261231 JSON を読み、初回不合格の作業を「失敗種別 × 対象サイズ」の 2 軸で分類し、小さくすべき閾値を ai/triage_firstpass_ |
+| triage_firstpass_report.json | （説明なし） |
 | verify_helper.py | 検証コマンド実行前の target_path 事前チェック補助 |
 
 #### ai/auto_merge
@@ -63,6 +68,12 @@ features:
 |---|---|
 | risk_scorer.py | 役割: 安全判定ルールの検出結果から 0〜100 の整数リスクスコアを算出するモジュール |
 | rule_loader.py | 役割: 安全ルール設定の読み込み |
+
+#### ai/test_pr_cases
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| safe_comment.diff | （説明なし） |
+| safe_message.diff | （説明なし） |
 
 #### ai_data
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -137,6 +148,8 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | case_converter.py | snake_case と camelCase の相互変換を行うモジュール。 |
+| list_goal_files.py | 役割: 目標フォルダ（このスクリプトがあるディレクトリ）直下のファイル一覧を出力し、必須ファイルの不足を警告する |
+| reopen_fail_patterns.md | 再開失敗（自動再開の停止）パターン整理メモ |
 
 #### executor:/tasks/goal-rsi/tests
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -210,6 +223,11 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | test.json | （説明なし） |
+
+#### samples
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| validation_items.json | （説明なし） |
 
 #### sandbox/work
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -294,11 +312,17 @@ features:
 |---|---|
 | summary.md | （説明なし） |
 
+#### tasks/goal-rsi
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| reopen_fail_patterns.md | 再開失敗（自動再開の停止）パターン整理メモ |
+
 #### tests
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | __init__.py | テストパッケージ |
 | failure_ranking.json | （説明なし） |
+| import_check_report.py | tests/import_check_report.py: 欠落モジュール一覧を受け取り、各モジュールを python3 -c 'import x' で試し、PASS/FAIL 件数を一行出力する |
 | mock_pr_diff.py | tests/mock_pr_diff.py: 安全判定テスト用のモック差分データ（安全・危険の2種） |
 | mock_prs.py | tests/mock_prs.py: テスト用のモックPRオブジェクトを生成するモジュール |
 | run_single_test.py | tests/run_single_test.py: 単一テストファイルだけ実行し結果をファイル出力するラッパー。 |
@@ -368,6 +392,7 @@ features:
 | test_snake_to_pascal.py | Unit tests for snake_to_pascal function. |
 | test_temp_workspace.py | tests/test_temp_workspace.py: TempWorkspaceHelper 単体テスト |
 | test_token_cache.py | トークン統計キャッシュの単体テスト（Create/Read/Update/Delete・ヒット/ミス動作） |
+| test_validate_proposal.py | 役割: self/validate_proposal.py の 3 門（合格・行数超過・安全ファイル）を検証する unittest |
 | timeout_executor.py | タイムアウト付きでサブプロセスコマンドを実行するラッパー。 |
 | unstable_exclude.json | （説明なし） |
 
@@ -375,6 +400,7 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | expected_findings.json | （説明なし） |
+| loop_sample.txt | （説明なし） |
 | missing.json | （説明なし） |
 | safe_diff.txt | （説明なし） |
 | sample_target.py | サンプルプログラム：バグ検出器評価用 |
@@ -457,6 +483,7 @@ features:
 | accuracy_report.py | 役割: 正解ラベルと判定結果JSONを読み込み、正答数・誤判定数（危険見逃し）を集計する |
 | analyze_recent_failures.py | 役割: 作業ログ(parsed_logs.json, work/failure_events.jsonl, ai_data/exceptions.log)から |
 | analyze_test_failures.py | 回帰テストの失敗ログを解析し、エラータイプ別集計と不安定テストのランキングを表示する |
+| apply_timeout_check_blocker.md | 自動適用タイムアウトハンドラ：完了条件コマンドのブロッカー記録 |
 | auto_apply_flow.md | Role: 自己コード修正の自動適用フロー（検出→安全性チェック→PR生成→自動レビュー→マージ）を定義する設計書草案 |
 | bug_pattern_report_template.md | （説明なし） |
 | bug_report_validator.py | 役割: 生成されたバグレポートが形式的に正しいか、必要なキーワードを含んでいるかを検証する |
@@ -473,6 +500,7 @@ features:
 | danger_patterns.py | 危険変更パターン検出モジュール。差分行に危険なコードが含まれるかを正規表現で検出する。 |
 | data.csv | （説明なし） |
 | data.json | （説明なし） |
+| data_patterns.json | （説明なし） |
 | data_processing.py | （説明なし） |
 | diff_checker.py | 修正案のdiff出力をメモリ上で検証するモジュール。 |
 | diff_normalize.py | 差分テキスト正規化ヘルパー: diff ヘッダ除去・行末空白除去・空行圧縮を行い、判定対象行リストを返す。 |
@@ -489,6 +517,7 @@ features:
 | failure_patterns_study.md | 失敗メッセージ解析のパターン学習メモ |
 | func.py | 役割: snake_case から camelCase への変換関数を提供する |
 | gate_log.jsonl | （説明なし） |
+| gate_log.py | 役割: ゲートテスト結果の JSONL 追記・読み込み |
 | generate_pr_template.py | PR説明テンプレート生成スクリプト。ブランチ名を引数に取り、pr_template.md のプレースホルダーを埋めたPR説明ファイルを生成する。 |
 | git_automation_study.md | Git 自動化コマンドの高度な操作習得メモ |
 | git_automation_test.sh | 役割: Python subprocess を用いた Git ブランチ切り替え・マージ自動化のテスト。 |
@@ -508,8 +537,10 @@ features:
 | labels.json | （説明なし） |
 | learning_json_stats.py | 役割: JSON データの値を合計して出力する（エラー時はデフォルト値を返す） |
 | learning_subprocess_git.py | Learning subprocess git: safe subprocess.run / check_output with error handling |
+| list_goal_files.py | 役割: 目標フォルダ（このスクリプトがあるディレクトリ）直下のファイル一覧を出力し、必須ファイルの不足を警告する |
 | log_parser.py | ログファイルを一行ずつ解析して辞書型に変換する共通インターフェースを提供します。 |
 | log_token_usage.py | Token usage logger for self/ Python files - approximates tokens by line count |
+| logger_demo.py | （説明なし） |
 | logs_schema.json | （説明なし） |
 | make_self_list.sh | self/ 内の Python ファイル一覧を取得して標準出力に出す |
 | parse_diff_sample.py | Diff parser: parse git diff output to identify added and deleted lines. |
@@ -528,6 +559,7 @@ features:
 | regex_test_data.json | （説明なし） |
 | regex_validator_config.json | （説明なし） |
 | reject_reasons.py | 拒否理由コード定数モジュール: 判定エンジンが返す拒否理由を機械可読化する。 |
+| reopen_fail_patterns.md | 再開失敗（自動再開の停止）パターン整理メモ |
 | report_formatter.py | 判定理由の報告文を整形するモジュール: 理由コードと詳細から人間が読める報告文を 1 つの文字列で返す。 |
 | result.txt | （説明なし） |
 | run_duplicate_ci.sh | ローカルでの duplicate_imports チェックスクリプト |
@@ -557,9 +589,7 @@ features:
 | test_git_exception_handling.py | Unit tests for Git operation exception handling module |
 | test_git_wrapper.py | 役割: Git 自動化コマンドの例外処理を強化したラッパー関数とテストコードを提供する。 |
 | test_log_parser.py | log_parser.py の単体テスト |
-| test_logger.py | （説明なし） |
 | test_negative_pattern.py | 正規表現パターンにマッチしない文字列を生成する負例テスト |
-| test_orig.py | （説明なし） |
 | test_pr_creator.py | Role: pr_creator.py の単体テスト。GitHub API（gh CLI）呼び出しをモックし、期待パラメータを検証する。 |
 | test_simple_log.py | 回帰テスト失敗時のログ構造を簡素化して出力する試作スクリプト |
 | test_sum.py | 役割: utils_sum.sum_func のユニットテスト |
@@ -584,4 +614,4 @@ features:
 | improve-data.md | improve-data.md |
 | improve-data.md | # 原因 |
 
-先頭に説明の無いファイルが 117 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 122 件あります（役割が分からないもの）。

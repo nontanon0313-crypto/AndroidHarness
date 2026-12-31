@@ -163,9 +163,15 @@ class ExecutorService : Service() {
                 val root = workspace().canonicalFile
                 val names = ArrayList<String>(); val hashes = ArrayList<String>(); val lengths = ArrayList<Long>()
                 val buf = ByteArray(256 * 1024)
+                // 01/01 E-1e-5：判定側が写さないフォルダ（直下の一時置き場 .harness-scratch・どこでも __pycache__）は、中を読まない。
+                // 前は全部を SHA-256 で読んでから判定側で捨てていたので、pip などの一時ファイルの多い作業場所で 75 秒を超え、
+                // 版 8 でも写しの差分が毎回「応答しません（manifest）」になっていた（04:07〜04:27 の 7 回中 7 回）。古い判定側は何も渡さない（従来どおり）。
+                val skipTop = data.getStringArray(KEY_SKIP_TOP)?.toSet().orEmpty()
+                val skipAny = data.getStringArray(KEY_SKIP_ANY)?.toSet().orEmpty()
                 fun walk(dir: File, rel: String) {
                     for (c in dir.listFiles().orEmpty().sortedBy { it.name }) {
                         val r = if (rel.isEmpty()) c.name else "$rel/${c.name}"
+                        if (c.isDirectory && ((rel.isEmpty() && c.name in skipTop) || c.name in skipAny)) continue
                         check(names.size < 30_000) { "too many files" }
                         val isLink = runCatching { Os.readlink(c.absolutePath) }.isSuccess
                         val inside = runCatching { c.canonicalFile.path.startsWith(root.path + File.separator) }.getOrDefault(false)
@@ -422,6 +428,8 @@ class ExecutorService : Service() {
         const val KEY_LENGTH = "length"
         const val KEY_NAMES = "names"
         const val KEY_HASHES = "hashes"
+        const val KEY_SKIP_TOP = "skipTop"
+        const val KEY_SKIP_ANY = "skipAny"
         const val KEY_DIRS = "dirs"
         const val KEY_FILES = "files"
         const val KEY_LENGTHS = "lengths"

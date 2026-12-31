@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 859 個・計 186385 行・800 行超 30 個
+ファイル 859 個・計 186403 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -346,11 +346,11 @@
 | app/src/main/java/com/androidharness/app/diagnostics/ExitDiagnostics.kt | 64 | 前回までにアプリが「応答していません」（ANR）や異常で終わった記録を、OS から受け取って残す。 | object ExitDiagnostics |
 | app/src/main/java/com/androidharness/app/domain/contracts/DeltaVisibleContract.kt | 30 | ストリーミングイベントにおける delta（差分）と visible（累積全文）の取り扱い規約。 | object DeltaVisibleContract |
 | app/src/main/java/com/androidharness/app/executor/ExecutorCheckTool.kt | 31 | 実行用アプリの A0 確認を 1 回で行うツール。引数はなく、調べる内容は固定。 */ | class ExecutorCheckTool |
-| app/src/main/java/com/androidharness/app/executor/ExecutorClient.kt | 159 | 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A）。 | class ExecutorClient |
+| app/src/main/java/com/androidharness/app/executor/ExecutorClient.kt | 161 | 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A）。 | class ExecutorClient |
 | app/src/main/java/com/androidharness/app/executor/ExecutorEnvSync.kt | 127 | 判定側の Linux の道具一式を、実行用アプリ（案A / A1）へ渡す。 | object ExecutorRuntime, class ExecutorEnvSync |
-| app/src/main/java/com/androidharness/app/executor/ExecutorFs.kt | 174 | 実行用アプリの中にある作業場所（案A / A2）。 | class ExecutorFs |
+| app/src/main/java/com/androidharness/app/executor/ExecutorFs.kt | 178 | 実行用アプリの中にある作業場所（案A / A2）。 | class ExecutorFs |
 | app/src/main/java/com/androidharness/app/executor/ExecutorProbe.kt | 51 | A0 の確認（案A）。実行用アプリについて、決まった 3 点だけを調べて 1 行で返す。 | object ExecutorProbe |
-| app/src/main/java/com/androidharness/app/executor/ExecutorVerifier.kt | 204 | 完了の確認コマンドを、AI の届かない確認用アプリで行う（案A / A3）。 | class ExecutorVerifier |
+| app/src/main/java/com/androidharness/app/executor/ExecutorVerifier.kt | 208 | 完了の確認コマンドを、AI の届かない確認用アプリで行う（案A / A3）。 | class ExecutorVerifier |
 | app/src/main/java/com/androidharness/app/executor/IsolatedGitTools.kt | 183 | 隔離作業場所の Git の取得と送信を、本体が仲介する（案A / A4。利用者の決定 12/14：git 操作は本体が行う、main にも push してよい）。 | fun String.q, class JudgeGit, class IsolatedGitCloneTool, class IsolatedGitPushTool |
 | app/src/main/java/com/androidharness/app/github/GitChangeTree.kt | 43 | A folder view of Git's changed paths, including files no longer on disk. */ | class GitChangeTree, fun toggleGitPaths |
 | app/src/main/java/com/androidharness/app/github/GitHubAuth.kt | 261 | Direct GitHub requests: the device grant and refresh grant need only the public client ID. */ | class GitHubCredential, class GitHubDeviceCode, class GitHubConnectionState, class GitHubApi, class GitHubHttpError, fun JsonObject.string … |
@@ -864,4 +864,4 @@
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceFs.kt | 585 | Abstraction over the agent workspace so tools work identically on a real | interface WorkspaceFs, interface FsNode, fun FsNode.readUtf8ForEdit, class FileFs, class FileFsNode, class UnboundedFileFs … |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceIgnore.kt | 49 | Directories a coding harness should never crawl during search/grep. | object WorkspaceIgnore |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceManager.kt | 582 | Plain-language rendering of a project kind for the workspace UI. */ | class WorkspaceDescription, class PathAssessment, class WorkspaceManager |
-| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 454 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
+| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 462 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
