@@ -803,6 +803,14 @@ def metrics(latest, items, causes, now):
             detail["catchall_why"] = f"「{top['kind']}」{top['count']}/{total} 回・例：{(top.get('examples') or [''])[0][:120]}"
     except Exception:
         pass
+    # 01/01 05:56 利用者「またインストール通知が来たんだが？」：通知を出さなくしたので、Android の確認が要って入らないアプリは記録にだけ残る。
+    try:
+        blocked = sorted({re.sub(r"^\d+/\d+ \d+:\d+ ", "", x).split(" は ")[0] for x in latest.get("autoInstall") or []
+                          if "確認が必要で入れられない" in x and (md(x[:11], now) and (now - md(x[:11], now)).total_seconds() <= 6 * 3600)})
+        m["install_blocked"] = len(blocked)
+        detail["install_blocked_why"] = "・".join(blocked)
+    except Exception:
+        pass
     # 01/01 利用者「昨日新しくできるようになったことが何も無いが、何も進まなかったのか？」：できるようになったことの一覧の最後の日。
     try:
         cp = os.path.join(ROOT, "docs/autonomy/CAPABILITIES.md")

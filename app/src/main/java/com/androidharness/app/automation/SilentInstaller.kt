@@ -73,24 +73,9 @@ class SilentInstallReceiver : BroadcastReceiver() {
             PackageInstaller.STATUS_SUCCESS -> SilentInstaller.note(context, "$label を確認なしでインストールした")
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 // Android が確認を求めた（そのアプリを前に入れたのがこのアプリでない＝ファイルの画面などから入れた）。
-                // 01/01 利用者「何回も通知出るせいで更新拒否してしまった。自動で更新してくれよ」：アプリごとに 1 つだけの通知に
-                // Android の確認画面をつなぐ（同じアプリの通知は置き換え、積み重ねない）。ここから 1 回入れれば、以後このアプリが
-                // 入れたアプリになり、確認なしで入る。
-                SilentInstaller.note(context, "$label は Android の確認が必要（前に別のアプリから入れたため）。1 回だけ通知から入れれば以後は自動")
-                runCatching {
-                    @Suppress("DEPRECATION")
-                    val confirm = (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-                        else intent.getParcelableExtra(Intent.EXTRA_INTENT)) ?: return@runCatching
-                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    val pi = PendingIntent.getActivity(context, label.hashCode(), confirm,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                    val nm = context.getSystemService(android.app.NotificationManager::class.java)
-                    nm.notify(9300 + Math.floorMod(label.hashCode(), 100), android.app.Notification.Builder(context, com.androidharness.app.AgentService.RESULTS_CHANNEL_ID)
-                        .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                        .setContentTitle("$label の更新（初回だけ確認）")
-                        .setContentText("1 回入れると、次からは確認なしで自動で入ります")
-                        .setContentIntent(pi).setAutoCancel(true).setOnlyAlertOnce(true).build())
-                }
+                // 01/01 05:56 利用者「またインストール通知が来たんだが？…直すまでインストールしたくない」：通知も確認画面も出さない。
+                // 記録だけ残す（違和感 install_blocked で Claude が気付き、利用者に 1 回だけまとめて伝える）。
+                SilentInstaller.note(context, "$label は Android の確認が必要で入れられない（前に別のアプリから入れたため。通知は出さない）")
             }
             else -> SilentInstaller.note(context, "$label のインストール失敗（$status）: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty().take(120)}")
         }

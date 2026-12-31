@@ -525,6 +525,18 @@
    "unit": "個",
    "why": "tool_unused_why",
    "reason": "01/01 利用者「使われていない道具は何のために作ったの？」。run_steps が 41 件で 0 回だった"
+  },
+  {
+   "id": "install_blocked",
+   "category": "止まり",
+   "level": "急ぎ",
+   "title": "Android の確認が要って自動で入らないアプリがある（通知は出さない決まりなので、利用者に 1 回だけまとめて伝える）",
+   "metric": "install_blocked",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "個",
+   "why": "install_blocked_why",
+   "reason": "01/01 05:56 利用者「またインストール通知が来たんだが？早く直してくれ」で、インストールの通知と確認画面を出さなくした。前に別のアプリ（ファイルの画面など）から入れたアプリは、Android の決まりで確認なしには更新できない"
   }
  ]
 }

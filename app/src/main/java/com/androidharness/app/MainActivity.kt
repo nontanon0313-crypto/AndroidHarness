@@ -325,6 +325,10 @@ class MainActivity : AppCompatActivity() {
      * 同じファイルでは 1 回だけ出す（閉じたあと何度も出さない）。
      */
     private fun offerPendingCiInstall() {
+        // 01/01 利用者「通知を出してインストールするだけの承認は必要ない」「またインストール通知が来たんだが？」：アプリを開いたときに
+        // インストール画面を出さない（更新は確認なしで自動で入る）。前に出した取得中・インストールの通知も消す。
+        runCatching { getSystemService(android.app.NotificationManager::class.java).cancel(com.androidharness.app.tools.CiBuildResultTool.INSTALL_NOTIFICATION_ID) }
+        if (true) return
         val apk = runCatching { com.androidharness.app.tools.CiBuildResultTool.pendingApk(this) }.getOrNull() ?: return
         val key = apk.name + ":" + apk.lastModified()
         val prefs = getSharedPreferences("ci_install", MODE_PRIVATE)

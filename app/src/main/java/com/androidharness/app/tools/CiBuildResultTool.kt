@@ -116,47 +116,21 @@ class CiBuildResultTool(
      * 画面を開く試みに加えて、必ず「タップしてインストール」の通知も出す（12/12 実機で画面が出なかった）。
      * このアプリに「不明なアプリのインストール」の許可がなければ、許可の設定画面を開く通知にする。
      */
+    /**
+     * 01/01 利用者「またインストール通知が来たんだが？早く直してくれ。直すまでインストールしたくない」
+     * 「通知を出してインストールするだけの承認は必要ない」：インストールの画面・通知は出さない。確認なしで入れ、
+     * Android が確認を求めたとき（そのアプリを前に入れたのがこのアプリでない）は記録だけ残す（進捗の書き戻しと違和感 install_blocked に出る）。
+     */
     private suspend fun offerInstall(apk: File): String {
-        val pm = context.packageManager
-        val allowed = android.os.Build.VERSION.SDK_INT < 26 || pm.canRequestPackageInstalls()
-        val intent = if (allowed) {
-            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.update", apk)
-            android.content.Intent(android.content.Intent.ACTION_INSTALL_PACKAGE).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        } else {
-            android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                android.net.Uri.parse("package:${context.packageName}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        val helper = HELPERS.firstOrNull { apk.name == it.file }
+        val label = helper?.pkg ?: "本体 ${apk.name}"
+        if (!com.androidharness.app.automation.SilentInstaller.supported()) {
+            com.androidharness.app.automation.SilentInstaller.note(context, "$label は Android 11 以前のため確認なしでは入れられない（通知は出さない）")
+            return "この端末では確認なしでは入れられないため、入れずに記録だけ残しました。"
         }
-        runCatching { withContext(Dispatchers.Main) { context.startActivity(intent) } }
-        val notified = runCatching {
-            val nm = context.getSystemService(android.app.NotificationManager::class.java)
-            com.androidharness.app.RunResultNotifications.createChannels(context, nm)
-            // 通知からは自分のアプリを開き、前面に出たアプリがインストール画面を開く。
-            // 通知から直接インストール画面を開く方法は、押しても何も起きなかった（12/12 実機）。
-            val tap = if (allowed) android.content.Intent(context, com.androidharness.app.MainActivity::class.java)
-                .putExtra(EXTRA_INSTALL_APK, apk.absolutePath)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                else intent
-            val pi = android.app.PendingIntent.getActivity(context, INSTALL_NOTIFICATION_ID, tap,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
-            val title = if (allowed) "ビルド成功：タップしてインストール" else "インストールの許可が必要です"
-            val text = if (allowed) "新しいデバッグ版の APK を取得しました。タップするとインストール画面が開きます。"
-                else "このアプリに「不明なアプリのインストール」を許可してから、もう一度 CI の確認を頼んでください。"
-            nm.notify(INSTALL_NOTIFICATION_ID, android.app.Notification.Builder(context, com.androidharness.app.AgentService.RESULTS_CHANNEL_ID)
-                .setContentTitle(title).setContentText(text)
-                .setStyle(android.app.Notification.BigTextStyle().bigText(text))
-                .setSmallIcon(com.androidharness.app.R.drawable.ic_launcher_monochrome)
-                .setAutoCancel(true).setContentIntent(pi).build())
-            true
-        }.getOrDefault(false)
-        return when {
-            !allowed -> "ただし、このアプリに「不明なアプリのインストール」の許可がありません。許可の設定画面を開き" +
-                (if (notified) "、同じ画面を開く通知も出しました。" else "ました。") + "利用者に許可を頼んでください。"
-            notified -> "インストール画面を開き、通知も出しました。画面が出なかった場合は、ハーネスのアプリを開くとインストール画面が出ます。"
-            else -> "インストール画面を開きました（通知は出せませんでした）。"
-        }
+        return if (com.androidharness.app.automation.SilentInstaller.install(context, apk, label)) "確認なしでインストールに出しました。"
+            else "確認なしでは入れられなかったため、記録だけ残しました（通知は出しません）。"
+    }
     }
 
     /**
@@ -202,7 +176,6 @@ class CiBuildResultTool(
         }
         com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha を入れる：${decision.reason}")
         // APK は約 100MB で取得に数分かかる。ビルドが終わったことは先に知らせる（12/14 実測：完了から通知まで約 6 分）。
-        notifyDownloading(sha)
         val dlStart = System.currentTimeMillis()
         val dl = runCatching { downloadApk(auth, run.num("id"), sha) }
         val apk = dl.getOrNull() ?: run {
@@ -543,6 +516,6 @@ class CiBuildResultTool(
         private const val API = "https://api.github.com"
         private const val POLL_MS = 60_000L
         private const val MAX_LOG_BYTES = 4 * 1024 * 1024
-        private const val INSTALL_NOTIFICATION_ID = 0x0C1B0001
+        const val INSTALL_NOTIFICATION_ID = 0x0C1B0001
     }
 }
