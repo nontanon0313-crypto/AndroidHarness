@@ -39,6 +39,8 @@ class ResultsReporter(
     private val context: Context,
     private val dao: HarnessDao,
 ) {
+    @Volatile private var evalCache: Pair<Long, kotlinx.serialization.json.JsonElement>? = null
+
     private val http = client.newBuilder().callTimeout(60, TimeUnit.SECONDS).build()
 
     /** 最後に失敗した GitHub への呼び出し（測るため。loop_status で見る）。 */
@@ -196,7 +198,11 @@ class ResultsReporter(
                 put("idleMinutes", buildJsonArray { com.androidharness.app.automation.SelfDiagnosis(app).idleByDay().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 // 評価基盤（12/22）：成果・生産性・禁止操作・記憶・予測・自律性・マルチタスク・モデル別を期間別に集計（AI は呼ばない）。
                 mark("evaluation")
-                runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }.onSuccess { put("evaluation", it) }
+                // 12/31 16:45 利用者「処理落ちしてる？」：評価の集計は 1 回 平均 170〜194 秒・最長 1,127 秒で、書き戻し（3〜5 分ごと）のたびに作っていた。
+                // 15 分に 1 回だけ作り直し、その間は前の集計を出す。
+                val ev = evalCache?.takeIf { System.currentTimeMillis() - it.first < 15 * 60_000L }?.second
+                    ?: runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }.getOrNull()?.also { evalCache = System.currentTimeMillis() to it }
+                ev?.let { put("evaluation", it) }
                     .onFailure { put("evaluationError", kotlinx.serialization.json.JsonPrimitive(it.message.orEmpty().take(200))) }
                 mark("discovery")
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })

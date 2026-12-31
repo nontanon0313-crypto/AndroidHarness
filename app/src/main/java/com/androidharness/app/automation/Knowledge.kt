@@ -131,9 +131,20 @@ object KnowledgeBase {
 
     /** extraQuery：作業の途中で分かった語句（最近の誤りの文など）。題名・目的に無い語句でも知識を引けるようにする。 */
     suspend fun forTask(task: WorkTaskEntity, extraQuery: String = ""): List<KnowledgeEntity> {
+        // 12/31 16:45 利用者「debug アプリで会話したらめちゃくちゃ出力速度が遅かった。処理落ちしてる？」：引き出しは文脈を組むたび（1 手ごと）に
+        // 呼ばれ、今日 3,226 回・平均 8 秒・最長 82 秒（約 7 時間ぶん）端末を使っていた。同じ作業・同じ途中の語句なら 10 分は前の結果を使う。
+        val key = task.id + "|" + extraQuery.hashCode()
+        val now = System.currentTimeMillis()
+        memo[key]?.takeIf { now - it.first < 10 * 60_000L }?.let { FeatureUsage.hit("knowledgeForTaskReused"); return it.second }
         val t0 = System.currentTimeMillis()
-        return forTaskInner(task, extraQuery).also { FeatureUsage.time("knowledgeForTask", System.currentTimeMillis() - t0) }
+        return forTaskInner(task, extraQuery).also {
+            FeatureUsage.time("knowledgeForTask", System.currentTimeMillis() - t0)
+            if (memo.size > 200) memo.entries.removeIf { e -> now - e.value.first >= 10 * 60_000L }
+            memo[key] = now to it
+        }
     }
+
+    private val memo = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<KnowledgeEntity>>>()
 
     private suspend fun forTaskInner(task: WorkTaskEntity, extraQuery: String): List<KnowledgeEntity> {
         val d = dao ?: return emptyList()
