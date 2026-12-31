@@ -143,6 +143,34 @@ class ExecutorService : Service() {
                 reply.putBoolean(KEY_IS_FILE, f.isFile)
                 reply.putLong(KEY_LENGTH, if (f.isFile) f.length() else 0L)
             }
+            // 12/31：フォルダの下の全部の名前と中身の印（このアプリのコードが計算する）。確認の写しを変わった分だけにするために使う。
+            // 印は通常のファイルは SHA-256、フォルダは "D"、作業場所の外を指すリンクなど読めないものは "X"。
+            "manifest" -> {
+                val root = workspace().canonicalFile
+                val names = ArrayList<String>(); val hashes = ArrayList<String>(); val lengths = ArrayList<Long>()
+                val buf = ByteArray(256 * 1024)
+                fun walk(dir: File, rel: String) {
+                    for (c in dir.listFiles().orEmpty().sortedBy { it.name }) {
+                        val r = if (rel.isEmpty()) c.name else "$rel/${c.name}"
+                        check(names.size < 30_000) { "too many files" }
+                        val isLink = runCatching { Os.readlink(c.absolutePath) }.isSuccess
+                        val inside = runCatching { c.canonicalFile.path.startsWith(root.path + File.separator) }.getOrDefault(false)
+                        when {
+                            c.isDirectory && !isLink -> { names += r; hashes += "D"; lengths += 0L; walk(c, r) }
+                            c.isFile && inside -> {
+                                val md = MessageDigest.getInstance("SHA-256")
+                                c.inputStream().use { ins -> while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+                                names += r; hashes += md.digest().joinToString("") { "%02x".format(it) }; lengths += c.length()
+                            }
+                            else -> { names += r; hashes += "X"; lengths += 0L }
+                        }
+                    }
+                }
+                if (f.isDirectory) walk(f, "")
+                reply.putStringArray(KEY_NAMES, names.toTypedArray())
+                reply.putStringArray(KEY_HASHES, hashes.toTypedArray())
+                reply.putLongArray(KEY_LENGTHS, lengths.toLongArray())
+            }
             "list" -> {
                 val children = f.listFiles().orEmpty().sortedBy { it.name }
                 reply.putStringArray(KEY_NAMES, children.map { it.name }.toTypedArray())
@@ -365,6 +393,7 @@ class ExecutorService : Service() {
         const val KEY_IS_FILE = "isFile"
         const val KEY_LENGTH = "length"
         const val KEY_NAMES = "names"
+        const val KEY_HASHES = "hashes"
         const val KEY_DIRS = "dirs"
         const val KEY_FILES = "files"
         const val KEY_LENGTHS = "lengths"

@@ -45,6 +45,15 @@ class ExecutorFs(val client: ExecutorClient, val base: String) : WorkspaceFs {
     }
 
     /** シェルのコマンドを実行用アプリで実行する。 */
+    /** フォルダの下の全部の（名前, 印, 大きさ）。印はファイルが SHA-256・フォルダが D・読めないものが X。実行用・確認用アプリのコードが計算する。古い版は例外。 */
+    fun manifest(path: String = "."): List<Triple<String, String, Long>> {
+        val r = client.fsBlocking("manifest", commandPath(path))
+        val names = r.getStringArray(ExecutorClient.KEY_NAMES) ?: error("manifest に対応していない版")
+        val hashes = r.getStringArray(ExecutorClient.KEY_HASHES) ?: error("manifest に対応していない版")
+        val lengths = r.getLongArray(ExecutorClient.KEY_LENGTHS) ?: LongArray(names.size)
+        return names.indices.map { Triple(names[it], hashes[it], lengths[it]) }
+    }
+
     suspend fun run(command: String, cwd: String, timeoutSec: Int): ShellRunResult {
         // 道具一式が判定側と同じになるようにしてから実行する（変わっていなければすぐ戻る）。
         val env = ExecutorRuntime.envSyncFor(client.pkg)?.ensureQuick()

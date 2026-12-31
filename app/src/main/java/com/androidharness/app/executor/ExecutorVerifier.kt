@@ -55,7 +55,10 @@ class ExecutorVerifier(
             if (!env.startsWith("ENV OK")) return@withContext VerificationCommandRun(false, "確認用アプリの準備に失敗しました: $env")
             val t1 = System.currentTimeMillis()
             val skipped = mutableListOf<String>()
-            val copied = try {
+            // 12/31：まず変わった分だけ写す（copyDiff）。写しの中身は確認用アプリのコードが計算した印で確かめるので、前の確認の残りは使わない。
+            val diff = runCatching { copyDiff(source, ExecutorFs(verifier, "verify/w"), skipped) }.getOrNull()
+            if (diff != null) com.androidharness.app.automation.FeatureUsage.time("verifyCopyWritten", diff.second.toLong())
+            val copied = if (diff != null) diff.first else try {
                 // 前の写しを消してから写す（前の確認の残りを使わせない）。
                 ExecutorFs(verifier, "verify").resolve("w").delete()
                 try {
@@ -86,6 +89,42 @@ class ExecutorVerifier(
             }
             VerificationCommandRun(!r.timedOut && r.exit == 0, out.trimEnd())
         }
+    }
+
+    /**
+     * 変わった分だけ写す。作業場所（実行用アプリ）と写し（確認用アプリ）の両方の名前と中身の印を、それぞれのアプリのコードに計算させ、
+     * 印が同じファイルは写さず、違う・無いファイルだけ写し、作業場所に無いもの（前の確認が残したものを含む）は消す。
+     * 上限（ファイル数・大きさ）を超える・古い版で印を計算できないときは null（全部を写すやり方に戻る）。戻り：(写しのファイル数, 写し直した数)。
+     */
+    private fun copyDiff(source: ExecutorFs, target: ExecutorFs, skipped: MutableList<String>): Pair<Int, Int>? {
+        fun disposable(rel: String): Boolean { var p = ""; for (seg in rel.split('/')) { p = if (p.isEmpty()) seg else "$p/$seg"; if (isDisposableDir(p)) return true }; return false }
+        val src = source.manifest(".").filterNot { disposable(it.first) }
+        val files = src.filter { it.second != "D" && it.second != "X" }
+        if (files.size > MAX_FILES || files.sumOf { it.third } > MAX_BYTES) return null
+        src.filter { it.second == "X" || (it.second != "D" && it.third > ExecutorFs.MAX_TRANSFER) }.forEach { skipped += it.first }
+        val want = src.filter { it.second == "D" || (it.second != "X" && it.third <= ExecutorFs.MAX_TRANSFER) }.associate { it.first to it.second }
+        target.resolve(".").mkdirs()
+        val have = target.manifest(".").associate { it.first to it.second }
+        // 要らないもの・種類や中身が違うものを消す（深いものから）
+        for ((name, h) in have.entries.sortedByDescending { it.key.count { c -> c == '/' } }) {
+            val w = want[name]
+            if (w == null || (w == "D") != (h == "D") || (w != "D" && w != h)) {
+                if (w == null || (w == "D") != (h == "D")) target.resolve(name).delete()
+            }
+        }
+        var written = 0
+        for ((name, h) in want.entries.sortedBy { it.key }) {
+            if (h == "D") { if (have[name] != "D") target.resolve(name).mkdirs(); continue }
+            if (have[name] == h) continue
+            val data = (source.resolve(name).openInputStream() ?: error("読めません: $name")).use { it.readBytes() }
+            target.resolve(name).writeBytes(data)
+            written++
+        }
+        // 写した後の中身を確認用アプリのコードでもう一度確かめる（写し損ね・書き換えの残りがあれば全部を写すやり方に戻る）
+        val after = target.manifest(".").filter { it.second != "D" }.associate { it.first to it.second }
+        val wantFiles = want.filterValues { it != "D" }
+        if (after != wantFiles) return null
+        return wantFiles.size to written
     }
 
     /** 作業場所のファイルを写す。大きすぎる作業場所は写さない。 */

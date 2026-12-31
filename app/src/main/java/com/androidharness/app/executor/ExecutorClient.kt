@@ -142,6 +142,7 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
         const val KEY_IS_FILE = "isFile"
         const val KEY_LENGTH = "length"
         const val KEY_NAMES = "names"
+        const val KEY_HASHES = "hashes"
         const val KEY_DIRS = "dirs"
         const val KEY_FILES = "files"
         const val KEY_LENGTHS = "lengths"
