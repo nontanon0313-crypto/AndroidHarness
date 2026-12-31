@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - 作業の 1 回の呼び出しで送る指示文と道具の説明の大きさ（千トークンの目安）を測る（featureUsage の ctxSystemKtok・ctxToolsKtok。費用の式 T ≈ n·S + … の S。送る中身は変えない） | 実装済み | 12/31 19:31。端末確認待ち
   - 実行の中心 AgentEngine の作業の繰り返しの本体は、送る履歴を縮める処理（ContextCompiler）と 429 の未解除の記録の引き継ぎを別の関数に出し、JVM の 1 メソッドの上限を超えないようにする（動きは変えない） | 実装済み | 12/31 18:06
   - 再開を 3 回くり返して止めるとき（WorkResumptionManager）、最後の止まり方が種類分けのどれにも当たらない「その他」なら、打ち切りの文の後ろに最後の中断の理由の頭 40 字を足す（原因を後から確かめるため・CircuitCause） | 実装済み | 12/31 18:32。端末確認待ち
   - 端末の重い処理を減らす：知識の引き出しは作業の始めと新しい誤りが出たときだけ（作業のあいだは同じ結果）、評価の集計は 15 分に 1 回（12/31 利用者「処理落ちしてる？」「探索は探索」） | 実装済み | 12/31 17:15。端末確認待ち

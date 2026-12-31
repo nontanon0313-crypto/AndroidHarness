@@ -8,6 +8,7 @@ docs: [SECURITY.md, repowiki/35-shell-policy-and-secret-redaction.md, repowiki/7
 related: [run, improvement, evaluation]
 taskMatch: [禁止, ガード]
 features:
+  - 確認用アプリへ渡す環境に PYTHONDONTWRITEBYTECODE=1 を足し、確認のたびに python が道具一式へ .pyc を書いて中身の印が変わり展開を省けない形を止める。展開を省けなかった理由（印の違い・印の誤り・印が無い・版が変わった）と写しの差分が使えなかった理由（大きすぎ・写し後の不一致・誤り）を featureUsage に数える（確認の厳しさは変えない） | 実装済み | 12/31 19:31。手動インストール待ち
   - 確認の前の写しは確認用アプリ自身が中身の印を計算して比べ、違う・無いものだけ写し直し・余分は消す（前の確認の残りは使わせない）。道具一式も印が展開直後と同じなら展開し直さない（ExecutorVerifier・ExecutorService） | 実装済み | 12/31 5976777・542d7b7。手動インストール待ち
   - 確認の分離はそのまま：前の確認が不合格なら残りのコマンドを確認用アプリへ頼まないだけで、合格にする向きの変更はしない（CompletionVerifier）| 実装済み | 12/31 2620cfc。端末確認待ち
   - 判定・実行・確認を別のアプリに分け、実行用アプリはネットワークなし | 検証済み | 計画 A
