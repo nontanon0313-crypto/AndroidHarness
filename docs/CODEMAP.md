@@ -2,16 +2,16 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 857 個・計 185949 行・800 行超 30 個
+ファイル 858 個・計 186174 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
 | app/src/main/java/com/androidharness/app/AgentService.kt | 585 | Pushes the agent's live status for the notification to display. */ | object RuntimeNotifier, fun Context.liveUpdateShortText, fun liveUpdateShortLabel, fun liveUpdateFallbackText, class PendingPrompt, class RunResultNotification … |
 | app/src/main/java/com/androidharness/app/AppRuntimePolicy.kt | 107 | Tracks the whole app, including secondary activities, rather than an individual chat. */ | class AppRuntimeState, class AppRuntimePolicy, object AppNotifications, class BackgroundExecutionDisabled |
-| app/src/main/java/com/androidharness/app/HarnessApp.kt | 862 ⚠ |  | class HarnessApp, class AppContainer |
+| app/src/main/java/com/androidharness/app/HarnessApp.kt | 864 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4930 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4958 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -66,10 +66,11 @@
 | app/src/main/java/com/androidharness/app/agent/RequestMetrics.kt | 409 | One model API call's measured metrics. All token counts come from the | class RequestMetrics, class RequestMetricsAccumulator, class SessionMetrics |
 | app/src/main/java/com/androidharness/app/agent/ResumptionContainerDeps.kt | 89 | AppContainer を [WorkResumptionDeps] に適配する本番実装。 */ | class ContainerDeps |
 | app/src/main/java/com/androidharness/app/agent/RetryPolicy.kt | 51 | Decides which provider failures are worth retrying and how long to wait. | object RetryPolicy |
-| app/src/main/java/com/androidharness/app/agent/RoleSplit.kt | 31 | 役割分け（12/31 利用者「何をするか考えるエージェントと、ただ指示通り実行して結果を返すだけのエージェントに分ける」）。 | object RoleSplit |
+| app/src/main/java/com/androidharness/app/agent/RoleSplit.kt | 45 | 役割分け（12/31 利用者「何をするか考えるエージェントと、ただ指示通り実行して結果を返すだけのエージェントに分ける」）。 | object RoleSplit, object ExecArm |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
 | app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2276 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunSteps.kt | 170 | 実行フロー（12/31 利用者「判断と実行の分離」。ChatGPT の参考「AI の計画を実行可能なフローに変換する」「DAG」「局所的な再計画」）。 | object RunSteps |
 | app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
 | app/src/main/java/com/androidharness/app/agent/SideQuestions.kt | 185 | The exact request the main loop last sent for a chat. A side question | class SideContext, class SideContexts, class SideTurn, interface SideEvent, object SideQuestion |
@@ -127,7 +128,7 @@
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 919 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
-| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1155 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
+| app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1157 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
 | app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 217 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
@@ -862,4 +863,4 @@
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceFs.kt | 585 | Abstraction over the agent workspace so tools work identically on a real | interface WorkspaceFs, interface FsNode, fun FsNode.readUtf8ForEdit, class FileFs, class FileFsNode, class UnboundedFileFs … |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceIgnore.kt | 49 | Directories a coding harness should never crawl during search/grep. | object WorkspaceIgnore |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceManager.kt | 582 | Plain-language rendering of a project kind for the workspace UI. */ | class WorkspaceDescription, class PathAssessment, class WorkspaceManager |
-| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 426 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
+| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 435 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |

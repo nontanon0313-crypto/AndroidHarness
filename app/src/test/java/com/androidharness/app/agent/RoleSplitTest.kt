@@ -4,11 +4,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RoleSplitTest {
-    @Test fun groupIsIndependentOfContextCompilerGroup() {
-        val ids = (0 until 4000).map { "task-$it" }
+    @Test fun armsAreAboutThirdsAndIndependentOfContextCompiler() {
+        val ids = (0 until 6000).map { "task-$it" }
+        val counts = ids.groupingBy { ExecArm.of(it) }.eachCount()
+        assertTrue(counts.keys == setOf(0, 1, 2))
+        counts.values.forEach { assertTrue(it in 1700..2300) }
         val both = ids.count { RoleSplit.inGroup(it) && ContextCompiler.inGroup(it) }
-        val split = ids.count { RoleSplit.inGroup(it) }
-        assertTrue(split in 1700..2300)
         assertTrue(both in 800..1200)
     }
 

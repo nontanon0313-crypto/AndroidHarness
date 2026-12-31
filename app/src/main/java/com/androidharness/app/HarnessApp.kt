@@ -562,6 +562,8 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.automation.SelfPatchTool(appContext, resultsReporter),
             // フェーズ 8 子 3：計算の道具（安全の仕組みのファイルに触れず追加の道具として渡す。12/31）。
             com.androidharness.app.automation.CalcTool(),
+            // 12/31 実行フロー：手順をまとめて渡し、ハーネスがモデルを呼ばずに実行する（実行フローの組の作業にだけ見せる）。
+            com.androidharness.app.agent.RunSteps.RunStepsTool(),
             com.androidharness.app.automation.ModelScoutTool(modelScout),
             // 深い調査・グラフとダッシュボード（12/17）。
             com.androidharness.app.tools.ResearchCollectTool { registry },

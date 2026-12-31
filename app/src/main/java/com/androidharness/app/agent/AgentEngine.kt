@@ -1967,6 +1967,8 @@ class AgentEngine(
         fileBlocksDeclined: Boolean,
     ): RoundRequest {
         val roleSplit = roleSplitFor(conversation.isChat, sessionId, settings)
+        val flowArm = !conversation.isChat && RunSteps.enabled && isBackgroundWorkSession(sessionId) &&
+            contextTaskId(false, sessionId)?.let { ExecArm.of(it) == ExecArm.FLOW } == true
         val roundRegistry = settingsTools((if (conversation.isChat && !visionAvailable)
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.androidharness.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
@@ -1985,6 +1987,7 @@ class AgentEngine(
             .let { all -> if (!conversation.isChat && contextTaskId(false, sessionId)?.let { ContextCompiler.enabled && ContextCompiler.inGroup(it) } == true)
                 ContextCompiler.compactTools(all) else all }
             .let { all -> if (roleSplit && all.any { it.name == "task" }) all.filter { it.name in RoleSplit.PLANNER_TOOLS } else all }
+            .let { all -> if (flowArm) all else all.filter { it.name != RunSteps.NAME } }
         val planner = roleSplit && tools.any { it.name == "task" }
         if (planner) com.androidharness.app.automation.FeatureUsage.hit("roleSplitPlannerRound")
         val environment = if (agentContextEnabled)
@@ -2011,6 +2014,7 @@ class AgentEngine(
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
         if (planner) requestSystemPrompt += RoleSplit.PLANNER_NOTE
+        if (tools.any { it.name == RunSteps.NAME }) requestSystemPrompt += RunSteps.NOTE
         return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
     }
 
@@ -2150,6 +2154,30 @@ class AgentEngine(
                 return true
             }
             val first = calls[ordinaryIndex]
+            if (first.name == RunSteps.NAME) {
+                // 実行フロー：手順をまとめて受け取り、モデルを呼ばずに実行する。各手は普段と同じ許可の道を通る。
+                ordinaryIndex++
+                emit(AgentEvent.ToolStarted(first))
+                val emitLock = Mutex()
+                val serialEmit: suspend (AgentEvent) -> Unit = { event -> emitLock.withLock { emit(event) } }
+                results[first.id] = RunSteps.parse(first.argumentsJson) { roundRegistry.get(it) != null }.fold(
+                    onSuccess = { steps ->
+                        com.androidharness.app.automation.FeatureUsage.hit("runStepsCall")
+                        repeat(steps.size) { com.androidharness.app.automation.FeatureUsage.hit("runStepsStep") }
+                        RunSteps.run(first.id, steps, { parallelSafeReadOnly(it, roundRegistry) }, { runContext?.stopRequested?.get() != null }) { inner ->
+                            executeWithFailureGuard(
+                                inner, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
+                                sessionId, turnId, mode, requestOptions, config, apiKey,
+                                roundRegistry, resolveSubagentModel, serialEmit,
+                                taskId = taskId,
+                            )
+                        }
+                    },
+                    onFailure = { e -> com.androidharness.app.automation.FeatureUsage.hit("runStepsRejected"); ToolResult(false, "run_steps rejected: ${e.message}") },
+                )
+                publishResults()
+                continue
+            }
             if (first.name == "task") {
                 val subagentCalls = mutableListOf<ToolCallData>()
                 while (ordinaryIndex < calls.size && calls[ordinaryIndex].name == "task") {

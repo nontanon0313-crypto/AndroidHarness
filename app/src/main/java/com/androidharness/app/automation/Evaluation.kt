@@ -484,12 +484,14 @@ object Evaluation {
         put("tokensPerOkUncompiled", cOut.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
         // 12/31 役割分け（RoleSplit.inGroup：考える役と実行役）。入れた版以降で比べる。設定が無効だった作業も組に入るので、
         // featureUsage の roleSplitPlannerRound が 0 のあいだは比べにならない。
-        val rs = ex.filter { it.createdAt >= 1_798_725_600_000L }
-        val (rIn, rOut) = rs.partition { com.androidharness.app.agent.RoleSplit.inGroup(it.taskId) }
-        put("firstPassRoleSplit", rate(rIn.count(::firstPass), rIn.size, "実測"))
-        put("firstPassNoRoleSplit", rate(rOut.count(::firstPass), rOut.size, "実測"))
-        put("tokensPerOkRoleSplit", rIn.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
-        put("tokensPerOkNoRoleSplit", rOut.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
+        // 3 つの分け方（ExecArm：0 従来・1 実行フロー・2 役割分け）を同じ時期で比べる。
+        val rs = ex.filter { it.createdAt >= 1_798_725_600_000L }.groupBy { com.androidharness.app.agent.ExecArm.of(it.taskId) }
+        for ((arm, label) in listOf(0 to "Plain", 1 to "Flow", 2 to "Split")) {
+            val g = rs[arm].orEmpty()
+            put("execArm${label}N", g.size)
+            put("firstPassArm$label", rate(g.count(::firstPass), g.size, "実測"))
+            put("tokensPerOkArm$label", g.filter { it.outcome == "SUCCESS" }.let { s -> if (s.isEmpty()) 0L else s.sumOf { it.tokens } / s.size })
+        }
     }
 
     fun prediction(ps: List<PredictionEntity>) = buildJsonObject {
