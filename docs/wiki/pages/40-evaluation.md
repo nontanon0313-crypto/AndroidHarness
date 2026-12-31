@@ -8,6 +8,7 @@ docs: [docs/autonomy/EVALUATION_DESIGN.md]
 related: [progress, prediction, memory, guardrails]
 taskMatch: [評価]
 features:
+  - 違和感 pass_stalled：進行中の作業があるのに今日の合格数が 60 分以上増えないとき急ぎで出し、内訳に止まった時刻と確認が動かない作業の数を出す。verify_infra_blocked：進行中の作業の確認が、作業の誤りでない理由（写し・確認用アプリ）で 3 件以上動かないとき急ぎで出す | 実装済み | 12/31 16:32 scripts/anomalies.py
   - 前の不合格のため確認用アプリへ頼まなかったコマンドの数を featureUsage の verifyCmdSkipped に数え、確認の不合格の種類からは除く（Evaluation・FeatureUsage）| 実装済み | 12/31 2620cfc。端末確認待ち
   - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
   - 書き戻しの cooling に休ませた理由を出し、違和感 bench_contradiction（接続の確かめは OK なのに 1 日の上限の戻りより長く休ませている）の内訳に使う | 実装済み | 12/31 ResultsReporter・scripts/anomalies.py
