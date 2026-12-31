@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 852 個・計 185310 行・800 行超 30 個
+ファイル 853 個・計 185391 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 862 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4862 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4864 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -131,7 +131,7 @@
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 51 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 215 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
-| app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 657 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |
+| app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 667 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |
 | app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt | 88 | フェーズ 8 段階 1（DETERMINISTIC_PLAN.md「現状の照合と方式の決定」）の子 1：知識の内訳を読むだけで集計する。 | object KnowledgeProfile |
 | app/src/main/java/com/androidharness/app/automation/LongGoalStages.kt | 55 | 12/29 利用者「中期目標より上の階層に長期目標があるはず。長期目標から見ると、中期目標を全て完了するとどんな状態になっているのかが提示されていない」 | object LongGoalStages |
 | app/src/main/java/com/androidharness/app/automation/LoopStatusTool.kt | 36 | 自動ループ（タスクの受け取りと結果の書き戻し）を今すぐ 1 回動かし、どうなったかを 1 行で返す。引数なし。 | class LoopStatusTool |
@@ -156,6 +156,7 @@
 | app/src/main/java/com/androidharness/app/automation/SlotRetryWhy.kt | 15 | 中断の理由を、空白・コロンの無い短い名前にする（数字は #、空なら「理由なし」）。 */ | object SlotRetryWhy |
 | app/src/main/java/com/androidharness/app/automation/Supervision.kt | 363 | 方針と承認だけを利用者が行うための通知（12/17 利用者が導入を決定）。 | class Supervision, class MergeReceiver, class ProposeGoalTool, object GoalApproval, class GoalApprovalReceiver |
 | app/src/main/java/com/androidharness/app/automation/TaskInbox.kt | 156 | 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、 | class TaskInbox |
+| app/src/main/java/com/androidharness/app/automation/TermIndex.kt | 69 | 12/31 利用者「語句が似ているかどうかは判断基準ではない。その語句について関連した知識を持っているかどうか。 | object TermIndex |
 | app/src/main/java/com/androidharness/app/automation/TermuxWatchdog.kt | 160 | Termux の見張り役を 1 時間ごとに呼ぶ（12/22 利用者の依頼：株・CFD の売買通知とニュースの記録が Android に止められ、 | object TermuxWatchdog, class TermuxWatchdogWorker, class TermuxWatchdogReceiver |
 | app/src/main/java/com/androidharness/app/automation/WeaknessTrend.kt | 50 | 12/26 予定表「弱点ごとの効果（その弱点の回数の前後）を記録に出す」：作業探しに渡した弱点ごとに、 | object WeaknessTrend |
 | app/src/main/java/com/androidharness/app/automation/WorldBridge.kt | 194 | 12/29 利用者の決定（VIRTUAL_WORLD_DESIGN.md）：考えるのはハーネス本体、世界は計算と記録だけ。世界の中からネットには出ない。 | object WorldBridge |

@@ -2521,7 +2521,9 @@ class AgentEngine(
         val rules = runCatching { workTimelineRepository.getBasicRules() }.getOrDefault(emptyList())
             .map { r -> r.title + (r.purpose?.let { "：$it" } ?: "") }
         val knowledge = runCatching {
-            com.androidharness.app.automation.KnowledgeBase.block(com.androidharness.app.automation.KnowledgeBase.forTask(task))
+            // 12/31：作業の途中で出た誤り（この作業の最近の 3 件）の語句でも知識を引く（題名・目的に無い語句の知識に届く）。
+            val midTerms = runCatching { errorRecords?.getErrorsByTask(task.id)?.take(3)?.joinToString(" ") { it.errorClass + " " + it.message.take(300) } }.getOrNull().orEmpty()
+            com.androidharness.app.automation.KnowledgeBase.block(com.androidharness.app.automation.KnowledgeBase.forTask(task, midTerms))
         }.getOrDefault(emptyList())
         val block = TaskContextGuard.contextBlock(task, CompletionVerifier.parse(task.verificationMethod), children, lessons, rules, knowledge)
         // 12/26 19:32 フェーズ 8 段階 3 子 2：題名と目的に出てくる登録済みの用語の定義（確定度が直結の段だけ）を添える。

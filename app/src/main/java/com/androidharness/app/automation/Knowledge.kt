@@ -114,7 +114,7 @@ object KnowledgeBase {
     private fun prefs() = appContext?.getSharedPreferences("knowledge_used", Context.MODE_PRIVATE)
 
     /** 見つけた経路（記憶の設計 §2-2）。 */
-    enum class Route { KEYWORD, TEXT, GOAL, PROVEN, LINK, TRIAL, RECENT_FAIL }
+    enum class Route { KEYWORD, TEXT, GOAL, PROVEN, LINK, TRIAL, RECENT_FAIL, ENTITY }
 
     data class Candidate(val k: KnowledgeEntity, val routes: MutableSet<Route>, var score: Double)
 
@@ -126,12 +126,16 @@ object KnowledgeBase {
      * 種類が同じだけで未検証の知識は「試しの枠」1 件だけ。当てはまるものが無ければ何も入れない。
      * 何を探し、何が候補で、何を除き、何を入れたかを retrievals に残す。
      */
-    suspend fun forTask(task: WorkTaskEntity): List<KnowledgeEntity> {
+    /** 最後の引き出しで当たった語句（記録用）。 */
+    @Volatile var lastTerms: List<String> = emptyList()
+
+    /** extraQuery：作業の途中で分かった語句（最近の誤りの文など）。題名・目的に無い語句でも知識を引けるようにする。 */
+    suspend fun forTask(task: WorkTaskEntity, extraQuery: String = ""): List<KnowledgeEntity> {
         val t0 = System.currentTimeMillis()
-        return forTaskInner(task).also { FeatureUsage.time("knowledgeForTask", System.currentTimeMillis() - t0) }
+        return forTaskInner(task, extraQuery).also { FeatureUsage.time("knowledgeForTask", System.currentTimeMillis() - t0) }
     }
 
-    private suspend fun forTaskInner(task: WorkTaskEntity): List<KnowledgeEntity> {
+    private suspend fun forTaskInner(task: WorkTaskEntity, extraQuery: String): List<KnowledgeEntity> {
         val d = dao ?: return emptyList()
         val cat = ExperienceRecorder.categorize(task, emptySet())
         val text = (task.title + " " + task.purpose.orEmpty()).lowercase()
@@ -151,6 +155,12 @@ object KnowledgeBase {
             if (sim >= textThreshold) add(k, Route.TEXT, 10.0 * sim)
             if (proven(k) && matches(k, cat, text)) add(k, Route.PROVEN, 2.0)
         }
+        // ⑦ 語句（実体）：作業の題名・目的・最近の誤りに出てくる語句について持っている知識（12/31 利用者「その語句について関連した知識を持っているかどうか」）
+        val qTerms = TermIndex.terms(task.title + " " + task.purpose.orEmpty() + " " + extraQuery)
+        val (ent, usedTerms) = TermIndex.lookup(TermIndex.index(all), qTerms)
+        if (ent.isNotEmpty()) { val byIdE = all.associateBy { it.id }
+            for ((id, sc) in ent) byIdE[id]?.let { add(it, Route.ENTITY, 2.0 * sc) } }
+        lastTerms = usedTerms.take(12)
         // ③ 同じ目標（最上位のタスク）の経験から学んだ知識
         val goal = runCatching { rootId(d, task) }.getOrNull()
         if (goal != null) {
@@ -230,7 +240,7 @@ object KnowledgeBase {
             // 同じタスクで同じ結果の検索は 1 件にまとめる（文脈は毎回組み立て直すため、そのままだと同じ記録が並ぶ）。
             val sig = picked.joinToString(",") { it.k.id }.hashCode().toString(16)
             d.upsertRetrieval(com.androidharness.app.data.db.RetrievalEntity(id = "r-" + task.id + "-" + sig, taskId = task.id,
-                query = "種類=$cat ${text.take(200)}",
+                query = "種類=$cat ${text.take(200)} 語句=${lastTerms.joinToString(",")}",
                 candidates = found.values.sortedByDescending { it.score }.take(30).joinToString(",") { c -> c.k.id + ":" + c.routes.joinToString("+") },
                 excluded = excluded.entries.joinToString(",") { "${it.key}=${it.value}" },
                 injected = picked.joinToString(",") { c -> c.k.id + ":" + c.routes.joinToString("+") },
