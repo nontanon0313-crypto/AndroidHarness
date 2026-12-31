@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 854 個・計 185719 行・800 行超 30 個
+ファイル 855 個・計 185763 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -142,7 +142,7 @@
 | app/src/main/java/com/androidharness/app/automation/Prioritizer.kt | 108 | 作業の優先順位（12/24 利用者「優先順位を入れ替えて効率よく進めているように見えない」。ChatGPT の案を参考に最小構成で）。 | object Prioritizer |
 | app/src/main/java/com/androidharness/app/automation/PriorityLog.kt | 54 | 実行の順番の見える化と、順番の変化の記録（12/24 利用者）。 | object PriorityLog |
 | app/src/main/java/com/androidharness/app/automation/ProductInventory.kt | 98 | 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる。でなければ何をしているか分からない」。 | object ProductInventory |
-| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 522 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
+| app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 525 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
 | app/src/main/java/com/androidharness/app/automation/RetrievalAudit.kt | 168 | 12/31 利用者「今のやり方で必要な知識や道具を即時結びつけられるように見えないので見直して」（参考：知識検索の実効性と連想能力の検証）。 | object RetrievalAudit |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
@@ -160,6 +160,7 @@
 | app/src/main/java/com/androidharness/app/automation/TermIndex.kt | 69 | 12/31 利用者「語句が似ているかどうかは判断基準ではない。その語句について関連した知識を持っているかどうか。 | object TermIndex |
 | app/src/main/java/com/androidharness/app/automation/TermuxWatchdog.kt | 160 | Termux の見張り役を 1 時間ごとに呼ぶ（12/22 利用者の依頼：株・CFD の売買通知とニュースの記録が Android に止められ、 | object TermuxWatchdog, class TermuxWatchdogWorker, class TermuxWatchdogReceiver |
 | app/src/main/java/com/androidharness/app/automation/WeaknessTrend.kt | 50 | 12/26 予定表「弱点ごとの効果（その弱点の回数の前後）を記録に出す」：作業探しに渡した弱点ごとに、 | object WeaknessTrend |
+| app/src/main/java/com/androidharness/app/automation/WorkspaceTidy.kt | 41 | 12/31 17:26 定期点検：自分の写し（self/）を約 300 に減らした後も、確認が「作業場所が大きすぎます」で止まり続けた（6 件）。 | object WorkspaceTidy |
 | app/src/main/java/com/androidharness/app/automation/WorldBridge.kt | 194 | 12/29 利用者の決定（VIRTUAL_WORLD_DESIGN.md）：考えるのはハーネス本体、世界は計算と記録だけ。世界の中からネットには出ない。 | object WorldBridge |
 | app/src/main/java/com/androidharness/app/automation/WorldProbe.kt | 56 | 12/29 利用者「まず既存の仮想世界の実装を調査」「ファイルが存在するだけで実装済みと判断しない。呼び出し元から利用先まで追跡」 | object WorldProbe |
 | app/src/main/java/com/androidharness/app/browser/BrowserController.kt | 1990 ⚠ |  | class BrowserConsoleLog, class BrowserElement, class BrowserState, class BrowserActionTrack, class BrowserEvalOutcome, class AgentWebChromeClient … |

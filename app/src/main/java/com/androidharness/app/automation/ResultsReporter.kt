@@ -106,6 +106,8 @@ class ResultsReporter(
                 SelfSource.refresh(context, this@ResultsReporter, force = sync)
                 if (sync && SelfSource.baseSha(context) != before) FeatureUsage.hit("selfSourceSyncBeforeTask")
             }
+            // 12/31 E-3c [急ぎ]：共有の作業場所のファイル数を測り、確認の写しの上限に近づいたら古い残り物を退避する（10 分に 1 回まで）。
+            if (r != false) runCatching { WorkspaceTidy.maybeRun(context) }
             // 12/29 12:32：仮想世界のつなぎ役（世界の要求にモデルで答える）。書き戻しを待たせないよう別に動かす（8 分に 1 回・1 番だけ）。
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()).launch { runCatching { WorldBridge.maybeRun(context) } }
             return r == true
@@ -272,6 +274,7 @@ class ResultsReporter(
                 runCatching { put("manualShots", com.androidharness.app.manual.OperatorSession.status(context)) }
                 runCatching { put("worldProbe", WorldProbe.status(context)) }
                 runCatching { put("selfSource", SelfSource.status(context)) }
+                runCatching { put("workspaceTidy", WorkspaceTidy.status(context)) }
                 // 段階 2-1c-3a：自分を直す作業の数と、提案の出た・断られた数・理由（どこで止まったかを見る・記録だけ）。
                 runCatching {
                     val self = (dao.getAllWorkTasks() + dao.recentFinishedTasks(500)).distinctBy { it.id }

@@ -7,7 +7,8 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
-  - 端末の重い処理を減らす：知識の引き出しは同じ作業で 10 分使い回し、評価の集計は 15 分に 1 回（12/31 利用者「処理落ちしてる？」） | 実装済み | 12/31 16:55。端末確認待ち
+  - 端末の重い処理を減らす：知識の引き出しは作業の始めと新しい誤りが出たときだけ（作業のあいだは同じ結果）、評価の集計は 15 分に 1 回（12/31 利用者「処理落ちしてる？」「探索は探索」） | 実装済み | 12/31 17:15。端末確認待ち
+  - 共有の作業場所の片付け（WorkspaceTidy）：書き戻しのたび（10 分に 1 回まで）作業場所のファイル数を数え、1,200（確認の写しの上限 2,000 の 6 割）を超えたら、6 時間より古いファイルから .harness-scratch/archive/ へ移して 900 まで減らす（消さない・self/・.git/・.harness-probe/・.ai/ は動かさない） | 実装済み | 12/31 17:32 E-3c。端末確認待ち
   - 作業の振り分けで、直近 3 日の成功 1 件あたりのトークン（失敗の分も含む）が全体の 2 倍以上のモデル（作業 5 件以上）を、打ち切り・検証の不合格の次に後回しにする（外さない。ModelAssignment.tokenHeavy・ModelScout.tokenHeavyModels。後回しにした回・それでも使った回は featureUsage の modelTokenHeavySkipped・modelTokenHeavyKept）| 実装済み | 12/31 先に効率 E-2。端末確認待ち
   - 作業の後の確かめは、ファイルの確認を先に行い、どれかが不合格なら（またはコマンドが 1 つ不合格なら）残りのコマンドを確認用アプリへ頼まない（CompletionVerifier。不合格は変わらない。頼まなかった数は featureUsage の verifyCmdSkipped）| 実装済み | 12/31 2620cfc。端末確認待ち
   - いつもの「同じ回答の繰り返し」の見分けで、似ていた前の回答が道具を呼ぶときに添えた文（直後が道具の結果）なら、道具を使った後に同じまとめを最後の答えとして書いても止めず確認へ進める（RepeatedAnswerScope.Kind.AFTER_TOOLS_WORKED。本当に同じ答えを繰り返すときは回答指紋の再出現が止める。止めなかった回は featureUsage の repeatKeptAfterTools）| 実装済み | 12/31 11:32 [効率]。端末確認待ち

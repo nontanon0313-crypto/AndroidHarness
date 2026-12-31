@@ -21,6 +21,7 @@ features:
 | gen_test.json | （説明なし） |
 | ic_sample.out | （説明なし） |
 | labels.json | （説明なし） |
+| output.txt | （説明なし） |
 | resource_monitor_18065.json | （説明なし） |
 | resource_monitor_28053.json | （説明なし） |
 | resource_monitor_29719.json | （説明なし） |
@@ -34,29 +35,16 @@ features:
 |---|---|
 | results.json | （説明なし） |
 
-#### .harness-scratch/root_pycache_dupes
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| test_csv_sum.cpython-314.pyc | （説明なし） |
-
-#### .harness-scratch/root_test_dupes
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| test_csv_sum.py | CSVの各列合計計算関数 sum_csv_columns のユニットテスト |
-| test_gate_config.py | gate_config.py のテスト。 |
-| test_gate_report.py | gate_report.format_report の単体テスト |
-| test_gate_stats.py | テスト: gate_stats の追記・合格率計算・壊れ/空ファイル時の挙動 |
-| test_string_patterns.py | ルート string_patterns.py の回帰テスト（URL検証の不合格2件を修正済みであることを確認） |
-| test_sum_csv_columns.py | 役割: sum_csv_columns 関数の単体テスト（サンプル CSV と expected.json を使用） |
-
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| __init__.py | ai パッケージ初期化（regex_neg_core 等の負例生成部品をまとめる） |
 | auto_merge_guard.py | 役割: SafetyRule クラス - 禁止パターン・許可リストでリスクスコア(0-100)を算出する安全判定エンジン |
 | diff_delete_rename.py | 役割: unified diff から削除ファイルとリネームを抽出するパーサ |
 | diff_parser.py | 役割: PR差分（unified diff）をパースし、ファイルごとの追加/削除行を返す |
 | judge_log.py | 機械的な判定結果を1行JSONで追記するログ記録機能。 |
 | merge_rules.yaml | 役割: auto_merge_guard.py 用の安全判定ルール設定 (禁止パターン・許可リスト・リスクスコア重み) |
+| regex_neg_core.py | 負例生成の核心ロジック：generate() でテスト用に負例の種類を指定できる |
 | regex_neg_eval.py | 負例リストの品質を数値で評価する部品（evaluate_coverage） |
 | regex_negative_generator.py | 正規表現パターンからマッチしない文字列を生成する部品（generate_negative_examples） |
 
@@ -767,5 +755,9 @@ features:
 | gate_log_writer.py | 門番の実行結果（テスト名・合否・時刻・所要秒）を JSON Lines で追記保存・読み出しする部品 |
 | gate_mid_done_check.py | 役割: 中期目標の完成条件を機械的に検証し、全部そろえば COMPLETE を出す。 |
 | gate_notifier.py | 門番判定結果を1行の要約メッセージに整形するモジュール。 |
+| gate_pr_note.py | プルリク用の門番結果要約生成: 門番ログ(JSONL)を読み、PR本文に貼れる3行以内の定型要約（合計・合格・不合格・合格率・最後の実行日時）を出力する |
+| gate_readme.md | 門番（ゲート）の使い方説明書 |
+| gate_report.py | 合否レポートの整形（結果リストから人が読める固定形式テキストを返す） |
+| gate_repro_cmd.py | 門番で不合格となったテスト項目を単体で手動再現する実行コマンド文字列を生成する |
 
 先頭に説明の無いファイルが 170 件あります（役割が分からないもの）。

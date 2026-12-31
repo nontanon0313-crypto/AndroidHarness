@@ -68,7 +68,7 @@ object ProductInventory {
                 for (p in own) {
                     val root = p.uri!!.removePrefix(WorkspaceManager.TASK_URI_PREFIX)
                     val files = runCatching {
-                        ws.fsFor(p).walk(".").filter { it.isFile && !it.relPath.startsWith("self/") && !it.relPath.startsWith(".harness-probe/") }.take((MAX_FILES - count).coerceAtLeast(0)).toList()
+                        ws.fsFor(p).walk(".").filter { it.isFile && !it.relPath.startsWith("self/") && !it.relPath.startsWith(".harness-probe/") && !it.relPath.startsWith(".harness-scratch/") }.take((MAX_FILES - count).coerceAtLeast(0)).toList()
                     }.getOrDefault(emptyList())
                     count += files.size
                     add(buildJsonObject {
