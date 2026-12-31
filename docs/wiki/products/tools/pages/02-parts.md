@@ -26,6 +26,7 @@ features:
 | resource_monitor_29719.json | （説明なし） |
 | resource_monitor_30905.json | （説明なし） |
 | resource_monitor_3566.json | （説明なし） |
+| sample_fail.log | （説明なし） |
 | test_auto_merge.log | （説明なし） |
 
 #### .harness-scratch/results
@@ -264,6 +265,11 @@ features:
 |---|---|
 | string_patterns.py | Regex pattern utilities for testing pattern presence without capturing groups |
 
+#### data/user/0/com.androidharness.executor/files/linux/lib/python3.14/site-packages
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| sum_func_auto.pth | （説明なし） |
+
 #### diagnostics
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -307,6 +313,11 @@ features:
 | curr_gate.jsonl | （説明なし） |
 | prev_gate.jsonl | （説明なし） |
 
+#### exercises
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| case_convert.py | snake_case から camelCase への変換関数と、その unittest 検証。 |
+
 #### framework
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -330,18 +341,13 @@ features:
 | __init__.py | framework ユーティリティ群のパッケージ |
 | syntax_checker.py | 役割: 生成された Python スクリプトが構文的に正しいかを compile() で検証するユーティリティ |
 
-#### gate_samples
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| test_ng_sample.py | 役割: 門番動作確認用の必ず不合格になるサンプルunittest（AssertionErrorを起こす固定データ） |
-| test_ok_sample.py | 役割: 門番動作確認用の必ず合格するサンプルunittest（OK側の固定データ） |
-
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | review.md | （説明なし） |
 | .gitignore | （説明なし） |
 | .pythonrc | （説明なし） |
+| .sc_marker2 | （説明なし） |
 | .test_file | （説明なし） |
 | AI_SAFE_IMPROVEMENT.md | AI 安全な自己改善ドキュメント（初版） |
 | BACKUP_USAGE.md | バックアップ道具の使い方説明書 |
@@ -387,6 +393,7 @@ features:
 | analysis_report.md | （説明なし） |
 | analysis_state.json | （説明なし） |
 | analysis_state_tracker.py | ログ分析の進行状況（最後に処理したログのタイムスタンプ等）を保存・読み出しする状態トラッカー |
+| analyze_recent_failures.py | 役割: 作業ログ(parsed_logs.json, work/failure_events.jsonl, ai_data/exceptions.log)から |
 | android_python_path_research.md | Android Python パス設定調査メモ |
 | api_retry.py | API呼び出しの一時的な失敗に備えた簡単なリトライラッパー。 |
 | app.py | 役割: Flask による最小ダッシュボード健全性エンドポイント（/health が {"status":"ok"} を JSON で返す） |
@@ -550,6 +557,7 @@ features:
 | create_log.sh | 失敗ログ用ディレクトリの作成（存在しない場合のみ） |
 | created.txt | （説明なし） |
 | criteria_outline.md | 評価基準書アウトライン |
+| csv.py | CSV標準ライブラリにSomeFuncを追加するシム |
 | csv_analysis_memo.txt | （説明なし） |
 | csv_edge_case_generator.py | CSV edge case generator for column sum validation testing (empty cells, non-numeric, extreme numbers |
 | csv_fail_memo.txt | （説明なし） |
@@ -561,6 +569,7 @@ features:
 | csv_sum_memo.md | CSV 項目合計 復習メモ |
 | csv_sum_notes.md | CSV項目合計の練習メモ |
 | csv_sum_practice.py | CSV format string split by column and sum each column |
+| csv_sum_test.py | CSV集計関数 csv_sum_func.column_sum のユニットテスト |
 | csv_sum_util.py | CSV column sum utility. |
 | csv_sum_validator.py | CSV列合計検証ユーティリティ: 指定列の合計を計算し目標値と一致するか判定 |
 | csv_to_intlist.py | CSV形式の文字列を整数のリストに変換するモジュール |
@@ -626,7 +635,7 @@ features:
 | dummy_verify | （説明なし） |
 | dummy_verify.sha256 | （説明なし） |
 | dupes.txt | （説明なし） |
-| duplicate_imports.py | 役割: self/ 配下の .py ファイルを AST で走査し、同一行に複数の import 文があるファイル名を出力する（なければ 0） |
+| duplicate_imports.py | 役割: ルート直下から self/duplicate_imports.py をインポート可能にするエイリアス |
 | duplicate_log.txt | （説明なし） |
 | duplicate_log.txt.dedup | （説明なし） |
 | edge.csv | （説明なし） |
@@ -687,6 +696,7 @@ features:
 | extract_meta.py | extract_meta.py — Read a GitHub repo README (raw markdown text) and extract |
 | extract_todos.py | 役割: ソースコードをスキャンし「# TODO:」を含む行を一覧表示し、抽出したTODOの数を表示する。 |
 | fail_classify.py | 失敗記録をエラー種類ごとに分類し、件数を出力するスクリプト。 |
+| fail_extractor.py | 失敗ログ（FAIL_LOG）からエラー種別・メッセージ・トレースバック要点を抽出し JSON で出力するモジュール |
 | fail_pattern_template.md | 失敗パターン記録テンプレート |
 | fail_patterns.md | 失敗パターン4つ（原因と対策） |
 | fail_record.json | （説明なし） |
@@ -706,7 +716,9 @@ features:
 | failure_memo.txt | （説明なし） |
 | failure_pattern_summary.py | 役割: 失敗記録を失敗理由ごとに集計し、多い不合格を見える化する |
 | failure_patterns.md | 失敗パターンと軽減策のメモ |
+| failure_patterns.txt | （説明なし） |
 | failure_patterns_minimal.json | （説明なし） |
+| failure_patterns_study.md | 失敗メッセージ解析のパターン学習メモ |
 | failure_summary.txt | 失敗作業の自動要約（作成日: 2026-12-28 JST） |
 | failure_type_table.py | 失敗記録から失敗種類ごとの件数表を Markdown で出力する |
 | feedback_report.py | 役割: パターン抽出結果・傾向判定結果・提案ルール表を読み込み、頻出パターンと増加傾向・対策提案をまとめたMarkdownレポートを書き出すモジュール |
@@ -726,6 +738,7 @@ features:
 | frameworks_discovery.csv | （説明なし） |
 | frameworksafety.md | （説明なし） |
 | free_space.py | バックアップ保存先の空き容量を shutil.disk_usage で確認する道具。 |
+| func.py | 役割: snake_case から camelCase への変換関数を提供する |
 | gate_acceptance.py | 門番受け入れ確認スクリプト: 中期目標の受け入れ条件を 1 コマンドで順に確認し OK/NG 一覧と最終判定を出す |
 | gate_alert.py | 役割: 門番の実行結果ログから直近 N 回の連続不合格・異常エラーを検知して警告フラグを返すモジュール |
 | gate_battery_guard.py | 役割: 電池残量が閾値未満のときテスト実行を止め、中断理由を返すガード |
@@ -754,14 +767,5 @@ features:
 | gate_log_writer.py | 門番の実行結果（テスト名・合否・時刻・所要秒）を JSON Lines で追記保存・読み出しする部品 |
 | gate_mid_done_check.py | 役割: 中期目標の完成条件を機械的に検証し、全部そろえば COMPLETE を出す。 |
 | gate_notifier.py | 門番判定結果を1行の要約メッセージに整形するモジュール。 |
-| gate_pr_note.py | プルリク用の門番結果要約生成: 門番ログ(JSONL)を読み、PR本文に貼れる3行以内の定型要約（合計・合格・不合格・合格率・最後の実行日時）を出力する |
-| gate_readme.md | 門番（ゲート）の使い方説明書 |
-| gate_report.py | 合否レポートの整形（結果リストから人が読める固定形式テキストを返す） |
-| gate_repro_cmd.py | 門番で不合格となったテスト項目を単体で手動再現する実行コマンド文字列を生成する |
-| gate_resource_limiter.py | 役割: 門番テスト実行前のリソース制限判定（メモリ超過・連続高負荷の事前ブロック） |
-| gate_result_logger.py | 門番結果（テスト名・合否・時刻・所要秒）を gate_results.jsonl に追記・読込する記録モジュール |
-| gate_retry.py | 門番結果の JSONL を読み、前回不合格だったコマンドだけを再実行して追記する |
-| gate_rules.json | （説明なし） |
-| gate_sample_check.py | 役割: サンプルフォルダ内の .py を順に python3 で実行し、すべて成功したら 0、失敗があれば 1 を返す門番チェッカー。 |
 
-先頭に説明の無いファイルが 167 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 170 件あります（役割が分からないもの）。
