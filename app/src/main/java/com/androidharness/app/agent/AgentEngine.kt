@@ -1909,12 +1909,12 @@ class AgentEngine(
     /** 送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。 */
     private fun historyToSend(working: List<ChatMessage>, compile: Boolean, isTask: Boolean): List<ChatMessage> {
         if (!compile) {
-            if (isTask) com.androidharness.app.automation.FeatureUsage.time("ctxFullTok", (ContextCompiler.chars(working) / 4).toLong())
+            if (isTask) com.androidharness.app.automation.FeatureUsage.time("ctxFullKtok", (ContextCompiler.chars(working) / 4).toLong())
             return working
         }
         val c = ContextCompiler.compile(working)
-        com.androidharness.app.automation.FeatureUsage.time("ctxBeforeTok", (c.beforeChars / 4).toLong())
-        com.androidharness.app.automation.FeatureUsage.time("ctxAfterTok", (c.afterChars / 4).toLong())
+        com.androidharness.app.automation.FeatureUsage.time("ctxBeforeKtok", (c.beforeChars / 4).toLong())
+        com.androidharness.app.automation.FeatureUsage.time("ctxAfterKtok", (c.afterChars / 4).toLong())
         return c.messages
     }
 
@@ -2699,11 +2699,19 @@ class AgentEngine(
         var result: ToolResult
         val toolStartedAt = System.currentTimeMillis()
         var recorded = false
+        // 12/31：作業の中で、書く操作の後でない同じ読み取りは実行せず前の結果を返す（ExecutionMemo）。
+        val readOnlyTool = taskId != null && registry.get(call.name)?.isReadOnly == true
+        if (taskId != null) ExecutionMemo.lookup(taskId, call.name, call.argumentsJson, readOnlyTool)?.let { memo ->
+            com.androidharness.app.automation.FeatureUsage.hit("dupReadSkipped")
+            emitEvent(AgentEvent.ToolMessageCommitted(ChatMessage(role = Role.TOOL, text = memo.output,
+                toolCallId = call.id, toolName = call.name, isError = !memo.ok)))
+            return memo
+        }
         try {
             result = executeWithPermission(
                 call, mode, sessionAllowedTools, workspace, sessionId, turnId, agentMode,
                 requestOptions, config, apiKey, registry, resolveSubagentModel, emitEvent,
-            )
+            ).also { r -> if (taskId != null) ExecutionMemo.record(taskId, call.name, call.argumentsJson, readOnlyTool, r) }
         } catch (ce: CancellationException) {
             // コルーチンキャンセル時も TaskExecution を RUNNING のまま残さない。
             if (taskExecutionId != null && !recorded) {

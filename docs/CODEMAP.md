@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 855 個・計 185800 行・800 行超 30 個
+ファイル 856 個・計 185852 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 862 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 515 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4891 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4899 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -32,6 +32,7 @@
 | app/src/main/java/com/androidharness/app/agent/ContextOverflow.kt | 121 | Reads a provider's "the request is too long for this model" error. Gateways | object ContextOverflow, class ContextBudget |
 | app/src/main/java/com/androidharness/app/agent/CustomReasoning.kt | 81 | Custom vocabulary belongs to one connection and model, never to an unrelated fallback. */ | class CustomReasoningConfig, object CustomReasoning |
 | app/src/main/java/com/androidharness/app/agent/Definitions.kt | 154 | 12/26 フェーズ 8 段階 3 の子 1（DETERMINISTIC_PLAN.md「定義の登録簿と名称からの直結」）。 | object Definitions |
+| app/src/main/java/com/androidharness/app/agent/ExecutionMemo.kt | 44 | 12/31 利用者「行き当たりばったりに感じる。論理的に数式やアルゴリズムを用いて」（参考：自律型・論理的問題解決エンジン 12. 不要な処理を発生させない）。 | object ExecutionMemo |
 | app/src/main/java/com/androidharness/app/agent/FactsMismatch.kt | 38 | 完了した回で返事を調べた回数（区切りあり・対照群）。 */ | object FactsMismatch |
 | app/src/main/java/com/androidharness/app/agent/FileLocks.kt | 43 | マルチタスクの競合防止（追加課題 E）：同じ作業場所の同じファイルを、別の会話（作業）が同時に書き換えないようにする。 | object FileLocks |
 | app/src/main/java/com/androidharness/app/agent/GrantPersistence.kt | 71 | Where "Always" approvals live between runs: workspace path to the keys approved there. */ | interface GrantPersistence, class PrefsGrantPersistence, object GrantPolicy |
