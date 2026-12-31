@@ -56,7 +56,9 @@ class ExecutorVerifier(
             val t1 = System.currentTimeMillis()
             val skipped = mutableListOf<String>()
             // 12/31：まず変わった分だけ写す（copyDiff）。写しの中身は確認用アプリのコードが計算した印で確かめるので、前の確認の残りは使わない。
-            val diff = runCatching { copyDiff(source, ExecutorFs(verifier, "verify/w"), skipped) }.getOrNull()
+            val diff = runCatching { copyDiff(source, ExecutorFs(verifier, "verify/w"), skipped) }
+                .onFailure { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffError_" + (it.message ?: it.javaClass.simpleName).take(24).replace(Regex("[^A-Za-z0-9ぁ-んァ-ヶ一-龥]"), "_")) }
+                .getOrNull()
             if (diff != null) com.androidharness.app.automation.FeatureUsage.time("verifyCopyWritten", diff.second.toLong())
             val copied = if (diff != null) diff.first else try {
                 // 前の写しを消してから写す（前の確認の残りを使わせない）。
@@ -100,7 +102,7 @@ class ExecutorVerifier(
         fun disposable(rel: String): Boolean { var p = ""; for (seg in rel.split('/')) { p = if (p.isEmpty()) seg else "$p/$seg"; if (isDisposableDir(p)) return true }; return false }
         val src = source.manifest(".").filterNot { disposable(it.first) }
         val files = src.filter { it.second != "D" && it.second != "X" }
-        if (files.size > MAX_FILES || files.sumOf { it.third } > MAX_BYTES) return null
+        if (files.size > MAX_FILES || files.sumOf { it.third } > MAX_BYTES) { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffTooBig"); return null }
         src.filter { it.second == "X" || (it.second != "D" && it.third > ExecutorFs.MAX_TRANSFER) }.forEach { skipped += it.first }
         val want = src.filter { it.second == "D" || (it.second != "X" && it.third <= ExecutorFs.MAX_TRANSFER) }.associate { it.first to it.second }
         target.resolve(".").mkdirs()
@@ -123,7 +125,7 @@ class ExecutorVerifier(
         // 写した後の中身を確認用アプリのコードでもう一度確かめる（写し損ね・書き換えの残りがあれば全部を写すやり方に戻る）
         val after = target.manifest(".").filter { it.second != "D" }.associate { it.first to it.second }
         val wantFiles = want.filterValues { it != "D" }
-        if (after != wantFiles) return null
+        if (after != wantFiles) { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffMismatch"); return null }
         return wantFiles.size to written
     }
 

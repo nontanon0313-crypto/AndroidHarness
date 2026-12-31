@@ -74,7 +74,8 @@ class ExecutorEnvSync(
         if (tag != null && t != null && t.first == tag) {
             val h = client.envHash()
             if (h != null && h.exit == 0 && h.stdout.trim() == t.second) return "ENV OK（展開し直さず・中身の印が同じ）"
-        }
+            com.androidharness.app.automation.FeatureUsage.hit(if (h == null || h.exit != 0) "verifyEnvHashErr" else "verifyEnvHashDiff")
+        } else com.androidharness.app.automation.FeatureUsage.hit(if (t == null) "verifyEnvNoTrust" else "verifyEnvTagChanged")
         val r = ensure(force = true)
         if (!r.startsWith("ENV OK") || tag == null) return r
         val h = client.envHash()
@@ -99,7 +100,8 @@ class ExecutorEnvSync(
             val target = "$filesDir/linux"
             val dir = env.stagingDirectory()
             val shims = File(dir, "${client.pkg}-shims.sh").apply { writeText(env.relocatedShims(target).orEmpty()) }
-            val envMap = env.relocatedProcessEnv(target, filesDir, "$target/tmp")
+            // 12/31：確認のたびに python が道具一式の中に .pyc を書き、中身の印が毎回変わって展開を省けなかった（verifyEnvSkip 0 回）。
+            val envMap = env.relocatedProcessEnv(target, filesDir, "$target/tmp") + ("PYTHONDONTWRITEBYTECODE" to "1")
             val envFile = File(dir, "${client.pkg}-env").apply {
                 writeText(envMap.entries.joinToString("\u0000") { "${it.key}=${it.value}" })
             }

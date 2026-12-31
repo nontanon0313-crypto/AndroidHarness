@@ -960,7 +960,7 @@ class AgentEngine(
             val firstOutputWindow = StreamRetrier.firstOutputWindow(stallWindow, requestOptions, config)
 
             // 12/31：送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。
-            val sendHistory = historyToSend(working, ctxCompile, ctxTaskId != null)
+            val sendHistory = historyToSend(working, ctxCompile, ctxTaskId != null, requestSystemPrompt, tools)
 
             // One request with its retries; the image fallback below sends it again.
             suspend fun requestRound(allowRetries: Boolean) = StreamRetrier.run(
@@ -1907,7 +1907,13 @@ class AgentEngine(
         workTimelineRepository.getWorkTaskBySessionId(sessionId)?.takeIf { it.phase != null }?.id }.getOrNull()
 
     /** 送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。 */
-    private fun historyToSend(working: List<ChatMessage>, compile: Boolean, isTask: Boolean): List<ChatMessage> {
+    private fun historyToSend(working: List<ChatMessage>, compile: Boolean, isTask: Boolean,
+                              system: String = "", tools: List<com.androidharness.app.llm.ToolSchema> = emptyList()): List<ChatMessage> {
+        // 12/31 費用の式 T ≈ n·S + …：1 回の入力 27,021 のうち履歴は 3〜6k しかなく、残り（指示文と道具の説明 S）が大きいと見込んだので、S を測る。
+        if (isTask) {
+            com.androidharness.app.automation.FeatureUsage.time("ctxSystemKtok", (system.length / 4).toLong())
+            com.androidharness.app.automation.FeatureUsage.time("ctxToolsKtok", (tools.sumOf { it.description.length + it.parametersJson.toString().length } / 4).toLong())
+        }
         if (!compile) {
             if (isTask) com.androidharness.app.automation.FeatureUsage.time("ctxFullKtok", (ContextCompiler.chars(working) / 4).toLong())
             return working
