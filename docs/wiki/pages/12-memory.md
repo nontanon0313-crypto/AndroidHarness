@@ -3,7 +3,7 @@ id: memory
 title: 記憶・学習
 category: 自律エージェント
 order: 12
-files: [app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/TermIndex.kt, app/src/main/java/com/androidharness/app/automation/SelfModel.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/agent/Blackboard.kt]
+files: [app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt, app/src/main/java/com/androidharness/app/automation/TermIndex.kt, app/src/main/java/com/androidharness/app/automation/SelfModel.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/agent/Blackboard.kt]
 docs: [docs/autonomy/MEMORY_DESIGN.md]
 related: [run, prediction, improvement, evaluation]
 taskMatch: [記憶, 知識, 学習]
@@ -12,6 +12,7 @@ features:
   - 経験の「初回合格」は、確認で不合格が無く、作業の途中でファイルを書いた後に確認と同じ試験を走らせて不合格を見ていないこと。ファイルを書く前に渡された試験を走らせた不合格は数えない（01/01 問題集の初回が 4% と出て、問題集自身の数え 75% と食い違ったため） | 実装済み | 01/01 SelfModel.failedCheckDuringRun。端末確認待ち
   - 知識の引き出しは作業の始めと新しい誤りが出たときだけ行い、作業のあいだは同じ結果を使う（12/31 引き出しが今日 3,226 回・平均 8 秒で端末を使い続けたため。利用者「探索は探索」） | 実装済み | 12/31 17:15 Knowledge。端末確認待ち
   - 渡す知識の絞り込みの組：作業 id で 4 件に 2 件は、題名・目的・誤りの語句や成績で当たった経路（KEYWORD・TEXT・PROVEN・RECENT_FAIL・ENTITY）の候補だけを渡し、同じ目標・関連だけの候補と試しの枠を外す。4 件に 1 件の従来の組（5 件・試しあり）と対照群（渡さない）と初回合格を比べる（RetrievalAudit の routes） | 実装済み | 12/31 8-2。端末確認待ち
+  - 知識の誤適用の割合：知識ごとに使った回数と、使った作業が合格した回数から、使った回のうち合格しなかった割合を、状態（使う／疑わしい／やめた）別と使う知識の形（推測・手順・計算・定義）別に数え、進捗ページの「なぜ」の欄に出す（knowledgeProfile.misapply） | 実装済み | 01/01 KnowledgeProfile。端末確認待ち
   - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
   - 語句（実体）で知識を引く（経路 ENTITY）：作業の題名・目的・途中の誤りに出るファイル名・英字の名前・カタカナ・漢字の語・「」の語・人名（○○さん）について、同じ語句を持つ知識を引く。文字の似かたでは選ばない。多くの知識に出る語は使わず、当たった知識の珍しい語句から 1 段だけたどる（モデルは使わない） | 実装済み | 12/31 12:39 TermIndex。端末確認待ち
   - 作業の経験（結果・トークン・時間・誤り）を記録 | 検証済み | experiences

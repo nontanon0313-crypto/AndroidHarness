@@ -52,6 +52,21 @@ object KnowledgeProfile {
         })
     }
 
+    /** 知識の誤適用：使った回のうち作業が合格しなかった割合（uses − successesWhenUsed）。状態別・形別（使う知識だけ）。 */
+    fun misapply(all: List<KnowledgeEntity>): JsonObject = buildJsonObject {
+        fun row(list: List<KnowledgeEntity>) = buildJsonObject {
+            val uses = list.sumOf { it.uses.toLong() }
+            val miss = list.sumOf { (it.uses - it.successesWhenUsed).coerceAtLeast(0).toLong() }
+            put("uses", uses)
+            put("missed", miss)
+            put("rate", if (uses == 0L) 0.0 else Math.round(miss * 1000.0 / uses) / 10.0)
+        }
+        put("all", row(all))
+        put("byStatus", buildJsonObject { all.groupBy { it.status }.toSortedMap().forEach { (s, l) -> put(s, row(l)) } })
+        val active = all.filter { it.status == "ACTIVE" && it.supersededBy == null }
+        put("activeByShape", buildJsonObject { active.groupBy { shape(it) }.toSortedMap().forEach { (s, l) -> put(s, row(l)) } })
+    }
+
     fun build(all: List<KnowledgeEntity>): JsonObject = buildJsonObject {
         val active = all.filter { it.status == "ACTIVE" && it.supersededBy == null }
         put("total", all.size)
@@ -77,6 +92,7 @@ object KnowledgeProfile {
                 add(JsonPrimitive("${k.id} ${k.type} ${shape(k)} c=${"%.2f".format(k.confidence)} ${k.successesWhenUsed}/${k.uses} ${k.text.take(80)}"))
             }
         })
+        put("misapply", misapply(all))
         put("repeats", repeats(all))
         put("examplesByShape", buildJsonObject {
             for (s in listOf("DEFINITION", "CALCULATION")) put(s, buildJsonArray {

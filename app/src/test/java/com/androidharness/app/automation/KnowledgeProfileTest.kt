@@ -9,8 +9,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class KnowledgeProfileTest {
-    private fun k(id: String, text: String, type: String = "FACT", source: String = "OBSERVED", status: String = "ACTIVE", uses: Int = 0) =
-        KnowledgeEntity(id, type, text, "", "", source, 0.5, uses, 0, null, status, 0L, 0L)
+    private fun k(id: String, text: String, type: String = "FACT", source: String = "OBSERVED", status: String = "ACTIVE", uses: Int = 0, ok: Int = 0) =
+        KnowledgeEntity(id, type, text, "", "", source, 0.5, uses, ok, null, status, 0L, 0L)
+
+    @Test fun misapplyRateIsUsesMinusSuccesses() {
+        val all = listOf(k("a", "x", uses = 10, ok = 7), k("b", "y", uses = 10, ok = 10), k("c", "z", status = "SUSPECT", uses = 4, ok = 0))
+        val m = KnowledgeProfile.misapply(all)
+        assertEquals(7, m["all"]!!.jsonObject["missed"]!!.jsonPrimitive.int)
+        assertEquals("29.2", m["all"]!!.jsonObject["rate"]!!.jsonPrimitive.content)
+        assertEquals("15.0", m["byStatus"]!!.jsonObject["ACTIVE"]!!.jsonObject["rate"]!!.jsonPrimitive.content)
+        assertEquals("100.0", m["byStatus"]!!.jsonObject["SUSPECT"]!!.jsonObject["rate"]!!.jsonPrimitive.content)
+    }
 
     @Test fun shapesByMarks() {
         assertEquals("DEFINITION", KnowledgeProfile.shape(k("a", "中期目標とは長期目標の下の目標")))
