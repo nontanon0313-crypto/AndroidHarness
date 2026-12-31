@@ -52,6 +52,16 @@ def hours(a, b):
     return round((b - a).total_seconds() / 3600, 1) if a and b and b >= a else None
 
 
+def ensure_full_history():
+    """01/01 05:49：定期点検の作業場所が浅い取得（履歴 1 版）だと、最初の見積もり＝今の見積もりになり、遅れが 0 に見えて
+    違和感 reestimate_due が点検では 0 件・手元では 4 件と食い違った。浅ければ履歴を取り直す（取れなければそのまま）。"""
+    try:
+        if git("rev-parse", "--is-shallow-repository").strip() == "true":
+            subprocess.run(["git", "-C", ROOT, "fetch", "-q", "--unshallow"], timeout=120, check=False)
+    except Exception:
+        pass
+
+
 def history():
     """項目ごとに、最初に見積もり開始・完了が両方載った版の値と、見積もり完了が変わった回数。
     あわせて、日ごとの最後の版での「終わっていない項目の見積もり完了のいちばん遅い日」（完成予測の推移）。"""
@@ -85,11 +95,18 @@ def build(now=None):
             cur.append(r); last = key(r["name"])
         elif last:
             kids.setdefault(last, []).append(r)
+    ensure_full_history()
     first, changes, trend = history()
     items = []
     for r in cur:
         k = key(r["name"])
         f = first.get(k)
+        # 予定表の「当初の見積もり完了」の列があれば、履歴より先にそれを当初の見積もりにする（履歴が浅くても遅れを測れる）。
+        b = parse_time(r.get("base"))
+        if b and (f is None or b < f["end"]):
+            f = dict(f or {"start": parse_time(r["es"]) or b, "at": None}, end=b)
+            if f["start"] and f["start"] > b:
+                f["start"] = b
         a_s, a_e = parse_time(r["as"]), parse_time(r["ae"])
         e_s, e_e = parse_time(r["es"]), parse_time(r["ee"])
         plan = hours(f["start"], f["end"]) if f else None
