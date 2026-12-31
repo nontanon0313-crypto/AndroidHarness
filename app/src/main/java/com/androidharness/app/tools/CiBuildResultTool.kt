@@ -131,7 +131,6 @@ class CiBuildResultTool(
         return if (com.androidharness.app.automation.SilentInstaller.install(context, apk, label)) "確認なしでインストールに出しました。"
             else "確認なしでは入れられなかったため、記録だけ残しました（通知は出しません）。"
     }
-    }
 
     /**
      * nightly の後の自動確認（CiUpdateWorker から呼ぶ）。最新の nightly が成功していて、端末と違う版で、
