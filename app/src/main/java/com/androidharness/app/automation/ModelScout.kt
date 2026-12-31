@@ -412,7 +412,11 @@ class ModelScout(
                     listOf(tool), RequestOptions(maxOutputTokens = 512, cacheKey = "model-scout"))
                     .collect { handle(it) }
                 true
-            }.onFailure { error = "${it.javaClass.simpleName}: ${it.message}".take(200) }.getOrNull()
+            }.onFailure {
+                // 12/31 22:40：時間切れで job.cancel() したときの取り消し（JobCancellationException）を失敗の理由に書くと、
+                // 「試し直しても使えない：DeferredCoroutine was cancelled」とこちらの取り消しがモデルの失敗に見えた。取り消しは時間切れとして扱う。
+                if (it !is kotlinx.coroutines.CancellationException) error = "${it.javaClass.simpleName}: ${it.message}".take(200)
+            }.getOrNull()
         }
         val done = withTimeoutOrNull(PROBE_TIMEOUT_MS) { job.await() }
         if (done == null) job.cancel()
