@@ -45,9 +45,50 @@ private const val LEGACY_CONTINUED_IN_CODE_PREFIX = "Continued from Chat."
 internal fun isCodeHandoffGreeting(text: String): Boolean =
     text.startsWith(CONTINUED_IN_CODE_PREFIX) || text.startsWith(LEGACY_CONTINUED_IN_CODE_PREFIX)
 
+/**
+ * 12/31 23:32 定期点検：1 行の合計が CursorWindow の 2MB を超えると「Couldn't read row 0, col 0 from CursorWindow」で
+ * 作業が失敗する。文字数だけで切ると日本語（UTF-8 で 3 バイト）の本文・考え・道具の呼び出しが合わせて 2MB を超えうるので、
+ * 1 欄を UTF-8 で [MAX_PERSISTED_FIELD_BYTES] までにも切る。
+ */
+internal const val MAX_PERSISTED_FIELD_BYTES = 450_000
+
+internal fun utf8Length(s: String): Int {
+    var n = 0
+    var i = 0
+    while (i < s.length) {
+        val c = s[i]
+        n += when {
+            c.code < 0x80 -> 1
+            c.code < 0x800 -> 2
+            Character.isHighSurrogate(c) && i + 1 < s.length && Character.isLowSurrogate(s[i + 1]) -> { i++; 4 }
+            else -> 3
+        }
+        i++
+    }
+    return n
+}
+
+/** UTF-8 で [maxBytes] を超えない最長の先頭の文字数。 */
+private fun prefixWithinBytes(s: String, maxBytes: Int): Int {
+    var n = 0
+    var i = 0
+    while (i < s.length) {
+        val c = s[i]
+        val pair = Character.isHighSurrogate(c) && i + 1 < s.length && Character.isLowSurrogate(s[i + 1])
+        val w = when { c.code < 0x80 -> 1; c.code < 0x800 -> 2; pair -> 4; else -> 3 }
+        if (n + w > maxBytes) return i
+        n += w
+        i += if (pair) 2 else 1
+    }
+    return s.length
+}
+
+internal fun fitsStorage(s: String, max: Int = MAX_PERSISTED_FIELD_CHARS): Boolean =
+    s.length <= max && (s.length * 3 <= MAX_PERSISTED_FIELD_BYTES || utf8Length(s) <= MAX_PERSISTED_FIELD_BYTES)
+
 internal fun clampForStorage(s: String, max: Int = MAX_PERSISTED_FIELD_CHARS): String =
-    if (s.length <= max) s
-    else s.substring(0, max) + "\n[truncated for storage safety]"
+    if (fitsStorage(s, max)) s
+    else s.substring(0, minOf(max, prefixWithinBytes(s, MAX_PERSISTED_FIELD_BYTES - 64))) + "\n[truncated for storage safety]"
 
 class SessionRepository(
     private val db: AppDatabase,
@@ -272,7 +313,7 @@ class SessionRepository(
         val safeText = clampForStorage(message.text)
         val safeThinking = clampForStorage(message.thinking)
         val rawCalls = json.encodeToString(toolCallList, message.toolCalls)
-        val compactCalls = if (rawCalls.length <= MAX_PERSISTED_FIELD_CHARS) rawCalls else {
+        val compactCalls = if (fitsStorage(rawCalls)) rawCalls else {
             json.encodeToString(toolCallList, message.toolCalls.map { call ->
                 if (call.name != "create_artifact") call else runCatching {
                     val args = json.parseToJsonElement(call.argumentsJson).jsonObject
@@ -281,7 +322,7 @@ class SessionRepository(
                 }.getOrDefault(call)
             })
         }
-        val safeCalls = if (compactCalls.length <= MAX_PERSISTED_FIELD_CHARS) compactCalls else "[]"
+        val safeCalls = if (fitsStorage(compactCalls)) compactCalls else "[]"
         db.dao().insertMessage(
             MessageEntity(
                 id = id,

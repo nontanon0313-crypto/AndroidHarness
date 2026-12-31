@@ -450,6 +450,16 @@ class FileToolsTest {
 
         val small = "regular message text"
         assertEquals(small, com.androidharness.app.data.clampForStorage(small))
+
+        // 日本語は 1 文字 3 バイト。文字数が上限より小さくてもバイト数で切る（1 行の合計が 2MB を超えないように）。
+        val ja = "あ".repeat(200_000)
+        val jaClamped = com.androidharness.app.data.clampForStorage(ja)
+        assertTrue(jaClamped.contains("[truncated for storage safety]"))
+        assertTrue(com.androidharness.app.data.utf8Length(jaClamped) <= com.androidharness.app.data.MAX_PERSISTED_FIELD_BYTES)
+        val emoji = "😀".repeat(150_000)
+        val emClamped = com.androidharness.app.data.clampForStorage(emoji)
+        assertTrue(com.androidharness.app.data.utf8Length(emClamped) <= com.androidharness.app.data.MAX_PERSISTED_FIELD_BYTES)
+        assertTrue("サロゲートの途中で切らない", !Character.isHighSurrogate(emClamped[emClamped.indexOf('\n') - 1]))
     }
 
     @Test

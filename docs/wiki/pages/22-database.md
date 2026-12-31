@@ -3,7 +3,7 @@ id: database
 title: データベース
 category: 基盤
 order: 22
-files: [app/src/main/java/com/androidharness/app/data/db/Database.kt]
+files: [app/src/main/java/com/androidharness/app/data/db/Database.kt, app/src/main/java/com/androidharness/app/data/SessionRepository.kt]
 docs: [repowiki/68-database-and-persistence.md]
 related: [tasks, evaluation, memory]
 auto: database
@@ -11,6 +11,7 @@ features:
   - 版を上げるときは既存のデータを残す移行を用意する | 検証済み | 各版の Migration と試験
   - 知識の表に確定度・根拠の固定先・版の列を足す移行 | 検証済み | 12/26 DB 41
   - 作業と実行の記録の上書きを REPLACE から Upsert に（子の作業・実行の記録が消えないように） | 検証済み | 12/25
+  - 会話の記録（messages）の 1 行が CursorWindow の 2MB を超えないよう、本文・考え・道具の呼び出しを 1 欄 25 万文字かつ UTF-8 で 45 万バイトまでに切り、開くときも文字数かバイト数で超えた行を縮める（SessionRepository.clampForStorage・OVERSIZED_ROW_SANITIZER） | 実装済み | 12/31 E-3d。端末確認待ち
 ---
 表の一覧と版は、コードから自動で作っています（下）。
 

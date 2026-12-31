@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 858 個・計 186183 行・800 行超 30 個
+ファイル 858 個・計 186225 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -247,7 +247,7 @@
 | app/src/main/java/com/androidharness/app/data/Rumble.kt | 79 | One feel for a rumble moment. [OFF] silences the moment without touching the others. */ | class RumblePattern, class RumbleEngine, class RumbleCue, class RumbleCueConfig, fun encodeRumbleCues, fun decodeRumbleCues … |
 | app/src/main/java/com/androidharness/app/data/ScreenshotPolicy.kt | 40 | Screenshot blocking (FLAG_SECURE) decisions for the activity window. | class ScreenshotPolicy |
 | app/src/main/java/com/androidharness/app/data/SearchDepth.kt | 24 | How much web research a Chat turn may do. The limit counts distinct result | class SearchDepth |
-| app/src/main/java/com/androidharness/app/data/SessionRepository.kt | 1019 ⚠ | One message search hit from the drawer, grouped under its session. */ | class MessageHit, fun isCodeHandoffGreeting, fun clampForStorage, class SessionRepository |
+| app/src/main/java/com/androidharness/app/data/SessionRepository.kt | 1060 ⚠ | One message search hit from the drawer, grouped under its session. */ | class MessageHit, fun isCodeHandoffGreeting, fun utf8Length, fun prefixWithinBytes, fun fitsStorage, fun clampForStorage … |
 | app/src/main/java/com/androidharness/app/data/SettingsBackup.kt | 321 | Every saved search key with its rotation switch; [searchKeys] keeps the first one for older readers. */ | class SettingsBackupFile, class BackupProvider, object SettingsBackupPolicy, fun settingsBackupExportError, class SettingsBackupProblem, class SettingsBackupValidationException … |
 | app/src/main/java/com/androidharness/app/data/SettingsRepository.kt | 1517 ⚠ | Settings sections the user built for themselves, shown on the settings home. */ | class ThemeMode, class ProgressBarStyle, class AppSettings, class VoiceSelection, class SettingsRepository, fun decodeContextLimits … |
 | app/src/main/java/com/androidharness/app/data/SnippetRepository.kt | 20 | User-saved prompt snippets, invokable as custom slash commands. */ | class SnippetRepository |
@@ -273,7 +273,7 @@
 | app/src/main/java/com/androidharness/app/data/audio/VoiceProviderConfig.kt | 223 | Wire protocol a voice provider speaks. Voice endpoints are not part of the | class VoiceProtocol, class VoiceProviderConfig, object VoicePresets |
 | app/src/main/java/com/androidharness/app/data/audio/VoiceProviderRepository.kt | 123 | Persists the voice providers the user can choose from. | class VoiceProviderRepository |
 | app/src/main/java/com/androidharness/app/data/db/ChatSearch.kt | 109 | Pure helpers behind chat search: FTS/LIKE query building and snippet | object ChatSearch |
-| app/src/main/java/com/androidharness/app/data/db/Database.kt | 2727 ⚠ | Plan awaiting user approval; survives process death so the card reappears. */ | class SessionEntity, class MessageEntity, class WorkEventEntity, class WorkSessionEntity, class WorkStateEntity, class JudgmentEntity … |
+| app/src/main/java/com/androidharness/app/data/db/Database.kt | 2728 ⚠ | Plan awaiting user approval; survives process death so the card reappears. */ | class SessionEntity, class MessageEntity, class WorkEventEntity, class WorkSessionEntity, class WorkStateEntity, class JudgmentEntity … |
 | app/src/main/java/com/androidharness/app/data/env/AgentDeviceEnvironment.kt | 86 | A read-only preview. Only dispatch verifies identity and consumes a root allowance. */ | class AgentDeviceEnvironment |
 | app/src/main/java/com/androidharness/app/data/env/AndroidBuildToolchain.kt | 88 | Relocation and file checks for optional Android build packages, not an SDK installer. */ | object AndroidBuildToolchain |
 | app/src/main/java/com/androidharness/app/data/env/AndroidSdk.kt | 139 | One downloadable archive from Google's SDK repository. */ | class SdkArchive, object AndroidSdkRepository, class AndroidSdkInstaller |

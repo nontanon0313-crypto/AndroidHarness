@@ -21,7 +21,7 @@ features:
   - shell で計算した回（CalcUsage の見分け・300 字以下・合格した結果）は、同じ作業で 1 回だけ結果の後ろに calc の案内を 1 行足す（中身・合否は変えない。足した回は featureUsage の calcHinted） | 実装済み | 12/31 18:45。端末確認待ち
   - 作業に計算の道具 calc を渡す（CalcTool。十進数・丸めの桁と方法を明示・ゼロ除算と単位の不一致は誤り）。安全の仕組みのファイルに触れない追加の道具として HarnessApp で登録し、軽量モードのモデル（作業のほぼ全部）にも渡す（LeanMode.CORE_TOOLS） | 実装済み | 12/31 10:40。端末確認待ち
   - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
-  - モデルの休み（ModelCooldown）は理由をモデルごとに持ち、書き戻し（ResultsReporter）の cooling に「（理由：〜）」で出す。見回り（Housekeeping）が長い休みを試し直し（ModelScout）、作業の実行（AgentEngine）は直らない失敗の理由を休みに渡す | 実装済み | 12/31
+  - モデルの休み（ModelCooldown）は理由をモデルごとに持ち、書き戻し（ResultsReporter）の cooling に「（理由：〜）」で出す。見回り（Housekeeping）が長い休みを試し直し（ModelScout）、作業の実行（AgentEngine）は直らない失敗の理由を休みに渡す。試し直しの時間切れの取り消しはモデルの失敗にしない | 実装済み | 12/31
   - 実行の中心 AgentEngine は、目的が [自分の直し] で始まる作業にだけ軽量モードでも propose_self_patch を渡す（他の作業の道具の説明は増やさない） | 実装済み | 12/30 21:32 段階 2-1c-1。端末確認待ち
   - 説明書の画面を撮る操作者（manual/：OperatorRole・OperatorSession・ScreenCapture）と、latest.json 以外のファイルを harness-results に置く uploadFile | 実装済み | 12/29。端末確認待ち
   - 作業探し（Discovery）は、進めている中期目標が無くなると次の中期目標を求め、求めた中期目標は言葉で自己改善に落とさない | 実装済み | 12/28 15:32・19:32。詳しくは「開発の最終目標と目標の階層」

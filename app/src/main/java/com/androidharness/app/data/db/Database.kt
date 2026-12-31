@@ -2172,6 +2172,7 @@ abstract class AppDatabase : RoomDatabase() {
          * Android CursorWindow hard-caps rows at 2MB; rows exceeding the cap
          * throw SQLiteBlobTooBigException and crash the app on startup/query.
          * Truncate oversized rows on open so corrupted sessions self-heal.
+         * 12/31：文字数だけでなく UTF-8 のバイト数でも見る（日本語は 1 文字 3 バイトで、文字数が小さくても 2MB を超えうる）。
          */
         val OVERSIZED_ROW_SANITIZER = object : RoomDatabase.Callback() {
             override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
@@ -2179,15 +2180,15 @@ abstract class AppDatabase : RoomDatabase() {
                 runCatching {
                     db.execSQL(
                         "UPDATE messages SET text = substr(text, 1, 100000) || char(10) || '[truncated for storage safety]' " +
-                            "WHERE length(text) > 250000"
+                            "WHERE length(text) > 250000 OR length(CAST(text AS BLOB)) > 600000"
                     )
                     db.execSQL(
                         "UPDATE messages SET thinking = substr(thinking, 1, 100000) || char(10) || '[truncated for storage safety]' " +
-                            "WHERE length(thinking) > 250000"
+                            "WHERE length(thinking) > 250000 OR length(CAST(thinking AS BLOB)) > 600000"
                     )
                     db.execSQL(
                         "UPDATE messages SET toolCallsJson = '[]' " +
-                            "WHERE length(toolCallsJson) > 250000"
+                            "WHERE length(toolCallsJson) > 250000 OR length(CAST(toolCallsJson AS BLOB)) > 600000"
                     )
                 }
             }
