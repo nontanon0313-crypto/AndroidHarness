@@ -7,7 +7,7 @@ files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/jav
 docs: [README.md, docs/autonomy/PROJECT_STATE.md]
 related: [goal, architecture, tasks, guardrails, evaluation]
 features:
-  - 作業に実行フローの道具 run_steps を渡す（RunSteps.RunStepsTool。手順の並びを 1 回で受け取り、ハーネスがモデルを呼ばずに順に実行する。実行フローの組の作業にだけ見せる）。実行用アプリは版 7（中身の印は大きさと更新時刻が同じなら前の印を使う）で、手動インストールが要る | 実装済み | 12/31 L-11 HarnessApp・f1b8402e。端末確認待ち
+  - 作業に実行フローの道具 run_steps を渡す（RunSteps.RunStepsTool。手順の並びを 1 回で受け取り、ハーネスがモデルを呼ばずに順に実行する。実行フローの組の作業にだけ見せる）。実行用アプリは版 8（依頼をコマンド 4・ファイル操作 3 のスレッドで並べて処理する。中身の印は大きさと更新時刻が同じなら前の印を使う）。更新は確認なしで入る | 実装済み | 12/31 L-11 HarnessApp・f1b8402e・01/01 版 7 は端末入り（executorVersion 7）・版 8 は端末確認待ち
   - 作業に計算の道具 calc を渡す（CalcTool。十進数・丸めの桁と方法を明示・ゼロ除算と単位の不一致は誤り）。安全の仕組みのファイルに触れない追加の道具として HarnessApp で登録し、軽量モードのモデル（作業のほぼ全部）にも渡す（LeanMode.CORE_TOOLS） | 実装済み | 12/31 10:40。端末確認待ち
   - 15 分ごとの見回り（Housekeeping）は、1 日の上限の戻りより長く休ませたモデルを 1 日 1 回・1 回に 3 個まで試し直し、使えたら休みを解く | 実装済み | 12/31 ModelScout.recheckBenched（詳しくは models のページ）
   - 判定用アプリ（本体）と、作業を実行する分離されたアプリ（実行用 3 つ・確認用 1 つ）の構成 | 検証済み | 端末で毎日動作
