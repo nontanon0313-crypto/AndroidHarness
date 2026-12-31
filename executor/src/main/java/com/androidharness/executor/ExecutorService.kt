@@ -31,6 +31,8 @@ import java.util.zip.GZIPInputStream
  *   自分の領域（filesDir/linux）に展開して使う（A1）。自分では取りに行けない。
  */
 class ExecutorService : Service() {
+    /** 12/31：manifest の中身の印の使い回し（絶対パス→大きさ・更新時刻・印）。 */
+    private val manifestCache = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, Long, String>>()
 
     private lateinit var worker: HandlerThread
     private lateinit var messenger: Messenger
@@ -158,9 +160,16 @@ class ExecutorService : Service() {
                         when {
                             c.isDirectory && !isLink -> { names += r; hashes += "D"; lengths += 0L; walk(c, r) }
                             c.isFile && inside -> {
-                                val md = MessageDigest.getInstance("SHA-256")
-                                c.inputStream().use { ins -> while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
-                                names += r; hashes += md.digest().joinToString("") { "%02x".format(it) }; lengths += c.length()
+                                // 12/31 20:45：作業場所の全部のファイルを毎回 SHA-256 で読むと 60〜75 秒を超え、判定側で「応答しません」になっていた
+                                // （verifyCopyDiffError 12 回）。大きさと更新時刻が前に読んだときと同じなら、そのときの印を使う（このアプリの中だけで持つ）。
+                                val len = c.length(); val mt = c.lastModified(); val key = c.absolutePath
+                                val hit = manifestCache[key]?.takeIf { it.first == len && it.second == mt }?.third
+                                val h = hit ?: run {
+                                    val md = MessageDigest.getInstance("SHA-256")
+                                    c.inputStream().use { ins -> while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+                                    md.digest().joinToString("") { "%02x".format(it) }.also { if (manifestCache.size < 60_000) manifestCache[key] = Triple(len, mt, it) }
+                                }
+                                names += r; hashes += h; lengths += len
                             }
                             else -> { names += r; hashes += "X"; lengths += 0L }
                         }
