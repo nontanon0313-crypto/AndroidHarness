@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 853 個・計 185474 行・800 行超 30 個
+ファイル 853 個・計 185572 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -131,7 +131,7 @@
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 51 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 215 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
-| app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 667 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |
+| app/src/main/java/com/androidharness/app/automation/Knowledge.kt | 682 | 次世代 C：知識の利用と効果測定。 | object KnowledgeBase, class Learner |
 | app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt | 88 | フェーズ 8 段階 1（DETERMINISTIC_PLAN.md「現状の照合と方式の決定」）の子 1：知識の内訳を読むだけで集計する。 | object KnowledgeProfile |
 | app/src/main/java/com/androidharness/app/automation/LongGoalStages.kt | 55 | 12/29 利用者「中期目標より上の階層に長期目標があるはず。長期目標から見ると、中期目標を全て完了するとどんな状態になっているのかが提示されていない」 | object LongGoalStages |
 | app/src/main/java/com/androidharness/app/automation/LoopStatusTool.kt | 36 | 自動ループ（タスクの受け取りと結果の書き戻し）を今すぐ 1 回動かし、どうなったかを 1 行で返す。引数なし。 | class LoopStatusTool |
@@ -143,7 +143,7 @@
 | app/src/main/java/com/androidharness/app/automation/ProductInventory.kt | 98 | 12/29 利用者「作ったものはハーネス自身のものも含めて仕様をすべてまとめる。でなければ何をしているか分からない」。 | object ProductInventory |
 | app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt | 515 | 結果の書き戻し（自動ループ）。受け取り口（TaskInbox）から来た試験タスクの状態・確認結果・エラーの種類と、 | class ResultsReporter |
 | app/src/main/java/com/androidharness/app/automation/ResumptionWorker.kt | 112 | 未完了タスクの自律再開をトリガーする WorkManager ワーカー。 | class ResumptionWorker |
-| app/src/main/java/com/androidharness/app/automation/RetrievalAudit.kt | 163 | 12/31 利用者「今のやり方で必要な知識や道具を即時結びつけられるように見えないので見直して」（参考：知識検索の実効性と連想能力の検証）。 | object RetrievalAudit |
+| app/src/main/java/com/androidharness/app/automation/RetrievalAudit.kt | 168 | 12/31 利用者「今のやり方で必要な知識や道具を即時結びつけられるように見えないので見直して」（参考：知識検索の実効性と連想能力の検証）。 | object RetrievalAudit |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
 | app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 413 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
@@ -340,11 +340,11 @@
 | app/src/main/java/com/androidharness/app/diagnostics/ExitDiagnostics.kt | 64 | 前回までにアプリが「応答していません」（ANR）や異常で終わった記録を、OS から受け取って残す。 | object ExitDiagnostics |
 | app/src/main/java/com/androidharness/app/domain/contracts/DeltaVisibleContract.kt | 30 | ストリーミングイベントにおける delta（差分）と visible（累積全文）の取り扱い規約。 | object DeltaVisibleContract |
 | app/src/main/java/com/androidharness/app/executor/ExecutorCheckTool.kt | 31 | 実行用アプリの A0 確認を 1 回で行うツール。引数はなく、調べる内容は固定。 */ | class ExecutorCheckTool |
-| app/src/main/java/com/androidharness/app/executor/ExecutorClient.kt | 158 | 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A）。 | class ExecutorClient |
+| app/src/main/java/com/androidharness/app/executor/ExecutorClient.kt | 159 | 実行用アプリ（別の利用者 ID・通信権限なし）への呼び出し口（案A）。 | class ExecutorClient |
 | app/src/main/java/com/androidharness/app/executor/ExecutorEnvSync.kt | 125 | 判定側の Linux の道具一式を、実行用アプリ（案A / A1）へ渡す。 | object ExecutorRuntime, class ExecutorEnvSync |
-| app/src/main/java/com/androidharness/app/executor/ExecutorFs.kt | 165 | 実行用アプリの中にある作業場所（案A / A2）。 | class ExecutorFs |
+| app/src/main/java/com/androidharness/app/executor/ExecutorFs.kt | 174 | 実行用アプリの中にある作業場所（案A / A2）。 | class ExecutorFs |
 | app/src/main/java/com/androidharness/app/executor/ExecutorProbe.kt | 51 | A0 の確認（案A）。実行用アプリについて、決まった 3 点だけを調べて 1 行で返す。 | object ExecutorProbe |
-| app/src/main/java/com/androidharness/app/executor/ExecutorVerifier.kt | 163 | 完了の確認コマンドを、AI の届かない確認用アプリで行う（案A / A3）。 | class ExecutorVerifier |
+| app/src/main/java/com/androidharness/app/executor/ExecutorVerifier.kt | 202 | 完了の確認コマンドを、AI の届かない確認用アプリで行う（案A / A3）。 | class ExecutorVerifier |
 | app/src/main/java/com/androidharness/app/executor/IsolatedGitTools.kt | 183 | 隔離作業場所の Git の取得と送信を、本体が仲介する（案A / A4。利用者の決定 12/14：git 操作は本体が行う、main にも push してよい）。 | fun String.q, class JudgeGit, class IsolatedGitCloneTool, class IsolatedGitPushTool |
 | app/src/main/java/com/androidharness/app/github/GitChangeTree.kt | 43 | A folder view of Git's changed paths, including files no longer on disk. */ | class GitChangeTree, fun toggleGitPaths |
 | app/src/main/java/com/androidharness/app/github/GitHubAuth.kt | 261 | Direct GitHub requests: the device grant and refresh grant need only the public client ID. */ | class GitHubCredential, class GitHubDeviceCode, class GitHubConnectionState, class GitHubApi, class GitHubHttpError, fun JsonObject.string … |
@@ -858,4 +858,4 @@
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceFs.kt | 585 | Abstraction over the agent workspace so tools work identically on a real | interface WorkspaceFs, interface FsNode, fun FsNode.readUtf8ForEdit, class FileFs, class FileFsNode, class UnboundedFileFs … |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceIgnore.kt | 49 | Directories a coding harness should never crawl during search/grep. | object WorkspaceIgnore |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceManager.kt | 582 | Plain-language rendering of a project kind for the workspace UI. */ | class WorkspaceDescription, class PathAssessment, class WorkspaceManager |
-| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 397 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
+| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 426 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |

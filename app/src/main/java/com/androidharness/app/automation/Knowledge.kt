@@ -225,16 +225,21 @@ object KnowledgeBase {
             .onEach { c -> c.score += c.k.confidence + (if (c.k.status == "ACTIVE") 0.5 else 0.0) -
                 (now - c.k.updatedAt) / (60.0 * 86_400_000) }
             .sortedByDescending { it.score }
-        val specific = reserveRecentFail(ranked, MAX_INJECT - 1)
-        val trial = all.filter { k -> k.id !in specific.map { it.k.id } && k.status == "ACTIVE" && !proven(k) &&
+        // 12/31 8-2：知識を渡した作業の初回合格が対照群より低い（3 日 45.6% 対 50.6%）。経路ごとでは PROVEN を含む 52.0%・
+        // KEYWORD を含む 41.2% で、試し（TRIAL）は渡した全部に 1 枠入り、残り 4 枠も同じ目標（GOAL）・関連（LINK）だけの弱い候補で
+        // 埋まっていた。作業 id で 4 件に 2 件（絞り込みの組）は、弱い経路だけの候補と試しの枠を外し、従来の組（4 件に 1 件）と比べる。
+        val control = Math.floorMod(task.id.hashCode(), 4) == 0
+        val narrow = !control && isNarrowArm(task.id)
+        val specific = reserveRecentFail(if (narrow) ranked.filter { c -> c.routes.any { it in STRONG_ROUTES } } else ranked, MAX_INJECT - 1)
+        val trial = if (narrow) null else all.filter { k -> k.id !in specific.map { it.k.id } && k.status == "ACTIVE" && !proven(k) &&
             matches(k, cat, "") && k.supersededBy == null && (k.validUntil == null || k.validUntil >= now) }
             .minWithOrNull(compareBy<KnowledgeEntity> { it.uses }.thenByDescending { it.createdAt })
             ?.let { Candidate(it, mutableSetOf(Route.TRIAL), 0.0) }
         // 12/21：知識の効果を公平に測るための対照群。タスクの id から決まる 4 件に 1 件は知識を入れない（候補は記録する）。
         // 知識を入れた作業と入れなかった作業が同じ時期・同じ種類の作業になるので、作業の難しさの違いで効果を見誤らない
         // （それまでの比較は「知識なし＝初期の簡単な試験」「知識あり＝最近の難しい作業」で、知識が害に見えていた）。
-        val control = Math.floorMod(task.id.hashCode(), 4) == 0
         if (control) excluded["対照群"] = 1
+        if (narrow) excluded[NARROW_MARK] = 1
         val picked = if (control) emptyList() else specific + listOfNotNull(trial)
         runCatching {
             // 同じタスクで同じ結果の検索は 1 件にまとめる（文脈は毎回組み立て直すため、そのままだと同じ記録が並ぶ）。
@@ -247,11 +252,21 @@ object KnowledgeBase {
                 outcome = null, createdAt = now))
         }
         if (picked.isNotEmpty()) recordUse(task.id, picked.map { it.k.id })
+        if (narrow) FeatureUsage.hit("knowledgeNarrowArm")
         // 最近の失敗からの注意書きを渡した回・候補はあったが渡せなかった回（対照群を除く）を数える
         if (!control && failPitfalls.isNotEmpty()) FeatureUsage.hit(
             if (picked.any { Route.RECENT_FAIL in it.routes }) "recentFailNoteGiven" else "recentFailNoteDropped")
         return picked.map { it.k }
     }
+
+    /** 絞り込みの組（作業 id で 4 件に 2 件。対照群＝0・従来の組＝1 とは重ならない）。12/31 8-2。 */
+    fun isNarrowArm(taskId: String) = Math.floorMod(taskId.hashCode(), 4) >= 2
+
+    /** 引き出しの記録の除外の欄に付ける、絞り込みの組の印。 */
+    const val NARROW_MARK = "絞り込みの組"
+
+    /** 作業の題名・目的・誤りの語句や成績から当たった経路。同じ目標（GOAL）・関連（LINK）・試し（TRIAL）だけの候補は弱いとみなす。 */
+    val STRONG_ROUTES = setOf(Route.KEYWORD, Route.TEXT, Route.PROVEN, Route.RECENT_FAIL, Route.ENTITY)
 
     /**
      * 上位 [n] 件を選ぶ。最近の失敗からの注意書き（RECENT_FAIL）が上位に 1 件も無く、候補にはあるなら、

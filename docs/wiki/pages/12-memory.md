@@ -8,6 +8,7 @@ docs: [docs/autonomy/MEMORY_DESIGN.md]
 related: [run, prediction, improvement, evaluation]
 taskMatch: [記憶, 知識, 学習]
 features:
+  - 渡す知識の絞り込みの組：作業 id で 4 件に 2 件は、題名・目的・誤りの語句や成績で当たった経路（KEYWORD・TEXT・PROVEN・RECENT_FAIL・ENTITY）の候補だけを渡し、同じ目標・関連だけの候補と試しの枠を外す。4 件に 1 件の従来の組（5 件・試しあり）と対照群（渡さない）と初回合格を比べる（RetrievalAudit の routes） | 実装済み | 12/31 8-2。端末確認待ち
   - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
   - 語句（実体）で知識を引く（経路 ENTITY）：作業の題名・目的・途中の誤りに出るファイル名・英字の名前・カタカナ・漢字の語・「」の語・人名（○○さん）について、同じ語句を持つ知識を引く。文字の似かたでは選ばない。多くの知識に出る語は使わず、当たった知識の珍しい語句から 1 段だけたどる（モデルは使わない） | 実装済み | 12/31 12:39 TermIndex。端末確認待ち
   - 作業の経験（結果・トークン・時間・誤り）を記録 | 検証済み | experiences

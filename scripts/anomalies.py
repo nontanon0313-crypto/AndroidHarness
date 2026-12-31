@@ -406,6 +406,14 @@ def metrics(latest, items, causes, now):
     if (w.get("n") or 0) >= 100 and (c.get("n") or 0) >= 100 and w.get("v") is not None and c.get("v") is not None:
         m["memory_gap_pt"] = round(c["v"] - w["v"], 1)
         detail["memory_gap_why"] = f"3 日の初回合格：知識を渡した {w['v']}%（{w['n']} 件）・渡さない対照群 {c['v']}%（{c['n']} 件）"
+        # 12/31 8-2：絞り込みの組と従来の組（retrieval_audit の routes）を内訳に並べる
+        try:
+            ra = json.loads(git("show", "origin/harness-results:results/retrieval_audit.json") or "{}").get("routes") or {}
+            arms = [(k, ra[k]) for k in ra if k.startswith(("絞り込みの組", "従来の組", "経路 PROVEN", "経路 TRIAL"))]
+            if arms:
+                detail["memory_gap_why"] += "・全期間の経路別：" + "・".join(f"{k} {v.get('firstPass')}%（{v.get('n')} 件）" for k, v in arms)
+        except Exception:
+            pass
 
     # 12/31 12:32 利用者「それは以前からわかってる。改善もしていると言っていた。なのに何日も対応できていなかったどころか認識すら漏れてたのが問題」：
     # 「記憶を同じ失敗の防止に効かせる」は 12/26 に「効果：なし（記憶ありの再発 10.0%→14.3%）」と判定したのに「子の作業がすべて完了したので完了」で閉じ、

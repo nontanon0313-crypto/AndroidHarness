@@ -28,6 +28,8 @@ import kotlinx.serialization.json.putJsonObject
  * あわせて、渡した経路ごとの初回合格（対照群＝4 件に 1 件渡さない作業と比べる）を出す。モデルは使わない。
  */
 object RetrievalAudit {
+    /** 12/31 15:00（8-2 の絞り込みを入れた版）。従来の組をこれより後の引き出しだけで数え、同じ時期で比べる。 */
+    const val NARROW_SINCE = 1798696800000L
     const val VERSION = 1
     private const val PREFS = "retrieval_audit"
     private const val EVERY_MS = 6L * 60 * 60_000L
@@ -135,6 +137,9 @@ object RetrievalAudit {
             add("渡した（全体）", ok)
             inj.flatMap { it.second }.toSet().forEach { add("経路 $it を含む", ok) }
             add("渡した件数 ${inj.size}", ok)
+            // 12/31 8-2：絞り込みの組（弱い経路だけの候補と試しを外す）と従来の組（作業 id で 4 件に 1 件）を比べる。印は入れた版から付く
+            if (KnowledgeBase.NARROW_MARK in list.last().excluded) add("絞り込みの組（弱い経路と試しを外す）", ok)
+            else if (Math.floorMod(task.hashCode(), 4) == 1 && list.last().createdAt >= NARROW_SINCE) add("従来の組（5 件・試しあり）", ok)
         }
         val active = know.filter { it.status == "ACTIVE" }
         return mapOf(

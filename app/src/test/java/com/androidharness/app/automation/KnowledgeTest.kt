@@ -111,4 +111,15 @@ class KnowledgeTest {
         assertEquals(listOf("a", "b", "d"), KnowledgeBase.reserveRecentFail(ranked, 3).map { it.k.id })
         assertEquals(listOf("a", "b"), KnowledgeBase.reserveRecentFail(ranked.take(3), 2).map { it.k.id })
     }
+
+    @Test fun narrowArmDoesNotOverlapControlOrOldArm() {
+        val ids = (1..400).map { "auto-$it" }
+        for (id in ids) {
+            val h = Math.floorMod(id.hashCode(), 4)
+            assertEquals(h >= 2, KnowledgeBase.isNarrowArm(id))
+            if (KnowledgeBase.isNarrowArm(id)) assertTrue(!Evaluation.isControl(id))
+        }
+        assertTrue(ids.count { KnowledgeBase.isNarrowArm(it) } in 150..250)
+        assertTrue(KnowledgeBase.Route.GOAL !in KnowledgeBase.STRONG_ROUTES && KnowledgeBase.Route.ENTITY in KnowledgeBase.STRONG_ROUTES)
+    }
 }
