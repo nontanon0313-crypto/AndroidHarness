@@ -8,6 +8,7 @@ docs: [docs/autonomy/MULTITASK_DESIGN.md, repowiki/76-work-timeline-and-time-man
 related: [run, models, screens, evaluation]
 taskMatch: [並列, マルチタスク, 作業選び]
 features:
+  - 作業の木の表示から、終わった（完了・却下・失敗）まま 24 時間たった枝を外す（件数・進捗率の数え方は変えない） | 実装済み | 01/01 TaskProgressModel.FINISHED_KEEP_MS
   - 作業の振り分けで、直近 3 日の成功 1 件あたりのトークン（失敗の分も含む）が全体の 1.3 倍以上（01/01 に 2 倍から下げた）のモデル（作業 5 件以上）を、打ち切り・検証の不合格の次に後回しにする（外さない。ModelAssignment.tokenHeavy・ModelScout.tokenHeavyModels。後回しにした回・それでも使った回は featureUsage の modelTokenHeavySkipped・modelTokenHeavyKept）| 実装済み | 12/31 先に効率 E-2。端末確認待ち
   - 作業探し（Discovery）は [自分の直し] の印のある作業を登録した回数を featureUsage の discoverySelfPatch に数える | 実装済み | 12/30 21:32 段階 2-1c-1。端末確認待ち
   - 作業の状態（未着手・進行中・中断・完了・失敗・承認待ち・却下） | 検証済み | work_tasks

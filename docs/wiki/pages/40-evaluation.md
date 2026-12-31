@@ -8,6 +8,7 @@ docs: [docs/autonomy/EVALUATION_DESIGN.md]
 related: [progress, prediction, memory, guardrails]
 taskMatch: [評価]
 features:
+  - 確認の不合格の種類を「確認の基盤」（作業のせいでない）と「本来のテスト」に分け（group）、途中のコマンド失敗の作業数（midRunCheckFailTasks）と確認用アプリ側の失敗の作業数（verifyInfraTasks）を出す。ENV NG は「確認用アプリの準備の失敗（作業のせいでない）」に分け「その他」に混ぜない | 実装済み | 01/01 Evaluation
   - 評価の集計に、3 つの分け方（ExecArm：従来・実行フロー・役割分け）ごとの件数・初回合格・成功 1 件のトークンを出す（execArm*N・firstPassArm*・tokensPerOkArm*。前の firstPassRoleSplit・firstPassNoRoleSplit はこれに置き換えた） | 実装済み | 12/31 L-11 Evaluation。端末確認待ち
   - 縮め方を弱めた版 2（ContextCompiler.VERSION 2）が入るころ（01/01 02:00）より後の、縮めた組と縮めない組の初回合格・成功 1 件のトークンを分けて出す（firstPassCompiledV2・firstPassUncompiledV2・tokensPerOkCompiledV2・tokensPerOkUncompiledV2） | 実装済み | 01/01 L-1 Evaluation。端末確認待ち
   - 書き戻しの workspaceTidy に共有の作業場所のファイル数・片付けたあとの数・移した数・多い場所を出す（確認の「作業場所が大きすぎます」の多いものは数え途中で止まるので、全体はこちらで見る） | 実装済み | 12/31 17:32 E-3c。端末確認待ち

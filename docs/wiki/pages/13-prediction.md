@@ -8,6 +8,7 @@ docs: [docs/autonomy/PREDICTION_DESIGN.md, docs/autonomy/NEXT_PLAN_PREDICTION.md
 related: [memory, evaluation]
 taskMatch: [予測, リスク]
 features:
+  - 確認の不合格の種類に「確認の基盤」（作業のせいでない：確認用アプリへの写しの失敗・応答しない・準備の失敗）と「本来のテスト」の分け（group）を付ける | 実装済み | 01/01 Evaluation
   - 評価の集計に、3 つの分け方（ExecArm：従来・実行フロー・役割分け）ごとの件数・初回合格・成功 1 件のトークンを同じ時期で出す（execArmPlainN・firstPassArmFlow・tokensPerOkArmSplit など） | 実装済み | 12/31 L-11 Evaluation。端末確認待ち
   - 評価の集計に、送る履歴を縮めた作業（ContextCompiler の組）と縮めない作業の初回合格・成功 1 件のトークンを分けて出す（firstPassCompiled・firstPassUncompiled・tokensPerOkCompiled・tokensPerOkUncompiled。入れた版以降の経験だけ） | 実装済み | 12/31 E-2b Evaluation。端末確認待ち
   - 縮め方を弱めた版 2（ContextCompiler.VERSION 2）が入るころ（01/01 02:00）より後の、縮めた組と縮めない組の初回合格・成功 1 件のトークンを分けて出す（firstPassCompiledV2・firstPassUncompiledV2・tokensPerOkCompiledV2・tokensPerOkUncompiledV2） | 実装済み | 01/01 L-1 Evaluation。端末確認待ち

@@ -2760,6 +2760,8 @@ class AgentEngine(
         var recorded = false
         // 12/31：作業の中で、書く操作の後でない同じ読み取りは実行せず前の結果を返す（ExecutionMemo）。
         val readOnlyTool = taskId != null && registry.get(call.name)?.isReadOnly == true
+        // 01/01 L-2：読み取りの総数（dupReadSkipped の分母）。省いた割合が分からず完了を判定できなかった。
+        if (readOnlyTool) com.androidharness.app.automation.FeatureUsage.hit("readOnlyCalls")
         if (taskId != null) ExecutionMemo.lookup(taskId, call.name, call.argumentsJson, readOnlyTool)?.let { memo ->
             com.androidharness.app.automation.FeatureUsage.hit("dupReadSkipped")
             emitEvent(AgentEvent.ToolMessageCommitted(ChatMessage(role = Role.TOOL, text = memo.output,

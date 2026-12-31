@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/ma
 docs: [repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [tasks, guardrails, evaluation]
 features:
+  - 判断待ちで止まった自動の作業は、答えが決まりにあるので見回りが決まりのとおり続けさせる（git の操作・指定の確認コマンド・時刻の門番。承認の仕組みは弱めない） | 実装済み | 01/01 Housekeeping。端末確認待ち
   - 見回りは止まった実行の再開に加え、長く休ませたモデルの試し直しも裏で回す（作業の実行を待たせない） | 実装済み | 12/31 Housekeeping.watchQuota
   - 完了の確認はプログラムで行い、命令は確認用アプリで実行する | 検証済み | outcome_events に記録
   - 確認の内容が実行中に書き換えられたら合格にしない | 実装済み | 書き換えの検出（tampered）

@@ -8,6 +8,7 @@ docs: [docs/autonomy/PROJECT_STATE.md, docs/autonomy/MULTITASK_DESIGN.md, docs/a
 related: [evaluation, tasks]
 auto: progress
 features:
+  - 書き戻しの作業の一覧は、終わった作業を今日と昨日に終わった分だけ載せ（doneRecent・最大 400 件）、終わった総数は goalsFinishedTotal に出す（5,901 件が毎回積み上がっていた） | 実装済み | 01/01 ResultsReporter
   - 書き戻しの workspaceTidy に共有の作業場所のファイル数・片付けたあとの数・移した数・多い場所を出す（確認の「作業場所が大きすぎます」の多いものは数え途中で止まるので、全体はこちらで見る） | 実装済み | 12/31 17:32 E-3c。端末確認待ち
   - 書き戻しの評価の集計（evaluation）は 15 分に 1 回だけ作り直し、その間は前の集計を出す（1 回 平均 170〜194 秒で端末を使い続けていたため） | 実装済み | 12/31 16:55 ResultsReporter。端末確認待ち
   - 書き戻しは本体の latest.json のほかに、知識の引き出しの確かめを results/retrieval_audit.json に分けて置く（6 時間に 1 回・結果だけ） | 実装済み | 12/31 06:24。端末確認待ち
