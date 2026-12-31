@@ -9,16 +9,17 @@ features:
 ---
 # 部品と役割
 
-#### .harness-scratch
+#### .github/workflows
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| tmp_wd.txt | （説明なし） |
+| auto_merge.yml | auto_merge.yml: PRラベル auto-merge-candidate 付与時に test → lint → bench を実行し成果物を artifacts 保存 |
 
 #### ai
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | __init__.py | （説明なし） |
 | approve_pr.py | ai/approve_pr.py: PR差分を解析し、safety_checker.is_safeで承認判定を行うモジュール |
+| auto_merge_guard.py | ai/auto_merge_guard.py: PR の変更ファイル一覧から自動マージの安全性を判定するガード |
 | diff_delete_rename.py | Parser for file deletions and renames in unified diffs. |
 | diff_parser.py | Unified diff parser for the safety engine. |
 | edge_case_diffs.json | （説明なし） |
@@ -40,6 +41,11 @@ features:
 | safety_rules_memo.md | 安全ルール一覧の設計メモ |
 | test_labels.json | （説明なし） |
 | test_results.json | （説明なし） |
+
+#### ai/auto_merge
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| benchmark_check.py | ai/auto_merge/benchmark_check.py: ベンチマーク指標が基準値（ベースライン）を下回らないかを判定する |
 
 #### ai/safety
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -98,6 +104,11 @@ features:
 | benchmark_unittest.py | 役割: 現在の unittest テスト全モジュールの実行時間を計測し、avg/min/max を benchmark_results.json へ出力する。 |
 | regex_benchmark.py | Regex benchmark script: measures execution speed of regex validation functions |
 | run_regex_bench.py | Regex function benchmark script: runs each function on fixed sample strings and prints timing result |
+
+#### benchmarks
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| core_benchmark.py | 役割: base/commit のベンチマークとして実行し latency_p99 / throughput / memory_mb を JSON で出力する。 |
 
 #### bin
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -236,6 +247,11 @@ features:
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | string_patterns.py | Regex pattern utilities for testing pattern presence without capturing groups |
+
+#### docs
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| verification_failure_analysis.md | VERIFICATION_FAILED 失敗パターンの分類と対策設計 |
 
 #### error_analysis
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -469,6 +485,7 @@ features:
 | ci_syntax_check.py | ci_syntax_check.py - CI syntax check for rewrite scripts. |
 | classify_errors.sh | ログファイルのエラーをタイプ別にディレクトリとファイルに分類するスクリプト |
 | classify_failures.py | 失敗記録からカテゴリを判定する関数を提供する |
+| clean_logs.py | ログに含まれるANSIエスケープシーケンスや不要な装飾文字を除去し、解析可能な純粋テキストを出力するユーティリティ |
 | cleanup_backups.py | 保持数N（デフォルト5）を超える古いバックアップを削除し、削除名を "Deleted: <filename>" で出力する. |
 | cleanup_logs.py | 役割: 指定日数より古い自己診断ログ（logs/ 直下の .log）を自動削除するスクリプト |
 | cleanup_temp.py | 指定されたパターンにマッチする一時ファイルを削除するヘルパー |
@@ -730,10 +747,5 @@ features:
 | gate_summary.py | 門番直近判定結果の簡易サマリー表示ツール: 最新ログから合格数・不合格数・失敗理由の概要をまとめて表示する CLI |
 | gate_threshold.py | しきい値合否判定モジュール: passed/total の合格率をしきい値と比較して PASS/FAIL を返す |
 | gate_timeout.py | 門番が検証コマンドを制限時間内で安全に実行・強制終了するタイムアウトラッパーモジュール（スレッド版 run_with_timeout も提供） |
-| gatekeeper_logic.py | 役割: 一括テスト実行スクリプトの出力JSONを受け取り、全必須テストの合否を判定する自動門番ロジック |
-| gen_test_data.py | ランダムな関係値データを JSON 形式で生成するテスト用スクリプト |
-| generate_agents.py | 役割: 3件のサンプルエージェント（id, name, x, y）を含むJSON配列を agents.json に書き出す生成スクリプト |
-| generate_backup_name.py | 役割: ベースファイル名を受け取り、タイムスタンプ付きの一意なバックアップファイル名を返す |
-| generate_dummy_agents.py | 3人分の簡易residentダミーデータをagents_dummy.jsonに生成するスクリプト |
 
-先頭に説明の無いファイルが 165 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 164 件あります（役割が分からないもの）。

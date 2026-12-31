@@ -379,6 +379,27 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 12/31 09:32：EFFICIENCY_LOG.md の「直したことの効果」の表で、判定が「途中」「未」のまま 3 日たった行が 13 件残っていたのに検知していなかった。
+    # 直した日時から 48 時間（端末に入るまでの待ち＋24 時間）たっても判定の無い行を数える。
+    try:
+        el = open(os.path.join(ROOT, "docs/autonomy/EFFICIENCY_LOG.md"), encoding="utf-8").read()
+        sec = el.split("## 直したことの効果", 1)[1] if "## 直したことの効果" in el else ""
+        stale = []
+        for line in sec.split("\n"):
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if not line.startswith("|") or line.startswith("|---") or len(c) < 7 or c[0] == "直した日時":
+                continue
+            j = c[-1]
+            if j and not j.startswith("途中") and not j.startswith("未"):
+                continue
+            t = md(c[0], now)
+            if t and (now - t).total_seconds() >= 48 * 3600:
+                stale.append((c[0], c[2]))
+        m["effect_stale"] = len(stale)
+        detail["effect_stale_why"] = "・".join(f"{d}「{n[:24]}」" for d, n in stale[:6])
+    except Exception:
+        pass
+
     # 12/31 06:50：知識を渡した作業の初回合格が、渡さない対照群より低い（3 日 45.8% 対 50.7%）のを検知していなかった（記録は前からあった）。
     mem = (((latest.get("evaluation") or {}).get("windows") or {}).get("3d") or {}).get("memory") or {}
     w, c = mem.get("firstPassWithMemory") or {}, mem.get("firstPassControl") or {}
