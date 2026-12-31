@@ -118,7 +118,7 @@ class ModelAssignmentTest {
         assertEquals("weak", (ModelAssignment.choose(listOf(strongBusyProvider, weakIdleProvider), hard = false) as ModelAssignment.Choice.Pick).c.model)
     }
 
-    @Test fun `成功 1 件のトークンが全体の 1.3 倍以上のモデルを後回しにする`() {
+    @Test fun `成功 1 件のトークンが全体より 3 割以上多いモデルを後回しにする`() {
         val runs = List(10) { Triple("light", 100L, true) } + List(5) { Triple("heavy", 500L, true) } + List(5) { Triple("few", 9999L, false) }.take(3)
         // 全体：(1000+2500+29997)/15 ≈ 2233。heavy は 500/件 で軽い、few は 3 件で下限未満。
         assertEquals(emptySet<String>(), ModelAssignment.tokenHeavy(runs))
