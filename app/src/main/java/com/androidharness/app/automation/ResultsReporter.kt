@@ -200,9 +200,10 @@ class ResultsReporter(
                 mark("evaluation")
                 // 12/31 16:45 利用者「処理落ちしてる？」：評価の集計は 1 回 平均 170〜194 秒・最長 1,127 秒で、書き戻し（3〜5 分ごと）のたびに作っていた。
                 // 15 分に 1 回だけ作り直し、その間は前の集計を出す。
-                val ev = evalCache?.takeIf { System.currentTimeMillis() - it.first < 15 * 60_000L }?.second
-                    ?: runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }.getOrNull()?.also { evalCache = System.currentTimeMillis() to it }
-                ev?.let { put("evaluation", it) }
+                val cached = evalCache?.takeIf { System.currentTimeMillis() - it.first < 15 * 60_000L }?.second
+                if (cached != null) put("evaluation", cached)
+                else runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }
+                    .onSuccess { evalCache = System.currentTimeMillis() to it; put("evaluation", it) }
                     .onFailure { put("evaluationError", kotlinx.serialization.json.JsonPrimitive(it.message.orEmpty().take(200))) }
                 mark("discovery")
                 put("discovery", buildJsonArray { com.androidharness.app.automation.Discovery(app).log().forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
