@@ -41,7 +41,14 @@ object RunSteps {
     data class Step(val id: String, val tool: String, val argsJson: String, val needs: List<String>, val expect: String?)
     enum class Status { OK, FAIL, SKIP }
 
-    const val NOTE = "\n\nWhen you already know several steps, put them in one run_steps call; the harness runs them and returns only the results.\n"
+    /** 12/31 23:00〜01/01 02:20 の実行フローの組 41 件で run_steps が 1 回も使われなかった（runStepsCall 0）ので、使う場面と形を具体的に書く。 */
+    const val NOTE = "\n\n## run_steps\n" +
+        "Whenever your next actions do not depend on reading each other's output (read several files, edit then build, run tests), " +
+        "send them as ONE run_steps call instead of separate tool calls. Each step: id, tool, args (the same JSON you would pass to that tool), " +
+        "optional needs (ids it waits for; omitted = previous step) and expect (text the output must contain). " +
+        "Example: {\"steps\":[{\"id\":\"a\",\"tool\":\"read_file\",\"args\":\"{\\\"path\\\":\\\"src/A.kt\\\"}\",\"needs\":[]}," +
+        "{\"id\":\"b\",\"tool\":\"read_file\",\"args\":\"{\\\"path\\\":\\\"src/B.kt\\\"}\",\"needs\":[]}]}. " +
+        "You get one line per step; failed steps show the key error lines and dependent steps are skipped.\n"
 
     class RunStepsTool : Tool {
         override val name = NAME

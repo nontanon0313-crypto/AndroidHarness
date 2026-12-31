@@ -221,8 +221,9 @@ class CiBuildResultTool(
         if (lastProgress.isNotEmpty()) com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha を取った（$lastProgress）")
         // 12/19：確認なしの自動インストール。安全の仕組みに関わる変更が含まれるとき・差分を確かめられないときは従来どおり。
         val changed = cmp?.first
-        val silent = com.androidharness.app.automation.SilentInstaller.supported() && changed != null &&
-            !com.androidharness.app.automation.SilentInstaller.touchesSafety(changed)
+        // 01/01 利用者「そもそも更新の際何もチェックするものがないから自動で良い。どうしてもチェックしなければならないものではなかった」：
+        // 安全の仕組みに関わる変更・差分を確かめられない版も、確認なしで入れる（SAFETY_PATHS は自分の直しの提案を拒む決まりにだけ使う）。
+        val silent = com.androidharness.app.automation.SilentInstaller.supported()
         if (silent) {
             runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(INSTALL_NOTIFICATION_ID) }
             // 補助アプリを先に、本体を最後に（本体が入るとこのアプリは終了するため）。
@@ -233,7 +234,7 @@ class CiBuildResultTool(
             if (com.androidharness.app.automation.SilentInstaller.install(context, apk, "本体 $sha")) return@withContext sha
         } else {
             com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha は確認が必要：" +
-                (if (changed == null) "差分を確かめられない" else if (!com.androidharness.app.automation.SilentInstaller.supported()) "Android 11 以前" else "安全の仕組みに関わる変更を含む"))
+                "Android 11 以前")
         }
         offerInstall(apk)
         sha

@@ -49,8 +49,8 @@ object SilentInstaller {
         context.getSharedPreferences("silent_install", Context.MODE_PRIVATE).getString("log", "").orEmpty().split('\n').filter { it.isNotBlank() }
 
     /**
-     * 安全の仕組みに関わる変更は、確認なしにしない（12/19 の約束）。入っている版から新しい版までに
-     * 変わったファイルにこれらが含まれていれば、従来どおり利用者のインストールを待つ。
+     * 安全の仕組みに関わるファイル。自分の直しの提案（SelfPatchRules）がこれに触れたら拒む。
+     * 01/01 利用者の指示で、更新のインストールの確認には使わない（版が新しければ確認なしで入れる）。
      */
     val SAFETY_PATHS = listOf(
         "executor/",                                   // 実行用・確認用アプリ（ネットワーク遮断・分離）
@@ -72,8 +72,25 @@ class SilentInstallReceiver : BroadcastReceiver() {
         when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_SUCCESS -> SilentInstaller.note(context, "$label を確認なしでインストールした")
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                // 条件を満たさず、Android が確認を求めた。確認画面は勝手に開かず、従来の通知とアプリ起動時の案内に任せる。
-                SilentInstaller.note(context, "$label は確認が必要（初回など）。通知から入れてもらう")
+                // Android が確認を求めた（そのアプリを前に入れたのがこのアプリでない＝ファイルの画面などから入れた）。
+                // 01/01 利用者「何回も通知出るせいで更新拒否してしまった。自動で更新してくれよ」：アプリごとに 1 つだけの通知に
+                // Android の確認画面をつなぐ（同じアプリの通知は置き換え、積み重ねない）。ここから 1 回入れれば、以後このアプリが
+                // 入れたアプリになり、確認なしで入る。
+                SilentInstaller.note(context, "$label は Android の確認が必要（前に別のアプリから入れたため）。1 回だけ通知から入れれば以後は自動")
+                runCatching {
+                    @Suppress("DEPRECATION")
+                    val confirm = (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                        else intent.getParcelableExtra(Intent.EXTRA_INTENT)) ?: return@runCatching
+                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    val pi = PendingIntent.getActivity(context, label.hashCode(), confirm,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    val nm = context.getSystemService(android.app.NotificationManager::class.java)
+                    nm.notify(9300 + Math.floorMod(label.hashCode(), 100), android.app.Notification.Builder(context, com.androidharness.app.AgentService.RESULTS_CHANNEL_ID)
+                        .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                        .setContentTitle("$label の更新（初回だけ確認）")
+                        .setContentText("1 回入れると、次からは確認なしで自動で入ります")
+                        .setContentIntent(pi).setAutoCancel(true).setOnlyAlertOnce(true).build())
+                }
             }
             else -> SilentInstaller.note(context, "$label のインストール失敗（$status）: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty().take(120)}")
         }

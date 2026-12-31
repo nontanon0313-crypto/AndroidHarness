@@ -1976,7 +1976,7 @@ class AgentEngine(
         val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
-        ).let { all -> if (LeanMode.isLean(config.id, config.model)) all.filter { it.name in LeanMode.CORE_TOOLS ||
+        ).let { all -> if (LeanMode.isLean(config.id, config.model)) all.filter { it.name in LeanMode.CORE_TOOLS || it.name == RunSteps.NAME ||
                 // 段階 2-1c-1：目的が「[自分の直し]」で始まる作業にだけ、自分の直しを出す道具を渡す（全作業の説明のトークンは増やさない）。
                 (it.name == com.androidharness.app.automation.SelfPatchTool.NAME && com.androidharness.app.automation.SelfPatchTool.offered(systemPrompt)) } else all }
             // 12/19：自動で動く作業（利用者の見ていないタスク）では質問の道具を渡さない。止まって再開するたびに同じ質問の
@@ -2014,7 +2014,8 @@ class AgentEngine(
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
         if (planner) requestSystemPrompt += RoleSplit.PLANNER_NOTE
-        if (tools.any { it.name == RunSteps.NAME }) requestSystemPrompt += RunSteps.NOTE
+        if (tools.any { it.name == RunSteps.NAME }) { requestSystemPrompt += RunSteps.NOTE; com.androidharness.app.automation.FeatureUsage.hit("runStepsOffered") }
+        else if (flowArm) com.androidharness.app.automation.FeatureUsage.hit("runStepsNotOffered")
         return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
     }
 
