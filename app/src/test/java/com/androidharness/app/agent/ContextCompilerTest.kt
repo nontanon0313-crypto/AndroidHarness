@@ -25,9 +25,12 @@ class ContextCompilerTest {
     }
 
     @Test fun olderReadOfSameFileIsDropped() {
-        val h = listOf(ChatMessage(Role.USER, "x")) + round(1, "a.py", "old") + (2..5).flatMap { round(it, "b$it.py", "y") } + round(6, "a.py", "new")
+        val h = listOf(ChatMessage(Role.USER, "x")) + round(1, "a.py", "old ".repeat(100)) + (2..5).flatMap { round(it, "b$it.py", "y") } + round(6, "a.py", "new")
         val r = ContextCompiler.compile(h, keepRounds = 3)
         assertTrue(r.messages[2].text.startsWith("（同じ呼び出しを後でもう一度"))
+        // 省略の文より短い古い結果は、置き換えると長くなるので残す。
+        val s = listOf(ChatMessage(Role.USER, "x")) + round(1, "a.py", "old") + (2..5).flatMap { round(it, "b$it.py", "y") } + round(6, "a.py", "new")
+        assertEquals("old", ContextCompiler.compile(s, keepRounds = 3).messages[2].text)
     }
 
     @Test fun pairsStayIntact() {
