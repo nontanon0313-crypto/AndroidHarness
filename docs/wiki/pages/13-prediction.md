@@ -8,6 +8,7 @@ docs: [docs/autonomy/PREDICTION_DESIGN.md, docs/autonomy/NEXT_PLAN_PREDICTION.md
 related: [memory, evaluation]
 taskMatch: [予測, リスク]
 features:
+  - 評価の集計に、送る履歴を縮めた作業（ContextCompiler の組）と縮めない作業の初回合格・成功 1 件のトークンを分けて出す（firstPassCompiled・firstPassUncompiled・tokensPerOkCompiled・tokensPerOkUncompiled。入れた版以降の経験だけ） | 実装済み | 12/31 E-2b Evaluation。端末確認待ち
   - 確認の不合格の種類を数えるとき、前の不合格のため頼まなかったコマンド（SKIPPED_COMMAND）は落ちた理由に数えない（Evaluation）| 実装済み | 12/31 2620cfc。端末確認待ち
   - 作業の前に成功・初回合格の確率と、トークン・時間の範囲を予測し保存 | 検証済み | predictions（書き換え不可）
   - 4 種類のリスク（検証の不合格・返答の繰り返し・文脈の上限・禁止操作）を確率で予測 | 実装済み | 12/22 追加。答え合わせのデータ待ち
