@@ -66,6 +66,7 @@ class ExecutorService : Service() {
                 }
                 WHAT_INSTALL_ENV -> installEnv(msg.data, reply)
                 WHAT_FS -> fs(msg.data, reply)
+                WHAT_ENV_HASH -> envHash(reply)
                 else -> { reply.putInt(KEY_EXIT, -1); reply.putString(KEY_STDERR, "unknown request") }
             }
         }.onFailure {
@@ -290,6 +291,46 @@ class ExecutorService : Service() {
         reply.putString(KEY_STDOUT, "installed files=$files")
     }
 
+    /**
+     * 12/31 利用者「定期点検をさせているのに…作業してるフリしてあまり問題解決してない」：確認用アプリは前の確認のコードが道具一式を
+     * 書き換えた恐れがあるので毎回展開し直していた（1 回 数分・確認の列 16.7 件待ち）。展開し直す代わりに、道具一式の全ファイルの
+     * 中身（シンボリックリンクは指し先）とシムと環境の印を、このアプリのコードで計算して返す。判定側は展開した直後（確認のコマンドが
+     * まだ動いていない時）の印を覚え、同じなら展開を省く。違えば展開し直す。一時置き場（tmp・home）は確認のたびに空にして印に入れない。
+     */
+    private fun envHash(reply: Bundle) {
+        val root = prefix()
+        if (!File(root, "bin/bash").isFile) { reply.putInt(KEY_EXIT, -1); reply.putString(KEY_STDERR, "no environment"); return }
+        listOf("tmp", "home").forEach { d -> File(root, d).let { it.deleteRecursively(); it.mkdirs() } }
+        val md = MessageDigest.getInstance("SHA-256")
+        val buf = ByteArray(256 * 1024)
+        var files = 0
+        fun walk(dir: File, rel: String) {
+            val kids = dir.listFiles()?.sortedBy { it.name } ?: return
+            for (f in kids) {
+                val r = if (rel.isEmpty()) f.name else "$rel/${f.name}"
+                if (rel.isEmpty() && (f.name == "tmp" || f.name == "home")) continue
+                val link = runCatching { Os.readlink(f.absolutePath) }.getOrNull()
+                md.update(r.toByteArray()); md.update(0)
+                when {
+                    link != null -> { md.update("L".toByteArray()); md.update(link.toByteArray()) }
+                    f.isDirectory -> { md.update("D".toByteArray()); walk(f, r) }
+                    else -> {
+                        md.update("F".toByteArray())
+                        runCatching { md.update(Integer.toOctalString(Os.stat(f.absolutePath).st_mode and 0x1FF).toByteArray()) }
+                        f.inputStream().use { ins -> while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+                        files++
+                    }
+                }
+                md.update(0)
+            }
+        }
+        walk(root, "")
+        listOf(shimFile(), envFile(), File(stateDir(), "tag")).forEach { f -> md.update(f.name.toByteArray()); if (f.isFile) md.update(f.readBytes()) }
+        reply.putInt(KEY_EXIT, 0)
+        reply.putString(KEY_STDOUT, md.digest().joinToString("") { "%02x".format(it) })
+        reply.putString(KEY_STDERR, "files=$files")
+    }
+
     private fun readUri(uri: String?): String =
         if (uri.isNullOrEmpty()) "" else contentResolver.openInputStream(Uri.parse(uri))!!.use { it.readBytes().toString(Charsets.UTF_8) }
 
@@ -309,11 +350,13 @@ class ExecutorService : Service() {
     }
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2
         const val WHAT_INSTALL_ENV = 3
         const val WHAT_FS = 4
+        /** 12/31：道具一式の中身の印（このアプリのコードが読んで計算する。シェルは使わない）。 */
+        const val WHAT_ENV_HASH = 5
         const val KEY_CWD = "cwd"
         const val KEY_OP = "op"
         const val KEY_PATH = "path"

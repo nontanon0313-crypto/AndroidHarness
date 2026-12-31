@@ -48,8 +48,12 @@ class ExecutorVerifier(
                 return@withContext VerificationCommandRun(false,
                     "確認用アプリ（AH Verifier）が入っていないため、確認コマンドを実行できません。利用者にインストールを依頼してください。")
             }
-            val env = envSync.ensure(force = true)
+            val t0 = System.currentTimeMillis()
+            // 12/31：中身の印が展開した直後と同じなら展開し直さない（ExecutorEnvSync.ensureIntact）。
+            val env = envSync.ensureIntact()
+            com.androidharness.app.automation.FeatureUsage.time(if (env.contains("展開し直さず")) "verifyEnvSkip" else "verifyEnvTime", System.currentTimeMillis() - t0)
             if (!env.startsWith("ENV OK")) return@withContext VerificationCommandRun(false, "確認用アプリの準備に失敗しました: $env")
+            val t1 = System.currentTimeMillis()
             val skipped = mutableListOf<String>()
             val copied = try {
                 // 前の写しを消してから写す（前の確認の残りを使わせない）。
@@ -68,8 +72,11 @@ class ExecutorVerifier(
             } catch (e: Exception) {
                 return@withContext VerificationCommandRun(false, "作業場所の写しに失敗しました: ${e.message}")
             }
+            val t2 = System.currentTimeMillis()
+            com.androidharness.app.automation.FeatureUsage.time("verifyCopyTime", t2 - t1)
             val r = verifier.run(command, timeoutSec, "verify/w")
                 ?: return@withContext VerificationCommandRun(false, "確認用アプリが応答しませんでした。")
+            com.androidharness.app.automation.FeatureUsage.time("verifyRunTime", System.currentTimeMillis() - t2)
             val out = buildString {
                 append("[確認用アプリで、作業場所の写し（${copied} ファイル）に対して実行]\n")
                 if (skipped.isNotEmpty()) append("（32MB を超える・通常のファイルでない・一時のため写さなかったもの: ${skipped.sortedByDescending { it.endsWith("（別のリポジトリ）") }.take(5).joinToString()}）\n")

@@ -39,6 +39,9 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
         }, timeoutSec * 1000L + 15_000L)
 
     /** 判定側が確かめた道具一式を渡して展開させる。展開には数分かかることがある。 */
+    /** 道具一式の中身の印（実行用・確認用アプリのコードが計算する）。古い版のアプリは exit -1（unknown request）。 */
+    suspend fun envHash(): Result? = call(WHAT_ENV_HASH, Bundle(), 180_000L)
+
     suspend fun installEnv(tag: String, sha256: String, tarUri: String, shimsUri: String, envUri: String, relocateFrom: List<String>, force: Boolean = false): Result? =
         call(WHAT_INSTALL_ENV, Bundle().apply {
             putBoolean(KEY_FORCE, force)
@@ -117,6 +120,7 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
         const val WHAT_INFO = 2
         const val WHAT_INSTALL_ENV = 3
         const val WHAT_FS = 4
+        const val WHAT_ENV_HASH = 5
         const val KEY_COMMAND = "command"
         const val KEY_TIMEOUT = "timeout"
         const val KEY_CWD = "cwd"

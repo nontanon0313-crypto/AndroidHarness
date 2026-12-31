@@ -61,6 +61,27 @@ class ExecutorEnvSync(
         return ensure()
     }
 
+    /** 展開した直後に確認用アプリが計算した道具一式の印（判定側だけが持つ。AI は判定側に届かない）。版の印ごと。 */
+    @Volatile private var trusted: Pair<String, String>? = null
+
+    /**
+     * 確認用：道具一式が展開した直後のままなら展開を省く。中身の印を確認用アプリのコードに計算させ、展開した直後に覚えた印と比べ、
+     * 違えば（前の確認のコードが書き換えた）展開し直して印を覚え直す。古い確認用アプリ（印を計算できない）は毎回展開し直す。
+     */
+    suspend fun ensureIntact(): String {
+        val tag = runCatching { env.deployedTag() }.getOrNull()
+        val t = trusted
+        if (tag != null && t != null && t.first == tag) {
+            val h = client.envHash()
+            if (h != null && h.exit == 0 && h.stdout.trim() == t.second) return "ENV OK（展開し直さず・中身の印が同じ）"
+        }
+        val r = ensure(force = true)
+        if (!r.startsWith("ENV OK") || tag == null) return r
+        val h = client.envHash()
+        trusted = if (h != null && h.exit == 0 && h.stdout.trim().length == 64) tag to h.stdout.trim() else null
+        return r
+    }
+
     /** 実行用アプリの道具一式が判定側と同じ印になっているようにする。結果を 1 行で返す。 */
     suspend fun ensure(force: Boolean = false): String = lock.withLock {
         withContext(Dispatchers.IO) {
