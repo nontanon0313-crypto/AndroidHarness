@@ -691,7 +691,17 @@ def metrics(latest, items, causes, now):
 
     # 12/31 16:32：14:47 から合格が 153 のまま 1 時間 40 分止まったのに、確認の不合格が「作業の誤りでない待ち」扱いで
     # 失敗・中断に出ず、どの規則にも掛からなかった。今日の合格数が最後に増えた時刻からの分を、書き戻しの履歴で測る。
+    # 01/01 01:32：日付が変わった後も efficiency の先頭が前の日の行のままで、前の日の合格が「増えていない」と誤検知した。
+    # 書き戻した時刻の日の daily（実行の完了数）を使い、無いときだけ efficiency の先頭を使う。
     def done_of(d):
+        try:
+            day = dt.datetime.fromisoformat(d["generatedAt"]).astimezone(JST).strftime("%Y-%m-%d")
+        except (KeyError, ValueError, TypeError):
+            day = None
+        for x in d.get("daily") or []:
+            if day and x.get("day") == day:
+                n = ((x.get("byStatus") or {}).get("completed") or {}).get("runs", 0)
+                return (day, n, max(n, x.get("runs", 0)))
         e = (d.get("efficiency") or [""])[0] if isinstance(d.get("efficiency"), list) else ""
         mm = re.search(r"^(\d+/\d+) 完了 (\d+)/(\d+)", e or "")
         return (mm.group(1), int(mm.group(2)), int(mm.group(3))) if mm else None

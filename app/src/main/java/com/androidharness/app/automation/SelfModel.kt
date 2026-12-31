@@ -108,8 +108,16 @@ class ExperienceRecorder(private val dao: HarnessDao) {
                 argsById[id] = o.toString() }
             if (arr == null) idRe.findAll(m.toolCallsJson).forEach { argsById[it.groupValues[1]] = m.toolCallsJson }
         }
-        msgs.any { m -> m.role.equals("tool", true) && m.toolCallId != null &&
-            checks.any { (key, text) -> argsById[m.toolCallId]?.contains(key) == true && text !in m.text } }
+        // 01/01 01:32 定期点検：問題集（bench）は試験が先に渡されるので、書く前に試験を走らせて不合格を見るのが普通で、
+        // 渡された作業の bench の初回合格が 4%（12/31・64 件）と、問題集自身の数え（最初の確認で合格 48/64）と食い違った。
+        // ファイルを書く道具（write_file・edit_file・apply_patch）を最初に呼んだ後の不合格だけを「途中で直した」と数える。
+        val writeRe = Regex("\"name\"\\s*:\\s*\"(write_file|edit_file|apply_patch)\"")
+        var edited = false
+        msgs.any { m ->
+            if (m.role.equals("assistant", true) && writeRe.containsMatchIn(m.toolCallsJson)) edited = true
+            edited && m.role.equals("tool", true) && m.toolCallId != null &&
+                checks.any { (key, text) -> argsById[m.toolCallId]?.contains(key) == true && text !in m.text }
+        }
     }.getOrDefault(false)
 
     private suspend fun rootOf(t: WorkTaskEntity): WorkTaskEntity? {
