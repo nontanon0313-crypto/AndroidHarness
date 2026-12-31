@@ -78,6 +78,16 @@ class Housekeeping(private val app: HarnessApp) {
             c.workTimeline.setWorkTaskRetryAfter(t.id, now)
             note("「${t.title.take(40)}」：使用量の上限の判断待ちをやめ、自動で続ける")
         }
+        // 01/01 利用者「そんな確認通知は来ていない。Gitの操作は指示した通りのエージェントのみが有効である。ほかも同様」：
+        // 自動の作業が出した判断待ち（git の操作・指定の確認コマンド・時刻の門番）は、利用者に届いておらず、答えは既に決まりにある。
+        // 判断待ちのまま止めず、決まりのとおりに進めさせる（git は判定側の git_* だけが行う・確認と門番は決まりのまま）。
+        for (t in tasks.filter { com.androidharness.app.agent.UserDecisionGate.isWaiting(it) && it.phase != null }) {
+            c.workTimeline.setWorkTaskInterruptionReason(t.id, com.androidharness.app.agent.UserDecisionGate.resumedReason(t.interruptionReason,
+                "答えは決まりにあります。git の操作は判定側の git_* の道具だけが行い、実行用の作業場所では使えません。確認のコマンドと時刻の門番は決まりのとおりです。決まりの範囲で進め、決まりで進められないときは、試したことと理由を書いて終えてください。"))
+            c.workTimeline.setWorkTaskRetryAfter(t.id, now)
+            com.androidharness.app.automation.FeatureUsage.hit("userWaitRuleResumed")
+            note("「${t.title.take(40)}」：判断待ちの答えは決まりにあるので、決まりのとおり続ける")
+        }
         // 12/22：前の版の「6 時間後に自動で続けます」で待っている作業は、新しい決まり（30 分後に別のモデル）に縮める。
         for (t in tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_PAUSED && (it.retryAfter ?: 0L) > now + 30 * 60_000L &&
                 it.retryAfter != Long.MAX_VALUE && it.interruptionReason.orEmpty().contains("6 時間後に自動で続けます") }) {

@@ -321,6 +321,8 @@ object Evaluation {
                     // 01/01 利用者「課題がいつも『コマンドが失敗し繰り返し実行している』になっている」：12/31 の 1 番目「その他」65 回は
                     // 確認用アプリへ渡す道具一式の写しが壊れていた（ENV NG・作業のせいでない）。作業の不合格に混ぜない。
                     "確認用アプリの準備に失敗" in p || "env ng" in l -> "確認用アプリの準備の失敗（作業のせいでない）"
+                    "作業場所の写しに失敗" in p -> "確認用アプリへの写しの失敗（作業のせいでない）"
+                    "確認用アプリが応答しません" in p -> "確認用アプリが応答しない（作業のせいでない）"
                     "ファイルがありません" in p -> "作るはずのファイルが無い（別の場所・別の名前に作った）"
                     "出力に「" in p && "含みません" in p -> "コマンドは動いたが、期待した出力が出ない"
                     "含みません" in p -> "ファイルの中身に期待した文字が無い"
@@ -351,12 +353,18 @@ object Evaluation {
             parts.groupBy(::kind).entries.sortedByDescending { it.value.size }.take(10).forEach { (k, v) ->
                 val at = v.distinct().flatMap { whenOf[it].orEmpty() }
                 add(buildJsonObject { put("kind", k); put("count", v.size)
+                    // 01/01：確認用アプリ側の失敗（作業のせいでない）と、本来のテストの不合格を分ける。
+                    put("group", if ("作業のせいでない" in k) "確認の基盤" else "本来のテスト")
                     // 12/28 10:32：最後に起きた時刻と、直近 3 時間の回数（対策が入った後に減ったかを見る。記録だけ）。
                     at.maxOrNull()?.let { put("last", lastTime(it)) }
                     put("last3h", at.count { it >= now - 3 * 3_600_000L })
                     put("examples", buildJsonArray { v.map { example(it) }.distinct().take(3).forEach { add(JsonPrimitive(it)) } }) })
             }
         })
+        // 01/01 利用者「途中のコマンド失敗として、本来のテスト不合格と別に記録すれば良い」：作業の途中で自分で走らせた確認と同じ
+        // コマンドの失敗（初回合格には数えない）と、確認用アプリ側の失敗があった作業の数。
+        put("midRunCheckFailTasks", metric(ex.count { it.errorClasses.orEmpty().contains("MIDRUN_CHECK_FAIL") }, ex.size, "実測", "件"))
+        put("verifyInfraTasks", metric(ex.count { it.errorClasses.orEmpty().contains("VERIFY_INFRA") }, ex.size, "実測", "件"))
     }
 
     private fun productivity(i: Input, ex: List<ExperienceEntity>, oc: List<OutcomeEventEntity>, us: List<UsageEventEntity>,

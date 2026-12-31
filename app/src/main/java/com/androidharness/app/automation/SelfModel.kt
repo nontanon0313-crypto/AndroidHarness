@@ -30,10 +30,14 @@ class ExperienceRecorder(private val dao: HarnessDao) {
                 runCatching { dao.setRetrievalOutcome(t.id, e.outcome) }
             }
         }
-        // 12/19：途中で確認の NG を出していた経験は「初回合格」から外す（アプリの起動ごとに 1 回、最近 200 件を見直す）。
-        if (!recheckedThisProcess) for (e in dao.recentExperiences(200).filter { it.verifyPassedFirst && it.outcome == "SUCCESS" }) {
-            val t = dao.getWorkTask(e.taskId) ?: continue
-            if (failedCheckDuringRun(t)) dao.setExperienceFirstPass(e.id, false)
+        // 01/01 利用者「作業中に不合格にしてるなら、作業用のコマンド失敗と本来のテストの失敗を区別しないといけないのでは。
+        // 『その他』ではなく途中のコマンド失敗として、本来のテスト不合格と別に記録すれば良い」：初回合格は、終わりの確認（確認用アプリ）が
+        // 1 回目で通ったかだけで決める。作業の途中で自分で走らせたコマンド・試験の失敗（MIDRUN_CHECK_FAIL）と、確認用アプリの準備の失敗
+        // （VERIFY_INFRA・作業のせいでない）は別に記録し、初回合格には混ぜない。前の決まり（12/19 T31A）で外した最近 200 件も決め直す。
+        if (!recheckedThisProcess) for (e in dao.recentExperiences(200).filter { it.outcome == "SUCCESS" }) {
+            val errors = runCatching { dao.getErrorRecordsByTask(e.taskId) }.getOrDefault(emptyList())
+            val first = officialFirstPass(errors)
+            if (first != e.verifyPassedFirst) dao.setExperienceFirstPass(e.id, first)
         }
         recheckedThisProcess = true
         // 既に FAIL として記録したもののうち、モデルの上限・誤りで止まったものは INFRA に直す（12/18）。
@@ -72,13 +76,30 @@ class ExperienceRecorder(private val dao: HarnessDao) {
                 isInfraFailure(errors.map { it.message }) -> "INFRA"
                 else -> "FAIL"
             },
-            verifyPassedFirst = errors.none { it.errorClass == "VERIFICATION_FAILED" } && !failedCheckDuringRun(t),
-            errorClasses = errors.map { it.errorClass }.distinct().joinToString(",").ifEmpty { null },
+            verifyPassedFirst = officialFirstPass(errors),
+            errorClasses = (errors.map { it.errorClass }.distinct() +
+                listOfNotNull(MIDRUN_CHECK_FAIL.takeIf { failedCheckDuringRun(t) },
+                    VERIFY_INFRA.takeIf { errors.any { it.errorClass == "VERIFICATION_FAILED" && verifyInfraOnly(it.message) } }))
+                .joinToString(",").ifEmpty { null },
             toolsUsed = tools.entries.sortedByDescending { it.value }.joinToString(",") { "${it.key}=${it.value}" }.ifEmpty { null },
             knowledgeUsed = KnowledgeBase.usedBy(t.id).joinToString(",").ifEmpty { null },
             createdAt = System.currentTimeMillis(),
         )
     }
+
+    private val MIDRUN_CHECK_FAIL = "MIDRUN_CHECK_FAIL"
+    private val VERIFY_INFRA = "VERIFY_INFRA"
+    private val infraRe = Regex("確認用アプリの準備に失敗|作業場所の写しに失敗|確認用アプリが応答しません|ENV NG")
+
+    /** 終わりの確認の不合格がすべて確認用アプリ側の失敗（作業のせいでない）か。 */
+    fun verifyInfraOnly(message: String): Boolean {
+        val parts = Regex("不合格: (.*?)(?= / 合格:| / 不合格:|$)", RegexOption.DOT_MATCHES_ALL).findAll(message).map { it.groupValues[1] }.toList()
+        return parts.isNotEmpty() && parts.all { infraRe.containsMatchIn(it) }
+    }
+
+    /** 初回合格：終わりの確認の不合格（作業のせいでないものを除く）が 1 度も無い。 */
+    fun officialFirstPass(errors: List<com.androidharness.app.data.db.ErrorRecordEntity>): Boolean =
+        errors.none { it.errorClass == "VERIFICATION_FAILED" && !verifyInfraOnly(it.message) }
 
     /**
      * 作業の途中で、確認と同じコマンドを自分で走らせて不合格の出力を得ていたか（12/19：最後の確認だけ見ると、
