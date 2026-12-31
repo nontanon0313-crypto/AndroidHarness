@@ -616,20 +616,13 @@ class AgentEngine(
             // rate_limit_cleared を記録するため、未解除の hit を取得して保持する。
             // 同一 provider/model の制限枠にのみ該当し、別制限枠の成功では解除しない。
             if (iterations == 0) {
-                runCatching {
-                    val keyId = workTimelineRepository.apiKeyFingerprint(apiKey)
-                    // まず現在の制限枠の未解除 hit を探す。
-                    val uncleared = workTimelineRepository.getUnclearedRateLimitHit(config.name, config.model, keyId)
-                        // 見つからなければ Provider/Model を切り替え後でも元の制限枠を解除できるよう、
-                        // バケットを問わず最も古い未解除 hit を引き継ぐ。
-                        ?: workTimelineRepository.getAnyUnclearedRateLimitHit()
-                    if (uncleared != null) {
-                        pendingRateLimitHitAtResume = uncleared
-                        // 再開元で 429 を記録した制限枠を保持する。
-                        pendingRateLimitProvider = config.name
-                        pendingRateLimitModel = config.model
-                        pendingRateLimitKeyId = keyId
-                    }
+                // 12/31 CI：runAgentLoopBody が JVM の 1 メソッドの上限を超えたので、中身は unclearedRateLimitHit に置く。
+                unclearedRateLimitHit(config.name, config.model, apiKey)?.let { (uncleared, keyId) ->
+                    pendingRateLimitHitAtResume = uncleared
+                    // 再開元で 429 を記録した制限枠を保持する。
+                    pendingRateLimitProvider = config.name
+                    pendingRateLimitModel = config.model
+                    pendingRateLimitKeyId = keyId
                 }
             }
             if (maxIterations > 0 && iterations++ >= maxIterations) {
@@ -1899,6 +1892,15 @@ class AgentEngine(
         .let { if (settings.storageAccessCards) it else it.without(setOf(com.androidharness.app.tools.StorageAccessTool.NAME)) }
 
     private val BACKGROUND_DENIED = setOf("ask_user", "request_user_decision")
+
+    /** 前回の実行で 429 が残ったまま終わった制限枠の、未解除の記録（今の制限枠、無ければ最も古いもの）と鍵の指紋。 */
+    private suspend fun unclearedRateLimitHit(provider: String, model: String, apiKey: String): Pair<com.androidharness.app.data.db.WorkEventEntity, String?>? = runCatching {
+        val keyId = workTimelineRepository.apiKeyFingerprint(apiKey)
+        // まず現在の制限枠の未解除 hit を探す。見つからなければ Provider/Model を切り替え後でも元の制限枠を解除できるよう、
+        // バケットを問わず最も古い未解除 hit を引き継ぐ。
+        (workTimelineRepository.getUnclearedRateLimitHit(provider, model, keyId)
+            ?: workTimelineRepository.getAnyUnclearedRateLimitHit())?.let { it to keyId }
+    }.getOrNull()
 
     /** 送る履歴を縮める組の比べに使う作業の id（会話は null）。 */
     private suspend fun contextTaskId(isChat: Boolean, sessionId: String): String? = if (isChat) null else runCatching {
