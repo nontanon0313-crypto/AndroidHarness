@@ -2875,7 +2875,8 @@ class AgentEngine(
                 taskReadsDone.getOrPut(readsKey) { java.util.concurrent.ConcurrentHashMap.newKeySet() }.add(it)
             }
         }
-        return if (result.ok) CalcUsage.hintFor(taskId, testUsageCommand)?.let { result.copy(output = result.output + it) } ?: result else result
+        // 01/01 14:25：calc を片付けたので、計算の案内（CalcUsage.hintFor）は足さない。
+        return result
     }
 
     private fun toolCallSignature(call: ToolCallData): String {

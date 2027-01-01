@@ -561,8 +561,8 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.automation.LoopStatusTool(appContext, taskInbox, resultsReporter),
             // 段階 2-1b-3：作業から自分の直しを提案として出す（決まりは判定側が当てる）。
             com.androidharness.app.automation.SelfPatchTool(appContext, resultsReporter),
-            // フェーズ 8 子 3：計算の道具（安全の仕組みのファイルに触れず追加の道具として渡す。12/31）。
-            com.androidharness.app.automation.CalcTool(),
+            // フェーズ 8 子 3 の計算の道具（CalcTool）は 01/01 14:25 に片付けた：見せた 6,985 回で使われたのは 1 回、案内 51 回でも 1 回。
+            // 作業は計算を shell の python で行っており（692 回）、推論で数を出す誤りを防ぐ目的は満たされている（docs/autonomy/TOOLS.md）。
             // 12/31 実行フロー：手順をまとめて渡し、ハーネスがモデルを呼ばずに実行する（実行フローの組の作業にだけ見せる）。
             com.androidharness.app.agent.RunSteps.RunStepsTool(),
             com.androidharness.app.automation.ModelScoutTool(modelScout),

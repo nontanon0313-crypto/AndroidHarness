@@ -146,6 +146,29 @@ object SilentInstaller {
     }
 
     const val UPDATE_CHANNEL_ID = "app_update"
+    private const val MAIN_FALLBACK_NOTIFICATION_ID = 0x0C1B0003
+
+    fun notifyMainFallback(context: Context, sha: String) {
+        runCatching {
+            val p = context.getSharedPreferences("silent_install", Context.MODE_PRIVATE)
+            if (p.getString("main_fallback_notified", null) == sha) return
+            val apk = File(File(context.getExternalFilesDir(null) ?: context.filesDir, "update"), "ci-$sha.apk")
+            if (!apk.isFile) return
+            p.edit().putString("main_fallback_notified", sha).apply()
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            nm.createNotificationChannel(android.app.NotificationChannel(UPDATE_CHANNEL_ID, "アプリの更新", android.app.NotificationManager.IMPORTANCE_HIGH))
+            val tap = Intent(context, com.androidharness.app.MainActivity::class.java)
+                .putExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK, apk.absolutePath)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val pi = PendingIntent.getActivity(context, MAIN_FALLBACK_NOTIFICATION_ID, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            nm.notify(MAIN_FALLBACK_NOTIFICATION_ID, android.app.Notification.Builder(context, UPDATE_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle("本体を入れる（自動で入らなかった）")
+                .setContentText("押すとこの版（$sha）を入れます")
+                .setContentIntent(pi).setAutoCancel(true).build())
+            note(context, "通知「本体を入れる（$sha）」を出した（通知の許可 ${if (nm.areNotificationsEnabled()) "あり" else "なし"}）")
+        }.onFailure { note(context, "通知「本体を入れる」を出せなかった：${it.javaClass.simpleName} ${it.message.orEmpty().take(80)}") }
+    }
 
     /** 利用者が通知や設定から入れると決めた補助アプリ（確認待ちになったらその場で画面を開き、入り終わったら次の通知を出す）。 */
     val userFlow: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -186,7 +209,13 @@ class SilentInstallReceiver : BroadcastReceiver() {
                     SilentInstaller.notifyFirstTime(context, label)
                 }
             }
-            else -> SilentInstaller.note(context, "$label のインストール失敗（$status）: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty().take(120)}")
+            else -> {
+                val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
+                SilentInstaller.note(context, "$label のインストール失敗（$status）: ${msg.take(120)}")
+                // 01/01 14:25 E-1e-8：本体の自分での更新が「Install not allowed」で断られることがある（原因は調べ中）。
+                // 利用者「初回だけは通知出しても良かったのに」に合わせ、その版について 1 回だけ「本体を入れる」の通知を出し、押せばその場で入れる。
+                if (label.startsWith("本体 ") && "VERIFICATION_FAILURE" in msg) SilentInstaller.notifyMainFallback(context, label.removePrefix("本体 ").removePrefix("ci-").removeSuffix(".apk"))
+            }
         }
     }
 }

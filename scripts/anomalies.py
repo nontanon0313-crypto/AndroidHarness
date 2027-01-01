@@ -804,6 +804,32 @@ def metrics(latest, items, causes, now):
             detail["catchall_why"] = f"「{top['kind']}」{top['count']}/{total} 回・例：{(top.get('examples') or [''])[0][:120]}"
     except Exception:
         pass
+    # 01/01 14:12 利用者「終わったよね？なんで誰もスケジュール更新せず、遅延タスクの再評価をしないの？」：
+    # 補足の最後の記録が「〜待ち」の項目で、端末の本体の版（appSha のコミット時刻）がその記録より 1 時間以上新しいもの。
+    try:
+        sha = latest.get("appSha") or ""
+        ct = subprocess.run(["git", "-C", ROOT, "show", "-s", "--format=%ct", sha], capture_output=True, text=True, timeout=20).stdout.strip() if sha else ""
+        if ct:
+            app_at = dt.datetime.fromtimestamp(int(ct), JST)
+            res = []
+            for line in open(os.path.join(ROOT, "docs/autonomy/ROADMAP.md"), encoding="utf-8"):
+                c = [x.strip() for x in line.split("|")]
+                if len(c) < 10 or c[1] not in ("項目", "子") or c[3] in ("完了", "保留", "打ち切り"):
+                    continue
+                note = c[9]
+                stamps = list(re.finditer(r"(\d+)/(\d+) (\d+):(\d+)", note))
+                if not stamps:
+                    continue
+                last = stamps[-1]
+                if not re.search(r"端末確認待ち|インストール待ち|入るのを待|入った後の書き戻しで判定", note[last.start():]):
+                    continue
+                t = dt.datetime(2026 if int(last[1]) >= 10 else 2027, int(last[1]), int(last[2]), int(last[3]), int(last[4]), tzinfo=JST)
+                if app_at - t >= dt.timedelta(hours=1) and now - app_at >= dt.timedelta(hours=1):
+                    res.append(c[2][:36])
+            m["wait_resolved"] = len(res)
+            detail["wait_resolved_why"] = f"端末の本体 {sha}（{app_at:%m/%d %H:%M} のコミット）・" + "・".join(f"「{n}」" for n in res[:8])
+    except Exception:
+        pass
     # 01/01 05:56 利用者「またインストール通知が来たんだが？」：通知を出さなくしたので、Android の確認が要って入らないアプリは記録にだけ残る。
     try:
         # 01/01 10:32：アプリごとに最後の行で決める（利用者が手で入れた後も、前の版の失敗が 6 時間残って急ぎに数えていた）。
@@ -905,6 +931,20 @@ def main(argv):
     if latest is None:
         print("latest.json を読めませんでした"); return 1
     res = evaluate(latest)
+    # 01/01 14:14 利用者「違和感の報告だけじゃなくて、次違和感として上がらないよう対応までしろって言ってるの」：
+    # 点検ごとに出た違和感を残し（scripts/anomaly_history.json・最近 48 回）、3 回続けて出ている違和感は「扱いが効いていない」として先頭に足す。
+    # 残すのは定期点検（--record）のときだけ。
+    if "--record" in argv:
+        hp = os.path.join(ROOT, "scripts/anomaly_history.json")
+        hist = json.load(open(hp, encoding="utf-8")) if os.path.exists(hp) else []
+        hist = (hist + [{"at": res["checkedAt"], "ids": [a["id"] for a in res["alerts"]]}])[-48:]
+        json.dump(hist, open(hp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+        if len(hist) >= 3:
+            rep = [a for a in res["alerts"] if all(a["id"] in h["ids"] for h in hist[-3:])]
+            if rep:
+                res["alerts"].insert(0, {"id": "alert_repeat", "category": "扱い", "level": "急ぎ",
+                    "title": "同じ違和感が 3 回続けて出ている（報告だけで、次に出ないところまで直していない）", "op": ">=", "threshold": 3, "unit": "種",
+                    "value": len(rep), "why": "・".join(a["title"][:40] for a in rep[:8])})
     if out:
         with open(out, "w", encoding="utf-8") as fp:
             json.dump(res, fp, ensure_ascii=False)
