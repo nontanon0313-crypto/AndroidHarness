@@ -18,6 +18,7 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import List
@@ -129,7 +130,7 @@ def classify(message: str) -> str:
     return "unknown"
 
 
-def _first_int(groups) -> int | None:
+def _first_int(groups: Sequence[str | None]) -> int | None:
     for g in groups:
         if g:
             try:
