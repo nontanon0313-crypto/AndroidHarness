@@ -13,8 +13,8 @@ android {
         applicationId = "com.androidharness.executor"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.10"
+        versionCode = 11
+        versionName = "0.11"
     }
 
     // 同じ作りで 2 つのアプリを作る（案A）。

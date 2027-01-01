@@ -55,6 +55,12 @@ class ExecutorFs(val client: ExecutorClient, val base: String) : WorkspaceFs {
         val names = r.getStringArray(ExecutorClient.KEY_NAMES) ?: error("manifest に対応していない版")
         val hashes = r.getStringArray(ExecutorClient.KEY_HASHES) ?: error("manifest に対応していない版")
         val lengths = r.getLongArray(ExecutorClient.KEY_LENGTHS) ?: LongArray(names.size)
+        // 01/02 E-7：実行用アプリ側で印を計算した時間と、読み直した数（版 11 から。古い版は返さない）。
+        if (r.containsKey("manifestMs")) {
+            val fu = com.androidharness.app.automation.FeatureUsage
+            fu.time("verifyManifestExecTime", r.getLong("manifestMs"))
+            if (r.getInt("manifestMisses") > 200) fu.hit("verifyManifestMissMany")
+        }
         return names.indices.map { Triple(names[it], hashes[it], lengths[it]) }
     }
 

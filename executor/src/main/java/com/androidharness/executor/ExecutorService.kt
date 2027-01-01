@@ -163,6 +163,7 @@ class ExecutorService : Service() {
                 val root = workspace().canonicalFile
                 val names = ArrayList<String>(); val hashes = ArrayList<String>(); val lengths = ArrayList<Long>()
                 val buf = ByteArray(256 * 1024)
+                val started = System.currentTimeMillis(); var misses = 0
                 // 01/01 E-1e-5：判定側が写さないフォルダ（直下の一時置き場 .harness-scratch・どこでも __pycache__）は、中を読まない。
                 // 前は全部を SHA-256 で読んでから判定側で捨てていたので、pip などの一時ファイルの多い作業場所で 75 秒を超え、
                 // 版 8 でも写しの差分が毎回「応答しません（manifest）」になっていた（04:07〜04:27 の 7 回中 7 回）。古い判定側は何も渡さない（従来どおり）。
@@ -181,11 +182,12 @@ class ExecutorService : Service() {
                                 // 12/31 20:45：作業場所の全部のファイルを毎回 SHA-256 で読むと 60〜75 秒を超え、判定側で「応答しません」になっていた
                                 // （verifyCopyDiffError 12 回）。大きさと更新時刻が前に読んだときと同じなら、そのときの印を使う（このアプリの中だけで持つ）。
                                 val len = c.length(); val mt = c.lastModified(); val key = c.absolutePath
-                                val hit = manifestCache[key]?.takeIf { it.first == len && it.second == mt }?.third
+                                val hit = synchronized(manifestCache) { manifestCache[key] }?.takeIf { it.first == len && it.second == mt }?.third
+                                if (hit == null) misses++
                                 val h = hit ?: run {
                                     val md = MessageDigest.getInstance("SHA-256")
                                     c.inputStream().use { ins -> while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
-                                    md.digest().joinToString("") { "%02x".format(it) }.also { if (manifestCache.size < 60_000) manifestCache[key] = Triple(len, mt, it) }
+                                    md.digest().joinToString("") { "%02x".format(it) }.also { synchronized(manifestCache) { manifestCache[key] = Triple(len, mt, it) } }
                                 }
                                 names += r; hashes += h; lengths += len
                             }
@@ -194,6 +196,10 @@ class ExecutorService : Service() {
                     }
                 }
                 if (f.isDirectory) walk(f, "")
+                // 01/02 E-7：印を読み直した数・かかった時間・使い回しの数を返す（判定側が verifyManifestMiss に記録する）。
+                reply.putInt(KEY_MANIFEST_MISSES, misses)
+                reply.putLong(KEY_MANIFEST_MS, System.currentTimeMillis() - started)
+                reply.putInt(KEY_MANIFEST_CACHE, synchronized(manifestCache) { manifestCache.size })
                 reply.putStringArray(KEY_NAMES, names.toTypedArray())
                 reply.putStringArray(KEY_HASHES, hashes.toTypedArray())
                 reply.putLongArray(KEY_LENGTHS, lengths.toLongArray())
@@ -425,12 +431,19 @@ class ExecutorService : Service() {
     companion object {
         /** 12/31：manifest の中身の印の使い回し（絶対パス→大きさ・更新時刻・印）。01/01：判定側は依頼のたびに接続を切るのでサービスが作り直されて
          *  使い回せていなかった。プロセスが生きているあいだ持つ（このアプリの中だけ）。 */
-        private val manifestCache = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, Long, String>>()
+        /** 01/02 E-7：前は 6 万件で足すのを止めていた（消さない）ため、作業場所を使い切ったあと（01/02 04:00 から）新しいファイルの印が
+         *  一切使い回されず、毎回全部を読み直して 60 秒を超え、確認の写しの差分が 100% 失敗していた。古く使っていないものから捨てる。 */
+        private val manifestCache = object : java.util.LinkedHashMap<String, Triple<Long, Long, String>>(1024, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Triple<Long, Long, String>>?): Boolean = size > 60_000
+        }
+        const val KEY_MANIFEST_MISSES = "manifestMisses"
+        const val KEY_MANIFEST_MS = "manifestMs"
+        const val KEY_MANIFEST_CACHE = "manifestCache"
         /** 01/01 E-1e-4：同時に動かすコマンドの数と、ファイル操作の数（コマンドが長くてもファイル操作を待たせない）。 */
         private val runPool = java.util.concurrent.Executors.newFixedThreadPool(4)
         private val fsPool = java.util.concurrent.Executors.newFixedThreadPool(3)
         private val envLock = java.util.concurrent.locks.ReentrantReadWriteLock(true)
-        const val VERSION = 4
+        const val VERSION = 5
         const val WHAT_RUN = 1
         const val WHAT_INFO = 2
         const val WHAT_INSTALL_ENV = 3

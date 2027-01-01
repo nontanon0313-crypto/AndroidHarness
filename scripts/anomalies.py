@@ -423,6 +423,20 @@ def metrics(latest, items, causes, now):
             + (f"・頼んだときの順番待ち 平均 {q[1]} 件" if q else "・順番待ちの記録なし（E-1d の版の前）")
             + (f"・待ちの無いときの 1 回 平均 {solo[1]} 秒" if solo else "")
             + (f"・この 2 時間 {vr[0]} 回 平均 {round(vr[1] / 60)} 分（判定に使用）" if vr and vr[0] >= 5 else ""))
+        # 01/02 06:32 E-7：差分の写しが毎回失敗して全部を写すやり方（鍵の中・1 列）に戻っていたのが、内訳から分からなかった。
+        # 差分の写しの最後の成功（verifyCopyWritten）と、差分の失敗（verifyCopyDiffError_*）の最後・回数を出す。
+        def last_at(v):
+            mm = re.search(r"最後 (\d\d/\d\d \d\d:\d\d)", v or "")
+            return mm[1] if mm else None
+        errs = {k[len("verifyCopyDiffError_"):]: v for k, v in fu.items() if k.startswith("verifyCopyDiffError_")}
+        if errs:
+            top = max(errs.items(), key=lambda kv: last_at(kv[1]) or "")
+            ok_at = last_at(fu.get("verifyCopyWritten"))
+            detail["verify_wait_why"] += (f"・差分の写しの最後の成功 {ok_at or 'なし'}・最後の差分の失敗 {last_at(top[1])}（{top[0]}・{top[1].split('・')[0]}）"
+                + ("→差分の写しが失敗し続け、全部を写すやり方（1 列）に戻っている" if ok_at and last_at(top[1]) and last_at(top[1]) > ok_at else ""))
+        mx = fu.get("verifyManifestExecTime")
+        if mx:
+            detail["verify_wait_why"] += f"・実行用アプリの manifest {mx.split('・', 1)[-1][:40]}"
 
     # 12/31 05:49 利用者「168H も超過を放置し続けてるのは何？」：子「calc を作業の道具として渡す」が 12/26 17:32 から利用者の判断待ちのまま、
     # 毎日見積もりを 1 日ずつ延ばすだけで 5 日間利用者に聞いていなかった。予定表の終わっていない行で「利用者の判断待ち」「手動インストール待ち」が
