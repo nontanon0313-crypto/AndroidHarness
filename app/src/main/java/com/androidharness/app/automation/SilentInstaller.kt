@@ -212,7 +212,8 @@ class SilentInstallReceiver : BroadcastReceiver() {
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
                 SilentInstaller.note(context, "$label のインストール失敗（$status）: ${msg.take(120)}")
-                // 01/01 14:25 E-1e-8：本体の自分での更新が「Install not allowed」で断られることがある（原因は調べ中）。
+                // 01/01 14:25 E-1e-8：本体の自分での更新が「Install not allowed」で断られることがある。
+                // 01/01 14:50 利用者：端末の Google Play プロテクトの「アプリのスキャン」が勝手に有効になっていたので無効にした（断りの出どころの疑い）。
                 // 利用者「初回だけは通知出しても良かったのに」に合わせ、その版について 1 回だけ「本体を入れる」の通知を出し、押せばその場で入れる。
                 if (label.startsWith("本体 ") && "VERIFICATION_FAILURE" in msg) SilentInstaller.notifyMainFallback(context, label.removePrefix("本体 ").removePrefix("ci-").removeSuffix(".apk"))
             }
