@@ -8,6 +8,7 @@ docs: [docs/autonomy/PROJECT_STATE.md, docs/autonomy/MULTITASK_DESIGN.md, docs/a
 related: [evaluation, tasks]
 auto: progress
 features:
+  - 0 時を過ぎたら前日の成果がすぐ見えるよう、端末は日が変わったら評価の集計を 15 分を待たずに作り直し、仕様サイト・進捗ページは押し込みが無くても 0:01 と 0:20（日本時間）に作り直す | 実装済み | 01/02 00:44 利用者「0時に更新されているようにして」。ResultsReporter・wiki.yml（b66e882）。端末確認待ち
   - 書き戻しの作業の一覧は、終わった作業を今日と昨日に終わった分だけ載せ（doneRecent・最大 400 件）、終わった総数は goalsFinishedTotal に出す（5,901 件が毎回積み上がっていた） | 実装済み | 01/01 ResultsReporter
   - 書き戻しの workspaceTidy に共有の作業場所のファイル数・片付けたあとの数・移した数・多い場所を出す（確認の「作業場所が大きすぎます」の多いものは数え途中で止まるので、全体はこちらで見る） | 実装済み | 12/31 17:32 E-3c。端末確認待ち
   - 書き戻しの評価の集計（evaluation）は 15 分に 1 回だけ作り直し、その間は前の集計を出す（1 回 平均 170〜194 秒で端末を使い続けていたため） | 実装済み | 12/31 16:55 ResultsReporter。端末確認待ち

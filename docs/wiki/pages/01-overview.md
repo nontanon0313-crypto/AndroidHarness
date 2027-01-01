@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/jav
 docs: [README.md, docs/autonomy/PROJECT_STATE.md]
 related: [goal, architecture, tasks, guardrails, evaluation]
 features:
+  - 0 時を過ぎたら前日の成果がすぐ見えるよう、端末は日が変わったら評価の集計を 15 分を待たずに作り直し、仕様サイト・進捗ページは押し込みが無くても 0:01 と 0:20（日本時間）に作り直す | 実装済み | 01/02 00:44 利用者「0時に更新されているようにして」。ResultsReporter・wiki.yml（b66e882）。端末確認待ち
   - 計算の道具 calc と計算の案内は 01/01 に片付けた（見せた 6,985 回で使われたのは 1 回。作業は shell の python で計算しており、推論で数を出す誤りを防ぐ目的は満たされている。docs/autonomy/TOOLS.md）。
   - 本体の自分での更新が Android に断られた（INSTALL_FAILED_VERIFICATION_FAILURE）版は、その版について 1 回だけ「本体を入れる（自動で入らなかった）」の通知を出し、押せばその場で入れる（01/01 利用者「初回だけは通知出しても良かった」）。
   - 起動時に、自分が作って残ったインストールのセッションを全部捨てる（Android の確認待ちのまま残ると 1 アプリの上限で Too many active sessions になり、本体の自己更新が止まる。01/01 11:57〜12:28 に発生）。補助アプリの初回の通知の種類（チャンネル）は起動時に先に作る（受け手だけが動いたときに通知が黙って捨てられていた。01/01 12:09 利用者「通知来なかったよ」） | 実装済み | 01/01 HarnessApp・SilentInstaller。端末確認待ち（今の本体 9c32f15 は自分で更新できないので 1 回手で入れる）
