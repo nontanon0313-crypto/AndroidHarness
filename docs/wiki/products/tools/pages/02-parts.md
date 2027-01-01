@@ -9,6 +9,11 @@ features:
 ---
 # 部品と役割
 
+#### .github/workflows
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| ci.yml | GitHub Actions CI: Python lint and unit tests for push and pull_request. |
+
 #### analysis
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -23,10 +28,25 @@ features:
 | fix_proposals.jsonl | （説明なし） |
 | fix_proposals.py | 役割: 直し提案台帳（autonomy/fix_proposals.jsonl）を読み込み、提案のリストを返す。 |
 
+#### config
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| pr_checklist.json | （説明なし） |
+
 #### dashboards
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | repeat_token_limit.html | （説明なし） |
+
+#### data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/scripts
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| factor_lookup_demo.py | （説明なし） |
+
+#### data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/utils
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| __init__.py | 役割: utils パッケージの初期化ファイル |
 
 #### data_practice
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -48,6 +68,7 @@ features:
 | gate_runbook.md | 自動マージ運用の手順書（runbook） |
 | guard_stage2_plan.md | Stage 2 Gate Plan |
 | interruption_summary.md | 中断・失敗理由の集計サマリー |
+| pr_description.md | 役割：self/ 内の可読性改善候補行を簡潔にまとめた PR 説明ドキュメント（レビュー用資料） |
 | regression_check.md | 回帰確認（gate_regression.py）の使い方 |
 | self_patch_stage2_plan.md | Stage 2 Self-Patch Plan |
 
@@ -77,6 +98,11 @@ features:
 |---|---|
 | __init__.py | 役割: 門番判定のテストデータ自動生成ユーティリティのパッケージ |
 | gatekeeper_test_generator.py | 役割: PR の diff から門番テストケースを自動生成するユーティリティ |
+
+#### executor:/tasks/goal-rsi
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| self_md_files.txt | （説明なし） |
 
 #### failures
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -170,6 +196,12 @@ features:
 |---|---|
 | audit_log.jsonl | （説明なし） |
 | gate_decisions.log | （説明なし） |
+| pr_history.log | （説明なし） |
+
+#### records
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| interrupt_trend.md | interrupt trend |
 
 #### reports
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -200,14 +232,19 @@ features:
 | baseline_validator.py | Role: 門番ベースライン検証モジュール — validate(params: dict) -> dict が唯一の契約 |
 | bump_version.sh | バージョン番号を1つ上げるスクリプト |
 | capture_baseline.py | Baseline metrics capture: records token count, CI pass rate, and average runtime |
+| check_factor_dict.py | 役割: 失敗要因辞書の完全性を検証し、OUTPUT_LOOP / TASK_FAILED / MIDRUN_CHECK_FAIL など既知の失敗種別がすべて説明を持っているかチェックする。 |
+| check_text_guide.md | 確認文字列の机上チェックメモ |
+| create_branch.sh | 役割: PR用の auto_fix_<YYYYMMDD> ブランチを作成し、作成後の現在のブランチ名を標準出力に表示する |
 | current_metrics.json | （説明なし） |
 | e2e_propose_self_patch.py | 役割: リポジトリ読み込み → 提案スキーマ検証 → ドライラン検証（+プルリクエスト伝搬確認）を連携してテスト提案を通し、全通りなら PASS を出す。 |
+| factor_lookup_demo.py | （説明なし） |
 | fail_cause_dictionary.py | 役割: MIDRUN_CHECK_FAIL のサブ種別を原因カテゴリ（CI 不合格、トークン上限、予期しない例外等）に写す辞書と、 |
 | gate_baseline.py | 門番有効化前のベースライン測定: 既存集計データから problem_set_score とトークン・中断率を記録する |
 | gate_decision_log.py | 役割: 門番の判定結果（変更内容・判定・理由）を data/gate_decision_log.json に JSON 追記する記録スクリプト。 |
 | gate_regression.py | 役割: 門番有効化後の状態を測定し、ベースラインと比較して回帰（悪化）を判定し、結果を data/gate_regression_result.json に記録する。 |
 | generate_safe_test_cases.py | 役割: gate_checker 検証用の安全な変更スニペット 10 件を JSON で生成するユーティリティ |
 | generate_selfcheck_checks.py | 役割: task_log.json と自己点検結果ファイル（sample_week.json / self/data/check_failures.json）を読み込み、取りこぼし・誤適用を次回自己点 |
+| interrupt_trend.py | 中断要因の傾向記録スクリプト。 |
 | interruption_summary.py | 中断・失敗理由の集計サマリー作成スクリプト。 |
 | metrics_compare.py | metrics比較: ベースラインとの比較で回帰（改善失敗・トークン増加）を検出する |
 | post_merge_check.py | 取り込み後リグレッションチェック: auto-merge 直後に実行し、問題集正答率と平均トークンの退行を検査する。 |
@@ -251,11 +288,27 @@ features:
 | gate_decision_logger.py | 門番判断ログ：JSONL 追記ロガー（門番の判断結果を1行1件で追記・全件読み戻し） |
 | gate_log_rotate.py | 門番ログ記録：ローテーション |
 
+#### test_pr_repo
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| .gitmodules | （説明なし） |
+| README.md | test_pr_repo |
+
+#### test_repo/.github
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| pull_request_template.md | PRテンプレート：ハーネス記述項目（修正理由、影響範囲、確認方法）を明示する |
+
 #### tests
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| sample.py | 役割: パッチ適用テスト用サンプルファイル（前バージョン） |
+| sample_new.py | 役割: パッチ適用テスト用サンプルファイル（後バージョン） |
 | test_apply_check.py | tests/test_apply_check.py: apply_check.can_apply の物理適用可否（True/False）と PatchInput 風の受け渡しを検証する unittes |
+| test_apply_patch.py | 役割: apply_patch.py の単体テスト |
 | test_auto_merge_pipeline.py | 役割: input_parser→patch_validator→diff_stats→allowlist_paths を順に通過するゲート全件通過統合テスト（モックパッチ、tempfile 使用） |
+| test_extract_long_lines.py | extract_long_lines.py の単体テスト。サンプルファイルを用意し長い行数を assert で確認する。 |
+| test_factor_dict.py | 失敗要因辞書の整合性検証テスト（tests/test_factor_dict.py） |
 | test_fail_pattern_parser.py | 役割: self/analysis/fail_pattern_parser.py の要因抽出ロジックと |
 | test_failure_dict.py | 失敗要因 MD ファイルのスキーマ整合性を検証する unittest（tests/test_failure_dict.py） |
 | test_feeling_classify.py | 役割: self/management/feeling_classify.py の classify() を単体テストし、過去20件のレコードが3分類（軽微・要注意・停止）のいずれかに必ず帰属すること |
@@ -291,6 +344,7 @@ features:
 | test_safety.py | gate/safety.py の should_halt を検証する unittest。 |
 | test_secret_scan.py | 役割: gate/secret_scan.py の検査結果（安全/危ない/行番号）を unittest で確認する。 |
 | test_self_patch_report.py | tests/test_self_patch_report.py — report_self_patch の1件集計と件数出力を検証するテスト |
+| test_some_file.py | tests/test_some_file.py — self/some_file.py の回帰テスト |
 | test_string_patterns.py | （説明なし） |
 | test_test_gate.py | tests/test_test_gate.py: gate/test_gate.py が 成功・失敗・時間切れ の3通りを別々の答えに分け、出力の先頭数行だけを残すことを確かめる unittest。 |
 | test_test_runner.py | 役割: gate/test_runner.run_tests の合否・失敗分類を一時フォルダのテストで検証する |
@@ -311,11 +365,31 @@ features:
 #### tools
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
+| auto_commit.py | 役割: 可読性改善パッチ適用後の git add・git commit を自動実行し、失敗時は標準出力にエラーを出力するスクリプト |
+| branch_validator.sh | ブランチ命名規則バリデータ: ブランチ名がプロジェクト規則に合致するか検証する |
+| check-fixme.py | FIXME 監視スクリプト |
 | check_contract.py | 門番の取り決め表 docs/gate/contract.md の形を検査する（標準ライブラリのみ） |
+| check_patch_apply.py | 役割: パッチ適用可否の事前判定（git apply --check 等で現在のソースに競合なく適用可能か判定する） |
+| check_pr.py | Role: check_pr - Verify GitHub pull request status |
+| check_syntax.py | Syntax check tool using py_compile. Returns 0 on success, 1 on error. |
+| detect_spillover.py | Dependency Spillover Detector: Detects unintended cross-file imports outside target module. Analyzes |
+| diff-summary.py | Patch diff summary generator: reads a .patch file and outputs markdown summary with file names and l |
+| diff_simulator.py | サンドボックス用差分シミュレータ — 2つのファイル間の差分を実リポジトリに触れずにシミュレートする。 |
+| diff_validator.py | 役割: Unified Diff 形式の静的検証（git apply が受け入れられるかヘッダー・行数指定を検証する） |
 | generate_failure_manifest.py | 役割: failures/ 内のMDファイルから要件名・ファイルパス・更新日を抽出し manifest.json を生成する |
+| log_pr.py | PR送信履歴を JSON 行として logs/pr_history.log に追記するツール。 |
 | make_samples.py | tools/make_samples.py — 判定の試し用の見本パッチ 10 個を samples/ に書き出す。 |
-| path_guard.py | 役割: 自動マージ（段階2-3）の変更リストを安全か判定する。許可判定は is_safe（True/False）、禁止パス含有時にエラーを送出するのは assert_safe |
+| patch_summary.py | Patch summary generator: reads a diff (file path or inline text) and prints a human-readable summary |
+| path_guard.py | （説明なし） |
 | pr_body.py | tools/pr_body.py: 変更ファイル・追加削除行数・門番判定から取り込み用PR本文の文字を作る。 |
+| pr_metadata.py | tools/pr_metadata.py: 修正内容（ファイル名・行範囲・理由）からPRタイトルと本文を生成する。 |
+| pr_status.py | 役割: GitHub PR のステータス(open/merged/closed)とURLを取得するCLIツール |
+| run_related_tests.py | 対象ファイルを import しているテストを特定して実行するスクリプト。 |
+| safety_checklist.py | Self-change safety checklist: scan proposed diff for import loops, exposed config paths, and hardcod |
+| sandbox.sh | 役割: Local diff sandbox のエントリポイント（環境依存の git に依存せず python3 のみで完結） |
+| sandbox_runner.py | 役割: リポジトリの隔離コピーを作り、差分を適用し、python3 の compile() で構文確認して pass/fail を出し、コピーを削除する。 |
+| test_patch_generation.py | 役割: パッチ生成スクリプト（apply_patch.py 等）が標準的な .patch 形式を出力するかを、 |
+| test_wrapper.py | 修正済みファイルに対応する unittest を python3 -m unittest で自動実行し、合格/不合格を表示するラッパー |
 | verify_auto_merge_week.py | tools/verify_auto_merge_week.py: 週次自動マージ検証（過去7日のauto-mergeコミットと前週比指標を1行でPASS/FAIL）。 |
 | weekly_proposal_report.py | 役割: 直近 7 日間に出された直し提案の件数と「成立（スキーマ検証済み・プルリクエスト化）」件数を数え、出力先のドキュメント（reports/weekly_proposal_report.md）へ要 |
 
@@ -359,10 +433,17 @@ features:
 |---|---|
 | review.md | （説明なし） |
 | VERSION | （説明なし） |
+| apply_patch.py | 役割: memo_long_lines.md を読み、変更差分を `diff --git` 形式の changes.patch として生成するスクリプト |
 | baseline_metrics.json | （説明なし） |
 | build_stop_records_2w.py | 2週間の止まり記録（確認不合格・リピート・トークン上限）を実データから JSONL に正規化する。 |
+| changes.patch | （説明なし） |
 | check_gate_config.py | gate_config.example.json を読み込み、デフォルト値を検証するチェックスクリプト |
+| cleanup_branch.sh | 役割: PR がマージ/クローズされた一時ブランチを確認し、git branch -D で削除してログに記録するスクリプト |
 | completed.txt | （説明なし） |
+| conflict-check.py | （説明なし） |
+| diff_review_save.sh | 役割: コミット前の変更内容（差分）を抽出し、人間が見やすい形式でテキストファイルに保存するツール |
+| extract_long_lines.py | 指定したしきい値以上の長さの行をファイルから抽出するスクリプト。 |
+| extract_long_lines.txt | （説明なし） |
 | gate_cases.json | （説明なし） |
 | gate_checker.py | 役割: 門番チェッカー。変更内容を受け取り、安全に自動通過できる変更なら True を返す |
 | gate_cli.py | 役割: 門番判定器の CLI ラッパー。変更対象ファイルのパス 1 つを受け取り、判定結果と終了コードを返す |
@@ -380,22 +461,36 @@ features:
 | gate_timing.py | 役割: 門番判定器の判定処理時間を計測するスクリプト |
 | generate_selfcheck_checks.py | （説明なし） |
 | ledger_test.jsonl | （説明なし） |
+| lru_cache.py | LRUキャッシュ |
+| memo_long_lines.md | ## tests/sample.py:10 |
+| memo_long_lines.py | extract_long_lines.txt を読み込み、Markdown形式のメモファイルを生成する。 |
 | merge_executor.py | パッチ情報を受け取り git コマンドで自動マージを試行するモジュール。 |
+| merge_intervals.py | 区間をまとめる関数 |
 | merge_status.py | 役割: branch名を受け取り git log/rev-list で main へのマージ状態を判定する |
+| notify_pr.py | PR 送信完了の通知メッセージを標準出力に残すスクリプト |
 | outloop_flag.py | 役割: 直近200トークンから「出力ループ高頻度パターン3種」の兆候を0/1で判定する実行中フラグ（カタログ: self/docs/autonomy/output_loop_patterns.md）。 |
+| patch.diff | （説明なし） |
 | plan_conflict.py | 並行タスクのファイル衝突判定: 進行中タスクと新提案タスクのファイルリストを比較し、共通ファイルがあれば exit 1 |
+| pr_body_template.md | （説明なし） |
+| pr_branch_name.txt | （説明なし） |
 | regression_quick.py | 役割: マージ直後の5問クイック検証ゲート。固定問題ID5問をハーネス回答関数に渡し、正答/不正答と総合 PASS/FAIL を出力する（2週間比較より速い簡易ゲート） |
 | regression_test_cases.json | （説明なし） |
 | reject_summary.py | 拒否理由の種類ごとの件数を集計するユーティリティ |
 | report_self_patch.py | report_self_patch.py — 週次レポート1件の集計と件数出力を提供するモジュール |
 | run_import_test.py | （説明なし） |
 | safety_gate_policy.py | Role: Safety gate policy – determines if a file change requires user approval or can be auto-approve |
+| sample.py | （説明なし） |
 | sample_decision.json | （説明なし） |
 | sandbox_apply.py | 役割: 作業ディレクトリの一時コピーに diff を git apply し、2問のクイック検証を実行する隔離検証スクリプト |
+| save_pr_meta.py | 役割: PR 番号・ブランチ名・作成日時を pr_meta.json に追記するスクリプト |
 | self-diagnosis-selfdiag-01010740.md | 自己診断: 同じ原因の失敗 2 件（自動再開 3 回で停止: Model reached the output limit） |
 | self-diagnosis-selfdiag-01010826.md | 自己診断: 1 件で 100 万トークンを超えた作業が 8 件 |
 | self-diagnosis-selfdiag-01010913.md | 自己診断: 同じ原因の失敗 2 件（Couldn't read row #, col # from CursorWindow） |
+| self_file_list.txt | （説明なし） |
+| self_md_files.txt | （説明なし） |
+| self_py_files.txt | （説明なし） |
 | selfcheck_report.py | 役割: 直近30件のタスク記録JSON（route/task_type/first_pass/knowledge）を読み、経路×タスク種別の初回合格件数をMarkdown表でstdoutに出す（対照群 |
+| send_pr.py | 役割: changes.patch をステージしてコミット・プッシュし、GitHub 上に PR を作成するスクリプト |
 | subprocess.py | 役割: 検査コマンド互換用シム — subprocess.run(cmd, 追加引数リスト, ...) を許し、リスト要素を JSON 引数として標準サブプロセスに委譲する |
 | task_log.json | （説明なし） |
 | test_import.py | （説明なし） |
@@ -413,4 +508,4 @@ features:
 | improve-data.md | # 原因 |
 | improve-research.md | RESEARCH 作業の初回合格が低い原因と次からの決まり |
 
-先頭に説明の無いファイルが 52 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 69 件あります（役割が分からないもの）。

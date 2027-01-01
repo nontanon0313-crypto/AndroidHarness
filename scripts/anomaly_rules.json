@@ -561,6 +561,18 @@
    "unit": "分",
    "why": "page_stale_why",
    "reason": "01/01 16:25 利用者「タスク進捗ページはなんで変わってないの？更新を別タスクにせず、画面描画とセットにしないと意味無い」"
+  },
+  {
+   "id": "executor_env_broken",
+   "category": "急ぎ",
+   "level": "急ぎ",
+   "title": "実行用アプリの道具一式が壊れている（シェルで python3 が無い・入れ替えの失敗）。作業と確かめが止まる",
+   "metric": "executor_env_broken",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "か所",
+   "why": "executor_env_broken_why",
+   "reason": "01/01 16:40 点検：14:40〜16:27 に入れ替えの失敗で道具一式が壊れ、合格が 2 時間で 14 件に落ちたのを終わった日の違和感でしか見られなかった"
   }
  ]
 }

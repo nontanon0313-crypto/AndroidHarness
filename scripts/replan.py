@@ -85,10 +85,10 @@ open(path,'w',encoding='utf-8').write('\n'.join(L))
 # stages
 sp='app/src/main/assets/product/stages.json'
 S=json.load(open(sp,encoding='utf-8'))
-ends=collections.defaultdict(list)
+ends=collections.defaultdict(list); starts=collections.defaultdict(list)
 for r in rows:
     m=re.match(r'段階(\d)',r['phase'])
-    if m and r['i'] in sched: ends[int(m.group(1))].append(sched[r['i']][1])
+    if m and r['i'] in sched: ends[int(m.group(1))].append(sched[r['i']][1]); starts[int(m.group(1))].append(sched[r['i']][0])
 def md(s): 
     return dt.datetime(2026 if int(s[:2])>=10 else 2027,int(s[:2]),int(s[3:5]),tzinfo=JST) if s else None
 prev_end=NOW
@@ -96,6 +96,8 @@ for idx,stg in enumerate(S['stages'],start=1):
     if stg['status']=='完了': continue
     e=max(ends[idx]) if ends.get(idx) else prev_end
     wl=(md(stg['waitTo'])-md(stg['waitFrom'])) if stg.get('waitFrom') and stg.get('waitTo') else dt.timedelta(0)
+    # 01/01 16:40 段階の開始（start）も項目の最初の見積もり開始に合わせる（start を置き去りにして waitFrom より後になり、違和感 work_gap が出ていた）。
+    if starts.get(idx) and stg['status']!='進行中': stg['start']=min(starts[idx]).strftime('%m/%d')
     stg['waitFrom']=e.strftime('%m/%d'); stg['target']=(e+wl).strftime('%m/%d'); stg['waitTo']=stg['target']
     stg['why']=(stg.get('why','')+f' {T} 引き直し：この段階の項目の終わり {e:%m/%d %H:%M}＋見届けの期間 {wl.days} 日。').strip()
     prev_end=e

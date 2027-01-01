@@ -279,6 +279,17 @@ class ExecutorService : Service() {
      * 判定側が渡した道具一式（tar.gz）を展開する。中身の SHA-256 が判定側の示した値と違えば捨てる。
      * 展開は別の場所に行い、揃ってから入れ替える（途中で止まっても前の道具一式は壊れない）。
      */
+    /** 書き込みの権限を外したフォルダも消せるよう、権限を戻しながら消す（消し切れなくても例外にしない）。 */
+    private fun forceDelete(f: File) {
+        fun open(d: File) {
+            if (java.nio.file.Files.isSymbolicLink(d.toPath()) || !d.isDirectory) return
+            d.setWritable(true, true); d.setExecutable(true, true); d.setReadable(true, true)
+            d.listFiles()?.forEach { open(it) }
+        }
+        runCatching { open(f) }
+        runCatching { f.deleteRecursively() }
+    }
+
     private fun installEnv(data: Bundle, reply: Bundle) {
         val tag = data.getString(KEY_TAG).orEmpty()
         val sha = data.getString(KEY_SHA256).orEmpty().lowercase()
@@ -294,7 +305,7 @@ class ExecutorService : Service() {
         val target = prefix().absolutePath
 
         val staging = File(filesDir, "linux.new")
-        staging.deleteRecursively()
+        forceDelete(staging)
         staging.mkdirs()
         val digest = MessageDigest.getInstance("SHA-256")
         var files = 0
@@ -336,8 +347,15 @@ class ExecutorService : Service() {
             return
         }
         relocateScripts(File(staging, "bin"), from, target)
-        prefix().deleteRecursively()
-        check(staging.renameTo(prefix())) { "could not move the new environment into place" }
+        // 01/01 16:40 [急ぎ]：前は古い道具一式を消してから入れ替えていたが、時間切れで残った子のプロセスが tmp に書き続けたり、作業のコードが
+        // 書き込みの権限を外したフォルダを作ったりすると消し切れず、入れ替えに失敗して道具一式が半分消えたまま（python3 が無い）になった。
+        // しかも印が変わらないので、シェルのたびに数分の展開を書き込みの鍵で繰り返し、ファイル操作が全部時間切れになった（14:40〜）。
+        // 古い方は名前を変えて脇へよけ（フォルダ 1 つの名前の変更なので中身が使用中でもできる）、新しい方を入れてから古い方を消す。
+        val cur = prefix()
+        val aside = File(filesDir, "linux.old-${System.currentTimeMillis()}")
+        if (cur.exists() && !cur.renameTo(aside)) forceDelete(cur)
+        if (!staging.renameTo(cur)) { forceDelete(cur); check(staging.renameTo(cur)) { "could not move the new environment into place" } }
+        filesDir.listFiles { f -> f.name.startsWith("linux.old-") }?.forEach { forceDelete(it) }
         File(prefix(), "tmp").mkdirs(); File(prefix(), "home").mkdirs()
         shimFile().writeText(shims)
         envFile().writeText(env)

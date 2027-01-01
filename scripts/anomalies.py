@@ -265,6 +265,23 @@ def metrics(latest, items, causes, now):
     except Exception:
         pass
 
+    # 01/01 16:40：実行用アプリの道具一式が壊れたまま（入れ替えの失敗で python3 が無い）、14:40〜16:27 の約 2 時間、合格が 14 件に落ちていたのに、
+    # 終わった日で見る違和感しかなく気付けなかった。作業の記録・片付け・自分のソースの展開に出る「道具一式が無い」印を数える。
+    try:
+        marks = ("toolchain not ready in the executor", "python3: inaccessible or not found", "could not move the new environment")
+        hits = []
+        for k in ("workspaceTidy", "selfSource"):
+            v = str(latest.get(k) or "")
+            if any(x in v for x in marks):
+                hits.append(f"{k}：{v[:60]}")
+        tn = sum(1 for t in (latest.get("tasks") or []) if any(x in json.dumps(t, ensure_ascii=False) for x in marks))
+        if tn:
+            hits.append(f"作業の記録 {tn} 件にシェルの「toolchain not ready」")
+        m["executor_env_broken"] = len(hits)
+        detail["executor_env_broken_why"] = "・".join(hits)
+    except Exception:
+        pass
+
     # 12/31 02:12 利用者「元からできることはどんどん進めろと言ってる。それをあなたが守ってない」：段階の確かめの待ち（数字が続くのを見る期間）の
     # 後ろに次の段階の作業を一列に並べ、待ちの間に何も作業が無い期間を作っていた。段階（stages.json）の作業の期間（開始〜待ちの始まり）を重ね、
     # 今から最後の作業までの間に、作業が 1 つも並んでいない日数を数える。

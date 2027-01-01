@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 859 個・計 186694 行・800 行超 30 個
+ファイル 859 個・計 186712 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -864,4 +864,4 @@
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceFs.kt | 585 | Abstraction over the agent workspace so tools work identically on a real | interface WorkspaceFs, interface FsNode, fun FsNode.readUtf8ForEdit, class FileFs, class FileFsNode, class UnboundedFileFs … |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceIgnore.kt | 49 | Directories a coding harness should never crawl during search/grep. | object WorkspaceIgnore |
 | app/src/main/java/com/androidharness/app/workspace/WorkspaceManager.kt | 582 | Plain-language rendering of a project kind for the workspace UI. */ | class WorkspaceDescription, class PathAssessment, class WorkspaceManager |
-| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 462 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
+| executor/src/main/java/com/androidharness/executor/ExecutorService.kt | 480 | 判定側（ハーネス）からの依頼だけを実行するサービス（案A）。 | class ExecutorService |
