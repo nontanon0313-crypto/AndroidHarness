@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 861 個・計 186953 行・800 行超 30 個
+ファイル 861 個・計 186954 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -69,7 +69,7 @@
 | app/src/main/java/com/androidharness/app/agent/RoleSplit.kt | 45 | 役割分け（12/31 利用者「何をするか考えるエージェントと、ただ指示通り実行して結果を返すだけのエージェントに分ける」）。 | object RoleSplit, object ExecArm |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
-| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2293 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2294 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
 | app/src/main/java/com/androidharness/app/agent/RunSteps.kt | 177 | 実行フロー（12/31 利用者「判断と実行の分離」。ChatGPT の参考「AI の計画を実行可能なフローに変換する」「DAG」「局所的な再計画」）。 | object RunSteps |
 | app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |

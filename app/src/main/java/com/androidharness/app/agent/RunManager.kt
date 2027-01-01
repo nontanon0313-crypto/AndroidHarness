@@ -807,8 +807,9 @@ class RunManager(
                     // 01/01 18:32 定期点検：大きすぎる行を切り、場所と切った欄を理由に残して、待って続ける（下の分岐）。
                     val healed = runCatching { sessions.healOversizedRows() }.getOrElse { listOf("直せず：${it.message?.take(60)}") }
                     runCatching { com.androidharness.app.automation.FeatureUsage.hit("dbRowHeal") }
-                    val msg = "${com.androidharness.app.data.db.OversizedRowHealer.MARK}（場所 ${com.androidharness.app.data.db.OversizedRowHealer.whereFrom(e)}・" +
-                        "切った欄 ${healed.joinToString(",").ifBlank { "なし" }}）：${e.message.orEmpty().take(80)}"
+                    // 01/02 00:55：評価の集計は理由の頭だけを残すので、切った欄（どの表のどの欄が大きいか）を場所より前に置く。
+                    val msg = "${com.androidharness.app.data.db.OversizedRowHealer.MARK}（切った欄 ${healed.joinToString(",").ifBlank { "なし" }}・" +
+                        "場所 ${com.androidharness.app.data.db.OversizedRowHealer.whereFrom(e)}）：${e.message.orEmpty().take(80)}"
                     controls.update(sid) { it.copy(reason = msg) }
                     live.update { it.copy(error = msg) }
                 } else live.update { it.copy(error = e.message ?: "Unexpected error") }
