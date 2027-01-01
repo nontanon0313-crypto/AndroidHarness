@@ -1,18 +1,44 @@
 # tests for self/tools/resolve_path.py (resolve_path helper)
+# Import strategy: load the module directly from its file location so the
+# test works from the workspace root and from inside self/.
+import importlib.util
 import os
-import sys
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Support running from the workspace root (self/tools) or inside self/ (tools).
-for _candidate in (
-    os.path.join(ROOT, "self", "tools"),
-    os.path.join(ROOT, "tools"),
-):
-    if os.path.isdir(_candidate) and _candidate not in sys.path:
-        sys.path.insert(0, _candidate)
 
-from resolve_path import resolve_path
+def _find_resolve_path_file():
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = []
+    # tests/ at workspace root -> ../self/tools/resolve_path.py
+    # tests/ inside self/      -> ../tools/resolve_path.py
+    candidates.append(os.path.normpath(os.path.join(here, os.pardir, "self", "tools", "resolve_path.py")))
+    candidates.append(os.path.normpath(os.path.join(here, os.pardir, "tools", "resolve_path.py")))
+    # Fallback: walk up from this file's directory looking for either layout.
+    d = here
+    for _ in range(6):
+        d = os.path.dirname(d)
+        if not d or d == os.path.dirname(d):
+            break
+        candidates.append(os.path.join(d, "self", "tools", "resolve_path.py"))
+        candidates.append(os.path.join(d, "tools", "resolve_path.py"))
+    for cand in candidates:
+        if os.path.isfile(cand):
+            return cand
+    raise RuntimeError(
+        "resolve_path.py not found; looked in:\n  " + "\n  ".join(candidates)
+    )
+
+
+def _load_resolve_path():
+    path = _find_resolve_path_file()
+    spec = importlib.util.spec_from_file_location("resolve_path", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_resolve_path = _load_resolve_path()
+resolve_path = _resolve_path.resolve_path
 
 
 class ResolvePathTest(unittest.TestCase):
@@ -57,4 +83,3 @@ class ResolvePathTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
