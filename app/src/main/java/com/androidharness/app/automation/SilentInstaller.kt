@@ -48,7 +48,9 @@ object SilentInstaller {
         runCatching {
             val pkg = context.packageManager.getPackageArchiveInfo(apk.path, 0)?.packageName ?: return
             var n = 0
-            for (s in pi.mySessions) if (s.appPackageName == null || s.appPackageName == pkg) {
+            // 01/01 13:03：名前がまだ無いセッション（書き込み中）まで捨てて、同じ回の確認用アプリの更新を壊していた
+            //（INSTALL_FAILED_INVALID_APK: No packages staged）。同じアプリで、書き込みが済んだものだけ捨てる。
+            for (s in pi.mySessions) if (s.appPackageName == pkg && !s.isActive) {
                 runCatching { pi.abandonSession(s.sessionId); n++ }
             }
             if (n > 0) note(context, "$pkg の残っていたインストールのセッション ${n} 個を捨てた")
