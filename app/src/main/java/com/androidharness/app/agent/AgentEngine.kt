@@ -3816,6 +3816,12 @@ class AgentEngine(
                 val failed = linuxEnv.state.value as? com.androidharness.app.data.env.EnvState.Failed
                 val note = if (failed != null) {
                     "Linux setup failed earlier: ${failed.message}. Use Android-native file tools or available Android commands where possible; the user can retry setup in Settings."
+                } else if (isBackgroundWorkSession(sessionId)) {
+                    // 01/01 17:00 利用者（画面の写し「Linux環境が必要です」）「これは何？」：自動の作業で shell の bash が見つからないと、
+                    // 元のアプリの「Linux 環境を入れますか」の画面を出して利用者の答えを待ち、作業が止まっていた。自動の作業では聞かずに、
+                    // 入れない前提で続けさせる（承認は最低限・01/01 利用者）。
+                    com.androidharness.app.automation.FeatureUsage.hit("envPromptSkippedBackground_$hint")
+                    "Linux ($hint) is not installed here. Do not wrap commands in bash -lc and do not use pkg; run the program directly (for example: python3 path/to/script.py) or use the file tools. Do not request setup."
                 } else {
                     val request = EnvironmentRequest(call, command.orEmpty(), listOf(hint))
                     emitEvent(AgentEvent.EnvironmentNeeded(request))
