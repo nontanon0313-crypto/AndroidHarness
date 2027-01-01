@@ -543,8 +543,12 @@ class ResultsReporter(
                 put("byModel", kotlinx.serialization.json.buildJsonArray {
                     rn.groupBy { it.model ?: "不明" }.entries.sortedByDescending { e -> e.value.sumOf { it.endedAt - it.startedAt } }.take(8).forEach { (m, v) ->
                         val min = v.sumOf { it.endedAt - it.startedAt } / 60_000.0; val t = v.sumOf(::tokOf)
+                        // 01/02 05:40 定期点検（E-2a-2c）：cachedPct（提供元の先頭の使い回し）の落ちがモデルの寄りか指示文の変化かを分けるため、合格した実行のモデル別の値も出す（記録だけ）。
+                        val mc = v.filter { it.status == "completed" }.flatMap { r -> us.filter { it.sessionId == r.sessionId && it.createdAt in r.startedAt..r.endedAt } }
+                        val mIn = mc.sumOf { it.inputTokens }
                         add(kotlinx.serialization.json.buildJsonObject { put("model", m); put("runs", v.size); put("completed", v.count { it.status == "completed" })
-                            put("minutes", min.toLong()); put("tokens", t); put("tokensPerMin", if (min > 0) (t / min).toLong() else 0L) })
+                            put("minutes", min.toLong()); put("tokens", t); put("tokensPerMin", if (min > 0) (t / min).toLong() else 0L)
+                            put("okCalls", mc.size); put("cachedPct", if (mIn > 0) mc.sumOf { it.cachedTokens } * 100 / mIn else 0L) })
                     }
                 })
             })
