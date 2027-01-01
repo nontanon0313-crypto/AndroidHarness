@@ -67,10 +67,14 @@ object CompletionVerifier {
     fun parse(raw: String?): TaskVerificationSpec? {
         val text = raw?.trim().orEmpty()
         if (!text.startsWith("{")) return null
-        return runCatching { json.decodeFromString(TaskVerificationSpec.serializer(), text) }
-            .getOrNull()
+        return (runCatching { json.decodeFromString(TaskVerificationSpec.serializer(), text) }.getOrNull()
+            // 01/01 23:32 定期点検（E-1h-4）：作業探しの確認に "text": 0・"line": "3" のような型の違う値が入ると、登録は通るのに
+            // 実行の後で読めず「検証仕様がない」で失敗していた（auto-68c15b28・34.8 万トークン）。型だけ緩めて読み直す（中身は変えない）。
+            ?: runCatching { lenientJson.decodeFromString(TaskVerificationSpec.serializer(), text) }.getOrNull())
             ?.takeIf { it.checks.isNotEmpty() }
     }
+
+    private val lenientJson = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
 
     /**
      * 検証仕様を実行する。[readFile] は相対パスのファイル内容を返す（存在しない・読めない場合は null）。

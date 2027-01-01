@@ -896,6 +896,9 @@ class Discovery(private val app: HarnessApp) {
                 level == "MID" && parentKind != "GOAL_LONG" -> "中期目標の親は長期目標だけ"
                 level == "MID" && emptyMidCount >= 2 -> "作業の無い中期目標が $emptyMidCount 件あるので、新しい中期目標は出さない"
                 checks.isEmpty() -> "確認の方法が無い"
+                // 01/01 23:32（E-1h-4）：実行の後に読めない確認（型の違う値など）は登録しない（必ず「検証仕様がない」で失敗する）。
+                com.androidharness.app.agent.CompletionVerifier.parse("""{"checks":${JsonArray(checks)}}""") == null ->
+                    "確認の形が読めない".also { FeatureUsage.hit(FeatureUsage.SPEC_UNREADABLE_REJECTED) }
                 num("value") * (1 - num("risk")) < MIN_WORTH -> "価値が低い"
                 // 失敗した作業は 1 回だけ出し直せる（12/21：確認の不具合で落ちた作業がすべて「重複」で弾かれ、2 時間以上手が止まった）。
                 failed.count { Learner.similarity(it.title, title) >= 0.6 } >= 2 -> "同じ作業が 2 回失敗"

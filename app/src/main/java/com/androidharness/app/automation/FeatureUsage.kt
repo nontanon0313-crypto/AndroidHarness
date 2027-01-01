@@ -221,6 +221,8 @@ object FeatureUsage {
     const val VERIFY_CMD_SKIPPED = "verifyCmdSkipped"
     /** 01/01 20:32 定期点検：確認「ls フォルダ」で text がフォルダ名の形を「ls -d フォルダ」に直した数（Discovery.lsDirFix）。 */
     const val LS_DIR_FIXED = "lsDirFixed"
+    /** 01/01 23:32 定期点検（E-1h-4）：作業探しの確認が型を緩めても読めないので登録しなかった数（Discovery）。 */
+    const val SPEC_UNREADABLE_REJECTED = "specUnreadableRejected"
     /**
      * 12/28 05:32 定期点検：12/28 は再開待ちだけの回の時刻待ちが平均 20 件で、理由の 144/160 が「強いモデルが空くまで先送り」（MT4）。
      * 先送りは「その間は他の作業を回す」前提だが、1 件も始めずに枠が空いたまま終わった回を数える（記録だけ。動作は変えない）。

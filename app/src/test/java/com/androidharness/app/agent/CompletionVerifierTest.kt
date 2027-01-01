@@ -23,6 +23,15 @@ class CompletionVerifierTest {
     }
 
     @Test
+    fun wrongTypedValuesAreStillReadable() {
+        // E-1h-4：作業探しの確認に数の text や文字の line が入っても読める（以前は null で「検証仕様がない」失敗）。
+        val spec = CompletionVerifier.parse("""{"checks":[{"type":"command","command":"python3 a.py","text":0},{"type":"file_line_equals","path":"a.txt","line":"2","text":"x"}]}""")
+        assertNotNull(spec)
+        assertEquals("0", spec!!.checks[0].text)
+        assertEquals(2, spec.checks[1].line)
+    }
+
+    @Test
     fun brokenOrEmptyJsonIsNotASpec() {
         assertNull(CompletionVerifier.parse("""{"checks":[]}"""))
         assertNull(CompletionVerifier.parse("""{"checks":[{"type":"file_exists"}"""))
