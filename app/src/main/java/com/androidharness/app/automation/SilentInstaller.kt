@@ -27,6 +27,7 @@ object SilentInstaller {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         if (supported()) params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         params.setSize(apk.length())
+        abandonStale(context, pi, apk)
         val id = pi.createSession(params)
         pi.openSession(id).use { s ->
             s.openWrite("base.apk", 0, apk.length()).use { out -> apk.inputStream().use { it.copyTo(out) }; s.fsync(out) }
@@ -37,6 +38,28 @@ object SilentInstaller {
         note(context, "$label を自動インストールに出した")
         true
     }.getOrElse { note(context, "$label の自動インストールに失敗: ${it.message}"); false }
+
+    /**
+     * 01/01 11:32：Android の確認待ちのまま残ったセッションは消えず、1 アプリの上限（50）に達して
+     * 「Too many active sessions」で本体の更新まで入らなくなる（11:20 に実行用 2・3 で発生）。
+     * 同じアプリの古いセッションは新しく作る前に捨てる（確認を押さずに置いたものは、次の回に作り直す）。
+     */
+    private fun abandonStale(context: Context, pi: PackageInstaller, apk: File) {
+        runCatching {
+            val pkg = context.packageManager.getPackageArchiveInfo(apk.path, 0)?.packageName ?: return
+            var n = 0
+            for (s in pi.mySessions) if (s.appPackageName == null || s.appPackageName == pkg) {
+                runCatching { pi.abandonSession(s.sessionId); n++ }
+            }
+            if (n > 0) note(context, "$pkg の残っていたインストールのセッション ${n} 個を捨てた")
+        }
+    }
+
+    /** 確認待ちのまま使わないセッションを捨てる（[SilentInstallReceiver] から）。 */
+    fun abandon(context: Context, sessionId: Int) {
+        if (sessionId < 0) return
+        runCatching { context.packageManager.packageInstaller.abandonSession(sessionId) }
+    }
 
     fun note(context: Context, text: String) {
         val p = context.getSharedPreferences("silent_install", Context.MODE_PRIVATE)
@@ -116,6 +139,8 @@ class SilentInstallReceiver : BroadcastReceiver() {
                     SilentInstaller.note(context, "$label は利用者の操作で Android の確認画面を開いた")
                 } else {
                     SilentInstaller.note(context, "$label は Android の確認が必要（前に別のアプリから入れたため）")
+                    // 確認画面を開かないセッションは残すと上限に達するので捨てる（通知を押したときに作り直す）。
+                    SilentInstaller.abandon(context, intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))
                     SilentInstaller.notifyFirstTime(context, label)
                 }
             }

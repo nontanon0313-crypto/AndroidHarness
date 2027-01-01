@@ -818,9 +818,10 @@ def metrics(latest, items, causes, now):
                 last[name] = body
         app = str(latest.get("appSha") or "")
         blocked = sorted(n if n != "本体" else b.split(" のインストール失敗")[0] for n, b in last.items()
-                         if ("確認が必要" in b or "インストール失敗" in b) and not (n == "本体" and app and app in b))
+                         if ("確認が必要" in b or "インストール失敗" in b or "インストールに失敗" in b) and not (n == "本体" and app and app in b))
         m["install_blocked"] = len(blocked)
-        detail["install_blocked_why"] = "・".join(blocked)
+        # 01/01 11:32：「自動インストールに失敗: Too many active sessions」も入らない（検知漏れだった）。理由も出す。
+        detail["install_blocked_why"] = "・".join(f"{n}（{re.sub(r'^.*?(確認が必要|失敗)', r'\1', last.get(n, last.get('本体', '')))[:50]}）" for n in blocked)
     except Exception:
         pass
     # 01/01 利用者「昨日新しくできるようになったことが何も無いが、何も進まなかったのか？」：できるようになったことの一覧の最後の日。

@@ -1931,12 +1931,26 @@ class AgentEngine(
         }
         if (!compile) {
             if (isTask) com.androidharness.app.automation.FeatureUsage.time("ctxFullKtok", (ContextCompiler.chars(working) / 4).toLong())
+            if (isTask) recordContextParts(system, working)
             return working
         }
         val c = ContextCompiler.compile(working)
         com.androidharness.app.automation.FeatureUsage.time("ctxBeforeKtok", (c.beforeChars / 4).toLong())
         com.androidharness.app.automation.FeatureUsage.time("ctxAfterKtok", (c.afterChars / 4).toLong())
+        if (isTask) recordContextParts(system, c.messages)
         return c.messages
+    }
+
+    /**
+     * E-2a-1（01/01）：1 回の入力のどの部分が大きいかを、既存の内訳（ContextBreakdown）で部分ごとに数える（記録だけ）。
+     * featureUsage の ctxPart_<部分>_Htok に出る。「平均 n 秒」の n が 100 トークン単位（n=35 なら 3,500 トークン）。
+     */
+    private fun recordContextParts(system: String, sent: List<ChatMessage>) {
+        runCatching {
+            val parts = ContextBreakdown.splitSystem(system).map { "sys_" + it.part.name to it.tokens } +
+                ContextBreakdown.splitMessages(sent).map { "msg_" + it.part.name to it.tokens }
+            for ((k, t) in parts) com.androidharness.app.automation.FeatureUsage.time("ctxPart_${k}_Htok", t * 10L)
+        }
     }
 
     /** この会話が、自動で動く作業タスク（phase を持つ）の会話か。 */

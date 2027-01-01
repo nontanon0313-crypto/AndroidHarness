@@ -7,6 +7,7 @@ files: [.github/workflows/nightly.yml, .github/workflows/pr-build.yml, .github/w
 docs: [BUILD_PROCEDURE.md, repowiki/74-build-ci-and-testing.md]
 related: [improvement, guardrails]
 features:
+  - 本体が最新でも、入っていない補助アプリ（実行用・確認用）はその版ごとに 1 回入れを試す（入らなければ初回だけ 1 つの通知）。Android の確認待ちのまま使わないインストールのセッションはその場で捨て、新しく作る前に同じアプリの古いセッションも捨てる（残ると 1 アプリ 50 個の上限で Too many active sessions になり、本体の更新まで入らなくなる。01/01 11:20 に発生） | 実装済み | 01/01 CiBuildResultTool・SilentInstaller.abandonStale。端末確認待ち
   - ビルドと試験は GitHub Actions だけ（手元での Gradle ビルドは禁止） | 検証済み | nightly.yml
   - 端末が成功したビルドを取り込み、確認なしでインストールする。01/01 利用者「更新の際何もチェックするものがないから自動で良い」で、安全の仕組みに関わる変更・差分を確かめられない版も確認なしで入れる（Android 11 以前だけ通知から入れる） | 実装済み | 12/19〜・01/01 CiBuildResultTool。端末確認待ち
   - インストールの通知（取得中・タップしてインストール）とアプリを開いたときのインストール画面は出さない（01/01 05:56 利用者「またインストール通知が来たんだが？」）。Android が確認を求めて入らないアプリ（前にファイルの画面などから入れた補助アプリ）と、入れるのに失敗した版は記録にだけ残し、違和感 install_blocked で Claude が気付く | 実装済み | 01/01 SilentInstallReceiver・anomalies.py。端末確認待ち
