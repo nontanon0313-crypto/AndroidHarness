@@ -1891,7 +1891,9 @@ class AgentEngine(
         .let { if (settings.subagentsEnabled) it else it.without(SUBAGENT_TOOLS) }
         .let { if (settings.storageAccessCards) it else it.without(setOf(com.androidharness.app.tools.StorageAccessTool.NAME)) }
 
-    private val BACKGROUND_DENIED = setOf("ask_user", "request_user_decision")
+    // 01/01 L-8a：model_scout はハーネスが起動時と見回りで自動で探す・propose_goal は利用者のチャットで目標を登録する道具。
+    // 自動の作業では 250 回見せて 0 回（TOOLS.md の片付ける条件）なので見せない。
+    private val BACKGROUND_DENIED = setOf("ask_user", "request_user_decision", "model_scout", "propose_goal")
 
     /** 役割分けの組か（RoleSplit）。実行役に書き換えを許す設定が無効なら分けない（許可を広げない）。 */
     private suspend fun roleSplitFor(isChat: Boolean, sessionId: String, settings: com.androidharness.app.data.AppSettings): Boolean {

@@ -9,6 +9,7 @@ related: [overview, tasks, memory, models]
 features:
   - 初回合格は終わりの確認（確認用アプリ）が 1 回目で通ったかだけで決め、作業の途中で自分で走らせたコマンドの失敗（MIDRUN_CHECK_FAIL）と確認用アプリ側の失敗（VERIFY_INFRA・作業のせいでない）は経験の errorClasses に別に記録する | 実装済み | 01/01 SelfModel.officialFirstPass。端末確認待ち
   - モデルに見せた道具と使った道具を、帳簿（docs/autonomy/TOOLS.md）に載せた道具について数える（ToolLedger・featureUsage の offer_<名前>・use_<名前>） | 実装済み | 01/01 AgentEngine・ToolLedger
+  - 自動の作業には、ハーネスが自分で行う道具（model_scout：起動時と見回りで自動でモデルを探す）と利用者のチャット用の道具（propose_goal）を見せない | 実装済み | 01/01 AgentEngine
   - 実行フロー（RunSteps）：モデルが決めた手順（道具の呼び出しの並び）を 1 回で受け取り、依存（needs）の無い読むだけの手は同時に、他は順に、普段と同じ許可の道で実行する。失敗した手に依存する手だけを飛ばす。成功の判定はプログラム（道具の成功・終了コード 0・expect の文字列）。自動の作業を 3 組（従来・実行フロー・役割分け、ExecArm）に分け、AgentEngine が組ごとに見せる道具を変える | 実装済み | 12/31 L-11 AgentEngine・RunSteps。端末確認待ち
   - 実行フローの組では軽量モードのモデルにも run_steps を渡し、指示文に使う場面（互いの出力に依存しない手）と形の例を具体的に書く。見せた回数を featureUsage の runStepsOffered・見せなかった回数を runStepsNotOffered に数える（12/31 23:00〜01/01 02:20 の 41 件で使われた回数 0 だったため） | 実装済み | 01/01 RunSteps.NOTE・AgentEngine。端末確認待ち
   - 作業の 1 回の呼び出しで送る指示文と道具の説明の大きさ（千トークンの目安）を測る（featureUsage の ctxSystemKtok・ctxToolsKtok。費用の式 T ≈ n·S + … の S。送る中身は変えない） | 実装済み | 12/31 19:31。端末確認待ち

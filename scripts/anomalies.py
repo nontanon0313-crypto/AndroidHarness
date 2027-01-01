@@ -829,6 +829,9 @@ def metrics(latest, items, causes, now):
             if not line.startswith("|") or len(c) < 8 or c[0] in ("名前", "---") or c[0].startswith("-"):
                 continue
             name = c[0].split("（")[0].strip()
+            # 01/01 L-8a：片付けて自動の作業に見せなくした道具は数えない（見せた回数は累計なので減らない）。
+            if "見せない" in c[7]:
+                continue
             fu = latest.get("featureUsage") or {}
             off = num(r"^(\d+) 回", fu.get(f"offer_{name}", ""), int) or 0
             use = num(r"^(\d+) 回", fu.get(f"use_{name}", ""), int) or 0
