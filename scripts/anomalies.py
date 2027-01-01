@@ -834,6 +834,17 @@ def metrics(latest, items, causes, now):
             detail["wait_resolved_why"] = f"端末の本体 {sha}（{app_at:%m/%d %H:%M} のコミット）・" + "・".join(f"「{n}」" for n in res[:8])
     except Exception:
         pass
+    # 01/01 16:25 利用者「更新を別タスクにせず、画面描画とセットにしないと意味無い」：進捗ページが読む wiki の元データが、予定表の最後の変更に追い付いているか。
+    try:
+        rm = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%ct", "--", "docs/autonomy/ROADMAP.md"], capture_output=True, text=True, timeout=20).stdout.strip()
+        subprocess.run(["git", "-C", ROOT, "fetch", "-q", "origin", "+refs/heads/harness-results:refs/remotes/origin/harness-results"], timeout=60, check=False)
+        wj = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%ct", "origin/harness-results", "--", "wiki/effort.json"], capture_output=True, text=True, timeout=20).stdout.strip()
+        if rm and wj:
+            lag = (int(rm) - int(wj)) / 60
+            m["page_stale_min"] = round(max(0, lag)) if (now.timestamp() - int(rm)) / 60 >= 30 else 0
+            detail["page_stale_why"] = f"予定表の最後の変更 {dt.datetime.fromtimestamp(int(rm), JST):%m/%d %H:%M}・ページの元データ {dt.datetime.fromtimestamp(int(wj), JST):%m/%d %H:%M}（仕様サイトの作り直しが止まった・失敗した疑い）"
+    except Exception:
+        pass
     # 01/01 05:56 利用者「またインストール通知が来たんだが？」：通知を出さなくしたので、Android の確認が要って入らないアプリは記録にだけ残る。
     try:
         # 01/01 10:32：アプリごとに最後の行で決める（利用者が手で入れた後も、前の版の失敗が 6 時間残って急ぎに数えていた）。

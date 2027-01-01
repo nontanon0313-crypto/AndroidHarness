@@ -103,8 +103,11 @@ def build(now=None):
         f = first.get(k)
         # 予定表の「当初の見積もり完了」の列があれば、履歴より先にそれを当初の見積もりにする（履歴が浅くても遅れを測れる）。
         b = parse_time(r.get("base"))
-        if b and (f is None or b < f["end"]):
-            f = dict(f or {"start": parse_time(r["es"]) or b, "at": None}, end=b)
+        # 01/01 16:25 利用者「タスク進捗ページはなんで変わってないの？」：引き直し（scripts/replan.py）で当初の見積もり完了を新しくしても、
+        # 履歴の最初の見積もりの方が早いとそちらを使っていたので、予定差・超過ランキング・全体の計画が引き直す前のままだった。予定表の列を正とする。
+        if b:
+            # 始まりも予定表の見積もり開始（引き直しでは着手済みは実績の着手）を使う。
+            f = dict(f or {"at": None}, start=parse_time(r["es"]) or (f or {}).get("start") or b, end=b)
             if f["start"] and f["start"] > b:
                 f["start"] = b
         a_s, a_e = parse_time(r["as"]), parse_time(r["ae"])
@@ -154,7 +157,9 @@ def build(now=None):
                       "over": round(v["actual"] + v["remain"] - v["plan"], 1)} for v in by.values()),
                     key=lambda v: -(v["actual"] + v["remain"]))
     ends = [parse_time(x["end"]) for x in items if x["end"] and x["state"] not in ("完了", "保留")]
-    first_ends = [first[key(x["name"])]["end"] for x in items if key(x["name"]) in first and x["state"] not in ("保留",)]
+    # 01/01 16:25：予定の終わりも、各行の当初の見積もり完了（引き直した値）から出す（履歴の最初の値だと 02/21 のような古い計画が残った）。
+    first_ends = [parse_time(x["planEnd"]) for x in items if x.get("planEnd") and x["state"] not in ("保留",) and not str(x["state"]).startswith("打ち切り")]
+    first_ends = [t for t in first_ends if t]
     s = {
         "items": len(items), "known": len(known), "unknown": len(items) - len(known),
         "done": sum(x["state"] == "完了" for x in items),
