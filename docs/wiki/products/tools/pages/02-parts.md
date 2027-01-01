@@ -66,7 +66,6 @@ features:
 | file_selector_base.py | file_selector_base.py — self/ 配下の Python ファイルから「パターン合致ファイル」を抽出する選定ロジックの基礎部分。 |
 | func_stub_generator.py | func_stub_generator: Python ソースから関数シグネチャを抽出し中身を pass にしたスタブを生成する。 |
 | generate_handbook.py | generate_handbook.py: 名前と手順の説明からハンドブックをテンプレートから生成する CLI スクリプト |
-| git | （説明なし） |
 | git_error_classifier.py | 役割: git コマンドの失敗メッセージからエラー種別（リポジトリ状態/認証/ネットワーク等）を判定する小型ユーティリティ。 |
 | git_safety_check.py | Git状態の安全確認ユーティリティ — リポジトリがクリーンなら0/True、変更があれば1/Falseを返す |
 | git_snapshot.py | git_snapshot.py - git rev-parse HEAD と git diff --stat の結果を snapshots/ のタイムスタンプ付きファイルへ保存する（修復の参照点） |
@@ -118,6 +117,7 @@ features:
 | self-diagnosis-selfdiag-01012040.md | 自己診断: selfdiag-01012040 |
 | self-diagnosis-selfdiag-01020026.md | 自己診断: selfdiag-01020026 |
 | self_check_logic.py | ファイルパスが self/ 内の安全なディレクトリに属するか、または許可された拡張子かを判定するモジュール。 |
+| self_modify_process.md | 役割: 自己修正ハンドブックの共通テンプレート（将来の全ハンドブックの雛形） |
 
 #### .sandbox-work/selftest/code/analysis
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -646,4 +646,4 @@ features:
 |---|---|
 | .gitignore | （説明なし） |
 
-先頭に説明の無いファイルが 195 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 194 件あります（役割が分からないもの）。

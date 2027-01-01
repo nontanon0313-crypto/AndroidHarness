@@ -501,6 +501,10 @@ def metrics(latest, items, causes, now):
             if lag >= 24 and (mark is None or (now - mark).total_seconds() >= 24 * 3600):
                 reest.append((lag, x["name"], x.get("estChanges", 0)))
             la = last_any(x.get("note"))
+            # 01/02 07:32：06:40 に始めた E-7 を「24 時間記録なし」と数えた誤検知（補足に日時が無く、名前の「01/02 04:00」も見ていなかった）。始めた時刻も記録として数える。
+            st = build_effort.parse_time(x.get("start")) if x.get("start") else None
+            if st and (la is None or st > la):
+                la = st
             if x["state"] in ("実行中", "着手") and (la is None or (now - la).total_seconds() >= 24 * 3600) and \
                     build_effort.parse_time(x["end"]) < now + dt.timedelta(hours=24):
                 stalled.append((x["name"], x.get("blocked") or "記録なし"))
