@@ -119,6 +119,20 @@ internal fun GitHubIntegrationSection(container: AppContainer) {
                 style = MaterialTheme.typography.bodySmall)
         }
     }
+    // 01/01 利用者「通知を出してインストールするだけの承認は必要ない」：補助アプリ（実行用・確認用）は、ファイルの画面から入れたため
+    // Android の決まりで確認なしには更新できない。通知は出さず、ここで押したときだけ 1 回ずつ確認画面を出す（以後は確認なしで更新できる）。
+    val waitingHelpers = remember { mutableIntStateOf(com.androidharness.app.tools.CiBuildResultTool.helpersWaiting(uiContext)) }
+    if (waitingHelpers.intValue > 0) SettingsPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("補助アプリの更新（${waitingHelpers.intValue} 件）", style = MaterialTheme.typography.titleMedium)
+            Text("実行用・確認用アプリは、前にファイルの画面から入れたため、Android の決まりで確認なしには更新できません。ここから 1 回入れると、次からは確認なしで更新されます。押すと Android の確認が 1 つずつ出ます。",
+                style = MaterialTheme.typography.bodySmall)
+            Button(onClick = {
+                com.androidharness.app.tools.CiBuildResultTool.installHelpersNow(uiContext)
+                waitingHelpers.intValue = com.androidharness.app.tools.CiBuildResultTool.helpersWaiting(uiContext)
+            }, modifier = Modifier.fillMaxWidth()) { Text("補助アプリを入れる") }
+        }
+    }
     if (importing) GitHubImportDialog(container, onDismiss = { importing = false })
     publishing?.let { (id, name) -> GitHubPublishDialog(container, id, name, onDismiss = { publishing = null }) }
     if (logout) AlertDialog(onDismissRequest = { logout = false }, title = { Text(stringResource(R.string.settings_github_disconnect_title)) },

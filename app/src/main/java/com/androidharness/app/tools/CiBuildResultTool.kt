@@ -453,6 +453,28 @@ class CiBuildResultTool(
          * まだ入れていない版の APK があれば返す（アプリを開いたときにインストール画面を出すため）。
          * 入っている版と同じものは不要なので消す。
          */
+        /** 入れていない補助アプリの数（取ってあるファイルで、入っている版より新しいもの）。 */
+        fun helpersWaiting(context: Context): Int {
+            val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
+            return HELPERS.count { h -> File(dir, h.file).let { it.exists() && helperNeedsInstall(context, it, h.pkg) } }
+        }
+
+        /**
+         * 01/01 利用者「通知を出してインストールするだけの承認は必要ない」：通知は出さず、利用者が設定で押したときだけ補助アプリを入れる。
+         * ここから 1 回入れれば、以後そのアプリはこのアプリが入れたものになり、確認なしで更新できる。押した分の数を返す。
+         */
+        fun installHelpersNow(context: Context): Int {
+            val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
+            var n = 0
+            for (h in HELPERS) {
+                val f = File(dir, h.file)
+                if (!f.exists() || !helperNeedsInstall(context, f, h.pkg)) continue
+                com.androidharness.app.automation.SilentInstaller.userRequested.add(h.pkg)
+                if (com.androidharness.app.automation.SilentInstaller.install(context, f, h.pkg)) n++
+            }
+            return n
+        }
+
         fun pendingApk(context: Context): File? {
             val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
             val files = dir.listFiles()?.filter { it.name.startsWith("ci-") && it.name.endsWith(".apk") }.orEmpty()

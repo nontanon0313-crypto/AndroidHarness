@@ -63,6 +63,9 @@ object SilentInstaller {
         ".github/workflows/",                          // ビルドの手順
     )
 
+    /** 利用者が設定から入れると決めたアプリ（この名前の確認だけは画面を開く）。 */
+    val userRequested: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
     fun touchesSafety(files: List<String>): Boolean = files.any { f -> SAFETY_PATHS.any { f.startsWith(it) || f.endsWith(it) || "/$it" in f } }
 }
 
@@ -75,7 +78,16 @@ class SilentInstallReceiver : BroadcastReceiver() {
                 // Android が確認を求めた（そのアプリを前に入れたのがこのアプリでない＝ファイルの画面などから入れた）。
                 // 01/01 05:56 利用者「またインストール通知が来たんだが？…直すまでインストールしたくない」：通知も確認画面も出さない。
                 // 記録だけ残す（違和感 install_blocked で Claude が気付き、利用者に 1 回だけまとめて伝える）。
-                SilentInstaller.note(context, "$label は Android の確認が必要で入れられない（前に別のアプリから入れたため。通知は出さない）")
+                // 利用者が設定の「補助アプリを入れる」を押したときだけ、その場で Android の確認画面を開く（通知は出さない）。
+                if (SilentInstaller.userRequested.remove(label)) {
+                    runCatching {
+                        @Suppress("DEPRECATION")
+                        val confirm = (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                            else intent.getParcelableExtra(Intent.EXTRA_INTENT))
+                        confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
+                    }
+                    SilentInstaller.note(context, "$label は利用者の操作で Android の確認画面を開いた")
+                } else SilentInstaller.note(context, "$label は Android の確認が必要で入れられない（前に別のアプリから入れたため。通知は出さない）")
             }
             else -> SilentInstaller.note(context, "$label のインストール失敗（$status）: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty().take(120)}")
         }
