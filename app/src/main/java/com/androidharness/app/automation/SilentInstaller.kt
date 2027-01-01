@@ -55,6 +55,19 @@ object SilentInstaller {
         }
     }
 
+    /**
+     * 01/01 12:09：前の版が捨てずに残した確認待ちのセッションが上限に達し、本体の更新まで「Too many active sessions」で入らなくなった。
+     * アプリの起動時（インストールの途中ではない）に、自分が作ったセッションを全部捨てる。
+     */
+    fun abandonAll(context: Context) {
+        runCatching {
+            val pi = context.packageManager.packageInstaller
+            var n = 0
+            for (s in pi.mySessions) runCatching { pi.abandonSession(s.sessionId); n++ }
+            if (n > 0) note(context, "起動時に残っていたインストールのセッション ${n} 個を捨てた")
+        }
+    }
+
     /** 確認待ちのまま使わないセッションを捨てる（[SilentInstallReceiver] から）。 */
     fun abandon(context: Context, sessionId: Int) {
         if (sessionId < 0) return
@@ -98,7 +111,10 @@ object SilentInstaller {
         runCatching {
             val ver = runCatching { context.packageManager.getPackageInfo(label, 0).longVersionCode }.getOrDefault(-1L)
             val p = context.getSharedPreferences("silent_install", Context.MODE_PRIVATE)
-            val key = "first_notified_$label"
+            // 01/01 12:09 利用者「通知来なかったよ」：受け手（SilentInstallReceiver）だけが動いたときは通知の種類（チャンネル）が
+            // 作られておらず、通知が黙って捨てられていた。先に作る。11:20 に出せなかった分も出すため、覚える名前を変えた。
+            com.androidharness.app.RunResultNotifications.createChannels(context, context.getSystemService(android.app.NotificationManager::class.java))
+            val key = "first_notified2_$label"
             if (p.getLong(key, Long.MIN_VALUE) == ver) return
             p.edit().putLong(key, ver).apply()
             val tap = Intent(context, com.androidharness.app.MainActivity::class.java).putExtra(EXTRA_INSTALL_HELPERS, true)

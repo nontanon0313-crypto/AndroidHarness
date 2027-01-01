@@ -52,6 +52,7 @@ class HarnessApp : Application() {
             granted = { com.androidharness.app.data.env.StorageAccess.isGranted(this) })
         container = AppContainer(this)
         com.androidharness.app.automation.FeatureUsage.attach(this)
+        com.androidharness.app.automation.SilentInstaller.abandonAll(this)
         com.androidharness.app.data.env.StorageGate.installPrivilegedRoute { cwd ->
             container.deviceAccess.liveTier(cwd).let {
                 it == com.androidharness.app.data.env.ExecutionTier.ROOT || it == com.androidharness.app.data.env.ExecutionTier.PRIVILEGED
