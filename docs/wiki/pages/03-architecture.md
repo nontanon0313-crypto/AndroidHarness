@@ -7,6 +7,8 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - 計算の道具 calc と計算の案内は 01/01 に片付けた（見せた 6,985 回で使われたのは 1 回。作業は shell の python で計算しており、推論で数を出す誤りを防ぐ目的は満たされている。docs/autonomy/TOOLS.md）。
+  - 本体の自分での更新が Android に断られた（INSTALL_FAILED_VERIFICATION_FAILURE）版は、その版について 1 回だけ「本体を入れる（自動で入らなかった）」の通知を出し、押せばその場で入れる（01/01 利用者「初回だけは通知出しても良かった」）。
   - 起動時に、自分が作って残ったインストールのセッションを全部捨てる（Android の確認待ちのまま残ると 1 アプリの上限で Too many active sessions になり、本体の自己更新が止まる。01/01 11:57〜12:28 に発生）。補助アプリの初回の通知の種類（チャンネル）は起動時に先に作る（受け手だけが動いたときに通知が黙って捨てられていた。01/01 12:09 利用者「通知来なかったよ」） | 実装済み | 01/01 HarnessApp・SilentInstaller。端末確認待ち（今の本体 9c32f15 は自分で更新できないので 1 回手で入れる）
   - 初回合格は終わりの確認（確認用アプリ）が 1 回目で通ったかだけで決め、作業の途中で自分で走らせたコマンドの失敗（MIDRUN_CHECK_FAIL）と確認用アプリ側の失敗（VERIFY_INFRA・作業のせいでない）は経験の errorClasses に別に記録する | 実装済み | 01/01 SelfModel.officialFirstPass。端末確認待ち
   - モデルに見せた道具と使った道具を、帳簿（docs/autonomy/TOOLS.md）に載せた道具について数える（ToolLedger・featureUsage の offer_<名前>・use_<名前>） | 実装済み | 01/01 AgentEngine・ToolLedger
@@ -23,8 +25,6 @@ features:
   - 作業の振り分けで、直近 3 日の成功 1 件あたりのトークン（失敗の分も含む）が全体の 1.3 倍以上（01/01 に 2 倍から下げた）のモデル（作業 5 件以上）を、打ち切り・検証の不合格の次に後回しにする（外さない。ModelAssignment.tokenHeavy・ModelScout.tokenHeavyModels。後回しにした回・それでも使った回は featureUsage の modelTokenHeavySkipped・modelTokenHeavyKept）| 実装済み | 12/31 先に効率 E-2。端末確認待ち
   - 作業の後の確かめは、ファイルの確認を先に行い、どれかが不合格なら（またはコマンドが 1 つ不合格なら）残りのコマンドを確認用アプリへ頼まない（CompletionVerifier。不合格は変わらない。頼まなかった数は featureUsage の verifyCmdSkipped）| 実装済み | 12/31 2620cfc。端末確認待ち
   - いつもの「同じ回答の繰り返し」の見分けで、似ていた前の回答が道具を呼ぶときに添えた文（直後が道具の結果）なら、道具を使った後に同じまとめを最後の答えとして書いても止めず確認へ進める（RepeatedAnswerScope.Kind.AFTER_TOOLS_WORKED。本当に同じ答えを繰り返すときは回答指紋の再出現が止める。止めなかった回は featureUsage の repeatKeptAfterTools）| 実装済み | 12/31 11:32 [効率]。端末確認待ち
-  - shell で計算した回（CalcUsage の見分け・300 字以下・合格した結果）は、同じ作業で 1 回だけ結果の後ろに calc の案内を 1 行足す（中身・合否は変えない。足した回は featureUsage の calcHinted） | 実装済み | 12/31 18:45。端末確認待ち
-  - 作業に計算の道具 calc を渡す（CalcTool。十進数・丸めの桁と方法を明示・ゼロ除算と単位の不一致は誤り）。安全の仕組みのファイルに触れない追加の道具として HarnessApp で登録し、軽量モードのモデル（作業のほぼ全部）にも渡す（LeanMode.CORE_TOOLS） | 実装済み | 12/31 10:40。端末確認待ち
   - 知識の引き出しの確かめ（RetrievalAudit）：6 時間に 1 回、端末の DB で「同じ原因の失敗の前に学んだ知識があったのに渡せたか」・取り逃しの原因・経路ごとの初回合格を数え、結果だけを harness-results の results/retrieval_audit.json に書く。引き出しにかかった時間も featureUsage の knowledgeForTask で測る | 実装済み | 12/31 06:24。端末確認待ち
   - モデルの休み（ModelCooldown）は理由をモデルごとに持ち、書き戻し（ResultsReporter）の cooling に「（理由：〜）」で出す。見回り（Housekeeping）が長い休みを試し直し（ModelScout）、作業の実行（AgentEngine）は直らない失敗の理由を休みに渡す。試し直しの時間切れの取り消しはモデルの失敗にしない | 実装済み | 12/31
   - 実行の中心 AgentEngine は、目的が [自分の直し] で始まる作業にだけ軽量モードでも propose_self_patch を渡す（他の作業の道具の説明は増やさない） | 実装済み | 12/30 21:32 段階 2-1c-1。端末確認待ち
