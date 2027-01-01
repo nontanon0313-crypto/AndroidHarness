@@ -7,6 +7,7 @@ files: [.github/workflows/nightly.yml, .github/workflows/pr-build.yml, .github/w
 docs: [BUILD_PROCEDURE.md, repowiki/74-build-ci-and-testing.md]
 related: [improvement, guardrails]
 features:
+  - 起動時に、自分が作って残ったインストールのセッションを全部捨てる（Android の確認待ちのまま残ると 1 アプリの上限で Too many active sessions になり、本体の自己更新が止まる。01/01 11:57〜12:28 に発生）。補助アプリの初回の通知の種類（チャンネル）は起動時に先に作る（受け手だけが動いたときに通知が黙って捨てられていた。01/01 12:09 利用者「通知来なかったよ」） | 実装済み | 01/01 HarnessApp・SilentInstaller。端末確認待ち（今の本体 9c32f15 は自分で更新できないので 1 回手で入れる）
   - 本体が最新でも、入っていない補助アプリ（実行用・確認用）はその版ごとに 1 回入れを試す（入らなければ初回だけ 1 つの通知）。Android の確認待ちのまま使わないインストールのセッションはその場で捨て、新しく作る前に同じアプリの古いセッションも捨てる（残ると 1 アプリ 50 個の上限で Too many active sessions になり、本体の更新まで入らなくなる。01/01 11:20 に発生） | 実装済み | 01/01 CiBuildResultTool・SilentInstaller.abandonStale。端末確認待ち
   - ビルドと試験は GitHub Actions だけ（手元での Gradle ビルドは禁止） | 検証済み | nightly.yml
   - 端末が成功したビルドを取り込み、確認なしでインストールする。01/01 利用者「更新の際何もチェックするものがないから自動で良い」で、安全の仕組みに関わる変更・差分を確かめられない版も確認なしで入れる（Android 11 以前だけ通知から入れる） | 実装済み | 12/19〜・01/01 CiBuildResultTool。端末確認待ち

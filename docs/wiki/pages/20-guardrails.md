@@ -8,6 +8,8 @@ docs: [SECURITY.md, repowiki/35-shell-policy-and-secret-redaction.md, repowiki/7
 related: [run, improvement, evaluation]
 taskMatch: [禁止, ガード]
 features:
+  - 確認のコマンドが「No module named 'X'」で落ちたら、作業場所にある X.py の場所を不合格の文に添える（次の再開で置き場所を直せるように。判定は変えない。01/01 E-3e） | 実装済み | 01/01 CompletionVerifier.addMissingFileHints。端末確認待ち
+  - 起動時に、自分が作って残ったインストールのセッションを全部捨てる（Android の確認待ちのまま残ると 1 アプリの上限で Too many active sessions になり、本体の自己更新が止まる。01/01 11:57〜12:28 に発生）。補助アプリの初回の通知の種類（チャンネル）は起動時に先に作る（受け手だけが動いたときに通知が黙って捨てられていた。01/01 12:09 利用者「通知来なかったよ」） | 実装済み | 01/01 HarnessApp・SilentInstaller。端末確認待ち（今の本体 9c32f15 は自分で更新できないので 1 回手で入れる）
   - 実行用・確認用アプリは、送り主が判定側かを依頼ごとに確かめたうえで、コマンドを 4 本・ファイル操作を 3 本のスレッドで並べて処理する（前は 1 本で順に処理し、他の作業のコマンドの間ファイル操作が 75 秒待って切れていた）。道具一式の展開と中身の印は、他の依頼と同時に動かさない | 実装済み | 01/01 E-1e-4 ExecutorService（版 8）。端末確認待ち
   - 安全の仕組みのファイル（SAFETY_PATHS）は、自分の直しの提案（SelfPatchRules）が触れたら拒む決まりにだけ使う。更新のインストールの確認には使わない（01/01 利用者の指示） | 実装済み | 01/01 SilentInstaller・CiBuildResultTool
   - 確認用アプリへ渡す環境に PYTHONDONTWRITEBYTECODE=1 を足し、確認のたびに python が道具一式へ .pyc を書いて中身の印が変わり展開を省けない形を止める。展開を省けなかった理由（印の違い・印の誤り・印が無い・版が変わった）と写しの差分が使えなかった理由（大きすぎ・写し後の不一致・誤り）を featureUsage に数える（確認の厳しさは変えない） | 実装済み | 12/31 19:31。手動インストール待ち

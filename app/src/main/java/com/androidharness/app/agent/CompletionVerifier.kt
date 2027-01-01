@@ -247,7 +247,19 @@ object CompletionVerifier {
         var found = 0; var none = 0
         val details = result.details.mapIndexed { i, d ->
             val check = spec.checks.getOrNull(i)
-            if (check == null || check.type == COMMAND || !d.endsWith("（ファイルがありません）")) return@mapIndexed d
+            // 01/01 E-3e：確認のコマンドが「No module named 'X'」で落ちたら、作業場所の X.py の場所を添える
+            //（確認の不合格 2 番目「読み込むモジュールが無い」：作業が別のフォルダに作ったのかを次の再開で直せるように）。
+            if (check != null && check.type == COMMAND) {
+                val mod = MODULE_MISSING.find(d)?.groupValues?.get(1)?.substringBefore('.')
+                if (mod.isNullOrEmpty()) return@mapIndexed d
+                val where = runCatching { findByName("$mod.py") }.getOrDefault(emptyList()).take(3)
+                // 数（found・none）はファイルの確認だけに使うので、ここでは数えない
+                return@mapIndexed if (where.isEmpty()) d else {
+                    d.removeSuffix("）") + "。モジュール $mod の $mod.py は作業場所の " + where.joinToString("・") +
+                        " にあります。確認のコマンドが読み込む場所（sys.path・cd 先）に置くか、コマンドが見る場所に合わせてください）"
+                }
+            }
+            if (check == null || !d.endsWith("（ファイルがありません）")) return@mapIndexed d
             val name = check.path.trim().trimEnd('/').substringAfterLast('/')
             if (name.isEmpty()) return@mapIndexed d
             val wanted = check.path.trim().trimStart('.', '/')
@@ -260,6 +272,8 @@ object CompletionVerifier {
         }
         return TaskVerificationResult(result.passed, details) to (found to none)
     }
+
+    private val MODULE_MISSING = Regex("No module named '([A-Za-z0-9_.]+)'")
 
     /** 本番用：作業場所から同じ名前のファイルを探す（見る数に上限あり）。 */
     fun workspaceNameFinder(workspace: WorkspaceFs, maxNodes: Int = 5000): (String) -> List<String> = { name ->

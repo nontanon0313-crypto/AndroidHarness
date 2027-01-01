@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - 起動時に、自分が作って残ったインストールのセッションを全部捨てる（Android の確認待ちのまま残ると 1 アプリの上限で Too many active sessions になり、本体の自己更新が止まる。01/01 11:57〜12:28 に発生）。補助アプリの初回の通知の種類（チャンネル）は起動時に先に作る（受け手だけが動いたときに通知が黙って捨てられていた。01/01 12:09 利用者「通知来なかったよ」） | 実装済み | 01/01 HarnessApp・SilentInstaller。端末確認待ち（今の本体 9c32f15 は自分で更新できないので 1 回手で入れる）
   - 初回合格は終わりの確認（確認用アプリ）が 1 回目で通ったかだけで決め、作業の途中で自分で走らせたコマンドの失敗（MIDRUN_CHECK_FAIL）と確認用アプリ側の失敗（VERIFY_INFRA・作業のせいでない）は経験の errorClasses に別に記録する | 実装済み | 01/01 SelfModel.officialFirstPass。端末確認待ち
   - モデルに見せた道具と使った道具を、帳簿（docs/autonomy/TOOLS.md）に載せた道具について数える（ToolLedger・featureUsage の offer_<名前>・use_<名前>） | 実装済み | 01/01 AgentEngine・ToolLedger
   - 自動の作業には、ハーネスが自分で行う道具（model_scout：起動時と見回りで自動でモデルを探す）と利用者のチャット用の道具（propose_goal）を見せない | 実装済み | 01/01 AgentEngine

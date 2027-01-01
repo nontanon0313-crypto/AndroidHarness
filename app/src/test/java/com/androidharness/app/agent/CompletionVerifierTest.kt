@@ -205,6 +205,17 @@ class CompletionVerifierTest {
     }
 
     @Test
+    fun moduleMissingHintNamesWhereTheModuleIs() {
+        val spec = CompletionVerifier.parse("""{"checks":[{"type":"command","command":"python3 -c 'import run_log'"}]}""")!!
+        val raw = TaskVerificationResult(false, listOf("不合格: コマンド「python3 -c 'import run_log'」（ModuleNotFoundError: No module named 'run_log'）"))
+        val (hinted, counts) = CompletionVerifier.addMissingFileHints(raw, spec) { name ->
+            if (name == "run_log.py") listOf("self/run_log.py") else emptyList()
+        }
+        assertTrue(hinted.details[0].contains("self/run_log.py"))
+        assertEquals(0 to 0, counts)
+    }
+
+    @Test
     fun fileExistsPassesForExistingDirectory() {
         val spec = assertNotNullSpec(
             """{"checks":[{"type":"file_exists","path":"memory"},{"type":"file_exists","path":"tests"},{"type":"file_contains","path":"memory","text":"x"}]}"""
