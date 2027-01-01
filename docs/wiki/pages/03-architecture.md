@@ -8,6 +8,7 @@ docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery
 related: [overview, tasks, memory, models]
 features:
   - 計算の道具 calc と計算の案内は 01/01 に片付けた（見せた 6,985 回で使われたのは 1 回。作業は shell の python で計算しており、推論で数を出す誤りを防ぐ目的は満たされている。docs/autonomy/TOOLS.md）。
+  - 自動の作業（利用者が見ていない作業）で shell に bash・pkg などの Linux 環境が無いときは、「Linux 環境を入れますか」の画面を出して待たずに、入れない前提で直接 python3 などを動かすようモデルに返す（AgentEngine。回数は featureUsage の envPromptSkippedBackground_*）。利用者が開いた会話では従来どおり聞く。
   - 本体の自分での更新が Android に断られた（INSTALL_FAILED_VERIFICATION_FAILURE）版は、その版について 1 回だけ「本体を入れる（自動で入らなかった）」の通知を出し、押せばその場で入れる（01/01 利用者「初回だけは通知出しても良かった」）。
   - 起動時に、自分が作って残ったインストールのセッションを全部捨てる（Android の確認待ちのまま残ると 1 アプリの上限で Too many active sessions になり、本体の自己更新が止まる。01/01 11:57〜12:28 に発生）。補助アプリの初回の通知の種類（チャンネル）は起動時に先に作る（受け手だけが動いたときに通知が黙って捨てられていた。01/01 12:09 利用者「通知来なかったよ」） | 実装済み | 01/01 HarnessApp・SilentInstaller。端末確認待ち（今の本体 9c32f15 は自分で更新できないので 1 回手で入れる）
   - 初回合格は終わりの確認（確認用アプリ）が 1 回目で通ったかだけで決め、作業の途中で自分で走らせたコマンドの失敗（MIDRUN_CHECK_FAIL）と確認用アプリ側の失敗（VERIFY_INFRA・作業のせいでない）は経験の errorClasses に別に記録する | 実装済み | 01/01 SelfModel.officialFirstPass。端末確認待ち

@@ -270,11 +270,23 @@ def metrics(latest, items, causes, now):
     try:
         marks = ("toolchain not ready in the executor", "python3: inaccessible or not found", "could not move the new environment")
         hits = []
+        # 01/01 17:40：直した版の実行用アプリが入った後も、入る前の作業の記録と、時刻の無い selfSource・workspaceTidy の古い文言で
+        # 出続けていた（誤検知）。最後に実行用アプリが入った時刻より前の作業の記録は数えず、入った後の作業でシェルが
+        # 道具一式の印なしに終了コード 0 で動いていれば、時刻の無い 2 つの文言は古い記録として数えない。
+        inst = 0.0
+        for ln in latest.get("autoInstall") or []:
+            mm = re.match(r"(\d+)/(\d+) (\d+):(\d+) com\.androidharness\.executor をインストールした", str(ln))
+            if mm:
+                yy = now.year if int(mm[1]) <= now.month else now.year - 1
+                inst = dt.datetime(yy, int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), tzinfo=JST).timestamp()
+        after = [t for t in (latest.get("tasks") or []) if (t.get("updatedAt") or 0) / 1000 >= inst]
+        shell_ok = inst and any("exit code: 0" in str(t.get("trace", "")) and not any(x in json.dumps(t, ensure_ascii=False) for x in marks)
+                                for t in after)
         for k in ("workspaceTidy", "selfSource"):
             v = str(latest.get(k) or "")
-            if any(x in v for x in marks):
+            if any(x in v for x in marks) and not shell_ok:
                 hits.append(f"{k}：{v[:60]}")
-        tn = sum(1 for t in (latest.get("tasks") or []) if any(x in json.dumps(t, ensure_ascii=False) for x in marks))
+        tn = sum(1 for t in after if any(x in json.dumps(t, ensure_ascii=False) for x in marks))
         if tn:
             hits.append(f"作業の記録 {tn} 件にシェルの「toolchain not ready」")
         m["executor_env_broken"] = len(hits)
