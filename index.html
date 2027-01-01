@@ -528,7 +528,10 @@ async function load(){
 }
 /* 12/31 利用者「何にそんなに時間がかかっているのか、計画ページでマイルストーンとガントチャートを組み合わせて図を書いて」：
    段階（wiki/product/stages.json の start・target・waitFrom・waitTo・who・why）と先に効率（pre）を 1 行ずつ帯で描く。 */
-function loadPlan(){fetch('wiki/product/stages.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+function loadPlan(){Promise.all([fetch('wiki/product/stages.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),
+  fetch('wiki/effort.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))]).then(([j,ef])=>{
+  /* 01/01 20:54 利用者「グラフ系は昨日1日分の進捗を色変えてほしいな」：段階・先に効率の行ごとに、昨日（0〜24 時）の帯を橙で重ね、昨日動いた時間を添える。 */
+  const ph=ef.phases||[],ydOf=r=>{const k=r.no?`段階${r.no}`:'先に効率';const p=ph.find(x=>x.phase.startsWith(k));return p?{h:p.yday||0,n:p.ydayDone||0}:{h:0,n:0}};
   const y=new Date().getFullYear(),D=86400000,now=Date.now();
   const rows=[...(j.pre||[]).map(x=>({...x,label:x.name,status:'進行中'})),...j.stages.map(x=>({...x,label:`段階${x.no} ${x.name}`}))]
     .map(x=>({...x,s:pd(x.start,y),e:pd(x.target,y),w:pd(x.waitFrom,y)})).filter(x=>x.s&&x.e);
@@ -538,16 +541,20 @@ function loadPlan(){fetch('wiki/product/stages.json?t='+Date.now(),{cache:'no-st
   let g=`<defs><pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e0a200" fill-opacity=".18"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e0a200" stroke-width="2.5" stroke-opacity=".6"/></pattern></defs>`;
   for(let t=new Date(t0);t<=t1;t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)){const d=t.getDate();if((d===1||d===8||d===15||d===22)&&X(t.getTime())<R-22){const x=X(t.getTime());g+=`<line x1="${x}" y1="${top-4}" x2="${x}" y2="${top+rows.length*H}" stroke="currentColor" stroke-opacity=".15"/><text x="${x+2}" y="${top-8}" font-size="12" fill="currentColor" opacity=".7">${t.getMonth()+1}/${d}</text>`}}
   rows.forEach((r,i)=>{const yy=top+i*H,done=r.status==='完了',col=done?'#2e9e5b':r.status==='進行中'?'#2f6fe4':'#8a909a',we=r.w&&r.w<r.e?r.w:r.e;
-    g+=`<text x="${L}" y="${yy+11}" font-size="12.5" fill="currentColor" font-weight="600">${esc(r.label.split('（')[0])}<tspan font-weight="400" font-size="11" opacity=".75">${r.who?`・${esc(r.who)}`:''}</tspan></text>`;
+    g+=`<text x="${L}" y="${yy+11}" font-size="12.5" fill="currentColor" font-weight="600">${esc(r.label.split('（')[0])}<tspan font-weight="400" font-size="11" opacity=".75">${r.who?`・${esc(r.who)}`:''}</tspan>${(()=>{const yd=ydOf(r);return yd.h>0||yd.n>0?`<tspan font-weight="600" font-size="11" fill="#f29900">・昨日 ${Math.round(yd.h)}h${yd.n?`・${yd.n}件`:''}</tspan>`:''})()}</text>`;
     g+=`<rect x="${X(r.s)}" y="${yy+17}" width="${Math.max(2,X(we)-X(r.s))}" height="11" rx="2" fill="${col}"/>`;
     if(we<r.e)g+=`<rect x="${X(we)}" y="${yy+17}" width="${X(r.e)-X(we)}" height="11" rx="2" fill="url(#hz)" stroke="#e0a200" stroke-opacity=".6"/>`;
+    const yd=ydOf(r);if(yd.h>0||yd.n>0){const y1=new Date(new Date().setHours(0,0,0,0)).getTime(),y0=y1-D;
+      g+=`<rect x="${X(y0)}" y="${yy+15}" width="${Math.max(3,X(y1)-X(y0))}" height="15" rx="2" fill="#f29900" fill-opacity=".9"><title>昨日 ${Math.round(yd.h)}h 動いた${yd.n?`・${yd.n} 件終わった`:''}</title></rect>`;
+      }
     const mx=X(r.e),rt=mx>R-44;g+=`<path d="M${mx} ${yy+15} l6 7.5 l-6 7.5 l-6 -7.5z" fill="${done?'#2e9e5b':'#d93025'}"/><text x="${rt?X(r.s)-4:mx+8}" y="${yy+27}" font-size="11.5" text-anchor="${rt?'end':'start'}" fill="currentColor">${esc(r.target)}</text>`});
   const nx=X(now);g+=`<line x1="${nx}" y1="${top-4}" x2="${nx}" y2="${top+rows.length*H}" stroke="#d93025" stroke-width="1.5"/>`;
   const end=Math.max(...rows.map(x=>x.e));
   // 待ちの日数は重なり（段階 3 と 4 の同じ 1 週間など）を 1 回だけ数える
   const iv=rows.filter(x=>x.w&&x.w<x.e&&x.status!=='完了').map(x=>[Math.max(x.w,now),x.e]).filter(a=>a[1]>a[0]).sort((a,b)=>a[0]-b[0]);let wait=0,ce=0;for(const [a,b] of iv){const s0=Math.max(a,ce);if(b>s0)wait+=b-s0;ce=Math.max(ce,b)}
   $('g-plan').innerHTML=`<p><b>全部終わる見込み ${fd(end)}</b>（残り約 ${Math.round((end-now)/D)} 日。うち作業は約 ${Math.round((end-now-wait)/D)} 日、残りは確かめの待ち 約 ${Math.round(wait/D)} 日）</p>`+
-    `<svg viewBox="0 0 ${W} ${top+rows.length*H+4}" width="100%" role="img" aria-label="全体の計画">${g}</svg>`+(j.planned?`<p class="small">${esc(j.planned)}</p>`:'');
+    `<svg viewBox="0 0 ${W} ${top+rows.length*H+4}" width="100%" role="img" aria-label="全体の計画">${g}</svg>`+
+    '<p class="small">青＝作業・斜線＝確かめの待ち・◆＝目安・赤の縦線＝今・<b style="color:#f29900">橙＝昨日 1 日に動いた段階（時間と終わった件数）</b></p>'+(j.planned?`<p class="small">${esc(j.planned)}</p>`:'');
   $('g-plan-why').innerHTML=rows.map(r=>`<li><b>${esc(r.label)}</b>：${esc(r.start)}〜${esc(r.target)}。${esc(r.why||'')}</li>`).join('');
 }).catch(()=>{$('g-plan').innerHTML='<p class="small" style="color:#d93025">計画を読めませんでした</p>'})}
 loadPlan();
@@ -573,11 +580,13 @@ function loadEffort(){fetch('wiki/effort.json?t='+Date.now(),{cache:'no-store'})
     $('g-trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="完成予測の推移">${g}</svg>`}
   // 機能別
   const P=(e.phases||[]).slice(0,8),mx=Math.max(...P.map(p=>Math.max(p.plan,p.actual+p.remain)),1),pc=v=>(100*v/mx).toFixed(2)+'%';
-  $('g-phase').innerHTML=P.map(p=>{const fc=p.actual+p.remain,ov=Math.max(0,fc-p.plan),done=p.done===p.items,a=Math.min(p.actual,p.plan),r=Math.max(0,Math.min(fc,p.plan)-p.actual);
-    return `<div class="hb"><div class="t"><span>${esc(p.phase.split('（')[0])}</span><em style="color:${ov>0?'#d93025':'inherit'}">${ov>0?'+'+Math.round(ov)+'h':Math.round(fc-p.plan)+'h'}</em></div>
+  /* 01/01 20:54 利用者「グラフ系は昨日1日分の進捗を色変えてほしいな」：実績のうち昨日（0〜24 時）に動いていた分（effort.json の yday）を橙で出す。 */
+  $('g-phase').innerHTML=P.map(p=>{const fc=p.actual+p.remain,ov=Math.max(0,fc-p.plan),done=p.done===p.items,a=Math.min(p.actual,p.plan),r=Math.max(0,Math.min(fc,p.plan)-p.actual),yd=p.yday||0;
+    return `<div class="hb"><div class="t"><span>${esc(p.phase.split('（')[0])}</span><em style="color:${ov>=0.5?'#d93025':'inherit'}">${ov>=0.5?'+'+Math.round(ov)+'h':Math.round(fc-p.plan)+'h'}</em></div>
     <div class="r" title="当初 ${p.plan}h"><i style="width:${pc(p.plan)};background:#8a909a"></i></div>
-    <div class="r"><i style="width:${pc(a)};background:${done?'#2e9e5b':'#2f6fe4'}"></i><i style="width:${pc(r)};background:#9cc0f5"></i><i style="width:${pc(ov)};background:#d93025"></i></div>
-    <div class="small">当初 ${Math.round(p.plan)}h・実績 ${Math.round(p.actual)}h・残り ${Math.round(p.remain)}h（項目 ${p.done}/${p.items} 完了）</div></div>`}).join('')||'<p class="small">データなし</p>';
+    <div class="r"><i style="width:${pc(Math.max(0,a-yd))};background:${done?'#2e9e5b':'#2f6fe4'}"></i><i style="width:${pc(Math.min(yd,a))};background:#f29900"></i><i style="width:${pc(r)};background:#9cc0f5"></i><i style="width:${pc(ov)};background:#d93025"></i></div>
+    <div class="small">当初 ${Math.round(p.plan)}h・実績 ${Math.round(p.actual)}h（うち昨日 <b style="color:#f29900">${Math.round(yd)}h</b>${p.ydayDone?`・昨日終わった ${p.ydayDone} 件`:''}）・残り ${Math.round(p.remain)}h（項目 ${p.done}/${p.items} 完了）</div></div>`}).join('')+
+    '<p class="small">灰＝当初の見積もり・青（終わったフェーズは緑）＝実績・<b style="color:#f29900">橙＝昨日 1 日の進捗</b>・水色＝残り・赤＝超過</p>'||'<p class="small">データなし</p>';
   // 超過ランキング
   const O=e.overrun||[],om=Math.max(...O.map(o=>o.over),1);
   $('g-over').innerHTML=O.length?O.map((o,i)=>`<details><summary><b>${i+1}.</b> ${esc(o.name.slice(0,34))} <b style="color:#d93025">+${Math.round(o.over)}h</b>${o.blocked?` <span style="background:#e0a200;color:#000;border-radius:4px;padding:0 4px;font-size:12px">${esc(o.blocked)}</span>`:''}<div class="bar" style="width:${(100*o.over/om).toFixed(1)}%"></div></summary>
