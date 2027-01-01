@@ -32,4 +32,13 @@ class SelfSourceTest {
         assertFalse(SelfSource.layoutStale(SelfSource.UNPACK_VER, true))    // 今の版
         assertFalse(SelfSource.layoutStale(1, false))                       // まだ写しが無い（ふつうの取り方に任せる）
     }
+
+    @org.junit.Test
+    fun retryAfterFailure_only_when_last_failed_and_15min_passed() {
+        val now = 100_000_000L
+        assertTrue(SelfSource.retryAfterFailure("展開に失敗（127・python3）", now - 16 * 60_000L, now))
+        assertFalse(SelfSource.retryAfterFailure("展開に失敗（127・python3）", now - 5 * 60_000L, now))
+        assertFalse(SelfSource.retryAfterFailure("最新（abcd1234・100KB）", now - 16 * 60_000L, now))
+        assertFalse(SelfSource.retryAfterFailure(null, 0L, now))
+    }
 }

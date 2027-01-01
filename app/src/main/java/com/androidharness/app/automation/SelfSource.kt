@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
 object SelfSource {
     const val DIR = "self"
     private const val GAP_MS = 6 * 60 * 60_000L
+    /** 01/01 17:45：前の回が失敗（道具一式の壊れで展開が 127 など）なら、6 時間待たずにこの間隔で取り直す。 */
+    private const val RETRY_MS = 15 * 60_000L
     private const val PREFS = "self_source"
 
     /**
@@ -33,13 +35,22 @@ object SelfSource {
     fun due(storedSha: String?, remoteSha: String?, lastAt: Long, now: Long, force: Boolean): Boolean =
         remoteSha != null && remoteSha != storedSha && (force || now - lastAt >= GAP_MS || storedSha == null)
 
+    /**
+     * 01/01 17:45 定期点検：実行用アプリの道具一式が壊れていた間（14:40〜17:23）に展開が「python3: inaccessible」（127）で失敗すると、
+     * 確かめた時刻（checkedAt）と最後に成功した時刻（at）の 6 時間の間隔で、直った後も最大 6 時間取り直さず、self/ が古い版のままだった。
+     * 前の回が失敗なら、確かめてから 15 分たてば取り直す。純粋（試験用）。
+     */
+    fun retryAfterFailure(lastOutcome: String?, checkedAt: Long, now: Long): Boolean =
+        lastOutcome != null && lastOutcome != "まだ" && !lastOutcome.startsWith("最新") && now - checkedAt >= RETRY_MS
+
     suspend fun refresh(c: Context, reporter: ResultsReporter, force: Boolean = false, now: Long = System.currentTimeMillis()): String = withContext(Dispatchers.IO) {
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val stale = layoutStale(p.getInt("unpackVer", 1), p.getString("sha", null) != null)
-        if (!force && !stale && now - p.getLong("checkedAt", 0L) < GAP_MS) return@withContext status(c)
+        val retry = retryAfterFailure(p.getString("outcome", null), p.getLong("checkedAt", 0L), now)
+        if (!force && !stale && !retry && now - p.getLong("checkedAt", 0L) < GAP_MS) return@withContext status(c)
         p.edit().putLong("checkedAt", now).apply()
         val remote = reporter.mainSha()
-        if (!(stale && remote != null) && !due(p.getString("sha", null), remote, p.getLong("at", 0L), now, force)) return@withContext status(c)
+        if (!(stale && remote != null) && !due(p.getString("sha", null), remote, p.getLong("at", 0L), now, force || retry)) return@withContext status(c)
         val outcome = runCatching {
             val fs = workspace(c) ?: return@runCatching "自分の作業場所が見つからない"
             val zip = reporter.downloadZip(remote!!) ?: return@runCatching "zip を取れなかった（${reporter.lastError?.take(120)}）"

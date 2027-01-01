@@ -275,7 +275,7 @@ def metrics(latest, items, causes, now):
         # 道具一式の印なしに終了コード 0 で動いていれば、時刻の無い 2 つの文言は古い記録として数えない。
         inst = 0.0
         for ln in latest.get("autoInstall") or []:
-            mm = re.match(r"(\d+)/(\d+) (\d+):(\d+) com\.androidharness\.executor をインストールした", str(ln))
+            mm = re.match(r"(\d+)/(\d+) (\d+):(\d+) com\.androidharness\.executor\d* をインストールした", str(ln))
             if mm:
                 yy = now.year if int(mm[1]) <= now.month else now.year - 1
                 inst = dt.datetime(yy, int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), tzinfo=JST).timestamp()
@@ -981,6 +981,9 @@ def main(argv):
     if "--record" in argv:
         hp = os.path.join(ROOT, "scripts/anomaly_history.json")
         hist = json.load(open(hp, encoding="utf-8")) if os.path.exists(hp) else []
+        # 01/01 17:50：1 回の定期点検の中で直した後に --record を動かし直すと、同じ時間の記録が 3 つ並んで alert_repeat が出た（誤検知）。
+        # 同じ時間（JST の時まで同じ）の記録は最後の 1 つに置き換え、1 時間ごとの点検を 1 回と数える。
+        hist = [h for h in hist if str(h.get("at", ""))[:13] != str(res["checkedAt"])[:13]]
         hist = (hist + [{"at": res["checkedAt"], "ids": [a["id"] for a in res["alerts"]]}])[-48:]
         json.dump(hist, open(hp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
         if len(hist) >= 3:
