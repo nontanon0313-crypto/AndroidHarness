@@ -151,9 +151,15 @@ def build(now=None):
     by = {}
     for x in known:
         p = by.setdefault(x["phase"] or "－", {"phase": x["phase"] or "－", "plan": 0, "actual": 0, "remain": 0, "items": 0, "done": 0})
-        p["plan"] += x["plan"]; p["actual"] += x["actual"]; p["remain"] += x["remain"]; p["items"] += 1
+        # 01/01 16:47 利用者「6 効率の改善 +117h…まだ24h越えのタスクが残っている。引き直し方が悪いのでは？」：フェーズの超過に、終わった項目の昔の超過
+        # （当初の見積もりが無い・0 の項目は実績の全部）を足していた。引き直した後の予定は「終わった分は実績・残りは引き直した見積もり」なので、
+        # 終わった・打ち切った項目は実績をそのまま予定にし、超過は終わっていない項目の分だけにする（昔の超過は項目ごとの記録に残る）。
+        closed = x["state"] in ("完了", "保留") or str(x["state"]).startswith("打ち切り")
+        p["plan"] += x["actual"] if closed else x["plan"]; p["actual"] += x["actual"]; p["remain"] += x["remain"]; p["items"] += 1
         p["done"] += x["state"] == "完了"
+        p["histOver"] = p.get("histOver", 0) + ((x["over"] or 0) if closed else 0)
     phases = sorted(({**v, "plan": round(v["plan"], 1), "actual": round(v["actual"], 1), "remain": round(v["remain"], 1),
+                      "histOver": round(v.get("histOver", 0), 1),
                       "over": round(v["actual"] + v["remain"] - v["plan"], 1)} for v in by.values()),
                     key=lambda v: -(v["actual"] + v["remain"]))
     ends = [parse_time(x["end"]) for x in items if x["end"] and x["state"] not in ("完了", "保留")]
@@ -163,7 +169,8 @@ def build(now=None):
     s = {
         "items": len(items), "known": len(known), "unknown": len(items) - len(known),
         "done": sum(x["state"] == "完了" for x in items),
-        "plan": round(sum(x["plan"] for x in known), 1), "actual": round(sum(x["actual"] for x in known), 1),
+        "plan": round(sum((x["actual"] if (x["state"] in ("完了", "保留") or str(x["state"]).startswith("打ち切り")) else x["plan"]) for x in known), 1),
+        "actual": round(sum(x["actual"] for x in known), 1),
         "remain": round(sum(x["remain"] for x in known), 1), "forecast": round(sum(x["forecast"] for x in known), 1),
         "planEnd": max(first_ends).strftime("%m/%d") if first_ends else None,
         "forecastEnd": max(ends).strftime("%m/%d") if ends else None,

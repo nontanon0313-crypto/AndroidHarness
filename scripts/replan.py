@@ -30,7 +30,7 @@ def grp(r):
     if '[急ぎ]' in r['name']: return 0
     if p.startswith('先に効率'): return 1
     if p.startswith('論理的な問題解決'): return 2
-    if p.startswith('8 '): return 3
+    if p.startswith('8 ') or r['name'].startswith('記憶を同じ失敗の防止'): return 3
     m=re.match(r'段階(\d)',p)
     if m: return 10+int(m.group(1))
     if p.startswith('見える化'): return 20
