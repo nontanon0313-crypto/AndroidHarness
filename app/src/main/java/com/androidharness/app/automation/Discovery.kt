@@ -192,11 +192,27 @@ class Discovery(private val app: HarnessApp) {
                 val c = el as? JsonObject ?: return@map el
                 val cmd = c["command"]?.jsonPrimitive?.contentOrNull
                 if (c["type"]?.jsonPrimitive?.contentOrNull != "command" || cmd == null) return@map el
-                val rewritten = Regex("(^|[;&|]\\s*)\\./([\\w./-]+\\.sh)\\b").replace(cmd.trim()) { m -> m.groupValues[1] + "bash " + m.groupValues[2] }
+                val rewritten = lsDirFix(Regex("(^|[;&|]\\s*)\\./([\\w./-]+\\.sh)\\b").replace(cmd.trim()) { m -> m.groupValues[1] + "bash " + m.groupValues[2] },
+                    c["text"]?.jsonPrimitive?.contentOrNull.orEmpty())
                 if (rewritten == cmd.trim()) el else { fixed++; JsonObject(c + ("command" to kotlinx.serialization.json.JsonPrimitive(rewritten))) }
             }
             if (fixed == 0) return verificationMethod to 0
             return JsonObject(root + ("checks" to JsonArray(out))).toString() to fixed
+        }
+
+        /**
+         * 01/01 20:32 定期点検：確認「ls self/」の出力に「self/」を求める形は、ls がフォルダの中身だけを出しフォルダの名前を出さないので、
+         * 作業の出来と関係なく必ず不合格（24h で EXCEPTION 4 作業のうち 2 作業「selfフォルダのファイル一覧を取得する」など）。
+         * 「ls フォルダ」で text がそのフォルダ名なら「ls -d フォルダ」に直す（フォルダがあれば名前が出て、無ければ失敗する：確かめる中身は同じ）。
+         */
+        fun lsDirFix(command: String, text: String): String {
+            val m = Regex("^ls((?:\\s+-[A-Za-z]+)*)\\s+(\\S+)\\s*$").matchEntire(command.trim()) ?: return command
+            val flags = m.groupValues[1]; val arg = m.groupValues[2]
+            if (flags.contains("d")) return command
+            val t = text.trim().trimEnd('/'); val a = arg.trimEnd('/')
+            if (t.isEmpty() || t != a) return command
+            FeatureUsage.hit(FeatureUsage.LS_DIR_FIXED)
+            return "ls -d$flags $arg".replace("-d -", "-d")
         }
 
         fun unusableCommand(command: String): Boolean {
@@ -825,7 +841,12 @@ class Discovery(private val app: HarnessApp) {
             } else if (level == "MID" && !ApprovalPolicy.needsApproval(title, purpose)) {
                 note("「${title.take(30)}」はやり方の改善なので、承認を求めず自己改善の作業にする"); level = "SHORT"; kindNow = "IMPROVEMENT"
             }
-            val checks = (o["checks"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { c ->
+            val checks = (o["checks"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { c ->
+                val cmd = c["command"]?.jsonPrimitive?.contentOrNull
+                if (c["type"]?.jsonPrimitive?.contentOrNull != "command" || cmd == null) c
+                else lsDirFix(cmd, c["text"]?.jsonPrimitive?.contentOrNull.orEmpty()).let { f ->
+                    if (f == cmd) c else JsonObject(c + ("command" to kotlinx.serialization.json.JsonPrimitive(f))) }
+            }.filter { c ->
                 when (c["type"]?.jsonPrimitive?.contentOrNull) {
                     "file_exists" -> !c["path"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()
                     "file_contains", "command" -> !c["text"]?.jsonPrimitive?.contentOrNull.isNullOrBlank() &&

@@ -51,6 +51,18 @@ class DiscoveryTest {
         assertEquals(same to 0, Discovery.runnableGoalChecks(same))
     }
 
+    @Test fun lsDirFixPrintsTheFolderNameItself() {
+        assertEquals("ls -d self/", Discovery.lsDirFix("ls self/", "self/"))
+        assertEquals("ls -d self", Discovery.lsDirFix("ls self", "self/"))
+        assertEquals("ls -dla self/", Discovery.lsDirFix("ls -la self/", "self"))
+        assertEquals("ls self/", Discovery.lsDirFix("ls self/", "a.py"))
+        assertEquals("ls -d self/", Discovery.lsDirFix("ls -d self/", "self/"))
+        assertEquals("ls self/ | wc -l", Discovery.lsDirFix("ls self/ | wc -l", "self/"))
+        val (json, n) = Discovery.runnableGoalChecks("""{"checks":[{"type":"command","command":"ls self/","text":"self/"}]}""")
+        assertEquals(1, n)
+        assertTrue(json!!.contains("ls -d self/"))
+    }
+
     @Test fun unusableCommandCatchesChecksIndependentOfTheWork() {
         assertTrue(Discovery.unusableCommand("python3 -c"))
         assertTrue(Discovery.unusableCommand("python3 -c "))
