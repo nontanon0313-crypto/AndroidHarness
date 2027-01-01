@@ -40,6 +40,7 @@ class ResultsReporter(
     private val dao: HarnessDao,
 ) {
     @Volatile private var evalCache: Pair<Long, kotlinx.serialization.json.JsonElement>? = null
+    @Volatile private var evalBuilding = false
 
     private val http = client.newBuilder().callTimeout(60, TimeUnit.SECONDS).build()
 
@@ -202,9 +203,20 @@ class ResultsReporter(
                 mark("evaluation")
                 // 12/31 16:45 利用者「処理落ちしてる？」：評価の集計は 1 回 平均 170〜194 秒・最長 1,127 秒で、書き戻し（3〜5 分ごと）のたびに作っていた。
                 // 15 分に 1 回だけ作り直し、その間は前の集計を出す。
-                val cached = evalCache?.takeIf { System.currentTimeMillis() - it.first < 15 * 60_000L }?.second
-                if (cached != null) put("evaluation", cached)
-                else runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }
+                // 01/01 16:00 E-1f：15 分ごとの作り直しの回は書き戻しの作成が 67〜124 秒（評価の部分 平均 134 秒）になり、完了の条件（作成 30 秒未満）を
+                // 満たさなかった。作り直しは別に動かし、書き戻しは前の集計を出す（初めての 1 回だけは待つ）。
+                val cache = evalCache
+                if (cache != null) {
+                    put("evaluation", cache.second)
+                    if (System.currentTimeMillis() - cache.first >= 15 * 60_000L && !evalBuilding) {
+                        evalBuilding = true
+                        detachedScope.launch {
+                            runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }
+                                .onSuccess { evalCache = System.currentTimeMillis() to it }
+                            evalBuilding = false
+                        }
+                    }
+                } else runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }
                     .onSuccess { evalCache = System.currentTimeMillis() to it; put("evaluation", it) }
                     .onFailure { put("evaluationError", kotlinx.serialization.json.JsonPrimitive(it.message.orEmpty().take(200))) }
                 mark("discovery")

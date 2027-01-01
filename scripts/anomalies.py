@@ -321,8 +321,12 @@ def metrics(latest, items, causes, now):
             f"{n.split('/')[-1]} {round(v / 60)} 時間" + (f"（{reasons[n][:40]}）" if n in reasons else "（理由の記録なし）") for v, n in long[:6]) if long else ""
         resting = sorted(((cool[n], n) for n in okn if n in cool), reverse=True)
         unused = sorted(n for n in okn if n not in cool and n not in used)
-        m["models_resting_pct"] = round(100 * len(resting) / len(okn))
-        detail["models_resting_why"] = (f"使えるモデル {len(okn)}・休ませている {len(resting)}・休んでいないのに 2 日使っていない {len(unused)}"
+        # 01/01 16:00：休ませている 40 のうち 39 以上は提供元の上限（HTTP 429）・試し直しても使えない（401 等）で、ハーネスが選んで休ませているのではない。
+        # 上限で休むのは使えないので、割合は「上限でも使えないでもないのに休ませている」だけで見る（上限の数は内訳に出す）。
+        limited = [x for x in resting if reasons.get(x[1], "").startswith(("上限", "試し直しても使えない"))]
+        chosen = [x for x in resting if x not in limited]
+        m["models_resting_pct"] = round(100 * len(chosen) / len(okn))
+        detail["models_resting_why"] = (f"使えるモデル {len(okn)}・休ませている {len(resting)}（うち提供元の上限・試し直しても使えない {len(limited)}・それ以外 {len(chosen)}）・休んでいないのに 2 日使っていない {len(unused)}"
                                         + ("（" + "・".join(unused[:5]) + "）" if unused else "")
                                         + "・長く休ませている " + "・".join(f"{n.split('/')[-1]} {round(v / 60)} 時間" for v, n in resting[:5]))
 

@@ -33,7 +33,10 @@ object ContextCompiler {
     const val ERROR_KEEP = 2000
     const val TEXT_KEEP = 1200
     /** 切る口（悪くなったら false にして元の送り方へ戻す）。 */
-    @Volatile var enabled = true
+    // 01/01 16:00 L-1 判定：効果：なし。24h で縮めた組（版 2）の初回合格 90.2%（256 件）対 縮めない組 94.9%（273 件）で 4.7 点低く
+    // （2 組の差の標準誤差 約 2.3 点の 2 倍）、合格 1 件のトークンは 253k 対 275k で 8% しか減らない（完了の条件は半分以下）。
+    // 道具の説明を外す組も 89.1% 対 94.5%。縮めるのをやめる（次の手は一覧で済んだ手を 1 行にする E-2b）。
+    @Volatile var enabled = false
     private val json = Json { ignoreUnknownKeys = true }
 
     data class Result(val messages: List<ChatMessage>, val beforeChars: Int, val afterChars: Int, val shrunk: Int)
