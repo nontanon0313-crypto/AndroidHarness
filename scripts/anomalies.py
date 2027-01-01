@@ -83,6 +83,7 @@ def day_stats(line):
         "first": num(r"初回合格 (\d+)%", line), "conc": num(r"同時 平均 ([\d.]+)", line),
         "stop": num(r"止まり (\d+) 分", line, int),
         "tokPerOk": num(r"成功 1 件 (\d+)k", line, int),
+        "idleReady": num(r"空き 平均（[^）]*始められる作業あり ([\d.]+)", line),
     }
 
 
@@ -212,6 +213,16 @@ def metrics(latest, items, causes, now):
     lim = (latest.get("runLimitNow") or {}).get("v")
     if isinstance(lim, int) and running >= lim - 1:
         m["running_when_ready10"] = None
+    # 01/02 03:32：03:30 の書き戻しの一瞬（03:24 に再開の判定が動き作業が終わった直後）で進行中 4・始められる 11 と出たが、
+    # 今日の見回り 66 回の「空き 平均 始められる作業あり」は 2.8 枠（上限 平均 24.4）で、始められる作業を置いたままの空きは小さかった。
+    # 再開の判定が書き戻しの 10 分以内に動き、今日の見回りの平均の空き（始められる作業あり）が 3 枠以下なら、一瞬の谷として数えない。
+    eff0 = [day_stats(x) for x in latest.get("efficiency") or [] if isinstance(x, str)]
+    t0 = eff0[0] if eff0 and eff0[0]["day"] == gen.strftime("%m/%d") else None
+    rs = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("handoffResume", "") or fu.get("resumeStarted", "")) or [None, ""])[1], now)
+    if m["running_when_ready10"] is not None and t0 and t0.get("idleReady") is not None and t0["idleReady"] <= 3 \
+            and rs and abs((gen - rs).total_seconds()) <= 10 * 60:
+        detail["low_running_transient"] = f"今日の見回りの平均の空き（始められる作業あり）{t0['idleReady']} 枠・再開の判定 {rs:%H:%M}"
+        m["running_when_ready10"] = None
     detail["limit_now"] = latest.get("runLimitNow")
     detail["running"], detail["ready"] = running, ready
 
@@ -227,6 +238,12 @@ def metrics(latest, items, causes, now):
         m["today_pace_ratio"] = round((today["done"] / hours) / (pd / 24), 2) if pd else None
         pc = avg("conc")
         m["concurrency_ratio"] = round(today["conc"] / pc, 2) if (pc and today["conc"] is not None) else None
+        # 01/02 03:32：同時の平均は 4.3（直近 3 日 平均 15.7）で 0.27 倍と出たが、合格のペースは直近 3 日の 2.0 倍だった。
+        # 前の日の同時の数には「確認・後続の実行中」（01/01 平均 8.3・今日 0.5）の待ちが入っていて、減ったのは詰まりが解けた分。
+        # 同時の数は合格を増やす手段なので、合格のペースが直近の日以上なら数えない。
+        if m["concurrency_ratio"] is not None and m.get("today_pace_ratio") is not None and m["today_pace_ratio"] >= 1.0:
+            detail["concurrency_pace_ok"] = f"同時 {m['concurrency_ratio']} 倍・合格のペース {m['today_pace_ratio']} 倍"
+            m["concurrency_ratio"] = None
         pf = avg("first")
         # 12/29 03:32：朝の 63 回（標準誤差 約 6 ポイント）で 9.7 ポイント下がったと出た。数の少ない朝は誤差で 8 ポイントを超えるので、今日の実行が 150 回（誤差 約 4 ポイント）に届くまで数えない。
         m["first_pass_drop_pt"] = round(pf - today["first"], 1) if (pf is not None and today["first"] is not None and (today.get("runs") or 0) >= 150) else None
