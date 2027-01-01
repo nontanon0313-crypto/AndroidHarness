@@ -108,13 +108,16 @@ def build(now=None):
         if b:
             # 始まりも予定表の見積もり開始（引き直しでは着手済みは実績の着手）を使う。
             f = dict(f or {"at": None}, start=parse_time(r["es"]) or (f or {}).get("start") or b, end=b)
+            # まだ着手していない項目は、残りの数え方（今か見積もり開始の遅い方から）に合わせて始まりを今より前にしない（2-1c の -41h）。
+            if not parse_time(r["as"]) and f["start"] and f["start"] < now and r.get("state") not in ("完了", "保留"):
+                f["start"] = min(now, b)
             if f["start"] and f["start"] > b:
                 f["start"] = b
         a_s, a_e = parse_time(r["as"]), parse_time(r["ae"])
         e_s, e_e = parse_time(r["es"]), parse_time(r["ee"])
         plan = hours(f["start"], f["end"]) if f else None
         held = r["state"] == "保留"
-        if r["state"] == "完了":
+        if r["state"] == "完了" or (r["state"].startswith("打ち切り") and a_e):
             actual = hours(a_s, a_e)
             remain = 0.0 if actual is not None else None
         elif a_s:
