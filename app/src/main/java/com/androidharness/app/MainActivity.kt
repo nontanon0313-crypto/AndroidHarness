@@ -468,6 +468,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleSessionIntent(intent: Intent?) {
         if (handleGoalReview(intent)) return
+        // 01/01 利用者「初回だけは通知出しても良かったのに。見に行く方が手間だよ」：補助アプリの初回の通知を押したら、
+        // 画面が前面にある今、補助アプリを 1 回ずつ入れる（Android の確認が出る。以後は確認なしで更新）。
+        if (intent?.getBooleanExtra(com.androidharness.app.automation.SilentInstaller.EXTRA_INSTALL_HELPERS, false) == true) {
+            intent.removeExtra(com.androidharness.app.automation.SilentInstaller.EXTRA_INSTALL_HELPERS)
+            val n = com.androidharness.app.tools.CiBuildResultTool.installHelpersNow(this)
+            android.widget.Toast.makeText(this, if (n > 0) "補助アプリ $n 件の確認を開きます" else "入れる補助アプリはありません", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         // CI の成果物の通知から来たら、画面が前面にある今、インストール画面を開く（T2-5）。
         intent?.getStringExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)?.let { path ->
             intent.removeExtra(com.androidharness.app.tools.CiBuildResultTool.EXTRA_INSTALL_APK)

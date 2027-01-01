@@ -63,6 +63,33 @@ object SilentInstaller {
         ".github/workflows/",                          // ビルドの手順
     )
 
+    const val EXTRA_INSTALL_HELPERS = "com.androidharness.app.INSTALL_HELPERS"
+    private const val FIRST_TIME_NOTIFICATION_ID = 0x0C1B0002
+
+    /**
+     * 01/01 10:25 利用者「いや初回だけは通知出しても良かったのに。見に行く方が手間だよ」：確認なしで入らない補助アプリがあるときは、
+     * 補助アプリ全部で 1 つの通知（同じ番号で置き換え）を、そのアプリのその版について 1 回だけ出す。押すと補助アプリを 1 回ずつ入れる。
+     * 1 回入れれば以後はこのアプリが入れたものになり、確認なしで更新される（通知はもう出ない）。
+     */
+    fun notifyFirstTime(context: Context, label: String) {
+        runCatching {
+            val ver = runCatching { context.packageManager.getPackageInfo(label, 0).longVersionCode }.getOrDefault(-1L)
+            val p = context.getSharedPreferences("silent_install", Context.MODE_PRIVATE)
+            val key = "first_notified_$label"
+            if (p.getLong(key, Long.MIN_VALUE) == ver) return
+            p.edit().putLong(key, ver).apply()
+            val tap = Intent(context, com.androidharness.app.MainActivity::class.java).putExtra(EXTRA_INSTALL_HELPERS, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val pi = PendingIntent.getActivity(context, FIRST_TIME_NOTIFICATION_ID, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            nm.notify(FIRST_TIME_NOTIFICATION_ID, android.app.Notification.Builder(context, com.androidharness.app.AgentService.RESULTS_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle("補助アプリを入れる（初回だけ）")
+                .setContentText("押すと Android の確認が 1 つずつ出ます。1 回入れれば次からは自動です")
+                .setContentIntent(pi).setAutoCancel(true).setOnlyAlertOnce(true).build())
+        }
+    }
+
     /** 利用者が設定から入れると決めたアプリ（この名前の確認だけは画面を開く）。 */
     val userRequested: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
@@ -87,7 +114,10 @@ class SilentInstallReceiver : BroadcastReceiver() {
                         confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
                     }
                     SilentInstaller.note(context, "$label は利用者の操作で Android の確認画面を開いた")
-                } else SilentInstaller.note(context, "$label は Android の確認が必要で入れられない（前に別のアプリから入れたため。通知は出さない）")
+                } else {
+                    SilentInstaller.note(context, "$label は Android の確認が必要（前に別のアプリから入れたため）")
+                    SilentInstaller.notifyFirstTime(context, label)
+                }
             }
             else -> SilentInstaller.note(context, "$label のインストール失敗（$status）: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty().take(120)}")
         }
