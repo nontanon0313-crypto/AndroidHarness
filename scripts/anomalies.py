@@ -279,8 +279,16 @@ def metrics(latest, items, causes, now):
             if mm:
                 yy = now.year if int(mm[1]) <= now.month else now.year - 1
                 inst = dt.datetime(yy, int(mm[1]), int(mm[2]), int(mm[3]), int(mm[4]), tzinfo=JST).timestamp()
+        # 01/01 21:32：autoInstall は最新 20 行だけで、実行用アプリの行が流れると inst が 0 に戻り、入る前（17:16）の作業で
+        # 急ぎの誤検知が出た。道具一式の印なしにシェルが終了コード 0 で動いた作業のうち最も新しいものより前の記録も、直った後の古い記録として数えない。
+        def _broken(t):
+            return any(x in json.dumps(t, ensure_ascii=False) for x in marks)
+        clean = [(t.get("updatedAt") or 0) / 1000 for t in (latest.get("tasks") or [])
+                 if "exit code: 0" in str(t.get("trace", "")) and not _broken(t)]
+        if clean:
+            inst = max(inst, max(clean))
         after = [t for t in (latest.get("tasks") or []) if (t.get("updatedAt") or 0) / 1000 >= inst]
-        shell_ok = inst and any("exit code: 0" in str(t.get("trace", "")) and not any(x in json.dumps(t, ensure_ascii=False) for x in marks)
+        shell_ok = bool(clean) or inst and any("exit code: 0" in str(t.get("trace", "")) and not any(x in json.dumps(t, ensure_ascii=False) for x in marks)
                                 for t in after)
         for k in ("workspaceTidy", "selfSource"):
             v = str(latest.get(k) or "")

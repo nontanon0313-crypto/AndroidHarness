@@ -2,6 +2,7 @@ package com.androidharness.app.automation
 
 import com.androidharness.app.data.db.TaskMetaEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -49,6 +50,17 @@ class DiscoveryTest {
         assertEquals("x" to 0, Discovery.runnableGoalChecks("x"))
         val same = """{"checks":[{"type":"command","command":"python3 a.py","text":"1"}]}"""
         assertEquals(same to 0, Discovery.runnableGoalChecks(same))
+    }
+
+    @Test fun inAppToolAsCommandIsUnusable() {
+        assertTrue(Discovery.unusableCommand("python3 -c \"import subprocess; r=subprocess.run(['propose_self_patch', '--dry'])\""))
+        assertTrue(Discovery.unusableCommand("propose_self_patch --check"))
+        assertFalse(Discovery.unusableCommand("grep propose_self_patch self/README.md"))
+        val vm = "{\"checks\":[{\"type\":\"command\",\"command\":\"bash -c 'cd self && git diff HEAD~1 --name-only'\",\"text\":\"a\"}," +
+            "{\"type\":\"command\",\"command\":\"python3 -c \\\"import subprocess; subprocess.run(['propose_self_patch'])\\\"\",\"text\":\"ok\"}]}"
+        val (out, fixed) = Discovery.runnableGoalChecks(vm)
+        assertEquals(1, fixed)
+        assertFalse(out!!.contains("propose_self_patch"))
     }
 
     @Test fun lsDirFixPrintsTheFolderNameItself() {

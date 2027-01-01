@@ -188,7 +188,13 @@ class Discovery(private val app: HarnessApp) {
                 ?: return verificationMethod to 0
             val checks = root["checks"] as? JsonArray ?: return verificationMethod to 0
             var fixed = 0
-            val out = checks.map { el ->
+            // 01/01 21:40：ハーネスの中の道具をコマンドとして動かす確認（callsInAppTool）は必ず不合格なので、ほかの確認が残るときは写しから外す。
+            val kept = checks.filterNot { el ->
+                val c = el as? JsonObject
+                c?.get("type")?.jsonPrimitive?.contentOrNull == "command" && callsInAppTool(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())
+            }.takeIf { it.isNotEmpty() } ?: checks
+            fixed += checks.size - kept.size
+            val out = kept.map { el ->
                 val c = el as? JsonObject ?: return@map el
                 val cmd = c["command"]?.jsonPrimitive?.contentOrNull
                 if (c["type"]?.jsonPrimitive?.contentOrNull != "command" || cmd == null) return@map el
@@ -215,9 +221,21 @@ class Discovery(private val app: HarnessApp) {
             return "ls -d$flags $arg".replace("-d -", "-d")
         }
 
+        /**
+         * 01/01 21:40 定期点検：中期目標の確認に、ハーネスの中の道具（propose_self_patch など）をシェルのコマンドとして動かす形が入り、
+         * 確認用アプリに無いので「No such file or directory: 'propose_self_patch'」で必ず不合格だった（24h 3 作業「中期目標の完了確認：自己リポジトリ読解・差分生成エンジンの実装」）。
+         * 道具を呼んだことは確認ではなく completion の文で書く（LongGoalStages）。名前がコマンドの頭か subprocess の引数の頭にある形だけを見る（grep で名前を探すのは通す）。
+         */
+        fun callsInAppTool(command: String): Boolean {
+            val names = com.androidharness.app.agent.ToolLedger.TRACKED.filter { it.contains('_') }.joinToString("|") { Regex.escape(it) }
+            if (names.isEmpty()) return false
+            return Regex("(^|[;&|]\\s*)($names)\\b|\\[\\s*['\"]($names)['\"]").containsMatchIn(command.trim())
+        }
+
         fun unusableCommand(command: String): Boolean {
             val c = command.trim()
             if (c.startsWith("./")) return true
+            if (callsInAppTool(c)) return true
             // 標準ライブラリに無い道具（mypy など）は確認用アプリに無く exit 127 で必ず不合格（12/23 auto-a27dc820「mypy emotion_state.py」）。
             if (Regex("(^|[;&|]\\s*)(python3?\\s+-m\\s+)?(mypy|flake8|pylint|black|ruff|isort|pyright)\\b").containsMatchIn(c)) return true
             // Python のファイルを bash で動かすと「import: command not found」で必ず不合格（12/22 auto-2c9d4e00）。
