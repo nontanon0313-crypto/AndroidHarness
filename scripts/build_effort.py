@@ -172,7 +172,9 @@ def build(now=None):
     s["progress"] = round(100 * s["actual"] / s["forecast"]) if s["forecast"] else None
     if first_ends and ends:
         s["delayDays"] = (max(ends).date() - max(first_ends).date()).days
-    over = sorted((x for x in items if (x["over"] or 0) > 0), key=lambda x: -x["over"])[:10]
+    # 01/01 16:30：終わった・打ち切った項目は超過のランキングに残さない（利用者「色んなページに完了したタスクが残り続けている」）。
+    over = sorted((x for x in items if (x["over"] or 0) > 0 and x["state"] not in ("完了", "保留") and not str(x["state"]).startswith("打ち切り")),
+                  key=lambda x: -x["over"])[:10]
     tl = [{"day": d, **v} for d, v in trend.items()]
     if tl:
         s["firstPlanEnd"] = tl[0]["end"]
