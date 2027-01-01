@@ -277,7 +277,9 @@ function trend(cur,prev,goodUp,unit,fmt){if(cur==null)return'<span class="eq">�
 function parseEff(line){const m=line.match(/^(\d+\/\d+) 完了 (\d+)\/(\d+)・初回合格 (\d+)%・同時 平均 ([\d.]+|－) 最大 (\d+).*?成功 1 件 (\d+|－)k? トークン・止まり (\d+) 分/);
   if(!m)return null;return{day:m[1],done:+m[2],all:+m[3],fp:+m[4],conc:m[5]==='－'?null:+m[5],tok:m[7]==='－'?null:+m[7],stall:+m[8]}}
 async function drawGlance(){let d;try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){$('g-eff').innerHTML='<p class="small">端末の記録を読めませんでした</p>';return}
-  const all=(d.efficiency||[]).map(parseEff).filter(Boolean).reverse().slice(-8);
+  /* 01/02 利用者「作業効率がまた下がってる」：端末の並び（MM/DD の文字列順）を信じず、年をまたぐ日付（12/31→01/01）を正しく古い順に並べ直してから使う（端末の版に依らない）。 */
+  const gd=new Date(d.generatedAt||Date.now()),gk=(gd.getMonth()+1)*100+gd.getDate(),ek=x=>{const [mm,dd]=x.day.split('/').map(Number),k=mm*100+dd;return (gd.getFullYear()-(k>gk?1:0))*10000+k};
+  const all=(d.efficiency||[]).map(parseEff).filter(Boolean).sort((a,b)=>ek(a)-ek(b)).slice(-8);
   const todayKey=(d.generatedAt||'').slice(5,10).replace('-','/');
   const cur=all.length&&all[all.length-1].day===todayKey?all[all.length-1]:null,days=cur?all.slice(0,-1):all;
   const t=days[days.length-1],y=days[days.length-2];
