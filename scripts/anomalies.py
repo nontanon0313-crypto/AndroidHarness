@@ -440,7 +440,8 @@ def metrics(latest, items, causes, now):
         # 12/31 8-2：絞り込みの組と従来の組（retrieval_audit の routes）を内訳に並べる
         try:
             ra = json.loads(git("show", "origin/harness-results:results/retrieval_audit.json") or "{}").get("routes") or {}
-            arms = [(k, ra[k]) for k in ra if k.startswith(("絞り込みの組", "従来の組", "経路 PROVEN", "経路 TRIAL"))]
+            # 01/01：同じ時期（絞り込みを入れた後）の対照群も並べる（全期間の対照群は古い時期を含み、組の差に時期の差が混ざる）
+            arms = [(k, ra[k]) for k in ra if k.startswith(("絞り込みの組", "従来の組", "対照群（絞り込み", "経路 PROVEN", "経路 TRIAL"))]
             if arms:
                 detail["memory_gap_why"] += "・全期間の経路別：" + "・".join(f"{k} {v.get('firstPass')}%（{v.get('n')} 件）" for k, v in arms)
         except Exception:

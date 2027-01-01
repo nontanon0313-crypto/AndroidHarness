@@ -131,7 +131,12 @@ object RetrievalAudit {
         fun add(k: String, ok: Boolean) { val a = routeStats.getOrPut(k) { IntArray(2) }; a[0]++; if (ok) a[1]++ }
         for ((task, list) in retsByTask) {
             val ok = firstByTask[task] ?: continue
-            if (Evaluation.isControl(task)) { add("対照群（渡さない）", ok); continue }
+            if (Evaluation.isControl(task)) {
+                add("対照群（渡さない）", ok)
+                // 01/01 8-2：絞り込みの組・従来の組と同じ時期の対照群（全期間の対照群は古い時期を含み、時期の差が混ざる）
+                if (list.last().createdAt >= NARROW_SINCE) add("対照群（絞り込みを入れた後）", ok)
+                continue
+            }
             val inj = parseList(list.last().injected)
             if (inj.isEmpty()) { add("候補が無く渡さない", ok); continue }
             add("渡した（全体）", ok)
