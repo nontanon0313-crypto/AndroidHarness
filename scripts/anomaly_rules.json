@@ -583,6 +583,18 @@
    "unit": "か所",
    "why": "executor_env_broken_why",
    "reason": "01/01 16:40 点検：14:40〜16:27 に入れ替えの失敗で道具一式が壊れ、合格が 2 時間で 14 件に落ちたのを終わった日の違和感でしか見られなかった"
+  },
+  {
+   "id": "page_check",
+   "category": "表示",
+   "level": "急ぎ",
+   "title": "進捗ページを描画して確かめた表示の約束が守られていない（画面検査 scripts/page_check.py の失敗）",
+   "metric": "page_check_fail",
+   "op": ">=",
+   "threshold": 1,
+   "unit": "件",
+   "why": "page_check_why",
+   "reason": "01/02 00:56 利用者「毎回更新漏ればかりだけど、毎回その場で対応してるんだね？それじゃダメ。今後は失敗しないように対策まで行って。」"
   }
  ]
 }

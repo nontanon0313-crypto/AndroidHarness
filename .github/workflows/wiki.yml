@@ -45,3 +45,24 @@ jobs:
             cd "$GITHUB_WORKSPACE"; git worktree remove --force "$RUNNER_TEMP/site"; sleep 5
           done
           exit 1
+      # 01/02 利用者「毎回更新漏ればかりだけど…今後は失敗しないように対策まで行って」：
+      # 作り直したページを実際に描画して表示の約束を確かめ（scripts/page_check.py）、結果を wiki/page_check.json に置く。
+      # 失敗は定期点検の違和感 page_check（急ぎ）になる。検査の失敗でこの仕事自体は落とさない（ページの公開は止めない）。
+      - name: 画面検査（描画して表示の約束を確かめる）
+        continue-on-error: true
+        run: |
+          pip install -q playwright
+          python3 -m playwright install chromium >/dev/null 2>&1 || true
+          for i in 1 2 3; do
+            rm -rf "$RUNNER_TEMP/chk"
+            git fetch -q origin harness-results
+            git worktree add -q "$RUNNER_TEMP/chk" origin/harness-results
+            python3 scripts/page_check.py --site "$RUNNER_TEMP/chk" --out "$RUNNER_TEMP/pc.json" || true
+            cp "$RUNNER_TEMP/pc.json" "$RUNNER_TEMP/chk/wiki/page_check.json"
+            cd "$RUNNER_TEMP/chk"
+            git add wiki/page_check.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -qm "wiki: 画面検査 ${GITHUB_SHA::8}"
+            if git push -q origin HEAD:harness-results; then exit 0; fi
+            cd "$GITHUB_WORKSPACE"; git worktree remove --force "$RUNNER_TEMP/chk"; sleep 5
+          done

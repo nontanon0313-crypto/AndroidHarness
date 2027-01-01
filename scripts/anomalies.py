@@ -910,6 +910,26 @@ def metrics(latest, items, causes, now):
             detail["wait_resolved_why"] = f"端末の本体 {sha}（{app_at:%m/%d %H:%M} のコミット）・" + "・".join(f"「{n}」" for n in res[:8])
     except Exception:
         pass
+    # 01/02 利用者「毎回更新漏ればかりだけど、毎回その場で対応してるんだね？それじゃダメ。今後は失敗しないように対策まで行って。」：
+    # 進捗ページを実際に描画して、利用者に指摘された表示の約束（scripts/page_check.py の REASONS）を毎回確かめる。
+    # 描画できない環境（CI の anomalies など）では、仕様サイトの作り直しの後に CI が置いた wiki/page_check.json を読む。
+    try:
+        pc = None
+        try:
+            import importlib.util
+            if importlib.util.find_spec("playwright") and "--no-page-check" not in sys.argv:
+                import page_check
+                pc = page_check.check(page_check.extract_site(), now)
+        except Exception as e:  # noqa: BLE001
+            detail["page_check_err"] = f"描画できない：{e}"[:120]
+        if pc is None:
+            raw = subprocess.run(["git", "-C", ROOT, "show", "origin/harness-results:wiki/page_check.json"], capture_output=True, text=True, timeout=20).stdout
+            pc = json.loads(raw) if raw.strip() else None
+        if pc is not None:
+            m["page_check_fail"] = len(pc.get("fails") or [])
+            detail["page_check_why"] = "・".join(f"{f['id']}：{f['why']}" for f in (pc.get("fails") or [])[:6])
+    except Exception:
+        pass
     # 01/01 16:25 利用者「更新を別タスクにせず、画面描画とセットにしないと意味無い」：進捗ページが読む wiki の元データが、予定表の最後の変更に追い付いているか。
     try:
         rm = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%ct", "--", "docs/autonomy/ROADMAP.md"], capture_output=True, text=True, timeout=20).stdout.strip()
