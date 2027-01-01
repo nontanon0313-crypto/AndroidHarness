@@ -62,8 +62,9 @@ def num(pat, s, f=float):
 
 def order_efficiency(latest, gen):
     """01/02：端末は日ごとの行を "MM/DD" の文字列で並べていて、年をまたぐと 12/31 が 01/01 より前（新しい側）に来た。
-    今日より後の日は前の年として新しい順に並べ直す。また、端末の読み込みの上限で途中から始まった日（daily の実行の 6 割未満）は外す
-    （01/02 の done_drop 625→325 は 12/31 の途中の行を終わった日と読んだ誤検知）。"""
+    今日より後の日は前の年として新しい順に並べ直す。
+    01/02 02:40：「daily の実行の 6 割未満の日は途中」は誤りだった（daily の runs は再開を含む実行の回数で、作業の数ではない。
+    12/31 は作業 392・実行 1,058 で、初回合格 48% のためやり直しが多かっただけ）。途中の日は端末が出さない（SelfDiagnosis の読み込みの上限の判定）。"""
     eff = [x for x in latest.get("efficiency") or [] if isinstance(x, str)]
     today = gen.month * 100 + gen.day
     def key(line):
@@ -72,11 +73,7 @@ def order_efficiency(latest, gen):
         except ValueError:
             return -1
         return (gen.year - (md > today)) * 10000 + md
-    runs = {str(x.get("day", ""))[5:].replace("-", "/"): x.get("runs") for x in latest.get("daily") or [] if isinstance(x, dict)}
-    def partial(line):
-        n, r = num(r"完了 \d+/(\d+)", line, int), runs.get(line[:5])
-        return bool(n and r and n < r * 0.6 and line[:5] != gen.strftime("%m/%d"))
-    latest["efficiency"] = [x for x in sorted(eff, key=key, reverse=True) if not partial(x)]
+    latest["efficiency"] = sorted(eff, key=key, reverse=True)
 
 
 def day_stats(line):

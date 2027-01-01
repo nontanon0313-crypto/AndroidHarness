@@ -266,11 +266,13 @@ class SelfDiagnosis(private val app: HarnessApp) {
      */
     suspend fun efficiencyByDay(): List<String> {
         val p = prefs()
-        val ex = runCatching { app.container.dao.recentExperiences(4000) }.getOrDefault(emptyList()).filter { it.outcome != "INFRA" }
+        val raw = runCatching { app.container.dao.recentExperiences(4000) }.getOrDefault(emptyList())
+        val ex = raw.filter { it.outcome != "INFRA" }
         val fmt = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN)
         val byDay = ex.groupBy { fmt.format(java.util.Date(it.createdAt)) }
-        // 01/02：年をまたいだ並びと、読み込みの上限（4000 件）で途中から始まるいちばん古い日（12/31 が 325 件に見えた）を直す。
-        val partial = if (ex.size >= 4000) ex.minByOrNull { it.createdAt }?.let { fmt.format(java.util.Date(it.createdAt)) } else null
+        // 01/02：年をまたいだ並びと、読み込みの上限（4000 件）で途中から始まるいちばん古い日を外す。
+        // 上限に届いたかは INFRA を除く前の件数で見る（除いた後で数えると 4000 未満になり、途中の 12/27 が出ていた）。
+        val partial = if (raw.size >= 4000) raw.minByOrNull { it.createdAt }?.let { fmt.format(java.util.Date(it.createdAt)) } else null
         val newest = DayKeys.latest(byDay.keys)
         return DayKeys.recentFirst(byDay.keys).filter { it != partial }.take(7).map { day ->
             val es = byDay.getValue(day)

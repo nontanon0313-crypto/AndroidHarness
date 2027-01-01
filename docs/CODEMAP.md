@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 861 個・計 186986 行・800 行超 30 個
+ファイル 861 個・計 186988 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -152,7 +152,7 @@
 | app/src/main/java/com/androidharness/app/automation/RetrievalAudit.kt | 173 | 12/31 利用者「今のやり方で必要な知識や道具を即時結びつけられるように見えないので見直して」（参考：知識検索の実効性と連想能力の検証）。 | object RetrievalAudit |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
-| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 416 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
+| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 418 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
 | app/src/main/java/com/androidharness/app/automation/SelfModel.kt | 232 | 次世代 B：経験の記録と自己モデル。 | class ExperienceRecorder, object SelfModel |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchProposer.kt | 124 | 12/30 利用者の確認：直しは実行用アプリ（隔離・ネットなし・トークンなし）で作り、提案は判定側が今アプリに入っているトークンで出す。 | object SelfPatchProposer |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchRules.kt | 82 | 12/30 利用者「ハーネスは修正して良い」・設計 docs/autonomy/SELF_MODIFY_DESIGN.md の「門番」と「決まり」。 | object SelfPatchRules |
