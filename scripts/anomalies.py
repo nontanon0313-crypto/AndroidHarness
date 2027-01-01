@@ -412,7 +412,8 @@ def metrics(latest, items, causes, now):
         ef = build_effort.build(now)
         unsorted = []
         for x in ef["items"]:
-            if x["state"] in ("完了", "保留") or x["recurring"] or not x["planEnd"] or not x["end"]:
+            # 01/01 19:10：閉じた「打ち切り（理由）」の項目（2 計算の道具）を遅れとして数えていた誤検知。打ち切りは数えない。
+            if x["state"] in ("完了", "保留") or str(x["state"]).startswith("打ち切り") or x["recurring"] or not x["planEnd"] or not x["end"]:
                 continue
             lag = (build_effort.parse_time(x["end"]) - build_effort.parse_time(x["planEnd"])).total_seconds() / 3600
             if lag >= 24 and not x.get("sortedNote"):
@@ -436,7 +437,8 @@ def metrics(latest, items, causes, now):
             return max(ts) if ts else None
         reest, stalled = [], []
         for x in ef["items"]:
-            if x["state"] in ("完了", "保留") or x["recurring"] or not x["planEnd"] or not x["end"]:
+            # 01/01 19:10：閉じた「打ち切り（理由）」の項目（2 計算の道具）を遅れとして数えていた誤検知。打ち切りは数えない。
+            if x["state"] in ("完了", "保留") or str(x["state"]).startswith("打ち切り") or x["recurring"] or not x["planEnd"] or not x["end"]:
                 continue
             lag = (build_effort.parse_time(x["end"]) - build_effort.parse_time(x["planEnd"])).total_seconds() / 3600
             mark = last_mark(x.get("note"))
