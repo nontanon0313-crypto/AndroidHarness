@@ -1,0 +1,2870 @@
+{
+  "root": "/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi",
+  "files": [
+    {
+      "path": "analyze_verif_failures.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_has_nonzero_exit_code",
+          "line": 57
+        },
+        {
+          "name": "_text_of",
+          "line": 69
+        },
+        {
+          "name": "classify",
+          "line": 82
+        },
+        {
+          "name": "load_records",
+          "line": 120
+        },
+        {
+          "name": "_format_sample",
+          "line": 162
+        },
+        {
+          "name": "print_summary",
+          "line": 173
+        },
+        {
+          "name": "main",
+          "line": 222
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "apply_diff_test.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "read_text",
+          "line": 11
+        },
+        {
+          "name": "write_text",
+          "line": 16
+        },
+        {
+          "name": "sha256",
+          "line": 21
+        },
+        {
+          "name": "parse_unified_diff",
+          "line": 25
+        },
+        {
+          "name": "apply_hunks",
+          "line": 67
+        },
+        {
+          "name": "simulate_apply_diff",
+          "line": 103
+        },
+        {
+          "name": "main",
+          "line": 126
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "ast_parser.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "parse_functions",
+          "line": 6
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "ast_practice.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "AddTypeHints.visit_FunctionDef",
+          "line": 27
+        },
+        {
+          "name": "main",
+          "line": 42
+        }
+      ],
+      "classes": [
+        {
+          "name": "AddTypeHints",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "path": "ast_range_study.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "iter_definitions",
+          "line": 58
+        },
+        {
+          "name": "describe",
+          "line": 65
+        },
+        {
+          "name": "find_by_name",
+          "line": 76
+        },
+        {
+          "name": "extract_source_lines",
+          "line": 81
+        },
+        {
+          "name": "main",
+          "line": 87
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "ast_segment_test.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "get_segment_lines",
+          "line": 14
+        },
+        {
+          "name": "main",
+          "line": 23
+        },
+        {
+          "name": "main.norm",
+          "line": 55
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "ast_transform_practice.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "infer_arg_type",
+          "line": 43
+        },
+        {
+          "name": "TypeHintTransformer.visit_FunctionDef",
+          "line": 51
+        },
+        {
+          "name": "TypeHintTransformer._visit_args",
+          "line": 57
+        },
+        {
+          "name": "TypeHintTransformer._visit_returns",
+          "line": 62
+        },
+        {
+          "name": "TypeHintTransformer._all_args",
+          "line": 90
+        },
+        {
+          "name": "transform_source",
+          "line": 102
+        },
+        {
+          "name": "main",
+          "line": 111
+        }
+      ],
+      "classes": [
+        {
+          "name": "TypeHintTransformer",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "path": "ast_type_check_study.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "estimate_type",
+          "line": 24
+        },
+        {
+          "name": "type_name_to_set",
+          "line": 69
+        },
+        {
+          "name": "compatible",
+          "line": 99
+        },
+        {
+          "name": "FunctionTable.__init__",
+          "line": 115
+        },
+        {
+          "name": "FunctionTable.add_function",
+          "line": 119
+        },
+        {
+          "name": "FunctionTable.collect",
+          "line": 135
+        },
+        {
+          "name": "check_call",
+          "line": 149
+        },
+        {
+          "name": "check_source",
+          "line": 192
+        },
+        {
+          "name": "collect",
+          "line": 203
+        },
+        {
+          "name": "main",
+          "line": 235
+        }
+      ],
+      "classes": [
+        {
+          "name": "FunctionTable",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "path": "ast_visualizer.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "check_syntax.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "check_python",
+          "line": 29
+        },
+        {
+          "name": "check_json",
+          "line": 52
+        },
+        {
+          "name": "check_shell",
+          "line": 68
+        },
+        {
+          "name": "check_text",
+          "line": 102
+        },
+        {
+          "name": "check_file",
+          "line": 133
+        },
+        {
+          "name": "main",
+          "line": 144
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "collect_patch_logs.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "find_candidate_files",
+          "line": 28
+        },
+        {
+          "name": "load_records",
+          "line": 49
+        },
+        {
+          "name": "normalize_status",
+          "line": 77
+        },
+        {
+          "name": "extract_error",
+          "line": 102
+        },
+        {
+          "name": "main",
+          "line": 111
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "diff_generator.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_split_lines",
+          "line": 25
+        },
+        {
+          "name": "_count_str",
+          "line": 38
+        },
+        {
+          "name": "_make_hunk_header",
+          "line": 45
+        },
+        {
+          "name": "generate_unified_diff",
+          "line": 53
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "diff_generator_test.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "generate_unified_diff",
+          "line": 8
+        },
+        {
+          "name": "_range",
+          "line": 91
+        },
+        {
+          "name": "_check",
+          "line": 99
+        },
+        {
+          "name": "main",
+          "line": 108
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "diff_logger.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_now_iso",
+          "line": 22
+        },
+        {
+          "name": "ensure_log_dir",
+          "line": 26
+        },
+        {
+          "name": "record_diff_result",
+          "line": 32
+        },
+        {
+          "name": "read_log",
+          "line": 67
+        },
+        {
+          "name": "summarize_log",
+          "line": 84
+        },
+        {
+          "name": "_demo",
+          "line": 102
+        },
+        {
+          "name": "main",
+          "line": 139
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "diff_normalize.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "count_lines",
+          "line": 16
+        },
+        {
+          "name": "normalize_diff_text",
+          "line": 32
+        },
+        {
+          "name": "normalize_and_verify",
+          "line": 56
+        },
+        {
+          "name": "normalize_file",
+          "line": 67
+        },
+        {
+          "name": "_run_cli",
+          "line": 82
+        },
+        {
+          "name": "main",
+          "line": 122
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "diff_review_summary.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "parse_diff",
+          "line": 15
+        },
+        {
+          "name": "summarize",
+          "line": 55
+        },
+        {
+          "name": "render",
+          "line": 78
+        },
+        {
+          "name": "write_summary",
+          "line": 83
+        },
+        {
+          "name": "main",
+          "line": 91
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "diff_simulator.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "parse_diff",
+          "line": 22
+        },
+        {
+          "name": "_locate",
+          "line": 63
+        },
+        {
+          "name": "_locate.matches",
+          "line": 68
+        },
+        {
+          "name": "apply_diff",
+          "line": 91
+        },
+        {
+          "name": "simulate",
+          "line": 135
+        },
+        {
+          "name": "test_apply",
+          "line": 168
+        },
+        {
+          "name": "main",
+          "line": 206
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "diff_tester.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "FunctionDefVisitor.__init__",
+          "line": 25
+        },
+        {
+          "name": "FunctionDefVisitor.visit_FunctionDef",
+          "line": 29
+        },
+        {
+          "name": "main",
+          "line": 42
+        },
+        {
+          "name": "main.norm",
+          "line": 73
+        }
+      ],
+      "classes": [
+        {
+          "name": "FunctionDefVisitor",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "path": "diff_validator.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "error_analyzer.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "error_finder.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "find_location",
+          "line": 21
+        },
+        {
+          "name": "scan_file",
+          "line": 30
+        },
+        {
+          "name": "main",
+          "line": 41
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "example_diff.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "extract_funcs.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "count_functions",
+          "line": 7
+        },
+        {
+          "name": "main",
+          "line": 19
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "file_scanner.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_is_target",
+          "line": 23
+        },
+        {
+          "name": "scan_dir",
+          "line": 28
+        },
+        {
+          "name": "scan_self",
+          "line": 43
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "file_selector.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "iter_py_files",
+          "line": 16
+        },
+        {
+          "name": "rel_path",
+          "line": 25
+        },
+        {
+          "name": "missing_hint_count",
+          "line": 30
+        },
+        {
+          "name": "missing_hint_count._Visitor.visit_FunctionDef",
+          "line": 41
+        },
+        {
+          "name": "select_candidates",
+          "line": 56
+        },
+        {
+          "name": "main",
+          "line": 86
+        }
+      ],
+      "classes": [
+        {
+          "name": "missing_hint_count._Visitor",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "path": "file_selector_base.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "iter_py_files",
+          "line": 65
+        },
+        {
+          "name": "normalize_rel",
+          "line": 74
+        },
+        {
+          "name": "FileInspection.matched",
+          "line": 100
+        },
+        {
+          "name": "_hint_missing",
+          "line": 104
+        },
+        {
+          "name": "inspect_file",
+          "line": 125
+        },
+        {
+          "name": "select_files",
+          "line": 176
+        },
+        {
+          "name": "run_self_check",
+          "line": 227
+        },
+        {
+          "name": "main",
+          "line": 289
+        }
+      ],
+      "classes": [
+        {
+          "name": "FileInspection",
+          "line": 87
+        }
+      ]
+    },
+    {
+      "path": "func_stub_generator.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_render_node",
+          "line": 22
+        },
+        {
+          "name": "_make_func_stub",
+          "line": 27
+        },
+        {
+          "name": "_is_func",
+          "line": 41
+        },
+        {
+          "name": "build_stub_source",
+          "line": 45
+        },
+        {
+          "name": "_render_class_stub",
+          "line": 66
+        },
+        {
+          "name": "generate_stub",
+          "line": 80
+        },
+        {
+          "name": "main",
+          "line": 102
+        },
+        {
+          "name": "_default_stub_name",
+          "line": 114
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "git_error_classifier.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "classify_git_error",
+          "line": 101
+        },
+        {
+          "name": "policy_for",
+          "line": 112
+        },
+        {
+          "name": "main",
+          "line": 138
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "git_safety_check.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_run_git_status",
+          "line": 22
+        },
+        {
+          "name": "is_repo_clean",
+          "line": 37
+        },
+        {
+          "name": "repo_dirty_files",
+          "line": 56
+        },
+        {
+          "name": "git_safety_exit_code",
+          "line": 64
+        },
+        {
+          "name": "main",
+          "line": 69
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "git_snapshot.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "run_git",
+          "line": 33
+        },
+        {
+          "name": "collect_state",
+          "line": 44
+        },
+        {
+          "name": "build_snapshot_text",
+          "line": 62
+        },
+        {
+          "name": "unique_path",
+          "line": 79
+        },
+        {
+          "name": "take_snapshot",
+          "line": 90
+        },
+        {
+          "name": "main",
+          "line": 110
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "git_snapshot_script.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "run_git",
+          "line": 40
+        },
+        {
+          "name": "is_git_repo",
+          "line": 51
+        },
+        {
+          "name": "sha256_of",
+          "line": 56
+        },
+        {
+          "name": "file_list",
+          "line": 64
+        },
+        {
+          "name": "copy_snapshot",
+          "line": 100
+        },
+        {
+          "name": "stash_snapshot",
+          "line": 151
+        },
+        {
+          "name": "unique_dest",
+          "line": 168
+        },
+        {
+          "name": "cmd_save",
+          "line": 179
+        },
+        {
+          "name": "cmd_list",
+          "line": 214
+        },
+        {
+          "name": "read_manifest",
+          "line": 237
+        },
+        {
+          "name": "cmd_compare",
+          "line": 254
+        },
+        {
+          "name": "build_parser",
+          "line": 302
+        },
+        {
+          "name": "main",
+          "line": 336
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "golden_diff_match.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "parse_diff_lines",
+          "line": 6
+        },
+        {
+          "name": "compare_diffs",
+          "line": 26
+        },
+        {
+          "name": "describe",
+          "line": 74
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "health_check_integration_test.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "run_script",
+          "line": 29
+        },
+        {
+          "name": "check",
+          "line": 39
+        },
+        {
+          "name": "test_file_existence_ok",
+          "line": 51
+        },
+        {
+          "name": "test_syntax_ok",
+          "line": 61
+        },
+        {
+          "name": "test_syntax_error",
+          "line": 74
+        },
+        {
+          "name": "test_syntax_missing_path",
+          "line": 87
+        },
+        {
+          "name": "main",
+          "line": 98
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "hint_scanner.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "read_text",
+          "line": 28
+        },
+        {
+          "name": "is_effectively_empty",
+          "line": 37
+        },
+        {
+          "name": "count_hint_gaps",
+          "line": 42
+        },
+        {
+          "name": "count_functions",
+          "line": 76
+        },
+        {
+          "name": "check_candidate",
+          "line": 89
+        },
+        {
+          "name": "scan_candidates",
+          "line": 109
+        },
+        {
+          "name": "scan_with_reasons",
+          "line": 114
+        },
+        {
+          "name": "main",
+          "line": 123
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "integrity_checker.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_read_bytes",
+          "line": 29
+        },
+        {
+          "name": "_file_size",
+          "line": 38
+        },
+        {
+          "name": "_sha256",
+          "line": 46
+        },
+        {
+          "name": "_looks_like_hex_digest",
+          "line": 57
+        },
+        {
+          "name": "file_sha256",
+          "line": 70
+        },
+        {
+          "name": "verify_file",
+          "line": 78
+        },
+        {
+          "name": "verify",
+          "line": 98
+        },
+        {
+          "name": "inspect",
+          "line": 107
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "log_analyzer.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "classify_json_status",
+          "line": 42
+        },
+        {
+          "name": "extract_error_from_json",
+          "line": 54
+        },
+        {
+          "name": "parse_jsonl_line",
+          "line": 63
+        },
+        {
+          "name": "parse_text_line",
+          "line": 84
+        },
+        {
+          "name": "LogAnalyzer.__init__",
+          "line": 111
+        },
+        {
+          "name": "LogAnalyzer.parse_file",
+          "line": 118
+        },
+        {
+          "name": "LogAnalyzer.parse_text",
+          "line": 125
+        },
+        {
+          "name": "LogAnalyzer._consume_line",
+          "line": 131
+        },
+        {
+          "name": "LogAnalyzer.summary",
+          "line": 148
+        },
+        {
+          "name": "LogAnalyzer.format_report",
+          "line": 159
+        },
+        {
+          "name": "default_log_paths",
+          "line": 177
+        },
+        {
+          "name": "main",
+          "line": 198
+        }
+      ],
+      "classes": [
+        {
+          "name": "LogAnalyzer",
+          "line": 108
+        }
+      ]
+    },
+    {
+      "path": "log_token_usage.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "read_env",
+          "line": 12
+        },
+        {
+          "name": "main",
+          "line": 20
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "loop_detector.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "missing_hints.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "iter_python_files",
+          "line": 10
+        },
+        {
+          "name": "missing_hints_in_tree",
+          "line": 24
+        },
+        {
+          "name": "scan",
+          "line": 54
+        },
+        {
+          "name": "default_targets",
+          "line": 70
+        },
+        {
+          "name": "main",
+          "line": 77
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "patch_branch_committer.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "branch_name",
+          "line": 5
+        },
+        {
+          "name": "resolve_branch",
+          "line": 16
+        },
+        {
+          "name": "build_commands",
+          "line": 31
+        },
+        {
+          "name": "main",
+          "line": 67
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "patch_exclude.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "patch_retry_logic_test.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "classify_failure",
+          "line": 67
+        },
+        {
+          "name": "decide",
+          "line": 87
+        },
+        {
+          "name": "run_patch_loop",
+          "line": 114
+        },
+        {
+          "name": "_check",
+          "line": 137
+        },
+        {
+          "name": "test_classify",
+          "line": 143
+        },
+        {
+          "name": "test_decide",
+          "line": 160
+        },
+        {
+          "name": "test_loop",
+          "line": 184
+        },
+        {
+          "name": "test_loop.flaky",
+          "line": 188
+        },
+        {
+          "name": "main",
+          "line": 208
+        }
+      ],
+      "classes": [
+        {
+          "name": "Action",
+          "line": 23
+        },
+        {
+          "name": "ErrorKind",
+          "line": 29
+        },
+        {
+          "name": "PatchFailure",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "path": "patch_simulator.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "parse_patch",
+          "line": 14
+        },
+        {
+          "name": "apply_hunks",
+          "line": 43
+        },
+        {
+          "name": "_context_matches",
+          "line": 86
+        },
+        {
+          "name": "simulate",
+          "line": 104
+        }
+      ],
+      "classes": [
+        {
+          "name": "PatchError",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "path": "patch_storage_manager.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "PatchStorageManager.__init__",
+          "line": 14
+        },
+        {
+          "name": "PatchStorageManager.create_storage_dir",
+          "line": 17
+        },
+        {
+          "name": "PatchStorageManager.generate_patch_filename",
+          "line": 26
+        },
+        {
+          "name": "PatchStorageManager.save_patch",
+          "line": 40
+        },
+        {
+          "name": "PatchStorageManager.list_patches",
+          "line": 52
+        },
+        {
+          "name": "_selftest",
+          "line": 63
+        },
+        {
+          "name": "main",
+          "line": 81
+        }
+      ],
+      "classes": [
+        {
+          "name": "PatchStorageManager",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "path": "patch_test.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "make_source",
+          "line": 14
+        },
+        {
+          "name": "make_modified",
+          "line": 25
+        },
+        {
+          "name": "build_unified_diff",
+          "line": 41
+        },
+        {
+          "name": "validate_patch_text",
+          "line": 52
+        },
+        {
+          "name": "apply_with_patch_cmd",
+          "line": 63
+        },
+        {
+          "name": "apply_with_python",
+          "line": 85
+        },
+        {
+          "name": "main",
+          "line": 126
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "patch_validator.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "Hunk.__init__",
+          "line": 34
+        },
+        {
+          "name": "FilePatch.__init__",
+          "line": 41
+        },
+        {
+          "name": "parse_diff",
+          "line": 47
+        },
+        {
+          "name": "apply_patch_to_source",
+          "line": 137
+        },
+        {
+          "name": "py_compile_check",
+          "line": 177
+        },
+        {
+          "name": "resolve_target",
+          "line": 191
+        },
+        {
+          "name": "validate",
+          "line": 217
+        },
+        {
+          "name": "main",
+          "line": 264
+        }
+      ],
+      "classes": [
+        {
+          "name": "PatchError",
+          "line": 29
+        },
+        {
+          "name": "Hunk",
+          "line": 33
+        },
+        {
+          "name": "FilePatch",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "path": "process_logger.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "project_indexer.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "should_skip_dir",
+          "line": 17
+        },
+        {
+          "name": "iter_py_files",
+          "line": 26
+        },
+        {
+          "name": "extract_definitions",
+          "line": 35
+        },
+        {
+          "name": "index_project",
+          "line": 57
+        },
+        {
+          "name": "self_test",
+          "line": 77
+        },
+        {
+          "name": "main",
+          "line": 132
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "propose_interface.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_default_branch",
+          "line": 30
+        },
+        {
+          "name": "_check_self_base",
+          "line": 36
+        },
+        {
+          "name": "propose_self_patch",
+          "line": 55
+        },
+        {
+          "name": "build_arg_parser",
+          "line": 103
+        },
+        {
+          "name": "main",
+          "line": 131
+        }
+      ],
+      "classes": [
+        {
+          "name": "ProposeInputError",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "path": "propose_patch_client.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "Result.__init__",
+          "line": 30
+        },
+        {
+          "name": "Result.ok",
+          "line": 36
+        },
+        {
+          "name": "default_backend",
+          "line": 40
+        },
+        {
+          "name": "propose_patch",
+          "line": 51
+        },
+        {
+          "name": "make_temp_diff_file",
+          "line": 75
+        },
+        {
+          "name": "main",
+          "line": 83
+        }
+      ],
+      "classes": [
+        {
+          "name": "ProposeError",
+          "line": 23
+        },
+        {
+          "name": "Result",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "path": "repair_attempt_logger.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "log_attempt",
+          "line": 8
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "repair_logger.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "now_stamp",
+          "line": 39
+        },
+        {
+          "name": "today_str",
+          "line": 44
+        },
+        {
+          "name": "rotate_old_logs",
+          "line": 48
+        },
+        {
+          "name": "write_daily_log",
+          "line": 75
+        },
+        {
+          "name": "append_history",
+          "line": 102
+        },
+        {
+          "name": "next_attempt_id",
+          "line": 110
+        },
+        {
+          "name": "run_repair",
+          "line": 122
+        },
+        {
+          "name": "self_test",
+          "line": 171
+        },
+        {
+          "name": "main",
+          "line": 183
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "repro_check.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "read_text",
+          "line": 6
+        },
+        {
+          "name": "compare_texts",
+          "line": 11
+        },
+        {
+          "name": "compare_files",
+          "line": 43
+        },
+        {
+          "name": "format_report",
+          "line": 48
+        },
+        {
+          "name": "main",
+          "line": 57
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "result_logger.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "ResultLogger.__init__",
+          "line": 8
+        },
+        {
+          "name": "ResultLogger.log",
+          "line": 11
+        },
+        {
+          "name": "ResultLogger.success",
+          "line": 18
+        },
+        {
+          "name": "ResultLogger.failure",
+          "line": 21
+        }
+      ],
+      "classes": [
+        {
+          "name": "ResultLogger",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "path": "run_isolated_test.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_is_excluded",
+          "line": 56
+        },
+        {
+          "name": "copy_tree",
+          "line": 69
+        },
+        {
+          "name": "build_env",
+          "line": 97
+        },
+        {
+          "name": "run_tests",
+          "line": 114
+        },
+        {
+          "name": "main",
+          "line": 129
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "run_self_patch_pipeline.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_log",
+          "line": 37
+        },
+        {
+          "name": "_ok",
+          "line": 42
+        },
+        {
+          "name": "_fail",
+          "line": 46
+        },
+        {
+          "name": "_first_candidate",
+          "line": 50
+        },
+        {
+          "name": "stage_target_extraction",
+          "line": 60
+        },
+        {
+          "name": "stage_syntax_parse",
+          "line": 78
+        },
+        {
+          "name": "stage_diff_generation",
+          "line": 97
+        },
+        {
+          "name": "_write_diff",
+          "line": 138
+        },
+        {
+          "name": "stage_safety_check",
+          "line": 147
+        },
+        {
+          "name": "stage_diff_validity",
+          "line": 169
+        },
+        {
+          "name": "stage_commit_command",
+          "line": 186
+        },
+        {
+          "name": "stage_propose_call",
+          "line": 204
+        },
+        {
+          "name": "main",
+          "line": 247
+        },
+        {
+          "name": "_write_log",
+          "line": 305
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "safe_rename.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "backup_path_for",
+          "line": 20
+        },
+        {
+          "name": "validate_target",
+          "line": 25
+        },
+        {
+          "name": "replace_word",
+          "line": 35
+        },
+        {
+          "name": "safe_rename",
+          "line": 42
+        },
+        {
+          "name": "main",
+          "line": 61
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "sandbox_manager.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_new_sandbox_root",
+          "line": 46
+        },
+        {
+          "name": "Sandbox.path",
+          "line": 67
+        },
+        {
+          "name": "Sandbox.write",
+          "line": 80
+        },
+        {
+          "name": "Sandbox.read",
+          "line": 87
+        },
+        {
+          "name": "Sandbox._write_stamp",
+          "line": 91
+        },
+        {
+          "name": "Sandbox.cleanup",
+          "line": 99
+        },
+        {
+          "name": "Sandbox.__enter__",
+          "line": 111
+        },
+        {
+          "name": "Sandbox.__exit__",
+          "line": 114
+        },
+        {
+          "name": "_copy_tree",
+          "line": 119
+        },
+        {
+          "name": "_copy_tree.ignored",
+          "line": 127
+        },
+        {
+          "name": "create_sandbox",
+          "line": 152
+        },
+        {
+          "name": "managed_sandbox",
+          "line": 205
+        },
+        {
+          "name": "cleanup_all",
+          "line": 219
+        },
+        {
+          "name": "_stamp_time",
+          "line": 232
+        },
+        {
+          "name": "collect_stale",
+          "line": 243
+        },
+        {
+          "name": "cleanup_stale",
+          "line": 273
+        },
+        {
+          "name": "resolve_in_workspace",
+          "line": 285
+        }
+      ],
+      "classes": [
+        {
+          "name": "SandboxError",
+          "line": 42
+        },
+        {
+          "name": "Sandbox",
+          "line": 52
+        }
+      ]
+    },
+    {
+      "path": "scan_typehint_candidates.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "extract_args",
+          "line": 28
+        },
+        {
+          "name": "split_params",
+          "line": 55
+        },
+        {
+          "name": "is_unannotated",
+          "line": 87
+        },
+        {
+          "name": "scan_file",
+          "line": 123
+        },
+        {
+          "name": "iter_py_files",
+          "line": 146
+        },
+        {
+          "name": "build_report",
+          "line": 154
+        },
+        {
+          "name": "main",
+          "line": 173
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "secret_scan.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_line_kinds",
+          "line": 38
+        },
+        {
+          "name": "scan_diff",
+          "line": 59
+        },
+        {
+          "name": "format_report",
+          "line": 92
+        },
+        {
+          "name": "scan_file",
+          "line": 103
+        },
+        {
+          "name": "main",
+          "line": 109
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self_patch_candidates.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_missing_for_arguments",
+          "line": 38
+        },
+        {
+          "name": "_missing_for_return",
+          "line": 54
+        },
+        {
+          "name": "analyze_source",
+          "line": 59
+        },
+        {
+          "name": "scan_directory",
+          "line": 90
+        },
+        {
+          "name": "write_json",
+          "line": 109
+        },
+        {
+          "name": "main",
+          "line": 120
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "analysis/selector.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_annotation_to_str",
+          "line": 7
+        },
+        {
+          "name": "_collect_all_params",
+          "line": 16
+        },
+        {
+          "name": "_function_has_full_hints",
+          "line": 28
+        },
+        {
+          "name": "find_untyped_functions",
+          "line": 39
+        },
+        {
+          "name": "select_fix_targets",
+          "line": 62
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "learning/ast_type_hint_practice.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "TypeHintVisitor.__init__",
+          "line": 33
+        },
+        {
+          "name": "TypeHintVisitor.visit_FunctionDef",
+          "line": 37
+        },
+        {
+          "name": "TypeHintVisitor._analyze",
+          "line": 43
+        },
+        {
+          "name": "TypeHintVisitor._row",
+          "line": 62
+        },
+        {
+          "name": "render_report",
+          "line": 73
+        },
+        {
+          "name": "main",
+          "line": 86
+        }
+      ],
+      "classes": [
+        {
+          "name": "TypeHintVisitor",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "path": "learning/log_stats_extract.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "normalize",
+          "line": 39
+        },
+        {
+          "name": "extract_stats",
+          "line": 47
+        },
+        {
+          "name": "print_report",
+          "line": 89
+        },
+        {
+          "name": "selftest",
+          "line": 114
+        },
+        {
+          "name": "main",
+          "line": 132
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "mock_self/sample_typed.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "add",
+          "line": 5
+        },
+        {
+          "name": "multiply",
+          "line": 10
+        },
+        {
+          "name": "describe",
+          "line": 15
+        },
+        {
+          "name": "Counter.__init__",
+          "line": 23
+        },
+        {
+          "name": "Counter.increment",
+          "line": 26
+        },
+        {
+          "name": "Counter.value",
+          "line": 30
+        }
+      ],
+      "classes": [
+        {
+          "name": "Counter",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "mock_self/sample_untyped.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "add",
+          "line": 5
+        },
+        {
+          "name": "multiply",
+          "line": 10
+        },
+        {
+          "name": "describe",
+          "line": 15
+        },
+        {
+          "name": "Counter.__init__",
+          "line": 23
+        },
+        {
+          "name": "Counter.increment",
+          "line": 26
+        },
+        {
+          "name": "Counter.value",
+          "line": 30
+        }
+      ],
+      "classes": [
+        {
+          "name": "Counter",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "sandbox_repo/sample.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "add",
+          "line": 2
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/abort_bad_confirm.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "main",
+          "line": 8
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/create_pr.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "run",
+          "line": 14
+        },
+        {
+          "name": "git",
+          "line": 18
+        },
+        {
+          "name": "changed_files",
+          "line": 22
+        },
+        {
+          "name": "verify_diff",
+          "line": 35
+        },
+        {
+          "name": "ensure_ai_branch",
+          "line": 56
+        },
+        {
+          "name": "print_flow",
+          "line": 64
+        },
+        {
+          "name": "main",
+          "line": 89
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/health_check.py",
+      "error": null,
+      "functions": [],
+      "classes": []
+    },
+    {
+      "path": "scripts/hint_scan.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_load_stdlib_ast",
+          "line": 8
+        },
+        {
+          "name": "iter_py_files",
+          "line": 34
+        },
+        {
+          "name": "has_hints",
+          "line": 42
+        },
+        {
+          "name": "scan_file",
+          "line": 59
+        },
+        {
+          "name": "main",
+          "line": 80
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/interrupt_summary_6h_lite.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "days_from_civil",
+          "line": 39
+        },
+        {
+          "name": "civil_from_days",
+          "line": 50
+        },
+        {
+          "name": "parse_iso",
+          "line": 64
+        },
+        {
+          "name": "extract_epoch",
+          "line": 104
+        },
+        {
+          "name": "classify",
+          "line": 141
+        },
+        {
+          "name": "jst_str",
+          "line": 154
+        },
+        {
+          "name": "find_logs",
+          "line": 164
+        },
+        {
+          "name": "main",
+          "line": 182
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/log_token_usage.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_read_env_usage",
+          "line": 39
+        },
+        {
+          "name": "_read_runtime_api",
+          "line": 51
+        },
+        {
+          "name": "_read_runtime_state",
+          "line": 67
+        },
+        {
+          "name": "read_usage",
+          "line": 86
+        },
+        {
+          "name": "append_csv",
+          "line": 95
+        },
+        {
+          "name": "main",
+          "line": 105
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/run_autotest.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "find_test_files",
+          "line": 23
+        },
+        {
+          "name": "load_suite",
+          "line": 37
+        },
+        {
+          "name": "main",
+          "line": 74
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/summary_last6h.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_strptime_any",
+          "line": 47
+        },
+        {
+          "name": "parse_timestamp",
+          "line": 56
+        },
+        {
+          "name": "parse_line",
+          "line": 86
+        },
+        {
+          "name": "find_log",
+          "line": 112
+        },
+        {
+          "name": "build_summary",
+          "line": 126
+        },
+        {
+          "name": "main",
+          "line": 169
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "scripts/syntax_profile_scan.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "collect_files",
+          "line": 18
+        },
+        {
+          "name": "profile_file",
+          "line": 28
+        },
+        {
+          "name": "profile_file.V.visit_ClassDef",
+          "line": 64
+        },
+        {
+          "name": "profile_file.V.visit_FunctionDef",
+          "line": 73
+        },
+        {
+          "name": "profile_file.V.visit_AsyncFunctionDef",
+          "line": 94
+        },
+        {
+          "name": "profile_file.V.visit_With",
+          "line": 99
+        },
+        {
+          "name": "profile_file.V.visit_Try",
+          "line": 103
+        },
+        {
+          "name": "profile_file.V.visit_ExceptHandler",
+          "line": 107
+        },
+        {
+          "name": "profile_file.V.visit_ListComp",
+          "line": 111
+        },
+        {
+          "name": "profile_file.V.visit_DictComp",
+          "line": 115
+        },
+        {
+          "name": "profile_file.V.visit_SetComp",
+          "line": 119
+        },
+        {
+          "name": "profile_file.V.visit_GeneratorExp",
+          "line": 123
+        },
+        {
+          "name": "profile_file.V.visit_JoinedStr",
+          "line": 127
+        },
+        {
+          "name": "profile_file.V.visit_Lambda",
+          "line": 131
+        },
+        {
+          "name": "profile_file.V.visit_Global",
+          "line": 135
+        },
+        {
+          "name": "profile_file.V.visit_Import",
+          "line": 139
+        },
+        {
+          "name": "profile_file.V.visit_ImportFrom",
+          "line": 143
+        },
+        {
+          "name": "rel",
+          "line": 155
+        },
+        {
+          "name": "main",
+          "line": 159
+        }
+      ],
+      "classes": [
+        {
+          "name": "profile_file.V",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "path": "scripts/test_result_parser.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "classify",
+          "line": 18
+        },
+        {
+          "name": "main",
+          "line": 44
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self/impact_scan.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "scan_tree",
+          "line": 15
+        },
+        {
+          "name": "parse_file",
+          "line": 30
+        },
+        {
+          "name": "parse_file.module_level",
+          "line": 51
+        },
+        {
+          "name": "resolve_relative",
+          "line": 97
+        },
+        {
+          "name": "module_name_for",
+          "line": 110
+        },
+        {
+          "name": "build_graph",
+          "line": 124
+        },
+        {
+          "name": "resolve_module",
+          "line": 155
+        },
+        {
+          "name": "impact_of",
+          "line": 168
+        },
+        {
+          "name": "rel",
+          "line": 189
+        },
+        {
+          "name": "report",
+          "line": 196
+        },
+        {
+          "name": "self_test",
+          "line": 262
+        },
+        {
+          "name": "main",
+          "line": 313
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self/rollback_check.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "issue",
+          "line": 29
+        },
+        {
+          "name": "is_binary",
+          "line": 33
+        },
+        {
+          "name": "find_residue",
+          "line": 45
+        },
+        {
+          "name": "scan_conflict_markers",
+          "line": 55
+        },
+        {
+          "name": "scan_python_syntax",
+          "line": 74
+        },
+        {
+          "name": "scan_files",
+          "line": 94
+        },
+        {
+          "name": "run_git",
+          "line": 117
+        },
+        {
+          "name": "find_repo_root",
+          "line": 126
+        },
+        {
+          "name": "git_checks",
+          "line": 133
+        },
+        {
+          "name": "check_empty_modified",
+          "line": 164
+        },
+        {
+          "name": "scan",
+          "line": 183
+        },
+        {
+          "name": "print_report",
+          "line": 216
+        },
+        {
+          "name": "self_test",
+          "line": 228
+        },
+        {
+          "name": "main",
+          "line": 258
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self/sandbox_run.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "snapshot",
+          "line": 13
+        },
+        {
+          "name": "compare",
+          "line": 29
+        },
+        {
+          "name": "format_report",
+          "line": 48
+        },
+        {
+          "name": "find_shell",
+          "line": 64
+        },
+        {
+          "name": "run_command",
+          "line": 76
+        },
+        {
+          "name": "sandbox_run",
+          "line": 103
+        },
+        {
+          "name": "make_sample_tree",
+          "line": 114
+        },
+        {
+          "name": "self_test",
+          "line": 123
+        },
+        {
+          "name": "_QuietStdout.write",
+          "line": 213
+        },
+        {
+          "name": "_QuietStdout.flush",
+          "line": 216
+        },
+        {
+          "name": "main",
+          "line": 220
+        }
+      ],
+      "classes": [
+        {
+          "name": "_QuietStdout",
+          "line": 210
+        }
+      ]
+    },
+    {
+      "path": "self/validate_result.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "Validator.__init__",
+          "line": 22
+        },
+        {
+          "name": "Validator.err",
+          "line": 25
+        },
+        {
+          "name": "Validator.is_num",
+          "line": 28
+        },
+        {
+          "name": "Validator.is_int",
+          "line": 31
+        },
+        {
+          "name": "Validator.is_iso",
+          "line": 34
+        },
+        {
+          "name": "Validator.req",
+          "line": 37
+        },
+        {
+          "name": "Validator.no_extra",
+          "line": 46
+        },
+        {
+          "name": "load_single_schema_allowed",
+          "line": 53
+        },
+        {
+          "name": "validate_single",
+          "line": 73
+        },
+        {
+          "name": "validate_multi",
+          "line": 156
+        },
+        {
+          "name": "detect_format",
+          "line": 297
+        },
+        {
+          "name": "find_default_target",
+          "line": 305
+        },
+        {
+          "name": "main",
+          "line": 312
+        }
+      ],
+      "classes": [
+        {
+          "name": "Validator",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "path": "self/app/src/main/assets/probe/self_diff.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "included",
+          "line": 26
+        },
+        {
+          "name": "base_files",
+          "line": 30
+        },
+        {
+          "name": "work_files",
+          "line": 41
+        },
+        {
+          "name": "text",
+          "line": 54
+        },
+        {
+          "name": "main",
+          "line": 61
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self/app/src/main/assets/probe/self_unpack.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "included",
+          "line": 27
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self/app/src/main/assets/probe/world_probe.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "walk",
+          "line": 50
+        },
+        {
+          "name": "norm_hash",
+          "line": 57
+        },
+        {
+          "name": "const_only",
+          "line": 62
+        },
+        {
+          "name": "analyze",
+          "line": 77
+        },
+        {
+          "name": "graph",
+          "line": 118
+        },
+        {
+          "name": "reach",
+          "line": 133
+        },
+        {
+          "name": "run_entries",
+          "line": 144
+        },
+        {
+          "name": "main",
+          "line": 171
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self/app/src/main/assets/probe/ws_tidy.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "purge_archive",
+          "line": 17
+        },
+        {
+          "name": "disposable",
+          "line": 33
+        },
+        {
+          "name": "files",
+          "line": 37
+        },
+        {
+          "name": "main",
+          "line": 53
+        }
+      ],
+      "classes": []
+    },
+    {
+      "path": "self/scripts/standardize_patch_error_log.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "PatchError.to_dict",
+          "line": 100
+        },
+        {
+          "name": "StandardizedLog.to_dict",
+          "line": 114
+        },
+        {
+          "name": "StandardizedLog.to_json",
+          "line": 119
+        },
+        {
+          "name": "classify",
+          "line": 125
+        },
+        {
+          "name": "_first_int",
+          "line": 133
+        },
+        {
+          "name": "parse_line",
+          "line": 143
+        },
+        {
+          "name": "_make_error",
+          "line": 178
+        },
+        {
+          "name": "parse_log_text",
+          "line": 194
+        },
+        {
+          "name": "render_text",
+          "line": 215
+        },
+        {
+          "name": "analyze_lines",
+          "line": 232
+        },
+        {
+          "name": "_demo",
+          "line": 236
+        },
+        {
+          "name": "main",
+          "line": 249
+        }
+      ],
+      "classes": [
+        {
+          "name": "PatchError",
+          "line": 88
+        },
+        {
+          "name": "StandardizedLog",
+          "line": 105
+        }
+      ]
+    },
+    {
+      "path": "tests/test_health_check.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "TestFileCheck.test_empty_dir_reports_all_missing",
+          "line": 36
+        },
+        {
+          "name": "TestFileCheck.test_partial_dir_reports_only_missing",
+          "line": 41
+        },
+        {
+          "name": "TestFileCheck.test_no_missing_when_all_present",
+          "line": 50
+        },
+        {
+          "name": "TestSyntaxCheck.test_broken_file_detected",
+          "line": 65
+        },
+        {
+          "name": "TestSyntaxCheck.test_good_file_passes",
+          "line": 79
+        },
+        {
+          "name": "TestSyntaxCheck.test_find_py_files_collects_temp_files",
+          "line": 89
+        },
+        {
+          "name": "TestIntegratedHealthCheck._run_main",
+          "line": 102
+        },
+        {
+          "name": "TestIntegratedHealthCheck.test_missing_files_reported_as_ng",
+          "line": 108
+        },
+        {
+          "name": "TestIntegratedHealthCheck.test_syntax_error_reported_as_ng",
+          "line": 117
+        },
+        {
+          "name": "TestIntegratedHealthCheck.test_all_good_reports_ok",
+          "line": 129
+        }
+      ],
+      "classes": [
+        {
+          "name": "TestFileCheck",
+          "line": 33
+        },
+        {
+          "name": "TestSyntaxCheck",
+          "line": 62
+        },
+        {
+          "name": "TestIntegratedHealthCheck",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "path": "tests/test_resolve_path.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "_find_resolve_path_file",
+          "line": 9
+        },
+        {
+          "name": "_load_resolve_path",
+          "line": 32
+        },
+        {
+          "name": "ResolvePathTest.test_absolute_path_unchanged",
+          "line": 45
+        },
+        {
+          "name": "ResolvePathTest.test_relative_path_joined_with_base",
+          "line": 48
+        },
+        {
+          "name": "ResolvePathTest.test_dotdot_normalized",
+          "line": 52
+        },
+        {
+          "name": "ResolvePathTest.test_dot_normalized",
+          "line": 56
+        },
+        {
+          "name": "ResolvePathTest.test_base_defaults_to_cwd",
+          "line": 60
+        },
+        {
+          "name": "ResolvePathTest.test_tilde_expanded",
+          "line": 64
+        },
+        {
+          "name": "ResolvePathTest.test_base_relative_to_cwd",
+          "line": 69
+        },
+        {
+          "name": "ResolvePathTest.test_none_raises",
+          "line": 74
+        },
+        {
+          "name": "ResolvePathTest.test_pathlike_accepted",
+          "line": 78
+        }
+      ],
+      "classes": [
+        {
+          "name": "ResolvePathTest",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "path": "tests/test_self_patch_candidates.py",
+      "error": null,
+      "functions": [
+        {
+          "name": "TestAnalyzeSource.test_missing_both_sides_reported",
+          "line": 31
+        },
+        {
+          "name": "TestAnalyzeSource.test_fully_annotated_function_ignored",
+          "line": 40
+        },
+        {
+          "name": "TestAnalyzeSource.test_method_self_excluded",
+          "line": 45
+        },
+        {
+          "name": "TestAnalyzeSource.test_missing_return_only",
+          "line": 50
+        },
+        {
+          "name": "TestAnalyzeSource.test_syntax_error_skipped",
+          "line": 56
+        },
+        {
+          "name": "TestCliEndToEnd.test_one_missing_function_produces_one_json_entry",
+          "line": 64
+        },
+        {
+          "name": "TestCliEndToEnd.test_missing_root_directory_exits_nonzero",
+          "line": 85
+        }
+      ],
+      "classes": [
+        {
+          "name": "TestAnalyzeSource",
+          "line": 28
+        },
+        {
+          "name": "TestCliEndToEnd",
+          "line": 61
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "file_count": 89,
+    "function_count": 520,
+    "class_count": 35
+  }
+}
