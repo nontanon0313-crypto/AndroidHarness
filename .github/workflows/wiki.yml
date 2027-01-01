@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # 01/02 利用者「0時に更新されているようにして。0時過ぎたら前日の成果を確認しているため」：
+  # 日付で変わる数字（昨日の進捗・今日と昨日の区切り）を、押し込みが無くても 0:01 と 0:20（日本時間）に作り直す。
+  schedule:
+    - cron: "1 15 * * *"
+    - cron: "20 15 * * *"
 
 concurrency:
   group: wiki

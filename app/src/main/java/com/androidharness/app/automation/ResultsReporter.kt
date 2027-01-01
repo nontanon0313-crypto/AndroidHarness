@@ -208,7 +208,9 @@ class ResultsReporter(
                 val cache = evalCache
                 if (cache != null) {
                     put("evaluation", cache.second)
-                    if (System.currentTimeMillis() - cache.first >= 15 * 60_000L && !evalBuilding) {
+                    // 01/02 利用者「0時に更新されているようにして」：日が変わったら 15 分を待たずに作り直す（前日の日ごとの行をすぐ出す）。
+                    val dayStart0 = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
+                    if ((System.currentTimeMillis() - cache.first >= 15 * 60_000L || cache.first < dayStart0) && !evalBuilding) {
                         evalBuilding = true
                         detachedScope.launch {
                             runCatching { com.androidharness.app.automation.EvaluationCollector.collect(app) }
