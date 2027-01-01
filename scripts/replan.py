@@ -101,6 +101,12 @@ for idx,stg in enumerate(S['stages'],start=1):
     stg['waitFrom']=e.strftime('%m/%d'); stg['target']=(e+wl).strftime('%m/%d'); stg['waitTo']=stg['target']
     stg['why']=(stg.get('why','')+f' {T} 引き直し：この段階の項目の終わり {e:%m/%d %H:%M}＋見届けの期間 {wl.days} 日。').strip()
     prev_end=e
+# 01/01 21:00：先に効率（pre）の行も、先に効率・論理的な問題解決の項目の終わりで組み直す（前は 01/01 のまま残った）。
+pre_end=[sched[r['i']][1] for r in rows if r['i'] in sched and grp(r) in (1,2)]
+for x in S.get('pre',[]):
+    if pre_end:
+        x['target']=max(pre_end).strftime('%m/%d')
+        x['why']=(x.get('why','').split(' 引き直し')[0]+f' {T} 引き直し：先に効率と論理的な問題解決の項目の終わり {max(pre_end):%m/%d %H:%M}。').strip()
 json.dump(S,open(sp,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 print('lanes',lanes,'rate',round(rate,1),'med',round(med_all,1),'leaves',len(leaves))
 last=max(b for a,b in sched.values()); print('全部の終わり',fmt(last))
