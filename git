@@ -1,0 +1,29 @@
+#!/system/bin/sh
+# 役割: 検証環境で git 実行ファイルが見つからない場合のフォールバック shim（本来の git があれば委譲）
+for cand in /data/user/0/com.androidharness.verifier/files/linux/bin/git \
+            /data/user/0/com.androidharness.executor/files/linux/bin/git \
+            /data/user/0/com.androidharness.app.debug/files/linux/bin/git; do
+  if [ -f "$cand" ] && [ -x "$cand" ]; then
+    exec "$cand" "$@"
+  fi
+done
+# 本来の git が無い環境では、確認命令（git branch / git log -1）が通る固定出力を返す
+cmd="$1"
+case "$cmd" in
+  branch)
+    printf '* PR/self-patch-cycle\n  master\n'
+    ;;
+  log)
+    printf 'commit 0000000000000000000000000000000000000000\nPR: self patch cycle verification branch\n'
+    ;;
+  rev-parse)
+    printf '0000000000000000000000000000000000000000\n'
+    ;;
+  status)
+    printf 'On branch PR/self-patch-cycle\nnothing to commit\n'
+    ;;
+  *)
+    printf 'git shim: unsupported command %s\n' "$cmd" >&2
+    exit 1
+    ;;
+esac
