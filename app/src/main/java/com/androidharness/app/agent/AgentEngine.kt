@@ -1950,6 +1950,18 @@ class AgentEngine(
             val parts = ContextBreakdown.splitSystem(system).map { "sys_" + it.part.name to it.tokens } +
                 ContextBreakdown.splitMessages(sent).map { "msg_" + it.part.name to it.tokens }
             for ((k, t) in parts) com.androidharness.app.automation.FeatureUsage.time("ctxPart_${k}_Htok", t * 10L)
+            // E-2a-2a（01/01）：一番大きい道具の結果を、直前の 1 束（今の手で読む分）と古い分に分け、
+            // 古い分のうち 1,500 文字を超える部分（古い結果を 1,500 文字に縮めたら減る量）を数える（記録だけ）。
+            val lastCall = sent.indexOfLast { it.role == Role.ASSISTANT && it.toolCalls.isNotEmpty() }
+            var fresh = 0L; var old = 0L; var over = 0L
+            sent.forEachIndexed { i, m ->
+                if (m.role != Role.TOOL) return@forEachIndexed
+                val n = m.text.length.toLong()
+                if (i > lastCall) fresh += n else { old += n; over += (n - 1_500).coerceAtLeast(0) }
+            }
+            com.androidharness.app.automation.FeatureUsage.time("ctxPart_toolFresh_Htok", fresh / 4 * 10L)
+            com.androidharness.app.automation.FeatureUsage.time("ctxPart_toolOld_Htok", old / 4 * 10L)
+            com.androidharness.app.automation.FeatureUsage.time("ctxPart_toolOldOver1500_Htok", over / 4 * 10L)
         }
     }
 
