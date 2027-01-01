@@ -659,3 +659,9 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - 違和感 2 件（急ぎ 1・表示 1）：wiki_stale（31-build.md が画面検査の CI の段 8f3a231 に追い付いていない）と、それが 3 回続いた alert_repeat。31-build.md を直し、再発防止に push の前の検査（scripts/hooks/pre-push → scripts/wiki_sync_check.py、git config core.hooksPath scripts/hooks）を足した。直した後 0 件。
 - 失敗の原因：確認の「python3 -c "import os; os.popen(...)"」が FileNotFoundError: '/data/data/com.termux/files/usr/bin/sh' で必ず不合格（24h 3 作業）。Termux の python の subprocess.py が Termux の sh を書き込んでいるのが原因（確認用アプリ側）。固めるときに /system/bin/sh へ直す（LinuxEnvironment.TermuxPythonShell・単体テスト付き）。端末確認待ち（次の版が入った後、同じ不合格が 24h で 0 になれば対処済み）。登録簿に 1 行足した。
 - 遅れ・停滞・待ちの解けた項目：違和感なし（late_items・stalled_items・wait_resolved 0）。引き直しなし。
+
+## 2027-01-02 02:10 01/01 に予定表があまり進まなかった原因と取り込んだ改善（E-5）
+- 利用者「やはり昨日はスケジュールがあまり進まなかったように見えるな。改善出来るものを洗い出して、取り込んで」
+- 洗い出し（01/01 の実測）：閉じた項目 18 件に対し仕掛り 40 件（うち端末確認・インストール待ち 24）。リトルの法則で所要 2.2 日。インストールが 15:18（Play プロテクトを切るまで）止まり、確認待ちの項目が判定できなかった。E-1 は子 24 件・残り 14 件で閉じない。19:40 以降 6 時間閉じた項目が無い。Claude のコミット 78 件のうち項目の作業 25 件、割り込み（インストール 16・表示 11・予定表 17・点検 9）53 件。
+- 取り込んだこと：違和感 wip_over・parent_sprawl・no_close（anomalies.py）。定期点検の指示に「仕掛りが多い間は新しく始めず、待ちの判定と閉じるのを先に・1 回で 3 件以上閉じるか判定する」「親は完了の条件で閉じ、残りの子は新しい項目に移す」「割り込みも予定表の項目にする」「新しい項目の判定の窓は入ってから 6 時間以内を基本にする」を足した。
+- 完了の条件：01/02 の閉じた項目 25 件以上・01/03 0 時の wip_over ≤ 1.0（今 1.73）。

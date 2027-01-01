@@ -910,6 +910,38 @@ def metrics(latest, items, causes, now):
             detail["wait_resolved_why"] = f"端末の本体 {sha}（{app_at:%m/%d %H:%M} のコミット）・" + "・".join(f"「{n}」" for n in res[:8])
     except Exception:
         pass
+    # 01/02 02:01 利用者「やはり昨日はスケジュールがあまり進まなかったように見えるな。改善出来るものを洗い出して、取り込んで」：
+    # 01/01 は終わった項目 18 件に対し実行中が 40 件（うち端末確認・インストール待ち 24）。リトルの法則（仕掛り＝1 日の完了×所要）で
+    # 所要は 40/18.3 ≒ 2.2 日。1 日で終わる流れ（所要 24 時間以内）を保つには仕掛り ≤ 1 日の完了（直近 3 日）にする。
+    try:
+        its = [x for x in items if x.get("kind") in ("項目", "子")]
+        par, kids = None, {}
+        for x in items:
+            if x.get("kind") == "項目":
+                par = x["name"]; kids[par] = []
+            elif x.get("kind") == "子" and par:
+                kids[par].append(x)
+        closed = lambda x: x.get("state") == "完了" or str(x.get("state", "")).startswith("打ち切り")
+        # 子を持つ親は仕掛りに数えない（子で数える）。保留も数えない。
+        wip = [x for x in its if x.get("state") in ("実行中", "着手") and not (x.get("kind") == "項目" and kids.get(x["name"]))]
+        d0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        done3 = sum(1 for x in its if closed(x) and x.get("actualEnd") and (d0 - dt.timedelta(days=3)) <= md(x["actualEnd"], now) < d0)
+        rate = max(1.0, done3 / 3)
+        m["wip_over"] = round(len(wip) / rate, 2)
+        waits = [x for x in wip if re.search(r"端末確認待ち|インストール待ち|入るのを待", x.get("note", "")[-160:])]
+        detail["wip_over_why"] = f"仕掛り {len(wip)} 件（うち端末確認・インストール待ち {len(waits)}）・直近 3 日の完了 1 日 {rate:.1f} 件 → 所要の見込み {len(wip) / rate:.1f} 日"
+        # 子が 10 件以上あって終わらない親（範囲を足し続けて閉じない）。
+        sprawl = [f"{k[:30]}（子 {len(v)}・残り {sum(1 for c in v if not closed(c))}）" for k, v in kids.items()
+                  if len(v) >= 10 and any(not closed(c) for c in v) and next((x for x in items if x["name"] == k), {}).get("state") in ("実行中", "着手")]
+        m["parent_sprawl"] = len(sprawl)
+        detail["parent_sprawl_why"] = "・".join(sprawl[:6])
+        # 最後に項目が閉じて（完了・打ち切り）から何時間か。仕掛りがあるのに 4 時間閉じなければ進んでいない。
+        ends = [md(x["actualEnd"], now) for x in its if closed(x) and x.get("actualEnd")]
+        ends = [e for e in ends if e and e <= now]
+        m["no_close_h"] = round((now - max(ends)).total_seconds() / 3600, 1) if ends and wip else 0
+        detail["no_close_why"] = f"最後に閉じた項目 {max(ends):%m/%d %H:%M}・仕掛り {len(wip)} 件" if ends else ""
+    except Exception as e:  # noqa: BLE001
+        detail["wip_err"] = str(e)[:100]
     # 01/02 利用者「毎回更新漏ればかりだけど、毎回その場で対応してるんだね？それじゃダメ。今後は失敗しないように対策まで行って。」：
     # 進捗ページを実際に描画して、利用者に指摘された表示の約束（scripts/page_check.py の REASONS）を毎回確かめる。
     # 描画できない環境（CI の anomalies など）では、仕様サイトの作り直しの後に CI が置いた wiki/page_check.json を読む。
