@@ -110,26 +110,45 @@ object SilentInstaller {
      * 1 回入れれば以後はこのアプリが入れたものになり、確認なしで更新される（通知はもう出ない）。
      */
     fun notifyFirstTime(context: Context, label: String) {
+        val ver = runCatching { context.packageManager.getPackageInfo(label, 0).longVersionCode }.getOrDefault(-1L)
+        val p = context.getSharedPreferences("silent_install", Context.MODE_PRIVATE)
+        val key = "first_notified3_$label"
+        if (p.getLong(key, Long.MIN_VALUE) == ver) return
+        p.edit().putLong(key, ver).apply()
+        postHelperNotice(context, "補助アプリを入れる（初回だけ）")
+    }
+
+    /** 利用者が入れた補助アプリが入り終わり、まだ確認の要る補助アプリが残っていれば、次の 1 つのための通知を出す。 */
+    fun notifyRemaining(context: Context) {
+        val n = com.androidharness.app.tools.CiBuildResultTool.helpersWaiting(context)
+        if (n > 0) postHelperNotice(context, "補助アプリを入れる（残り $n 件）")
+    }
+
+    /**
+     * 01/01 13:14 利用者「出てない」：実行の結果の通知の種類（run_results）に出していたが、結果の通知は多いので
+     * 端末の設定で止められている疑いがある。更新の通知は専用の種類（重要度 高）に出し、出せたか・止められているかを記録に残す。
+     */
+    private fun postHelperNotice(context: Context, title: String) {
         runCatching {
-            val ver = runCatching { context.packageManager.getPackageInfo(label, 0).longVersionCode }.getOrDefault(-1L)
-            val p = context.getSharedPreferences("silent_install", Context.MODE_PRIVATE)
-            // 01/01 12:09 利用者「通知来なかったよ」：受け手（SilentInstallReceiver）だけが動いたときは通知の種類（チャンネル）が
-            // 作られておらず、通知が黙って捨てられていた。先に作る。11:20 に出せなかった分も出すため、覚える名前を変えた。
-            com.androidharness.app.RunResultNotifications.createChannels(context, context.getSystemService(android.app.NotificationManager::class.java))
-            val key = "first_notified2_$label"
-            if (p.getLong(key, Long.MIN_VALUE) == ver) return
-            p.edit().putLong(key, ver).apply()
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            nm.createNotificationChannel(android.app.NotificationChannel(UPDATE_CHANNEL_ID, "アプリの更新", android.app.NotificationManager.IMPORTANCE_HIGH))
             val tap = Intent(context, com.androidharness.app.MainActivity::class.java).putExtra(EXTRA_INSTALL_HELPERS, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val pi = PendingIntent.getActivity(context, FIRST_TIME_NOTIFICATION_ID, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val nm = context.getSystemService(android.app.NotificationManager::class.java)
-            nm.notify(FIRST_TIME_NOTIFICATION_ID, android.app.Notification.Builder(context, com.androidharness.app.AgentService.RESULTS_CHANNEL_ID)
+            nm.notify(FIRST_TIME_NOTIFICATION_ID, android.app.Notification.Builder(context, UPDATE_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("補助アプリを入れる（初回だけ）")
-                .setContentText("押すと Android の確認が 1 つずつ出ます。1 回入れれば次からは自動です")
-                .setContentIntent(pi).setAutoCancel(true).setOnlyAlertOnce(true).build())
-        }
+                .setContentTitle(title)
+                .setContentText("押すと 1 つだけ Android の確認が出ます。1 回入れれば次からは自動です")
+                .setContentIntent(pi).setAutoCancel(true).build())
+            val ch = nm.getNotificationChannel(UPDATE_CHANNEL_ID)
+            note(context, "通知「$title」を出した（通知の許可 ${if (nm.areNotificationsEnabled()) "あり" else "なし"}・種類の重要度 ${ch?.importance}）")
+        }.onFailure { note(context, "通知「$title」を出せなかった：${it.javaClass.simpleName} ${it.message.orEmpty().take(80)}") }
     }
+
+    const val UPDATE_CHANNEL_ID = "app_update"
+
+    /** 利用者が通知や設定から入れると決めた補助アプリ（確認待ちになったらその場で画面を開き、入り終わったら次の通知を出す）。 */
+    val userFlow: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** 利用者が設定から入れると決めたアプリ（この名前の確認だけは画面を開く）。 */
     val userRequested: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -141,13 +160,17 @@ class SilentInstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val label = intent.getStringExtra(SilentInstaller.EXTRA_LABEL).orEmpty()
         when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
-            PackageInstaller.STATUS_SUCCESS -> SilentInstaller.note(context, "$label を確認なしでインストールした")
+            PackageInstaller.STATUS_SUCCESS -> {
+                SilentInstaller.note(context, "$label をインストールした")
+                if (SilentInstaller.userFlow.remove(label)) SilentInstaller.notifyRemaining(context)
+            }
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 // Android が確認を求めた（そのアプリを前に入れたのがこのアプリでない＝ファイルの画面などから入れた）。
                 // 01/01 05:56 利用者「またインストール通知が来たんだが？…直すまでインストールしたくない」：通知も確認画面も出さない。
                 // 記録だけ残す（違和感 install_blocked で Claude が気付き、利用者に 1 回だけまとめて伝える）。
                 // 利用者が設定の「補助アプリを入れる」を押したときだけ、その場で Android の確認画面を開く（通知は出さない）。
                 if (SilentInstaller.userRequested.remove(label)) {
+                    SilentInstaller.userFlow.add(label)
                     runCatching {
                         @Suppress("DEPRECATION")
                         val confirm = (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
@@ -159,6 +182,7 @@ class SilentInstallReceiver : BroadcastReceiver() {
                     SilentInstaller.note(context, "$label は Android の確認が必要（前に別のアプリから入れたため）")
                     // 確認画面を開かないセッションは残すと上限に達するので捨てる（通知を押したときに作り直す）。
                     SilentInstaller.abandon(context, intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))
+                    com.androidharness.app.tools.CiBuildResultTool.markConfirmNeeded(context, label)
                     SilentInstaller.notifyFirstTime(context, label)
                 }
             }

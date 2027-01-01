@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 859 個・計 186590 行・800 行超 30 個
+ファイル 859 個・計 186643 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -157,7 +157,7 @@
 | app/src/main/java/com/androidharness/app/automation/SelfPatchRules.kt | 82 | 12/30 利用者「ハーネスは修正して良い」・設計 docs/autonomy/SELF_MODIFY_DESIGN.md の「門番」と「決まり」。 | object SelfPatchRules |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchTool.kt | 103 | 変わること：ハーネスの作業が、self/ で直した自分のコードを提案（self-patch/ の枝とプルリクエスト）として出せる。 | class SelfPatchTool |
 | app/src/main/java/com/androidharness/app/automation/SelfSource.kt | 102 | 12/30 利用者「ハーネスは修正して良い。実行用のアカウントが別にある」・段階 2「自分を直せる」（docs/autonomy/SELF_MODIFY_DESIGN.md）。 | object SelfSource |
-| app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 167 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
+| app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt | 193 | 確認なしの自動インストール（12/19 利用者の承認）。Android 12 以降で、インストールするアプリが | object SilentInstaller, class SilentInstallReceiver |
 | app/src/main/java/com/androidharness/app/automation/SlotRetryWhy.kt | 15 | 中断の理由を、空白・コロンの無い短い名前にする（数字は #、空なら「理由なし」）。 */ | object SlotRetryWhy |
 | app/src/main/java/com/androidharness/app/automation/Supervision.kt | 363 | 方針と承認だけを利用者が行うための通知（12/17 利用者が導入を決定）。 | class Supervision, class MergeReceiver, class ProposeGoalTool, object GoalApproval, class GoalApprovalReceiver |
 | app/src/main/java/com/androidharness/app/automation/TaskInbox.kt | 156 | 作業タスクの受け取り口（自動ループ）。リポジトリの main にある docs/autonomy/tasks/<名前>.json を読み、 | class TaskInbox |
@@ -477,7 +477,7 @@
 | app/src/main/java/com/androidharness/app/tools/ChatImageZoomTool.kt | 242 | Stable identities refer only to images actually discovered in the owning chat. */ | interface ChatImageSource, object ChatImageInventory, class ChatImageTurnInventory, class ChatImageZoomTool |
 | app/src/main/java/com/androidharness/app/tools/ChatRecallTools.kt | 217 | Search the user's other chats. Results stay compact: one hit per chat, | class SearchChatsTool, class RecentChatsTool, class ReadChatSnippetTool, fun day |
 | app/src/main/java/com/androidharness/app/tools/ChatTools.kt | 96 | Reads conversation input, never a workspace or a user-supplied filesystem path. */ | class ViewChatImageTool, class ReadChatTextTool, class OfferCodeHandoffTool |
-| app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt | 552 | CI（GitHub Actions の nightly）の結果を 1 回の呼び出しで返す（T2-5 / B-4）。 | class CiBuildResultTool |
+| app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt | 579 | CI（GitHub Actions の nightly）の結果を 1 回の呼び出しで返す（T2-5 / B-4）。 | class CiBuildResultTool |
 | app/src/main/java/com/androidharness/app/tools/CiLogSummary.kt | 49 | GitHub Actions のジョブログから、失敗の原因になった行だけを抜き出す（T2-5 / B-4）。 | object CiLogSummary |
 | app/src/main/java/com/androidharness/app/tools/CodeGraphTools.kt | 114 |  | fun CodeGraphCommandResult.asToolResult, class CodeGraphExploreTool, class CodeGraphNodeTool, class CodeGraphImpactTool, class CodeGraphAffectedTool, class CodeGraphSyncTool |
 | app/src/main/java/com/androidharness/app/tools/DeviceOwnerShellTool.kt | 46 | Explicit owner-app execution; never silently substitutes for ADB, root, or SSH. */ | class DeviceOwnerShellTool |

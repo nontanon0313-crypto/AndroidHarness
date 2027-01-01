@@ -148,14 +148,7 @@ class CiBuildResultTool(
             // 01/01 11:01：本体が最新でも、取ってある補助アプリが入っていなければ、この版で 1 回だけ確認なしで入れてみる
             // （入らなければ初回だけ 1 つの通知が出る。補助アプリは本体の更新のときにしか試していなかったので、通知が出るまで次の版を待っていた）。
             val prefs = context.getSharedPreferences("ci_install", Context.MODE_PRIVATE)
-            if (prefs.getString("helpers_tried", null) != sha && helpersWaiting(context) > 0) {
-                prefs.edit().putString("helpers_tried", sha).apply()
-                val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
-                for (h in HELPERS) {
-                    val f = File(dir, h.file)
-                    if (f.exists() && helperNeedsInstall(context, f, h.pkg)) com.androidharness.app.automation.SilentInstaller.install(context, f, h.pkg)
-                }
-            }
+            installNext(context, null, null)
             if (executorInstalled(context)) return@withContext null
             if (prefs.getString("executor_fetched", null) == sha) return@withContext null
             prefs.edit().putString("executor_fetched", sha).apply()
@@ -164,7 +157,11 @@ class CiBuildResultTool(
             return@withContext sha
         }
         val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
-        if (File(dir, "ci-$sha.apk").exists()) return@withContext null
+        // 01/01 13:14：取ってあるのに入らなかった版（確認で断られた等）を、次の版まで放っていた。間を空けて入れ直す（[installNext]）。
+        File(dir, "ci-$sha.apk").takeIf { it.exists() && it.length() > 0 }?.let { got ->
+            installNext(context, got, sha)
+            return@withContext null
+        }
         // 12/24 利用者の了承：入れるたびに本体が終了し、動いている 10〜20 件の作業が中断する（12/24 は 02:51〜09:54 に 10 回入れた）。
         // 端末の動きが変わらない版は入れない・急がない版はまとめて入れる。決め方は [installDecision]。
         val cmp = runCatching { compare(auth, com.androidharness.app.BuildConfig.GIT_SHA, sha) }.getOrNull()
@@ -207,17 +204,11 @@ class CiBuildResultTool(
         val silent = com.androidharness.app.automation.SilentInstaller.supported()
         if (silent) {
             runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(INSTALL_NOTIFICATION_ID) }
-            // 補助アプリを先に、本体を最後に（本体が入るとこのアプリは終了するため）。
-            for (h in HELPERS) {
-                val f = File(apk.parentFile, h.file)
-                if (f.exists() && helperNeedsInstall(context, f, h.pkg)) com.androidharness.app.automation.SilentInstaller.install(context, f, h.pkg)
-            }
-            if (com.androidharness.app.automation.SilentInstaller.install(context, apk, "本体 $sha")) return@withContext sha
+            installNext(context, apk, sha)
         } else {
             com.androidharness.app.automation.SilentInstaller.note(context, "本体 $sha は確認が必要：" +
                 "Android 11 以前")
         }
-        offerInstall(apk)
         sha
     }
 
@@ -473,15 +464,51 @@ class CiBuildResultTool(
          * ここから 1 回入れれば、以後そのアプリはこのアプリが入れたものになり、確認なしで更新できる。押した分の数を返す。
          */
         fun installHelpersNow(context: Context): Int {
+            // 01/01 13:14 利用者「一気に全てインストールできず、1個ずつ時間を開けながらインストールしないといけない」：
+            // 押したときは 1 つだけ入れる。入り終わったら、残りがあれば通知をもう一度出す（[SilentInstaller.notifyRemaining]）。
             val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
-            var n = 0
-            for (h in HELPERS) {
+            val h = HELPERS.firstOrNull { File(dir, it.file).let { f -> f.exists() && helperNeedsInstall(context, f, it.pkg) } } ?: return 0
+            com.androidharness.app.automation.SilentInstaller.userRequested.add(h.pkg)
+            return if (com.androidharness.app.automation.SilentInstaller.install(context, File(dir, h.file), h.pkg)) 1 else 0
+        }
+
+        /** 01/01 13:14：同時に入れると断られる（利用者）。自動のインストールどうしの間は最低これだけ空ける。 */
+        private const val INSTALL_GAP_MS = 5 * 60_000L
+        private const val MAX_TRIES = 6
+
+        /**
+         * 1 回の確認で入れるのは 1 つだけ（利用者「1個ずつ時間を開けながら」）。前のインストールから [INSTALL_GAP_MS] たっていなければ何もしない。
+         * 順番：補助アプリ（Android の確認が要ると分かった版は飛ばす＝初回の通知から利用者が入れる）→本体（入ると終了するので最後）。
+         * 同じもの・同じ版は [MAX_TRIES] 回まで。
+         */
+        fun installNext(context: Context, mainApk: File?, sha: String?) {
+            if (!com.androidharness.app.automation.SilentInstaller.supported()) return
+            val p = context.getSharedPreferences("ci_install", Context.MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            if (now - p.getLong("last_install_at", 0L) < INSTALL_GAP_MS) return
+            val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
+            fun ver(f: File) = runCatching { context.packageManager.getPackageArchiveInfo(f.path, 0)?.longVersionCode }.getOrNull() ?: -1L
+            fun tries(key: String) = p.getInt("tries_$key", 0)
+            val helper = HELPERS.firstOrNull { h ->
                 val f = File(dir, h.file)
-                if (!f.exists() || !helperNeedsInstall(context, f, h.pkg)) continue
-                com.androidharness.app.automation.SilentInstaller.userRequested.add(h.pkg)
-                if (com.androidharness.app.automation.SilentInstaller.install(context, f, h.pkg)) n++
+                f.exists() && helperNeedsInstall(context, f, h.pkg) &&
+                    p.getLong("confirm_needed_${h.pkg}", Long.MIN_VALUE) != ver(f) && tries("${h.pkg}@${ver(f)}") < MAX_TRIES
             }
-            return n
+            val (file, label, key) = when {
+                helper != null -> File(dir, helper.file).let { Triple(it, helper.pkg, "${helper.pkg}@${ver(it)}") }
+                mainApk != null && sha != null && sha != com.androidharness.app.BuildConfig.GIT_SHA && tries("main@$sha") < MAX_TRIES ->
+                    Triple(mainApk, "本体 $sha", "main@$sha")
+                else -> return
+            }
+            p.edit().putLong("last_install_at", now).putInt("tries_$key", tries(key) + 1)
+                .putLong("attempt_ver_$label", if (helper != null) ver(file) else 0L).apply()
+            com.androidharness.app.automation.SilentInstaller.install(context, file, label)
+        }
+
+        /** Android の確認が要ると分かった補助アプリの版を覚え、自動では入れ直さない（初回の通知から利用者が入れる）。 */
+        fun markConfirmNeeded(context: Context, pkg: String) {
+            val p = context.getSharedPreferences("ci_install", Context.MODE_PRIVATE)
+            p.edit().putLong("confirm_needed_$pkg", p.getLong("attempt_ver_$pkg", Long.MIN_VALUE)).apply()
         }
 
         fun pendingApk(context: Context): File? {
