@@ -8,6 +8,7 @@ docs: [repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [tasks, guardrails, evaluation]
 features:
   - 確認のコマンドが「No module named 'X'」で落ちたら、作業場所にある X.py の場所を不合格の文に添える（次の再開で置き場所を直せるように。判定は変えない。01/01 E-3e） | 実装済み | 01/01 CompletionVerifier.addMissingFileHints。端末確認待ち
+  - 確認（verificationMethod）の読み取りは、値の型が違う（"text": 0・"line": "3" など）ときは文字や数に読み替えて読む（判定の中身は変えない。01/01 E-1h-4） | 実装済み | 01/01 CompletionVerifier.parse。端末確認待ち
   - 判断待ちで止まった自動の作業は、答えが決まりにあるので見回りが決まりのとおり続けさせる（git の操作・指定の確認コマンド・時刻の門番。承認の仕組みは弱めない） | 実装済み | 01/01 Housekeeping。端末確認待ち
   - 見回りは止まった実行の再開に加え、長く休ませたモデルの試し直しも裏で回す（作業の実行を待たせない） | 実装済み | 12/31 Housekeeping.watchQuota
   - 完了の確認はプログラムで行い、命令は確認用アプリで実行する | 検証済み | outcome_events に記録

@@ -100,7 +100,7 @@ object CodeVolume {
     /** 書き戻し用：日ごと（新しい順・7 日）。 */
     fun snapshot(): JsonObject {
         val p = appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE) ?: return buildJsonObject { }
-        val days = p.all.keys.filter { it.startsWith("w_") }.map { it.removePrefix("w_") }.sortedDescending().take(7)
+        val days = p.all.keys.filter { it.startsWith("w_") }.map { it.removePrefix("w_") }.let { DayKeys.recentFirst(it) }.take(7)
         return buildJsonObject {
             put("note", "行数＝ステップ数。written＝書いた行（やり直し込み）・inTasks＝そのうち作業の中・verifiedLines＝確認に合格した作業でファイルごとに増えた行の合計・verifiedTasks＝合格した作業の数")
             days.forEach { d -> put(d, buildJsonObject {

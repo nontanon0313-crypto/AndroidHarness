@@ -269,7 +269,10 @@ class SelfDiagnosis(private val app: HarnessApp) {
         val ex = runCatching { app.container.dao.recentExperiences(4000) }.getOrDefault(emptyList()).filter { it.outcome != "INFRA" }
         val fmt = java.text.SimpleDateFormat("MM/dd", java.util.Locale.JAPAN)
         val byDay = ex.groupBy { fmt.format(java.util.Date(it.createdAt)) }
-        return byDay.keys.sortedDescending().take(7).map { day ->
+        // 01/02：年をまたいだ並びと、読み込みの上限（4000 件）で途中から始まるいちばん古い日（12/31 が 325 件に見えた）を直す。
+        val partial = if (ex.size >= 4000) ex.minByOrNull { it.createdAt }?.let { fmt.format(java.util.Date(it.createdAt)) } else null
+        val newest = DayKeys.latest(byDay.keys)
+        return DayKeys.recentFirst(byDay.keys).filter { it != partial }.take(7).map { day ->
             val es = byDay.getValue(day)
             val ok = es.count { it.outcome == "SUCCESS" }
             val first = es.count { it.outcome == "SUCCESS" && it.verifyPassedFirst }
@@ -282,7 +285,7 @@ class SelfDiagnosis(private val app: HarnessApp) {
                 "（実行が動いている ${"%.1f".format(p.getLong("conc_live_sum_$day", 0L).toDouble() / liveN)}・モデルが休み中 ${"%.1f".format(p.getLong("conc_cool_sum_$day", 0L).toDouble() / liveN)}・数えた回 $liveN" +
                     p.all.keys.filter { it.startsWith("conc_idle_${day}_") }.map { it.removePrefix("conc_idle_${day}_") to p.getLong(it, 0L) }
                         .sortedByDescending { it.second }.joinToString(" ") { "${it.first} ${"%.1f".format(it.second.toDouble() / liveN)}" }.let { if (it.isEmpty()) "" else "・動いていない内訳 平均 $it" } +
-                    (p.getString("conc_last", null)?.takeIf { day == byDay.keys.maxOrNull() }?.let { "・直近の見回り $it" } ?: "") + "）" else ""
+                    (p.getString("conc_last", null)?.takeIf { day == newest }?.let { "・直近の見回り $it" } ?: "") + "）" else ""
             val (own, given) = es.partition { EfficiencyBreakdown.isOwn(it.taskId) }
             "$day 完了 $ok/${es.size}・初回合格 ${if (es.isEmpty()) 0 else first * 100 / es.size}%・同時 平均 $conc 最大 ${p.getLong("conc_max_$day", 0L)}$liveNote・" +
                 "提供元 平均 $prov・成功 1 件 ${if (ok == 0) "－" else (es.sumOf { it.tokens } / ok / 1000).toString() + "k"} トークン・止まり ${p.getLong("idle_$day", 0L)} 分" + slotLine(day) +
@@ -303,8 +306,8 @@ class SelfDiagnosis(private val app: HarnessApp) {
     /** 日ごとの「動ける作業が無かった」分数（新しい日から 7 日分）。 */
     fun idleByDay(): List<String> {
         val p = prefs()
-        return p.all.keys.filter { Regex("idle_[0-9]{2}/[0-9]{2}").matches(it) }.sortedDescending().take(7)
-            .map { "${it.removePrefix("idle_")} ${p.getLong(it, 0L)} 分" }
+        return p.all.keys.filter { Regex("idle_[0-9]{2}/[0-9]{2}").matches(it) }.map { it.removePrefix("idle_") }
+            .let { DayKeys.recentFirst(it) }.take(7).map { "$it ${p.getLong("idle_$it", 0L)} 分" }
     }
 
     fun cause(msg: String): String = SelfDiagnosisCause.of(msg)

@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 860 個・計 186924 行・800 行超 30 個
+ファイル 861 個・計 186953 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -126,6 +126,7 @@
 | app/src/main/java/com/androidharness/app/automation/CheckFollowUp.kt | 112 | 12/27 フェーズ 12「ファイルの有無だけの確認が後で問題になったかを比べる」：完了した作業を、確認がファイルの有無だけだったものと | object CheckFollowUp |
 | app/src/main/java/com/androidharness/app/automation/CiUpdateWorker.kt | 139 | nightly の後に、頼まれなくても新しい版を確かめて取ってくる（T2-5 の自動化）。 | class CiUpdateWorker |
 | app/src/main/java/com/androidharness/app/automation/CodeVolume.kt | 113 | 12/28 利用者「昨日で一日何ステップくらいコーディングした？全体と、検証済みの最終成果物それぞれで」。 | object CodeVolume |
+| app/src/main/java/com/androidharness/app/automation/DayKeys.kt | 26 | 年を持たない日付の鍵（"MM/dd"）を新しい順に並べる。文字列のまま並べると年をまたいだとき | object DayKeys |
 | app/src/main/java/com/androidharness/app/automation/Decisions.kt | 45 | 記憶の設計 M4：判断の記録（判断記憶）。何を選び、他に何があり、なぜ選び、何を前提にしたかを、 | object Decisions |
 | app/src/main/java/com/androidharness/app/automation/Discovery.kt | 969 ⚠ | 次世代 E：やることを自分で見つける（発見）・目標の階層・優先順位。 | class Discovery |
 | app/src/main/java/com/androidharness/app/automation/EffortStats.kt | 58 | 12/29 利用者「弱いモデルでも時間をかければできるのか分からない」「難易度を推定するべき」。 | object EffortStats |
@@ -151,7 +152,7 @@
 | app/src/main/java/com/androidharness/app/automation/RetrievalAudit.kt | 173 | 12/31 利用者「今のやり方で必要な知識や道具を即時結びつけられるように見えないので見直して」（参考：知識検索の実効性と連想能力の検証）。 | object RetrievalAudit |
 | app/src/main/java/com/androidharness/app/automation/ReviewWatcher.kt | 87 | 自動レビュー（12/15 利用者が導入を決定）。 | class ReviewWatcher |
 | app/src/main/java/com/androidharness/app/automation/SelfCheck.kt | 126 | 記憶の設計 M5（次世代 D を含む）：1 日 1 回の自己点検。決まった計算だけで行い、モデルは使わない。 | class SelfCheck |
-| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 413 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
+| app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt | 416 | 自分の問題に自分で気づく（12/20 利用者：「自己改善はとても重要」「長時間作業が停止しているのはおかしい」）。 | class SelfDiagnosis, object EfficiencyBreakdown, object SelfDiagnosisCause, object SlotSkipNames |
 | app/src/main/java/com/androidharness/app/automation/SelfModel.kt | 232 | 次世代 B：経験の記録と自己モデル。 | class ExperienceRecorder, object SelfModel |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchProposer.kt | 124 | 12/30 利用者の確認：直しは実行用アプリ（隔離・ネットなし・トークンなし）で作り、提案は判定側が今アプリに入っているトークンで出す。 | object SelfPatchProposer |
 | app/src/main/java/com/androidharness/app/automation/SelfPatchRules.kt | 82 | 12/30 利用者「ハーネスは修正して良い」・設計 docs/autonomy/SELF_MODIFY_DESIGN.md の「門番」と「決まり」。 | object SelfPatchRules |

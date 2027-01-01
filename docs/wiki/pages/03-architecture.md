@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - 日ごとの記録（効率の行・動ける作業が無かった分数・書いた行の数）は年をまたいでも新しい順に並べ（年を持たない MM/DD の鍵は、今日より後なら前の年とみなす）、読み込みの上限で途中から始まったいちばん古い日は出さない。違和感の検知も同じ並べ直しと、実行の数が daily の 6 割未満の日を外す | 実装済み | 01/02 00:45 DayKeys・SelfDiagnosis・CodeVolume・anomalies.order_efficiency。12/31 を最新の終わった日と読んで合格 625→325 の減りと判断待ち 3 種を出した誤検知の直し。端末確認待ち
   - 計算の道具 calc と計算の案内は 01/01 に片付けた（見せた 6,985 回で使われたのは 1 回。作業は shell の python で計算しており、推論で数を出す誤りを防ぐ目的は満たされている。docs/autonomy/TOOLS.md）。
   - 自動の作業（利用者が見ていない作業）で shell に bash・pkg などの Linux 環境が無いときは、「Linux 環境を入れますか」の画面を出して待たずに、入れない前提で直接 python3 などを動かすようモデルに返す（AgentEngine。回数は featureUsage の envPromptSkippedBackground_*）。利用者が開いた会話では従来どおり聞く。
   - 本体の自分での更新が Android に断られた（INSTALL_FAILED_VERIFICATION_FAILURE）版は、その版について 1 回だけ「本体を入れる（自動で入らなかった）」の通知を出し、押せばその場で入れる（01/01 利用者「初回だけは通知出しても良かった」）。

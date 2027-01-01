@@ -8,6 +8,7 @@ docs: [docs/autonomy/EVALUATION_DESIGN.md]
 related: [progress, prediction, memory, guardrails]
 taskMatch: [評価]
 features:
+  - 日ごとの記録（効率の行・動ける作業が無かった分数・書いた行の数）は年をまたいでも新しい順に並べ（年を持たない MM/DD の鍵は、今日より後なら前の年とみなす）、読み込みの上限で途中から始まったいちばん古い日は出さない。違和感の検知も同じ並べ直しと、実行の数が daily の 6 割未満の日を外す | 実装済み | 01/02 00:45 DayKeys・SelfDiagnosis・CodeVolume・anomalies.order_efficiency。12/31 を最新の終わった日と読んで合格 625→325 の減りと判断待ち 3 種を出した誤検知の直し。端末確認待ち
   - 評価の集計（EvaluationCollector）の 15 分ごとの作り直しは書き戻しと別に動かし、書き戻しには前の集計を出す（初めての 1 回だけ待つ） | 実装済み | 01/01 16:00 E-1f ResultsReporter。端末確認待ち
   - 確認の不合格の種類を「確認の基盤」（作業のせいでない）と「本来のテスト」に分け（group）、途中のコマンド失敗の作業数（midRunCheckFailTasks）と確認用アプリ側の失敗の作業数（verifyInfraTasks）を出す。ENV NG は「確認用アプリの準備の失敗（作業のせいでない）」に分け「その他」に混ぜない | 実装済み | 01/01 Evaluation
   - 評価の集計に、3 つの分け方（ExecArm：従来・実行フロー・役割分け）ごとの件数・初回合格・成功 1 件のトークンを出す（execArm*N・firstPassArm*・tokensPerOkArm*。前の firstPassRoleSplit・firstPassNoRoleSplit はこれに置き換えた） | 実装済み | 12/31 L-11 Evaluation。端末確認待ち

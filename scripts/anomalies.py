@@ -60,6 +60,25 @@ def num(pat, s, f=float):
     return f(m[1]) if m else None
 
 
+def order_efficiency(latest, gen):
+    """01/02：端末は日ごとの行を "MM/DD" の文字列で並べていて、年をまたぐと 12/31 が 01/01 より前（新しい側）に来た。
+    今日より後の日は前の年として新しい順に並べ直す。また、端末の読み込みの上限で途中から始まった日（daily の実行の 6 割未満）は外す
+    （01/02 の done_drop 625→325 は 12/31 の途中の行を終わった日と読んだ誤検知）。"""
+    eff = [x for x in latest.get("efficiency") or [] if isinstance(x, str)]
+    today = gen.month * 100 + gen.day
+    def key(line):
+        try:
+            md = int(line[:2]) * 100 + int(line[3:5])
+        except ValueError:
+            return -1
+        return (gen.year - (md > today)) * 10000 + md
+    runs = {str(x.get("day", ""))[5:].replace("-", "/"): x.get("runs") for x in latest.get("daily") or [] if isinstance(x, dict)}
+    def partial(line):
+        n, r = num(r"完了 \d+/(\d+)", line, int), runs.get(line[:5])
+        return bool(n and r and n < r * 0.6 and line[:5] != gen.strftime("%m/%d"))
+    latest["efficiency"] = [x for x in sorted(eff, key=key, reverse=True) if not partial(x)]
+
+
 def day_stats(line):
     return {
         "day": (line or "")[:5],
@@ -143,6 +162,7 @@ def roadmap_end(text):
 def metrics(latest, items, causes, now):
     m, detail = {}, {}
     gen = dt.datetime.fromisoformat(latest["generatedAt"]).astimezone(JST)
+    order_efficiency(latest, gen)
     m["stale_min"] = round((now - gen).total_seconds() / 60)
     # 12/29 01:32：書き戻しを作り始めてから harness-results に記録されるまでが 3 分→27 分に伸びた後、書き戻しが 2 時間止まった。
     # 直近 3 回の遅れの最大を見る（作るのが遅いと 15 分ごとの作業者の時間の上限で書き戻しが落ちる）。
@@ -497,6 +517,13 @@ def metrics(latest, items, causes, now):
             arms = [(k, ra[k]) for k in ra if k.startswith(("絞り込みの組", "従来の組", "対照群（絞り込み", "経路 PROVEN", "経路 TRIAL"))]
             if arms:
                 detail["memory_gap_why"] += "・全期間の経路別：" + "・".join(f"{k} {v.get('firstPass')}%（{v.get('n')} 件）" for k, v in arms)
+            # 01/02 00:45：01/01 20:08 から対照群以外は全部「絞り込みの組」（8-2a）。3 日の窓は広げる前の従来の組を含むので、
+            # 同じ時期の 2 組がどちらも 200 件以上あれば、今の渡し方の良し悪しはその 2 組の差で見る（3 日の差は内訳に残す）。
+            nar = next((v for k, v in ra.items() if k.startswith("絞り込みの組")), None)
+            ctl = next((v for k, v in ra.items() if k.startswith("対照群（絞り込み")), None)
+            if nar and ctl and (nar.get("n") or 0) >= 200 and (ctl.get("n") or 0) >= 200 and nar.get("firstPass") is not None and ctl.get("firstPass") is not None:
+                m["memory_gap_pt"] = round(ctl["firstPass"] - nar["firstPass"], 1)
+                detail["memory_gap_why"] = f"同じ時期の今の渡し方：絞り込みの組 {nar['firstPass']}%（{nar['n']} 件）・対照群 {ctl['firstPass']}%（{ctl['n']} 件）／" + detail["memory_gap_why"]
         except Exception:
             pass
 
@@ -921,7 +948,8 @@ def metrics(latest, items, causes, now):
         days = re.findall(r"^- (\d\d)/(\d\d) \|", open(cp, encoding="utf-8").read(), re.M)
         if days:
             lastd = max(dt.datetime(2026 if int(a) >= 10 else 2027, int(a), int(b), tzinfo=JST) for a, b in days)
-            m["capability_gap_days"] = (now.replace(hour=0, minute=0, second=0, microsecond=0) - lastd).days
+            # 01/02 00:50：前の日の能力は日が変わってから書くので、昨日を基に数える（今日の 0 時を基にすると、前の日の分を書いても毎日 1 日と出ていた）
+            m["capability_gap_days"] = max(0, (now.replace(hour=0, minute=0, second=0, microsecond=0) - dt.timedelta(days=1) - lastd).days)
     except Exception:
         pass
     # 01/01 利用者「使われていない道具は何のために作ったの？」：TOOLS.md の帳簿の道具で、見せた回数が多いのに使われていないもの。
@@ -962,7 +990,7 @@ def evaluate(latest, now=None):
     if os.path.exists(fc):
         for line in open(fc, encoding="utf-8").read().split("\n"):
             c = [x.strip() for x in line.strip().strip("|").split("|")]
-            if line.startswith("|") and not line.startswith("|---") and len(c) >= 5 and c[0] != "見分け方":
+            if line.startswith("|") and not line.startswith("|---") and len(c) >= 3 and c[0] != "見分け方":
                 causes.append(c[0])
     m, detail, gen = metrics(latest, items, causes, now)
     ops = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, "<": lambda a, b: a < b, ">": lambda a, b: a > b}
