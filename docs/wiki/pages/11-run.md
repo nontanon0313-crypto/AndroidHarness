@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/ma
 docs: [repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [tasks, guardrails, evaluation]
 features:
+  - 道具一式の python の subprocess.py に残る Termux の sh の場所を /system/bin/sh に直してから固める（実行用・確認用アプリの確認で os.popen・shell=True が FileNotFoundError で必ず不合格になっていた） | 実装済み | 01/02 LinuxEnvironment.TermuxPythonShell。端末確認待ち
   - 確認のコマンドが「No module named 'X'」で落ちたら、作業場所にある X.py の場所を不合格の文に添える（次の再開で置き場所を直せるように。判定は変えない。01/01 E-3e） | 実装済み | 01/01 CompletionVerifier.addMissingFileHints。端末確認待ち
   - 確認（verificationMethod）の読み取りは、値の型が違う（"text": 0・"line": "3" など）ときは文字や数に読み替えて読む（判定の中身は変えない。01/01 E-1h-4） | 実装済み | 01/01 CompletionVerifier.parse。端末確認待ち
   - 作業中に DB の行が大きすぎて読めない（CursorWindow）ときは、大きすぎる欄を切って 1 分後に続ける。止まりの理由には切った欄（表.欄）を先に、場所を後に書く（評価の集計で頭だけ残っても、どの表のどの欄かが分かるように） | 実装済み | 01/01 18:40 OversizedRowHealer・01/02 00:55 理由の順を入れ替え。端末確認待ち

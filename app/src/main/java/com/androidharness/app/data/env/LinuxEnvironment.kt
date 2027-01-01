@@ -235,6 +235,34 @@ internal object TermuxShellPath {
     }.getOrDefault(0)
 }
 
+/**
+ * 01/02 01:32 定期点検：Termux で作った python の subprocess.py は、shell=True と os.popen が使うシェルに
+ * Termux の sh の場所（/data/data/com.termux/files/usr/bin/sh）を書き込んでいる。その場所はこのアプリにも
+ * 実行用・確認用アプリにも無いので、確認の「python3 -c "import os; os.popen('git branch')…"」が
+ * FileNotFoundError で作業の出来と関係なく必ず不合格になった（24h 3 作業「中期目標の完了確認：自律的なコード修正・
+ * 検証サイクルの構築」など）。どの段でも動かせる /system/bin/sh に書き換える（文字のファイルなので長さは揃えなくてよい）。
+ */
+internal object TermuxPythonShell {
+    private const val TERMUX_SHELL = "/data/data/com.termux/files/usr/bin/sh"
+    private const val NEUTRAL_SHELL = "/system/bin/sh"
+
+    /** 文の中の Termux の sh を置き換えた文（置き換えが無ければ null）。 */
+    fun patchText(text: String): String? =
+        if (text.contains(TERMUX_SHELL)) text.replace(TERMUX_SHELL, NEUTRAL_SHELL) else null
+
+    /** [prefix] の lib/python3.* の subprocess.py を直し、直したファイルの数を返す。 */
+    fun repair(prefix: File): Int {
+        var n = 0
+        File(prefix, "lib").listFiles { f -> f.isDirectory && f.name.startsWith("python3") }?.forEach { dir ->
+            val f = File(dir, "subprocess.py")
+            if (!f.isFile) return@forEach
+            val fixed = runCatching { patchText(f.readText()) }.getOrNull() ?: return@forEach
+            if (runCatching { f.writeText(fixed) }.isSuccess) n++
+        }
+        return n
+    }
+}
+
 sealed interface EnvState {
     data object NotInstalled : EnvState
     /** Fetching the package index and resolving the closure; no bytes yet. */
@@ -1525,7 +1553,9 @@ class LinuxEnvironmentManager(
             // The package set may be unchanged while an old script is still broken.
             val repairedBridges = purgeDeadTermuxShims()
             val buildLaunchers = AndroidBuildToolchain.repairLaunchers(prefix, installedPackages())
-            if (repairedBridges.first > 0 || repairedBridges.second > 0 || buildLaunchers > 0) stagingMarker.delete()
+            // 01/02：python の subprocess.py の Termux の sh を直したら固め直す（実行用・確認用アプリにも新しい印で届く）
+            val pythonShell = TermuxPythonShell.repair(prefix)
+            if (repairedBridges.first > 0 || repairedBridges.second > 0 || buildLaunchers > 0 || pythonShell > 0) stagingMarker.delete()
             LocaleCommand.ensureInstalled(prefix)
             // Bug 5 fix: the safe.directory config must exist before the
             // prefix is tarred, or the deployed copy exports a missing file.

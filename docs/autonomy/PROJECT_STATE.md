@@ -654,3 +654,8 @@ Harness 自身が、永続化された目標・制約・状態をもとに次の
 - 対策：画面検査 scripts/page_check.py（表示の約束 9 種）。定期点検の anomalies.py が毎回描画して違和感 page_check（急ぎ）を出す。仕様サイトの作り直し（push・0:01・0:20）の後にも CI が描画して wiki/page_check.json に置く。直す前のページ（e2310a16 の前）で 3 件の失敗（時刻の無い一覧・能力 11 件中 5 件・効率の最新が 12/31）を出し、直した後のページで 0 件になることを確かめた。能力を 1 件に減らした写しでは書き漏れ（18 件に 1 件）を出した。
 - 効率の推移はページ側でも年をまたぐ日付を並べ直す（端末の版に依らない）。
 - 決まり：利用者が表示の漏れを指摘したら、直すのと同じコミットで page_check.py に検査を 1 つ足す。表示を変えたら push の前に page_check.py を通す（定期点検の指示にも足した）。
+
+### 01/02 01:32 定期点検
+- 違和感 2 件（急ぎ 1・表示 1）：wiki_stale（31-build.md が画面検査の CI の段 8f3a231 に追い付いていない）と、それが 3 回続いた alert_repeat。31-build.md を直し、再発防止に push の前の検査（scripts/hooks/pre-push → scripts/wiki_sync_check.py、git config core.hooksPath scripts/hooks）を足した。直した後 0 件。
+- 失敗の原因：確認の「python3 -c "import os; os.popen(...)"」が FileNotFoundError: '/data/data/com.termux/files/usr/bin/sh' で必ず不合格（24h 3 作業）。Termux の python の subprocess.py が Termux の sh を書き込んでいるのが原因（確認用アプリ側）。固めるときに /system/bin/sh へ直す（LinuxEnvironment.TermuxPythonShell・単体テスト付き）。端末確認待ち（次の版が入った後、同じ不合格が 24h で 0 になれば対処済み）。登録簿に 1 行足した。
+- 遅れ・停滞・待ちの解けた項目：違和感なし（late_items・stalled_items・wait_resolved 0）。引き直しなし。
