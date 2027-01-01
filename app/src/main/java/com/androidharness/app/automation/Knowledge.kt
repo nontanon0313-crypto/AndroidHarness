@@ -239,7 +239,8 @@ object KnowledgeBase {
             .sortedByDescending { it.score }
         // 12/31 8-2：知識を渡した作業の初回合格が対照群より低い（3 日 45.6% 対 50.6%）。経路ごとでは PROVEN を含む 52.0%・
         // KEYWORD を含む 41.2% で、試し（TRIAL）は渡した全部に 1 枠入り、残り 4 枠も同じ目標（GOAL）・関連（LINK）だけの弱い候補で
-        // 埋まっていた。作業 id で 4 件に 2 件（絞り込みの組）は、弱い経路だけの候補と試しの枠を外し、従来の組（4 件に 1 件）と比べる。
+        // 埋まっていた。作業 id で 4 件に 2 件（絞り込みの組）は、弱い経路だけの候補と試しの枠を外し、従来の組（4 件に 1 件）と比べた。
+        // 01/01 19:40：従来の組より 5.7pt 高かったので、対照群以外の全部を絞り込みの組にした（isNarrowArm）。
         val control = Math.floorMod(task.id.hashCode(), 4) == 0
         val narrow = !control && isNarrowArm(task.id)
         val specific = reserveRecentFail(if (narrow) ranked.filter { c -> c.routes.any { it in STRONG_ROUTES } } else ranked, MAX_INJECT - 1)
@@ -271,8 +272,12 @@ object KnowledgeBase {
         return picked.map { it.k }
     }
 
-    /** 絞り込みの組（作業 id で 4 件に 2 件。対照群＝0・従来の組＝1 とは重ならない）。12/31 8-2。 */
-    fun isNarrowArm(taskId: String) = Math.floorMod(taskId.hashCode(), 4) >= 2
+    /**
+     * 絞り込みの組。12/31 8-2 で作業 id の 4 件に 2 件から始め、01/01 19:40 に対照群（4 件に 1 件）以外の全部へ広げた
+     * （同じ時期で 絞り込みの組 87.0%〔470 件〕・従来の組 81.3%〔214 件〕・対照群 88.8%〔240 件〕。従来の組との差 5.7pt は
+     * 標準誤差 3.1pt より大きく、対照群との差 -1.8pt は標準誤差 2.6pt より小さい揺れ）。
+     */
+    fun isNarrowArm(taskId: String) = Math.floorMod(taskId.hashCode(), 4) != 0
 
     /** 引き出しの記録の除外の欄に付ける、絞り込みの組の印。 */
     const val NARROW_MARK = "絞り込みの組"

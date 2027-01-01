@@ -169,6 +169,10 @@ class ExperienceRecorder(private val dao: HarnessDao) {
             if (m.isEmpty()) return false
             // 「回復できない停止: <プロバイダ>: HTTP 4xx/5xx」はモデル API 側で止まったもの（要求の形が合わない 400 を含む）。
             if (Regex("回復できない停止: [^\\n]{0,60}http [45]\\d\\d").containsMatchIn(m)) return true
+            // 01/01 19:45 定期点検：CursorWindow（アプリの記録の 1 行が 2MB を超えた）はハーネスの記録の問題で、作業の中身の失敗ではない。
+            // 作業の失敗として数えると、作業探しが「CursorWindow 回避のファイル読み込みラッパー」の作業を 24 時間で 10 件以上作り、
+            // 誤った知識（ファイルを塊で読めば防げる）まで作っていた。
+            if ("cursorwindow" in m && "verification_failed" !in m && "検証失敗" !in m) return true
             return listOf("http 429", "rate limit", "quota", "too many requests", "not enabled for this request",
                 "http 500", "http 502", "http 503", "http 504", "overloaded").any { it in m } &&
                 "verification_failed" !in m && "検証失敗" !in m

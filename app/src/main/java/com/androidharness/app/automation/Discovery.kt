@@ -678,11 +678,13 @@ class Discovery(private val app: HarnessApp) {
         val since = System.currentTimeMillis() - 24 * 60 * 60_000L
         val ex = dao.recentExperiences(1500).filter { it.createdAt >= since }
         val er = dao.errorRecordsSince(since)
-        val failPairs = Evaluation.failReasons(ex, er).take(5).mapNotNull { it as? JsonObject }.map { o ->
+        // 01/01 19:45：ハーネスの記録の問題（CursorWindow）は作業で直せないので弱点に入れない（作業探しが回避のラッパーを作り続けていた）
+        val failPairs = Evaluation.failReasons(ex, er).mapNotNull { it as? JsonObject }.map { o ->
             "失敗：${(o["reason"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull}" to
                 ((o["tasks"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 0)
-        }
+        }.filterNot { harnessInternal(it.first) }.take(5)
         val pausePairs = dao.runEventsSince(since).filter { it.status != "completed" }
+            .filterNot { harnessInternal(it.reason.orEmpty()) }
             .groupBy { (it.reason ?: "理由なし").replace(Regex("\\d+"), "#").take(60) }.entries.sortedByDescending { it.value.size }.take(5)
             .map { (k, v) -> "中断：$k" to v.size }
         val fails = failPairs.map { (k, n) -> "$k $n 件" }
@@ -733,7 +735,9 @@ class Discovery(private val app: HarnessApp) {
             append("\n# 自分の成績\n").append(selfModel.ifEmpty { "なし" })
             append("\n\n# 自己点検\n").append(check.ifEmpty { "なし" })
             val failedRecent = tasks.filter { it.progressState == WorkTimelineRepository.TASK_STATE_FAILED &&
-                System.currentTimeMillis() - it.updatedAt < 48 * 60 * 60_000L }.take(6)
+                System.currentTimeMillis() - it.updatedAt < 48 * 60 * 60_000L }
+                .filterNot { f -> harnessInternal(runCatching { dao.getErrorRecordsByTask(f.id) }.getOrDefault(emptyList()).lastOrNull()?.message.orEmpty()) }
+                .take(6)
             if (failedRecent.isNotEmpty()) {
                 append("\n\n# 最近失敗した作業（同じ大きさ・同じやり方で出し直さない。小さく分けるか、別の方法にする）\n")
                 for (f in failedRecent) {
@@ -910,6 +914,10 @@ class Discovery(private val app: HarnessApp) {
         val line = "${java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.JAPAN).format(java.util.Date())} $text"
         p.edit().putString("log", (list + line).takeLast(30).joinToString("\n")).apply()
     }
+
+    /** 作業では直せないハーネスの記録の問題（CursorWindow・切った大きすぎる欄の印）。01/01 19:45。 */
+    internal fun harnessInternal(text: String): Boolean =
+        com.androidharness.app.data.db.OversizedRowHealer.isOversizedRowText(text)
 
     /** 弱点ごとの前後の回数（書き戻しの weaknessEffect）。 */
     fun weaknessEffect(): List<String> = WeaknessTrend.report(prefs().getString("weakness_trend", "").orEmpty())

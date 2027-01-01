@@ -47,6 +47,8 @@ class KnowledgeTest {
         assertTrue(ExperienceRecorder.isInfraFailure(listOf("回復できない停止: OpenRouter: HTTP 429: Rate limit exceeded")))
         assertTrue(ExperienceRecorder.isInfraFailure(listOf("Model called python tool which was not enabled for this request")))
         assertFalse(ExperienceRecorder.isInfraFailure(listOf("検証失敗: command の出力が違う")))
+        // 01/01 19:45：アプリの記録の 1 行が大きすぎる失敗は作業の失敗ではない
+        assertTrue(ExperienceRecorder.isInfraFailure(listOf("Couldn't read row 519, col 0 from CursorWindow.  Make sure the Cursor is initialized")))
         assertFalse(ExperienceRecorder.isInfraFailure(emptyList()))
         assertTrue(ExperienceRecorder.isInfraFailure(listOf("タスク「T25B」: 回復できない停止: Groq: HTTP 400: {\"error\":{\"message\":\"'messages.3' : property 'reasoning_content' is unsupported\"}}")))
     }
@@ -116,10 +118,10 @@ class KnowledgeTest {
         val ids = (1..400).map { "auto-$it" }
         for (id in ids) {
             val h = Math.floorMod(id.hashCode(), 4)
-            assertEquals(h >= 2, KnowledgeBase.isNarrowArm(id))
+            assertEquals(h != 0, KnowledgeBase.isNarrowArm(id))
             if (KnowledgeBase.isNarrowArm(id)) assertTrue(!Evaluation.isControl(id))
         }
-        assertTrue(ids.count { KnowledgeBase.isNarrowArm(it) } in 150..250)
+        assertTrue(ids.count { KnowledgeBase.isNarrowArm(it) } in 250..350)
         assertTrue(KnowledgeBase.Route.GOAL !in KnowledgeBase.STRONG_ROUTES && KnowledgeBase.Route.ENTITY in KnowledgeBase.STRONG_ROUTES)
     }
 }
