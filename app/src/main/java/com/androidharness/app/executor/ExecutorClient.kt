@@ -145,6 +145,7 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
         const val KEY_HASHES = "hashes"
         const val KEY_SKIP_TOP = "skipTop"
         const val KEY_SKIP_ANY = "skipAny"
+        const val KEY_PACKED = "manifestPacked"
         const val KEY_DIRS = "dirs"
         const val KEY_FILES = "files"
         const val KEY_LENGTHS = "lengths"

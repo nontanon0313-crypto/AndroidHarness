@@ -51,17 +51,30 @@ class ExecutorFs(val client: ExecutorClient, val base: String) : WorkspaceFs {
         val r = client.fsBlocking("manifest", commandPath(path)) {
             if (skipTop.isNotEmpty()) putStringArray(ExecutorClient.KEY_SKIP_TOP, skipTop.toTypedArray())
             if (skipAny.isNotEmpty()) putStringArray(ExecutorClient.KEY_SKIP_ANY, skipAny.toTypedArray())
+            // 01/02 E-7b：縮めた 1 つの値で返してもらう（版 12 から。古い版は無視して配列で返す）。
+            putBoolean(ExecutorClient.KEY_PACKED, true)
+        }
+        recordManifest(r)
+        r.getByteArray(ExecutorClient.KEY_PACKED)?.let { bytes ->
+            com.androidharness.app.automation.FeatureUsage.hit("verifyManifestPacked")
+            val text = java.util.zip.InflaterInputStream(bytes.inputStream()).use { it.readBytes() }.toString(Charsets.UTF_8)
+            return text.split('\n').filter { it.isNotEmpty() }.map { line ->
+                val a = line.split('\t', limit = 3)
+                Triple(a[2], a[0], a[1].toLong())
+            }
         }
         val names = r.getStringArray(ExecutorClient.KEY_NAMES) ?: error("manifest に対応していない版")
         val hashes = r.getStringArray(ExecutorClient.KEY_HASHES) ?: error("manifest に対応していない版")
         val lengths = r.getLongArray(ExecutorClient.KEY_LENGTHS) ?: LongArray(names.size)
-        // 01/02 E-7：実行用アプリ側で印を計算した時間と、読み直した数（版 11 から。古い版は返さない）。
-        if (r.containsKey("manifestMs")) {
-            val fu = com.androidharness.app.automation.FeatureUsage
-            fu.time("verifyManifestExecTime", r.getLong("manifestMs"))
-            if (r.getInt("manifestMisses") > 200) fu.hit("verifyManifestMissMany")
-        }
         return names.indices.map { Triple(names[it], hashes[it], lengths[it]) }
+    }
+
+    /** 01/02 E-7：実行用アプリ側で印を計算した時間と、読み直した数（版 11 から。古い版は返さない）。 */
+    private fun recordManifest(r: android.os.Bundle) {
+        if (!r.containsKey("manifestMs")) return
+        val fu = com.androidharness.app.automation.FeatureUsage
+        fu.time("verifyManifestExecTime", r.getLong("manifestMs"))
+        if (r.getInt("manifestMisses") > 200) fu.hit("verifyManifestMissMany")
     }
 
     suspend fun run(command: String, cwd: String, timeoutSec: Int): ShellRunResult {

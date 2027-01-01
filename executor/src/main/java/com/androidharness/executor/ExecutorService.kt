@@ -71,7 +71,15 @@ class ExecutorService : Service() {
             reply.putInt(KEY_EXIT, -1)
             reply.putString(KEY_STDERR, "${it.javaClass.simpleName}: ${it.message}")
         }
-        runCatching { replyTo?.send(Message.obtain(null, what).apply { this.data = reply }) }
+        runCatching { replyTo?.send(Message.obtain(null, what).apply { this.data = reply }) }.onFailure { e ->
+            // 01/02 E-7b：返事が受け渡しの上限（1MB を同時の受け渡しで分け合う）を超えると、前は黙って捨てられ、判定側が 60 秒待って
+            // 「応答しません（manifest …）」になっていた（07:57 から 470 回）。小さな失敗の返事を送り直し、判定側がすぐ理由を知れるようにする。
+            runCatching {
+                replyTo?.send(Message.obtain(null, what).apply {
+                    this.data = Bundle().apply { putInt(KEY_EXIT, -1); putString(KEY_STDERR, "reply failed: ${e.javaClass.simpleName}") }
+                })
+            }
+        }
     }
 
     private fun dispatch(what: Int, data: Bundle, reply: Bundle) {
@@ -169,11 +177,17 @@ class ExecutorService : Service() {
                 // 版 8 でも写しの差分が毎回「応答しません（manifest）」になっていた（04:07〜04:27 の 7 回中 7 回）。古い判定側は何も渡さない（従来どおり）。
                 val skipTop = data.getStringArray(KEY_SKIP_TOP)?.toSet().orEmpty()
                 val skipAny = data.getStringArray(KEY_SKIP_ANY)?.toSet().orEmpty()
+                // 01/02 E-7b：まとめて縮めた 1 つの値で返す（判定側が求めたときだけ・版 12 から）。前の名前と印の文字列の配列は
+                // 2000 ファイルで約 500KB になり、受け渡しの上限で返事が捨てられていた。
+                val packed = data.getBoolean(KEY_PACKED, false)
                 fun walk(dir: File, rel: String) {
                     for (c in dir.listFiles().orEmpty().sortedBy { it.name }) {
                         val r = if (rel.isEmpty()) c.name else "$rel/${c.name}"
                         if (c.isDirectory && ((rel.isEmpty() && c.name in skipTop) || c.name in skipAny)) continue
-                        check(names.size < 30_000) { "too many files" }
+                        // 判定側は 2000 ファイルまでしか差分で写さない（ExecutorVerifier.MAX_FILES）。それより多ければすぐ返す。
+                        check(names.size < 6_000) { "too many files" }
+                        // 01/02 E-7b：60 秒の待ちを超える前に切り上げる（スレッドを塞ぎ続けない。判定側は全部を写すやり方に戻る）。
+                        check(System.currentTimeMillis() - started < 45_000L) { "manifest too slow (${names.size} entries)" }
                         val isLink = runCatching { Os.readlink(c.absolutePath) }.isSuccess
                         val inside = runCatching { c.canonicalFile.path.startsWith(root.path + File.separator) }.getOrDefault(false)
                         when {
@@ -182,7 +196,8 @@ class ExecutorService : Service() {
                                 // 12/31 20:45：作業場所の全部のファイルを毎回 SHA-256 で読むと 60〜75 秒を超え、判定側で「応答しません」になっていた
                                 // （verifyCopyDiffError 12 回）。大きさと更新時刻が前に読んだときと同じなら、そのときの印を使う（このアプリの中だけで持つ）。
                                 val len = c.length(); val mt = c.lastModified(); val key = c.absolutePath
-                                val hit = synchronized(manifestCache) { manifestCache[key] }?.takeIf { it.first == len && it.second == mt }?.third
+                                // 01/02 E-7b：判定側が写さない 32MiB 超のファイル（ExecutorFs.MAX_TRANSFER）は読まずに "B" とする。
+                                val hit = if (len > 32L * 1024 * 1024) "B" else synchronized(manifestCache) { manifestCache[key] }?.takeIf { it.first == len && it.second == mt }?.third
                                 if (hit == null) misses++
                                 val h = hit ?: run {
                                     val md = MessageDigest.getInstance("SHA-256")
@@ -200,9 +215,18 @@ class ExecutorService : Service() {
                 reply.putInt(KEY_MANIFEST_MISSES, misses)
                 reply.putLong(KEY_MANIFEST_MS, System.currentTimeMillis() - started)
                 reply.putInt(KEY_MANIFEST_CACHE, synchronized(manifestCache) { manifestCache.size })
-                reply.putStringArray(KEY_NAMES, names.toTypedArray())
-                reply.putStringArray(KEY_HASHES, hashes.toTypedArray())
-                reply.putLongArray(KEY_LENGTHS, lengths.toLongArray())
+                if (packed && names.none { '\n' in it || '\t' in it }) {
+                    val text = StringBuilder()
+                    for (i in names.indices) text.append(hashes[i]).append('\t').append(lengths[i]).append('\t').append(names[i]).append('\n')
+                    val out = java.io.ByteArrayOutputStream()
+                    java.util.zip.DeflaterOutputStream(out).use { it.write(text.toString().toByteArray(Charsets.UTF_8)) }
+                    check(out.size() < 400_000) { "manifest too large (${names.size} entries)" }
+                    reply.putByteArray(KEY_PACKED, out.toByteArray())
+                } else {
+                    reply.putStringArray(KEY_NAMES, names.toTypedArray())
+                    reply.putStringArray(KEY_HASHES, hashes.toTypedArray())
+                    reply.putLongArray(KEY_LENGTHS, lengths.toLongArray())
+                }
             }
             "list" -> {
                 val children = f.listFiles().orEmpty().sortedBy { it.name }
@@ -439,6 +463,7 @@ class ExecutorService : Service() {
         const val KEY_MANIFEST_MISSES = "manifestMisses"
         const val KEY_MANIFEST_MS = "manifestMs"
         const val KEY_MANIFEST_CACHE = "manifestCache"
+        const val KEY_PACKED = "manifestPacked"
         /** 01/01 E-1e-4：同時に動かすコマンドの数と、ファイル操作の数（コマンドが長くてもファイル操作を待たせない）。 */
         private val runPool = java.util.concurrent.Executors.newFixedThreadPool(4)
         private val fsPool = java.util.concurrent.Executors.newFixedThreadPool(3)
