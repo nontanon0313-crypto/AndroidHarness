@@ -97,6 +97,8 @@ def build(now=None):
             kids.setdefault(last, []).append(r)
     ensure_full_history()
     first, changes, trend = history()
+    y1 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    y0 = y1 - dt.timedelta(days=1)
     items = []
     for r in cur:
         k = key(r["name"])
@@ -149,6 +151,10 @@ def build(now=None):
             "note": r["note"][-400:],
             # 12/31 07:32：補足の後ろ 400 字だけ見ると、前の方の「整理：」を見落として遅れの整理の漏れに誤って数えた。
             "sortedNote": bool(re.search(r"整理(し直し)?：", r["note"])),
+            # 01/01 20:54 利用者「グラフ系は昨日1日分の進捗を色変えてほしいな」：昨日（0 時〜24 時）に動いていた時間と、昨日終わったか。
+            "kind": r["kind"],
+            "yday": round(hours(max(a_s, y0), min(a_e or now, y1)), 1) if a_s and max(a_s, y0) < min(a_e or now, y1) else 0.0,
+            "ydayDone": bool(a_e and y0 <= a_e < y1 and r["state"] == "完了"),
         })
     known = [x for x in items if x["plan"] is not None and x["forecast"] is not None]
     by = {}
@@ -161,8 +167,12 @@ def build(now=None):
         p["plan"] += x["actual"] if closed else x["plan"]; p["actual"] += x["actual"]; p["remain"] += x["remain"]; p["items"] += 1
         p["done"] += x["state"] == "完了"
         p["histOver"] = p.get("histOver", 0) + ((x["over"] or 0) if closed else 0)
+        # 昨日の進捗は子の無い行（子、または子を持たない項目）だけで足す（親と子で二重に数えない）。
+        if x["kind"] == "子" or not any(y["kind"] == "子" and y["phase"] == x["phase"] for y in items):
+            p["yday"] = p.get("yday", 0) + x["yday"]
+        p["ydayDone"] = p.get("ydayDone", 0) + (1 if x["ydayDone"] else 0)
     phases = sorted(({**v, "plan": round(v["plan"], 1), "actual": round(v["actual"], 1), "remain": round(v["remain"], 1),
-                      "histOver": round(v.get("histOver", 0), 1),
+                      "histOver": round(v.get("histOver", 0), 1), "yday": round(v.get("yday", 0), 1), "ydayDone": v.get("ydayDone", 0),
                       "over": round(v["actual"] + v["remain"] - v["plan"], 1)} for v in by.values()),
                     key=lambda v: -(v["actual"] + v["remain"]))
     ends = [parse_time(x["end"]) for x in items if x["end"] and x["state"] not in ("完了", "保留")]
