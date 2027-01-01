@@ -1,0 +1,3 @@
+#!/bin/sh
+# push の前に仕様サイトの追い付きを確かめる（scripts/wiki_sync_check.py）
+exec python3 "$(git rev-parse --show-toplevel)/scripts/wiki_sync_check.py"

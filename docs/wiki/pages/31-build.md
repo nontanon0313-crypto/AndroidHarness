@@ -3,7 +3,7 @@ id: build
 title: ビルド・CI と更新
 category: 基盤
 order: 31
-files: [.github/workflows/nightly.yml, .github/workflows/pr-build.yml, .github/workflows/wiki.yml, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, scripts/build_wiki.py]
+files: [.github/workflows/nightly.yml, scripts/page_check.py, scripts/wiki_sync_check.py, .github/workflows/pr-build.yml, .github/workflows/wiki.yml, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, scripts/build_wiki.py]
 docs: [BUILD_PROCEDURE.md, repowiki/74-build-ci-and-testing.md]
 related: [improvement, guardrails]
 features:
@@ -17,6 +17,8 @@ features:
   - インストールの通知（取得中・タップしてインストール）とアプリを開いたときのインストール画面は出さない（01/01 05:56 利用者「またインストール通知が来たんだが？」）。Android が確認を求めて入らないアプリ（前にファイルの画面などから入れた補助アプリ）と、入れるのに失敗した版は記録にだけ残し、違和感 install_blocked で Claude が気付く | 実装済み | 01/01 SilentInstallReceiver・anomalies.py。端末確認待ち
   - 確認なしで入らない補助アプリ（実行用 1〜3・確認用）があるときだけ、補助アプリ全部で 1 つの通知を、その版について 1 回だけ出す。押すと補助アプリを 1 つずつ入れる（1 回入れれば以後は確認なし・通知も出ない）。設定の GitHub の画面の「補助アプリを入れる」からも入れられる（01/01 10:25 利用者「初回だけは通知出しても良かった。見に行く方が手間」） | 実装済み | 01/01 SilentInstaller・MainActivity・GitHubIntegrationSection。端末確認待ち
   - この仕様サイトを main の更新のたびに作り直す | 実装済み | wiki.yml
+  - 仕様サイトを作り直したあと、進捗ページを実際に描画して表示の約束（読み込み残り・今日の日付・今日昨日に終わったこと・能力・効率の行・320px のはみ出し）を確かめる「画面検査」の段を動かし、結果を wiki/page_check.json に置く（失敗は違和感 page_check） | 実装済み | 01/02 01:00 利用者「今後は失敗しないように対策まで」。wiki.yml・page_check.py（8f3a231）
+  - 仕様サイトのページの files に書いた実装を変えたのにページを直していないコミットは、push の前の検査（scripts/hooks/pre-push → scripts/wiki_sync_check.py）で止める（wiki_stale が 3 回続いた再発の対策） | 実装済み | 01/02 01:40
   - 仕様サイトはハーネス本体（wiki/）と、ハーネスが作ったもの（wiki/products/<名前>/：仮想世界・道具）の別のサイトに分けて作り、各サイトの目次の上に互いのリンクを置く | 実装済み | 12/29 build_wiki.py・build_products.py
   - インストールは急ぎ・効率化・その他の 3 段（[急ぎ]＝すぐ、[効率]＝作業が 2 件以下か最長 1 時間、その他＝2 件以下か最長 3 時間）。試験や説明書だけの違いは入れない | 実装済み | 12/27 CiBuildResultTool.installDecision
   - ソースの地図（docs/CODEMAP.md）を変更のたびに作り直す・週 1 回大きいファイルを分ける | 実装済み | 12/27 build_codemap.py
