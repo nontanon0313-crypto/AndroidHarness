@@ -1,0 +1,7 @@
+PASS target_extraction | 169 candidates; first=self/ast.py:_load_stdlib_ast
+PASS syntax_parse | ast.parse ok: self/ast.py
+PASS diff_generation | diff written for _load_stdlib_ast (259 bytes)
+PASS safety_check | diff passed safety guard
+PASS diff_validity | diff syntax valid
+PASS commit_command | commit command: git commit -m self-patch: add type hint to _load_stdlib_ast in self/ast.py --allow-empty-message -C HEAD self/ast.py
+PASS propose_call | dry-run propose ok, pr_number=56122

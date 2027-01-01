@@ -1,0 +1,59 @@
+========================================================================
+[2027-01-02 01:54:54] attempt=1 label=self-test rc=0
+[2027-01-02 01:54:54] command: echo repair-logger-selftest-ok
+--- stdout ---
+repair-logger-selftest-ok
+
+--- stderr ---
+(empty)
+[2027-01-02 01:54:54] finished rc=0 duration=0.01s
+========================================================================
+[2027-01-02 01:54:55] attempt=2 label=demo rc=127
+[2027-01-02 01:54:55] command: 'exit 3'
+--- stdout ---
+(empty)
+--- stderr ---
+command not found: [Errno 2] No such file or directory: 'exit 3'
+[2027-01-02 01:54:55] finished rc=127 duration=0.00s
+========================================================================
+[2027-01-02 01:55:04] attempt=3 label=demo2 rc=127
+[2027-01-02 01:55:04] command: 'ls /nonexistent-path-xyz'
+--- stdout ---
+(empty)
+--- stderr ---
+command not found: [Errno 2] No such file or directory: 'ls /nonexistent-path-xyz'
+[2027-01-02 01:55:04] finished rc=127 duration=0.00s
+========================================================================
+[2027-01-02 01:55:05] attempt=4 label=edit-attempt rc=127
+[2027-01-02 01:55:05] command: 'bash -c '"'"'echo out-msg; echo err-msg >&2; exit 7'"'"''
+--- stdout ---
+(empty)
+--- stderr ---
+command not found: [Errno 2] No such file or directory: "bash -c 'echo out-msg; echo err-msg >&2; exit 7'"
+[2027-01-02 01:55:05] finished rc=127 duration=0.01s
+========================================================================
+[2027-01-02 01:55:54] attempt=5 label=demo3 rc=3
+[2027-01-02 01:55:54] command: exit 3
+--- stdout ---
+(empty)
+--- stderr ---
+(empty)
+[2027-01-02 01:55:54] finished rc=3 duration=0.03s
+========================================================================
+[2027-01-02 01:55:55] attempt=6 label=demo4 rc=7
+[2027-01-02 01:55:55] command: echo out-msg && echo err-msg >&2 && exit 7
+--- stdout ---
+out-msg
+
+--- stderr ---
+err-msg
+
+[2027-01-02 01:55:55] finished rc=7 duration=0.02s
+========================================================================
+[2027-01-02 01:56:03] attempt=7 label=rot-test rc=0
+[2027-01-02 01:56:03] command: true
+--- stdout ---
+(empty)
+--- stderr ---
+(empty)
+[2027-01-02 01:56:03] finished rc=0 duration=0.01s

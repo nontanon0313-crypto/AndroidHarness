@@ -1,0 +1,20 @@
+{
+  "id": "goal-world-s1",
+  "kind": "GOAL_MID",
+  "parentId": "goal-rsi",
+  "requiresTools": [
+    "inbox-kind"
+  ],
+  "title": "仮想世界 段階 1：住人 2 人が実際のモデルで判断・会話し、記憶が次の行動に効き、観測者が記録する",
+  "purpose": "仮想世界の最初の段階（docs/autonomy/VIRTUAL_WORLD_DESIGN.md の作業順序 14・仕様サイト products/world の「目標との差と進め方」の段階 1）。住人 aoi と haru の 2 人で、世界が状況を決まった形で書き出す→ハーネス本体がモデルに聞く→答えを世界の側で確かめて反映→相手に渡る→相手が答える→両方の記憶に保存→次の判断に記憶が入る→観測者が記録する、の一連を動かす。既存の部品は消さず、段階 1 は vworld/ の下に作る（重複の整理は段階 2）。説明書の撮影とは別の作業。 モデルの答え（vworld/bridge/inbox/ の model が fake 以外のもの）はハーネス本体の世界のつなぎ役だけが書く。世界の側や作業の中で答えやモデルの名前を手で書かない（書けば目標は未達のまま）。",
+  "completionCondition": "vworld/observer/log.jsonl に、実際のモデル（model が fake 以外）による発言が 2 人から計 4 件以上あり、そのうち記憶を使った発言（memory_used が空でない）があり、両方の住人の短期の記憶が 2 件以上あること",
+  "verification": {
+    "checks": [
+      {
+        "type": "command",
+        "command": "python3 -c \"import json;L=[json.loads(x) for x in open('vworld/observer/log.jsonl',encoding='utf-8') if x.strip()];R=[e for e in L if e.get('kind')=='say' and e.get('model') and e.get('model')!='fake'];M=[json.load(open('vworld/residents/data/%s.json'%n,encoding='utf-8')) for n in ('aoi','haru')];ok=len(R)>=4 and len({e.get('from') for e in R})>=2 and any(e.get('memory_used') for e in R) and all(len(m.get('short_memory',[]))>=2 for m in M);print('STAGE1_OK' if ok else 'NG')\"",
+        "text": "STAGE1_OK"
+      }
+    ]
+  }
+}

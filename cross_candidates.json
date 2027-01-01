@@ -1,0 +1,328 @@
+{
+  "count": 59,
+  "top_n": 5,
+  "candidates": [
+    {
+      "file": "self/tests/test_list_typing_candidates.py",
+      "unannotated": 35,
+      "first_function": "make_tmpdir"
+    },
+    {
+      "file": "self/test_ast_func_search.py",
+      "unannotated": 28,
+      "first_function": "not_a_function"
+    },
+    {
+      "file": "self/core/ast_finder.py",
+      "unannotated": 17,
+      "first_function": "__getattr__"
+    },
+    {
+      "file": "self/git/git_state_test.py",
+      "unannotated": 16,
+      "first_function": "_git"
+    },
+    {
+      "file": "self/hint_filter.py",
+      "unannotated": 16,
+      "first_function": "_is_simple_constant"
+    },
+    {
+      "file": "self/process_logger.py",
+      "unannotated": 15,
+      "first_function": "resolve_log_path"
+    },
+    {
+      "file": "self/mocks/mock_propose_patch.py",
+      "unannotated": 14,
+      "first_function": "safe_format"
+    },
+    {
+      "file": "self/docs/diff_validator_proto.py",
+      "unannotated": 11,
+      "first_function": "add"
+    },
+    {
+      "file": "self/extract_hint_targets.py",
+      "unannotated": 11,
+      "first_function": "mask_strings"
+    },
+    {
+      "file": "self/tools/gen_typing_diff.py",
+      "unannotated": 11,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/utils/git_brancher.py",
+      "unannotated": 11,
+      "first_function": "_run_git"
+    },
+    {
+      "file": "self/patch_dryrun.py",
+      "unannotated": 10,
+      "first_function": "find_unannotated_arg"
+    },
+    {
+      "file": "self/tools/diff_driver_min.py",
+      "unannotated": 10,
+      "first_function": "_all_params"
+    },
+    {
+      "file": "self/tools/patch_config.py",
+      "unannotated": 10,
+      "first_function": "_require"
+    },
+    {
+      "file": "self/patch/test_diff_header_check.py",
+      "unannotated": 9,
+      "first_function": "test_normal_diff_returns_no_problems"
+    },
+    {
+      "file": "self/ast_visualizer.py",
+      "unannotated": 8,
+      "first_function": "_node_label"
+    },
+    {
+      "file": "self/patch/test_candidate_rank.py",
+      "unannotated": 8,
+      "first_function": "test_score_basic"
+    },
+    {
+      "file": "self/patch_simulator.py",
+      "unannotated": 8,
+      "first_function": "parse_patch"
+    },
+    {
+      "file": "self/test/test_visualize_ast.py",
+      "unannotated": 8,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/tools/extract_missing_hints.py",
+      "unannotated": 8,
+      "first_function": "collect_all_params"
+    },
+    {
+      "file": "self/patch/minipatch.py",
+      "unannotated": 7,
+      "first_function": "_strip_prefix"
+    },
+    {
+      "file": "self/patch/test_minipatch.py",
+      "unannotated": 7,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/tools/infer_type_hints.py",
+      "unannotated": 7,
+      "first_function": "_infer_from_literal"
+    },
+    {
+      "file": "self/git/git_state_check.py",
+      "unannotated": 6,
+      "first_function": "_git"
+    },
+    {
+      "file": "self/mocks/test_mock_propose_patch.py",
+      "unannotated": 6,
+      "first_function": "setUp"
+    },
+    {
+      "file": "self/patch/ast_equiv.py",
+      "unannotated": 6,
+      "first_function": "summarize"
+    },
+    {
+      "file": "self/patch/test_ast_equiv.py",
+      "unannotated": 6,
+      "first_function": "test_type_hint_only_no_diff"
+    },
+    {
+      "file": "self/test/test_validate_diff.py",
+      "unannotated": 6,
+      "first_function": "test_valid_single_hunk_deletion_and_addition"
+    },
+    {
+      "file": "self/tools/list_typing_candidates.py",
+      "unannotated": 6,
+      "first_function": "_collect_all_params"
+    },
+    {
+      "file": "self/tools/patch_workspace.py",
+      "unannotated": 6,
+      "first_function": "_sha256"
+    },
+    {
+      "file": "self/patch/sample_before.py",
+      "unannotated": 5,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/tools/diff_limits.py",
+      "unannotated": 5,
+      "first_function": "_read_diff"
+    },
+    {
+      "file": "self/tools/diff_report.py",
+      "unannotated": 5,
+      "first_function": "_parse_hunks"
+    },
+    {
+      "file": "self/patch/test_propose_stub.py",
+      "unannotated": 4,
+      "first_function": "setUp"
+    },
+    {
+      "file": "self/tools/ast_mini_parser.py",
+      "unannotated": 4,
+      "first_function": "_annotation_to_str"
+    },
+    {
+      "file": "self/tools/report_hint_gaps.py",
+      "unannotated": 4,
+      "first_function": "py_files"
+    },
+    {
+      "file": "self/tools/visualize_ast.py",
+      "unannotated": 4,
+      "first_function": "_line_range"
+    },
+    {
+      "file": "self/propose_invoke_check.py",
+      "unannotated": 3,
+      "first_function": "try_run"
+    },
+    {
+      "file": "self/tools/patch_audit_log.py",
+      "unannotated": 3,
+      "first_function": "diff_summary_hash"
+    },
+    {
+      "file": "self/examples/typehint_case/case1_before.py",
+      "unannotated": 2,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/examples/typehint_case/case3_after.py",
+      "unannotated": 2,
+      "first_function": "area"
+    },
+    {
+      "file": "self/examples/typehint_case/case3_before.py",
+      "unannotated": 2,
+      "first_function": "area"
+    },
+    {
+      "file": "self/generate_type_hint_diff.py",
+      "unannotated": 2,
+      "first_function": "_append_entry"
+    },
+    {
+      "file": "self/patch/candidate_rank.py",
+      "unannotated": 2,
+      "first_function": "_score"
+    },
+    {
+      "file": "self/patch/diff_header_check.py",
+      "unannotated": 2,
+      "first_function": "_count_hunk_body"
+    },
+    {
+      "file": "self/patch_stats.py",
+      "unannotated": 2,
+      "first_function": "read_jsonl"
+    },
+    {
+      "file": "self/validate_type_hint.py",
+      "unannotated": 2,
+      "first_function": "_looks_like_def_with_hint"
+    },
+    {
+      "file": "self/coverage_collector.py",
+      "unannotated": 1,
+      "first_function": "count_lines"
+    },
+    {
+      "file": "self/diff_dataset/sample_before.py",
+      "unannotated": 1,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/diff_safety_guard.py",
+      "unannotated": 1,
+      "first_function": "_added_and_deleted"
+    },
+    {
+      "file": "self/examples/typehint_case/case1_after.py",
+      "unannotated": 1,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/examples/typehint_case/case2_after.py",
+      "unannotated": 1,
+      "first_function": "summarize"
+    },
+    {
+      "file": "self/examples/typehint_case/case2_before.py",
+      "unannotated": 1,
+      "first_function": "summarize"
+    },
+    {
+      "file": "self/git_branch_util.py",
+      "unannotated": 1,
+      "first_function": "_pick_repo_dir"
+    },
+    {
+      "file": "self/patch/sample_a.py",
+      "unannotated": 1,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/patch/sample_after.py",
+      "unannotated": 1,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/test_target.py",
+      "unannotated": 1,
+      "first_function": "greet"
+    },
+    {
+      "file": "self/tools/branch_name.py",
+      "unannotated": 1,
+      "first_function": "branch_name"
+    },
+    {
+      "file": "self/tools/check_syntax.py",
+      "unannotated": 1,
+      "first_function": "check"
+    }
+  ],
+  "top5_for_diff": [
+    {
+      "file": "self/tests/test_list_typing_candidates.py",
+      "unannotated": 35,
+      "first_function": "make_tmpdir"
+    },
+    {
+      "file": "self/test_ast_func_search.py",
+      "unannotated": 28,
+      "first_function": "not_a_function"
+    },
+    {
+      "file": "self/core/ast_finder.py",
+      "unannotated": 17,
+      "first_function": "__getattr__"
+    },
+    {
+      "file": "self/git/git_state_test.py",
+      "unannotated": 16,
+      "first_function": "_git"
+    },
+    {
+      "file": "self/hint_filter.py",
+      "unannotated": 16,
+      "first_function": "_is_simple_constant"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "vw-s1-loop-next",
+  "phase": 9,
+  "kind": "TASK",
+  "parentId": "goal-world-s1",
+  "requiresTools": [
+    "inbox-kind"
+  ],
+  "title": "仮想世界 段階 1：答えを読んだ後に番の実行が次の住人の要求を出さず、会話が 1 往復で止まるのを直す",
+  "purpose": "12/30 05:32 定期点検：memory_used の修正（vw-s1-loop-memory・04:08 完了）の後、つなぎ役は 8 分ごとに python3 vworld/run_stage1.py を動かしているが、outbox の要求は 12/29 21:44 の 2 件のまま増えず（2 件とも答えあり）、番の実行の出力は毎回同じ 21:44 の番を繰り返している。答えた番は 3/12 で止まり「答える番なし」が続く。作り直さず、作業場所にある vworld/run_stage1.py と vworld/bridge/protocol.py を読み、(1) outbox の要求がすべて答えられて読み終わっていたら、相手の住人（直前の答えの to、無ければもう 1 人）の新しい要求（新しい turn_id・その住人の allowed_actions と memory_recent・受け取った発言）を outbox に 1 件だけ出す、(2) 答えの無い要求が outbox に残っているときは新しい要求を出さない（同じ番を二重に出さない）、(3) 答え済みの番は 2 回目からは読み直さない（観測者の記録に同じ番を二重に書かない）、の 3 点だけを直す。段階 1 は 12 番までで止める。試験は vworld/tests/test_real_mode.py に 1〜2 件足すだけ（新しいファイルは作らない・同じ命令を結果を見ずに繰り返さない）。下の確認の命令が NEXT_OK を出したら、それ以上ファイルを変えずに終える。",
+  "completionCondition": "確認の命令が PASS と NEXT_OK を出すこと",
+  "verification": {
+    "checks": [
+      {
+        "type": "command",
+        "command": "python3 -c \"import unittest,sys;sys.path.insert(0,'.');r=unittest.main(module='vworld.tests.test_real_mode',exit=False,argv=['x']).result;print('PASS' if r.wasSuccessful() and r.testsRun>=6 else 'NG')\"",
+        "text": "PASS"
+      },
+      {
+        "type": "command",
+        "command": "python3 -c \"import tempfile,shutil,subprocess,json,glob,os;d=tempfile.mkdtemp();shutil.copytree('vworld',d+'/vworld');[shutil.rmtree(d+'/vworld/bridge/'+x,ignore_errors=True) for x in ('inbox','outbox')];os.makedirs(d+'/vworld/bridge/inbox');R=lambda:subprocess.run(['python3','vworld/run_stage1.py'],cwd=d,timeout=60,capture_output=True,text=True);P=lambda:[p for p in sorted(glob.glob(d+'/vworld/bridge/outbox/*.json')) if not os.path.exists(d+'/vworld/bridge/inbox/'+os.path.basename(p))];R();a=P();R();b=P();r=json.load(open(a[-1]));al=r['allowed_actions'];act='say' if 'say' in al else al[0];ns=[os.path.basename(p)[:-5] for p in glob.glob(d+'/vworld/residents/data/*.json')];to=([n for n in ns if n!=r['resident']] or [''])[0];json.dump({'turn_id':r.get('turn_id',''),'action':act,'to':to,'say':'こんにちは','reason':'test','model':'test','memory_used':[]},open(d+'/vworld/bridge/inbox/'+os.path.basename(a[-1]),'w'),ensure_ascii=False);p=R();c=P();n=json.load(open(c[-1])) if c else {};print('NEXT_OK' if p.returncode==0 and len(a)==1 and len(b)==1 and len(c)==1 and n.get('turn_id')!=r.get('turn_id') and n.get('resident')==to else 'NG a=%d b=%d c=%d rc=%d %s'%(len(a),len(b),len(c),p.returncode,p.stderr[-200:]))\"",
+        "text": "NEXT_OK"
+      }
+    ]
+  }
+}

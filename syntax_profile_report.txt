@@ -1,0 +1,183 @@
+self/ Python 構文プロファイル調査レポート
+============================================================
+対象: self/ 直下・サブディレクトリの .py（before/after サンプルは除外）
+解析ファイル数: 81 / 収集 81（構文エラー 0）
+
+[全体サマリ（ファイルあたり平均）]
+  lines                 : 合計  8049 / 平均   99.37
+  bytes                 : 合計 288809 / 平均 3565.54
+  classes               : 合計    27 / 平均    0.33
+  functions             : 合計   385 / 平均    4.75
+  async_functions       : 合計     0 / 平均    0.00
+  decorators            : 合計     2 / 平均    0.02
+  decorated_functions   : 合計     2 / 平均    0.02
+  with_blocks           : 合計    91 / 平均    1.12
+  try_blocks            : 合計    68 / 平均    0.84
+  comprehensions        : 合計    65 / 平均    0.80
+  fstrings              : 合計   154 / 平均    1.90
+  lambdas               : 合計     5 / 平均    0.06
+  global_stmts          : 合計     0 / 平均    0.00
+  imports               : 合計   241 / 平均    2.98
+  型ヒント付き引数比率      : 140/495 (28.3%)
+  戻り値アノテーション率    : 111/385 (28.8%)
+  デコレータ付き関数比率    : 2/385 (0.5%)
+  dataclass 使用数        : 0
+  @property 使用数        : 0
+  ネスト関数数             : 9
+  except ハンドラ数        : 67
+
+[デコレータ多用度ランキング（デコレータ数/ファイル, 上位15）]
+    2  self/test_ast_func_search.py
+    0  self/__init__.py
+    0  self/ast.py
+    0  self/ast_mini_parser.py
+    0  self/ast_visualizer.py
+    0  self/branch_name.py
+    0  self/core/ast_finder.py
+    0  self/coverage_collector.py
+    0  self/diff_guard.py
+    0  self/diff_min_proto.py
+    0  self/diff_out_dir.py
+    0  self/diff_report.py
+    0  self/diff_safety_guard.py
+    0  self/diff_validator.py
+    0  self/docs/diff_validator_proto.py
+
+[クラス定義数ランキング（上位15）]
+    4  self/tests/test_list_typing_candidates.py
+    3  self/git/git_state_test.py
+    3  self/patch/test_candidate_rank.py
+    2  self/core/ast_finder.py
+    2  self/test_ast_func_search.py
+    1  self/ast.py
+    1  self/mocks/test_mock_propose_patch.py
+    1  self/patch/minipatch.py
+    1  self/patch/test_ast_equiv.py
+    1  self/patch/test_diff_header_check.py
+    1  self/patch/test_minipatch.py
+    1  self/patch/test_propose_stub.py
+    1  self/patch_simulator.py
+    1  self/test/test_validate_diff.py
+    1  self/test/test_visualize_ast.py
+
+[ファイル行数ランキング（上位15）]
+    280  self/learning/pathfinding_sim.py
+    268  self/tools/diff_report.py
+    260  self/tools/record_verification_failure.py
+    243  self/diff_safety_guard.py
+    243  self/extract_hint_targets.py
+    217  self/core/ast_finder.py
+    212  self/tools/verify_diff_syntax.py
+    210  self/tools/extract_missing_hints.py
+    203  self/tools/interrupt_summary_6h.py
+    201  self/hint_filter.py
+    187  self/diff_report.py
+    174  self/tools/diff_driver_min.py
+    165  self/tests/test_list_typing_candidates.py
+    160  self/tools/ast_mini_parser.py
+    158  self/patch_simulator.py
+
+[型ヒント密度が高いファイル（アノテーション比率, 上位10）]
+  100.0%  (6/6)  self/diff_guard.py
+  100.0%  (4/4)  self/diff_out_dir.py
+  100.0%  (9/9)  self/diff_report.py
+  100.0%  (5/5)  self/diff_validator.py
+  100.0%  (2/2)  self/docs/type_hint_practice.py
+  100.0%  (1/1)  self/generate_type_hint_diff.py
+  100.0%  (5/5)  self/normalize_diff.py
+  100.0%  (1/1)  self/parsers/validate_diff.py
+  100.0%  (4/4)  self/patch/propose_stub.py
+  100.0%  (2/2)  self/patch_exclude.py
+
+[差分生成エンジン設計への含意（メモ）]
+  - クラス中心のコードは行単位の diff より AST 単位（クラス/関数ノイズ）
+    の置換の方が安全。クラス数が多いファイルはメソッド単位のマージを検討。
+  - デコレータ/非同期関数が存在するファイルは、挿入位置の判定に
+    デコレータ行をまたぐ必要があり、行ベースパッチの誤判定リスクが高い。
+  - try/except・with が多用されている箇所はインデント変更を伴う
+    編集になりやすく、コンテキスト行の一致検証（diff_guard 系）が必要。
+  - 型ヒントの付与率は低く、引数アノテーションの自動挿入は
+    hint_filter スキャナとの連携が有効。
+
+[ファイル別詳細]
+  self/__init__.py: lines=2 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/ast.py: lines=49 classes=1 funcs=1 async=0 dec=0 annotated_args=0/0
+  self/ast_mini_parser.py: lines=20 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/ast_visualizer.py: lines=84 classes=0 funcs=6 async=0 dec=0 annotated_args=0/8
+  self/branch_name.py: lines=11 classes=0 funcs=1 async=0 dec=0 annotated_args=0/0
+  self/core/ast_finder.py: lines=217 classes=2 funcs=15 async=0 dec=0 annotated_args=5/22
+  self/coverage_collector.py: lines=148 classes=0 funcs=7 async=0 dec=0 annotated_args=8/9
+  self/diff_guard.py: lines=144 classes=0 funcs=5 async=0 dec=0 annotated_args=6/6
+  self/diff_min_proto.py: lines=127 classes=0 funcs=5 async=0 dec=0 annotated_args=0/8
+  self/diff_out_dir.py: lines=87 classes=0 funcs=6 async=0 dec=0 annotated_args=4/4
+  self/diff_report.py: lines=187 classes=0 funcs=7 async=0 dec=0 annotated_args=9/9
+  self/diff_safety_guard.py: lines=243 classes=0 funcs=9 async=0 dec=0 annotated_args=9/10
+  self/diff_validator.py: lines=134 classes=0 funcs=4 async=0 dec=0 annotated_args=5/5
+  self/docs/diff_validator_proto.py: lines=124 classes=0 funcs=6 async=0 dec=0 annotated_args=0/9
+  self/docs/type_hint_practice.py: lines=13 classes=0 funcs=2 async=0 dec=0 annotated_args=2/2
+  self/extract_hint_targets.py: lines=243 classes=0 funcs=9 async=0 dec=0 annotated_args=0/11
+  self/generate_type_hint_diff.py: lines=68 classes=0 funcs=2 async=0 dec=0 annotated_args=1/1
+  self/git/__init__.py: lines=2 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/git/git_state_check.py: lines=107 classes=0 funcs=5 async=0 dec=0 annotated_args=0/6
+  self/git/git_state_test.py: lines=114 classes=3 funcs=11 async=0 dec=0 annotated_args=0/16
+  self/git_branch_util.py: lines=69 classes=0 funcs=3 async=0 dec=0 annotated_args=0/1
+  self/hint_filter.py: lines=201 classes=0 funcs=11 async=0 dec=0 annotated_args=0/16
+  self/interrupt_summary_6h.py: lines=11 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/learning/pathfinding_sim.py: lines=280 classes=0 funcs=15 async=0 dec=0 annotated_args=0/21
+  self/mocks/__init__.py: lines=2 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/mocks/mock_propose_patch.py: lines=157 classes=0 funcs=5 async=0 dec=0 annotated_args=0/14
+  self/mocks/test_mock_propose_patch.py: lines=117 classes=1 funcs=6 async=0 dec=0 annotated_args=0/6
+  self/normalize_diff.py: lines=99 classes=0 funcs=6 async=0 dec=0 annotated_args=5/5
+  self/parsers/validate_diff.py: lines=56 classes=0 funcs=1 async=0 dec=0 annotated_args=1/1
+  self/patch/__init__.py: lines=1 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/patch/ast_equiv.py: lines=59 classes=0 funcs=5 async=0 dec=0 annotated_args=0/6
+  self/patch/candidate_rank.py: lines=38 classes=0 funcs=2 async=0 dec=0 annotated_args=0/2
+  self/patch/diff_header_check.py: lines=130 classes=0 funcs=2 async=0 dec=0 annotated_args=0/2
+  self/patch/minipatch.py: lines=131 classes=1 funcs=4 async=0 dec=0 annotated_args=0/7
+  self/patch/propose_stub.py: lines=46 classes=0 funcs=2 async=0 dec=0 annotated_args=4/4
+  self/patch/sample_a.py: lines=3 classes=0 funcs=1 async=0 dec=0 annotated_args=0/1
+  self/patch/test_ast_equiv.py: lines=48 classes=1 funcs=3 async=0 dec=0 annotated_args=0/3
+  self/patch/test_candidate_rank.py: lines=67 classes=3 funcs=8 async=0 dec=0 annotated_args=0/8
+  self/patch/test_diff_header_check.py: lines=99 classes=1 funcs=6 async=0 dec=0 annotated_args=0/6
+  self/patch/test_minipatch.py: lines=61 classes=1 funcs=5 async=0 dec=0 annotated_args=0/5
+  self/patch/test_propose_stub.py: lines=48 classes=1 funcs=4 async=0 dec=0 annotated_args=0/4
+  self/patch_dryrun.py: lines=130 classes=0 funcs=4 async=0 dec=0 annotated_args=0/8
+  self/patch_exclude.py: lines=51 classes=0 funcs=3 async=0 dec=0 annotated_args=2/2
+  self/patch_simulator.py: lines=158 classes=1 funcs=4 async=0 dec=0 annotated_args=0/8
+  self/patch_stats.py: lines=124 classes=0 funcs=5 async=0 dec=0 annotated_args=3/5
+  self/process_logger.py: lines=115 classes=0 funcs=7 async=0 dec=0 annotated_args=0/15
+  self/propose_client.py: lines=42 classes=0 funcs=1 async=0 dec=0 annotated_args=0/0
+  self/propose_invoke_check.py: lines=102 classes=0 funcs=5 async=0 dec=0 annotated_args=0/3
+  self/test/__init__.py: lines=2 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/test/test_validate_diff.py: lines=77 classes=1 funcs=6 async=0 dec=0 annotated_args=0/6
+  self/test/test_visualize_ast.py: lines=81 classes=1 funcs=7 async=0 dec=0 annotated_args=0/7
+  self/test_ast_func_search.py: lines=158 classes=2 funcs=12 async=0 dec=2 annotated_args=0/12
+  self/test_target.py: lines=8 classes=0 funcs=2 async=0 dec=0 annotated_args=0/1
+  self/tests/__init__.py: lines=1 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/tests/test_list_typing_candidates.py: lines=165 classes=4 funcs=18 async=0 dec=0 annotated_args=0/19
+  self/tools/__init__.py: lines=2 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/tools/ast_mini_parser.py: lines=160 classes=1 funcs=11 async=0 dec=0 annotated_args=11/15
+  self/tools/branch_name.py: lines=16 classes=0 funcs=1 async=0 dec=0 annotated_args=0/1
+  self/tools/check_syntax.py: lines=48 classes=0 funcs=2 async=0 dec=0 annotated_args=0/1
+  self/tools/cleanup_self_patch_branch.py: lines=99 classes=0 funcs=4 async=0 dec=0 annotated_args=4/4
+  self/tools/diff_context_check.py: lines=154 classes=0 funcs=4 async=0 dec=0 annotated_args=6/6
+  self/tools/diff_driver_min.py: lines=174 classes=0 funcs=6 async=0 dec=0 annotated_args=0/10
+  self/tools/diff_limits.py: lines=72 classes=0 funcs=5 async=0 dec=0 annotated_args=0/5
+  self/tools/diff_report.py: lines=268 classes=1 funcs=7 async=0 dec=0 annotated_args=5/10
+  self/tools/extract_missing_hints.py: lines=210 classes=0 funcs=7 async=0 dec=0 annotated_args=0/8
+  self/tools/gen_typing_diff.py: lines=102 classes=0 funcs=5 async=0 dec=0 annotated_args=0/9
+  self/tools/infer_type_hints.py: lines=132 classes=0 funcs=6 async=0 dec=0 annotated_args=0/7
+  self/tools/interrupt_summary_6h.py: lines=203 classes=0 funcs=8 async=0 dec=0 annotated_args=11/11
+  self/tools/list_py_files.py: lines=29 classes=0 funcs=2 async=0 dec=0 annotated_args=1/1
+  self/tools/list_typing_candidates.py: lines=116 classes=0 funcs=5 async=0 dec=0 annotated_args=0/6
+  self/tools/patch_audit_log.py: lines=93 classes=0 funcs=4 async=0 dec=0 annotated_args=1/4
+  self/tools/patch_config.py: lines=88 classes=1 funcs=6 async=0 dec=0 annotated_args=0/10
+  self/tools/patch_guard.py: lines=98 classes=0 funcs=4 async=0 dec=0 annotated_args=4/4
+  self/tools/patch_workspace.py: lines=113 classes=0 funcs=4 async=0 dec=0 annotated_args=0/6
+  self/tools/record_verification_failure.py: lines=260 classes=0 funcs=7 async=0 dec=0 annotated_args=26/26
+  self/tools/report_hint_gaps.py: lines=92 classes=0 funcs=4 async=0 dec=0 annotated_args=0/3
+  self/tools/verify_diff_syntax.py: lines=212 classes=0 funcs=5 async=0 dec=0 annotated_args=7/7
+  self/tools/visualize_ast.py: lines=65 classes=0 funcs=4 async=0 dec=0 annotated_args=0/4
+  self/utils/__init__.py: lines=2 classes=0 funcs=0 async=0 dec=0 annotated_args=0/0
+  self/utils/git_brancher.py: lines=121 classes=0 funcs=8 async=0 dec=0 annotated_args=0/11
+  self/validate_type_hint.py: lines=59 classes=0 funcs=2 async=0 dec=0 annotated_args=0/2

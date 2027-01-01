@@ -1,0 +1,62 @@
+{
+  "generated_at": "2027-01-02T03:34:52+09:00",
+  "total": 9,
+  "counts": {
+    "トークン上限": 1,
+    "検証失敗中断": 1,
+    "出力ループ": 1,
+    "ビルド失敗": 1,
+    "ネットワークエラー": 1,
+    "タイムアウト": 1,
+    "ユーザー停止": 1,
+    "プロセス死": 1,
+    "未分類": 1
+  },
+  "records": [
+    {
+      "text": "Token limit reached (output_loop_aborted)",
+      "source": "中断理由分類結果",
+      "category": "トークン上限"
+    },
+    {
+      "text": "検証失敗: 不合格: self/中断理由分類.py のテスト",
+      "source": "中断理由分類結果",
+      "category": "検証失敗中断"
+    },
+    {
+      "text": "返答の繰り返しで打ち切り: output_loop_aborted",
+      "source": "中断理由分類結果",
+      "category": "出力ループ"
+    },
+    {
+      "text": "gradle build failed: compile error in AgentEngine.kt",
+      "source": "中断理由分類結果",
+      "category": "ビルド失敗"
+    },
+    {
+      "text": "stream reset / app busy by peer",
+      "source": "中断理由分類結果",
+      "category": "ネットワークエラー"
+    },
+    {
+      "text": "command timeout after 120 seconds",
+      "source": "中断理由分類結果",
+      "category": "タイムアウト"
+    },
+    {
+      "text": "ユーザーが割り込んだため停止",
+      "source": "中断理由分類結果",
+      "category": "ユーザー停止"
+    },
+    {
+      "text": "process died with SIGKILL",
+      "source": "中断理由分類結果",
+      "category": "プロセス死"
+    },
+    {
+      "text": "理由不明の停止",
+      "source": "中断理由分類結果",
+      "category": "未分類"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "generated_at": "2027-01-02T01:20:20.360041+09:00",
+  "total": 21,
+  "エラー種別": {
+    "API_ERROR": 3,
+    "EXCEPTION": 3,
+    "IO_ERROR": 2,
+    "OLD_TYPE": 1,
+    "PARSE_ERROR": 1,
+    "TASK_FAILED": 3,
+    "TIMEOUT": 4,
+    "UNKNOWN": 1,
+    "VERIFICATION_FAILED": 3
+  },
+  "counts_by_error_type": {
+    "API_ERROR": 3,
+    "EXCEPTION": 3,
+    "IO_ERROR": 2,
+    "OLD_TYPE": 1,
+    "PARSE_ERROR": 1,
+    "TASK_FAILED": 3,
+    "TIMEOUT": 4,
+    "UNKNOWN": 1,
+    "VERIFICATION_FAILED": 3
+  },
+  "counts": {
+    "API_ERROR": 3,
+    "EXCEPTION": 3,
+    "IO_ERROR": 2,
+    "OLD_TYPE": 1,
+    "PARSE_ERROR": 1,
+    "TASK_FAILED": 3,
+    "TIMEOUT": 4,
+    "UNKNOWN": 1,
+    "VERIFICATION_FAILED": 3
+  },
+  "trend_by_error_type": {
+    "API_ERROR": {
+      "last_24h": 3,
+      "previous_24h": 0,
+      "trend": "increasing"
+    },
+    "EXCEPTION": {
+      "last_24h": 3,
+      "previous_24h": 0,
+      "trend": "increasing"
+    },
+    "IO_ERROR": {
+      "last_24h": 2,
+      "previous_24h": 0,
+      "trend": "increasing"
+    },
+    "OLD_TYPE": {
+      "last_24h": 0,
+      "previous_24h": 0,
+      "trend": "stable"
+    },
+    "PARSE_ERROR": {
+      "last_24h": 1,
+      "previous_24h": 0,
+      "trend": "increasing"
+    },
+    "TASK_FAILED": {
+      "last_24h": 3,
+      "previous_24h": 0,
+      "trend": "increasing"
+    },
+    "TIMEOUT": {
+      "last_24h": 4,
+      "previous_24h": 0,
+      "trend": "increasing"
+    },
+    "UNKNOWN": {
+      "last_24h": 1,
+      "previous_24h": 0,
+      "trend": "increasing"
+    },
+    "VERIFICATION_FAILED": {
+      "last_24h": 3,
+      "previous_24h": 0,
+      "trend": "increasing"
+    }
+  },
+  "daily_counts": [
+    {
+      "date": "2020-01-01",
+      "OLD_TYPE": 1
+    },
+    {
+      "date": "2027-01-01",
+      "VERIFICATION_FAILED": 3,
+      "EXCEPTION": 3,
+      "API_ERROR": 3,
+      "TASK_FAILED": 3,
+      "TIMEOUT": 4,
+      "IO_ERROR": 2,
+      "PARSE_ERROR": 1
+    },
+    {
+      "date": "2027-01-02",
+      "UNKNOWN": 1
+    }
+  ],
+  "samples": {
+    "VERIFICATION_FAILED": "{\"timestamp\": \"2027-01-01T10:00:00Z\", \"task_id\": \"T-001\", \"error_type\": \"VERIFICATION_FAILED\", \"message\": \"検証失敗: コマンドの出力に 'OK' が含まれません\", \"details\": {\"command\": \"python3 verify.py\", \"expected\": \"OK\", \"",
+    "EXCEPTION": "{\"timestamp\": \"2027-01-01T11:00:00Z\", \"task_id\": \"T-004\", \"error_type\": \"EXCEPTION\", \"message\": \"ZeroDivisionError: division by zero\", \"details\": {\"exception_class\": \"ZeroDivisionError\", \"traceback_fi",
+    "API_ERROR": "{\"timestamp\": \"2027-01-01T12:00:00Z\", \"task_id\": \"T-007\", \"error_type\": \"API_ERROR\", \"message\": \"HTTP 429: rate limit exceeded\", \"details\": {\"status_code\": 429, \"provider\": \"nvidia\", \"retry_after_seco",
+    "TASK_FAILED": "{\"timestamp\": \"2027-01-01T13:00:00Z\", \"task_id\": \"T-010\", \"error_type\": \"TASK_FAILED\", \"message\": \"タスク完了条件を満たせません: sample.txt の作成に失敗\", \"details\": {\"phase\": \"9\", \"attempts\": 3, \"last_error\": \"EXCEPTION",
+    "TIMEOUT": "2027-01-01T11:08:50Z TIMEOUT connection reset after 30s",
+    "IO_ERROR": "2027-01-01T09:38:50Z IO_ERROR disk read failed",
+    "PARSE_ERROR": "2027-01-01T06:38:50Z PARSE_ERROR bad json payload",
+    "UNKNOWN": "garbage line without timestamp",
+    "OLD_TYPE": "2020-01-01T00:00:00Z OLD_TYPE ancient entry"
+  },
+  "sources": [
+    "failure_log.txt",
+    "sample_failure_logs.jsonl"
+  ]
+}

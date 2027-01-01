@@ -1,0 +1,12 @@
+--- test_target.py
++++ test_target.py
+@@ -1,7 +1,8 @@
++import sys  # added by patch simulator test
+ def greet(name):
+     msg = "Hello, " + name
+     return msg
+ 
+ 
+ def main():
+-    print(greet("World"))
++    print(greet("Patch Simulator"))

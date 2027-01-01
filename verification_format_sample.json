@@ -1,0 +1,168 @@
+{
+  "role": "自動テスト実行結果を保存・集計するための検証結果フォーマット（JSON）のサンプルとスキーマ定義",
+  "schema_version": "1.0",
+  "schema": {
+    "description": "検証結果 1 件（run）のスキーマ。run_results 配列に複数件を格納し、summary で集計する。",
+    "required_top_level_fields": ["schema_version", "run_results", "summary"],
+    "run_result_fields": {
+      "run_id": { "type": "string", "description": "実行を一意識別する ID（例: run-20270101-230600）" },
+      "task_id": { "type": "string", "description": "対応するマスタープランのタスク ID（例: T2-2）" },
+      "task_title": { "type": "string", "description": "タスクのタイトル" },
+      "timestamp": { "type": "string", "format": "ISO 8601", "description": "実行開始時刻（UTC, Z 付き）" },
+      "duration_seconds": { "type": "number", "description": "実行にかかった時間（秒）" },
+      "status": {
+        "type": "string",
+        "enum": ["PASSED", "FAILED", "ERROR", "TIMEOUT", "SKIPPED"],
+        "description": "PASSED=検証合格, FAILED=検証不合格, ERROR=実行時例外, TIMEOUT=タイムアウト, SKIPPED=未実行"
+      },
+      "checks": {
+        "type": "array",
+        "description": "完了判定に使った検証項目。1 項目 1 エントリ。",
+        "item_fields": {
+          "check_type": { "type": "string", "enum": ["file_exists", "file_contains", "file_line_equals", "command_output_contains", "command_exit_code"], "description": "検証の種類" },
+          "target": { "type": "string", "description": "対象のファイルパスまたはコマンド" },
+          "expected": { "type": "string|null", "description": "期待値（例: 含む文字列、期待終了コード）" },
+          "actual": { "type": "string|null", "description": "実際の値（取得できない場合は null）" },
+          "passed": { "type": "boolean", "description": "この項目の合否" }
+        }
+      },
+      "error": {
+        "type": "object|null",
+        "description": "status が FAILED/ERROR/TIMEOUT のときのみ設定。PASSED/SKIPPED のときは null。",
+        "fields": {
+          "error_type": { "type": "string", "enum": ["VERIFICATION_FAILED", "EXCEPTION", "TIMEOUT", "API_ERROR", "ENV_ERROR"], "description": "sample_failure_logs.jsonl と同じ分類を使う" },
+          "message": { "type": "string", "description": "人間が読めるエラー概要（1 行）" },
+          "exception_class": { "type": "string|null", "description": "Python 例外クラス名（該当する場合）" },
+          "traceback_file": { "type": "string|null", "description": "例外発生のファイル" },
+          "traceback_line": { "type": "integer|null", "description": "例外発生の行番号" },
+          "failed_checks": { "type": "array of string", "description": "不合格になった check_type と target の一覧" }
+        }
+      },
+      "logs": {
+        "type": "string",
+        "description": "標準出力と標準エラー出力を連結したもの（test_runner_stub.py の出力と互換。最大 8192 文字に切り詰める）"
+      },
+      "log_truncated": { "type": "boolean", "description": "logs が切り詰められたかどうか" },
+      "artifacts": {
+        "type": "array of string",
+        "description": "この実行で生成・参照したファイルの相対パス一覧（例: r23a.txt, regression_run.log）"
+      }
+    },
+    "summary_fields": {
+      "total_runs": { "type": "integer", "description": "run_results の総数" },
+      "passed": { "type": "integer", "description": "status=PASSED の件数" },
+      "failed": { "type": "integer", "description": "status=FAILED の件数" },
+      "errored": { "type": "integer", "description": "status=ERROR の件数" },
+      "timeout": { "type": "integer", "description": "status=TIMEOUT の件数" },
+      "skipped": { "type": "integer", "description": "status=SKIPPED の件数" },
+      "pass_rate": { "type": "number", "description": "passed / (total_runs - skipped)。total_runs が skipped の場合は 0。" },
+      "by_error_type": { "type": "object", "description": "error_type ごとの件数（例: {\"VERIFICATION_FAILED\": 1}）" }
+    }
+  },
+  "run_results": [
+    {
+      "run_id": "run-20270101-230600-sample-pass",
+      "task_id": "T-SAMPLE-PASS",
+      "task_title": "サンプル: 足し算の答えを r_sample.txt に書く",
+      "timestamp": "2027-01-01T14:06:00Z",
+      "duration_seconds": 1.8,
+      "status": "PASSED",
+      "checks": [
+        {
+          "check_type": "file_exists",
+          "target": "r_sample.txt",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        },
+        {
+          "check_type": "file_contains",
+          "target": "r_sample.txt",
+          "expected": "42",
+          "actual": "42\n",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "logs": "[OK] exit=0\n2 + 40 = 42\nRan 1 test in 0.001s\n\nOK",
+      "log_truncated": false,
+      "artifacts": ["r_sample.txt"]
+    },
+    {
+      "run_id": "run-20270101-230601-sample-fail",
+      "task_id": "T-SAMPLE-FAIL",
+      "task_title": "サンプル: 検証コマンドの出力に OK が含まれないケース",
+      "timestamp": "2027-01-01T14:06:30Z",
+      "duration_seconds": 3.2,
+      "status": "FAILED",
+      "checks": [
+        {
+          "check_type": "file_exists",
+          "target": "r_sample2.txt",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        },
+        {
+          "check_type": "command_output_contains",
+          "target": "python3 calc.py",
+          "expected": "OK",
+          "actual": "NG",
+          "passed": false
+        }
+      ],
+      "error": {
+        "error_type": "VERIFICATION_FAILED",
+        "message": "検証失敗: コマンドの出力に 'OK' が含まれません",
+        "exception_class": null,
+        "traceback_file": null,
+        "traceback_line": null,
+        "failed_checks": ["command_output_contains:python3 calc.py"]
+      },
+      "logs": "[FAILED] exit=1\nRan 1 test in 0.002s\n\nFAILED (failures=1)\nAssertionError: 41 != 42",
+      "log_truncated": false,
+      "artifacts": ["r_sample2.txt"]
+    },
+    {
+      "run_id": "run-20270101-230602-sample-error",
+      "task_id": "T-SAMPLE-ERROR",
+      "task_title": "サンプル: 実行時例外が発生したケース",
+      "timestamp": "2027-01-01T14:07:00Z",
+      "duration_seconds": 0.4,
+      "status": "ERROR",
+      "checks": [
+        {
+          "check_type": "file_exists",
+          "target": "r_sample3.txt",
+          "expected": null,
+          "actual": null,
+          "passed": false
+        }
+      ],
+      "error": {
+        "error_type": "EXCEPTION",
+        "message": "ZeroDivisionError: division by zero",
+        "exception_class": "ZeroDivisionError",
+        "traceback_file": "calc.py",
+        "traceback_line": 42,
+        "failed_checks": ["file_exists:r_sample3.txt"]
+      },
+      "logs": "Traceback (most recent call last):\n  File \"calc.py\", line 42, in add\n    return a // b\nZeroDivisionError: division by zero",
+      "log_truncated": false,
+      "artifacts": []
+    }
+  ],
+  "summary": {
+    "total_runs": 3,
+    "passed": 1,
+    "failed": 1,
+    "errored": 1,
+    "timeout": 0,
+    "skipped": 0,
+    "pass_rate": 0.3333,
+    "by_error_type": {
+      "VERIFICATION_FAILED": 1,
+      "EXCEPTION": 1
+    }
+  }
+}

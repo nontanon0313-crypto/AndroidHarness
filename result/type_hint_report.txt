@@ -1,0 +1,568 @@
+# 型ヒント不足レポート (missing_type_hint)
+走査ファイル数: 37
+parse_error: 0
+missing_type_hint 検出件数: 563
+
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:26	included() の引数 rel に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:26	included() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:30	base_files() の引数 zp に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:30	base_files() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:41	work_files() の引数 root に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:41	work_files() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:54	text() の引数 b に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:54	text() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_diff.py:61	main() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_unpack.py:27	included() の引数 rel に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/self_unpack.py:27	included() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:50	walk() の引数 root に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:50	walk() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:57	norm_hash() の引数 text に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:57	norm_hash() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:62	const_only() の引数 fn に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:62	const_only() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:77	analyze() の引数 root に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:77	analyze() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:118	graph() の引数 mods に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:118	graph() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:133	reach() の引数 starts に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:133	reach() の引数 deps に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:133	reach() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:144	run_entries() の引数 root に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:144	run_entries() の引数 entries に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:144	run_entries() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/world_probe.py:171	main() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/ws_tidy.py:17	purge_archive() の引数 now に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/ws_tidy.py:17	purge_archive() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/ws_tidy.py:33	disposable() の引数 rel_dir に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/ws_tidy.py:33	disposable() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/ws_tidy.py:37	files() の引数 root に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/ws_tidy.py:37	files() の戻り値に注釈なし
+missing_type_hint	self/app/src/main/assets/probe/ws_tidy.py:53	main() の戻り値に注釈なし
+missing_type_hint	self/flaky_check.py:16	run_once() の引数 cmd に注釈なし
+missing_type_hint	self/flaky_check.py:16	run_once() の引数 timeout に注釈なし
+missing_type_hint	self/flaky_check.py:16	run_once() の戻り値に注釈なし
+missing_type_hint	self/flaky_check.py:37	analyze() の引数 rounds_results に注釈なし
+missing_type_hint	self/flaky_check.py:37	analyze() の戻り値に注釈なし
+missing_type_hint	self/flaky_check.py:69	check_repeats() の引数 cmd に注釈なし
+missing_type_hint	self/flaky_check.py:69	check_repeats() の引数 repeat に注釈なし
+missing_type_hint	self/flaky_check.py:69	check_repeats() の引数 record_path に注釈なし
+missing_type_hint	self/flaky_check.py:69	check_repeats() の引数 timeout に注釈なし
+missing_type_hint	self/flaky_check.py:69	check_repeats() の引数 quiet に注釈なし
+missing_type_hint	self/flaky_check.py:69	check_repeats() の戻り値に注釈なし
+missing_type_hint	self/flaky_check.py:91	write_record() の引数 record に注釈なし
+missing_type_hint	self/flaky_check.py:91	write_record() の引数 record_path に注釈なし
+missing_type_hint	self/flaky_check.py:91	write_record() の戻り値に注釈なし
+missing_type_hint	self/flaky_check.py:112	report() の引数 record に注釈なし
+missing_type_hint	self/flaky_check.py:112	report() の引数 out_stream に注釈なし
+missing_type_hint	self/flaky_check.py:112	report() の戻り値に注釈なし
+missing_type_hint	self/flaky_check.py:126	self_test() の戻り値に注釈なし
+missing_type_hint	self/flaky_check.py:186	main() の引数 argv に注釈なし
+missing_type_hint	self/flaky_check.py:186	main() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:15	scan_tree() の引数 root に注釈なし
+missing_type_hint	self/impact_scan.py:15	scan_tree() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:30	parse_file() の引数 path に注釈なし
+missing_type_hint	self/impact_scan.py:30	parse_file() の引数 root に注釈なし
+missing_type_hint	self/impact_scan.py:30	parse_file() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:97	resolve_relative() の引数 path に注釈なし
+missing_type_hint	self/impact_scan.py:97	resolve_relative() の引数 root に注釈なし
+missing_type_hint	self/impact_scan.py:97	resolve_relative() の引数 level に注釈なし
+missing_type_hint	self/impact_scan.py:97	resolve_relative() の引数 mod に注釈なし
+missing_type_hint	self/impact_scan.py:97	resolve_relative() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:110	module_name_for() の引数 path に注釈なし
+missing_type_hint	self/impact_scan.py:110	module_name_for() の引数 root に注釈なし
+missing_type_hint	self/impact_scan.py:110	module_name_for() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:124	build_graph() の引数 files に注釈なし
+missing_type_hint	self/impact_scan.py:124	build_graph() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:155	resolve_module() の引数 mod に注釈なし
+missing_type_hint	self/impact_scan.py:155	resolve_module() の引数 by_module に注釈なし
+missing_type_hint	self/impact_scan.py:155	resolve_module() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:168	impact_of() の引数 changed に注釈なし
+missing_type_hint	self/impact_scan.py:168	impact_of() の引数 edges に注釈なし
+missing_type_hint	self/impact_scan.py:168	impact_of() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:197	rel() の引数 path に注釈なし
+missing_type_hint	self/impact_scan.py:197	rel() の引数 root に注釈なし
+missing_type_hint	self/impact_scan.py:197	rel() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:204	report() の引数 changed に注釈なし
+missing_type_hint	self/impact_scan.py:204	report() の引数 root に注釈なし
+missing_type_hint	self/impact_scan.py:204	report() の引数 files に注釈なし
+missing_type_hint	self/impact_scan.py:204	report() の引数 as_json に注釈なし
+missing_type_hint	self/impact_scan.py:204	report() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:269	self_test() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:316	main() の引数 argv に注釈なし
+missing_type_hint	self/impact_scan.py:316	main() の戻り値に注釈なし
+missing_type_hint	self/impact_scan.py:51	module_level() の引数 node に注釈なし
+missing_type_hint	self/impact_scan.py:51	module_level() の戻り値に注釈なし
+missing_type_hint	self/patch_safety_guard.py:76	_match_any() の引数 line に注釈なし
+missing_type_hint	self/patch_safety_guard.py:76	_match_any() の引数 patterns に注釈なし
+missing_type_hint	self/patch_safety_guard.py:76	_match_any() の戻り値に注釈なし
+missing_type_hint	self/patch_safety_guard.py:84	check_text() の引数 text に注釈なし
+missing_type_hint	self/patch_safety_guard.py:84	check_text() の引数 workspace_root に注釈なし
+missing_type_hint	self/patch_safety_guard.py:84	check_text() の戻り値に注釈なし
+missing_type_hint	self/patch_safety_guard.py:134	check_diff_file() の引数 path に注釈なし
+missing_type_hint	self/patch_safety_guard.py:134	check_diff_file() の引数 workspace_root に注釈なし
+missing_type_hint	self/patch_safety_guard.py:134	check_diff_file() の戻り値に注釈なし
+missing_type_hint	self/patch_safety_guard.py:224	self_test() の戻り値に注釈なし
+missing_type_hint	self/patch_safety_guard.py:252	main() の引数 argv に注釈なし
+missing_type_hint	self/patch_safety_guard.py:252	main() の戻り値に注釈なし
+missing_type_hint	self/patch_safety_guard.py:71	__bool__() の戻り値に注釈なし
+missing_type_hint	self/patch_safety_guard.py:93	add() の引数 reason に注釈なし
+missing_type_hint	self/patch_safety_guard.py:93	add() の引数 line_no に注釈なし
+missing_type_hint	self/patch_safety_guard.py:93	add() の引数 snippet に注釈なし
+missing_type_hint	self/patch_safety_guard.py:93	add() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:26	normalize_status() の引数 token に注釈なし
+missing_type_hint	self/regression_compare.py:26	normalize_status() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:38	parse_line() の引数 line に注釈なし
+missing_type_hint	self/regression_compare.py:38	parse_line() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:80	parse_result() の引数 text に注釈なし
+missing_type_hint	self/regression_compare.py:80	parse_result() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:96	compare() の引数 before に注釈なし
+missing_type_hint	self/regression_compare.py:96	compare() の引数 after に注釈なし
+missing_type_hint	self/regression_compare.py:96	compare() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:131	report() の引数 diff に注釈なし
+missing_type_hint	self/regression_compare.py:131	report() の引数 before_unparsed に注釈なし
+missing_type_hint	self/regression_compare.py:131	report() の引数 after_unparsed に注釈なし
+missing_type_hint	self/regression_compare.py:131	report() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:174	compare_texts() の引数 before_text に注釈なし
+missing_type_hint	self/regression_compare.py:174	compare_texts() の引数 after_text に注釈なし
+missing_type_hint	self/regression_compare.py:174	compare_texts() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:197	self_test() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:242	main() の引数 argv に注釈なし
+missing_type_hint	self/regression_compare.py:242	main() の戻り値に注釈なし
+missing_type_hint	self/regression_compare.py:201	check() の引数 label に注釈なし
+missing_type_hint	self/regression_compare.py:201	check() の引数 ok に注釈なし
+missing_type_hint	self/regression_compare.py:201	check() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:22	__init__() の引数 max_retries に注釈なし
+missing_type_hint	self/retry_manager.py:22	__init__() の引数 log_dir に注釈なし
+missing_type_hint	self/retry_manager.py:22	__init__() の引数 name に注釈なし
+missing_type_hint	self/retry_manager.py:22	__init__() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:30	increment() の引数 error に注釈なし
+missing_type_hint	self/retry_manager.py:30	increment() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:36	should_retry() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:40	reset() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:45	remaining() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:50	_append_log() の引数 error に注釈なし
+missing_type_hint	self/retry_manager.py:50	_append_log() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:67	run_with_retry() の引数 operation に注釈なし
+missing_type_hint	self/retry_manager.py:67	run_with_retry() の引数 args に注釈なし
+missing_type_hint	self/retry_manager.py:67	run_with_retry() の引数 kwargs に注釈なし
+missing_type_hint	self/retry_manager.py:67	run_with_retry() の戻り値に注釈なし
+missing_type_hint	self/retry_manager.py:89	guarded() の引数 error に注釈なし
+missing_type_hint	self/retry_manager.py:89	guarded() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:29	issue() の引数 level に注釈なし
+missing_type_hint	self/rollback_check.py:29	issue() の引数 path に注釈なし
+missing_type_hint	self/rollback_check.py:29	issue() の引数 message に注釈なし
+missing_type_hint	self/rollback_check.py:29	issue() の引数 line に注釈なし
+missing_type_hint	self/rollback_check.py:29	issue() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:33	is_binary() の引数 path に注釈なし
+missing_type_hint	self/rollback_check.py:33	is_binary() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:45	find_residue() の引数 root に注釈なし
+missing_type_hint	self/rollback_check.py:45	find_residue() の引数 issues に注釈なし
+missing_type_hint	self/rollback_check.py:45	find_residue() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:55	scan_conflict_markers() の引数 path に注釈なし
+missing_type_hint	self/rollback_check.py:55	scan_conflict_markers() の引数 issues に注釈なし
+missing_type_hint	self/rollback_check.py:55	scan_conflict_markers() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:74	scan_python_syntax() の引数 path に注釈なし
+missing_type_hint	self/rollback_check.py:74	scan_python_syntax() の引数 issues に注釈なし
+missing_type_hint	self/rollback_check.py:74	scan_python_syntax() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:94	scan_files() の引数 root に注釈なし
+missing_type_hint	self/rollback_check.py:94	scan_files() の引数 issues に注釈なし
+missing_type_hint	self/rollback_check.py:94	scan_files() の引数 counters に注釈なし
+missing_type_hint	self/rollback_check.py:94	scan_files() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:117	run_git() の引数 args に注釈なし
+missing_type_hint	self/rollback_check.py:117	run_git() の引数 cwd に注釈なし
+missing_type_hint	self/rollback_check.py:117	run_git() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:126	find_repo_root() の引数 start に注釈なし
+missing_type_hint	self/rollback_check.py:126	find_repo_root() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:133	git_checks() の引数 root に注釈なし
+missing_type_hint	self/rollback_check.py:133	git_checks() の引数 issues に注釈なし
+missing_type_hint	self/rollback_check.py:133	git_checks() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:164	check_empty_modified() の引数 root に注釈なし
+missing_type_hint	self/rollback_check.py:164	check_empty_modified() の引数 issues に注釈なし
+missing_type_hint	self/rollback_check.py:164	check_empty_modified() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:183	scan() の引数 paths に注釈なし
+missing_type_hint	self/rollback_check.py:183	scan() の引数 do_git に注釈なし
+missing_type_hint	self/rollback_check.py:183	scan() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:216	print_report() の引数 issues に注釈なし
+missing_type_hint	self/rollback_check.py:216	print_report() の引数 counters に注釈なし
+missing_type_hint	self/rollback_check.py:216	print_report() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:228	self_test() の戻り値に注釈なし
+missing_type_hint	self/rollback_check.py:258	main() の引数 argv に注釈なし
+missing_type_hint	self/rollback_check.py:258	main() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:12	snapshot() の引数 root に注釈なし
+missing_type_hint	self/sandbox_run.py:12	snapshot() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:28	compare() の引数 before に注釈なし
+missing_type_hint	self/sandbox_run.py:28	compare() の引数 after に注釈なし
+missing_type_hint	self/sandbox_run.py:28	compare() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:47	format_report() の引数 added に注釈なし
+missing_type_hint	self/sandbox_run.py:47	format_report() の引数 removed に注釈なし
+missing_type_hint	self/sandbox_run.py:47	format_report() の引数 changed に注釈なし
+missing_type_hint	self/sandbox_run.py:47	format_report() の引数 unchanged に注釈なし
+missing_type_hint	self/sandbox_run.py:47	format_report() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:63	run_command() の引数 cmd に注釈なし
+missing_type_hint	self/sandbox_run.py:63	run_command() の引数 cwd に注釈なし
+missing_type_hint	self/sandbox_run.py:63	run_command() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:72	sandbox_run() の引数 cmd に注釈なし
+missing_type_hint	self/sandbox_run.py:72	sandbox_run() の引数 target_dir に注釈なし
+missing_type_hint	self/sandbox_run.py:72	sandbox_run() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:83	make_sample_tree() の引数 root に注釈なし
+missing_type_hint	self/sandbox_run.py:83	make_sample_tree() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:92	self_test() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:173	main() の引数 argv に注釈なし
+missing_type_hint	self/sandbox_run.py:173	main() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:166	write() の引数 text に注釈なし
+missing_type_hint	self/sandbox_run.py:166	write() の戻り値に注釈なし
+missing_type_hint	self/sandbox_run.py:169	flush() の戻り値に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:18	now_iso() の戻り値に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:22	load_json_file() の引数 path に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:22	load_json_file() の戻り値に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:27	extract_runs() の引数 payload に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:27	extract_runs() の戻り値に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:44	normalize_run() の引数 run に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:44	normalize_run() の戻り値に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:72	iter_input_files() の引数 paths に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:72	iter_input_files() の戻り値に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:93	load_runs_from_file() の引数 path に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:93	load_runs_from_file() の戻り値に注釈なし
+missing_type_hint	self/scripts/aggregate_verification_results.py:134	main() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:20	git() の引数 a に注釈なし
+missing_type_hint	self/scripts/anomalies.py:20	git() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:27	load_latest() の引数 path に注釈なし
+missing_type_hint	self/scripts/anomalies.py:27	load_latest() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:37	md() の引数 s に注釈なし
+missing_type_hint	self/scripts/anomalies.py:37	md() の引数 now に注釈なし
+missing_type_hint	self/scripts/anomalies.py:37	md() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:58	num() の引数 pat に注釈なし
+missing_type_hint	self/scripts/anomalies.py:58	num() の引数 s に注釈なし
+missing_type_hint	self/scripts/anomalies.py:58	num() の引数 f に注釈なし
+missing_type_hint	self/scripts/anomalies.py:58	num() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:63	order_efficiency() の引数 latest に注釈なし
+missing_type_hint	self/scripts/anomalies.py:63	order_efficiency() の引数 gen に注釈なし
+missing_type_hint	self/scripts/anomalies.py:63	order_efficiency() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:82	day_stats() の引数 line に注釈なし
+missing_type_hint	self/scripts/anomalies.py:82	day_stats() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:92	mix_adjusted_rise() の引数 latest に注釈なし
+missing_type_hint	self/scripts/anomalies.py:92	mix_adjusted_rise() の引数 base_md に注釈なし
+missing_type_hint	self/scripts/anomalies.py:92	mix_adjusted_rise() の引数 cur_md に注釈なし
+missing_type_hint	self/scripts/anomalies.py:92	mix_adjusted_rise() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:108	done_drop_why() の引数 latest に注釈なし
+missing_type_hint	self/scripts/anomalies.py:108	done_drop_why() の引数 a に注釈なし
+missing_type_hint	self/scripts/anomalies.py:108	done_drop_why() の引数 b に注釈なし
+missing_type_hint	self/scripts/anomalies.py:108	done_drop_why() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:135	heavy_models() の引数 latest に注釈なし
+missing_type_hint	self/scripts/anomalies.py:135	heavy_models() の引数 cur_md に注釈なし
+missing_type_hint	self/scripts/anomalies.py:135	heavy_models() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:145	roadmap_end() の引数 text に注釈なし
+missing_type_hint	self/scripts/anomalies.py:145	roadmap_end() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:162	metrics() の引数 latest に注釈なし
+missing_type_hint	self/scripts/anomalies.py:162	metrics() の引数 items に注釈なし
+missing_type_hint	self/scripts/anomalies.py:162	metrics() の引数 causes に注釈なし
+missing_type_hint	self/scripts/anomalies.py:162	metrics() の引数 now に注釈なし
+missing_type_hint	self/scripts/anomalies.py:162	metrics() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:1003	evaluate() の引数 latest に注釈なし
+missing_type_hint	self/scripts/anomalies.py:1003	evaluate() の引数 now に注釈なし
+missing_type_hint	self/scripts/anomalies.py:1003	evaluate() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:1039	main() の引数 argv に注釈なし
+missing_type_hint	self/scripts/anomalies.py:1039	main() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:42	at() の引数 y に注釈なし
+missing_type_hint	self/scripts/anomalies.py:42	at() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:69	key() の引数 line に注釈なし
+missing_type_hint	self/scripts/anomalies.py:69	key() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:76	partial() の引数 line に注釈なし
+missing_type_hint	self/scripts/anomalies.py:76	partial() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:111	mins() の引数 d に注釈なし
+missing_type_hint	self/scripts/anomalies.py:111	mins() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:114	pct() の引数 p に注釈なし
+missing_type_hint	self/scripts/anomalies.py:114	pct() の引数 q に注釈なし
+missing_type_hint	self/scripts/anomalies.py:114	pct() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:392	fu_today() の引数 key に注釈なし
+missing_type_hint	self/scripts/anomalies.py:392	fu_today() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:398	fu_recent() の引数 key に注釈なし
+missing_type_hint	self/scripts/anomalies.py:398	fu_recent() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:671	close_item() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:745	counts() の引数 text に注釈なし
+missing_type_hint	self/scripts/anomalies.py:745	counts() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:816	done_of() の引数 d に注釈なし
+missing_type_hint	self/scripts/anomalies.py:816	done_of() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:304	_broken() の引数 t に注釈なし
+missing_type_hint	self/scripts/anomalies.py:304	_broken() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:330	pd() の引数 x に注釈なし
+missing_type_hint	self/scripts/anomalies.py:330	pd() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:454	last_mark() の引数 note に注釈なし
+missing_type_hint	self/scripts/anomalies.py:454	last_mark() の引数 words に注釈なし
+missing_type_hint	self/scripts/anomalies.py:454	last_mark() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:462	last_any() の引数 note に注釈なし
+missing_type_hint	self/scripts/anomalies.py:462	last_any() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:592	last_judge() の引数 c に注釈なし
+missing_type_hint	self/scripts/anomalies.py:592	last_judge() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:595	find_row() の引数 ref に注釈なし
+missing_type_hint	self/scripts/anomalies.py:595	find_row() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:598	followed() の引数 c に注釈なし
+missing_type_hint	self/scripts/anomalies.py:598	followed() の引数 depth に注釈なし
+missing_type_hint	self/scripts/anomalies.py:598	followed() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:788	spec_ct() の引数 x に注釈なし
+missing_type_hint	self/scripts/anomalies.py:788	spec_ct() の戻り値に注釈なし
+missing_type_hint	self/scripts/anomalies.py:1065	repeated() の引数 a に注釈なし
+missing_type_hint	self/scripts/anomalies.py:1065	repeated() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:17	git() の引数 a に注釈なし
+missing_type_hint	self/scripts/build_effort.py:17	git() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:21	parse_time() の引数 s に注釈なし
+missing_type_hint	self/scripts/build_effort.py:21	parse_time() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:29	rows() の引数 text に注釈なし
+missing_type_hint	self/scripts/build_effort.py:29	rows() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:46	key() の引数 name に注釈なし
+missing_type_hint	self/scripts/build_effort.py:46	key() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:51	hours() の引数 a に注釈なし
+missing_type_hint	self/scripts/build_effort.py:51	hours() の引数 b に注釈なし
+missing_type_hint	self/scripts/build_effort.py:51	hours() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:55	ensure_full_history() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:65	history() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_effort.py:89	build() の引数 now に注釈なし
+missing_type_hint	self/scripts/build_effort.py:89	build() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:25	load() の引数 path に注釈なし
+missing_type_hint	self/scripts/build_products.py:25	load() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:32	feature_name() の引数 title に注釈なし
+missing_type_hint	self/scripts/build_products.py:32	feature_name() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:39	features_section() の引数 mids に注釈なし
+missing_type_hint	self/scripts/build_products.py:39	features_section() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:50	files_section() の引数 files に注釈なし
+missing_type_hint	self/scripts/build_products.py:50	files_section() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:70	load_report() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:79	world_status() の引数 r に注釈なし
+missing_type_hint	self/scripts/build_products.py:79	world_status() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:128	page() の引数 meta に注釈なし
+missing_type_hint	self/scripts/build_products.py:128	page() の引数 body に注釈なし
+missing_type_hint	self/scripts/build_products.py:128	page() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:133	main() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_products.py:93	yn() の引数 b に注釈なし
+missing_type_hint	self/scripts/build_products.py:93	yn() の引数 y に注釈なし
+missing_type_hint	self/scripts/build_products.py:93	yn() の引数 n に注釈なし
+missing_type_hint	self/scripts/build_products.py:93	yn() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:20	git() の引数 args に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:20	git() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:27	last_commit() の引数 path に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:27	last_commit() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:31	parse_front() の引数 text に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:31	parse_front() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:54	file_info() の引数 path に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:54	file_info() の引数 page_date に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:54	file_info() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:62	features() の引数 meta に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:62	features() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:72	database_tables() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:92	doc_page() の引数 path に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:92	doc_page() の引数 category に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:92	doc_page() の引数 order に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:92	doc_page() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:100	roadmap() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:143	product_sites() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:155	site_links() の引数 sites に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:155	site_links() の引数 cur に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:155	site_links() の引数 prefix に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:155	site_links() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:163	build_product_site() の引数 out に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:163	build_product_site() の引数 sid に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:163	build_product_site() の引数 meta に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:163	build_product_site() の引数 sites に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:163	build_product_site() の引数 generated に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:163	build_product_site() の引数 commit に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:163	build_product_site() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:182	main() の引数 out に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:182	main() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:136	section() の引数 title に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:136	section() の戻り値に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:256	at() の引数 ts に注釈なし
+missing_type_hint	self/scripts/build_wiki.py:256	at() の戻り値に注釈なし
+missing_type_hint	self/scripts/check_layout.py:13	main() の戻り値に注釈なし
+missing_type_hint	self/scripts/classify_failure_patterns.py:57	classify() の引数 record に注釈なし
+missing_type_hint	self/scripts/classify_failure_patterns.py:57	classify() の戻り値に注釈なし
+missing_type_hint	self/scripts/classify_failure_patterns.py:76	load_records() の戻り値に注釈なし
+missing_type_hint	self/scripts/classify_failure_patterns.py:131	main() の戻り値に注釈なし
+missing_type_hint	self/scripts/claude_worktime.py:16	commits() の引数 days に注釈なし
+missing_type_hint	self/scripts/claude_worktime.py:16	commits() の戻り値に注釈なし
+missing_type_hint	self/scripts/claude_worktime.py:22	sessions() の引数 ts に注釈なし
+missing_type_hint	self/scripts/claude_worktime.py:22	sessions() の戻り値に注釈なし
+missing_type_hint	self/scripts/claude_worktime.py:33	by_day() の引数 days に注釈なし
+missing_type_hint	self/scripts/claude_worktime.py:33	by_day() の戻り値に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:32	tensor() の引数 name に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:32	tensor() の引数 shape に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:32	tensor() の引数 dtype に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:32	tensor() の引数 norm に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:32	tensor() の戻り値に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:60	chunk() の引数 kind に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:60	chunk() の引数 data に注釈なし
+missing_type_hint	self/scripts/local-model-smoke/create-fixture.py:60	chunk() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:54	extract_site() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:65	serve() の引数 site に注釈なし
+missing_type_hint	self/scripts/page_check.py:65	serve() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:75	render() の引数 site に注釈なし
+missing_type_hint	self/scripts/page_check.py:75	render() の引数 now に注釈なし
+missing_type_hint	self/scripts/page_check.py:75	render() の引数 width に注釈なし
+missing_type_hint	self/scripts/page_check.py:75	render() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:97	md_key() の引数 s に注釈なし
+missing_type_hint	self/scripts/page_check.py:97	md_key() の引数 now に注釈なし
+missing_type_hint	self/scripts/page_check.py:97	md_key() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:103	check() の引数 site に注釈なし
+missing_type_hint	self/scripts/page_check.py:103	check() の引数 now に注釈なし
+missing_type_hint	self/scripts/page_check.py:103	check() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:167	main() の引数 argv に注釈なし
+missing_type_hint	self/scripts/page_check.py:167	main() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:110	fail() の引数 cid に注釈なし
+missing_type_hint	self/scripts/page_check.py:110	fail() の引数 why に注釈なし
+missing_type_hint	self/scripts/page_check.py:110	fail() の戻り値に注釈なし
+missing_type_hint	self/scripts/page_check.py:67	log_message() の引数 a に注釈なし
+missing_type_hint	self/scripts/page_check.py:67	log_message() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:89	build_corpus() の引数 rng に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:89	build_corpus() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:101	build_tasks() の引数 rng に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:101	build_tasks() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:119	query_quality() の引数 task に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:119	query_quality() の引数 variant に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:119	query_quality() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:126	simulate_search() の引数 task に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:126	simulate_search() の引数 variant に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:126	simulate_search() の引数 topk に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:126	simulate_search() の引数 rng_state に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:126	simulate_search() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:137	margin() の引数 rel に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:137	margin() の引数 noise に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:137	margin() の引数 cutoff に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:137	margin() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:143	sigmoid() の引数 x に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:143	sigmoid() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:147	calibrate_k() の引数 deltas に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:147	calibrate_k() の引数 target に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:147	calibrate_k() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:159	run_experiment() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:191	estimate() の引数 variant に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:191	estimate() の引数 ci に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:191	estimate() の引数 path に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:191	estimate() の戻り値に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:197	raw_baseline_hit() の引数 path に注釈なし
+missing_type_hint	self/scripts/query_experiment.py:197	raw_baseline_hit() の戻り値に注釈なし
+missing_type_hint	self/scripts/replan.py:14	fmt() の引数 t に注釈なし
+missing_type_hint	self/scripts/replan.py:14	fmt() の戻り値に注釈なし
+missing_type_hint	self/scripts/replan.py:26	is_open() の引数 r に注釈なし
+missing_type_hint	self/scripts/replan.py:26	is_open() の戻り値に注釈なし
+missing_type_hint	self/scripts/replan.py:28	grp() の引数 r に注釈なし
+missing_type_hint	self/scripts/replan.py:28	grp() の戻り値に注釈なし
+missing_type_hint	self/scripts/replan.py:45	est() の引数 r に注釈なし
+missing_type_hint	self/scripts/replan.py:45	est() の戻り値に注釈なし
+missing_type_hint	self/scripts/replan.py:56	key() の引数 r に注釈なし
+missing_type_hint	self/scripts/replan.py:56	key() の戻り値に注釈なし
+missing_type_hint	self/scripts/replan.py:92	md() の引数 s に注釈なし
+missing_type_hint	self/scripts/replan.py:92	md() の戻り値に注釈なし
+missing_type_hint	self/scripts/standardize_patch_error_log.py:132	_first_int() の引数 groups に注釈なし
+missing_type_hint	self/scripts/test_message_truncation.py:14	setUp() の戻り値に注釈なし
+missing_type_hint	self/scripts/test_message_truncation.py:23	ids() の戻り値に注釈なし
+missing_type_hint	self/scripts/test_message_truncation.py:26	test_edit_replaces_the_selected_message_and_all_later_history() の戻り値に注釈なし
+missing_type_hint	self/scripts/test_message_truncation.py:31	test_equal_timestamps_preserve_the_earlier_message() の戻り値に注釈なし
+missing_type_hint	self/scripts/test_message_truncation.py:35	test_stale_target_is_detectable_without_deleting_anything() の戻り値に注釈なし
+missing_type_hint	self/scripts/test_message_truncation.py:40	test_target_in_another_chat_cannot_delete_history() の戻り値に注釈なし
+missing_type_hint	self/scripts/type_hint_report.py:13	_real_ast() の戻り値に注釈なし
+missing_type_hint	self/scripts/type_hint_report.py:27	run_mypy() の戻り値に注釈なし
+missing_type_hint	self/scripts/type_hint_report.py:56	ast_scan() の戻り値に注釈なし
+missing_type_hint	self/scripts/type_hint_report.py:98	main() の戻り値に注釈なし
+missing_type_hint	self/test/runner.py:20	_find_root() の戻り値に注釈なし
+missing_type_hint	self/test/runner.py:45	_build_suite() の戻り値に注釈なし
+missing_type_hint	self/test/runner.py:69	main() の戻り値に注釈なし
+missing_type_hint	self/test/runner.py:38	test_runner_exists() の戻り値に注釈なし
+missing_type_hint	self/test/runner.py:41	test_python_sanity() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:45	_parse_ts() の引数 text に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:45	_parse_ts() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:59	classify() の引数 text に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:59	classify() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:68	load_records() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:164	build_trend() の引数 records に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:164	build_trend() の引数 now に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:164	build_trend() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:212	main() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:72	add() の引数 category に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:72	add() の引数 epoch に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:72	add() の引数 text に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:72	add() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:75	epoch_of() の引数 rec に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:75	epoch_of() の戻り値に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:188	trend_label() の引数 r に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:188	trend_label() の引数 p に注釈なし
+missing_type_hint	self/tools/self_diagnosis_report.py:188	trend_label() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:13	_load_stdlib_ast() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:25	scan_file() の引数 path に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:25	scan_file() の引数 rel に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:25	scan_file() の引数 findings に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:25	scan_file() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:49	_missing_params() の引数 func_node に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:49	_missing_params() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:67	collect_py_files() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:77	write_report() の引数 findings に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:77	write_report() の引数 scanned に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:77	write_report() の引数 total_missing に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:77	write_report() の引数 parse_errors に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:77	write_report() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_missing_scan.py:91	main() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:19	literal_type() の引数 node に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:19	literal_type() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:50	annotation_type() の引数 node に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:50	annotation_type() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:73	is_mismatch() の引数 annotated に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:73	is_mismatch() の引数 inferred に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:73	is_mismatch() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:82	make_finding() の引数 rel に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:82	make_finding() の引数 line に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:82	make_finding() の引数 error_type に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:82	make_finding() の引数 message に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:82	make_finding() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:86	assignment_target_name() の引数 node に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:86	assignment_target_name() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:92	check_annotated_assignment() の引数 node に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:92	check_annotated_assignment() の引数 rel に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:92	check_annotated_assignment() の引数 findings に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:92	check_annotated_assignment() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:103	iter_direct_returns() の引数 func_node に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:103	iter_direct_returns() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:115	check_parameter() の引数 arg に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:115	check_parameter() の引数 default に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:115	check_parameter() の引数 func_node に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:115	check_parameter() の引数 rel に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:115	check_parameter() の引数 findings に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:115	check_parameter() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:129	check_function() の引数 func_node に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:129	check_function() の引数 rel に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:129	check_function() の引数 findings に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:129	check_function() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:152	scan_file() の引数 path に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:152	scan_file() の引数 rel に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:152	scan_file() の引数 findings に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:152	scan_file() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:173	load_existing() の引数 path に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:173	load_existing() の戻り値に注釈なし
+missing_type_hint	self/tools/type_hint_scan.py:184	main() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:53	load_single_schema_allowed() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:73	validate_single() の引数 v に注釈なし
+missing_type_hint	self/validate_result.py:73	validate_single() の引数 data に注釈なし
+missing_type_hint	self/validate_result.py:73	validate_single() の引数 path に注釈なし
+missing_type_hint	self/validate_result.py:73	validate_single() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:156	validate_multi() の引数 v に注釈なし
+missing_type_hint	self/validate_result.py:156	validate_multi() の引数 data に注釈なし
+missing_type_hint	self/validate_result.py:156	validate_multi() の引数 path に注釈なし
+missing_type_hint	self/validate_result.py:156	validate_multi() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:297	detect_format() の引数 data に注釈なし
+missing_type_hint	self/validate_result.py:297	detect_format() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:305	find_default_target() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:312	main() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:22	__init__() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:25	err() の引数 msg に注釈なし
+missing_type_hint	self/validate_result.py:25	err() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:28	is_num() の引数 v に注釈なし
+missing_type_hint	self/validate_result.py:28	is_num() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:31	is_int() の引数 v に注釈なし
+missing_type_hint	self/validate_result.py:31	is_int() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:34	is_iso() の引数 s に注釈なし
+missing_type_hint	self/validate_result.py:34	is_iso() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:37	req() の引数 obj に注釈なし
+missing_type_hint	self/validate_result.py:37	req() の引数 keys に注釈なし
+missing_type_hint	self/validate_result.py:37	req() の引数 path に注釈なし
+missing_type_hint	self/validate_result.py:37	req() の戻り値に注釈なし
+missing_type_hint	self/validate_result.py:46	no_extra() の引数 obj に注釈なし
+missing_type_hint	self/validate_result.py:46	no_extra() の引数 allowed に注釈なし
+missing_type_hint	self/validate_result.py:46	no_extra() の引数 path に注釈なし
+missing_type_hint	self/validate_result.py:46	no_extra() の戻り値に注釈なし

@@ -1,0 +1,151 @@
+{
+  "$schema_note": "失敗記録の分類用テンプレート。MIDRUN_CHECK_FAIL などの失敗を詳細分析できるよう、カテゴリ定義と1件分の記録メタデータを含む。",
+  "version": "1.0",
+  "last_updated": "2027-01-01",
+
+  "record_template": {
+    "_comment": "失敗1件ごとの記録。新規失敗記録はこの形式で logging/ に追記する。",
+    "id": "F-YYYYMMDD-NNN",
+    "timestamp": "ISO 8601 例: 2027-01-01T10:00:00Z",
+    "task_id": "対象タスクID 例: T-001",
+    "phase": "フェーズ番号（未設定なら null）",
+    "failure_type": "top_level_failure_type",
+    "category_id": "categories[].id のいずれか。未分類なら 'UNKNOWN'",
+    "sub_category_id": "categories[].sub_categories[].id（無ければ null）",
+    "message": "エラーの生メッセージ（原文のまま）",
+    "details": {
+      "command": "失敗したコマンド（無ければ null）",
+      "exit_code": "整数（不明なら null）",
+      "expected": "検証の期待値（無ければ null）",
+      "actual": "実際の出力（無ければ null）",
+      "file": "関連ファイルパス（無ければ null）",
+      "line": "関連行番号（無ければ null）",
+      "exception_class": "例外クラス名（無ければ null）",
+      "timeout_seconds": "タイムアウト設定値（該当なしなら null）",
+      "attempts": "試行回数（整数）",
+      "raw_snippet": "切り出した原文スニペット"
+    },
+    "classification": {
+      "method": "rule | regex | manual | llm",
+      "rule_id": "適用したルールのID（self/failure_patterns.py 等）",
+      "confidence": 0.0,
+      "multiple_matches": ["該当した全カテゴリID（優先順位は classification_priority 参照）"]
+    },
+    "context": {
+      "workspace": "対象ワークスペース",
+      "branch": "git ブランチ（無ければ null）",
+      "model": "使用モデルID",
+      "tokens_used": "消費トークン数（不明なら null）",
+      "hard_cap_reached": "OUTPUT_LOOP で hard-cap(24000) に到達した場合 true"
+    },
+    "resolution": {
+      "status": "unresolved | resolved | abandoned",
+      "fix_summary": "修正内容の要約（未解決なら null）",
+      "prevention_rule": "再発防止ルール（保存済みなら、無ければ null）",
+      "resolved_at": "解決日時（未解決なら null）"
+    }
+  },
+
+  "top_level_failure_types": [
+    {"id": "MIDRUN_CHECK_FAIL", "description": "作業中の自己点検（midrun check）が不合格になった失敗"},
+    {"id": "VERIFICATION_FAILED", "description": "タスク完了条件の検証（ファイル存在/内容/コマンド出力）が不合格"},
+    {"id": "EXCEPTION", "description": "実行時例外（ZeroDivisionError, FileNotFoundError 等）"},
+    {"id": "API_ERROR", "description": "LLM/ネットワーク起因のエラー（HTTP 429, 500, 接続リセット等）"},
+    {"id": "OUTPUT_LOOP", "description": "回答の繰り返しによる打ち切り（output_loop_aborted）"},
+    {"id": "TASK_FAILED", "description": "タスク自体の達成失敗（完了条件を満たせず中断）"}
+  ],
+
+  "categories": [
+    {
+      "id": "MIDRUN_CHECK_FAIL",
+      "name": "自己点検失敗",
+      "failure_type": "MIDRUN_CHECK_FAIL",
+      "analyzer": "self/midrun_check_analyzer.py",
+      "sub_categories": [
+        {"id": "var_assert", "name": "変数assert誤り", "pattern": "assert.*!=|assert.*==", "note": "期待値と実測値の不一致"},
+        {"id": "import_missing", "name": "import欠落", "pattern": "ModuleNotFoundError|ImportError", "note": "インポート漏れ"},
+        {"id": "boundary_off_by_one", "name": "境界off-by-one", "pattern": "index out of range|[-1]\\]|len\\(\\)\\s*[-+]\\s*1", "note": "境界条件の誤り"},
+        {"id": "other", "name": "その他", "pattern": null, "note": "上記に該当しない場合の吸収カテゴリ"}
+      ]
+    },
+    {
+      "id": "VERIFICATION_FAILED",
+      "name": "検証失敗",
+      "failure_type": "VERIFICATION_FAILED",
+      "sub_categories": [
+        {"id": "file_exists", "name": "ファイル不存在", "check": "file_exists"},
+        {"id": "file_contains", "name": "内容不一致", "check": "file_contains"},
+        {"id": "command_output", "name": "コマンド出力不一致", "check": "command_output"},
+        {"id": "command_failed", "name": "コマンド実行失敗", "check": "exit_code != 0"},
+        {"id": "timeout", "name": "タイムアウト", "check": "timeout"}
+      ]
+    },
+    {
+      "id": "EXCEPTION",
+      "name": "実行時例外",
+      "failure_type": "EXCEPTION",
+      "sub_categories": [
+        {"id": "zero_division", "name": "ゼロ除算", "exception_class": "ZeroDivisionError"},
+        {"id": "file_not_found", "name": "ファイル不在", "exception_class": "FileNotFoundError"},
+        {"id": "key_error", "name": "キー欠落", "exception_class": "KeyError"},
+        {"id": "type_error", "name": "型エラー", "exception_class": "TypeError"},
+        {"id": "other", "name": "その他", "exception_class": null}
+      ]
+    },
+    {
+      "id": "API_ERROR",
+      "name": "API/通信エラー",
+      "failure_type": "API_ERROR",
+      "sub_categories": [
+        {"id": "rate_limit", "name": "レート制限", "status_code": 429},
+        {"id": "server_error", "name": "サーバーエラー", "status_code": 500},
+        {"id": "connection_reset", "name": "接続リセット", "status_code": null},
+        {"id": "other", "name": "その他", "status_code": null}
+      ]
+    },
+    {
+      "id": "OUTPUT_LOOP",
+      "name": "出力ループ打ち切り",
+      "failure_type": "OUTPUT_LOOP",
+      "analyzer": "output_loop_hardcap.py",
+      "sub_categories": [
+        {"id": "hardcap_pre", "name": "hard-cap直前（境界24000手前）", "boundary": "tokens < 24000"},
+        {"id": "hardcap_at", "name": "hard-cap到達（境界24000）", "boundary": "tokens == 24000"},
+        {"id": "hardcap_over", "name": "hard-cap超過（境界24000超）", "boundary": "tokens > 24000"}
+      ]
+    },
+    {
+      "id": "TASK_FAILED",
+      "name": "タスク達成失敗",
+      "failure_type": "TASK_FAILED",
+      "sub_categories": [
+        {"id": "verification_spec_missing", "name": "検証仕様なし", "note": "verificationMethod の checks 欠落"},
+        {"id": "repeated_command", "name": "同じコマンドの繰り返し"},
+        {"id": "env_missing", "name": "実行環境不足（コマンド/ツール不在）"},
+        {"id": "other", "name": "その他"}
+      ]
+    },
+    {
+      "id": "UNKNOWN",
+      "name": "未分類",
+      "failure_type": null,
+      "sub_categories": [],
+      "note": "分類パターン未該当時の吸収カテゴリ。蓄積したら新カテゴリの追加を検討する。"
+    }
+  ],
+
+  "classification_priority": [
+    "import_欠落",
+    "境界off-by-one",
+    "変数assert誤り",
+    "その他"
+  ],
+  "classification_priority_note": "1エントリが複数パターンに該当する場合、上位から採用する（既存の classify() と同じ優先順位）。",
+
+  "usage": [
+    "新規失敗記録は record_template の形で logs/ に JSONL 追記する",
+    "failure_type は top_level_failure_types のいずれか、category_id は categories[].id を使う",
+    "カテゴリ追加前に失敗ログの生テキストを grep で確認し、パターンを合わせる（self/failure_patterns.py との書式不一致で未分類が増える）",
+    "未分類(UNKNOWN)が増えたら self/failure_patterns.py の分類パターンをログ実書式に合わせて更新する"
+  ]
+}

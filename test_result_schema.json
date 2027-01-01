@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/test_result_schema.json",
+  "title": "TestRunResult",
+  "description": "自動テスト実行結果の標準フォーマット。1回のテスト実行の成功/失敗/エラー内容を後で解析しやすい形で保存する。",
+  "type": "object",
+  "required": ["schema_version", "run_id", "tool", "status", "started_at", "finished_at", "duration_ms", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "スキーマ自身のバージョン（例: \"1.0\"）",
+      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "1回の実行を一意に識別するID（例: UUID やタイムスタンプ付きID）",
+      "minLength": 1
+    },
+    "tool": {
+      "type": "string",
+      "description": "実行したツール・ランナー名（例: \"unittest\", \"pytest\", \"test_runner_stub.py\"）",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["passed", "failed", "error", "timeout", "skipped"],
+      "description": "全体ステータス。passed=全テスト成功, failed=テスト失敗, error=実行系エラー(タイムアウト以外), timeout=タイムアウト, skipped=スキップ"
+    },
+    "exit_code": {
+      "type": ["integer", "null"],
+      "description": "プロセスの終了コード。不明なら null"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "実行開始日時 (ISO 8601)"
+    },
+    "finished_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "実行終了日時 (ISO 8601)。timeout/未完了なら null"
+    },
+    "duration_ms": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "実行時間 (ミリ秒)"
+    },
+    "command": {
+      "type": ["string", "null"],
+      "description": "実行したコマンド行（原文）"
+    },
+    "cwd": {
+      "type": ["string", "null"],
+      "description": "実行時の作業ディレクトリ"
+    },
+    "summary": {
+      "type": "object",
+      "description": "集計サマリ",
+      "required": ["total", "passed", "failed", "errors", "skipped"],
+      "additionalProperties": false,
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "passed": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "errors": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0}
+      }
+    },
+    "tests": {
+      "type": "array",
+      "description": "個別テストケースの結果（任意でもよいが、詳細レポートには入れること）",
+      "items": {
+        "type": "object",
+        "required": ["name", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "description": "テストケース名（例: class.test_method）"},
+          "status": {"type": "string", "enum": ["passed", "failed", "error", "skipped"]},
+          "duration_ms": {"type": ["number", "null"], "minimum": 0},
+          "message": {"type": ["string", "null"], "description": "失敗/エラーの短いメッセージ"},
+          "traceback": {"type": ["string", "null"], "description": "トレースバック原文（無ければ null。長大な場合は先頭のみ残す）"}
+        }
+      }
+    },
+    "error": {
+      "type": ["object", "null"],
+      "description": "実行系エラー（起動失敗・タイムアウト・プロセス異常終了）情報",
+      "required": ["type", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"type": "string", "description": "例外/エラー種別（例: \"TimeoutExpired\", \"FileNotFoundError\", \"ExitNonZero\"）"},
+        "message": {"type": "string", "minLength": 1},
+        "exception_class": {"type": ["string", "null"]},
+        "raw_snippet": {"type": ["string", "null"], "description": "原文スニペット（切り出した部分）"}
+      }
+    },
+    "stdout_tail": {"type": ["string", "null"], "description": "標準出力の末尾（ログ解析用。長すぎる場合は末尾のみ）"},
+    "stderr_tail": {"type": ["string", "null"], "description": "標準エラーの末尾（ログ解析用。長すぎる場合は末尾のみ）"}
+  },
+  "examples": [
+    {
+      "schema_version": "1.0",
+      "run_id": "2027-01-01T23:05:00Z-abc123",
+      "tool": "unittest",
+      "status": "failed",
+      "exit_code": 1,
+      "started_at": "2027-01-01T23:04:00+09:00",
+      "finished_at": "2027-01-01T23:04:03+09:00",
+      "duration_ms": 3100,
+      "command": "python3 -m unittest tests.test_sample",
+      "cwd": ".",
+      "summary": {"total": 3, "passed": 1, "failed": 1, "errors": 1, "skipped": 0},
+      "tests": [
+        {"name": "test_sample.TestSample.test_ok", "status": "passed", "duration_ms": 20},
+        {"name": "test_sample.TestSample.test_fail", "status": "failed", "duration_ms": 30, "message": "AssertionError: x != y"},
+        {"name": "test_sample.TestSample.test_err", "status": "error", "duration_ms": 10, "message": "ZeroDivisionError"}
+      ],
+      "error": null,
+      "stdout_tail": "...",
+      "stderr_tail": "..."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+2027-01-01 10:00:01 INFO  app start version=1.4.2 pid=1234
+2027-01-01 10:00:02 DEBUG config loaded path=/data/config.json
+2027-01-01 10:00:03 WARN  cache miss key=user_profile
+2027-01-01 10:00:05 ERROR [E1001] network timeout url=https://api.example.com/users retry=1
+2027-01-01 10:00:06 INFO  retry scheduled
+2027-01-01 10:00:08 ERROR [E1001] network timeout url=https://api.example.com/users retry=2
+2027-01-01 10:00:10 WARN  slow query ms=1520 table=orders
+2027-01-01 10:00:12 ERROR [E2003] json decode failed field=payload payload_size=4096
+2027-01-01 10:00:15 INFO  request completed status=200 path=/health
+2027-01-01 10:00:17 ERROR [E1001] network timeout url=https://api.example.com/orders retry=1
+2027-01-01 10:00:20 ERROR [E3007] disk full path=/data/cache free_mb=0
+2027-01-01 10:00:22 WARN  retry limit near job=sync_user attempt=4
+2027-01-01 10:00:25 ERROR [E2003] json decode failed field=metadata payload_size=1024
+2027-01-01 10:00:28 INFO  user login uid=8891 method=token
+2027-01-01 10:00:30 ERROR [E1001] network timeout url=https://api.example.com/orders retry=3
+2027-01-01 10:00:33 ERROR [E4000] unknown exception type=NullPointerException detail=null
+2027-01-01 10:00:35 INFO  metrics flushed count=120
+2027-01-01 10:00:38 WARN  memory pressure heap_mb=512 limit_mb=512
+2027-01-01 10:00:40 ERROR [E2003] json decode failed field=payload payload_size=8192
+2027-01-01 10:00:42 ERROR [E1001] network timeout url=https://api.example.com/health retry=1
+2027-01-01 10:00:45 INFO  gc pause ms=12
+2027-01-01 10:00:48 ERROR [E3007] disk full path=/data/logs free_mb=0
+2027-01-01 10:00:50 WARN  clock skew detected ms=250
+2027-01-01 10:00:52 ERROR [E4000] unknown exception type=IllegalStateException detail=state=RUNNING
+2027-01-01 10:00:55 INFO  shutdown initiated

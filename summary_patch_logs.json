@@ -1,0 +1,34 @@
+{
+  "generated_by": "collect_patch_logs.py",
+  "workspace": "/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi",
+  "files_scanned": 3,
+  "files_read": 3,
+  "files_skipped": 0,
+  "skipped": [],
+  "total": 5,
+  "by_status": {
+    "success": 3,
+    "started": 1,
+    "failed": 1
+  },
+  "top_errors": [
+    {
+      "error": "import-style-check",
+      "count": 1
+    }
+  ],
+  "per_file": {
+    "self/logs/self_patch_calls.json": {
+      "records": 1,
+      "skipped": false
+    },
+    "self/logs/self_repair_log.jsonl": {
+      "records": 3,
+      "skipped": false
+    },
+    "self/patch/propose_calls.jsonl": {
+      "records": 1,
+      "skipped": false
+    }
+  }
+}

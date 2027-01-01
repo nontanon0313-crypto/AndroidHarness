@@ -1,11 +1,74 @@
 """Python ソースを AST で読み、取り込み関係と名前の使われ方からファイル間の依存図を作り、修正したファイルの影響先と該当行を出す解析ツール。"""
+# 読み込み方の注意: workspace 直下に同名の ast.py があると作業場所の一番上から実行した際に
+# 標準 ast の代わりにそれを読み込み失敗する。そのため _load_ast_module() で真正の標準 ast を取り出す。
 import argparse
-import ast
 import json
 import os
 import sys
 import tempfile
 from collections import defaultdict
+
+# ---------- 標準 ast の堅い読み込み: 真正の ast に必ずある名前（3.8 以降共通、ツール使用分も含む） ----------
+_AST_REQUIRED_NAMES = (
+    "parse", "walk", "dump", "iter_child_nodes", "NodeVisitor", "Module",
+    "FunctionDef", "AsyncFunctionDef", "ClassDef", "Import", "ImportFrom",
+    "Name", "Load", "arg", "Constant", "Assign", "AnnAssign", "Expr")
+
+
+def _is_stdlib_ast(mod):
+    """真正の標準 ast モジュールか（名前が揃っているかで判定）。"""
+    return mod is not None and all(hasattr(mod, n) for n in _AST_REQUIRED_NAMES)
+
+
+def _load_ast_module():
+    """作業場所直下の ast.py などに遮断されず、真正の標準 ast を返す。"""
+    import glob
+    import importlib.util as _ilu
+
+    # 1) 素の import を試し、真正でなければ無視して候補探索へ進む
+    try:
+        import ast as candidate
+        if _is_stdlib_ast(candidate):
+            return candidate
+    except Exception:
+        pass  # shim が壊れている等: 例外は無視して候補から読み直す
+
+    # 2) 候補パスを集める（sysconfig / os の居場所 / ハーネス既知の Termux 系標準ライブラリ / sys.path 各エントリ）
+    candidates = []
+    try:
+        import sysconfig
+        candidates.append(os.path.join(sysconfig.get_paths()["stdlib"], "ast.py"))
+    except Exception:
+        pass
+    if getattr(os, "__file__", None):
+        candidates.append(os.path.join(os.path.dirname(os.__file__), "ast.py"))
+    for pat in ("/data/user/0/com.androidharness.*/files/linux/lib/python3*/ast.py",
+                "/data/data/com.androidharness.*/files/linux/lib/python3*/ast.py"):
+        candidates.extend(sorted(glob.glob(pat)))
+    for entry in sys.path:
+        if entry:
+            candidates.append(os.path.join(entry, "ast.py"))
+
+    seen = set()
+    for path in candidates:
+        if path in seen or not os.path.isfile(path):
+            continue
+        seen.add(path)
+        try:
+            spec = _ilu.spec_from_file_location("_stdlib_ast_real", path)
+            if spec is None or spec.loader is None:
+                continue
+            mod = _ilu.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        except Exception:
+            continue
+        if _is_stdlib_ast(mod):
+            sys.modules["ast"] = mod
+            return mod
+    raise ImportError("真正の標準 ast が見つかりません。確認済: " + ", ".join(sorted(seen) or ["(候補なし)"]))
+
+
+ast = _load_ast_module()
 
 SKIP_DIRS = {".git", "__pycache__", ".harness-scratch", "node_modules", ".sandbox-work", "snapshots"}
 

@@ -1,0 +1,80 @@
+{
+  "name": "試作世界A",
+  "locations": [
+    {
+      "id": "loc_town",
+      "name": "中央都市",
+      "parent_id": null,
+      "description": "世界の最初の階層-location",
+      "children": [
+        {
+          "id": "loc_market",
+          "name": "市場",
+          "parent_id": "loc_town",
+          "description": "にぎわう商業地区",
+          "children": [
+            {
+              "id": "loc_tavern",
+              "name": "酒場",
+              "parent_id": "loc_market",
+              "description": "情報交換の場",
+              "children": [],
+              "entities": [
+                {
+                  "id": "ent_map",
+                  "name": "古い地図",
+                  "kind": "object",
+                  "location_id": "loc_tavern",
+                  "tags": [
+                    "quest"
+                  ]
+                }
+              ]
+            }
+          ],
+          "entities": [
+            {
+              "id": "ent_merchant",
+              "name": "行商人",
+              "kind": "person",
+              "location_id": "loc_market",
+              "tags": [
+                "shop"
+              ]
+            }
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "ent_mayor",
+          "name": "町長",
+          "kind": "person",
+          "location_id": "loc_town",
+          "tags": [
+            "leader",
+            "npc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loc_forest",
+      "name": "東の森",
+      "parent_id": null,
+      "description": "危険な woodland 地帯",
+      "children": [],
+      "entities": [
+        {
+          "id": "ent_wolf",
+          "name": "狼",
+          "kind": "animal",
+          "location_id": "loc_forest",
+          "tags": [
+            "hostile"
+          ]
+        }
+      ]
+    }
+  ]
+}

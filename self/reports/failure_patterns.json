@@ -1,0 +1,199 @@
+{
+  "generated_at": "2027-01-02",
+  "total_records": 21,
+  "counts_by_failure_type": {
+    "VERIFICATION_FAILED": 4,
+    "EXCEPTION": 4,
+    "API_ERROR": 4,
+    "TASK_FAILED": 4,
+    "TIMEOUT": 1,
+    "IO_ERROR": 1,
+    "PARSE_ERROR": 1,
+    "UNKNOWN": 1,
+    "OLD_TYPE": 1
+  },
+  "counts_by_sub_category": {
+    "VERIFICATION_FAILED/command_output": 2,
+    "VERIFICATION_FAILED/file_exists": 1,
+    "VERIFICATION_FAILED/timeout": 1,
+    "EXCEPTION/zero_division": 2,
+    "EXCEPTION/file_not_found": 1,
+    "EXCEPTION/key_error": 1,
+    "API_ERROR/rate_limit": 2,
+    "API_ERROR/server_error": 1,
+    "API_ERROR/connection_error": 1,
+    "TASK_FAILED/condition_unmet": 2,
+    "TASK_FAILED/no_verification_spec": 1,
+    "TASK_FAILED/output_loop": 1
+  },
+  "records": [
+    {
+      "task_id": "T-001",
+      "timestamp": "2027-01-01T10:00:00Z",
+      "failure_type": "VERIFICATION_FAILED",
+      "sub_category": "command_output",
+      "message": "検証失敗: コマンドの出力に 'OK' が含まれません",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-002",
+      "timestamp": "2027-01-01T10:05:00Z",
+      "failure_type": "VERIFICATION_FAILED",
+      "sub_category": "file_exists",
+      "message": "検証失敗: ファイル sample.txt が存在しません",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-003",
+      "timestamp": "2027-01-01T10:10:00Z",
+      "failure_type": "VERIFICATION_FAILED",
+      "sub_category": "timeout",
+      "message": "検証失敗: コマンドの実行がタイムアウトしました",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-004",
+      "timestamp": "2027-01-01T11:00:00Z",
+      "failure_type": "EXCEPTION",
+      "sub_category": "zero_division",
+      "message": "ZeroDivisionError: division by zero",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-005",
+      "timestamp": "2027-01-01T11:05:00Z",
+      "failure_type": "EXCEPTION",
+      "sub_category": "file_not_found",
+      "message": "FileNotFoundError: missing config.json",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-006",
+      "timestamp": "2027-01-01T11:10:00Z",
+      "failure_type": "EXCEPTION",
+      "sub_category": "key_error",
+      "message": "KeyError: 'memory_used'",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-007",
+      "timestamp": "2027-01-01T12:00:00Z",
+      "failure_type": "API_ERROR",
+      "sub_category": "rate_limit",
+      "message": "HTTP 429: rate limit exceeded",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-008",
+      "timestamp": "2027-01-01T12:05:00Z",
+      "failure_type": "API_ERROR",
+      "sub_category": "server_error",
+      "message": "HTTP 500: upstream internal server error",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-009",
+      "timestamp": "2027-01-01T12:10:00Z",
+      "failure_type": "API_ERROR",
+      "sub_category": "connection_error",
+      "message": "Connection reset after 30s",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-010",
+      "timestamp": "2027-01-01T13:00:00Z",
+      "failure_type": "TASK_FAILED",
+      "sub_category": "condition_unmet",
+      "message": "タスク完了条件を満たせません: sample.txt の作成に失敗",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-011",
+      "timestamp": "2027-01-01T13:05:00Z",
+      "failure_type": "TASK_FAILED",
+      "sub_category": "no_verification_spec",
+      "message": "タスク完了条件を満たせません: 検証仕様なし",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": "T-012",
+      "timestamp": "2027-01-01T13:10:00Z",
+      "failure_type": "TASK_FAILED",
+      "sub_category": "output_loop",
+      "message": "返答の繰り返しで打ち切り: output_loop_aborted",
+      "source": "sample_failure_logs.jsonl"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2027-01-01T10:00:00Z",
+      "failure_type": "VERIFICATION_FAILED",
+      "sub_category": "command_output",
+      "message": "検証失敗: コマンドの出力に 'OK' が含まれません",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2027-01-01T11:00:00Z",
+      "failure_type": "EXCEPTION",
+      "sub_category": "zero_division",
+      "message": "ZeroDivisionError: division by zero",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2027-01-01T12:00:00Z",
+      "failure_type": "API_ERROR",
+      "sub_category": "rate_limit",
+      "message": "HTTP 429: rate limit exceeded",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2027-01-01T13:00:00Z",
+      "failure_type": "TASK_FAILED",
+      "sub_category": "condition_unmet",
+      "message": "タスク完了条件を満たせません: sample.txt の作成に失敗",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2027-01-01T11:08:50Z",
+      "failure_type": "TIMEOUT",
+      "sub_category": null,
+      "message": "connection reset after 30s",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2027-01-01T09:38:50Z",
+      "failure_type": "IO_ERROR",
+      "sub_category": null,
+      "message": "disk read failed",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2027-01-01T06:38:50Z",
+      "failure_type": "PARSE_ERROR",
+      "sub_category": null,
+      "message": "bad json payload",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": null,
+      "failure_type": "UNKNOWN",
+      "sub_category": null,
+      "message": "garbage line without timestamp",
+      "source": "self_diagnosis.samples"
+    },
+    {
+      "task_id": null,
+      "timestamp": "2020-01-01T00:00:00Z",
+      "failure_type": "OLD_TYPE",
+      "sub_category": null,
+      "message": "ancient entry",
+      "source": "self_diagnosis.samples"
+    }
+  ]
+}

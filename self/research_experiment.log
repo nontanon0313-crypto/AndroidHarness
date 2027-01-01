@@ -1,0 +1,57 @@
+# RESEARCH業務 検索クエリ改善実験レポート
+生成日時: 2027-01-01T16:41:19.052312+00:00
+seed=20270102, タスク=80件(知識なし/あり 各40), 文書=300件
+
+## 校正（baseline で実測 anchors を再現）
+  no_knowledge: 再現合格率=0.529 (anchor=0.53, k=6.9, 残差誤差=0.001)
+  with_knowledge: 再現合格率=0.434 (anchor=0.44, k=4.1, 残差誤差=0.006)
+
+## 結果（推定初回合格率）
+variant    condition                  知識なし     知識あり       平均
+baseline   cutoff=0.30, top_k=5      52.9%    43.4%    48.2% <-現行
+baseline   cutoff=0.45, top_k=5      52.6%    41.3%    47.0%
+baseline   cutoff=0.45, top_k=8      46.1%    37.3%    41.7%
+baseline   cutoff=0.55, top_k=8      36.7%    28.2%    32.4%
+baseline   cutoff=0.55, top_k=3      49.2%    35.7%    42.5%
+decompose  cutoff=0.30, top_k=5      79.6%    64.6%    72.1%
+decompose  cutoff=0.45, top_k=5      79.6%    64.6%    72.1%
+decompose  cutoff=0.45, top_k=8      75.4%    61.0%    68.2%
+decompose  cutoff=0.55, top_k=8      75.4%    60.9%    68.2%
+decompose  cutoff=0.55, top_k=3      83.5%    68.2%    75.9%
+keywords   cutoff=0.30, top_k=5      93.0%    77.9%    85.5%
+keywords   cutoff=0.45, top_k=5      93.0%    77.9%    85.5%
+keywords   cutoff=0.45, top_k=8      91.7%    75.8%    83.7%
+keywords   cutoff=0.55, top_k=8      91.7%    75.8%    83.7%
+keywords   cutoff=0.55, top_k=3      94.2%    80.1%    87.2%
+expand     cutoff=0.30, top_k=5      88.4%    73.0%    80.7%
+expand     cutoff=0.45, top_k=5      88.4%    73.0%    80.7%
+expand     cutoff=0.45, top_k=8      86.0%    70.2%    78.1%
+expand     cutoff=0.55, top_k=8      86.0%    70.2%    78.1%
+expand     cutoff=0.55, top_k=3      90.6%    75.8%    83.2%
+
+## 知識あり経路 改善幅ランキング（現行 baseline 基準）
+  keywords   cutoff=0.55, top_k=3   +36.7%
+  keywords   cutoff=0.30, top_k=5   +34.5%
+  keywords   cutoff=0.45, top_k=5   +34.5%
+  keywords   cutoff=0.45, top_k=8   +32.4%
+  keywords   cutoff=0.55, top_k=8   +32.4%
+  expand     cutoff=0.55, top_k=3   +32.4%
+  expand     cutoff=0.30, top_k=5   +29.5%
+  expand     cutoff=0.45, top_k=5   +29.5%
+
+## 推奨
+- 最良の組合せ: variant=keywords, cutoff=0.55, top_k=3
+- 知識あり推定合格率 43.4% -> 80.1% (+36.7%)
+- 知識なし推定合格率 52.9% -> 94.2% (+41.3%)
+- 実務への反映案:
+  1. クエリ生成プロンプトに『専門キーワードへの変換』段を挿入（keywords案）。
+  2. 検索閾値は本次実験の最良値（cutoff=0.55, top_k=3）へ変更し、A/B 検証する。
+     ※ top_k 拡大はノイズ混入を増やすため、3〜5 を超えない。
+  3. 知識あり経路では前提知識による過剰一般化を防ぐため、
+     『ユーザーの既存知識をクエリに反映するな（評価対象は文書側である）』
+     旨を指示文に追加する。
+
+## 注意（限界）
+- 本結果は疑似データに基づく校正付きシミュレーションであり、実合格率の保証ではない。
+- 校正は baseline 2点（anchors）にのみ一致しており、外挿は不定。
+- 実データ（RESEARCH業務の実行ログ）が揃い次第、同じ比較表を実測値で差し替えること。

@@ -1,0 +1,42 @@
+{
+  "self_test": {
+    "exit": 0,
+    "stdout_sha": "765d6fe17d764ac0",
+    "stderr_sha": "e3b0c44298fc1c14",
+    "contains_scan_ok": true,
+    "stdout_lines": [
+      "修正ファイル: pkg/core.py",
+      "影響を受けるファイル: 2 件",
+      "  main.py",
+      "    行 1: from-import pkg.core.CONSTANT",
+      "    行 1: name 'CONSTANT'",
+      "    行 2: from-import pkg.util",
+      "    行 5: name 'CONSTANT'",
+      "  pkg/util.py",
+      "    行 1: from-import pkg.core.helper",
+      "    行 1: name 'helper'",
+      "    行 4: name 'helper'",
+      "自己テスト: 4 ファイル・依存 3 種（import/from-import/名前使用）・逆方向 None を確認",
+      "SCAN_OK"
+    ]
+  },
+  "fixture_report": {
+    "exit": 0,
+    "stdout_sha": "55511e9aefcf5ecf",
+    "stderr_sha": "e3b0c44298fc1c14",
+    "stdout_lines": [
+      "修正ファイル: pkg/core.py",
+      "影響を受けるファイル: 2 件",
+      "  main.py",
+      "    行 1: from-import pkg.core.CONSTANT",
+      "    行 1: name 'CONSTANT'",
+      "    行 2: from-import pkg.util",
+      "    行 5: name 'CONSTANT'",
+      "  pkg/util.py",
+      "    行 1: from-import pkg.core.helper",
+      "    行 1: name 'helper'",
+      "    行 4: name 'helper'"
+    ]
+  },
+  "recorded_at_utc": "2027-01-02 (JST)"
+}

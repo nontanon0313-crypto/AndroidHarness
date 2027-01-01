@@ -1,0 +1,31 @@
+# 中断理由サマリー（直近6時間 / 中断 6h）
+
+生成時刻: 2027-01-01 21:46:35 JST
+対象期間: 2027-01-01 15:46:35 〜 2027-01-01 21:46:35 JST
+
+中断件数: 11 件（理由 6 種類）
+
+理由別件数:
+  - タイムアウト: 3 件
+  - 検証失敗中断: 3 件
+  - IOエラー: 2 件
+  - その他中断/失敗: 1 件
+  - 出力ループ中断: 1 件
+  - トークン制限中断: 1 件
+
+時系列（新しい順）:
+  - 01-01 21:28 self/logs/verification_failures.jsonl（検証失敗中断）
+  - 01-01 21:27 self/logs/verification_failures.jsonl（検証失敗中断）
+  - 01-01 20:41 .harness-scratch/test_interrupt.jsonl（出力ループ中断）
+  - 01-01 20:41 .harness-scratch/test_interrupt.jsonl（トークン制限中断）
+  - 01-01 20:41 .harness-scratch/test_interrupt.jsonl（検証失敗中断）
+  - 01-01 20:08 failure_log.txt（タイムアウト）
+  - 01-01 19:59 self/logs/self_repair_log.jsonl（その他中断/失敗）
+  - 01-01 19:26 failure_log.txt（タイムアウト）
+  - 01-01 18:38 failure_log.txt（IOエラー）
+  - 01-01 18:08 failure_log.txt（IOエラー）
+  - 01-01 17:08 failure_log.txt（タイムアウト）
+
+改善の推奨:
+  → 最多理由「タイムアウト」（3 件）の再発防止策を先に検討する。
+

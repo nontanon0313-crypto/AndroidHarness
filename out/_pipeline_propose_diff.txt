@@ -1,0 +1,12 @@
+diff --git a/self/ast.py b/self/ast.py
+--- a/self/ast.py
++++ b/self/ast.py
+@@ -22,7 +22,7 @@
+     _builtins.parse_ok = "parse_ok"
+ 
+ 
+-def _load_stdlib_ast():
++def _load_stdlib_ast() -> str:
+     """標準ライブラリの ast モジュールを真正の本体として読み込む。"""
+     import sysconfig
+ 

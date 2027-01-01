@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "schema": "verification-failure-log/v1",
+  "description": "検証失敗の記録。各エントリは file/line/stdout/stderr を含む。",
+  "entries": [
+    {
+      "id": "VF-52404",
+      "timestamp": "2027-01-01T17:37:32+0000",
+      "command": "python3 .harness-scratch/example_fail.py",
+      "exit_code": 1,
+      "status": "FAILED",
+      "file": ".harness-scratch/example_fail.py",
+      "line": 3,
+      "exception_class": "SyntaxError",
+      "message": "invalid syntax",
+      "stdout": "",
+      "stderr": "  File \"/data/data/com.androidharness.executor/files/workspace/tasks/goal-rsi/.harness-scratch/example_fail.py\", line 3\n    return x +\n              ^\nSyntaxError: invalid syntax\n",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "duration_seconds": 0.375
+    },
+    {
+      "id": "VF-53259",
+      "timestamp": "2027-01-01T17:37:33+0000",
+      "command": "python3 -c \"import definitely_not_a_real_module_xyz\"",
+      "exit_code": 1,
+      "status": "FAILED",
+      "file": "<string>",
+      "line": 1,
+      "exception_class": "ModuleNotFoundError",
+      "message": "No module named 'definitely_not_a_real_module_xyz'",
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import definitely_not_a_real_module_xyz\nModuleNotFoundError: No module named 'definitely_not_a_real_module_xyz'\n",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "duration_seconds": 0.422
+    }
+  ],
+  "total_failures": 2,
+  "last_updated": "2027-01-01T17:37:33+0000"
+}

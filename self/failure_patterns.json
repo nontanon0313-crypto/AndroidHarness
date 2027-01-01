@@ -1,0 +1,20 @@
+[
+  {
+    "file": "self/sample_typed.py",
+    "line": 11,
+    "error_type": "return_mismatch",
+    "message": "戻り値注釈の不一致: greet() は int と注釈されているが str リテラルを返している"
+  },
+  {
+    "file": "self/sample_typed.py",
+    "line": 14,
+    "error_type": "annotation_mismatch",
+    "message": "注釈付き代入の不一致: count: 注釈は int だがリテラルは str"
+  },
+  {
+    "file": "self/sample_typed.py",
+    "line": 21,
+    "error_type": "default_mismatch",
+    "message": "パラメータ既定値の不一致: f(x): 注釈は int だが既定値リテラルは str"
+  }
+]

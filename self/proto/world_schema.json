@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WorldModel",
+  "description": "仮想世界の Location（階層）と Entity（所属）を表現する JSON スキーマ",
+  "type": "object",
+  "required": ["name", "locations"],
+  "properties": {
+    "name": { "type": "string" },
+    "locations": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Location" }
+    }
+  },
+  "definitions": {
+    "Location": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "parent_id": { "type": ["string", "null"] },
+        "description": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Location" }
+        },
+        "entities": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Entity" }
+        }
+      }
+    },
+    "Entity": {
+      "type": "object",
+      "required": ["id", "name", "kind", "location_id"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["person", "animal", "object", "other"] },
+        "location_id": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

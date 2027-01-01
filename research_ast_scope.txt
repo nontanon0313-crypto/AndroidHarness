@@ -1,0 +1,120 @@
+================================================================================
+技術調査メモ: Python ast モジュールによる修正範囲（行範囲）特定手法
+作成日: 2027-01-01
+目的: コード修正時に「どの関数・クラスのどこからどこまでを書き換えるか」を
+      正確に特定する手法を整理し、自己修正パッチ生成の精度を高める。
+================================================================================
+
+1. 基本方針
+--------------------------------------------------------------------------------
+Python 標準の ast モジュールはソースを構文木（Abstract Syntax Tree）として
+解析できる。各定義ノードには行数情報が含まれるため、正規表現ベースの
+「def foo: の行から次の def まで」のような曖昧な範囲特定より確実。
+
+  import ast
+  tree = ast.parse(source_code)        # 構文木を構築
+  # SyntaxError は parse 時に送出される（壊れたソースは最初に検出できる）
+
+注意: 本リポジトリの self/ast.py は標準 ast をそのまま再エクスポートする
+互換シムであり、標準の挙動のまま使える。
+
+2. 範囲特定の中核: lineno と end_lineno
+--------------------------------------------------------------------------------
+- FunctionDef / AsyncFunctionDef / ClassDef はすべて ast.stmt のサブクラス。
+- node.lineno        : 定義の開始行（1 始まり）
+- node.end_lineno    : 定義の最終行（Python 3.8 以降で導入。末尾が
+                       「end_lineno」属性を持つのは 3.8+）
+- col_offset / end_col_offset : 桁単位の範囲も取れる（精密な差分置換に有用）
+
+  例:
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            print(node.name, node.lineno, node.end_lineno)
+
+- 3.8 未満で end_lineno が使えない場合のフォールバック:
+  子ノード中の最大 lineno（end_lineno を持つもの）を走査して代用する。
+  ただし装飾子・docstring・空行の扱いがずれるため、3.8+ 前提が望ましい。
+
+3. 探索方法の使い分け
+--------------------------------------------------------------------------------
+- ast.walk(tree):
+  ツリー全体を幅優先で探索。名前指定で 1 関数だけ探したい时候宜
+  （[n for n in ast.walk(tree) if getattr(n, 'name', None) == 'foo']）。
+- ast.NodeVisitor / ast.NodeTransformer サブクラス:
+  走査順を制御したい・ノードを置換したい時に使う。
+  visit_FunctionDef のようなフックで関数ごとに処理を分けられる。
+- ast.iter_child_nodes / 直接インデックス:
+  モジュール直下の定義だけ欲しい場合:
+    [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+  クラスのメソッドだけ:
+    [n for n in cls.body if isinstance(n, ast.FunctionDef)]
+  「入れ子の関数を除外してトップレベル定義だけ対象にする」ときもこれを使う。
+
+4. 装飾子（decorator）の扱い ― begins with def か decorator か
+--------------------------------------------------------------------------------
+- Python 3.8+ では FunctionDef.lineno は「def 行」を指し、デコレータは
+  decorator_list に別格で入る。 Decorator 込みの範囲が欲しい場合は:
+    start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+  end は node.end_lineno のまま。
+- 修正対象が「デコレータを含めた完全な定義」ならこの min を取る。
+  「関数本体だけ」なら node.lineno から始める。
+
+5. 文字列への書き戻しと検証
+--------------------------------------------------------------------------------
+- ast.unparse(node)   : Python 3.9+。AST ノードをソース文字列に再構築。
+                        修正後のコードを整形して確認できる。
+- ast.get_source_segment(source, node) : 3.8+。元ソースから該当範囲の
+                        文字列を切り出す（行範囲特定と相互検証に使える）。
+- ast.fix_missing_locations(new_node) : 合成ノードに位置情報を与える。
+- copy_location(old, new) : 位置情報を複製。
+
+6. 行範囲ベースの修正パッチへの応用パターン
+--------------------------------------------------------------------------------
+パターン A（行置換）:
+  1. ast.parse で範囲特定（lineno..end_lineno）
+  2. source.splitlines() の該当範囲を新しいコードに置換
+  3. 結果を再度 ast.parse し、SyntaxError で検証
+  → unified diff 生成ツール（diff_generator 系）と相性が良い。
+
+パターン B（AST 置換）:
+  NodeTransformer で目的ノードを新ノードに差し替え、
+  ast.unparse で全体を書き出し。
+  → コメントや整形が消える欠点があるため、既存コードの保護には
+    パターン A（範囲だけ切り替える）が安全。
+
+7. 境界条件・注意点
+--------------------------------------------------------------------------------
+- 同名の関数が複数ある（クラスメソッドとモジュール関数）場合は
+  name だけで一意にならない。親クラス名まで含めた「Class.method」形式の
+  修飾名で区別する。
+- 入れ子の関数: outer の end_lineno は inner を含む。outer を丸ごと
+  置換すると inner も消えるため、修正は inner まで含む意図を明示する。
+- 空行・コメントは AST に残らない。end_lineno は「コードがある最終行」で
+  なく、ノードの実効範囲。後続のコメント行は含まれない点に注意。
+- if __name__ == "__main__": などのガード内の定義は walk で見つかるが、
+  tree.body 直走査では見えない。用途に応じて使い分ける。
+- 解析不能なソース（SyntaxError）は修正前に必ず parse で検出し、
+  フォールバック（テキスト行ベース）を用意する。
+- 標準ライブラリ ast 以外の候補: libcst（コメント・整形を保持して置換できる
+  が外部依存）、parso。標準 ast + 行置換の組み合わせが依存なしで最も堅い。
+
+8. 本リポジトリでの既存実装（再利用候補）
+--------------------------------------------------------------------------------
+- ast_range_study.py : FunctionDef/AsyncFunctionDef/ClassDef の
+                       lineno/end_lineno 一覧と名前指定検索（検証済みサンプル付き）
+- ast_parser.py      : ast.walk による関数定義の走査
+- extract_funcs.py   : 関数抽出ユーティリティ
+- ast_transform_practice.py : NodeTransformer による visit フック実演
+- analysis/selector.py : 修正候補抽出側の walk 実装
+→ 新規実装は ast_range_study.py の iter_definitions / find_by_name を
+  ベースにすると重複開発を避けられる。
+
+9. 結論（推奨手順）
+--------------------------------------------------------------------------------
+1) ast.parse(source) で構文木化し、SyntaxError を早期検出
+2) ast.walk で目的の FunctionDef/AsyncFunctionDef/ClassDef を特定
+3) 範囲 = [min(lineno, decorator lineno) .. end_lineno]（装飾子込みが必要なら）
+4) splitlines() で該当範囲を切り出し・置換（パターン A）
+5) 置換後に再 parse + ast.unparse + 既存テストで検証
+この手順で 3.8+ 環境では関数・クラス単位の正確な修正範囲が得られる。
+================================================================================

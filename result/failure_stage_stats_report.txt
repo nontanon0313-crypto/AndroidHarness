@@ -1,0 +1,28 @@
+# failure_stage_stats 集計結果（停止理由の段階別件数）
+段階の分け方: 3つに固定（STAGE_READ=読む / STAGE_FIX=直す / STAGE_OUTPUT=出す）
+記録の見本: 14件
+
+## 段階別の件数
+
+stage,count,割合
+STAGE_READ,4,29%
+STAGE_FIX,5,36%
+STAGE_OUTPUT,5,36%
+
+## 記録ごとの内訳
+
+id,stage,reason
+R1,STAGE_READ,作るはずのファイルが見つからない（別の場所・別の名前に作った）
+R2,STAGE_READ,読み込むモジュールが無い（No module named）
+R3,STAGE_READ,現状が読めない：確認のファイルが存在しない
+R4,STAGE_READ,設定ファイルの在り処が分からず先へ進めない
+F1,STAGE_FIX,検証失敗：コマンドの出力に期待の文字列がない
+F2,STAGE_FIX,試験の中身が合わない
+F3,STAGE_FIX,プログラムの書き間違い（文法エラー）
+F4,STAGE_FIX,同じ不合格が2〜3回続いて打ち切り
+F5,STAGE_FIX,検証失敗：期待した出力が出ない
+O1,STAGE_OUTPUT,同じ出力の繰り返しで打ち切り（output_loop_aborted）
+O2,STAGE_OUTPUT,同じ道具の呼び出しの繰り返しで打ち切り
+O3,STAGE_OUTPUT,トークンの上限（Token limit reached）に達した
+O4,STAGE_OUTPUT,同じ返事の繰り返しで打ち切り（repeated_status_answer）
+O5,STAGE_OUTPUT,期待した出力が作業の道具の結果に一度も出ていない
