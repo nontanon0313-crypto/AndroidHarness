@@ -393,19 +393,23 @@ async function drawDone(){let d={},r={};try{d=await (await fetch('results/latest
   try{r=await (await fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
   const z=new Date(),p2=n=>String(n).padStart(2,'0'),dk=t=>`${p2(t.getMonth()+1)}/${p2(t.getDate())}`,today=dk(z),yest=dk(new Date(z.getTime()-864e5));
   const dev=(r.items||[]).filter(x=>(x.kind==='項目'||x.kind==='子')&&x.state==='完了'&&x.actualEnd);
-  const devOf=k=>dev.filter(x=>x.actualEnd.startsWith(k));
-  const dv=(d.doneRecent||[]).map(x=>({...x,k:dk(new Date(x.at))}));
+  /* 01/02 利用者「今日・昨日に終わったことが時系列順じゃない」：開発の項目も終わった時刻の新しい順に並べる（端末の作業と同じ）。 */
+  const devOf=k=>dev.filter(x=>x.actualEnd.startsWith(k)).sort((a,b)=>b.actualEnd.localeCompare(a.actualEnd));
+  const dv=(d.doneRecent||[]).map(x=>({...x,k:dk(new Date(x.at))})).sort((a,b)=>b.at-a.at);
   const SJ={'完了':'var(--ok)','失敗':'var(--ng)','却下':'var(--sub)'};
   const col=(label,k)=>{const a=devOf(k),b=dv.filter(x=>x.k===k),ok=b.filter(x=>x.state==='完了').length,ng=b.filter(x=>x.state==='失敗').length;
     return `<div style="flex:1;min-width:260px"><b>${label}（${k}）</b>
-      <div class="small" style="margin-top:4px">開発で終わった項目 ${a.length} 件</div><ul class="iss">${a.map(x=>`<li>${esc(x.name.slice(0,90))} <span class="small">${esc(x.actualEnd)}</span></li>`).join('')||'<li class="small">なし</li>'}</ul>
+      <div class="small" style="margin-top:4px">開発で終わった項目 ${a.length} 件</div><ul class="iss">${a.map(x=>`<li><span class="small">${esc(x.actualEnd.slice(6))}</span> ${esc(x.name.slice(0,90))}</li>`).join('')||'<li class="small">なし</li>'}</ul>
       <div class="small" style="margin-top:6px">端末で終わった作業 ${b.length} 件（完了 ${ok}・失敗 ${ng}）</div>
-      <details><summary class="small">一覧を見る</summary><ul class="iss">${b.slice(0,300).map(x=>`<li><span style="color:${SJ[x.state]||'inherit'}">${esc(x.state)}</span> ${esc(x.title)} <span class="small">${new Date(x.at).toTimeString().slice(0,5)}</span></li>`).join('')||'<li class="small">なし</li>'}</ul></details></div>`};
+      <details><summary class="small">一覧を見る</summary><ul class="iss">${b.slice(0,300).map(x=>`<li><span class="small">${new Date(x.at).toTimeString().slice(0,5)}</span> <span style="color:${SJ[x.state]||'inherit'}">${esc(x.state)}</span> ${esc(x.title)}</li>`).join('')||'<li class="small">なし</li>'}</ul></details></div>`};
   $('g-done').innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap">${col('今日',today)}${col('昨日',yest)}</div>`+(d.doneRecent?'':'<p class="small">端末の一覧は新しい版が入ると出ます</p>')}
 function loadCap(){fetch('wiki/capabilities.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(c=>{
   const ic={'自律と作業':'🤖','学習と記憶':'🧠','モデル':'🔀','安全':'🛡️','見える化':'📊','仮想世界':'🏘️'};
   const li=x=>`<li><span class="small">${esc(x.day)}</span> ${ic[x.kind]||'・'} ${esc(x.text)}</li>`;
-  $('g-cap').innerHTML=c.length?`<ul class="iss" style="list-style:none;padding-left:0">${c.slice(0,5).map(li).join('')}</ul>`+(c.length>5?`<details><summary class="small">これまでの ${c.length} 件をすべて見る</summary><ul class="iss" style="list-style:none;padding-left:0">${c.slice(5).map(li).join('')}</ul></details>`:''):'<p class="small">まだありません</p>'
+  /* 01/02 利用者「新しくできるようになったことは1件のみ？」：上の 5 件だけ出していた。直近 2 日（今日と昨日）の分は全部出し、それより前を畳む。 */
+  const z=new Date(),p2=n=>String(n).padStart(2,'0'),dk=t=>`${p2(t.getMonth()+1)}/${p2(t.getDate())}`,recent=new Set([dk(z),dk(new Date(z.getTime()-864e5))]);
+  const top=c.filter(x=>recent.has(x.day)),rest=c.filter(x=>!recent.has(x.day));
+  $('g-cap').innerHTML=c.length?(top.length?`<ul class="iss" style="list-style:none;padding-left:0">${top.map(li).join('')}</ul>`:'<p class="small">今日・昨日の分はまだありません</p>')+(rest.length?`<details><summary class="small">それより前の ${rest.length} 件を見る</summary><ul class="iss" style="list-style:none;padding-left:0">${rest.map(li).join('')}</ul></details>`:''):'<p class="small">まだありません</p>'
 }).catch(()=>{$('g-cap').innerHTML='<p class="small">一覧を読めませんでした</p>'})}
 function loadRoad(){fetch('wiki/roadmap.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{RD=r;drawRoad();drawGlanceRoad();drawIssues();drawWhy()}).catch(()=>{$('r-now').innerHTML='<p class="small">開発の予定を読めませんでした</p>'})}
 function drawRoad(){
