@@ -803,7 +803,15 @@ class RunManager(
                 live.update { it.copy(cancelled = true) }
                 throw ce
             } catch (e: Exception) {
-                live.update { it.copy(error = e.message ?: "Unexpected error") }
+                if (com.androidharness.app.data.db.OversizedRowHealer.isOversizedRowError(e)) {
+                    // 01/01 18:32 定期点検：大きすぎる行を切り、場所と切った欄を理由に残して、待って続ける（下の分岐）。
+                    val healed = runCatching { sessions.healOversizedRows() }.getOrElse { listOf("直せず：${it.message?.take(60)}") }
+                    runCatching { com.androidharness.app.automation.FeatureUsage.hit("dbRowHeal") }
+                    val msg = "${com.androidharness.app.data.db.OversizedRowHealer.MARK}（場所 ${com.androidharness.app.data.db.OversizedRowHealer.whereFrom(e)}・" +
+                        "切った欄 ${healed.joinToString(",").ifBlank { "なし" }}）：${e.message.orEmpty().take(80)}"
+                    controls.update(sid) { it.copy(reason = msg) }
+                    live.update { it.copy(error = msg) }
+                } else live.update { it.copy(error = e.message ?: "Unexpected error") }
             } finally {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 mcp?.releaseWorkspaceTools("$sid:$turnId")
@@ -1136,6 +1144,15 @@ class RunManager(
                                                 if (reasonClass == InterruptionReason.API_QUOTA || TransientRefund.take(context, task.id, saved.reason.orEmpty()))
                                                     repo.saveResumptionAttemptCount(task.id, (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
                                                 repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + WorkResumptionManager.waitMillisFor(reasonClass))
+                                                repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
+                                            }
+                                            com.androidharness.app.data.db.OversizedRowHealer.isOversizedRowText(saved.reason.orEmpty()) &&
+                                                TransientRefund.takeOrphan(context, task.id) -> {
+                                                // 01/01 18:32 定期点検：CursorWindow の失敗はハーネスの記録の大きさの問題で、作業の中身の失敗ではない。
+                                                // 行を切った後に 1 分待って続ける（同じ作業で返すのは TransientRefund の枠まで）。
+                                                repo.setWorkTaskInterruptionReason(task.id, saved.reason.orEmpty().take(300))
+                                                repo.saveResumptionAttemptCount(task.id, (repo.getResumptionAttemptCount(task.id) - 1).coerceAtLeast(0))
+                                                repo.setWorkTaskRetryAfter(task.id, JstTimeUtils.nowEpochMillis() + 60_000L)
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }
                                             else -> {

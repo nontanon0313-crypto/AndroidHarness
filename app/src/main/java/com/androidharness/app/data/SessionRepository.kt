@@ -298,6 +298,11 @@ class SessionRepository(
         id
     }
 
+    /** 01/01：CursorWindow の失敗のとき、全部の表の大きすぎる欄を切る（[com.androidharness.app.data.db.OversizedRowHealer]）。 */
+    suspend fun healOversizedRows(): List<String> = withContext(Dispatchers.IO) {
+        com.androidharness.app.data.db.OversizedRowHealer.heal(db.openHelper.writableDatabase)
+    }
+
     suspend fun artifacts(sessionId: String): List<com.androidharness.app.artifacts.ChatArtifact> =
         db.dao().artifactMessages(sessionId).mapNotNull { com.androidharness.app.artifacts.ChatArtifact.decode(it.artifactJson) }
 

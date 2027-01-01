@@ -40,6 +40,17 @@ object FeatureUsage {
                     .putString("dd_$key", day)
                     .putLong("dn_$key", (if (same) p.getLong("dn_$key", 0) else 0) + 1)
                     .putLong("dms_$key", (if (same) p.getLong("dms_$key", 0) else 0) + ms).apply()
+                // 01/01 18:32：今日の平均だけでは、昼の壊れていた時間（14:40〜17:23）を含み、直した後に縮んだかが夜まで分からない。
+                // 時ごとの箱を今の時と前の時の 2 つだけ持ち、snapshot に「この 2 時間」の回数と平均を出す。
+                val hour = now / 3_600_000L
+                val cur = p.getLong("hh_$key", -1)
+                val e = p.edit()
+                if (cur != hour) {
+                    if (cur == hour - 1) e.putLong("ph_$key", cur).putLong("phn_$key", p.getLong("hn_$key", 0)).putLong("phms_$key", p.getLong("hms_$key", 0))
+                    else e.putLong("ph_$key", -1).putLong("phn_$key", 0).putLong("phms_$key", 0)
+                    e.putLong("hh_$key", hour).putLong("hn_$key", 1).putLong("hms_$key", ms)
+                } else e.putLong("hn_$key", p.getLong("hn_$key", 0) + 1).putLong("hms_$key", p.getLong("hms_$key", 0) + ms)
+                e.apply()
             }
         }
     }
@@ -54,8 +65,20 @@ object FeatureUsage {
             val dn = p.getLong("dn_$k", 0)
             val today = if (time.isNotEmpty() && dn > 0 && p.getString("dd_$k", null) == dayOf(System.currentTimeMillis()))
                 "・今日 $dn 回 平均 ${p.getLong("dms_$k", 0) / dn / 1000} 秒" else ""
-            "$n 回・最後 ${fmt.format(Date(p.getLong("t_$k", 0)))}$time$today"
+            "$n 回・最後 ${fmt.format(Date(p.getLong("t_$k", 0)))}$time$today${recent(p, k, System.currentTimeMillis())}"
         }
+    }
+
+    /** 「・この 2 時間 n 回 平均 m 秒」（今の時と前の時の箱。時間を測るものだけ）。 */
+    internal fun recent(p: SharedPreferences, k: String, now: Long): String {
+        if (!p.contains("hh_$k")) return ""
+        val hour = now / 3_600_000L
+        var n = 0L; var ms = 0L
+        val cur = p.getLong("hh_$k", -1)
+        if (cur == hour || cur == hour - 1) { n += p.getLong("hn_$k", 0); ms += p.getLong("hms_$k", 0) }
+        val prev = p.getLong("ph_$k", -1)
+        if (cur == hour && prev == hour - 1) { n += p.getLong("phn_$k", 0); ms += p.getLong("phms_$k", 0) }
+        return if (n > 0) "・この 2 時間 $n 回 平均 ${ms / n / 1000} 秒" else ""
     }
 
     private fun dayOf(ms: Long): String = SimpleDateFormat("yyyyMMdd", Locale.JAPAN).format(Date(ms))

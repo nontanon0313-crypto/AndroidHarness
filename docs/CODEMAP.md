@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 859 個・計 186729 行・800 行超 30 個
+ファイル 860 個・計 186845 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -69,7 +69,7 @@
 | app/src/main/java/com/androidharness/app/agent/RoleSplit.kt | 45 | 役割分け（12/31 利用者「何をするか考えるエージェントと、ただ指示通り実行して結果を返すだけのエージェントに分ける」）。 | object RoleSplit, object ExecArm |
 | app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt | 29 | A remote run's outcome remains identifiable after another turn starts in the same chat. */ | class RunCompletionStore |
 | app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt | 114 | One completion can advance only its own chat, once, unless a user has stopped or replaced it. */ | class RunFollowUps |
-| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2276 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
+| app/src/main/java/com/androidharness/app/agent/RunManager.kt | 2293 ⚠ | Owns agent runs in an application-wide scope, so a run survives minimizing | class RunManager, class RunBusyException |
 | app/src/main/java/com/androidharness/app/agent/RunSteps.kt | 177 | 実行フロー（12/31 利用者「判断と実行の分離」。ChatGPT の参考「AI の計画を実行可能なフローに変換する」「DAG」「局所的な再計画」）。 | object RunSteps |
 | app/src/main/java/com/androidharness/app/agent/RunTimeUsage.kt | 47 | 12/27 1 分あたりのトークン（12/25 3.1 万→12/26 2.3 万→12/27 0.9 万）と 1 回の時間（完了 1 回 7.5→8.6→13.4 分）の悪化の原因を分ける記録。 | object RunTimeUsage |
 | app/src/main/java/com/androidharness/app/agent/ShizukuAgentStatus.kt | 18 |  | fun shizukuAgentStatus |
@@ -132,7 +132,7 @@
 | app/src/main/java/com/androidharness/app/automation/Evaluation.kt | 1179 ⚠ | 評価基盤（12/22 利用者の最優先課題）：どれだけ動いたかではなく、どれだけ価値のある成果を出したかを測る。 | object Evaluation |
 | app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt | 44 | 端末の DB と設定から評価の入力を集める（読むだけ）。 */ | object EvaluationCollector |
 | app/src/main/java/com/androidharness/app/automation/FactsEffect.kt | 55 | 区切りの入った版（05794e4）が端末に入った時刻（2026-12-27 04:56 JST）。これより前に作られた作業は比べない。 */ | object FactsEffect |
-| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 217 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
+| app/src/main/java/com/androidharness/app/automation/FeatureUsage.kt | 240 | 仕組みが端末で実際に使われたかの回数（12/24：引き継ぎ・出力の絞り込みが書き戻しに記録されず、端末で確かめられなかった）。 | object FeatureUsage |
 | app/src/main/java/com/androidharness/app/automation/FxSimWatch.kt | 167 | FX 自動売買のデモ運用（Termux の模擬の証券会社とボット）を起動・見張る定期実行（12/22 利用者の依頼）。 | object FxSimWatch, class FxSimReceiver |
 | app/src/main/java/com/androidharness/app/automation/GoalLedger.kt | 51 | 12/28 利用者「管理について、ChatGPT の意見を参考に修正して」（docs/autonomy/TASK_LIFECYCLE.md）。 | object GoalLedger |
 | app/src/main/java/com/androidharness/app/automation/Housekeeping.kt | 225 | 見ていないときも止まらずに進めるための見回り（12/18 利用者の決定）。15 分ごとの作業者から呼ぶ。 | class Housekeeping |
@@ -248,7 +248,7 @@
 | app/src/main/java/com/androidharness/app/data/Rumble.kt | 79 | One feel for a rumble moment. [OFF] silences the moment without touching the others. */ | class RumblePattern, class RumbleEngine, class RumbleCue, class RumbleCueConfig, fun encodeRumbleCues, fun decodeRumbleCues … |
 | app/src/main/java/com/androidharness/app/data/ScreenshotPolicy.kt | 40 | Screenshot blocking (FLAG_SECURE) decisions for the activity window. | class ScreenshotPolicy |
 | app/src/main/java/com/androidharness/app/data/SearchDepth.kt | 24 | How much web research a Chat turn may do. The limit counts distinct result | class SearchDepth |
-| app/src/main/java/com/androidharness/app/data/SessionRepository.kt | 1060 ⚠ | One message search hit from the drawer, grouped under its session. */ | class MessageHit, fun isCodeHandoffGreeting, fun utf8Length, fun prefixWithinBytes, fun fitsStorage, fun clampForStorage … |
+| app/src/main/java/com/androidharness/app/data/SessionRepository.kt | 1065 ⚠ | One message search hit from the drawer, grouped under its session. */ | class MessageHit, fun isCodeHandoffGreeting, fun utf8Length, fun prefixWithinBytes, fun fitsStorage, fun clampForStorage … |
 | app/src/main/java/com/androidharness/app/data/SettingsBackup.kt | 321 | Every saved search key with its rotation switch; [searchKeys] keeps the first one for older readers. */ | class SettingsBackupFile, class BackupProvider, object SettingsBackupPolicy, fun settingsBackupExportError, class SettingsBackupProblem, class SettingsBackupValidationException … |
 | app/src/main/java/com/androidharness/app/data/SettingsRepository.kt | 1517 ⚠ | Settings sections the user built for themselves, shown on the settings home. */ | class ThemeMode, class ProgressBarStyle, class AppSettings, class VoiceSelection, class SettingsRepository, fun decodeContextLimits … |
 | app/src/main/java/com/androidharness/app/data/SnippetRepository.kt | 20 | User-saved prompt snippets, invokable as custom slash commands. */ | class SnippetRepository |
@@ -275,6 +275,7 @@
 | app/src/main/java/com/androidharness/app/data/audio/VoiceProviderRepository.kt | 123 | Persists the voice providers the user can choose from. | class VoiceProviderRepository |
 | app/src/main/java/com/androidharness/app/data/db/ChatSearch.kt | 109 | Pure helpers behind chat search: FTS/LIKE query building and snippet | object ChatSearch |
 | app/src/main/java/com/androidharness/app/data/db/Database.kt | 2728 ⚠ | Plan awaiting user approval; survives process death so the card reappears. */ | class SessionEntity, class MessageEntity, class WorkEventEntity, class WorkSessionEntity, class WorkStateEntity, class JudgmentEntity … |
+| app/src/main/java/com/androidharness/app/data/db/OversizedRowHealer.kt | 71 | 01/01 18:32 定期点検：CursorWindow（1 行 2MB まで）を超える行があると「Couldn't read row N, col 0 from CursorWindow」で | object OversizedRowHealer |
 | app/src/main/java/com/androidharness/app/data/env/AgentDeviceEnvironment.kt | 86 | A read-only preview. Only dispatch verifies identity and consumes a root allowance. */ | class AgentDeviceEnvironment |
 | app/src/main/java/com/androidharness/app/data/env/AndroidBuildToolchain.kt | 88 | Relocation and file checks for optional Android build packages, not an SDK installer. */ | object AndroidBuildToolchain |
 | app/src/main/java/com/androidharness/app/data/env/AndroidSdk.kt | 139 | One downloadable archive from Google's SDK repository. */ | class SdkArchive, object AndroidSdkRepository, class AndroidSdkInstaller |

@@ -34,7 +34,7 @@ features:
 | 記憶 | 0 | 0 |
 | 知識の共有 | 0 | 0 |
 | 関係 | 0 | 0 |
-| 記録（ログ） | 1 | 0 |
+| 記録（ログ） | 0 | 0 |
 | 観測者 | 0 | 0 |
 | 管理者 | 0 | 0 |
 | 保存と復元 | 0 | 0 |
@@ -43,4 +43,4 @@ features:
 
 | 入口 | 結果 | 出力の先頭 |
 |---|---|---|
-| gate/scheduler.py | 誤り（1） | Traceback (most recent call last): |
+| tools/diff_simulator.py | 誤り（2） | usage: diff_simulator.py [-h] [--max-lines-added MAX_LINES_A |

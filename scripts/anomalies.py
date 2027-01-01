@@ -365,12 +365,22 @@ def metrics(latest, items, causes, now):
         mm = re.search(r"今日 (\d+) 回 平均 (\d+) 秒", fu.get(key, ""))
         return (int(mm[1]), int(mm[2])) if mm else None
     vp = fu_today("verifyPreTime")
-    m["verify_wait_min"] = round(vp[1] / 60) if vp and vp[0] >= 5 else None
+    # 01/01 18:32：今日の平均は直す前の壊れていた時間も含み、直した後も夜まで下がらない（alert_repeat が続く）。
+    # 端末が「この 2 時間」を出す版からは、5 回以上あればそちらで判定する（今日の平均は内訳に残す）。
+    def fu_recent(key):
+        mm = re.search(r"この 2 時間 (\d+) 回 平均 (\d+) 秒", fu.get(key, ""))
+        return (int(mm[1]), int(mm[2])) if mm else None
+    vr = fu_recent("verifyPreTime")
+    use = vr if vr and vr[0] >= 5 else vp
+    m["verify_wait_min"] = round(use[1] / 60) if use and use[0] >= 5 else None
+    if vr:
+        detail["verify_wait_recent"] = f"この 2 時間 {vr[0]} 回・平均 {round(vr[1] / 60)} 分"
     if vp:
         q, solo = fu_today("verifyCmdQueue"), fu_today("verifyCmdSolo")
         detail["verify_wait_why"] = (f"今日の確かめ {vp[0]} 回・平均 {round(vp[1] / 60)} 分"
             + (f"・頼んだときの順番待ち 平均 {q[1]} 件" if q else "・順番待ちの記録なし（E-1d の版の前）")
-            + (f"・待ちの無いときの 1 回 平均 {solo[1]} 秒" if solo else ""))
+            + (f"・待ちの無いときの 1 回 平均 {solo[1]} 秒" if solo else "")
+            + (f"・この 2 時間 {vr[0]} 回 平均 {round(vr[1] / 60)} 分（判定に使用）" if vr and vr[0] >= 5 else ""))
 
     # 12/31 05:49 利用者「168H も超過を放置し続けてるのは何？」：子「calc を作業の道具として渡す」が 12/26 17:32 から利用者の判断待ちのまま、
     # 毎日見積もりを 1 日ずつ延ばすだけで 5 日間利用者に聞いていなかった。予定表の終わっていない行で「利用者の判断待ち」「手動インストール待ち」が
@@ -987,7 +997,18 @@ def main(argv):
         hist = (hist + [{"at": res["checkedAt"], "ids": [a["id"] for a in res["alerts"]]}])[-48:]
         json.dump(hist, open(hp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
         if len(hist) >= 3:
-            rep = [a for a in res["alerts"] if all(a["id"] in h["ids"] for h in hist[-3:])]
+            # 01/01 18:32：終わった日で測る規則（period=day）は 1 日 1 回しか変わらないので、日付で 3 日続けて出たときだけ数える。
+            dayrule = {r["id"] for r in json.load(open(os.path.join(ROOT, "scripts/anomaly_rules.json"), encoding="utf-8"))["rules"] if r.get("period") == "day"}
+            days = {}
+            for h in hist:
+                days.setdefault(str(h.get("at", ""))[:10], set()).update(h["ids"])
+            last3 = [days[d] for d in sorted(days)[-3:]]
+
+            def repeated(a):
+                if a["id"] in dayrule:
+                    return len(last3) >= 3 and all(a["id"] in s for s in last3)
+                return all(a["id"] in h["ids"] for h in hist[-3:])
+            rep = [a for a in res["alerts"] if repeated(a)]
             if rep:
                 res["alerts"].insert(0, {"id": "alert_repeat", "category": "扱い", "level": "急ぎ",
                     "title": "同じ違和感が 3 回続けて出ている（報告だけで、次に出ないところまで直していない）", "op": ">=", "threshold": 3, "unit": "種",

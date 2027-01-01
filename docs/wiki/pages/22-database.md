@@ -12,6 +12,7 @@ features:
   - 知識の表に確定度・根拠の固定先・版の列を足す移行 | 検証済み | 12/26 DB 41
   - 作業と実行の記録の上書きを REPLACE から Upsert に（子の作業・実行の記録が消えないように） | 検証済み | 12/25
   - 会話の記録（messages）の 1 行が CursorWindow の 2MB を超えないよう、本文・考え・道具の呼び出しを 1 欄 25 万文字かつ UTF-8 で 45 万バイトまでに切り、開くときも文字数かバイト数で超えた行を縮める（SessionRepository.clampForStorage・OVERSIZED_ROW_SANITIZER） | 実装済み | 12/31 E-3d。端末確認待ち
+  - それでも CursorWindow の失敗（1 行が 2MB を超えて読めない）が作業中に起きたら、全部の表の文字の欄で 60 万バイトを超えるものを切り、失敗した場所（スタックの自分の行）と切った欄を作業の中断の理由に残して、1 分後に続ける（失敗にしない。同じ作業で枠は TransientRefund まで。OversizedRowHealer・回数は featureUsage の dbRowHeal） | 実装済み | 01/01 18:40・端末確認待ち
 ---
 表の一覧と版は、コードから自動で作っています（下）。
 
