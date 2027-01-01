@@ -805,8 +805,20 @@ def metrics(latest, items, causes, now):
         pass
     # 01/01 05:56 利用者「またインストール通知が来たんだが？」：通知を出さなくしたので、Android の確認が要って入らないアプリは記録にだけ残る。
     try:
-        blocked = sorted({re.sub(r"^\d+/\d+ \d+:\d+ ", "", x).split(" は ")[0].split(" のインストール失敗")[0] for x in latest.get("autoInstall") or []
-                          if ("確認が必要" in x or "インストール失敗" in x) and (md(x[:11], now) and (now - md(x[:11], now)).total_seconds() <= 6 * 3600)})
+        # 01/01 10:32：アプリごとに最後の行で決める（利用者が手で入れた後も、前の版の失敗が 6 時間残って急ぎに数えていた）。
+        # 本体は版が変わるので「本体」でまとめ、今入っている版（appSha）の失敗は数えない。
+        last = {}
+        for x in latest.get("autoInstall") or []:
+            t = md(x[:11], now)
+            if not t or (now - t).total_seconds() > 6 * 3600:
+                continue
+            body = re.sub(r"^\d+/\d+ \d+:\d+ ", "", x)
+            name = body.split(" ")[0] if not body.startswith("本体 ") else "本体"
+            if name.startswith("com.") or name == "本体":
+                last[name] = body
+        app = str(latest.get("appSha") or "")
+        blocked = sorted(n if n != "本体" else b.split(" のインストール失敗")[0] for n, b in last.items()
+                         if ("確認が必要" in b or "インストール失敗" in b) and not (n == "本体" and app and app in b))
         m["install_blocked"] = len(blocked)
         detail["install_blocked_why"] = "・".join(blocked)
     except Exception:

@@ -14,16 +14,7 @@ features:
 |---|---|
 | check_test_imports.py | check_test_imports.py: tests/test_*.py を compileall し、ast で抽出した import 文を ai/stubs込みで試行して PASS/TOTAL |
 | data_input_validator.py | DATAタスク入力スキーマ事前検証 |
-| diff_size.py | diff_size.py: PRのunified diffから追加・削除・合計変更行数を数える計測ユーティリティ（門番のdiffサイズ上限チェック用） |
 | model_fallback_order.json | （説明なし） |
-| profit_schedule_ref.py | 役割: 利益最大化スケジューリング（0-1 ナップサック型 DP）の参照実装 |
-| safety_engine.py | 役割: 安全ルールを読み込み diff の安全判定を行い、判定理由をログへ残す |
-| scan_test_imports.py | scan_test_imports.py: tests/test_*.py の import を ast.parse で走査し、解決できないモジュールの JSON (missing_modules)  |
-| token_budget_report.py | トークン消費をタスク種別(CODE/DATA/GIT/RESEARCH)別に集計し1行ずつ出力するスクリプト（集計 report と1行追記 append_1line の2関数） |
-| triage_firstpass.py | 役割: selfcheck-data-20261231 JSON を読み、初回不合格の作業を「失敗種別 × 対象サイズ」の 2 軸で分類し、小さくすべき閾値を ai/triage_firstpass_ |
-| triage_firstpass_report.json | （説明なし） |
-| turn_budget.py | ターン内のツール呼び出し件数をカウントし、上限の70%超過をwarn_overspending()で検知する簡易トラッカー |
-| utils.py | 役割: self/ai/utils.py の再エクスポート（実体は self/ai/utils.py にある） |
 
 #### ai/stubs
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -60,11 +51,10 @@ features:
 |---|---|
 | path_guard.py | path_guard.py: tools.rsi.path_guard のスタブ（tests/test_path_guard.py 用・実装なし） |
 
-#### ai/test_pr_cases
+#### data
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| safe_comment.diff | （説明なし） |
-| safe_message.diff | （説明なし） |
+| post_merge_baseline.json | post-merge基準JSONサンプル（取り込み後の回帰チェック基準値） |
 
 #### data_practice
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -74,17 +64,86 @@ features:
 | practice3_flatten.py | 役目: null・型違い・欠損が混ざったJSON配列を安全に平らにする |
 | test_practice.py | 役目: data_practice の練習3問の unittest（各2ケース、計6テスト） |
 
+#### docs
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| gate_runbook.md | 自動マージ運用の手順書（runbook） |
+
+#### docs/gate
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| contract.md | 門番 入出力の取り決め表 |
+
 #### executor:/tasks/goal-rsi
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | case_converter.py | snake_case と camelCase の相互変換を行う公開関数（snake_to_camel / camel_to_snake） |
-| list_goal_files.py | 役割: 目標フォルダ（このスクリプトがあるディレクトリ）直下のファイル一覧を出力し、必須ファイルの不足を警告する |
-| reopen_fail_patterns.md | 再開失敗（自動再開の停止）パターン整理メモ |
+
+#### executor:/tasks/goal-rsi/.harness-scratch
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| test_reviewer.py | （説明なし） |
+
+#### executor:/tasks/goal-rsi/gate
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| reviewer.py | LLM review layer: builds review prompts and parses verdicts from LLM text responses. |
 
 #### executor:/tasks/goal-rsi/tests
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | test_case_converter.py | case_converter.py の snake_to_camel / camel_to_snake の通常ケースを検証する単体テスト |
+
+#### gate
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| allowlist_paths.py | 自動マージの許可パス表: gate/・tests/・docs/ 配下を許可、ハーネス本体の主要ディレクトリと設定ファイルを禁止として判定する。 |
+| apply_check.py | gate/apply_check.py: git apply --check でパッチを物理的に main へ載せる可否のみを True/False で返す（意味的衝突は conflict_check |
+| auto_merge.py | gate/auto_merge.py — patch_dir を判定し、decide() が "auto" のときだけ git merge --no-edit を実行する自動マージ実行器 |
+| auto_merge_config.py | 自動マージのガード・判定・ロールバック処理が import で参照する単一情報源 |
+| auto_merge_trigger.py | gate/auto_merge_trigger.py: 全ゲート合格パッチを main に取り込む（merge + push、失敗時は巻き戻しハッシュを監査ログへ）。 |
+| circuit_breaker.py | gate/circuit_breaker.py: 連続パイプライン失敗を状態ファイルに記録し、閾値連続失敗で PAUSED フラグを書く停止機構。 |
+| commit_msg.py | gate/commit_msg.py: 自動マージのコミット文言（make_message）を作る道具。 |
+| config.py | patchサイズ閾値の正の値（source of truth）を定義する設定ファイル。 |
+| conflict_check.py | Merge-pre conflict detection: check whether a file has changes between a base commit and HEAD. |
+| decision.py | gate/config.py の閾値に基づき patch の合否（auto/pr/reject）を判定する |
+| diff_stats.py | 役割: 差分の大小を機械判定する基礎関数（is_small / summarize） |
+| gate_config.py | ゲート判定で使う数値を1箇所に集約した設定ファイル。各ゲート関数はここから import する。 |
+| gate_types.py | 門番パイプラインでやり取りする共通データ構造。 |
+| git_exec.py | git 実行共通ラッパー: 他の gate モジュールは git を直接 subprocess せず必ず run_git を呼ぶ。 |
+| input_parser.py | gate/input_parser.py: パッチ差分・テスト結果・構文チェック結果を decision.py 用辞書に正規化する |
+| lock_file.py | 自動マージの二重実行を防ぐ取扱い鍵: 取得・解放・期限切れ追い出し・掛中拒否を gate/lock_file.py が提供する。 |
+| merge_executor.py | 全ゲート合格後のパッチを main に自動マージ&プッシュする実行モジュール。 |
+| merge_guard.py | merge 直前の安全ガード: 未 commit 変更・対象ブランチの存在・直前 commit hash の保存を pre_merge_check() が行う。 |
+| merge_history.py | gate/merge_history.py: コミット履歴文から自動マージの件数を数え、日別・週別集計と最終取り込み日を返す。 |
+| metrics_baseline.py | 週次指標（点数・平均トークン・中断回数）の基準値を1ファイルに溜め、今週と先週を比べる worse_than() を提供する。 |
+| output_schema.py | gate/output_schema.py: 門番判定結果の共通スキーマ（REQUIRED_KEYS・validate_result・sample_ok）を定義する。 |
+| patch_dedupe.py | gate/patch_dedupe.py: 差分から追加行・削除行の指紋を作り、作業場所内の json 既入表と照合して「同じ／似ている／新しい」を返す |
+| patch_diff_parser.py | （説明なし） |
+| patch_format.py | gate/patch_format.py: ゲート入力パッチの形式定義（PatchInput データクラスと from_dict/to_dict、50行・1ファイル制約の size_ok 判定） |
+| patch_size_guard.py | 役割: diff文字列を受け取り「1ファイル・50行以内か」を判定するサイズガードと超過情報取得 |
+| patch_spec.py | gate/patch_spec.py: 自動マージ対象パッチの文字列形式（ヘッダ行・対象パス・変更ブロック・末尾マーカ）を定義する共通規格。 |
+| patch_validator.py | gate/patch_validator.py — パッチ文字列の機械前チェック（構文・サイズ・許可パス。LLM 不使用の第一段）。 |
+| pipeline.py | gate/pipeline.py: ゲート順序を司るパイプライン本体（input_parser→patch_validator→allowlist_paths→diff_stats→秘密情報検査→テス |
+| policy.json | （説明なし） |
+| review_prompt.py | 役割: パッチ情報を差し込んだ自動レビュー依頼文を作り、長すぎる場合に何を先に省くかを決める。 |
+| reviewer.py | LLM review layer: builds review prompts and parses verdicts from LLM text responses. |
+| reviewer_fallback.py | 役割: レビュー層が返答しなかった時（空・解析失敗・時間切れ）の扱いを一律に決める。 |
+| rollback.py | gate/rollback.py: 監査ログ（logs/audit_log.jsonl）の巻き戻し点から自動マージを取り消す |
+| rollback_auto_merge.py | gate/rollback_auto_merge.py: 自動マージの取り込み記録から「元の内容に戻す手順のリスト」を作る（実行はしない）。 |
+| run_pipeline.py | gate/run_pipeline.py: validator→diff_stats→conflict_check→allowlist→pre-test→auto_merge_trigger→post |
+| runner.py | gate/runner.py: パイプライン骨組み（classify→decision→result を順に実行、dry-run 要約を返す）。 |
+| safety.py | 連敗停止判断: merge_log.py が記録した直近3件の post_verify から halt 判定を行う。 |
+| scheduler.py | gate/scheduler.py: スケジュール実行ループ（サーキットブレーカー確認→FIFO先頭パッチを自動マージ→結果をJSONL記録）。 |
+| secret_scan.py | 役割: パッチ本文を走査し、秘密情報・危なげな書き方の行番号と理由を返すゲート検査。 |
+| size_check.py | パッチのサイズ検査: 1ファイル・差分50行以内かを判定するゲート関数 |
+| stop_flag.py | 合図ファイルで止める非常停止: gate/stop_flag.py が write_halt / is_halted / halt_reason を提供する。 |
+| test_gate.py | gate/test_gate.py: テスト対象を一時フォルダに写して python3 -m unittest をサブプロセスで動かし、成功・失敗・時間切れの3通りに分けて返す。 |
+| test_runner.py | 役割: 対象フォルダの単体テストを python3 -m unittest で実行し合否と失敗分類を返す回帰検査ランナー |
+| trigger.py | gate/trigger.py: 自動マージ対象判定関数。1ファイルかつ追加+削除合計50行以内なら True、超過時は (False, 理由文字列) を返す。 |
+| trigger_rules.py | Defines the route() function that decides auto vs manual merge handling. |
+| verdict_log.py | 門番の合否判定を1行1記録のJSONL（logs/gate_verdict.jsonl）に追記・絞り込み読み込みするモジュール。 |
+| verify_post_merge.py | Merge post-verification: py_compile + self/ unit tests for the merged file. |
 
 #### helpers
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -93,20 +152,24 @@ features:
 | file_existence_helper.py | file_existence_helper.py: ファイル存在確認を安全に行うヘルパー |
 | missing_file_exception.py | missing_file_exception.py: ファイル不存在を示す例外 MissingFileException の定義 |
 
-#### logs
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| test_logger.log | （説明なし） |
-
 #### samples
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| validation_items.json | （説明なし） |
+| 01_good_small.patch | （説明なし） |
+| 02_line_over.patch | （説明なし） |
+| 03_multi_file.patch | （説明なし） |
+| 04_disallowed_path.patch | （説明なし） |
+| 05_syntax_error.patch | （説明なし） |
+| 06_empty.patch | （説明なし） |
+| 07_no_header.patch | （説明なし） |
+| 08_good_new_file.patch | （説明なし） |
+| 09_delete_only.patch | （説明なし） |
+| 10_secret_token.patch | （説明なし） |
 
 #### scripts
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
-| syntax_gate.py | syntax gate: check all .py files for valid Python syntax |
+| post_merge_check.py | 取り込み後リグレッションチェック: auto-merge 直後に実行し、問題集正答率と平均トークンの退行を検査する。 |
 
 #### selfcheck_data
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -123,11 +186,6 @@ features:
 |---|---|
 | summary.md | （説明なし） |
 
-#### tasks/goal-rsi
-| ファイル | 役割（ファイルの先頭の説明） |
-|---|---|
-| reopen_fail_patterns.md | 再開失敗（自動再開の停止）パターン整理メモ |
-
 #### tests
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
@@ -135,22 +193,44 @@ features:
 | execution_time_baseline.json | （説明なし） |
 | fixture_manifest.py | 回帰テスト用固定データファイルのSHA256マニフェストを生成・照合し、ドリフトを検出する。 |
 | fixture_sha.json | （説明なし） |
-| import_check_report.py | tests/import_check_report.py: 欠落モジュール一覧を受け取り、各モジュールを python3 -c 'import x' で試し、PASS/FAIL 件数を一行出力する |
 | record_execution_time.py | 役割: tests/ 下の回帰テスト各メソッドの実際の実行時間を計測し、tests/execution_time_baseline.json に {test_name: seconds} で記録する。 |
 | sample_trace.txt | （説明なし） |
+| test_apply_check.py | tests/test_apply_check.py: apply_check.can_apply の物理適用可否（True/False）と PatchInput 風の受け渡しを検証する unittes |
+| test_auto_merge_pipeline.py | 役割: input_parser→patch_validator→diff_stats→allowlist_paths を順に通過するゲート全件通過統合テスト（モックパッチ、tempfile 使用） |
 | test_case_converter.py | case_converter.py の snake_to_camel / camel_to_snake の通常ケースを検証する単体テスト |
 | test_gate_timeout.py | gate_timeout.run_with_timeout の即時完了・遅延関数・例外の3ケースを検証する単体テスト |
 | test_gatekeeper_ci_parser.py | gatekeeper_ci_parser のテスト |
 | test_gatekeeper_integration.py | 門番判定プロセス全体の流れ（設定読み込み・パッチ解析・安全要件チェック・スコアチェック・レポート生成）をシミュレーションする統合テストスクリプト |
 | test_gatekeeper_reporter.py | 門番判定結果レポート生成モジュールのテスト |
+| test_input_parser.py | tests/test_input_parser.py: make_context() の出力構造を検証するunittest |
+| test_lock_file.py | gate/lock_file.py の鍵（取得・解放・期限切れ追い出し・掛中拒否）を検証する unittest。 |
 | test_loop_history.py | Tests for loop_history: normal, loop detection, no detection. |
+| test_make_samples.py | tests/test_make_samples.py — tools/make_samples.py が見本パッチ 10 個を samples/ に書き出すことを確かめる。 |
+| test_merge_history.py | gate/merge_history.py の週集計・0件・月初めのまたぎを検証する unittest。 |
+| test_metrics_baseline.py | gate/metrics_baseline.py の基準値保存・読み込み・悪化判定を検証する unittest。 |
 | test_output_loop_boundary.py | 役割: 出力ループ hard-cap 24000 トークンの直前・到達・超過の3境界テスト（中断メッセージとログ行を assert）。 |
+| test_patch_dedupe.py | tests/test_patch_dedupe.py: patch_dedupe の指紋照合（同じ／似ている／新しい）と壊れた表への耐性を検証する unittest |
+| test_patch_diff_parser.py | （説明なし） |
+| test_patch_format.py | tests/test_patch_format.py: gate/patch_format.py（PatchInput・size_ok・from_dict/to_dict）の単体テスト |
 | test_patch_parser.py | （説明なし） |
 | test_patch_pipeline_smoke.py | 役割: 自己修正パイプライン（文脈抽出→unified diff→バグ報告検証→PR本文レンダリング）を順に実行する最小スモークテスト（題材: case_converter の連続アンダースコア bu |
+| test_patch_size_guard.py | 役割: gate/patch_size_guard.py の is_small_patch / read_limit / get_overflow_info を unittest で確認する |
+| test_patch_spec.py | tests/test_patch_spec.py: gate/patch_spec.py（パッチ形式規格）の単体テスト |
+| test_pipeline_e2e.py | tests/test_pipeline_e2e.py — 自動マージパイプライン全ゲートを順に呼ぶ E2E テスト骨架（未実装ゲートは Mock 代替）。 |
+| test_pr_body.py | tools/pr_body.py の build_pr_body を変更1件・複数件・情報不足の3通りで検証する unittest。 |
 | test_repetition_detector.py | repetition_detector の単体テスト（繰り返しあり True・通常 False） |
+| test_review_prompt.py | gate/review_prompt.py の make_review_request / omit_order を検証する unittest。 |
+| test_reviewer_fallback.py | 役割: gate/reviewer_fallback.py の分別と「合格にせず保留へ回す」判定を4通りで確かめる。 |
+| test_rollback_auto_merge.py | tests/test_rollback_auto_merge.py: gate/rollback_auto_merge.py の取り消し計画生成の安全検査テスト。 |
+| test_safety.py | gate/safety.py の should_halt を検証する unittest。 |
+| test_secret_scan.py | 役割: gate/secret_scan.py の検査結果（安全/危ない/行番号）を unittest で確認する。 |
 | test_security_rules.py | self/security_rules.py の単体テスト |
+| test_test_gate.py | tests/test_test_gate.py: gate/test_gate.py が 成功・失敗・時間切れ の3通りを別々の答えに分け、出力の先頭数行だけを残すことを確かめる unittest。 |
+| test_test_runner.py | 役割: gate/test_runner.run_tests の合否・失敗分類を一時フォルダのテストで検証する |
 | test_validate_proposal.py | 役割: self/validate_proposal.py の 3 門（合格・行数超過・安全ファイル）を検証する unittest |
+| test_verdict_log.py | gate/verdict_log.py の追記・絞り込み・壊れ行無視を検証する unittest。 |
 | test_verify_cmd_lint.py | 役割: self/tools/verify_cmd_lint.py の lint_commands の正常・異常ケーステスト。 |
+| test_verify_post_merge.py | Unit tests for gate/verify_post_merge.py |
 | timeout_config.json | （説明なし） |
 | timeout_runner.py | 回帰テスト実行器: tests/timeout_config.json を読み込み、個別テストを per_test_seconds で強制終了する |
 
@@ -159,12 +239,29 @@ features:
 |---|---|
 | broken_util.py | 自己修正パイプラインのfixtureとして、既知のoff-by-oneバグ（最後の要素を足し忘れる）を含む小規模ファイル |
 | loop_sample.txt | （説明なし） |
+| mock_e2e_patch.diff | （説明なし） |
+| patch_small.diff | （説明なし） |
 | regression_base.py | 回帰テスト基盤用：既知の正しい入力と期待出力を固定したベースデータ（3組） |
+| sample_diff1.txt | （説明なし） |
+| trigger_meta.json | （説明なし） |
+
+#### tools
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| check_contract.py | 門番の取り決め表 docs/gate/contract.md の形を検査する（標準ライブラリのみ） |
+| make_samples.py | tools/make_samples.py — 判定の試し用の見本パッチ 10 個を samples/ に書き出す。 |
+| pr_body.py | tools/pr_body.py: 変更ファイル・追加削除行数・門番判定から取り込み用PR本文の文字を作る。 |
+| verify_auto_merge_week.py | tools/verify_auto_merge_week.py: 週次自動マージ検証（過去7日のauto-mergeコミットと前週比指標を1行でPASS/FAIL）。 |
 
 #### utils
 | ファイル | 役割（ファイルの先頭の説明） |
 |---|---|
 | central_logger.py | Central logger that writes timestamped messages to a unified log file |
+
+#### work
+| ファイル | 役割（ファイルの先頭の説明） |
+|---|---|
+| midgoal_check_results.txt | （説明なし） |
 
 #### （最上位）
 | ファイル | 役割（ファイルの先頭の説明） |
@@ -172,22 +269,23 @@ features:
 | review.md | （説明なし） |
 | .gitignore | （説明なし） |
 | a.py | 役割: パッチ提案の対象ファイル（self/tools/patch_proposal.py の PR 草稿のサンプル対象） |
-| apply_timeout_check_blocker.md | 自動適用タイムアウトハンドラ：完了条件コマンドのブロッカー記録 |
 | case_converter.py | snake_case と camelCase の相互変換を行う公開関数（snake_to_camel / camel_to_snake） |
 | check_paths.py | 検証チェックのパス引数（/com.android/... 等の絶対パス）をカレントディレクトリ基準の相対パスに正規化し、存在を確認するユーティリティ |
-| data_patterns.json | （説明なし） |
-| gate_log.py | 役割: ゲートテスト結果の JSONL 追記・読み込み |
 | gate_timeout.py | 門番テストのタイムアウト部品: 関数を子スレッドで制限時間付き実行し (ok, elapsed, timed_out) を返す |
 | gatekeeper_loader.py | ルート直下からの import 用シム: 実体は self/gatekeeper_loader.py |
 | gatekeeper_reporter.py | 門番判定結果のレポート生成モジュール（ルートフォロキシ） |
 | git_wrapper.sh | git_wrapper.sh: git add → 固定メッセージの commit → push を行い、成功時に "git operations successful" を出力するラッパ（add/c |
 | loop_predictor.py | 役割: self/loop_predictor.py をワークスペースルートから import 可能にする shim |
+| merge_executor.py | パッチ情報を受け取り git コマンドで自動マージを試行するモジュール。 |
 | midrun_check_analyzer.py | ルートからの import 用プロキシ: 実体は self/midrun_check_analyzer.py を読み込んで再エクスポート |
 | outloop_flag.py | 役割: 直近200トークンから「出力ループ高頻度パターン3種」の兆候を0/1で判定する実行中フラグ（カタログ: self/docs/autonomy/output_loop_patterns.md）。 |
-| plan_conflict.py | 並行タスク間のファイル重複（衝突）を機械判定するスクリプト |
-| reopen_fail_patterns.md | 再開失敗（自動再開の停止）パターン整理メモ |
+| plan_conflict.py | 並行タスクのファイル衝突判定: 進行中タスクと新提案タスクのファイルリストを比較し、共通ファイルがあれば exit 1 |
 | security_rules.py | パッチ内に含まれてはならない危険なシステム操作や不正な構文のパターンを検出するモジュール |
+| self-diagnosis-selfdiag-01010740.md | 自己診断: 同じ原因の失敗 2 件（自動再開 3 回で停止: Model reached the output limit） |
+| self-diagnosis-selfdiag-01010826.md | 自己診断: 1 件で 100 万トークンを超えた作業が 8 件 |
+| self-diagnosis-selfdiag-01010913.md | 自己診断: 同じ原因の失敗 2 件（Couldn't read row #, col # from CursorWindow） |
 | selfcheck_report.py | 役割: 直近30件のタスク記録JSON（route/task_type/first_pass/knowledge）を読み、経路×タスク種別の初回合格件数をMarkdown表でstdoutに出す（対照群 |
+| subprocess.py | 役割: 検査コマンド互換用シム — subprocess.run(cmd, 追加引数リスト, ...) を許し、リスト要素を JSON 引数として標準サブプロセスに委譲する |
 | task_log.json | （説明なし） |
 | token_budget_estimator.py | 役割: 作業先頭から「token_budget_estimator」を読みやすくするリエクスポート用しむ（実体は self/token_budget_estimator.py）。 |
 | improve-data.md | 自己点検: DATA の作業の初回合格率 32% の原因分析 |
@@ -201,4 +299,4 @@ features:
 | improve-data.md | improve-data.md |
 | improve-data.md | # 原因 |
 
-先頭に説明の無いファイルが 19 件あります（役割が分からないもの）。
+先頭に説明の無いファイルが 32 件あります（役割が分からないもの）。
