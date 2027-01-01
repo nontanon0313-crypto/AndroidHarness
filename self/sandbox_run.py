@@ -1,6 +1,7 @@
 # sandbox_run.py: 実行前後の作業場所のスナップショットを取り、ファイル単位の変化（追加/消滅/size変更）を報告する道具。
 import argparse
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -60,10 +61,40 @@ def format_report(added, removed, changed, unchanged):
     return "\n".join(lines)
 
 
+def find_shell():
+    """使える shell のパスを探す。見つからなければ None。"""
+    for name in ("sh", "bash", "dash"):
+        path = shutil.which(name)
+        if path:
+            return path
+    for path in ("/bin/sh", "/system/bin/sh", "/usr/bin/sh"):
+        if os.path.exists(path):
+            return path
+    return None
+
+
 def run_command(cmd, cwd):
-    """命令を shell で実行し、終了コードを返す。出力はそのまま流す。"""
+    """命令を実行し、終了コードを返す。出力はそのまま流す。
+
+    文字列の命令は shell で実行する。shell が無い環境では
+    シンプルな命令に限り shell なし（分割実行）にフォールバックする。
+    リストの命令は shell を経由せず直接実行する。
+    """
     try:
-        return subprocess.call(cmd, shell=True, cwd=cwd)
+        if isinstance(cmd, (list, tuple)):
+            return subprocess.call(list(cmd), cwd=cwd)
+        shell = find_shell()
+        if shell:
+            return subprocess.call([shell, "-c", cmd], cwd=cwd)
+        # shell 無しフォールバック: 分割して直接実行（リダイレクト等は不可）
+        parts = shlex.split(cmd)
+        if not parts:
+            return 0
+        exe = shutil.which(parts[0])
+        if not exe:
+            sys.stderr.write("命令が見つかりません: %s\n" % parts[0])
+            return 127
+        return subprocess.call([exe] + parts[1:], cwd=cwd)
     except Exception as exc:  # 命令実行自体の失敗も報告として残す
         sys.stderr.write("命令実行に失敗しました: %r\n" % (exc,))
         return 127
@@ -128,22 +159,38 @@ def self_test():
         checks.append(("レポートに全種別が載る",
                        "追加" in report and "消滅" in report and "サイズ変更" in report))
 
-        # 命令実行の往復: コマンドを渡して実際に変化が報告されるか
+        # 命令実行の往復: コマンドを渡して実際に変化が報告されるか。
+        # 外部 shell に依存しないよう、この python 自身でファイルを書く命令を使う。
         cmd_dir = os.path.join(workdir, "cmdwork")
         os.makedirs(cmd_dir, exist_ok=True)
         with open(os.path.join(cmd_dir, "start.txt"), "w") as f:
             f.write("x")
-        old_cwd = os.getcwd()
+        sys.stdout = _QuietStdout()
         try:
-            os.chdir(workdir)
-            sys.stdout = _QuietStdout()
             _added, _removed, _changed, _unchanged, rc = sandbox_run(
-                "printf abc > made_by_cmd.txt", cmd_dir)
-            sys.stdout = sys.__stdout__
+                [sys.executable, "-c",
+                 "open('made_by_cmd.txt', 'w').write('abc')"],
+                cmd_dir)
         finally:
-            os.chdir(old_cwd)
+            sys.stdout = sys.__stdout__
         checks.append(("命令実行で追加ファイルが報告される",
                        rc == 0 and "made_by_cmd.txt" in _added))
+
+        # shell 経由の実行も確認できる場合は一緒に確かめる（無ければ合格扱い）
+        shell = find_shell()
+        if shell:
+            shell_dir = os.path.join(workdir, "shellwork")
+            os.makedirs(shell_dir, exist_ok=True)
+            sys.stdout = _QuietStdout()
+            try:
+                _s_added, _s_removed, _s_changed, _s_unchanged, s_rc = sandbox_run(
+                    "printf abc > made_by_shell.txt", shell_dir)
+            finally:
+                sys.stdout = sys.__stdout__
+            checks.append(("shell 経由の命令実行も検証",
+                           s_rc == 0 and "made_by_shell.txt" in _s_added))
+        else:
+            print("[SKIP] shell が見つからないため shell 経由の実行テストを省略")
 
         all_ok = True
         for name, ok in checks:
@@ -161,7 +208,7 @@ def self_test():
 
 
 class _QuietStdout:
-    """命令実行部分の標準出力を一時的に吞むための simple ダミー。"""
+    """命令実行部分の標準出力を一時的に吞むためのダミー。"""
 
     def write(self, text):
         return len(text)
