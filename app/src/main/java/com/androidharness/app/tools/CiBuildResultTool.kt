@@ -145,9 +145,18 @@ class CiBuildResultTool(
         val sha = run.str("head_sha").take(7)
         if (sha.isEmpty()) return@withContext null
         if (sha == com.androidharness.app.BuildConfig.GIT_SHA) {
-            // 本体が最新でも、実行用アプリが入っていなければ取り出して差し出す（同じ版では 1 回だけ）。
-            if (executorInstalled(context)) return@withContext null
+            // 01/01 11:01：本体が最新でも、取ってある補助アプリが入っていなければ、この版で 1 回だけ確認なしで入れてみる
+            // （入らなければ初回だけ 1 つの通知が出る。補助アプリは本体の更新のときにしか試していなかったので、通知が出るまで次の版を待っていた）。
             val prefs = context.getSharedPreferences("ci_install", Context.MODE_PRIVATE)
+            if (prefs.getString("helpers_tried", null) != sha && helpersWaiting(context) > 0) {
+                prefs.edit().putString("helpers_tried", sha).apply()
+                val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "update")
+                for (h in HELPERS) {
+                    val f = File(dir, h.file)
+                    if (f.exists() && helperNeedsInstall(context, f, h.pkg)) com.androidharness.app.automation.SilentInstaller.install(context, f, h.pkg)
+                }
+            }
+            if (executorInstalled(context)) return@withContext null
             if (prefs.getString("executor_fetched", null) == sha) return@withContext null
             prefs.edit().putString("executor_fetched", sha).apply()
             val exe = downloadApk(auth, run.num("id"), sha, appApk = false) ?: return@withContext null
