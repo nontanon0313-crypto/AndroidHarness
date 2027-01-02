@@ -7,6 +7,7 @@ files: [app/src/main/java/com/androidharness/app/automation/WorldBridge.kt, app/
 docs: [repowiki/14-agent-execution-engine.md, repowiki/15-run-lifecycle-recovery-and-verification.md]
 related: [overview, tasks, memory, models]
 features:
+  - 再開の判定（ResumptionWorker）は 15 分の見回り・作業の終わり・予約した時刻に動く。何も動いておらず動ける作業が無い間は、作業探しが 2 分後の予約を入れる | 実装 | 01/02 反省と改善
   - 0 時を過ぎたら前日の成果がすぐ見えるよう、端末は日が変わったら評価の集計を 15 分を待たずに作り直し、仕様サイト・進捗ページは押し込みが無くても 0:01 と 0:20（日本時間）に作り直す | 実装済み | 01/02 00:44 利用者「0時に更新されているようにして」。ResultsReporter・wiki.yml（b66e882）。端末確認待ち
   - 日ごとの記録（効率の行・動ける作業が無かった分数・書いた行の数）は年をまたいでも新しい順に並べ（年を持たない MM/DD の鍵は、今日より後なら前の年とみなす）、読み込みの上限（4,000 件）に届いたかを INFRA を除く前の件数で見て、届いたときは途中から始まったいちばん古い日を出さない。違和感の検知も同じ並べ直しをする（daily の実行の回数は再開を含むので、作業の数と比べて途中の日と決めるのはやめた・01/02 02:40） | 実装済み | 01/02 00:45 DayKeys・SelfDiagnosis・CodeVolume・anomalies.order_efficiency。12/31 を最新の終わった日と読んで合格 625→325 の減りと判断待ち 3 種を出した誤検知の直し。端末確認待ち
   - 計算の道具 calc と計算の案内は 01/01 に片付けた（見せた 6,985 回で使われたのは 1 回。作業は shell の python で計算しており、推論で数を出す誤りを防ぐ目的は満たされている。docs/autonomy/TOOLS.md）。

@@ -8,6 +8,7 @@ docs: [docs/autonomy/NEXTGEN_DESIGN.md, docs/autonomy/PROJECT_STATE.md]
 related: [tasks, improvement, evaluation]
 taskMatch: [GOAL_LONG, GOAL_MID]
 features:
+  - 作業が全部終わって動ける作業が無い間は、作業探しを 2 分ごとに呼ぶ（2 分後に再開の判定を予約する。15 分の見回りを待たない） | 実装 | 01/02 反省と改善
   - 段階 2〜4 の間、作業探しは「自分を直す作業」（目的の先頭に [自分の直し]・作業場所の self/ だけを直し propose_self_patch で提案を出す・300 行 10 ファイルまで・安全と測る仕組みのファイルは直さない）も出せる | 実装済み | 12/30 21:32 段階 2-1c-1（LongGoalStages）。端末確認待ち（featureUsage の discoverySelfPatch）
   - 説明書の画面は、開発者とは別の「操作者」（決まった画面を開く・撮るだけの利用者の役割）が撮る | 実装済み | 12/29 利用者の決定。開発の目標の作業とは別。詳しくは「画面」
   - 長期目標「人間のように自発的な思考を行い、最終的に RSI を実現する」 | 実装済み | goal-rsi として登録
