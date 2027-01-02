@@ -64,6 +64,8 @@ class CiUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // 12/29 08:32 定期点検：書き戻しの作成が 330〜1243 秒かかり、この回の中では 15 回止められた（ciStopped_report）。
             // 待たずにアプリの中で作らせる（作っている最中なら飛ばす）。
             st("report") { runCatching { app.container.resultsReporter.reportDetached() } }
+            // 01/02：生存通知の繰り返しが 12 分以上動いていなければ、この回から代わりに送る（書き戻しとは別）。
+            st("heartbeat") { runCatching { com.androidharness.app.automation.Heartbeat.beatIfLoopLate(applicationContext) } }
             // 次世代 B：完了・失敗した作業タスクを経験として記録する（モデルは使わない）。
             st("experience") { runCatching { app.container.experienceRecorder.sweep() } }
             // 次世代 C：経験を 1 件振り返って知識にする（モデル 1 回。電池が少ないときは休む）。

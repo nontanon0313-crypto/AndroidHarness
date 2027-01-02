@@ -175,23 +175,28 @@ def metrics(latest, items, causes, now):
     if lags:
         m["report_lag_min"] = round(max(lags))
     # 01/02 18:45 利用者「どっちも動いてるけど」：書き戻しの PUT が 60 秒の時間切れで 12 回続けて失敗していたのに、
-    # stale を「端末の停止・省電力」と読んで利用者に確認を頼んだ。直近の書き戻しの試みの失敗を数え、stale の内訳にも出す。
+    # stale を「端末の停止・省電力」と読んで利用者に確認を頼んだ。直近の書き戻しの試みの失敗を数える。
     att = [a for a in (latest.get("reportAttempts") or []) if isinstance(a, str)]
     fails = [a for a in att if "失敗" in a or "取り消し" in a]
-    # 01/02 19:32：12 回の中の失敗の総数を数えていて、直し 5e4fd42 が入り 19:06 から 6 回続けて書けた後も
-    # 前の失敗 6 回で出続けた（題は「続けて失敗」）。最後の成功（＝この書き戻し自身）の直前に続いた失敗の数を数える。
-    run = 0
-    body = att[:-1] if att and not ("失敗" in att[-1] or "取り消し" in att[-1]) else att
-    for a in reversed(body):
-        if "失敗" in a or "取り消し" in a:
-            run += 1
-        else:
-            break
-    m["report_fail"] = run
+    m["report_fail"] = len(fails)
     if fails:
-        detail["report_fail_why"] = f"直近 {len(att)} 回のうち失敗 {len(fails)} 回・この書き戻しの直前に続いた失敗 {run} 回・最後の失敗 {fails[-1][:110]}"
-    detail["stale_why"] = (f"最後の書き戻し {gen:%m/%d %H:%M}・その前の試み {len(att)} 回のうち失敗 {len(fails)} 回"
-                           + (f"（最後 {fails[-1][:80]}）→端末は動いていて送信が失敗している疑いが先" if fails else "→端末の停止・省電力の疑い"))
+        import device_state
+        detail["report_fail_why"] = f"直近 {len(att)} 回のうち失敗 {len(fails)} 回・最後 {fails[-1][:90]}［{device_state.classify(fails[-1])}］"
+    # 01/02 利用者「足りないらしいよ」：書き戻しとは別の生存通知（results/heartbeat.json）と合わせて状態を推定する（scripts/device_state.py）。
+    # 観測した事実と推定を分け、証拠が無いときは「判定できない」と出す。
+    try:
+        import device_state
+        beats, _lt, rep_recv = device_state.load()
+        ds = device_state.evaluate(now, beats, latest, rep_recv)
+    except Exception as e:  # noqa: BLE001
+        ds = {"state": "判定できない", "inference": f"状態の推定に失敗：{e}", "certainty": "判定できない", "facts": [], "evidence": []}
+    detail["device_state"] = ds
+    detail["stale_why"] = (f"推定：{ds['inference']}（{ds['certainty']}）・観測：" + "／".join(ds.get("facts") or [])
+                           + ("・根拠：" + "／".join(ds["evidence"]) if ds.get("evidence") else ""))
+    hb = ds.get("heartbeat") or {}
+    m["report_path_min"] = round((ds.get("report") or {}).get("ageMin") or 0) if ds["state"] in ("書き戻しの通信の障害", "書き戻しの異常の疑い") else 0
+    m["hb_path_min"] = round(hb.get("ageMin") or 0) if ds["state"] == "生存通知の異常の疑い" else 0
+    detail["device_path_why"] = f"{ds['inference']}（{ds['certainty']}）・観測：" + "／".join(ds.get("facts") or [])
 
     # 処理量：始められる作業・動いている作業・最後に始めた時刻
     order = (latest.get("queue") or {}).get("order") or []
@@ -1204,6 +1209,14 @@ def main(argv):
         hist = [h for h in hist if str(h.get("at", ""))[:13] != str(res["checkedAt"])[:13]]
         hist = (hist + [{"at": res["checkedAt"], "ids": [a["id"] for a in res["alerts"]]}])[-48:]
         json.dump(hist, open(hp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+        # 01/02：端末の状態の推定が変わったときだけ残す（発生と復旧を追う・最近 200 件）。
+        ds = res["detail"].get("device_state") or {}
+        sp = os.path.join(ROOT, "scripts/device_state_history.json")
+        sh = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else []
+        if ds and (not sh or sh[-1].get("state") != ds.get("state")):
+            sh = (sh + [{"at": res["checkedAt"], "state": ds.get("state"), "certainty": ds.get("certainty"), "inference": ds.get("inference"),
+                         "facts": (ds.get("facts") or [])[:4]}])[-200:]
+            json.dump(sh, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
         if len(hist) >= 3:
             # 01/01 18:32：終わった日で測る規則（period=day）は 1 日 1 回しか変わらないので、日付で 3 日続けて出たときだけ数える。
             dayrule = {r["id"] for r in json.load(open(os.path.join(ROOT, "scripts/anomaly_rules.json"), encoding="utf-8"))["rules"] if r.get("period") == "day"}
@@ -1229,6 +1242,9 @@ def main(argv):
         print(f"- [{a['level']}] {a['title']}：{a['value']}{a['unit']}（しきい値 {a['op']} {a['threshold']}）")
         if a.get("why"):
             print(f"  内訳：{a['why']}")
+    ds = res["detail"].get("device_state") or {}
+    if ds:
+        print(f"端末の状態：{ds.get('state')}（{ds.get('certainty')}）{ds.get('inference')}")
     for k, v in res["detail"].items():
         if isinstance(v, list) and v:
             print(f"  {k}: " + " / ".join(map(str, v[:5])))

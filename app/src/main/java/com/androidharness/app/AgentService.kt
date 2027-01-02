@@ -42,8 +42,13 @@ object RuntimeNotifier {
     private val _active = MutableStateFlow(false)
     val active: StateFlow<Boolean> = _active
 
+    /** 01/02 生存通知（Heartbeat）に載せる：状態の表示か作業中の印が最後に変わった時刻。 */
+    @Volatile var lastUpdateAt = 0L
+        private set
+
     fun setActive(active: Boolean) {
         _active.value = active
+        lastUpdateAt = System.currentTimeMillis()
     }
 
     /** Heads-up events posted when a run ends while the app may be backgrounded. */
@@ -61,6 +66,7 @@ object RuntimeNotifier {
 
     fun update(text: String) {
         _status.value = text
+        lastUpdateAt = System.currentTimeMillis()
     }
 
     /** Replaces the waiting prompts of one session and republishes the union. */

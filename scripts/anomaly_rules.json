@@ -10,7 +10,8 @@
    "op": ">=",
    "threshold": 90,
    "unit": "分",
-   "why": "stale_why"
+   "why": "stale_why",
+   "reason": "01/02 利用者「どっちも動いてるけど」：内訳に生存通知と合わせた状態の推定（観測・推定・確かさ）を出す。端末の停止と決めるのは生存通知も届かないときだけで、それでも「判定できない」と出す。"
   },
   {
    "id": "report_fail",
@@ -23,6 +24,30 @@
    "unit": "回",
    "why": "report_fail_why",
    "reason": "01/02 18:45 利用者「どっちも動いてるけど」：latest.json の PUT が 60 秒の時間切れで 12 回続けて失敗し、stale を端末の停止と誤って読んだ。この書き戻しの直前に続いた失敗の数を数える（01/02 19:32：12 回の中の総数では直った後も出続けた）。"
+  },
+  {
+   "id": "report_path",
+   "category": "データの鮮度",
+   "level": "急ぎ",
+   "title": "生存通知は届いているのに書き戻しが届かない（書き戻しの通信か処理の異常）",
+   "metric": "report_path_min",
+   "op": ">=",
+   "threshold": 30,
+   "unit": "分",
+   "why": "device_path_why",
+   "reason": "01/02 利用者「足りないらしいよ」：生存通知（results/heartbeat.json）で端末が動いていると分かるときに、書き戻しだけの異常を分けて出す。"
+  },
+  {
+   "id": "hb_path",
+   "category": "データの鮮度",
+   "level": "急ぎ",
+   "title": "書き戻しは届いているのに生存通知が届かない（生存通知の異常）",
+   "metric": "hb_path_min",
+   "op": ">=",
+   "threshold": 30,
+   "unit": "分",
+   "why": "device_path_why",
+   "reason": "01/02 同上：監視の仕組み（生存通知）だけが止まったのを出す。"
   },
   {
    "id": "pass_stalled",

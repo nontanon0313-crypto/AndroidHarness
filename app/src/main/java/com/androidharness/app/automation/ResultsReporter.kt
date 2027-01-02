@@ -50,6 +50,9 @@ class ResultsReporter(
     /** 最後に失敗した GitHub への呼び出し（測るため。loop_status で見る）。 */
     @Volatile var lastError: String? = null
         private set
+    /** 最後に失敗した呼び出しの種類（NetFailure の言葉）。 */
+    @Volatile var lastErrorClass: String? = null
+        private set
 
     // 12/29 08:32 定期点検：書き戻しの作成が 330〜1243 秒かかり、定期の回（CiUpdateWorker）の中で動かしていたため
     // Android の約 10 分の制限で 15 回止められていた（ciStopped_report 15・reportAttempts の 12 回中 9 回が取り消し）。
@@ -89,11 +92,14 @@ class ResultsReporter(
         // 作るのにかかった時間と終わり方（書いた・同じ・失敗・取り消し）を控えに残し、次の書き戻しの reportAttempts に出す（記録だけ）。
         val started = System.currentTimeMillis()
         partName = "start"; partAt = started
+        runCatching { Heartbeat.noteReportStart(context) }
+        lastErrorClass = null
         var outcome = "取り消し・誤り"
         var builtMs = -1L
         try {
             val r = reportInner(auth, force) { builtMs = System.currentTimeMillis() - started }
-            outcome = when (r) { null -> "同じ内容"; true -> "書いた"; false -> "失敗：${lastError?.take(80)}" }
+            // 01/02：失敗の種類（名前解決・時間切れなど）を［］で頭に付ける（監視側が種類ごとに数える）。
+            outcome = when (r) { null -> "同じ内容"; true -> "書いた"; false -> "失敗［${lastErrorClass ?: NetFailure.UNKNOWN}］：${lastError?.take(80)}" }
             // 12/29 利用者の決定：仮想世界の実装を端末の中で調べ、報告書だけを置く（6 時間に 1 回）。
             if (r != false) runCatching { WorldProbe.maybeRun(context, ::uploadFile) }
             // 12/31 利用者「必要な知識や道具を即時結びつけられるように見えないので見直して」：知識の引き出しの取り逃しを DB で確かめ、結果だけ置く。
@@ -119,6 +125,8 @@ class ResultsReporter(
             if (builtMs < 0) outcome += "（途中=$partName）"
             mark("done")
             noteAttempt(started, builtMs, System.currentTimeMillis() - started, outcome)
+            val ok = outcome == "書いた" || outcome == "同じ内容"
+            runCatching { Heartbeat.noteReport(context, ok, outcome == "書いた", if (ok) null else (lastErrorClass ?: if (builtMs < 0) NetFailure.INTERNAL else NetFailure.UNKNOWN), if (ok) null else outcome) }
         }
     }
 
@@ -497,11 +505,11 @@ class ResultsReporter(
                 val text = r.body?.string().orEmpty()
                 if (r.isSuccessful) text else {
                     // ブランチの有無を確かめる GET の 404 は失敗ではない。
-                    if (!(method == "GET" && r.code == 404)) lastError = "$method $path → ${r.code} ${text.take(200)}"
+                    if (!(method == "GET" && r.code == 404)) { lastError = "$method $path → ${r.code} ${text.take(200)}"; lastErrorClass = NetFailure.ofHttp(r.code, text) }
                     null
                 }
             }
-    }.onFailure { lastError = "$method $path → ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
+    }.onFailure { lastError = "$method $path → ${it.javaClass.simpleName}: ${it.message}"; lastErrorClass = NetFailure.ofThrowable(it) }.getOrNull()
 
     companion object {
         const val REPO = TaskInbox.REPO

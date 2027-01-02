@@ -31,6 +31,7 @@ REASONS = {
     "eff_order": "01/02 同上：効率の推移の日付が古い順に正しく並ぶこと",
     "wiki_fresh": "01/02 利用者「0時に更新されているようにして」：0:30 を過ぎたら、ページの元データ（effort.json）が今日の 0 時より後に作られていること",
     "no_overflow": "12/28 利用者：狭い画面（320px）で横にはみ出さないこと",
+    "device_state": "01/02 利用者「どっちも動いてるけど」「足りないらしいよ」：端末の状態の欄が、観測した事実（最後の生存通知・最後の書き戻しからの分）と推定・原因の確定かを分けて出し、端末の停止を確定と出さないこと",
     "plan_status": "01/02 利用者「それは後続の作業を待っているのでは？…後続の作業があるなら、具体的なステータスを持つべきかな」：全体の計画に「確かめの待ち」が無く、終わっていない段階ごとに今のステータスと区間（作業・前提待ち・見届け）が出ること",
 }
 
@@ -50,6 +51,7 @@ JS = r"""
   const plan = document.getElementById('plan-ms');
   out.planText = plan ? plan.innerText : '';
   out.planStatus = [...document.querySelectorAll('#g-plan text.st-now')].map(t => t.textContent);
+  out.dst = txt('g-dst');
   return out;
 }
 """
@@ -58,10 +60,11 @@ JS = r"""
 def extract_site():
     d = tempfile.mkdtemp(prefix="pagecheck_")
     subprocess.run(["git", "-C", ROOT, "fetch", "-q", "origin", "+refs/heads/harness-results:refs/remotes/origin/harness-results"], check=False)
-    tar = subprocess.run(["git", "-C", ROOT, "archive", "origin/harness-results", "index.html", "results/latest.json", "wiki", "eval"],
+    # 01/02：生存通知（results/heartbeat.json）も検査に使うので results を丸ごと出す。
+    tar = subprocess.run(["git", "-C", ROOT, "archive", "origin/harness-results", "index.html", "results", "wiki", "eval"],
                          capture_output=True)
     if tar.returncode != 0:
-        tar = subprocess.run(["git", "-C", ROOT, "archive", "origin/harness-results", "index.html", "results/latest.json", "wiki"], capture_output=True)
+        tar = subprocess.run(["git", "-C", ROOT, "archive", "origin/harness-results", "index.html", "results", "wiki"], capture_output=True)
     subprocess.run(["tar", "-x", "-C", d], input=tar.stdout, check=True)
     return d
 
@@ -177,6 +180,18 @@ def check(site, now):
             fail("plan_status", "・".join(probs))
     except Exception as e:  # noqa: BLE001
         fail("plan_status", f"段階を読めない：{e}")
+    dst = r.get("dst") or ""
+    probs = []
+    if "推定：" not in dst or "観測した事実" not in dst or "原因：" not in dst:
+        probs.append("推定・観測した事実・原因の確定かの欄が無い")
+    if os.path.exists(os.path.join(site, "results/latest.json")) and "最後の書き戻しから" not in dst:
+        probs.append("最後の書き戻しからの分が無い")
+    if os.path.exists(os.path.join(site, "results/heartbeat.json")) and "最後の生存通知から" not in dst:
+        probs.append("生存通知が届いているのに、最後の生存通知からの分が無い")
+    if "停止" in dst.split("\n")[0] and "未確定" not in dst:
+        probs.append("端末の停止を確定として出している")
+    if probs:
+        fail("device_state", "・".join(probs))
     if narrow["scrollW"] > 322:
         fail("no_overflow", f"320px の幅でページの横幅が {narrow['scrollW']}px")
     return {"checkedAt": now.isoformat(timespec="seconds"), "checks": len(REASONS), "fails": fails}

@@ -293,8 +293,15 @@ def main(out):
         import anomalies
         latest = anomalies.load_latest()
         if latest:
+            res = anomalies.evaluate(latest)
             with open(os.path.join(out, "anomalies.json"), "w", encoding="utf-8") as fp:
-                json.dump(anomalies.evaluate(latest), fp, ensure_ascii=False)
+                json.dump(res, fp, ensure_ascii=False)
+            # 01/02 利用者「足りないらしいよ」：端末の状態の推定（観測・推定・確かさ・過去の途切れ）と、状態の変わり目の記録を進捗ページへ。
+            ds = dict(res["detail"].get("device_state") or {})
+            hp = os.path.join(ROOT, "scripts/device_state_history.json")
+            ds["history"] = (json.load(open(hp, encoding="utf-8")) if os.path.exists(hp) else [])[-10:]
+            with open(os.path.join(out, "device_state.json"), "w", encoding="utf-8") as fp:
+                json.dump(ds, fp, ensure_ascii=False)
     except Exception as e:
         print(f"  違和感の検知に失敗: {e}")
     # 12/31 利用者の参考「開発スケジュール・工数管理の可視化改善」：予定表の履歴から当初・実績・残り・予測・超過を作る（scripts/build_effort.py）。

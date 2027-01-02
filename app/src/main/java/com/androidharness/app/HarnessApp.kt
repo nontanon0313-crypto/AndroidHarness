@@ -189,6 +189,8 @@ class HarnessApp : Application() {
             runCatching { container.taskInbox.sync() }
             runCatching { container.resultsReporter.report() }
         }
+        // 01/02 利用者「どっちも動いてるけど」：書き戻しとは別の生存通知（5 分ごと・自分の通信と繰り返し）。
+        runCatching { com.androidharness.app.automation.Heartbeat.start(this, container.fetchClientForHeartbeat, { container.github.accessToken() }) }
         // CI から取得した APK を端末へ残さない（入れた版のものは開いた時に消し、入れなかったものも 1 日で消す）。
         runCatching { com.androidharness.app.tools.CiBuildResultTool.cleanupDownloadedApks(this) }
         runCatching {
@@ -388,6 +390,8 @@ class AppContainer(val appContext: Context) {
     val todoStore = TodoStore()
     val repoMap = com.androidharness.app.repomap.RepoMapCache()
     private val fetchClient = OkHttpClient()
+    /** 01/02 生存通知（Heartbeat）用。接続の設定は Heartbeat 側で自分用に作る。 */
+    val fetchClientForHeartbeat: OkHttpClient get() = fetchClient
     val linuxEnv =
         com.androidharness.app.data.env.LinuxEnvironmentManager(appContext) { keys.githubToken() }
     val wirelessAdb = com.androidharness.app.data.env.adb.WirelessAdbManager(appContext)
