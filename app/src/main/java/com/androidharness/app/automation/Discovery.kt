@@ -430,6 +430,10 @@ class Discovery(private val app: HarnessApp) {
         // モデルの呼び出しを抑える（12/21：止まる時間を減らすため 5→10→20→30 分に縮めた。登録できたら 5 分に戻す）。
         // 12/23 利用者「絶対に止まらないように」：すぐ動ける作業が 1 件も無いときは間をあけず 2 分ごとに探す（今日は止まり 241 分）。
         val nothing = mine.none { readySoon(it, now) || it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }
+        // 01/02 12:32 定期点検（止まり 22→39 分）：すぐ動ける作業が無いとき「2 分ごとに探す」はずが、作業が全部終わると
+        // 再開の判定を呼ぶものが 15 分の見回りしか無く、12:11→12:21→12:36 と 10〜15 分あいた。作業が無い間は 2 分後に
+        // 再開の判定（ここを呼ぶ）を予約する（何も動いていないときだけ・同じ分の予約は 1 つにまとまる）。
+        if (nothing && tasks.none { it.progressState == WorkTimelineRepository.TASK_STATE_IN_PROGRESS }) { FeatureUsage.hit("discoveryIdleWake"); ResumptionWorker.scheduleWake(context, 2 * 60_000L + 5_000L) }
         val wait = if (nothing) 2 * 60_000L else (5L shl prefs().getInt("empty_runs", 0).coerceAtMost(3)).coerceAtMost(30L) * 60_000L
         // 12/24 利用者「先にタスクを見積もりきってから着手する」：まだ分けていない中期目標があれば、手の空き具合・未完了の件数に関係なく分ける
         // （同時に動かす数は再開の側で上限をかける）。
