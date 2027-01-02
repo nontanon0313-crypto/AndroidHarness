@@ -269,32 +269,35 @@ def metrics(latest, items, causes, now):
         m["first_pass_drop_pt"] = round(pf - today["first"], 1) if (pf is not None and today["first"] is not None and (today.get("runs") or 0) >= 150) else None
         detail["today"] = today; detail["prev"] = prev
     m["stop_min_today"] = today["stop"] if today else None
-    # 01/02 14:32：止まり 39 分は 12:1x〜12:5x の分で、直し（314f046）が 13:17 に入ってから 1 時間以上増えていないのに、今日の累計のため
-    # 夜まで出続け alert_repeat になった。今日の書き戻しを新しい方から見て、累計が最後に増えた時刻を探し、その後に本体の版が変わっていて
-    # 90 分以上増えていなければ、増えた後の分（0）で判定する（累計は内訳に残す）。また増えればすぐ累計で出る。
-    if today and today["stop"] and today["stop"] >= 30 and latest.get("appSha"):
+    # 01/02 14:32：止まり 39 分は 12:1x〜12:5x の分で、直し（314f046）が 13:17 に入ってから増えていないのに、今日の累計のため夜まで出続けた。
+    # 01/02 21:32：その直し「版が変わって 90 分増えていなければ 0 分」は、21:03 の更新の入れ替え（3 分）と 21:26 の中期目標の完了から
+    # 次の登録まで（3 分）の短い止まりで累計が 39→45 分に増えただけで外れ、また急ぎで出た。急ぎは「今止まり続けている」ことを知らせるものなので、
+    # 累計が 30 分以上のときは直近 3 時間に増えた分で判定する（累計は内訳 stop_3h に残す。3 時間で 30 分以上増えればすぐ出る）。
+    if today and today["stop"] and today["stop"] >= 30 and latest.get("generatedAt"):
         day0 = str(latest.get("generatedAt", ""))[:10]
-        grew_at, grew_sha, prev_sha = None, None, latest["appSha"]
-        for h in git("log", "--since=14 hours ago", "--format=%h", "origin/harness-results", "--", "results/latest.json").split():
-            try:
-                old = json.loads(git("show", f"{h}:results/latest.json") or "{}")
-            except ValueError:
-                continue
-            if str(old.get("generatedAt", ""))[:10] != day0:
-                break
-            ol = next((x for x in old.get("efficiency") or [] if isinstance(x, str) and x[:5] == today["day"]), None)
-            st = day_stats(ol)["stop"] if ol else None
-            if st is not None and st < today["stop"]:
-                break
-            grew_at, grew_sha = old.get("generatedAt"), old.get("appSha")
         try:
-            since_min = (dt.datetime.fromisoformat(str(latest["generatedAt"])) - dt.datetime.fromisoformat(grew_at)).total_seconds() / 60 if grew_at else 0
+            now = dt.datetime.fromisoformat(str(latest["generatedAt"]))
         except (ValueError, TypeError):
-            since_min = 0
-        if grew_at and grew_sha != latest["appSha"] and since_min >= 90:
-            detail["stop_since_fix"] = (f"今日の止まり {today['stop']} 分は {grew_at[11:16]} までの分（本体 {grew_sha}）。"
-                                        f"本体 {latest['appSha']} に変わってから {round(since_min)} 分増えていないので 0 分で判定")
-            m["stop_min_today"] = 0
+            now = None
+        base, base_at = None, None
+        if now:
+            for h in git("log", "--since=8 hours ago", "--format=%h", "origin/harness-results", "--", "results/latest.json").split():
+                try:
+                    old = json.loads(git("show", f"{h}:results/latest.json") or "{}")
+                    og = dt.datetime.fromisoformat(str(old.get("generatedAt")))
+                except (ValueError, TypeError):
+                    continue
+                if str(old.get("generatedAt", ""))[:10] != day0:
+                    base, base_at = 0, "0:00"
+                    break
+                if (now - og).total_seconds() >= 180 * 60:
+                    ol = next((x for x in old.get("efficiency") or [] if isinstance(x, str) and x[:5] == today["day"]), None)
+                    base, base_at = (day_stats(ol)["stop"] or 0) if ol else 0, str(old.get("generatedAt"))[11:16]
+                    break
+        if base is not None:
+            grew = today["stop"] - base
+            detail["stop_3h"] = f"今日の止まり 累計 {today['stop']} 分・{base_at} の {base} 分から直近 3 時間で {grew} 分増えた（3 時間の増えで判定）"
+            m["stop_min_today"] = grew
     # 12/29 利用者「効率は 2 日間上がってない」：1 件ごとの効率（初回合格・成功 1 件のトークン）が、終わった日の推移で良くなっていないのを検知する。
     fin = [d for d in (eff[1:] if today else eff) if d["done"] is not None][:3]
     if len(fin) == 3 and all(d["first"] is not None for d in fin):
