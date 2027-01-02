@@ -85,9 +85,11 @@ function relatedTasks(p){
 }
 function specExtras(p){
   let h='';
-  if(p.features&&p.features.length)h+=`<h2>機能と実装の状態</h2><div class="scroll"><table><tr><th>機能</th><th>状態</th><th>根拠・補足</th></tr>`+p.features.map(f=>`<tr><td>${esc(f.name)}</td><td>${st(f.status)}</td><td>${esc(f.evidence)}</td></tr>`).join('')+`</table></div><p class="meta">状態：検証済み＝端末で動作を確かめた／実装済み＝コードはあるが動作の確認が十分でない／一部／設計のみ／未実装／構想／未確認。</p>`;
+  /* 01/03 利用者「項目名だけ書いてあって意味がわからない」：細かい変更の記録は畳んで、本文（説明）を先に読ませる。 */
+  if(p.features&&p.features.length)h+=`<details class="card"><summary><b>細かい変更の記録（${p.features.length} 件）</b>：いつ・何を足したか。ふだんは読まなくてよい</summary><div class="scroll"><table><tr><th>内容</th><th>状態</th><th>根拠・補足</th></tr>`+p.features.map(f=>`<tr><td>${esc(f.name)}</td><td>${st(f.status)}</td><td>${esc(f.evidence)}</td></tr>`).join('')+`</table></div><p class="meta">状態：検証済み＝端末で動作を確かめた／実装済み＝作ったが動作の確認が十分でない／一部／設計のみ／未実装／構想／未確認。</p></details>`;
   if(p.auto==='database'&&p.tables)h+=`<h2>表の一覧（コードから自動生成・版 ${esc(p.dbVersion)}）</h2><div class="scroll"><table><tr><th>表</th><th>エンティティ</th><th>説明</th></tr>`+p.tables.map(t=>`<tr><td><code>${esc(t.table)}</code></td><td>${esc(t.entity)}</td><td>${esc(t.doc)}</td></tr>`).join('')+'</table></div>';
-  if(p.files&&p.files.length)h+=`<h2>実装ファイル</h2><ul>`+p.files.map(f=>`<li><a href="${esc(f.url)}">${esc(f.path)}</a> <span class="meta">${f.exists?'最終更新 '+fmt(f.lastCommit):''}</span>${f.exists?'':' <span class="warn">存在しない（仕様が古い）</span>'}${f.newerThanPage?' <span class="warn">このページより新しい変更あり</span>':''}</li>`).join('')+'</ul>';
+  /* 01/03 利用者「ファイル名を英語で書かれても、日本語じゃないと読むことができない」：日本語の名前を先に、ファイル名は括弧で添える。 */
+  if(p.files&&p.files.length)h+=`<details class="card"><summary><b>関係するプログラム（${p.files.length} 件）</b></summary><ul>`+p.files.map(f=>`<li>${esc(f.ja||'（日本語の名前なし）')}（<a href="${esc(f.url)}">${esc(f.path.split('/').pop())}</a>）<span class="meta">${f.exists?' 最終更新 '+fmt(f.lastCommit):''}</span>${f.exists?'':' <span class="warn">存在しない（仕様が古い）</span>'}${f.newerThanPage?' <span class="warn">このページより新しい変更あり</span>':''}</li>`).join('')+'</ul></details>';
   if(p.stale&&p.stale.length)h+=`<p class="warn">このページの後に実装が ${p.stale.length} 件変わっています。仕様が古くなっていないか確認が必要です。</p>`;
   if(p.docs&&p.docs.length)h+=`<h2>関連文書</h2><ul>`+p.docs.map(d=>`<li><a href="${d.id?'#'+esc(d.id):esc(d.url)}">${esc(d.path)}</a></li>`).join('')+'</ul>';
   if(p.related&&p.related.length)h+=`<h2>関連する仕様</h2><p>`+p.related.map(r=>{const q=D.pages.find(x=>x.id===r);return q?`<a href="#${esc(r)}">${esc(q.title)}</a>`:''}).join('・')+'</p>';
@@ -121,7 +123,7 @@ function home(){
 }
 function featuresHtml(p){
   const by={};p.features.forEach(f=>(by[f.status]=by[f.status]||[]).push(f));
-  return D.statuses.filter(s=>by[s]).map(s=>`<h2>${st(s)} ${by[s].length} 件</h2><div class="scroll"><table><tr><th>機能</th><th>ページ</th><th>根拠・補足</th></tr>`+by[s].map(f=>`<tr><td>${esc(f.name)}</td><td><a href="#${esc(f.page)}">${esc(f.pageTitle)}</a></td><td>${esc(f.evidence)}</td></tr>`).join('')+'</table></div>').join('');
+  return `<div class="card"><p><b>このページで分かること</b>：全部のページの「細かい変更の記録」を、作り終えたか・確かめたかの状態ごとに集めたものです。</p><p><b>あなたにとって</b>：まだ確かめていないもの・作っていないものがどれだけ残っているかを一度に見られます。ふだんは各ページの説明を読めば足ります。</p></div>`+D.statuses.filter(s=>by[s]).map(s=>`<h2>${st(s)} ${by[s].length} 件</h2><div class="scroll"><table><tr><th>機能</th><th>ページ</th><th>根拠・補足</th></tr>`+by[s].map(f=>`<tr><td>${esc(f.name)}</td><td><a href="#${esc(f.page)}">${esc(f.pageTitle)}</a></td><td>${esc(f.evidence)}</td></tr>`).join('')+'</table></div>').join('');
 }
 async function show(){
   const id=decodeURIComponent(location.hash.slice(1))||'home';
@@ -136,7 +138,7 @@ async function show(){
   else if(p.kind==='changelog')body='<div class="scroll"><table><tr><th>日時</th><th>コミット</th><th>内容</th></tr>'+p.commits.map(c=>`<tr><td>${esc(c.at)}</td><td><a href="https://github.com/nontanon0313-crypto/AndroidHarness/commit/${esc(c.sha)}">${esc(c.sha)}</a></td><td>${esc(c.subject)}</td></tr>`).join('')+'</table></div>';
   else body=md(p.kind==='doc'?p.body.replace(/^# .*\n/,''):p.body);
   const src=p.source?`<p class="meta">原文：<a href="${esc(p.sourceUrl)}">${esc(p.source)}</a>・最終更新 ${fmt(p.updated)}${p.kind==='doc'&&p.category.includes('英語')?'・自律化の前に書かれた解説で、今の動きと違う部分があります':''}</p>`:'';
-  $('main').innerHTML=`<p class="crumb"><a href="#home">ホーム</a> › ${esc(p.category)} › ${esc(p.title)}</p><h1>${esc(p.title)}</h1>${src}`+(p.kind==='spec'?relatedTasks(p):'')+`<div id="body">${body}</div>`+(p.auto==='progress'?progressHtml():'')+(p.kind==='spec'?specExtras(p):'');
+  $('main').innerHTML=`<p class="crumb"><a href="#home">ホーム</a> › ${esc(p.category)} › ${esc(p.title)}</p><h1>${esc(p.title)}</h1>${src}`+(p.kind==='spec'?relatedTasks(p):'')+(p.about||p.forYou?`<div class="card"><p><b>このページで分かること</b>：${esc(p.about||'')}</p><p><b>あなたにとって</b>：${esc(p.forYou||'')}</p></div>`:'')+`<div id="body">${body}</div>`+(p.auto==='progress'?progressHtml():'')+(p.kind==='spec'?specExtras(p):'');
   prepMermaid($('main'));toc($('main'));scrollTo(0,0);await drawMermaid($('main'));
 }
 function search(q){
