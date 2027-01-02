@@ -43,6 +43,9 @@ class ResultsReporter(
     @Volatile private var evalBuilding = false
 
     private val http = client.newBuilder().callTimeout(60, TimeUnit.SECONDS).build()
+    // 01/02 18:45 利用者「どっちも動いてるけど」：latest.json（字下げ付き 1.84MB・base64 で約 2.4MB）の PUT が 60 秒の上限で
+    // 15:22〜16:42 の 12 回続けて時間切れになり、端末は動いているのに書き戻しが止まった。送る PUT だけ上限を長くする。
+    private val uploadHttp = client.newBuilder().callTimeout(240, TimeUnit.SECONDS).writeTimeout(240, TimeUnit.SECONDS).build()
 
     /** 最後に失敗した GitHub への呼び出し（測るため。loop_status で見る）。 */
     @Volatile var lastError: String? = null
@@ -132,7 +135,8 @@ class ResultsReporter(
         val body = buildReport()
         mark("upload")
         onBuilt()
-        val text = Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), body)
+        // 01/02 18:45：字下げをやめて約 40% 小さくする（読む側は JSON として読むだけ）。
+        val text = Json.encodeToString(JsonObject.serializer(), body)
         val hash = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
         val prefs = context.getSharedPreferences("results_reporter", Context.MODE_PRIVATE)
         if (!force && prefs.getString("hash", null) == hash) return null
@@ -145,7 +149,7 @@ class ResultsReporter(
             put("content", Base64.encodeToString(text.toByteArray(), Base64.NO_WRAP))
             if (sha != null) put("sha", sha)
         }
-        val ok = call(auth, "PUT", "/repos/$REPO/contents/$PATH", put.toString()) != null
+        val ok = call(auth, "PUT", "/repos/$REPO/contents/$PATH", put.toString(), uploadHttp) != null
         if (ok) prefs.edit().putString("hash", hash).apply()
         return ok
     }
@@ -483,9 +487,9 @@ class ResultsReporter(
         return call(auth, "POST", "/repos/$REPO/git/refs", buildJsonObject { put("ref", "refs/heads/$BRANCH"); put("sha", sha) }.toString()) != null
     }
 
-    private fun call(auth: String, method: String, path: String, json: String?): String? = runCatching {
+    private fun call(auth: String, method: String, path: String, json: String?, client: OkHttpClient = http): String? = runCatching {
         val body = json?.toRequestBody("application/json".toMediaType())
-        http.newCall(Request.Builder().url("https://api.github.com$path")
+        client.newCall(Request.Builder().url("https://api.github.com$path")
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
             .header("Authorization", "Bearer $auth")

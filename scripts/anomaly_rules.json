@@ -5,11 +5,24 @@
    "id": "stale",
    "category": "データの鮮度",
    "level": "急ぎ",
-   "title": "端末の書き戻しが古い（端末の停止・省電力の疑い）",
+   "title": "端末の書き戻しが古い（送信の失敗か端末の停止・内訳で分ける）",
    "metric": "stale_min",
    "op": ">=",
    "threshold": 90,
-   "unit": "分"
+   "unit": "分",
+   "why": "stale_why"
+  },
+  {
+   "id": "report_fail",
+   "category": "データの鮮度",
+   "level": "急ぎ",
+   "title": "書き戻しの送信が続けて失敗している（端末は動いているのに記録が届かない）",
+   "metric": "report_fail",
+   "op": ">=",
+   "threshold": 4,
+   "unit": "回",
+   "why": "report_fail_why",
+   "reason": "01/02 18:45 利用者「どっちも動いてるけど」：latest.json の PUT が 60 秒の時間切れで 12 回続けて失敗し、stale を端末の停止と誤って読んだ。直近 12 回の試みの失敗を数える。"
   },
   {
    "id": "pass_stalled",

@@ -174,6 +174,15 @@ def metrics(latest, items, causes, now):
                 pass
     if lags:
         m["report_lag_min"] = round(max(lags))
+    # 01/02 18:45 利用者「どっちも動いてるけど」：書き戻しの PUT が 60 秒の時間切れで 12 回続けて失敗していたのに、
+    # stale を「端末の停止・省電力」と読んで利用者に確認を頼んだ。直近の書き戻しの試みの失敗を数え、stale の内訳にも出す。
+    att = [a for a in (latest.get("reportAttempts") or []) if isinstance(a, str)]
+    fails = [a for a in att if "失敗" in a or "取り消し" in a]
+    m["report_fail"] = len(fails)
+    if fails:
+        detail["report_fail_why"] = f"直近 {len(att)} 回のうち失敗 {len(fails)} 回・最後 {fails[-1][:110]}"
+    detail["stale_why"] = (f"最後の書き戻し {gen:%m/%d %H:%M}・その前の試み {len(att)} 回のうち失敗 {len(fails)} 回"
+                           + (f"（最後 {fails[-1][:80]}）→端末は動いていて送信が失敗している疑いが先" if fails else "→端末の停止・省電力の疑い"))
 
     # 処理量：始められる作業・動いている作業・最後に始めた時刻
     order = (latest.get("queue") or {}).get("order") or []
