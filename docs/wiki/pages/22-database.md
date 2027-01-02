@@ -1,6 +1,8 @@
 ---
 id: database
 title: データベース
+about: 端末の中に記録している表の種類と、その関係。
+forYou: 記録がどこに残っているかが分かります。数字の出どころを確かめたいときに使います。
 category: 基盤
 order: 22
 files: [app/src/main/java/com/androidharness/app/data/db/Database.kt, app/src/main/java/com/androidharness/app/data/SessionRepository.kt]
@@ -19,16 +21,18 @@ features:
 ## 作業まわりの表の関係
 
 ```mermaid
-erDiagram
-  work_tasks ||--o{ work_tasks : "親と子（parentId）"
-  work_tasks ||--o| task_meta : "種類・優先度の材料"
-  work_tasks ||--o{ run_events : "実行の履歴"
-  work_tasks ||--o{ outcome_events : "完了の確認の結果"
-  work_tasks ||--o{ guard_events : "拒否された操作"
-  work_tasks ||--o{ experiences : "経験"
-  work_tasks ||--o{ predictions : "予測（書き換え不可）"
-  work_tasks ||--o{ error_records : "誤り"
-  work_tasks ||--o{ retrievals : "知識の検索"
-  knowledge ||--o{ memory_links : "知識どうしのつながり"
-  sessions ||--o{ usage_events : "呼び出しごとのトークン"
+flowchart LR
+  T[作業] --> T2[子の作業]
+  T --> M[種類・優先度の材料]
+  T --> R[実行の履歴]
+  T --> O[確かめの結果]
+  T --> G[断った操作]
+  T --> X[経験]
+  T --> P[予測（書き換えない）]
+  T --> E[誤り]
+  T --> Q[知識の検索の記録]
+  K[知識] --> KL[知識どうしのつながり]
+  S[会話] --> U[呼び出しごとのトークン]
 ```
+
+作業 1 件ごとに、実行の履歴・確かめの結果・経験・予測などが結び付いて残ります。表の実際の名前（英語）は下の「表の一覧」にあります。

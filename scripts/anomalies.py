@@ -1020,6 +1020,15 @@ def metrics(latest, items, causes, now):
             detail["wait_resolved_why"] = f"端末の本体 {sha}（{app_at:%m/%d %H:%M} のコミット）・" + "・".join(f"「{n}」" for n in res[:8])
     except Exception:
         pass
+    # 01/03 02:49 利用者「wikiには説明文を書くべき」「ファイル名を英語で書かれても、日本語じゃないと読むことができない」
+    # 「これらは私にとって何の役に立つのか？を考えた上で日本語で清書して」：仕様サイトが読める日本語かを数える（wiki_readable.py）。
+    try:
+        import wiki_readable
+        wr = wiki_readable.check()
+        m["wiki_unreadable"] = len(wr)
+        detail["wiki_unreadable_why"] = "・".join(wr[:5])
+    except Exception as e:  # noqa: BLE001
+        detail["wiki_unreadable_err"] = str(e)[:100]
     # 01/02 14:31 利用者「それは後続の作業を待っているのでは？…後続の作業があるなら、具体的なステータスを持つべきかな」：
     # 段階の見届けの区間の中に作業が残る・段階の目安より後に項目の目安がある・区間の無い段階を数える（stage_plan.py の check）。
     try:

@@ -1,6 +1,8 @@
 ---
 id: guardrails
 title: 制約・ガードレール
+about: AI が危ない操作や無駄な操作をしないように止める決まりと、判定・実行・確かめを別のアプリに分けた安全の作り。
+forYou: ハーネスがあなたの端末や外の場所に勝手なことをしない理由と、不正に合格にできない理由が分かります。
 category: 安全
 order: 20
 files: [app/src/main/java/com/androidharness/app/tools/ShellPolicy.kt, app/src/main/java/com/androidharness/app/tools/ShellTool.kt, app/src/main/java/com/androidharness/app/tools/TmpGuard.kt, app/src/main/java/com/androidharness/app/agent/FileLocks.kt, app/src/main/java/com/androidharness/app/agent/StatusPollGate.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, executor/build.gradle.kts, executor/src/main/java/com/androidharness/executor/ExecutorService.kt]
@@ -47,7 +49,7 @@ flowchart TD
   D -- はい --> E{別の作業が<br/>同じファイルを編集中?}
   E -- はい --> X
   D -- いいえ --> F
-  E -- いいえ --> F{shell?}
+  E -- いいえ --> F{コマンドの実行?}
   F -- はい --> G{危険な命令・/tmp・連打?}
   G -- はい --> X
   G -- いいえ --> H[実行用アプリで実行<br/>ネットワークなし・別の利用者 ID]
@@ -56,4 +58,4 @@ flowchart TD
 ```
 
 ## 安全に関わるファイル（自分の直しの提案が触れたら拒む）
-実行用・確認用アプリ、権限、判定側の shell の遮断、Git の危険な設定の拒否、承認、インストールの経路、ビルドの手順。
+実行用・確認用アプリ、権限、判定側のコマンド実行の遮断、Git の危険な設定の拒否、承認、インストールの経路、ビルドの手順。

@@ -1,6 +1,8 @@
 ---
 id: memory
 title: 記憶・学習
+about: ハーネスが作業の経験から知識を作り、次の作業で使い回すしくみと、その知識が本当に効いているかの測り方。
+forYou: ハーネスが同じ失敗を繰り返さなくなるか・賢くなっていくかは、ここで決まります。
 category: 自律エージェント
 order: 12
 files: [app/src/main/java/com/androidharness/app/automation/Knowledge.kt, app/src/main/java/com/androidharness/app/automation/KnowledgeProfile.kt, app/src/main/java/com/androidharness/app/automation/TermIndex.kt, app/src/main/java/com/androidharness/app/automation/SelfModel.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/agent/Blackboard.kt]
@@ -31,7 +33,7 @@ features:
 ```mermaid
 flowchart LR
   R[作業が終わる] --> X[経験を記録]
-  X --> L[Learner が知識を作る<br/>事実・手順・落とし穴・判断の決まり]
+  X --> L[知識を作る係が知識を作る<br/>事実・手順・落とし穴・判断の決まり]
   L --> K[(知識)]
   N[次の作業が始まる] --> S[知識を探す<br/>語句（実体）・言葉・文の似かた・目標・実績・つながり・試し]
   K --> S
@@ -43,4 +45,4 @@ flowchart LR
 ```
 
 - 鍵やパスワードらしい文字列は、知識にする前に伏せます。
-- 知識は AI が勝手に書き換えられません。作るのは Learner（決まった手順で AI に経験をまとめさせ、形を検査したものだけ保存）です。
+- 知識は AI が勝手に書き換えられません。作るのは知識を作る係（決まった手順で AI に経験をまとめさせ、形を検査したものだけ保存）です。

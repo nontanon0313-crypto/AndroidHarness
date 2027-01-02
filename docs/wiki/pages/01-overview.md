@@ -1,6 +1,8 @@
 ---
 id: overview
 title: システム全体の概要
+about: ハーネスが何で、どんな部品でできていて、あなたの端末と GitHub の間で何が行き来しているか。
+forYou: 全体の地図です。ほかのページを読む前にここを見ると、どの話がどこの部品のことか分かります。何かおかしいときに、どこが止まっているかの見当も付けやすくなります。
 category: 全体
 order: 1
 files: [app/src/main/java/com/androidharness/app/HarnessApp.kt, app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt, executor/build.gradle.kts]
@@ -66,4 +68,4 @@ flowchart TD
   C -- 上限・繰り返し・障害 --> G[中断] --> B
 ```
 
-詳しくは各ページを見てください。進み具合と評価の数字は「ダッシュボード」に出ています。
+詳しくは各ページを見てください。進み具合と評価の数字は「進捗ページ」に出ています。

@@ -1,6 +1,8 @@
 ---
 id: tasks
 title: タスク管理・スケジューリング
+about: 作業がどう生まれ、どんな状態を通って終わるか（未着手→進行中→完了・中断・失敗）と、次にどの作業を動かすかの選び方。
+forYou: タスクの進捗の画面に出る状態の意味と、ある作業がなかなか始まらない・止まっている理由を読み解けます。
 category: 自律エージェント
 order: 10
 files: [app/src/main/java/com/androidharness/app/data/WorkTimelineRepository.kt, app/src/main/java/com/androidharness/app/agent/WorkResumptionManager.kt, app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt, app/src/main/java/com/androidharness/app/agent/TaskFiles.kt, app/src/main/java/com/androidharness/app/automation/Discovery.kt, app/src/main/java/com/androidharness/app/ui/progress/TaskProgressModel.kt]
@@ -89,4 +91,4 @@ flowchart TD
 ```
 
 - 「難しい作業」は、前の回で失敗・中断したものです。
-- 同時に動かす数は、充電中か電池 50% 以上で発熱していなければ 8、それ以外は 3、発熱時は 2 です。
+- 同時に動かす数の上限は端末の状態で決めます：充電中 30（少し熱いときは 12）・電池 50% 以上 12・50% 未満 3・熱いとき 2。

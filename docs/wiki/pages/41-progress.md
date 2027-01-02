@@ -1,6 +1,8 @@
 ---
 id: progress
 title: 開発の進捗・残タスク
+about: 進捗ページ（タスク進捗・効率・予定）に何がどう出ているかと、その元データ。
+forYou: 毎日の成果を確認するときに、どの欄が何を意味するかが分かります。
 category: 評価と進捗
 order: 41
 files: [app/src/main/java/com/androidharness/app/ui/progress/TaskProgressModel.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt, scripts/stage_plan.py, scripts/page_check.py]
@@ -44,4 +46,4 @@ features:
 ---
 下の表は、端末が書き戻した最新の状態を、このページを開いたときに読んで表示しています（仕様サイトに作業の情報を書き写していないので、二重管理になりません）。
 
-開発の計画（設計書）ごとの状況は、それぞれの設計書の状況の表にあります：記憶（MEMORY_DESIGN）、予測（PREDICTION_DESIGN）、並列（MULTITASK_DESIGN）、評価（EVALUATION_DESIGN）、全体の記録（PROJECT_STATE）。
+開発の計画（設計書）ごとの状況は、それぞれの設計書の状況の表にあります：記憶の設計書、予測の設計書、並列の設計書、評価の設計書、全体の経緯の記録。

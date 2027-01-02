@@ -1,6 +1,8 @@
 ---
 id: improvement
 title: 自己改善
+about: ハーネスが自分の問題を見つけて直すしくみと、直したものがあなたの端末に届くまでの流れ、違和感（おかしな数字）の自動の検知。
+forYou: あなたが指摘する前にハーネスや点検が問題に気付いて直すための仕組みです。どんな違和感を自動で見ているかが分かります。
 category: 自律エージェント
 order: 14
 files: [app/src/main/java/com/androidharness/app/automation/SelfDiagnosis.kt, app/src/main/java/com/androidharness/app/automation/SelfCheck.kt, app/src/main/java/com/androidharness/app/automation/Decisions.kt, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, app/src/main/java/com/androidharness/app/automation/SelfPatchTool.kt]
@@ -54,10 +56,10 @@ flowchart TD
   F -- はい --> T[改善の作業を作る]
   T --> R[実行・確認]
   R --> C{ハーネス自身の<br/>コードを変える?}
-  C -- 安全に関わる --> PR[プルリクエスト → 自動レビュー → 利用者がマージ]
-  C -- それ以外 --> CI[GitHub Actions でビルド]
-  PR --> CI
-  CI --> S[確認なしで自動インストール<br/>通知は補助アプリの初回だけ]
-  S -- 入らない --> M[記録だけ・違和感 install_blocked]
+  C -- ハーネスが自分で直す --> PR[直しの提案 → 機械の門番で安全を確かめる]
+  C -- Claude が直す --> CI[GitHub の自動ビルド]
+  PR -- 通った --> CI
+  CI --> S[確認なしで自動インストール<br/>通知は出さない]
+  S -- 入らない --> M[記録だけ・違和感「自動で入らない」]
   S --> E[評価で前後を比べる]
 ```

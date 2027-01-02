@@ -51,6 +51,38 @@ def parse_front(text):
     return meta, body
 
 
+# 2027-01-03 利用者「段階2とかいう言葉はおかしい。機能の内容がわかる名前を書くべき」：「段階 N」を段階の名前に置き換えて出す。
+def stage_names():
+    try:
+        S = json.load(open(os.path.join(ROOT, "app/src/main/assets/product/stages.json"), encoding="utf-8"))
+        return {int(x["no"]): x["name"].split("（")[0] for x in S.get("stages", [])}
+    except Exception:
+        return {}
+
+
+STAGE = stage_names()
+
+
+def name_stages(t):
+    if not t or not STAGE:
+        return t
+    def rng(m):
+        a, b = int(m.group(1)), int(m.group(2))
+        return f"「{STAGE.get(a, a)}」から「{STAGE.get(b, b)}」までの段階" if a in STAGE and b in STAGE else m.group(0)
+    t = re.sub(r"段階\s*(\d)\s*[〜~～-]\s*(\d)(?![\d-])", rng, t)
+    def one(m):
+        n = int(m.group(1))
+        if n not in STAGE:
+            return m.group(0)
+        sub = m.group(2)
+        return f"「{STAGE[n]}」の段階" + (f"の {n}{sub}" if sub else "")
+    return re.sub(r"段階\s*(\d)((?:-\d+[a-z]?)+)?(?!\s*[「（(]?\s*(?:" + "|".join(re.escape(v[:2]) for v in STAGE.values()) + "))", one, t)
+
+
+FILE_JA = {k: v for k, v in json.load(open(os.path.join(ROOT, "docs/wiki/file_names.json"), encoding="utf-8")).items() if not k.startswith("_")} \
+    if os.path.exists(os.path.join(ROOT, "docs/wiki/file_names.json")) else {}
+
+
 def file_info(path, page_date):
     full = os.path.join(ROOT, path)
     exists = os.path.exists(full)
@@ -171,7 +203,7 @@ def build_product_site(out, sid, meta, sites, generated, commit):
         m, body = parse_front(open(os.path.join(ROOT, path), encoding="utf-8").read())
         pages.append({"id": m.get("id", f[:-3]), "title": m.get("title", f), "category": m.get("category", "仕様"), "order": int(m.get("order", 50)),
                       "source": path, "sourceUrl": REPO_URL + path, "updated": last_commit(path), "files": [], "docs": [], "related": [],
-                      "taskMatch": [], "features": [], "auto": None, "body": body, "kind": "spec", "stale": [], "missing": []})
+                      "taskMatch": [], "features": [], "auto": None, "body": name_stages(re.sub(r"^# .*\n+", "", body.lstrip())), "kind": "spec", "stale": [], "missing": []})
     data = {"generatedAt": generated, "commit": commit, "statuses": STATUSES, "pages": pages, "root": "../../../",
             "site": {"id": sid, "title": meta["title"], "intro": meta.get("intro", "")}, "sites": site_links(sites, sid, "../../")}
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fp:
@@ -205,10 +237,13 @@ def main(out):
         files = [file_info(p, updated) for p in meta.get("files", [])]
         # 本文の [docs/…md] を中の頁へのリンクにする
         body = re.sub(r"\[([\w./-]+\.md)\](?!\()", lambda m: f"[{m.group(1)}](#{doc_ids[m.group(1)]})" if m.group(1) in doc_ids else m.group(0), body)
-        page = {"id": meta.get("id", f[:-3]), "title": meta.get("title", f), "category": meta.get("category", "その他"),
+        body = name_stages(body)
+        for x in files:
+            x["ja"] = FILE_JA.get(x["path"].rsplit("/", 1)[-1], "")
+        page = {"about": name_stages(meta.get("about", "")), "forYou": name_stages(meta.get("forYou", "")),"id": meta.get("id", f[:-3]), "title": meta.get("title", f), "category": meta.get("category", "その他"),
                 "order": int(meta.get("order", 50)), "source": path, "sourceUrl": REPO_URL + path, "updated": updated,
                 "files": files, "docs": [{"path": d, "id": doc_ids.get(d), "url": REPO_URL + d} for d in meta.get("docs", [])],
-                "related": meta.get("related", []), "taskMatch": meta.get("taskMatch", []), "features": features(meta),
+                "related": meta.get("related", []), "taskMatch": meta.get("taskMatch", []), "features": [dict(f, name=name_stages(f["name"]), evidence=name_stages(f["evidence"])) for f in features(meta)],
                 "auto": meta.get("auto"), "body": body, "kind": "spec",
                 "stale": [x["path"] for x in files if x["newerThanPage"]], "missing": [x["path"] for x in files if not x["exists"]]}
         if page["auto"] == "database":

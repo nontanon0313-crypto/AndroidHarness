@@ -1,9 +1,11 @@
 ---
 id: build
 title: ビルド・CI と更新
+about: コードを直してから、あなたの端末に新しい版が自動で入るまでの流れと、仕様サイト・進捗ページが作り直されるしくみ。
+forYou: 更新がいつ・どうやって端末に届くか、届かないときに何が原因かが分かります。
 category: 基盤
 order: 31
-files: [.github/workflows/nightly.yml, scripts/page_check.py, scripts/wiki_sync_check.py, .github/workflows/pr-build.yml, .github/workflows/wiki.yml, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, scripts/build_wiki.py]
+files: [.github/workflows/nightly.yml, scripts/page_check.py, scripts/wiki_sync_check.py, .github/workflows/pr-build.yml, .github/workflows/wiki.yml, app/src/main/java/com/androidharness/app/tools/CiBuildResultTool.kt, app/src/main/java/com/androidharness/app/automation/SilentInstaller.kt, scripts/build_wiki.py, scripts/wiki_readable.py, scripts/build_products.py]
 docs: [BUILD_PROCEDURE.md, repowiki/74-build-ci-and-testing.md]
 related: [improvement, guardrails]
 features:
@@ -27,17 +29,18 @@ features:
   - 仕様サイトを作るときに docs/product と段階の JSON を wiki/product/ に写す（完成像のページの元） | 実装済み | 12/29
   - 仕様サイトを作るときに、段階の JSON（wiki/product/stages.json）を予定表の今の項目から作業・前提待ち・見届けの区間と今のステータスに組み立て直して置く（scripts/stage_plan.py。stages.json の書き直しを待たずに進捗ページが予定表に追い付く） | 実装済み | 01/02
   - 仕様サイトの作り直し（push・毎日 0:01・0:20）の後に、公開した進捗ページを描画して画面検査（scripts/page_check.py）をし、結果を wiki/page_check.json に置く。失敗は定期点検の違和感 page_check（急ぎ）。検査の失敗でページの公開は止めない | 実装済み | 01/02
+  - 仕様サイトは利用者が読める日本語で出す：各ページの先頭に「このページで分かること」「あなたにとって」（ページの about・forYou）、細かい変更の記録と関係するプログラムは畳む、ファイルは日本語の名前（docs/wiki/file_names.json）を先に出しファイル名は括弧で添える、「段階 N」は段階の名前に置き換えて出す。ハーネスが作った道具のサイトは目的ごと（docs/wiki/products/tools/themes.json）に、何をするものか・あなたにとって・本体に入ったかをまとめる。読めないページは違和感 wiki_unreadable（急ぎ・scripts/wiki_readable.py） | 実装済み | 01/03
   - 画面検査に device_state（端末の状態の欄が、観測した事実〔最後の生存通知・最後の書き戻しからの分〕・推定・原因の確定かを分けて出しているか）を足し、仕様サイトの作り直しで端末の状態の推定と変わり目の記録（wiki/device_state.json）もページの元データに入れる | 実装済み | 01/02 22:40 page_check.py・build_wiki.py
 ---
 ## コードの変更が端末に届くまで
 
 ```mermaid
 flowchart LR
-  A[main に push] --> B[GitHub Actions<br/>試験 → APK]
+  A[直したコードを GitHub に送る] --> B[GitHub の自動ビルド<br/>試験 → アプリの組み立て]
   B -- 成功 --> C[端末の更新確認<br/>最新の成功したビルド]
   C --> D{前の版との差分に<br/>安全に関わるファイル?}
   D -- いいえ --> E[補助アプリ → 本体の順に<br/>確認なしでインストール]
   D -- はい --> E
-  E -- Android が確認を求めた・失敗 --> F[記録・違和感 install_blocked<br/>補助アプリは版ごとに 1 回だけ通知]
+  E -- Android が確認を求めた・失敗 --> F[記録・違和感「自動で入らない」<br/>補助アプリは版ごとに 1 回だけ通知]
   A --> W[仕様サイトを作り直す]
 ```

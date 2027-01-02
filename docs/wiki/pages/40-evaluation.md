@@ -1,6 +1,8 @@
 ---
 id: evaluation
 title: 評価基盤
+about: ハーネスの成果の測り方（何をもって良くなった・悪くなったとするか）と、その数字の出し方。
+forYou: 効率が上がった・下がったという報告の数字が、何をどう数えたものかが分かります。数字をうのみにせず確かめるための説明です。
 category: 評価と進捗
 order: 40
 files: [app/src/main/java/com/androidharness/app/automation/Evaluation.kt, app/src/main/java/com/androidharness/app/automation/EvaluationCollector.kt, app/src/main/java/com/androidharness/app/agent/GuardEvents.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt, app/src/main/java/com/androidharness/app/automation/Bench.kt]
@@ -65,12 +67,12 @@ features:
   - 段階 2-1c-2：自分を直す作業（[自分の直し]）がまだ始まっていなくて、動いている・中断の自分を直す作業が無いときは、6 時間を待たずに self/ の写しを今の main に揃える（直しかけの self/ は消さない・揃えた回数は featureUsage の selfSourceSyncBeforeTask） | 実装済み | 12/30 22:32（SelfSource.syncBeforeSelfTask・ResultsReporter）。端末確認待ち
   - 段階 2-1c-3a：書き戻しの selfPatch に、自分を直す作業の数と進み具合・提案の出た数・断られた数・断りの理由の上位・最近の記録 10 件を出す（記録だけ） | 一部 | 12/30 23:32（端末での動きは未確認）
 ---
-評価の定義と計算式は [docs/autonomy/EVALUATION_DESIGN.md] にあります。数字は**ダッシュボード**の「評価」の節で見られます。
+評価の定義と計算式は [docs/autonomy/EVALUATION_DESIGN.md] にあります。数字は**進捗ページ**の「評価」の節で見られます。
 
 ```mermaid
 flowchart LR
-  R[実行・確認・拒否・呼び出し] --> DB[(outcome_events・guard_events・<br/>run_events・usage_events・経験・予測)]
-  DB --> E[Evaluation：プログラムで集計<br/>AI は呼ばない]
-  E --> J[results/latest.json の evaluation]
-  J --> D[ダッシュボード]
+  R[実行・確認・拒否・呼び出し] --> DB[(確かめの結果・断った操作・<br/>実行の履歴・トークンの記録・経験・予測)]
+  DB --> E[評価の集計：プログラムで数える<br/>AI は呼ばない]
+  E --> J[端末の書き戻し（評価の欄）]
+  J --> D[進捗ページ]
 ```

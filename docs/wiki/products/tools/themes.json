@@ -1,0 +1,216 @@
+{
+ "_about": "ハーネスが作った道具のサイト（scripts/build_products.py）で、中期目標とファイルを目的ごとにまとめる分け方と、利用者向けの説明。2027-01-03 利用者「wikiには説明文を書くべき」「これらは私にとって何の役に立つのか？を考えた上で日本語で清書して」。match は目標の題名とファイルの説明・場所に当てる正規表現（上から順に最初に当たったもの）。",
+ "themes": [
+  {
+   "id": "selfpatch",
+   "name": "自分のコードを直して本体に入れる",
+   "what": "ハーネスが自分のプログラムの直し方を考え、直しを提案（GitHub のプルリクエスト）として出し、安全かどうかを機械で判定して本体に入れるための道具です。直しの案を作る道具・危ない変更を止める門番・提案の形を確かめる道具・自動で入れる手順があります。",
+   "forYou": "ハーネスが Claude の手を借りずに自分を良くできるか（長期目標の 2 つ目の段階「自分を直せる」）が、ここで決まります。ここが育つほど、あなたや Claude が直す量が減ります。",
+   "match": "自己修正|自分の直し|自分直し|自分を直|門番|マージ|merge|(?-i:PR)|プルリクエスト|propose|patch|パッチ|self_review|safety_check|auto_?approve|auto_?pr|autofix|自動修正|自動適用|直しを提案|書き換え|ブランチ|差分生成|リポジトリ読解|self_repo|小規模直し|小さい直し|リスクスコア",
+   "parts": [
+    {
+     "name": "直しの案を作る",
+     "match": "propose|提案を(生成|作)|案を|generator|生成|autofix|自動修正|fixture"
+    },
+    {
+     "name": "危ない変更を止める門番",
+     "match": "safety|安全|危険|門番|gate|dangerous|境界|boundary|scope|path"
+    },
+    {
+     "name": "提案の形・大きさを確かめる",
+     "match": "形式|format|schema|lint|consistency|行数|size|サイズ|parse|構造"
+    },
+    {
+     "name": "提案を出す（GitHub とのやりとり）",
+     "match": "GitHub|gh|github|提案を出|作成|branch|枝|通知|notif|webhook"
+    },
+    {
+     "name": "本体に入れる判定と手順",
+     "match": "merge|本体に入れ|approve|承認|apply|適用|CI|自動ビルド|hook|フック"
+    },
+    {
+     "name": "記録と集計",
+     "match": "log|記録|集計|stats|metrics|週次|weekly|summary|サマリ"
+    }
+   ]
+  },
+  {
+   "id": "failure",
+   "name": "失敗の原因を調べて分類する",
+   "what": "作業が失敗したときの記録（ログ）を集め、失敗の種類ごとに分けて数え、多い順に並べる道具です。次にどこを直すと効くかを決める材料を作ります。",
+   "forYou": "ハーネスが同じ失敗を繰り返していないか、何が一番の失敗の原因かを、ハーネス自身が見つけられるようになります。",
+   "match": "失敗|エラー|error|fail|中断|例外|デバッグ|debug|診断|分類|categor|パターン|pattern|チェックリスト|再発|健康状態",
+   "parts": [
+    {
+     "name": "失敗の記録を集める",
+     "match": "collect|収集|集め|抽出|extract|読み取|parser|parse"
+    },
+    {
+     "name": "失敗を種類に分ける",
+     "match": "分類|categor|pattern|パターン|型|classif"
+    },
+    {
+     "name": "数えて並べる・報告する",
+     "match": "集計|統計|stats|report|レポート|ランキング|可視化|dashboard|優先"
+    },
+    {
+     "name": "自分の状態を調べる（診断）",
+     "match": "診断|debug|デバッグ|健康|health|監視"
+    }
+   ]
+  },
+  {
+   "id": "tokens",
+   "name": "長い出力とトークンの無駄を止める",
+   "what": "AI の出力が同じ文を繰り返して止まらなくなるのを見つけて止める道具と、作業ごとのトークン（AI が読み書きする文字の量）を数える道具です。",
+   "forYou": "1 件あたりのトークンが減るほど、同じ時間・同じ無料枠でこなせる作業が増えます。",
+   "match": "出力ループ|output_loop|ループ中断|トークン|token|応答長|response_guard|出力の上限|output_budget|100万|fingerprint",
+   "parts": [
+    {
+     "name": "出力の繰り返しを見つけて止める",
+     "match": "ループ|loop|繰り返し|重複|duplicate|fingerprint|abort|中断|guard|ガード"
+    },
+    {
+     "name": "トークンを数える",
+     "match": "token|トークン|budget|量|stats"
+    }
+   ]
+  },
+  {
+   "id": "resume",
+   "name": "止まっても作業を続ける",
+   "what": "端末の再起動・電池切れ・アプリの停止のあとに、途中の状態を保存しておいて続きから再開する道具と、電池や使う記憶の量を見て安全に止める道具です。",
+   "forYou": "端末が止まっても作業が最初からやり直しにならず、一晩放っておいても進みます。",
+   "match": "保存|復元|再開|再起動|バックアップ|ロールバック|チェックポイント|電池|バッテリー|battery|メモリ|memory|状態|復旧|circuit|停止|stop_|監視|monitor",
+   "parts": [
+    {
+     "name": "状態の保存と復元",
+     "match": "保存|復元|checkpoint|チェックポイント|state|状態|backup|バックアップ|rollback"
+    },
+    {
+     "name": "再起動のあとに再開する",
+     "match": "再開|再起動|resume|restart|trigger"
+    },
+    {
+     "name": "電池・記憶の量を見て止める",
+     "match": "電池|battery|memory|メモリ|停止|stop|circuit|監視|monitor"
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "name": "確かめ（テスト）の仕組み",
+   "what": "作ったものが正しく動くかを確かめる試験の書き方・まとめて自動で動かす手順・確かめの結果の記録です。",
+   "forYou": "ハーネスの「合格」が本当に動くものかどうかの信頼性がここで決まります。",
+   "match": "テスト|test|検証|verify|確認|CI|ワークフロー|workflow|正規表現|regex|lint|合格判定|標準規格",
+   "parts": [
+    {
+     "name": "試験の枠組みと動かし方",
+     "match": "framework|枠組|runner|まとめて|harness|統合|integration"
+    },
+    {
+     "name": "確かめの結果の記録",
+     "match": "log|記録|verify_log|結果"
+    },
+    {
+     "name": "自動ビルドの手順",
+     "match": "CI|workflow|ワークフロー|yml|自動ビルド"
+    },
+    {
+     "name": "正規表現の確かめ",
+     "match": "正規表現|regex"
+    }
+   ]
+  },
+  {
+   "id": "firstpass",
+   "name": "1 回目で合格する力",
+   "what": "作業を 1 回目で合格させるために、大きすぎる作業を分ける基準を出す道具や、モデルごとの合格の割合を集計する道具です。",
+   "forYou": "やり直しが減るほど、1 日にこなせる作業とトークンの効率が上がります。",
+   "match": "初回合格|1回目|合格率|分割|split|作業規模|first_pass|タスク分解|早期失敗|成功タスク",
+   "parts": [
+    {
+     "name": "作業を分ける基準",
+     "match": "分割|split|規模|threshold|しきい"
+    },
+    {
+     "name": "合格の割合を集計する",
+     "match": "合格|first_pass|集計|率"
+    }
+   ]
+  },
+  {
+   "id": "design",
+   "name": "自分を高め続ける方法の調べものと設計",
+   "what": "長期目標（自分で自分を高め続けること）に向けて、外の方法を調べたり、仕組みの案・雛形を書いたりしたものです。多くは説明書で、動くプログラムは少なめです。",
+   "forYou": "ハーネスが将来の方向をどう考えているかが分かります。動くものではないので、今の働きには効いていません。",
+   "match": "再帰的|自己改善|自己学習|フレームワーク|調査|研究|設計|アーキテクチャ|案|テンプレート|雛形|メタプロンプト|タスク生成|エージェント|スケジュール|資料|research|docs/|notes|prompts|templates",
+   "parts": [
+    {
+     "name": "調べもの",
+     "match": "調査|research|研究|比較|選定"
+    },
+    {
+     "name": "仕組みの案・設計",
+     "match": "設計|design|案|アーキテクチャ|architecture|runbook|手順"
+    },
+    {
+     "name": "雛形・書き方の決まり",
+     "match": "テンプレート|template|雛形|prompt|プロンプト|決まり"
+    }
+   ]
+  },
+  {
+   "id": "practice",
+   "name": "小さな練習",
+   "what": "CSV の合計や電池の判定など、仕組みを覚えるための小さな練習で作ったものです。",
+   "forYou": "ハーネスの基本の力の確かめ用です。本体の働きには関係しません。",
+   "match": ".*",
+   "parts": [
+    {
+     "name": "小さな練習",
+     "match": ""
+    }
+   ]
+  }
+ ],
+ "names": {
+  "Output Loop Fingerprint Detector": "出力の繰り返しを指紋で見つける道具",
+  "Modular test harness framework": "組み替えられる試験の枠組み",
+  "Lightweight task loop performance monitor": "作業の繰り返しの速さを見る軽い見張り",
+  "Automated code execution self‑evaluator": "コードを動かして自分で採点する道具",
+  "verifyコマンドとchecksの標準規格策定": "確かめのコマンドと確認項目の決まりを作る",
+  "README_DEBUG_FOUNDATION.md": "不具合を調べる土台の説明書",
+  "auto_merge_config.yaml": "自動で本体に入れるときの設定",
+  "auto_verify.py": "コマンドを動かして合否を返す道具",
+  "circuit_breaker.py": "確かめの失敗が続いたら止める安全装置",
+  "docs/integration_design.md": "作業場所の道具を本体につなぐ設計のまとめ",
+  "gh_wrapper.py": "GitHub の操作（提案を出す）をまとめた道具",
+  "logs_token_stats.py": "実行の記録からトークンの使い方を数える道具",
+  "merge_event_logger.py": "自動で入れようとした結果を記録する道具",
+  "merge_logger.py": "本体に入れた・入れられなかった記録を書く道具",
+  "utils/merge_logger.py": "本体に入れられなかったときの知らせと記録",
+  "output_budget_guide.md": "出力の量の目安の説明書",
+  "output_loop_aborted_monitor.py": "出力の繰り返しで止まった作業を記録から見つける道具",
+  "pr_lint.py": "提案の下書きの書き方を確かめる道具",
+  "proposal_schema.py": "直しの提案の形が正しいかを確かめる道具",
+  "safety_check.py": "危ない変更を見つける安全の確かめ",
+  "safety_check/safety_check_config.yaml": "安全の確かめの設定",
+  "safety_check_config.yaml": "安全の確かめの設定",
+  "scripts/auto_approve.py": "小さい提案を自動で承認する道具",
+  "scripts/auto_test_proposer.py": "試験の案を自動で作る道具",
+  "scripts/check_paths_summary.py": "ファイルの有無の確かめの記録をまとめる道具",
+  "scripts/failure_pattern.py": "記録の文から失敗の型を見分ける道具",
+  "scripts/token_usage_logger.py": "トークンの使い方を集めて表にする道具",
+  "self_repo_info.py": "自分のリポジトリの状態（変更・履歴・提案）を出す道具",
+  "self_review/consistency.py": "壊れた直しの提案を早めに止める形の確かめ",
+  "stage3_observability_notes.md": "管理を自分で回すための見える化のメモ",
+  "stop_records.py": "止まった時刻を記録する道具",
+  "structured_failure_log.py": "確かめの出力を整理した失敗の記録に変える道具",
+  "test_log_parser.py": "確かめの失敗の記録を読む道具",
+  "token_stats.py": "トークンの使い方を詳しく数える道具",
+  "tools/collect_failures.py": "失敗の記録（種類・コマンド・足りない道具）を集める道具",
+  "utils/model_fallback.py": "モデルが使えないときに別のモデルへ切り替える道具",
+  "README.md": "自分の直しの提案の出し方の説明書"
+ }
+}

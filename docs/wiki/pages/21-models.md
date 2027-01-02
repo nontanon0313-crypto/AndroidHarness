@@ -1,6 +1,8 @@
 ---
 id: models
 title: モデル・提供元の管理
+about: 使う AI モデルの探し方・選び方と、上限に当たったモデルを休ませて別のモデルで続けるしくみ。
+forYou: 無料のモデルだけで止まらずに動き続けられる理由と、モデルが足りないときに何が起きるかが分かります。
 category: 基盤
 order: 21
 files: [app/src/main/java/com/androidharness/app/automation/ModelScout.kt, app/src/main/java/com/androidharness/app/llm/ModelCooldown.kt, app/src/main/java/com/androidharness/app/llm/FallbackProvider.kt, app/src/main/java/com/androidharness/app/llm/FallbackPolicy.kt, app/src/main/java/com/androidharness/app/llm/ModelCatalog.kt, app/src/main/java/com/androidharness/app/llm/ModelsDev.kt, app/src/main/java/com/androidharness/app/agent/ModelAvoid.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]

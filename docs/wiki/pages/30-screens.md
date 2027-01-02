@@ -1,6 +1,8 @@
 ---
 id: screens
 title: 画面
+about: アプリの画面の種類と、それぞれの画面で見られること・できること。
+forYou: どの画面を開けば知りたいことが分かるかが分かります。
 category: 画面
 order: 30
 files: [app/src/main/java/com/androidharness/app/ui/AppNav.kt, app/src/main/java/com/androidharness/app/ui/ProjectNavigationSidebar.kt, app/src/main/java/com/androidharness/app/ui/progress/TaskProgressScreen.kt, app/src/main/java/com/androidharness/app/ui/stats/StatsScreen.kt, app/src/main/java/com/androidharness/app/ui/automation/AutomationScreen.kt, app/src/main/java/com/androidharness/app/MainActivity.kt]
@@ -29,7 +31,6 @@ flowchart LR
   ST --> US[使用量]
   S --> TM[ターミナル] & BT[ビルドと試験]
   PG --> DT[作業の詳細]
-  N[通知：中期目標の承認] --> AP[承認の画面]
 ```
 
 ## タスクの進捗の画面

@@ -1,6 +1,8 @@
 ---
 id: run
 title: 実行・完了の確認・中断と再開
+about: 1 つの作業を AI が実際に進める流れと、終わったと言ったときに本当に終わったかを別のアプリで確かめるしくみ、止まったときの再開のしかた。
+forYou: 「完了」が AI の自己申告ではなく、プログラムの確かめに合格したものだけだと分かります。合格の数字がどれだけ信用できるかの根拠です。
 category: 自律エージェント
 order: 11
 files: [app/src/main/java/com/androidharness/app/agent/RunManager.kt, app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt, app/src/main/java/com/androidharness/app/agent/VerifyRepeat.kt, app/src/main/java/com/androidharness/app/agent/OutputLoopDetector.kt, app/src/main/java/com/androidharness/app/agent/OutcomeRecorder.kt, app/src/main/java/com/androidharness/app/agent/MissingFileNudge.kt, app/src/main/java/com/androidharness/app/automation/Housekeeping.kt]
@@ -35,8 +37,8 @@ features:
 ```mermaid
 sequenceDiagram
   participant W as 作業選び
-  participant R as RunManager
-  participant A as AgentEngine
+  participant R as 実行の管理
+  participant A as AI と道具のやりとり
   participant E as 実行用アプリ
   participant V as 確認用アプリ
   W->>R: 開始（作業・モデル）
