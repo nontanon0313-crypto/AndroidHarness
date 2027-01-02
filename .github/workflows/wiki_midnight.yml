@@ -1,13 +1,13 @@
 # 0 時の仕様サイト作り直しの見張り：GitHub の定時（schedule）はこのリポジトリで数時間遅れる
 # （01/02 の Debug build は 02:00 UTC の定時が 08:37 に動いた・01/03 0:01 と 0:20 の wiki の定時は 0:33 まで動かなかった）。
-# 端末の結果の書き戻し（harness-results への push → pages build and deployment）が終わるたびに、
+# 端末の結果の書き戻し（harness-results への push → GitHub Pages の作り直し page_build）のたびに、
 # ページの元データ（wiki/effort.json）が今日（日本時間）の 0 時より前に作られていれば、仕様サイト（Wiki）を作り直させる。AI は呼ばない。
 name: 仕様サイトの0時見張り
 
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  # GitHub Pages の作り直し（harness-results への push のたび）で動く。
+  # 01/03：workflow_run（pages build and deployment の終わり）は動的な仕事なので起きなかった。
+  page_build:
   workflow_dispatch:
 
 concurrency:
