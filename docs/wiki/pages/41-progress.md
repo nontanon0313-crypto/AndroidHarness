@@ -17,6 +17,7 @@ features:
   - 書き戻しの cooling（休ませているモデル）に休ませた理由を「（理由：〜）」で付ける | 実装済み | 12/31 ResultsReporter
   - 説明書の画像は latest.json とは別に harness-results の manual/shots に置く（中身が同じなら書かない） | 実装済み | 12/29。端末確認待ち
   - 端末の作業の状況をこのページで見る（書き戻しを読む） | 検証済み | results/latest.json
+  - 書き戻しとは別に、5 分ごとの生存通知（results/heartbeat.json・自分の通信と繰り返し）を出し、書き戻しの失敗は種類（名前解決・時間切れ・HTTP など。NetFailure）を［］で頭に付けて reportAttempts に残す。監視側（scripts/device_state.py）は書き戻しと生存通知から端末の状態を観測・推定・確かさに分けて推定する | 実装済み | 01/02 22:40 Heartbeat・NetFailure・ResultsReporter・端末確認待ち
   - 端末の画面「タスクの進捗」 | 実装済み | 確認待ち
   - 進捗ページの並び：違和感→図（効率の推移・進み具合・タスクスケジュール）→課題・作業の一覧 | 実装済み | 12/28 利用者の決定
   - 狭い画面・大きい文字でも文字が重ならない | 実装済み | 12/28 360px・320px と文字 1.3 倍で確認

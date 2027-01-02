@@ -27,6 +27,7 @@ features:
   - 仕様サイトを作るときに docs/product と段階の JSON を wiki/product/ に写す（完成像のページの元） | 実装済み | 12/29
   - 仕様サイトを作るときに、段階の JSON（wiki/product/stages.json）を予定表の今の項目から作業・前提待ち・見届けの区間と今のステータスに組み立て直して置く（scripts/stage_plan.py。stages.json の書き直しを待たずに進捗ページが予定表に追い付く） | 実装済み | 01/02
   - 仕様サイトの作り直し（push・毎日 0:01・0:20）の後に、公開した進捗ページを描画して画面検査（scripts/page_check.py）をし、結果を wiki/page_check.json に置く。失敗は定期点検の違和感 page_check（急ぎ）。検査の失敗でページの公開は止めない | 実装済み | 01/02
+  - 画面検査に device_state（端末の状態の欄が、観測した事実〔最後の生存通知・最後の書き戻しからの分〕・推定・原因の確定かを分けて出しているか）を足し、仕様サイトの作り直しで端末の状態の推定と変わり目の記録（wiki/device_state.json）もページの元データに入れる | 実装済み | 01/02 22:40 page_check.py・build_wiki.py
 ---
 ## コードの変更が端末に届くまで
 
