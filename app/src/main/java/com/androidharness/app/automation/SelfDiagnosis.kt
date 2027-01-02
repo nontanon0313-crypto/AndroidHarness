@@ -402,8 +402,15 @@ object EfficiencyBreakdown {
 
 object SelfDiagnosisCause {
     /** 失敗の文から原因の種類を取り出す（「回復できない停止: 」の後ろ。題名と数字は落とす）。 */
-    fun of(msg: String): String = msg.substringAfter("」: ").substringAfter("回復できない停止: ")
+    fun of(msg: String): String = failFirst(msg.substringAfter("」: ").substringAfter("回復できない停止: "))
         .replace(Regex("[0-9]+"), "#").take(60).ifBlank { "理由不明" }
+
+    /** 01/02：確かめの文が「合格: A / 不合格: B」の順だと 60 文字で切ると合格の項目だけが残り、落ちた理由が見えなかった。合格の項目を落として不合格から始める。 */
+    fun failFirst(s: String): String {
+        val f = s.indexOf("不合格: ")
+        val p = s.indexOf("合格: ")
+        return if (f > 0 && p in 0 until f) s.substring(0, p) + s.substring(f) else s
+    }
 }
 
 /** 12/27：再開の判定で重なったファイル名を日ごとに数える（「名前:回数」を回数の多い順に 5 つまで）。 */

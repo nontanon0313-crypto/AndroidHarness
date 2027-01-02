@@ -173,4 +173,11 @@ class DiscoveryTest {
         assertEquals(f, SelfDiagnosisCause.of(b))
         assertEquals("output_loop_aborted", f)
     }
+
+    @Test fun causeShowsFailedPartFirst() {
+        val m = "検証失敗（同じ不合格が 3 回続いた）: 合格: コマンド「bash -c 'cd self && git diff HEAD~1 --name-only'」 / 不合格: コマンド「python3 x.py」"
+        assertEquals("検証失敗（同じ不合格が # 回続いた）: 不合格: コマンド「python# x.py」", SelfDiagnosisCause.of(m))
+        val n = "検証失敗: 不合格: コマンド「ls」 / 合格: a"
+        assertEquals(n, SelfDiagnosisCause.failFirst(n))
+    }
 }
