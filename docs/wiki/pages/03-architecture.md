@@ -69,6 +69,7 @@ features:
   - 段階 2-1c-2：自分を直す作業（[自分の直し]）がまだ始まっていなくて、動いている・中断の自分を直す作業が無いときは、6 時間を待たずに self/ の写しを今の main に揃える（直しかけの self/ は消さない・揃えた回数は featureUsage の selfSourceSyncBeforeTask） | 実装済み | 12/30 22:32（SelfSource.syncBeforeSelfTask・ResultsReporter）。端末確認待ち
   - 段階 2-1c-3a：書き戻し（latest.json）の selfPatch に、自分を直す作業（[自分の直し]）の状態ごとの数と、直しの提案を出した・断られた数とその理由を出す（どこで止まったかを見る） | 実装済み | 12/30 23:32（SelfPatchProposer.summary・ResultsReporter）。端末確認待ち
   - 段階 2-1c-3b：自分を直す作業（[自分の直し]）が propose_self_patch を 1 回も呼ばずに終わると答えたら、終わる前に 1 回だけ呼ぶよう促す（直す必要が無かったなら理由を書いて終える。促した回数は featureUsage の selfPatchNudged） | 実装済み | 12/31 00:32（SelfPatchTool.needsNudge・AgentEngine）。端末確認待ち
+  - 書き戻し（ResultsReporter）は latest.json を字下げなしで作り、GitHub への PUT だけ時間切れを 240 秒にする（他の呼び出しは 60 秒）。試みの結果は reportAttempts に最大 12 回残す | 実装済み | 01/02 18:45 5e4fd42（字下げ付き 1.84MB の PUT が 60 秒で続けて時間切れ）。19:06 以降の 6 回は全部書けた
 ---
 ## 主要な部品
 

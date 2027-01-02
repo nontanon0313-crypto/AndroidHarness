@@ -178,9 +178,18 @@ def metrics(latest, items, causes, now):
     # stale を「端末の停止・省電力」と読んで利用者に確認を頼んだ。直近の書き戻しの試みの失敗を数え、stale の内訳にも出す。
     att = [a for a in (latest.get("reportAttempts") or []) if isinstance(a, str)]
     fails = [a for a in att if "失敗" in a or "取り消し" in a]
-    m["report_fail"] = len(fails)
+    # 01/02 19:32：12 回の中の失敗の総数を数えていて、直し 5e4fd42 が入り 19:06 から 6 回続けて書けた後も
+    # 前の失敗 6 回で出続けた（題は「続けて失敗」）。最後の成功（＝この書き戻し自身）の直前に続いた失敗の数を数える。
+    run = 0
+    body = att[:-1] if att and not ("失敗" in att[-1] or "取り消し" in att[-1]) else att
+    for a in reversed(body):
+        if "失敗" in a or "取り消し" in a:
+            run += 1
+        else:
+            break
+    m["report_fail"] = run
     if fails:
-        detail["report_fail_why"] = f"直近 {len(att)} 回のうち失敗 {len(fails)} 回・最後 {fails[-1][:110]}"
+        detail["report_fail_why"] = f"直近 {len(att)} 回のうち失敗 {len(fails)} 回・この書き戻しの直前に続いた失敗 {run} 回・最後の失敗 {fails[-1][:110]}"
     detail["stale_why"] = (f"最後の書き戻し {gen:%m/%d %H:%M}・その前の試み {len(att)} 回のうち失敗 {len(fails)} 回"
                            + (f"（最後 {fails[-1][:80]}）→端末は動いていて送信が失敗している疑いが先" if fails else "→端末の停止・省電力の疑い"))
 
