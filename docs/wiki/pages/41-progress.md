@@ -3,7 +3,7 @@ id: progress
 title: 開発の進捗・残タスク
 category: 評価と進捗
 order: 41
-files: [app/src/main/java/com/androidharness/app/ui/progress/TaskProgressModel.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt]
+files: [app/src/main/java/com/androidharness/app/ui/progress/TaskProgressModel.kt, app/src/main/java/com/androidharness/app/automation/ResultsReporter.kt, scripts/stage_plan.py, scripts/page_check.py]
 docs: [docs/autonomy/PROJECT_STATE.md, docs/autonomy/MULTITASK_DESIGN.md, docs/autonomy/PREDICTION_DESIGN.md, docs/autonomy/EVALUATION_DESIGN.md]
 related: [evaluation, tasks]
 auto: progress

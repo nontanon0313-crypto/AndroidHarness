@@ -25,6 +25,8 @@ features:
   - 仕様サイトを作るときに、予定表の履歴から当初・実績・残り・予測・超過の集計（effort.json）も作り、進捗ページの工数の欄に渡す | 実装済み | 12/31 build_wiki.py・build_effort.py
   - 仕様サイトを作るときに docs/autonomy/CAPABILITIES.md から wiki/capabilities.json を作る（進捗ページの「新しくできるようになったこと」の元） | 実装済み | 12/29
   - 仕様サイトを作るときに docs/product と段階の JSON を wiki/product/ に写す（完成像のページの元） | 実装済み | 12/29
+  - 仕様サイトを作るときに、段階の JSON（wiki/product/stages.json）を予定表の今の項目から作業・前提待ち・見届けの区間と今のステータスに組み立て直して置く（scripts/stage_plan.py。stages.json の書き直しを待たずに進捗ページが予定表に追い付く） | 実装済み | 01/02
+  - 仕様サイトの作り直し（push・毎日 0:01・0:20）の後に、公開した進捗ページを描画して画面検査（scripts/page_check.py）をし、結果を wiki/page_check.json に置く。失敗は定期点検の違和感 page_check（急ぎ）。検査の失敗でページの公開は止めない | 実装済み | 01/02
 ---
 ## コードの変更が端末に届くまで
 
