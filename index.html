@@ -104,6 +104,7 @@ body{overflow-wrap:anywhere}
 <nav class="tabs2" aria-label="画面"><a href="product.html">完成像</a><a href="#progress" data-tab="progress">タスク進捗</a><a href="#eval" data-tab="eval">評価</a><a href="#device" data-tab="device">端末の作業</a><a href="wiki/">仕様 Wiki</a></nav>
 <div class="panel" id="p-progress">
 <section id="g-anom-s"><h2 style="margin:0 0 6px;font-size:17px">違和感（自動検知）</h2><div id="g-anom"><p class="small">読み込み中…</p></div></section>
+<section id="g-dst-s"><h2 style="margin:0 0 6px;font-size:17px">端末の状態（生存通知と書き戻し）</h2><div id="g-dst"><p class="small">読み込み中…</p></div></section>
 <section id="dev-eff-s"><h2 style="margin:0 0 6px;font-size:17px">開発の時間と予定差</h2><div id="dvx-sum"><p class="small">読み込み中…</p></div>
 <details><summary class="small">数え方</summary><p class="small" id="dvx-note"></p></details></section>
 <section id="effort-trend-s"><h2 style="margin:0 0 6px;font-size:17px">完成予測の推移</h2><div id="g-trend"></div><p class="small">◆＝その日の予定表で、終わっていない項目のいちばん遅い見積もり完了。棒＝終わっていない項目の数（範囲を足すと増える）。</p></section>
@@ -389,6 +390,38 @@ function loadAnom(){fetch('wiki/anomalies.json?t='+Date.now(),{cache:'no-store'}
   const L=a.alerts||[];const head=`<p class="small">検知 ${t(a.checkedAt)}・端末の記録 ${t(a.dataAt)}・規則 ${a.rules} 件。毎時の点検が急ぎ→効率→表示の順に直します。</p>`;
   $('g-anom').innerHTML=(L.length?`<ul class="iss">`+L.map(x=>`<li><span class="j" style="background:${col[x.level]||'#8a909a'}">${esc(x.level)}</span> ${esc(x.title)}：<b>${esc(x.value)}${esc(x.unit)}</b>（しきい値 ${esc(x.op)} ${esc(x.threshold)}${esc(x.unit)}）${x.why?`<br><span class="small">内訳：${esc(x.why)}</span>`:''}</li>`).join('')+`</ul>`:`<p style="color:#2e9e5b;font-weight:600">違和感なし</p>`)+head;
   $('g-anom-s').style.borderLeft=L.some(x=>x.level==='急ぎ')?'4px solid #d93025':L.length?'4px solid #e0a200':'4px solid #2e9e5b'}).catch(()=>{$('g-anom').innerHTML='<p class="small" style="color:#d93025">検知の結果を読めませんでした（検知が動いていない可能性）</p>'})}
+/* 01/02 利用者「どっちも動いてるけど」「足りないらしいよ」：書き戻しとは別の生存通知（results/heartbeat.json）と書き戻しから、
+   観測した事実（今の時刻で計算）と推定・確かさ・根拠・過去の途切れを分けて出す。判定は scripts/device_state.py と同じしきい値。 */
+async function loadDst(){const j=async u=>{try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+  const [ds,hb,lt]=await Promise.all([j('wiki/device_state.json'),j('results/heartbeat.json'),j('results/latest.json')]);
+  const th=(ds&&ds.thresholds)||{hbFresh:15,hbSilent:30,reportSilent:30},now=Date.now(),mn=ms=>Math.round(ms/60000);
+  const tt=s=>{const d=s?Date.parse(s):NaN;return isNaN(d)?null:d},hm=s=>(s||'').replace('T',' ').slice(5,16).replace('-','/');
+  const repAt=tt(lt&&lt.generatedAt),repAge=repAt?mn(now-repAt):null;const F=[],E=[];let st,inf,cert;
+  if(repAge!=null)F.push(`最後の書き戻しから ${repAge} 分（端末の作成 ${hm(lt.generatedAt)}）`);
+  if(!hb){st=ds&&ds.state||'判定できない';inf='生存通知がまだ届いていない（書き戻しの観測だけ）';cert='判定できない';if(repAge!=null&&repAge>th.reportSilent)inf='書き戻しが届いていない。生存通知が無いので、端末の停止と送信の失敗を分けられない'}
+  else{const hbAt=tt(hb.generatedAt)+((ds&&ds.heartbeat&&ds.heartbeat.skewSec)||0)*1000,hbAge=mn(now-hbAt),r=hb.report||{},ag=hb.agent||{},dv=hb.device||{};
+    F.push(`最後の生存通知から ${hbAge} 分（連番 ${hb.seq}・${esc(hb.via||'')}）`);
+    const ls=tt(ag.lastStatusAt);if(ls)F.push(`作業の状態の表示が変わってから ${mn(now-ls)} 分${ag.active?'（作業中）':''}`);
+    if(r.lastFailClass)F.push(`直近の書き戻しの失敗：${esc(r.lastFailClass)}（${hm(r.lastFailAt)}）・続けての失敗 ${r.consecutiveFails||0} 回`);
+    if(dv.network)F.push(`端末の通信：${esc(dv.network)}${dv.powerSave?'・省電力 オン':''}${dv.deviceIdle?'・休止中':''}`);
+    const hbOk=hbAge<=th.hbFresh,hbSil=hbAge>th.hbSilent,repSil=repAge!=null&&repAge>th.reportSilent;
+    if(hbOk&&!repSil){st='正常';inf='正常に動いている';cert='確定';if(ds&&ds.state==='作業の停滞の疑い'){st=ds.state;inf=ds.inference;cert=ds.certainty}}
+    else if(hbOk){E.push('生存通知が届いているので、端末とアプリは動いていて GitHub に届く通信がある');
+      if((r.consecutiveFails||0)>0){st='書き戻しの通信の障害';inf=`書き戻しの送信が続けて ${r.consecutiveFails} 回失敗している［${r.lastFailClass||'原因不明'}］`;cert='確定'}
+      else{st='書き戻しの異常の疑い';inf='端末では書き戻しの失敗が記録されていないのに届いていない';cert='判定できない'}}
+    else if(!hbSil){st='生存通知の遅れ';inf=`生存通知が ${hbAge} 分遅れている（省電力の実行の遅れでも起きる）`;cert='判定できない'}
+    else if(!repSil){st='生存通知の異常の疑い';inf='書き戻しは届いているのに生存通知が届かない';cert='推定';E.push('書き戻しが届いているので、端末とアプリは動いている')}
+    else{st='端末の停止か通信断';inf='生存通知も書き戻しも届いていない。端末の停止・アプリの停止・通信断のどれかは、届いた記録からは分けられない';cert='判定できない';
+      if(dv.network&&dv.network!=='つながっている')E.push(`最後の生存通知では通信が「${esc(dv.network)}」だった`);if(dv.powerSave||dv.deviceIdle)E.push('最後の生存通知では省電力か休止中だった')}
+    const rec=(hb.transitions||[]).filter(x=>/戻った/.test(x)).slice(-1)[0];if(rec)E.push('復旧：'+esc(rec))}
+  const c={'正常':'#2e9e5b','生存通知の遅れ':'#e0a200'}[st]||'#d93025',li=a=>a.length?'<ul class="iss">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<p class="small">なし</p>';
+  const out=(ds&&ds.outages)||[],his=(ds&&ds.history)||[];
+  $('g-dst').innerHTML=`<p><b style="color:${c}">推定：${esc(st)}</b>　<span class="small">原因：${cert==='確定'?'確定':'未確定（'+esc(cert)+'）'}</span></p><p class="small">${esc(inf)}</p>`+
+    `<div class="lab"><b>観測した事実</b>（今の時刻で計算）</div>${li(F)}<div class="lab"><b>推定の根拠</b></div>${li(E)}`+
+    (out.length?`<div class="lab"><b>過去の途切れ（復旧後に届いた端末側の記録で見直し）</b></div>${li(out.slice().reverse().map(o=>`${hm(o.from)}〜${hm(o.to).slice(6)}（${Math.round(o.min)} 分）：${esc(o.why)}`))}`:'')+
+    (his.length?`<div class="lab"><b>状態の変わり目（毎時の点検）</b></div>${li(his.slice().reverse().slice(0,6).map(h=>`${hm(h.at)} ${esc(h.state)}（${esc(h.certainty||'')}）`))}`:'')+
+    `<p class="small">判定：生存通知 ${th.hbFresh} 分以内＝届いている・${th.hbSilent} 分超＝届いていない、書き戻し ${th.reportSilent} 分超＝届いていない。生存通知が届かないだけでは端末の停止と決めない。${ds&&ds.evaluatedAt?'点検の推定 '+hm(ds.evaluatedAt):''}</p>`;
+  $('g-dst-s').style.borderLeft='4px solid '+c}
 /* 12/29 利用者「新しくできるようになったこと、をどこかにまとめてほしい。障害対応や改善や、小規模の改修はいらない」：main の docs/autonomy/CAPABILITIES.md から。新しい順に 5 件、残りは開いて見る。 */
 /* 01/01 利用者「今日終わったタスクの一覧がどこにもない。昨日何をしたのか分からない」：開発（予定表で終わった項目）と端末（終わった作業）を日ごとに出す。 */
 async function drawDone(){let d={},r={};try{d=await (await fetch('results/latest.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
@@ -610,6 +643,6 @@ function loadEffort(){fetch('wiki/effort.json?t='+Date.now(),{cache:'no-store'})
     <p class="small">経緯：${esc(o.note)}</p></details>`).join(''):'<p class="small" style="color:#2e9e5b">超過している項目はありません</p>';
 }).catch(()=>{$('dvx-sum').innerHTML='<p class="small" style="color:#d93025">工数の集計を読めませんでした</p>'})}
 loadEffort();
-load();loadExt();loadRoad();loadAnom();loadCap();drawGlance();drawWhy();drawDone();setInterval(()=>{load();loadRoad();loadAnom();drawGlance();drawWhy();drawDone()},60000);
+load();loadExt();loadRoad();loadAnom();loadDst();loadCap();drawGlance();drawWhy();drawDone();setInterval(()=>{load();loadRoad();loadAnom();loadDst();drawGlance();drawWhy();drawDone()},60000);
 }
 </script></body></html>
