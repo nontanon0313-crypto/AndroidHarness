@@ -237,6 +237,18 @@ def main(out):
     for src in ["docs/product/features.json", "docs/product/scenarios.json", "app/src/main/assets/product/stages.json"]:
         if os.path.exists(os.path.join(ROOT, src)):
             shutil.copy(os.path.join(ROOT, src), os.path.join(pdir, os.path.basename(src)))
+    # 01/02 利用者「後続の作業があるなら、具体的なステータスを持つべきかな」：進捗ページの段階の帯は、予定表の今の項目から
+    # 作業・前提待ち・見届けの区間と今のステータスを組み立て直して置く（stages.json の書き直しを待たずに画面が予定表に追い付く）。
+    try:
+        import importlib.util as iu
+        spec = iu.spec_from_file_location("stage_plan", os.path.join(ROOT, "scripts/stage_plan.py"))
+        sp = iu.module_from_spec(spec); spec.loader.exec_module(sp)
+        sj = os.path.join(pdir, "stages.json")
+        now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+        S = sp.plan(json.load(open(sj, encoding="utf-8")), sp.roadmap_items(os.path.join(ROOT, "docs/autonomy/ROADMAP.md")), now)
+        json.dump(S, open(sj, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception as e:  # noqa: BLE001
+        print("段階の区間を組み立てられない:", e)
     sites = product_sites()
     data = {"generatedAt": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds"),
             "commit": git("rev-parse", "--short", "HEAD"), "statuses": STATUSES, "pages": pages,

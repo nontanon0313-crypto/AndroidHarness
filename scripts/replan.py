@@ -2,7 +2,7 @@
 終わっていない項目を優先の順（急ぎ→先に効率→論理的な問題解決→連想→段階 2〜7→見える化→その他）に並べ、
 直近 3 日の実績（1 日の完了数・種類ごとの所要の中央値）から同時の本数を決めて、全部の見積もり開始・完了と「当初の見積もり完了」を組み直す。
 段階（stages.json）の目安も、その段階の項目の終わり＋見届けの期間で組み直す。優先の順が変わった回・当初より遅れた項目が出た回に動かす。"""
-import sys,re,json,datetime as dt,statistics as st,collections,heapq
+import sys,os,re,json,datetime as dt,statistics as st,collections,heapq
 sys.path.insert(0,'scripts')
 import build_effort
 P=build_effort.parse_time
@@ -85,22 +85,14 @@ open(path,'w',encoding='utf-8').write('\n'.join(L))
 # stages
 sp='app/src/main/assets/product/stages.json'
 S=json.load(open(sp,encoding='utf-8'))
-ends=collections.defaultdict(list); starts=collections.defaultdict(list)
-for r in rows:
-    m=re.match(r'段階(\d)',r['phase'])
-    if m and r['i'] in sched: ends[int(m.group(1))].append(sched[r['i']][1]); starts[int(m.group(1))].append(sched[r['i']][0])
-def md(s): 
-    return dt.datetime(2026 if int(s[:2])>=10 else 2027,int(s[:2]),int(s[3:5]),tzinfo=JST) if s else None
-prev_end=NOW
-for idx,stg in enumerate(S['stages'],start=1):
-    if stg['status']=='完了': continue
-    e=max(ends[idx]) if ends.get(idx) else prev_end
-    wl=(md(stg['waitTo'])-md(stg['waitFrom'])) if stg.get('waitFrom') and stg.get('waitTo') else dt.timedelta(0)
-    # 01/01 16:40 段階の開始（start）も項目の最初の見積もり開始に合わせる（start を置き去りにして waitFrom より後になり、違和感 work_gap が出ていた）。
-    if starts.get(idx) and stg['status']!='進行中': stg['start']=min(starts[idx]).strftime('%m/%d')
-    stg['waitFrom']=e.strftime('%m/%d'); stg['target']=(e+wl).strftime('%m/%d'); stg['waitTo']=stg['target']
-    stg['why']=(stg.get('why','')+f' {T} 引き直し：この段階の項目の終わり {e:%m/%d %H:%M}＋見届けの期間 {wl.days} 日。').strip()
-    prev_end=e
+# 01/02 利用者「後続の作業があるなら、具体的なステータスを持つべきかな」：段階の期間は stage_plan.py で
+# 作業（予定表の項目）・前提待ち（needs の段階の作業の終わり）・見届け（作業が全部終わってから observeDays 日）に組み立てる。
+import importlib.util as _iu
+_sp=_iu.spec_from_file_location('stage_plan',os.path.join(os.path.dirname(os.path.abspath(__file__)),'stage_plan.py'));stage_plan=_iu.module_from_spec(_sp);_sp.loader.exec_module(stage_plan)
+stage_plan.plan(S,stage_plan.roadmap_items(path),NOW)
+for stg in S['stages']:
+    if stg['status']!='完了':
+        stg['why']=(stg.get('why','').split(' 01/01 16:30 引き直し')[0]+f' {T} 引き直し：{stg.get("statusNow","")}・{stg.get("start")}〜{stg.get("target")}。').strip()
 # 01/01 21:00：先に効率（pre）の行も、先に効率・論理的な問題解決の項目の終わりで組み直す（前は 01/01 のまま残った）。
 pre_end=[sched[r['i']][1] for r in rows if r['i'] in sched and grp(r) in (1,2)]
 for x in S.get('pre',[]):

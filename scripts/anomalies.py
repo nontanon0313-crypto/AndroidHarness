@@ -376,7 +376,9 @@ def metrics(latest, items, causes, now):
         for st in (sj.get("pre") or []) + (sj.get("stages") or []):
             if st.get("status") == "完了":
                 continue
-            a, b = pd(st.get("start")), pd(st.get("waitFrom") or st.get("target"))
+            # 01/02：段階は作業・前提待ち・見届けの区間（stage_plan.py）。作業の区間の終わりまでを作業として数える。
+            wseg = next((x for x in st.get("segments") or [] if x.get("kind") == "作業"), None)
+            a, b = pd(st.get("start")), pd((wseg or {}).get("to") or st.get("target"))
             if a and b and b > now:
                 work.append((max(a, now), b, st.get("name", "")))
         work.sort()
@@ -992,6 +994,19 @@ def metrics(latest, items, causes, now):
             detail["wait_resolved_why"] = f"端末の本体 {sha}（{app_at:%m/%d %H:%M} のコミット）・" + "・".join(f"「{n}」" for n in res[:8])
     except Exception:
         pass
+    # 01/02 14:31 利用者「それは後続の作業を待っているのでは？…後続の作業があるなら、具体的なステータスを持つべきかな」：
+    # 段階の見届けの区間の中に作業が残る・段階の目安より後に項目の目安がある・区間の無い段階を数える（stage_plan.py の check）。
+    try:
+        import stage_plan
+        sj2 = json.load(open(os.path.join(ROOT, "app/src/main/assets/product/stages.json"), encoding="utf-8"))
+        bad = stage_plan.check(stage_plan.plan(sj2, stage_plan.roadmap_items(), now), stage_plan.roadmap_items(), now)
+        raw = json.load(open(os.path.join(ROOT, "app/src/main/assets/product/stages.json"), encoding="utf-8"))
+        if any("waitFrom" in x or not x.get("segments") for x in raw.get("stages", []) if x.get("status") != "完了"):
+            bad.append("stages.json が区間（作業・前提待ち・見届け）で書かれていない（python3 scripts/stage_plan.py --write）")
+        m["stage_plan_bad"] = len(bad)
+        detail["stage_plan_why"] = "・".join(bad[:5])
+    except Exception as e:  # noqa: BLE001
+        detail["stage_plan_err"] = str(e)[:100]
     # 01/02 02:01 利用者「やはり昨日はスケジュールがあまり進まなかったように見えるな。改善出来るものを洗い出して、取り込んで」：
     # 01/01 は終わった項目 18 件に対し実行中が 40 件（うち端末確認・インストール待ち 24）。リトルの法則（仕掛り＝1 日の完了×所要）で
     # 所要は 40/18.3 ≒ 2.2 日。1 日で終わる流れ（所要 24 時間以内）を保つには仕掛り ≤ 1 日の完了（直近 3 日）にする。

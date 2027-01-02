@@ -31,6 +31,7 @@ REASONS = {
     "eff_order": "01/02 同上：効率の推移の日付が古い順に正しく並ぶこと",
     "wiki_fresh": "01/02 利用者「0時に更新されているようにして」：0:30 を過ぎたら、ページの元データ（effort.json）が今日の 0 時より後に作られていること",
     "no_overflow": "12/28 利用者：狭い画面（320px）で横にはみ出さないこと",
+    "plan_status": "01/02 利用者「それは後続の作業を待っているのでは？…後続の作業があるなら、具体的なステータスを持つべきかな」：全体の計画に「確かめの待ち」が無く、終わっていない段階ごとに今のステータスと区間（作業・前提待ち・見届け）が出ること",
 }
 
 JS = r"""
@@ -46,6 +47,9 @@ JS = r"""
   out.capTop = cap ? [...cap.querySelectorAll(':scope > ul li')].map(li => (li.querySelector('span.small') || {}).innerText || '') : [];
   out.effDays = [...document.querySelectorAll('#g-eff .lab .small')].map(s => s.innerText).filter(t => /^（\d\d\/\d\d）$/.test(t));
   out.scrollW = document.documentElement.scrollWidth;
+  const plan = document.getElementById('plan-ms');
+  out.planText = plan ? plan.innerText : '';
+  out.planStatus = [...document.querySelectorAll('#g-plan text.st-now')].map(t => t.textContent);
   return out;
 }
 """
@@ -159,6 +163,20 @@ def check(site, now):
             fail("wiki_fresh", f"effort.json は {ga.astimezone(JST):%m/%d %H:%M} 作成（今日の 0 時より前）")
     except Exception as e:  # noqa: BLE001
         fail("wiki_fresh", f"effort.json を読めない：{e}")
+    try:
+        sj = json.load(open(os.path.join(site, "wiki/product/stages.json"), encoding="utf-8"))
+        open_st = [x for x in sj.get("stages", []) if x.get("status") != "完了"]
+        probs = []
+        if "確かめの待ち" in r.get("planText", ""):
+            probs.append("「確かめの待ち」の表示が残っている")
+        if len(r.get("planStatus") or []) < len(sj.get("stages", [])):
+            probs.append(f"ステータスの行 {len(r.get('planStatus') or [])} 件・段階 {len(sj.get('stages', []))} 件")
+        if any(not x.get("segments") or not x.get("statusNow") for x in open_st):
+            probs.append("区間かステータスの無い段階：" + "・".join(f"段階{x.get('no')}" for x in open_st if not x.get("segments") or not x.get("statusNow")))
+        if probs:
+            fail("plan_status", "・".join(probs))
+    except Exception as e:  # noqa: BLE001
+        fail("plan_status", f"段階を読めない：{e}")
     if narrow["scrollW"] > 322:
         fail("no_overflow", f"320px の幅でページの横幅が {narrow['scrollW']}px")
     return {"checkedAt": now.isoformat(timespec="seconds"), "checks": len(REASONS), "fails": fails}
