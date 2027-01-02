@@ -191,7 +191,8 @@ class Discovery(private val app: HarnessApp) {
             // 01/01 21:40：ハーネスの中の道具をコマンドとして動かす確認（callsInAppTool）は必ず不合格なので、ほかの確認が残るときは写しから外す。
             val kept = checks.filterNot { el ->
                 val c = el as? JsonObject
-                c?.get("type")?.jsonPrimitive?.contentOrNull == "command" && callsInAppTool(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())
+                c?.get("type")?.jsonPrimitive?.contentOrNull == "command" && c["command"]?.jsonPrimitive?.contentOrNull.orEmpty().let { cmd ->
+                    callsInAppTool(cmd) || needsNetwork(cmd) || gitCleanTreeCheck(cmd, c["text"]?.jsonPrimitive?.contentOrNull.orEmpty()) }
             }.takeIf { it.isNotEmpty() } ?: checks
             fixed += checks.size - kept.size
             val out = kept.map { el ->
@@ -234,10 +235,27 @@ class Discovery(private val app: HarnessApp) {
             return Regex("(^|[;&|]\\s*)($names)\\b|\\[\\s*['\"]($names)['\"]|(which|exists|isfile|access)\\(\\s*['\"]($names)['\"]").containsMatchIn(command.trim())
         }
 
+        /**
+         * 01/02 17:32 定期点検：確認「gh workflow run auto_revert.yml …」（24h 1 作業・194 万トークン・61 分）は、確認用アプリに gh が無く通信も遮断なので必ず不合格。
+         * GitHub への操作（gh・git push）は判定側だけができる（ResultsReporter・SelfPatchProposer）。
+         */
+        fun needsNetwork(command: String): Boolean =
+            Regex("(^|[;&|]\\s*|\\[\\s*['\"])(gh|git['\"]?\\s*,?\\s*['\"]?push)\\b").containsMatchIn(command.trim()) ||
+                Regex("(^|[;&|]\\s*)git\\s+(-C\\s+\\S+\\s+)?push\\b").containsMatchIn(command.trim())
+
+        /**
+         * 01/02 17:32 定期点検：確認「git status」の出力に「nothing to commit」を求める形（24h 3 作業「プルリクエストを提出する」など・75 万トークン・278 分）は、
+         * 作業場所を同時に動く他の作業も書くので、作業の出来と関係なくほぼ必ず不合格（出力に他の作業のファイルが出る）。
+         */
+        fun gitCleanTreeCheck(command: String, text: String): Boolean =
+            Regex("\\bgit\\s+(-C\\s+\\S+\\s+)?status\\b").containsMatchIn(command) &&
+                Regex("nothing to commit|working tree clean|nothing added to commit", RegexOption.IGNORE_CASE).containsMatchIn(text)
+
         fun unusableCommand(command: String): Boolean {
             val c = command.trim()
             if (c.startsWith("./")) return true
             if (callsInAppTool(c)) return true
+            if (needsNetwork(c)) return true
             // 標準ライブラリに無い道具（mypy など）は確認用アプリに無く exit 127 で必ず不合格（12/23 auto-a27dc820「mypy emotion_state.py」）。
             if (Regex("(^|[;&|]\\s*)(python3?\\s+-m\\s+)?(mypy|flake8|pylint|black|ruff|isort|pyright)\\b").containsMatchIn(c)) return true
             // Python のファイルを bash で動かすと「import: command not found」で必ず不合格（12/22 auto-2c9d4e00）。
@@ -887,6 +905,8 @@ class Discovery(private val app: HarnessApp) {
                             Regex("\\bgrep\\s+(-\\w*q\\w*|--quiet|--silent)\\b|(?<![2&])>\\s*/dev/null\\s*$").containsMatchIn(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
                         !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && unusableCommand(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
                         !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && countOnlyMismatch(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            c["text"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
+                        !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && gitCleanTreeCheck(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                             c["text"]?.jsonPrimitive?.contentOrNull.orEmpty())) &&
                         !(c["type"]?.jsonPrimitive?.contentOrNull == "command" && unittestCaseMismatch(c["command"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                             c["text"]?.jsonPrimitive?.contentOrNull.orEmpty()))

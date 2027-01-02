@@ -19,6 +19,18 @@ class DiscoveryTest {
         assertEquals(Discovery.fingerprint("T30A ledger の作業：合計を書く"), Discovery.fingerprint("T31A ledger の作業、合計を書く"))
     }
 
+    @Test fun networkAndCleanTreeChecksAreUnusable() {
+        assertTrue(Discovery.unusableCommand("gh workflow run auto_revert.yml -f pr_number=999"))
+        assertTrue(Discovery.unusableCommand("cd self && git push origin fix"))
+        assertTrue(Discovery.unusableCommand("python3 -c \"import subprocess; subprocess.run(['gh','pr','list'])\""))
+        assertTrue(!Discovery.unusableCommand("grep -n gh README.md"))
+        assertTrue(!Discovery.needsNetwork("python3 ghost.py"))
+        assertTrue(Discovery.gitCleanTreeCheck("git status", "nothing to commit"))
+        assertTrue(Discovery.gitCleanTreeCheck("git -C self status", "working tree clean"))
+        assertTrue(!Discovery.gitCleanTreeCheck("git status", "On branch"))
+        assertTrue(!Discovery.gitCleanTreeCheck("git log --oneline", "nothing to commit"))
+    }
+
     @Test fun unusableCommandCatchesChecksThatCannotPass() {
         assertTrue(Discovery.unusableCommand("./run_ci.sh"))
         assertTrue(Discovery.unusableCommand("python3 -c \"from world import World; w=World(); assert w.step() == 1\""))
