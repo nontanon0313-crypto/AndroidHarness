@@ -1083,6 +1083,12 @@ def metrics(latest, items, causes, now):
         if pc is not None:
             m["page_check_fail"] = len(pc.get("fails") or [])
             detail["page_check_why"] = "・".join(f"{f['id']}：{f['why']}" for f in (pc.get("fails") or [])[:6])
+            # 01/03 0:32：GitHub の定時（0:01・0:20）が遅れて元データが前日のままだった。wiki_fresh の失敗は作り直しを起こして自分で直す
+            # （見張りの .github/workflows/wiki_midnight.yml が動かなかったときの予備）。
+            if "--record" in sys.argv and any(f.get("id") == "wiki_fresh" for f in (pc.get("fails") or [])):
+                r = subprocess.run(["gh", "api", "-X", "POST", "repos/nontanon0313-crypto/androidharness/actions/workflows/wiki.yml/dispatches", "-f", "ref=main"],
+                                   capture_output=True, text=True, timeout=30)
+                detail["wiki_fresh_dispatch"] = "作り直しを起こした" if r.returncode == 0 else f"起こせない：{(r.stderr or '')[:80]}"
     except Exception:
         pass
     # 01/01 16:25 利用者「更新を別タスクにせず、画面描画とセットにしないと意味無い」：進捗ページが読む wiki の元データが、予定表の最後の変更に追い付いているか。

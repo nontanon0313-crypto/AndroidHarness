@@ -1,0 +1,46 @@
+# 0 時の仕様サイト作り直しの見張り：GitHub の定時（schedule）はこのリポジトリで数時間遅れる
+# （01/02 の Debug build は 02:00 UTC の定時が 08:37 に動いた・01/03 0:01 と 0:20 の wiki の定時は 0:33 まで動かなかった）。
+# 端末の結果の書き戻し（harness-results への push → pages build and deployment）が終わるたびに、
+# ページの元データ（wiki/effort.json）が今日（日本時間）の 0 時より前に作られていれば、仕様サイト（Wiki）を作り直させる。AI は呼ばない。
+name: 仕様サイトの0時見張り
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: wiki-midnight
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 元データが 0 時より前なら作り直させる
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ga=$(gh api "repos/$REPO/contents/wiki/effort.json?ref=harness-results" -H "Accept: application/vnd.github.raw" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("generatedAt",""))')
+          stale=$(GA="$ga" python3 -c '
+          import os, datetime as dt
+          jst = dt.timezone(dt.timedelta(hours=9))
+          now = dt.datetime.now(jst)
+          mid = now.replace(hour=0, minute=0, second=0, microsecond=0)
+          try:
+              ga = dt.datetime.fromisoformat(os.environ["GA"])
+          except Exception:
+              print("yes"); raise SystemExit
+          print("yes" if ga.astimezone(jst) < mid else "no")')
+          echo "effort.json: $ga → 古い: $stale"
+          [ "$stale" = "yes" ] || exit 0
+          busy=$(gh api "repos/$REPO/actions/workflows/wiki.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
+          if [ "$busy" != "0" ]; then echo "作り直しが動いている（$busy 件）"; exit 0; fi
+          gh api -X POST "repos/$REPO/actions/workflows/wiki.yml/dispatches" -f ref=main
+          echo "仕様サイトの作り直しを起こした"
