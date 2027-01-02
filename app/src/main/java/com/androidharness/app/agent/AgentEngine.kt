@@ -961,7 +961,7 @@ class AgentEngine(
 
             // 12/31：送る履歴だけを縮める（原本の working は変えない）。縮めた量を測る。
             val sendHistory = historyToSend(working, ctxCompile, ctxTaskId != null, requestSystemPrompt, tools)
-            if (ctxTaskId != null) PromptStability.record(ctxTaskId, requestSystemPrompt)
+            if (ctxTaskId != null) PromptStability.record(sessionId, config.model, requestSystemPrompt)
 
             // One request with its retries; the image fallback below sends it again.
             suspend fun requestRound(allowRetries: Boolean) = StreamRetrier.run(

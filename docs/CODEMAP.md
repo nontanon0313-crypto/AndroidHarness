@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 862 個・計 187133 行・800 行超 30 個
+ファイル 862 個・計 187150 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -57,7 +57,7 @@
 | app/src/main/java/com/androidharness/app/agent/OutputLoopDetector.kt | 1630 ⚠ | Detects model output loops where the same (or cycling) content is emitted | object OutputLoopDetector |
 | app/src/main/java/com/androidharness/app/agent/PackageInstallPresentation.kt | 70 |  | class PackageInstallPresentation, fun packageInstallPresentation, fun packageBytes |
 | app/src/main/java/com/androidharness/app/agent/PlanApproval.kt | 120 | 計画の承認（利用者の決定 12/15：開発の進め方の仕組みを導入）。 | object PlanApproval, class PlanApprovalReceiver |
-| app/src/main/java/com/androidharness/app/agent/PromptStability.kt | 29 | E-2a-2d（01/02）：作業の 1 手ごとに、指示文の部分（CORE・ENVIRONMENT・REPO_MAP など）の中身が前の手から変わったかを数える（記録だけ）。 | object PromptStability |
+| app/src/main/java/com/androidharness/app/agent/PromptStability.kt | 46 | E-2a-2d・E-2a-2e（01/02）：1 つの会話（session）の 1 手ごとに、指示文の部分（CORE・ENVIRONMENT・REPO_MAP など）の中身が前の手から変わったかを数える（記録だけ）。 | object PromptStability |
 | app/src/main/java/com/androidharness/app/agent/QuestionAutoContinue.kt | 103 | What a Code question does when nobody answers it: which options the agent recommended, | object QuestionAutoContinue |
 | app/src/main/java/com/androidharness/app/agent/QuestionTriage.kt | 98 | 問いの振り分け（DETERMINISTIC_PLAN.md「振り分けの仕組み」・段階 4 の子 1）。 | object QuestionTriage |
 | app/src/main/java/com/androidharness/app/agent/RecoveryPolicy.kt | 186 | 自動復旧基盤。 | class VerifyResult, class RecoveryDecision, class RecoveryPolicy, object RecoveryPolicies, class RecoveryCircuitBreaker, fun classifyError … |
