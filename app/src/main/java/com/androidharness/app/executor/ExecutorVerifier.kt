@@ -131,10 +131,22 @@ class ExecutorVerifier(
         fun disposable(rel: String): Boolean { var p = ""; for (seg in rel.split('/')) { p = if (p.isEmpty()) seg else "$p/$seg"; if (isDisposableDir(p)) return true }; return false }
         // 01/01 E-1e-5：写さないフォルダ（isDisposableDir と同じ）は実行用アプリの側で読まずに飛ばす。かかった時間を verifyManifestTime に測る。
         val tm = System.currentTimeMillis()
-        val src = source.manifest(".", skipTop = listOf(".harness-scratch"), skipAny = listOf("__pycache__")).filterNot { disposable(it.first) }
+        val all = source.manifest(".", skipTop = listOf(".harness-scratch"), skipAny = listOf("__pycache__")).filterNot { disposable(it.first) }
         com.androidharness.app.automation.FeatureUsage.time("verifyManifestTime", System.currentTimeMillis() - tm)
-        val files = src.filter { it.second != "D" && it.second != "X" }
-        if (files.size > MAX_FILES || files.sumOf { it.third } > MAX_BYTES) { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffTooBig"); return null }
+        fun tooBig(l: List<Triple<String, String, Long>>) = l.filter { it.second != "D" && it.second != "X" }.let { f -> f.size > MAX_FILES || f.sumOf { it.third } > MAX_BYTES }
+        var src = all
+        if (tooBig(src)) {
+            // 01/02 E-7c：全部を写すやり方（copy）と同じく、上限を超えたときだけ作業場所の中の別のリポジトリ（直下でない .git を持つフォルダ）を写さない。
+            // 前は差分の写しをやめて全部を写すやり方に戻り、その中で同じ除外をしていたので、写しに平均 591 秒（この 2 時間）かかっていた
+            // （verifyCopyDiffTooBig 5 回・多いもの: ah-repo/・pushwork/ など）。
+            val nested = all.map { it.first }.filter { it.endsWith("/.git") }.map { it.removeSuffix("/.git") }.toSet()
+            if (nested.isNotEmpty()) {
+                src = all.filterNot { e -> nested.any { e.first == it || e.first.startsWith("$it/") } }
+                nested.sorted().forEach { skipped += "$it/（別のリポジトリ）" }
+                com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffNestedSkip")
+            }
+        }
+        if (tooBig(src)) { com.androidharness.app.automation.FeatureUsage.hit("verifyCopyDiffTooBig"); skipped.clear(); return null }
         src.filter { it.second == "X" || (it.second != "D" && it.third > ExecutorFs.MAX_TRANSFER) }.forEach { skipped += it.first }
         val want = src.filter { it.second == "D" || (it.second != "X" && it.third <= ExecutorFs.MAX_TRANSFER) }.associate { it.first to it.second }
         target.resolve(".").mkdirs()

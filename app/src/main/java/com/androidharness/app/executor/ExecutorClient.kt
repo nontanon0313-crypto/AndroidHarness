@@ -156,6 +156,8 @@ class ExecutorClient(private val context: Context, val pkg: String = PACKAGE) {
         const val KEY_MODE = "mode"
         const val KEY_OK = "ok"
         const val KEY_NEW_NAME = "newName"
-        const val CHUNK = 256 * 1024
+        // 01/02 E-7c：256KB の読み書きの返事が、並べた確かめの他の返事と受け渡しの上限（1MB を分け合う）を超え、
+        // 「reply failed: TransactionTooLargeException」で差分の写しが失敗していた（7 回・最後 09:18）。128KB にする（実行用アプリ側は求めた大きさまでを返す）。
+        const val CHUNK = 128 * 1024
     }
 }
