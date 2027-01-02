@@ -218,7 +218,9 @@ def metrics(latest, items, causes, now):
     # 再開の判定が書き戻しの 10 分以内に動き、今日の見回りの平均の空き（始められる作業あり）が 3 枠以下なら、一瞬の谷として数えない。
     eff0 = [day_stats(x) for x in latest.get("efficiency") or [] if isinstance(x, str)]
     t0 = eff0[0] if eff0 and eff0[0]["day"] == gen.strftime("%m/%d") else None
-    rs = md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get("handoffResume", "") or fu.get("resumeStarted", "")) or [None, ""])[1], now)
+    # 01/02 10:32：handoffResume（09:59）があると resumeStarted（10:29）を見ず、新しい方の再開の判定を見落として誤検知した。両方の新しい方を使う。
+    rs = max([t for t in (md((re.search(r"最後 (\d+/\d+ \d+:\d+)", fu.get(k, "")) or [None, ""])[1], now)
+                          for k in ("handoffResume", "resumeStarted")) if t] or [None])
     if m["running_when_ready10"] is not None and t0 and t0.get("idleReady") is not None and t0["idleReady"] <= 3 \
             and rs and abs((gen - rs).total_seconds()) <= 10 * 60:
         detail["low_running_transient"] = f"今日の見回りの平均の空き（始められる作業あり）{t0['idleReady']} 枠・再開の判定 {rs:%H:%M}"
@@ -414,6 +416,27 @@ def metrics(latest, items, causes, now):
         return (int(mm[1]), int(mm[2])) if mm else None
     vr = fu_recent("verifyPreTime")
     use = vr if vr and vr[0] >= 5 else vp
+    # 01/02 10:32 E-7c：本体 7a8b34e が 09:58 に入った後の 11 回は平均 30 秒だったが、「この 2 時間」は入る前の壊れていた 1.5 時間を含み
+    # 16 分と出て、直した後も alert_repeat が続いた。本体の版がこの 2 時間のうちに変わっていれば、入った最初の書き戻しの「今日」の累計との差から
+    # 入った後の平均を出し、5 回以上あればそちらで判定する（同じ日のときだけ・差は書き戻しの丸めで ±20 秒ほど）。
+    since = None
+    if vp and latest.get("appSha"):
+        first = None
+        for line in git("log", "--since=2 hours ago", "--format=%h", "origin/harness-results", "--", "results/latest.json").split():
+            try:
+                old = json.loads(git("show", f"{line}:results/latest.json") or "{}")
+            except ValueError:
+                continue
+            if old.get("appSha") != latest["appSha"]:
+                break
+            first = old
+        if first and first.get("generatedAt", "")[:10] == str(latest.get("generatedAt", ""))[:10] and first.get("generatedAt") != latest.get("generatedAt"):
+            mm = re.search(r"今日 (\d+) 回 平均 (\d+) 秒", (first.get("featureUsage") or {}).get("verifyPreTime", ""))
+            if mm and vp[0] - int(mm[1]) >= 5:
+                n = vp[0] - int(mm[1])
+                since = (n, max(0, (vp[0] * vp[1] - int(mm[1]) * int(mm[2])) // n), first["generatedAt"][11:16])
+                use = since[:2]
+                detail["verify_wait_since_install"] = f"本体 {latest['appSha']} が入った {since[2]} から {n} 回・平均 {since[1]} 秒（判定に使用）"
     m["verify_wait_min"] = round(use[1] / 60) if use and use[0] >= 5 else None
     if vr:
         detail["verify_wait_recent"] = f"この 2 時間 {vr[0]} 回・平均 {round(vr[1] / 60)} 分"
@@ -422,7 +445,8 @@ def metrics(latest, items, causes, now):
         detail["verify_wait_why"] = (f"今日の確かめ {vp[0]} 回・平均 {round(vp[1] / 60)} 分"
             + (f"・頼んだときの順番待ち 平均 {q[1]} 件" if q else "・順番待ちの記録なし（E-1d の版の前）")
             + (f"・待ちの無いときの 1 回 平均 {solo[1]} 秒" if solo else "")
-            + (f"・この 2 時間 {vr[0]} 回 平均 {round(vr[1] / 60)} 分（判定に使用）" if vr and vr[0] >= 5 else ""))
+            + (f"・この 2 時間 {vr[0]} 回 平均 {round(vr[1] / 60)} 分" + ("" if since else "（判定に使用）") if vr and vr[0] >= 5 else "")
+            + (f"・{detail['verify_wait_since_install']}" if since else ""))
         # 01/02 06:32 E-7：差分の写しが毎回失敗して全部を写すやり方（鍵の中・1 列）に戻っていたのが、内訳から分からなかった。
         # 差分の写しの最後の成功（verifyCopyWritten）と、差分の失敗（verifyCopyDiffError_*）の最後・回数を出す。
         def last_at(v):
