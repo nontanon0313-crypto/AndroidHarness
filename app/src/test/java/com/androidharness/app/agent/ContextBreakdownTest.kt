@@ -221,4 +221,13 @@ class ContextBreakdownTest {
     fun `estimates carry no breakdown unless asked for`() {
         assertNull(ContextEstimate(1, 2, 3).breakdown)
     }
+
+    @Test
+    fun `system text splits into the same parts as the token split`() {
+        val prompt = "core line\n## Live AndroidHarness environment\nenv line\n"
+        val text = ContextBreakdown.splitSystemText(prompt)
+        assertEquals("core line\n", text[Part.CORE])
+        assertEquals("## Live AndroidHarness environment\nenv line\n", text[Part.ENVIRONMENT])
+        assertEquals(ContextBreakdown.splitSystem(prompt).map { it.part }, text.keys.toList())
+    }
 }

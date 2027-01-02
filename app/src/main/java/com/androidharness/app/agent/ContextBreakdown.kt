@@ -104,6 +104,20 @@ data class ContextBreakdown(
             return chars.map { (p, n) -> Slice(p, n / 4) }.filter { it.tokens > 0 }
         }
 
+        /** E-2a-2d（01/02）：指示文を部分ごとの文に分ける（splitSystem と同じ見出しの区切り）。 */
+        internal fun splitSystemText(prompt: String): Map<Part, String> {
+            val out = LinkedHashMap<Part, StringBuilder>()
+            var part = Part.CORE
+            var start = 0
+            while (start < prompt.length) {
+                val end = prompt.indexOf('\n', start).let { if (it < 0) prompt.length else it + 1 }
+                headingPart(prompt, start, end)?.let { part = it }
+                out.getOrPut(part) { StringBuilder() }.append(prompt, start, end)
+                start = end
+            }
+            return out.mapValues { it.value.toString() }
+        }
+
         private fun headingPart(text: String, start: Int, end: Int): Part? {
             if (start >= end || text[start] != '#') return null
             for ((heading, part) in SECTION_HEADINGS) {
