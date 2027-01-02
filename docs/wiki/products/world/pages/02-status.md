@@ -13,9 +13,9 @@ features:
 
 | 項目 | 結果 |
 |---|---|
-| 仮想世界の部品（Python） | 3 個（文法の誤り 0） |
-| 動かす入口 | 3 個 |
-| 入口を実際に動かした | 3 個中 正常に終わった 3・時間切れ 0・誤り 0 |
+| 仮想世界の部品（Python） | 5 個（文法の誤り 0） |
+| 動かす入口 | 5 個 |
+| 入口を実際に動かした | 5 個中 正常に終わった 2・時間切れ 1・誤り 2 |
 | 入口からつながっていない部品 | 0 個（どこからも使われていない 0 個） |
 | AI モデル・ネットを呼ぶ部品 | 0 個（住人の考えや会話に AI は使われていない） |
 | 画面（描画） | なし（観察する画面は無い） |
@@ -30,19 +30,21 @@ features:
 | 役割 | 使われている | つながっていない |
 |---|---|---|
 | 会話 | 0 | 0 |
-| 行動・判断 | 2 | 0 |
+| 行動・判断 | 1 | 0 |
 | 記憶 | 0 | 0 |
 | 知識の共有 | 0 | 0 |
 | 関係 | 0 | 0 |
-| 記録（ログ） | 0 | 0 |
-| 観測者 | 0 | 0 |
+| 記録（ログ） | 4 | 0 |
+| 観測者 | 1 | 0 |
 | 管理者 | 0 | 0 |
-| 保存と復元 | 0 | 0 |
+| 保存と復元 | 3 | 0 |
 
 ## 入口を動かした結果
 
 | 入口 | 結果 | 出力の先頭 |
 |---|---|---|
-| gate_retry_schedule.py | 正常 | attempt=1 action=retry wait=3600.0 next=13:00 escalate=False |
-| retry_simulator.py | 正常 | === 再挑戦閉ループ動作モックシミュレーション開始 === |
-| test_retry_schedule.py | 正常 | ------------------------------------------------------------ |
+| event_log.py | 正常 | （出力なし） |
+| merge_event_logger.py | 誤り（1） | Usage: python3 merge_event_logger.py <pr_number> <success=Tr |
+| output_loop_aborted_monitor.py | 時間切れ | （出力なし） |
+| tests/test_event_log.py | 誤り（1） | Traceback (most recent call last): |
+| utils/model_fallback.py | 正常 | model_fallback self-check OK; current model: primary-model |

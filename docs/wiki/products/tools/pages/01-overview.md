@@ -11,6 +11,7 @@ features:
 
 ## 機能（できあがったもの）
 
+- Output Loop Fingerprint Detector
 - 初回合格率回復プラン
 - 自動修正と自動検証の完全な閉ループ化
 - 応答長ガードの本体統合
