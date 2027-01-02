@@ -56,6 +56,9 @@ class DiscoveryTest {
         assertTrue(Discovery.unusableCommand("python3 -c \"import subprocess; r=subprocess.run(['propose_self_patch', '--dry'])\""))
         assertTrue(Discovery.unusableCommand("propose_self_patch --check"))
         assertFalse(Discovery.unusableCommand("grep propose_self_patch self/README.md"))
+        assertTrue(Discovery.unusableCommand("python3 -c \"import os, shutil; print(shutil.which('propose_self_patch') is not None)\""))
+        assertTrue(Discovery.unusableCommand("python3 -c \"import os; print(os.path.exists('propose_self_patch'))\""))
+        assertFalse(Discovery.unusableCommand("python3 -c \"print('propose_self_patch' in open('self/README.md').read())\""))
         val vm = "{\"checks\":[{\"type\":\"command\",\"command\":\"bash -c 'cd self && git diff HEAD~1 --name-only'\",\"text\":\"a\"}," +
             "{\"type\":\"command\",\"command\":\"python3 -c \\\"import subprocess; subprocess.run(['propose_self_patch'])\\\"\",\"text\":\"ok\"}]}"
         val (out, fixed) = Discovery.runnableGoalChecks(vm)

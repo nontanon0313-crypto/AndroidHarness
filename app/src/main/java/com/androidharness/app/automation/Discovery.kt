@@ -229,7 +229,9 @@ class Discovery(private val app: HarnessApp) {
         fun callsInAppTool(command: String): Boolean {
             val names = com.androidharness.app.agent.ToolLedger.TRACKED.filter { it.contains('_') }.joinToString("|") { Regex.escape(it) }
             if (names.isEmpty()) return false
-            return Regex("(^|[;&|]\\s*)($names)\\b|\\[\\s*['\"]($names)['\"]").containsMatchIn(command.trim())
+            // 01/02 16:32 定期点検：shutil.which('propose_self_patch')・os.path.exists('propose_self_patch') のように道具がファイルとしてあるかを見る形も、
+            // 確認用アプリには無いので出力が False で必ず不合格だった（24h「期待した出力が出ない」18 回のうち例 2 件）。
+            return Regex("(^|[;&|]\\s*)($names)\\b|\\[\\s*['\"]($names)['\"]|(which|exists|isfile|access)\\(\\s*['\"]($names)['\"]").containsMatchIn(command.trim())
         }
 
         fun unusableCommand(command: String): Boolean {
