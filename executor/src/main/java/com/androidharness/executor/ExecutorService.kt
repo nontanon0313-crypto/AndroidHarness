@@ -44,7 +44,10 @@ class ExecutorService : Service() {
                 // （verifyCopyDiffError 131 回）。送り主の確かめは各スレッドで従来どおり行い、コマンドとファイル操作は別々の決まった数のスレッドで並べて動かす。
                 // Message は戻ると使い回されるので、要る値をここで取り出す。
                 val what = msg.what; val data = Bundle(msg.data); val replyTo = msg.replyTo; val uid = msg.sendingUid
-                val pool = if (what == WHAT_RUN) runPool else fsPool
+                // 01/03 02:40 E-6a：道具一式の印（WHAT_ENV_HASH・確認のたびに 1 回・この 2 時間 平均 53 秒）と展開が fsPool の 1 本を使い、
+                // 書く側の鍵を待つ間に他の写しのファイル操作が鍵の後ろに並んで 75 秒の「応答しません（mkdir verify/w…）」になっていた（今日 14 回）。
+                // 印と展開はコマンドと同じ runPool で動かし、fsPool はファイル操作だけにする。
+                val pool = if (what == WHAT_RUN || what == WHAT_INSTALL_ENV || what == WHAT_ENV_HASH) runPool else fsPool
                 pool.execute { handle(what, data, replyTo, uid) }
             }
         })
@@ -63,10 +66,16 @@ class ExecutorService : Service() {
             reply.putInt(KEY_EXIT, -1)
             reply.putString(KEY_STDERR, "rejected: caller is not the harness")
         } else runCatching {
-            // 道具一式の展開と中身の印（tmp・home を消す）は、コマンドやファイル操作と同時に動かさない（書く側の鍵）。
-            val l = if (what == WHAT_INSTALL_ENV || what == WHAT_ENV_HASH) envLock.writeLock() else envLock.readLock()
-            l.lock()
-            try { dispatch(what, data, reply) } finally { l.unlock() }
+            // 道具一式の展開と中身の印（tmp・home を消す）は、コマンドと同時に動かさない（書く側の鍵）。
+            // 01/03 E-6a：ファイル操作は作業フォルダ（workspace）の中だけで（fs の require で外を断る）、道具一式（linux・env-state）に触れないので鍵を取らない。
+            // 前は公平な鍵の読む側を取っていたため、印が書く側の鍵を待つ間、他の写しのファイル操作まで止まっていた。
+            val l = when (what) {
+                WHAT_INSTALL_ENV, WHAT_ENV_HASH -> envLock.writeLock()
+                WHAT_FS -> null
+                else -> envLock.readLock()
+            }
+            l?.lock()
+            try { dispatch(what, data, reply) } finally { l?.unlock() }
         }.onFailure {
             reply.putInt(KEY_EXIT, -1)
             reply.putString(KEY_STDERR, "${it.javaClass.simpleName}: ${it.message}")
