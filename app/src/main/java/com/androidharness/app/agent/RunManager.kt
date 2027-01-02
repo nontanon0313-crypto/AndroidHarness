@@ -1148,7 +1148,7 @@ class RunManager(
                                                 repo.updateWorkTaskProgress(task.id, WorkTimelineRepository.TASK_STATE_PAUSED)
                                             }
                                             com.androidharness.app.data.db.OversizedRowHealer.isOversizedRowText(saved.reason.orEmpty()) &&
-                                                TransientRefund.takeOrphan(context, task.id) -> {
+                                                healRawOversized(saved.reason.orEmpty()) && TransientRefund.takeOrphan(context, task.id) -> {
                                                 // 01/01 18:32 定期点検：CursorWindow の失敗はハーネスの記録の大きさの問題で、作業の中身の失敗ではない。
                                                 // 行を切った後に 1 分待って続ける（同じ作業で返すのは TransientRefund の枠まで）。
                                                 repo.setWorkTaskInterruptionReason(task.id, saved.reason.orEmpty().take(300))
@@ -1265,6 +1265,18 @@ class RunManager(
      * 実行後の後処理（検証・状態の確定）で例外が起きたとき、タスクを「中断」にして自動再開に戻す。
      * 「進行中」のまま残すと、プロセスを再起動するまで誰も拾わない（T8B）。
      */
+    /**
+     * 01/02 22:35 定期点検（E-1h-7）：CursorWindow の失敗が、実行の中（道具・記録の読み込み）で AgentEvent.Error の文として届くと、
+     * 上の catch（行を切る直し）を通らず、切らないまま 1 分後に続けて同じ行で落ち、返す枠を使い切って「失敗」になっていた
+     * （24h 3 作業・14 万トークン・114 分、理由は印の無い「Couldn't read row …」）。ここでも行を切ってから続ける。いつも true。
+     */
+    private suspend fun healRawOversized(reason: String): Boolean {
+        if (com.androidharness.app.data.db.OversizedRowHealer.MARK in reason) return true
+        runCatching { sessions.healOversizedRows() }
+        runCatching { com.androidharness.app.automation.FeatureUsage.hit("dbRowHealLate") }
+        return true
+    }
+
     private suspend fun recordBookkeepingFailure(
         repo: WorkTimelineRepository,
         taskId: String,
