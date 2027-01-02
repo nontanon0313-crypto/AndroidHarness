@@ -50,5 +50,15 @@ object LongGoalStages {
     /** 中期目標の目的に「変わること」と「確かめ方」が書かれているか。純粋（試験用）。 */
     fun statesChange(purpose: String): Boolean = Regex("変わること[：:]\\s*\\S{4,}").containsMatchIn(purpose) && Regex("確かめ方[：:]\\s*\\S{4,}").containsMatchIn(purpose)
 
+    /** 別の欄の change・verify を purpose に足す（purpose に既に書いてあれば足さない）。純粋（試験用）。 */
+    fun withChange(purpose: String, change: String, verify: String): String {
+        if (statesChange(purpose)) return purpose
+        val add = buildString {
+            if (change.isNotBlank() && !Regex("変わること[：:]").containsMatchIn(purpose)) append("変わること：").append(change.removePrefix("変わること：").removePrefix("変わること:").trim()).append("。")
+            if (verify.isNotBlank() && !Regex("確かめ方[：:]").containsMatchIn(purpose)) append("確かめ方：").append(verify.removePrefix("確かめ方：").removePrefix("確かめ方:").trim()).append("。")
+        }
+        return if (add.isEmpty()) purpose else (purpose.trimEnd() + (if (purpose.isBlank()) "" else " ") + add)
+    }
+
     fun brief(c: Context): String? = runCatching { c.assets.open("product/stages.json").use { String(it.readBytes()) } }.getOrNull()?.let { brief(it) }
 }

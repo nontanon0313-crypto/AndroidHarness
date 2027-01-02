@@ -821,7 +821,8 @@ class Discovery(private val app: HarnessApp) {
                 "作業の進め方や確認の作り方を良くする小さな作業。\n2) 次の中期目標（level=MID）：完了済みの作業の上に立つ、次の段階の目標（利用者の承認待ちになる）。\n\n")
             append("# 出力（これ以外は書かない）\nJSON の配列だけ：[{\"level\":\"MID|SHORT\",\"parent\":\"目標の id\",\"kind\":\"TASK|LEARNING|IMPROVEMENT\",")
             append("\"title\":\"…（40 字まで）\",\"purpose\":\"…（具体的な手順。400 字まで）\",\"completion\":\"…\",\"checks\":[…],")
-            append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0,\"after\":[\"この中の先に終える作業の title\"],\"ask\":{…中期目標だけ}}]。after は前の作業の成果が要るときだけ。提案が無ければ []。")
+            append("\"value\":0.0,\"urgency\":0.0,\"cost\":0.0,\"risk\":0.0,\"after\":[\"この中の先に終える作業の title\"],\"ask\":{…中期目標だけ},\"change\":\"…中期目標だけ\",\"verify\":\"…中期目標だけ\"}]。after は前の作業の成果が要るときだけ。" +
+                "中期目標（level=MID）は change（変わること：ハーネス本体・仮想世界・段階の数字のどれが、どう変わるか）と verify（確かめ方：どの数字・記録で確かめるか）を必ず書く（無い中期目標は登録しない）。提案が無ければ []。")
         }
     }
 
@@ -853,7 +854,10 @@ class Discovery(private val app: HarnessApp) {
             var level = str("level").uppercase(); val parent = goals.firstOrNull { it.id == str("parent") } ?: continue
             val parentKind = dao.taskMeta(parent.id)?.kind
             val kind = str("kind").uppercase().takeIf { it in setOf("TASK", "LEARNING", "IMPROVEMENT") } ?: "TASK"
-            val title = str("title").take(60); val purpose = KnowledgeBase.redact(str("purpose")).take(1200)
+            val title = str("title").take(60)
+            // 01/02 13:32：中期目標の候補が purpose に「変わること：・確かめ方：」を書かず 12:36〜13:04 に 14 件断られ、中期目標 0 件が続いた
+            // （出力の形の purpose が「具体的な手順」と書いてあり、段階の説明の形より後ろで優先された）。別の欄 change・verify で受け、purpose に足す。
+            val purpose = KnowledgeBase.redact(LongGoalStages.withChange(str("purpose"), str("change"), str("verify"))).take(1200)
             // 12/22：やり方の改善は承認を求めず、長期目標の直下の自己改善の作業にする。
             var kindNow = kind
             // 12/28 19:32：進めている中期目標が 0 件で次の中期目標を求めたのに、「住人の個別設定保存機能」が「設定」の言葉だけで
@@ -921,7 +925,7 @@ class Discovery(private val app: HarnessApp) {
                 FeatureUsage.hit(FeatureUsage.DISCOVERY_FILE_CROWDED); crowdedFile(candFiles, openFiles)?.let { crowdedNow += it }
             }
             if (reason != null) {
-                note("候補「${title.take(30)}」を登録しない：$reason")
+                note("候補「${title.take(30)}」を登録しない：$reason" + (if (reason.startsWith("何が変わるか")) "（目的の頭：${purpose.take(60)}）" else ""))
                 if (reason == "似た作業がある" || reason == "重複") rejectedNow += title.take(40)
                 continue
             }
