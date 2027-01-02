@@ -27,6 +27,17 @@ object ConfirmedFacts {
     private val JST: ZoneId = ZoneId.of("Asia/Tokyo")
     private val FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd（E） HH:mm", Locale.JAPANESE)
 
+    /** 日時を作業の始めに留めておく長さ。これより古くなったら今の時刻に替える（日付が大きくずれないように）。 */
+    const val PIN_MILLIS: Long = 6L * 60 * 60 * 1000
+
+    /**
+     * 01/02 E-2a-2f：指示文の「今の日時」を 1 分ごとに変えると、提供元の先頭の使い回しが毎手こわれる
+     * （01/02 の CORE で変わった最初の行 443 回のうち 320 回が日時の行）。作業ごとに最初に組み立てた時刻へ留め、
+     * [PIN_MILLIS] を過ぎたときだけ今の時刻に替える。
+     */
+    fun pinnedNow(firstMillis: Long?, nowMillis: Long): Long =
+        if (firstMillis == null || nowMillis - firstMillis > PIN_MILLIS || nowMillis < firstMillis) nowMillis else firstMillis
+
     fun nowLine(nowMillis: Long): String = "- 今の日時（JST）：" + FORMAT.format(Instant.ofEpochMilli(nowMillis).atZone(JST))
 
     /**

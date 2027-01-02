@@ -43,4 +43,12 @@ class ConfirmedFactsTest {
         assertEquals(QuestionTriage.Stage.TOOL, ConfirmedFacts.forTask("a", "最後に失敗した作業の誤りの文", null, "", now).stage)
         assertEquals(QuestionTriage.Stage.INFERENCE, ConfirmedFacts.forTask("b", "失敗の原因を調べる", "なぜ止まるか", "", now).stage)
     }
+
+    @Test fun pinnedNowKeepsFirstWithinSixHours() {
+        assertEquals(1000L, ConfirmedFacts.pinnedNow(null, 1000L))
+        assertEquals(1000L, ConfirmedFacts.pinnedNow(1000L, 1000L + 60_000L))
+        val late = 1000L + ConfirmedFacts.PIN_MILLIS + 1
+        assertEquals(late, ConfirmedFacts.pinnedNow(1000L, late))
+        assertEquals(500L, ConfirmedFacts.pinnedNow(1000L, 500L))
+    }
 }

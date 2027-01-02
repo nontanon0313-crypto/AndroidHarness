@@ -2,7 +2,7 @@
 
 エージェント向けの索引。探すときは、まずこの表でファイルを決めてから読む。行数が 800 を超えるファイルには ⚠（分ける対象）。
 
-ファイル 862 個・計 187176 行・800 行超 30 個
+ファイル 862 個・計 187192 行・800 行超 30 個
 
 | ファイル | 行 | 役割（先頭の説明） | 主な宣言 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | app/src/main/java/com/androidharness/app/HarnessApp.kt | 865 ⚠ |  | class HarnessApp, class AppContainer |
 | app/src/main/java/com/androidharness/app/MainActivity.kt | 527 |  | class MainActivity |
 | app/src/main/java/com/androidharness/app/agent/ActionLedger.kt | 97 | ツール／コマンド実行状態とモデル出力の同期を取る台帳。 | class ActionLedger |
-| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 4999 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
+| app/src/main/java/com/androidharness/app/agent/AgentEngine.kt | 5004 ⚠ | Every sandbox layer off: no approvals, no shell denylist, no path containment. */ | class PermissionMode, class AgentMode, class ApprovalRequest, class QuestionRequest, class EnvironmentRequest, fun detectMissingHeadlineTool … |
 | app/src/main/java/com/androidharness/app/agent/AskUserOptions.kt | 88 | Reads the `options` and `recommended` arguments of ask_user. | object AskUserOptions |
 | app/src/main/java/com/androidharness/app/agent/AutoCompaction.kt | 28 | Zero inherits the original 80% policy; positive values are input-context tokens. */ | object AutoCompaction |
 | app/src/main/java/com/androidharness/app/agent/BatteryGate.kt | 69 | 12/28 利用者「電池が 20% 以下の時は活動を一時停止させたい。充電されたら再開させてくれ」「緊急で入れてね」。 | object BatteryGate |
@@ -25,7 +25,7 @@
 | app/src/main/java/com/androidharness/app/agent/CodeActivityCapture.kt | 50 | Bounded local snapshots for foreground shell calls; never scans remote hosts or device-wide roots. */ | object CodeActivityCapture |
 | app/src/main/java/com/androidharness/app/agent/CodeActivityGroups.kt | 139 | Code feed layout for a turn. Read-only "explore" calls (reading, searching, listing, | object CodeActivityGroups |
 | app/src/main/java/com/androidharness/app/agent/CompletionVerifier.kt | 317 | タスクの完了条件をプログラムで確かめるための検証仕様（T2-1）。 | class TaskVerificationSpec, class TaskVerificationCheck, class VerificationCommandRun, class TaskVerificationResult, object CompletionVerifier |
-| app/src/main/java/com/androidharness/app/agent/ConfirmedFacts.kt | 43 | 題名・目的の振り分けの段（記録用）。 */ | object ConfirmedFacts |
+| app/src/main/java/com/androidharness/app/agent/ConfirmedFacts.kt | 54 | 題名・目的の振り分けの段（記録用）。 */ | object ConfirmedFacts |
 | app/src/main/java/com/androidharness/app/agent/ContextBreakdown.kt | 182 | What fills the next request, split far enough to act on. Sizes use the same | class ContextBreakdown |
 | app/src/main/java/com/androidharness/app/agent/ContextCompiler.kt | 122 | 12/31 利用者「エージェントは行動も全て 1 動作 1 動作、最初から読み直してるの？」「やることを決める→やることのみのリスト化→実行する。 | object ContextCompiler |
 | app/src/main/java/com/androidharness/app/agent/ContextHygiene.kt | 155 | Keeps the model-facing history small without lying that the user said the | object ContextHygiene |

@@ -2651,7 +2651,9 @@ class AgentEngine(
         })
         // 12/27 03:32 フェーズ 8 段階 4 子 2：「確定した事実」の区切り（今の日時と定義）。対照群は従来どおり定義だけを添える。
         val facts = runCatching {
-            ConfirmedFacts.forTask(task.id, task.title, task.purpose, defs, System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            val at = factsPinnedAt.compute(task.id) { _, old -> ConfirmedFacts.pinnedNow(old, now) } ?: now
+            ConfirmedFacts.forTask(task.id, task.title, task.purpose, defs, at)
         }.getOrNull()
         if (facts != null && factsCounted.add(task.id)) {
             com.androidharness.app.automation.FeatureUsage.hit("triage_" + facts.stage.name)
@@ -2666,6 +2668,9 @@ class AgentEngine(
 
     /** 確定した事実の区切りと振り分けの段を数え終えた作業（作業ごとに 1 回だけ）。 */
     private val factsCounted: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** 確定した事実の「今の日時」を留めた時刻（作業ごと・E-2a-2f。先頭の使い回しを毎分こわさない）。 */
+    private val factsPinnedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     /** 過去の失敗の参照先（T4-2）。null なら載せない。 */
     @Volatile var errorRecords: com.androidharness.app.data.ErrorRecordRepository? = null
